@@ -1,6 +1,9 @@
 name: Freebuff inbox monitor
 
 on:
+  push:
+    paths:
+      - '.github/workflows/freebuff-inbox.yml'
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
