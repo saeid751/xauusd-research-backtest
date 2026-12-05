@@ -1,0 +1,12 @@
+# Market data: keep large data out of Git
+data/raw/
+data/processed/
+data/.dukascopy-cache/
+.dukascopy-cache/
+reports/data_quality/*.csv
+reports/data_quality/*.json
+logs/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
