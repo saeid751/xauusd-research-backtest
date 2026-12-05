@@ -41,7 +41,7 @@ def download_month(side, a, b):
         return True, "existing monthly file reused"
     cmd = ["npx", "--yes", "dukascopy-node", "-i", "xauusd",
         "-from", a.isoformat(), "-to", b.isoformat(), "-t", "m1",
-        "-p", side, "-f", "csv", "-v", "-dir", str(out.parent), "-fn", out.stem,
+        "-p", side, "-f", "csv", "-v", "-dir", str(out.parent),
         "--cache", "--cache-path", str(RAW / ".cache"), "--retries", "3",
          "--batch-pause", "1500", "--retry-on-empty"]
     logging.info("Downloading %s %s to %s", side, a, b)
