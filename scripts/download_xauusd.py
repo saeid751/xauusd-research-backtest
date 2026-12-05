@@ -43,7 +43,7 @@ def download_month(side, a, b):
         "-from", a.isoformat(), "-to", b.isoformat(), "-t", "m1",
         "-p", side, "-f", "csv", "-v", "-dir", str(out.parent), "-fn", out.stem,
         "--cache", "--cache-path", str(RAW / ".cache"), "--retries", "3",
-        "--rate-limit-retries", "5", "--batch-pause", "1500", "--retry-on-empty"]
+         "--batch-pause", "1500", "--retry-on-empty"]
     logging.info("Downloading %s %s to %s", side, a, b)
     result = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True)
     if result.stdout:
@@ -117,7 +117,7 @@ def resample_side(data, side):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", default="2015-01-01")
-    parser.add_argument("--end", default=date.today().isoformat(),
+    parser.add_argument("--end", default=datetime.now(timezone.utc).date().isoformat(),
         help="Exclusive UTC date; defaults to today, excluding the current day")
     parser.add_argument("--sides", nargs="+", choices=["bid", "ask"], default=["bid", "ask"])
     parser.add_argument("--no-download", action="store_true")
