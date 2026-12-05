@@ -1,0 +1,13 @@
+{
+  "month": "2026-12",
+  "side": "bid",
+  "timeframes": ["M1", "M5"],
+  "from": "2026-12-01",
+  "to_exclusive": "2026-12-05",
+  "snapshot_utc": "2026-12-05T23:21:06.392808+00:00",
+  "m1": {"rows": 5638, "first_utc": "2026-12-01T00:00:00Z", "last_utc": "2026-12-04T21:59:00Z", "bytes": 323076, "sha256": "1d3daba0232de1ca132f771ebc7d1e6f5ceaef712913db125be8aa88957cfc7c"},
+  "m5": {"rows": 1126, "first_utc": "2026-12-01T00:00:00Z", "last_utc": "2026-12-04T21:55:00Z", "bytes": 65739, "sha256": "d3078209fde1bc9835e93e67f581fc4bb796ae8507d95168226fb9b6e5a3e0f8"},
+  "validation": {"duplicates": 0, "bad_ohlc": 0, "ordered": true},
+  "download_attempts": 1,
+  "status": "COMPLETE"
+}
