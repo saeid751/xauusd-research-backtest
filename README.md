@@ -26,7 +26,7 @@
 XAUUSD بازار OTC است؛ قیمت و حجم بین فیدها و بروکرها یکسان نیست. حجم فید را حجم متمرکز کل بازار تلقی نمی‌کنیم. dukascopy-node مستقل از Dukascopy Bank SA است و تأیید یا تضمین رسمی آن بانک را ندارد.
 
 ## اجرا
-نیازمند Node.js/npm و Python 3.10+ است.
+نیازمند Node.js 20+، npm و Python 3.10+ است. نسخه Node.js باید پیش از اجرا با node --version بررسی شود.
 
     python -m pip install -r requirements.txt
     python scripts/download_xauusd.py --start 2015-01-01
