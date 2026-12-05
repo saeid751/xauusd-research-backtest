@@ -1,0 +1,86 @@
+name: Freebuff inbox monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: freebuff-inbox-monitor
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Import new comments from Freebuff handoff issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import pathlib
+          import urllib.request
+          from datetime import datetime, timezone
+
+          repo = os.environ["GH_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          api = f"https://api.github.com/repos/{repo}/issues/1/comments?per_page=100"
+          req = urllib.request.Request(api, headers={
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {token}",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "freebuff-inbox-monitor"
+          })
+          with urllib.request.urlopen(req, timeout=30) as response:
+              comments = json.load(response)
+
+          state_path = pathlib.Path("reports/freebuff-inbox-state.json")
+          inbox_path = pathlib.Path("reports/FREEBUFF_INBOX.md")
+          state_path.parent.mkdir(parents=True, exist_ok=True)
+          inbox_path.parent.mkdir(parents=True, exist_ok=True)
+
+          state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"last_comment_id": 0}
+          last_id = int(state.get("last_comment_id", 0))
+          new_comments = sorted((c for c in comments if int(c["id"]) > last_id), key=lambda c: int(c["id"]))
+
+          if not inbox_path.exists():
+              inbox_path.write_text("# Freebuff Inbox\n\nImported comments from GitHub Issue #1. Newest entries are appended at the end.\n", encoding="utf-8")
+
+          if new_comments:
+              with inbox_path.open("a", encoding="utf-8") as out:
+                  for c in new_comments:
+                      user = c.get("user") or {}
+                      body = c.get("body") or "(empty comment)"
+                      out.write("\n---\n")
+                      out.write(f"\n## Comment {c['id']} — {user.get('login', 'unknown')} — {c.get('created_at', '')}\n\n")
+                      out.write(f"Source: {c.get('html_url', '')}\n\n")
+                      out.write(body.rstrip() + "\n")
+
+              state["last_comment_id"] = max(int(c["id"]) for c in new_comments)
+
+          state["last_checked_utc"] = datetime.now(timezone.utc).isoformat()
+          state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(f"Fetched {len(comments)} comments; imported {len(new_comments)} new comments.")
+          PY
+
+      - name: Commit inbox updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/FREEBUFF_INBOX.md reports/freebuff-inbox-state.json
+          if git diff --cached --quiet; then
+            echo "No new inbox entries."
+          else
+            git commit -m "chore: import new Freebuff inbox comments"
+            git push
+          fi
