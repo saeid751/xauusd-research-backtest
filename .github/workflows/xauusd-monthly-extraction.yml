@@ -1,0 +1,205 @@
+name: XAUUSD monthly extraction (multi-year, resumable)
+
+# Splits a long range into one job per calendar month so that:
+#   * a slow or failing month never blocks the rest (fail-fast: false);
+#   * a re-run only fetches months whose file is missing or invalid (resume);
+#   * each month is uploaded as its own artifact (7 days), then merged and
+#     converted to M1..W1 Parquet in a single build job.
+# This workflow does not start on its own: dispatch it with a start/end range.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "Start date (UTC, inclusive)"
+        required: true
+        default: "2003-05-05"
+      end:
+        description: "End date (UTC, exclusive)"
+        required: true
+        default: "2003-11-01"
+      sides:
+        description: "Sides to fetch (bid ask | bid | ask)"
+        required: true
+        default: "bid ask"
+      build:
+        description: "Merge artifacts and rebuild Parquet timeframes"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xauusd-monthly-extraction
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build month matrix
+        id: plan
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          SIDES: ${{ inputs.sides }}
+        run: |
+          MATRIX=$(python scripts/plan_months.py --start "$START" --end "$END" --sides "$SIDES" --max-months 60)
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "count=$(python -c 'import json,sys;print(len(json.loads(sys.argv[1])))' "$MATRIX")" >> "$GITHUB_OUTPUT"
+          echo "Requested months: $MATRIX" >> "$GITHUB_STEP_SUMMARY"
+
+  extract:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Download one month
+        env:
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+          SIDES: ${{ matrix.sides }}
+        run: |
+          # --strict fails only real failures; an empty window is reported as NO_DATA
+          # and still exits 0, so a holiday-only month cannot stop the matrix.
+          python scripts/download_xauusd.py \
+            --start "$FROM_DATE" --end "$TO_DATE" --sides $SIDES \
+            --retries 3 --retry-delay 5 --strict
+
+      - name: Upload this month
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-raw-${{ matrix.label }}
+          path: |
+            data/raw/dukascopy/
+            reports/data_quality/
+            logs/
+          if-no-files-found: warn
+          retention-days: 7
+
+  build:
+    needs: extract
+    if: always() && (github.event_name != 'workflow_dispatch' || inputs.build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Collect monthly artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: xauusd-raw-*
+          path: monthly
+          merge-multiple: false
+
+      - name: Merge raw CSV files into data/raw/dukascopy
+        run: |
+          shopt -s nullglob
+          for dir in monthly/*/; do
+            for f in "$dir"data/raw/dukascopy/*/*.csv; do
+              case "$f" in
+                *-bid-*) dest=data/raw/dukascopy/bid ;;
+                *-ask-*) dest=data/raw/dukascopy/ask ;;
+                *) continue ;;
+              esac
+              mkdir -p "$dest"
+              cp -n "$f" "$dest"/
+            done
+          done
+          find data/raw/dukascopy -name '*.csv' -printf '%10s  %p\n' | sort -k2
+
+      - name: Rebuild Parquet timeframes and quality reports
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          python scripts/download_xauusd.py --no-download --start "$START" --end "$END"
+          python scripts/validate_existing_data.py
+
+      - name: Write run summary
+        if: always()
+        run: |
+          {
+            echo "## XAUUSD monthly extraction: merged build"
+            echo
+            if [ -f reports/data_quality/xauusd_data_manifest.json ]; then
+              python - <<'PY'
+          import json
+          m = json.load(open("reports/data_quality/xauusd_data_manifest.json"))
+          print(f"**status:** `{m['status']}`")
+          print()
+          print("| side | M1 rows | duplicates | invalid | unexpected gap runs |")
+          print("|---|---|---|---|---|")
+          for side, s in m["sides"].items():
+              if not s.get("rows"):
+                  continue
+              print(f"| {side} | {s['rows']} | {s['duplicates_removed']} | "
+                    f"{s['invalid_rows_removed']} | {s['gap_analysis']['unexpected_runs']} |")
+          for entry in m["missing_monthly_files"]:
+              print(f"- MISSING {entry['side']} {entry['from']}→{entry['to']}")
+          for entry in m["no_data_months"]:
+              print(f"- NO_DATA {entry['side']} {entry['from']}→{entry['to']}")
+          PY
+            else
+              echo "No manifest was produced."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload processed data and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-processed-${{ inputs.start }}-${{ inputs.end }}
+          path: |
+            data/processed/
+            reports/data_quality/
+            logs/
+          if-no-files-found: warn
+          retention-days: 7
