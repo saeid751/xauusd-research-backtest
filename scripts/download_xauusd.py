@@ -129,17 +129,28 @@ def main():
     RAW.mkdir(parents=True, exist_ok=True)
     REPORTS.mkdir(parents=True, exist_ok=True)
     failures = []
+    expected = []
+    ranges = list(month_ranges(start, end))
     if not args.no_download:
         if shutil.which("npx") is None:
             raise SystemExit("npx not found: run in a Node.js/npm environment")
-        for a, b in month_ranges(start, end):
+        for a, b in ranges:
             for side in args.sides:
                 ok, detail = download_month(side, a, b)
                 if not ok:
                     failures.append({"side": side, "from": a.isoformat(),
                                      "to": b.isoformat(), "error": detail})
+    missing_files = []
+    for a, b in ranges:
+        for side in args.sides:
+            path = expected_file(side, a, b)
+            expected.append(str(path.relative_to(ROOT)))
+            if not path.exists() or path.stat().st_size <= 100:
+                missing_files.append({"side": side, "from": a.isoformat(),
+                                      "to": b.isoformat(), "expected_file": str(path.relative_to(ROOT))})
     manifest = {"instrument": "XAUUSD", "provider": "Dukascopy via dukascopy-node",
         "requested_start_utc": start.isoformat(), "requested_end_exclusive_utc": end.isoformat(),
+        "expected_monthly_files": expected, "missing_monthly_files": missing_files,
         "download_failures": failures, "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "sides": {}}
     side_frames = {}
@@ -157,12 +168,13 @@ def main():
             "mean_close_spread": float(aligned["close_spread"].mean()) if len(aligned) else None,
             "median_close_spread": float(aligned["close_spread"].median()) if len(aligned) else None,
             "negative_spread_rows": int((aligned["close_spread"] < 0).sum())}
-    manifest["status"] = "INCOMPLETE" if failures else "DOWNLOADED_PENDING_REVIEW"
+    manifest["status"] = "INCOMPLETE" if (failures or missing_files) else "DOWNLOADED_PENDING_REVIEW"
     (REPORTS / "xauusd_data_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     logging.info("Manifest: %s", REPORTS / "xauusd_data_manifest.json")
-    logging.info("Failures: %d. Review manifest before calling data complete.", len(failures))
-    if failures:
+    logging.info("Download failures: %d; missing monthly files: %d. Review manifest before calling data complete.",
+                 len(failures), len(missing_files))
+    if failures or missing_files:
         raise SystemExit(2)
 
 if __name__ == "__main__":
