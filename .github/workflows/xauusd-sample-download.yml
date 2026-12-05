@@ -1,0 +1,60 @@
+name: XAUUSD one-month extraction test
+
+on:
+  push:
+    paths:
+      - ".github/workflows/xauusd-sample-download.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xauusd-sample-download
+  cancel-in-progress: false
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+      - name: Record runtime versions
+        run: |
+          node --version
+          npm --version
+          python --version
+          python -m pip show pandas pyarrow
+          npx --yes dukascopy-node --help | head -n 8
+
+      - name: Download and validate one month only
+        run: |
+          python scripts/download_xauusd.py --start 2025-01-01 --end 2025-02-01
+
+      - name: Upload sample data and quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-sample-2025-01
+          path: |
+            data/raw/dukascopy/
+            data/processed/
+            reports/data_quality/
+            logs/
+          if-no-files-found: warn
+          retention-days: 7
