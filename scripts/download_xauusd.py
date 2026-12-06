@@ -25,6 +25,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from market_sessions import gap_report as session_gap_report
 RAW = ROOT / "data" / "raw" / "dukascopy"
 PROCESSED = ROOT / "data" / "processed"
 REPORTS = ROOT / "reports" / "data_quality"
@@ -189,33 +192,8 @@ def read_side(side: str):
 
 
 def gap_report(index: pd.DatetimeIndex) -> dict:
-    """Report timestamp gaps without constructing a minute grid.
-
-    Only plausible weekend closures are excluded. Long gaps are never silently
-    classified as normal: gaps >=72h are always unexpected and require review.
-    """
-    if len(index) < 2:
-        return {"missing_runs": 0, "unexpected_runs": 0, "unexpected_minutes": 0, "longest_unexpected": []}
-    series = pd.Series(pd.DatetimeIndex(index))
-    diff_seconds = series.diff().dt.total_seconds()
-    mask = diff_seconds > 60
-    starts = series.shift(1)[mask]
-    ends = series[mask]
-    gaps = [(s, e, max(int(sec // 60) - 1, 1)) for s, e, sec in zip(starts, ends, diff_seconds[mask])]
-
-    def expected_closure(s: pd.Timestamp, e: pd.Timestamp, minutes: int) -> bool:
-        # A long archive hole must never be hidden by a broad "market closure" rule.
-        if minutes >= 72 * 60:
-            return False
-        # Approximate weekly closure: Friday 21:00 UTC through Sunday.
-        return (s.dayofweek == 4 and s.hour >= 21) or s.dayofweek in (5, 6)
-
-    unexpected = [(s, e, m) for s, e, m in gaps if not expected_closure(s, e, m)]
-    longest = sorted(unexpected, key=lambda r: r[2], reverse=True)[:10]
-    return {"missing_runs": len(gaps), "unexpected_runs": len(unexpected),
-            "unexpected_minutes": sum(m for _, _, m in unexpected),
-            "longest_unexpected": [{"from": s.isoformat(), "to": e.isoformat(), "minutes": m}
-                                   for s, e, m in longest]}
+    """Use DST-aware Dukascopy XAUUSD sessions; holidays remain unclassified."""
+    return session_gap_report(index)
 
 
 def monthly_coverage(data: pd.DataFrame) -> dict:
