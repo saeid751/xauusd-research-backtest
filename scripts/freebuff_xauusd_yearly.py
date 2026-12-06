@@ -47,6 +47,10 @@ def main() -> int:
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     if start >= end:
         parser.error("--start must be earlier than --end")
+    if args.retries < 1 or args.retry_delay < 0:
+        parser.error("--retries must be >= 1 and --retry-delay must be >= 0")
+    if len(set(args.sides)) != len(args.sides):
+        parser.error("--sides must not contain duplicates")
     months = list(iter_months(start, end))
     print(f"Instrument: XAUUSD | range: [{start}, {end}) UTC | sides: {','.join(args.sides)}")
     print(f"Months: {len(months)}")
@@ -73,7 +77,7 @@ def main() -> int:
         print("Node.js and npm/npx are required; neither is installed or on PATH.", file=sys.stderr)
         return 2
 
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run_root = ROOT / "reports" / "freebuff" / "runs" / run_id
     monthly_manifests = run_root / "monthly_manifests"
     monthly_manifests.mkdir(parents=True, exist_ok=False)
@@ -119,7 +123,9 @@ def main() -> int:
         "start_utc_inclusive": start.isoformat(), "end_utc_exclusive": end.isoformat(),
         "sides": args.sides, "run_id_utc": run_id, "monthly_results": monthly_results,
         "merged_build_exit_code": build_exit, "strict_audit_exit_code": audit_exit,
-        "strict_checks_passed": build_exit == 0 and audit_exit == 0,
+        "monthly_process_failures": [m for m in monthly_results if m["exit_code"] != 0],
+        "strict_checks_passed": build_exit == 0 and audit_exit == 0
+                                and all(m["exit_code"] == 0 for m in monthly_results),
         "archive_certified": False,
         "certification_limit": "No validated session-calendar denominator yet; row counts and timestamp boundaries are audited, but complete expected-minute coverage is not certified.",
         "monthly_manifest_directory": str(monthly_manifests.relative_to(ROOT)),
