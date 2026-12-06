@@ -53,6 +53,59 @@ class DownloadClassificationTests(unittest.TestCase):
         self.assertEqual(status, module.STATUS_NO_DATA)
 
 
+class ImportedManifestTests(unittest.TestCase):
+    def test_no_data_month_is_preserved_in_no_download_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = root / "data" / "raw" / "dukascopy"
+            reports = root / "reports" / "data_quality"
+            processed = root / "data" / "processed"
+            logs = root / "logs"
+            bid_dir = raw / "bid"
+            bid_dir.mkdir(parents=True)
+            reports.mkdir(parents=True)
+
+            bid_file = bid_dir / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
+            rows = ["timestamp,open,high,low,close"]
+            base_ms = 1735689600000
+            for i in range(30):
+                price = 2600 + i / 10
+                rows.append(f"{base_ms + i * 60000},{price},{price + 0.2},{price - 0.2},{price + 0.1}")
+            bid_file.write_text("\\n".join(rows) + "\\n", encoding="utf-8")
+
+            monthly_dir = root / "monthly" / "xauusd-raw-2025-01" / "reports" / "data_quality"
+            monthly_dir.mkdir(parents=True)
+            (monthly_dir / "xauusd_data_manifest.json").write_text(
+                '{"month_attempts":[{"side":"ask","from":"2025-01-01","to":"2025-02-01",'
+                '"status":"NO_DATA","detail":"provider returned no rows"}],'
+                '"failed_months":[],"no_data_months":[{"side":"ask","from":"2025-01-01",'
+                '"to":"2025-02-01"}]}',
+                encoding="utf-8",
+            )
+
+            with patch.object(module, "ROOT", root), \\
+                 patch.object(module, "RAW", raw), \\
+                 patch.object(module, "REPORTS", reports), \\
+                 patch.object(module, "PROCESSED", processed), \\
+                 patch.object(module, "LOGS", logs), \\
+                 patch("sys.argv", [
+                     "download_xauusd.py", "--no-download",
+                     "--start", "2025-01-01", "--end", "2025-02-01",
+                     "--sides", "bid", "ask",
+                     "--import-manifests", str(root / "monthly"), "--strict",
+                 ]):
+                exit_code = module.main()
+
+            self.assertEqual(exit_code, 0)
+            final_manifest = json.loads(
+                (reports / "xauusd_data_manifest.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(final_manifest["status"], "COMPLETE_WITH_NO_DATA_WINDOWS")
+            self.assertEqual(len(final_manifest["no_data_months"]), 1)
+            self.assertEqual(final_manifest["no_data_months"][0]["side"], "ask")
+            self.assertEqual(final_manifest["missing_monthly_files"], [])
+
+
 class GapReportTests(unittest.TestCase):
     def report(self, start, end):
         index = pd.DatetimeIndex([pd.Timestamp(start), pd.Timestamp(end)])
