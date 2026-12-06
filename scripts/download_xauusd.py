@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import logging
+import re
 import shutil
 import subprocess
 import sys
@@ -154,8 +155,19 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def read_side(side: str):
-    files = sorted((RAW / side).glob("*.csv"))
+def _file_overlaps_range(path: Path, start: date | None, end: date | None) -> bool:
+    if start is None or end is None:
+        return True
+    match = re.search(r"-(\\d{4}-\\d{2}-\\d{2})-(\\d{4}-\\d{2}-\\d{2})\\.csv$", path.name)
+    if not match:
+        return True
+    file_start, file_end = date.fromisoformat(match.group(1)), date.fromisoformat(match.group(2))
+    return file_end > start and file_start < end
+
+
+def read_side(side: str, start: date | None = None, end: date | None = None):
+    files = sorted(p for p in (RAW / side).glob("*.csv")
+                   if _file_overlaps_range(p, start, end))
     frames, failures = [], []
     raw_file_integrity = []
     for path in files:
@@ -181,6 +193,9 @@ def read_side(side: str):
                 failures.append({"file": str(path), "error": "required columns missing or no rows"})
                 continue
             frame["timestamp"] = pd.to_datetime(frame["timestamp"], unit="ms", utc=True, errors="coerce")
+            if start is not None and end is not None:
+                frame = frame[(frame["timestamp"] >= pd.Timestamp(start, tz="UTC"))
+                              & (frame["timestamp"] < pd.Timestamp(end, tz="UTC"))]
             for col in OHLC + (["volume"] if "volume" in frame.columns else []):
                 frame[col] = pd.to_numeric(frame[col], errors="coerce")
             frame = frame.dropna(subset=["timestamp"] + OHLC)
@@ -339,7 +354,7 @@ def main() -> int:
     side_frames = {}
     if not args.download_only:
         for side in args.sides:
-            frame, stats = read_side(side)
+            frame, stats = read_side(side, start, end)
             if frame is None:
                 manifest["sides"][side] = stats
                 logging.error("No usable raw %s data found", side)
