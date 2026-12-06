@@ -14,8 +14,9 @@ This hub is the durable project memory. Record decisions, data lineage, experime
 
 ## Navigation
 
+- [Current XAUUSD status](current-status.md) — reported data coverage, verification results, unresolved issues, and next gates.
 - [System architecture](architecture.md) — reusable data, research, backtest, and storage design.
-- [Model routing](model-routing.md) — which AI model reviews which type of work, with evidence-based selection.
+- [Model routing](model-routing.md) — provisional task-to-model assignments and independent review protocol.
 - [Lessons learned](lessons-learned.md) — mistakes, validated decisions, and reusable operational rules.
 - [Market roadmap](market-roadmap.md) — XAUUSD first, then Dow Jones, EURUSD, Nasdaq, Iran equities, and crypto.
 - [Experiment register](experiment-register.md) — strategy hypotheses, test status, metrics, and evidence.
