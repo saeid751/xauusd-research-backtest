@@ -32,8 +32,9 @@ def load_side(side: str) -> tuple[pd.DataFrame | None, dict]:
     paths = sorted(glob.glob(str(RAW / side / "*.csv")))
     frames, files, errors = [], [], []
     for path in paths:
-        entry = {"file": Path(path).name, "bytes": Path(path).stat().st_size}
+        entry = {"file": Path(path).name}
         try:
+            entry["bytes"] = Path(path).stat().st_size
             if entry["bytes"] == 0:
                 raise ValueError("zero-byte file")
             df = pd.read_csv(path)
@@ -79,10 +80,19 @@ def load_side(side: str) -> tuple[pd.DataFrame | None, dict]:
     if invalid_count:
         errors.append({"invalid_ohlc_geometry_rows": invalid_count})
     months = sorted({f"{x.year}-{x.month:02d}" for x in data.index})
+    month_coverage = {}
+    grouped = data.groupby([data.index.year, data.index.month], sort=True)
+    for (year, month), chunk in grouped:
+        month_coverage[f"{year}-{month:02d}"] = {
+            "rows": int(len(chunk)),
+            "first_utc": chunk.index.min().isoformat(),
+            "last_utc": chunk.index.max().isoformat(),
+        }
     stats = {"files": files, "rows": int(len(data)), "errors": errors,
              "duplicates": duplicates, "invalid_ohlc_rows": invalid_count,
              "first_utc": data.index.min().isoformat(),
-             "last_utc": data.index.max().isoformat(), "months_present": months}
+             "last_utc": data.index.max().isoformat(), "months_present": months,
+             "monthly_coverage": month_coverage}
     return data, stats
 
 
