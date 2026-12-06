@@ -183,10 +183,10 @@ def read_side(side: str):
 
 
 def gap_report(index: pd.DatetimeIndex) -> dict:
-    """Missing-minute runs derived from timestamp diffs (no minute grid, so multi-year spans stay cheap).
+    """Report timestamp gaps without constructing a minute grid.
 
-    Runs that start in a weekend or last 12h+ (holiday, month end, or a real archive gap such as the
-    2003->2025 hole) are counted separately from unexplained intra-session gaps.
+    Only plausible weekend closures are excluded. Long gaps are never silently
+    classified as normal: gaps >=72h are always unexpected and require review.
     """
     if len(index) < 2:
         return {"missing_runs": 0, "unexpected_runs": 0, "unexpected_minutes": 0, "longest_unexpected": []}
@@ -198,12 +198,11 @@ def gap_report(index: pd.DatetimeIndex) -> dict:
     gaps = [(s, e, max(int(sec // 60) - 1, 1)) for s, e, sec in zip(starts, ends, diff_seconds[mask])]
 
     def expected_closure(s: pd.Timestamp, e: pd.Timestamp, minutes: int) -> bool:
-        if minutes >= 12 * 60:
-            return True
-        # weekend: Friday 21:00 UTC until Sunday 22:00 UTC
-        if s.dayofweek == 4 and s.hour >= 21:
-            return True
-        return s.dayofweek >= 5
+        # A long archive hole must never be hidden by a broad "market closure" rule.
+        if minutes >= 72 * 60:
+            return False
+        # Approximate weekly closure: Friday 21:00 UTC through Sunday.
+        return (s.dayofweek == 4 and s.hour >= 21) or s.dayofweek in (5, 6)
 
     unexpected = [(s, e, m) for s, e, m in gaps if not expected_closure(s, e, m)]
     longest = sorted(unexpected, key=lambda r: r[2], reverse=True)[:10]
@@ -247,6 +246,8 @@ def main() -> int:
     parser.add_argument("--retry-delay", type=float, default=5.0, help="Base backoff seconds")
     parser.add_argument("--strict", action="store_true",
                         help="Exit 2 if any month FAILED (NO_DATA months never fail the run)")
+    parser.add_argument("--import-manifests", type=Path, default=None,
+                        help="Import per-month extraction manifests from this directory during a no-download build")
     args = parser.parse_args()
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     if start >= end:
@@ -256,7 +257,19 @@ def main() -> int:
     REPORTS.mkdir(parents=True, exist_ok=True)
 
     ranges = list(month_ranges(start, end))
-    months, failures = [], []
+    months, failures, imported_no_data = [], [], []
+    if args.no_download and args.import_manifests:
+        manifest_files = sorted(args.import_manifests.rglob("xauusd_data_manifest.json"))
+        for manifest_path in manifest_files:
+            try:
+                imported = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                failures.append({"manifest": str(manifest_path), "status": STATUS_FAILED,
+                                 "detail": f"cannot read imported manifest: {exc}"})
+                continue
+            months.extend(imported.get("month_attempts", []))
+            failures.extend(imported.get("failed_months", []))
+            imported_no_data.extend(imported.get("no_data_months", []))
     if not args.no_download:
         if shutil.which("npx") is None:
             raise SystemExit("npx not found: run in a Node.js/npm environment")
@@ -274,8 +287,10 @@ def main() -> int:
         for side in args.sides:
             path = expected_file(side, a, b)
             if not is_valid_file(path):
-                if any(m["side"] == side and m["from"] == a.isoformat() and m["status"] == STATUS_NO_DATA
-                       for m in months):
+                if (any(m.get("side") == side and m.get("from") == a.isoformat()
+                        and m.get("status") == STATUS_NO_DATA for m in months)
+                    or any(m.get("side") == side and m.get("from") == a.isoformat()
+                           for m in imported_no_data)):
                     no_data_months.append({"side": side, "from": a.isoformat(), "to": b.isoformat()})
                 else:
                     missing_files.append({"side": side, "from": a.isoformat(),
