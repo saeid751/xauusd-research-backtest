@@ -10,29 +10,24 @@
 - **Adversarial reviewer:** actively searches for counterexamples, hidden assumptions, data defects, and ways a strategy could fail live.
 - **Documentation/research assistant:** summarizes official data-source documentation, licensing, instrument specifications, and methodology papers with citations.
 
-## Candidate models previously available to the user
+## Initial candidate assignments
 
-The user previously listed these model labels:
-- `claud-haiku-5.5`
-- `gpt-6.2-astra`
-- `gpt-6-luna`
-- `grok-4.7`
-- `glm-5.3-fl`
+The user previously listed these model labels. The following is an **initial routing hypothesis**, not a claim that these models have been benchmarked or that their current versions are available. Confirm the exact model/version in the selector before use and update this table from measured results.
 
-The labels and availability may change. Do not assume a model is currently selectable, has a particular tool, or is best at a task without checking the current model menu/provider information.
-
-## Provisional routing (must be benchmarked)
-
-| Task | Primary candidate role | Independent reviewer |
+| Model label previously supplied | Initial task assignment | Required validation |
 |---|---|---|
-| Project planning and integration | GPT-6 | Model Council when a high-impact decision needs multiple perspectives |
-| Python/data engineering | strongest available coding model, benchmark first | a second model reviews code and edge cases |
-| Quant/statistical methodology | strongest reasoning/statistics model, benchmark first | adversarial reviewer checks leakage and multiple testing |
-| Market/source documentation | fast economical model for extraction/summarization | GPT-6 verifies against official source |
-| Strategy rule formalization | reasoning model | second model checks ambiguity and look-ahead risk |
-| Final performance interpretation | GPT-6 integrates | independent quant review; no model vote substitutes for data |
+| `gpt-6.2-astra` | Quantitative reasoning, research architecture, statistical methodology | Test on known statistical/backtest design cases |
+| `glm-5.3-fl` | Python/data engineering and implementation candidate | Run parser, resampling, edge-case and unit-test tasks |
+| `grok-4.7` | Adversarial review; challenge assumptions and search for failure modes | Score useful counterexamples and factual accuracy |
+| `claud-haiku-5.5` | Fast documentation extraction, concise summaries, routine low-cost checks | Check citation fidelity and missed constraints |
+| `gpt-6-luna` | Independent second opinion and cross-check of reasoning | Compare with a blinded review rubric |
+| **GPT-6 (ChatGPT)** | Chief architect, orchestrator, requirements owner, final synthesis | Verify every material claim against files, code, tests, or sources |
 
-Do not permanently assign a candidate by brand reputation alone. Run a small fixed benchmark of representative tasks and score:
+These assignments are provisional. Do not send sensitive credentials or private keys to any model. If the benchmark shows a different model performs better for a role, update the assignment and preserve the benchmark record.
+
+## Benchmark before permanent selection
+
+Run a small fixed benchmark of representative tasks and score:
 1. correctness against a known answer/test;
 2. code execution/test pass rate;
 3. missed edge cases;
