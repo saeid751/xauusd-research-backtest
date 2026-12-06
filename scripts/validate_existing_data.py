@@ -5,12 +5,16 @@ from __future__ import annotations
 import argparse
 import glob
 import json
+import sys
 from datetime import date, timezone
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from market_sessions import gap_report
 RAW = ROOT / "data" / "raw" / "dukascopy"
 OUT = ROOT / "reports" / "data_quality" / "existing_data_audit.json"
 OHLC = ["open", "high", "low", "close"]
@@ -100,7 +104,8 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
              "duplicates": duplicates, "invalid_ohlc_rows": invalid_count,
              "first_utc": data.index.min().isoformat(),
              "last_utc": data.index.max().isoformat(), "months_present": months,
-             "monthly_coverage": month_coverage}
+             "monthly_coverage": month_coverage,
+             "gap_analysis": gap_report(data.index)}
     return data, stats
 
 
@@ -157,6 +162,9 @@ def certification_errors(report: dict, sides: tuple[str, ...]) -> list[str]:
             problems.append(f"{side}: duplicate timestamps")
         if stats.get("invalid_ohlc_rows", 0):
             problems.append(f"{side}: invalid OHLC geometry")
+        gap = stats.get("gap_analysis") or {}
+        if gap.get("unexpected_over_threshold", 0):
+            problems.append(f"{side}: unclassified in-session gaps exceed {gap.get('review_threshold_minutes', 10)} missing minutes")
         if report.get("requested_months") and report["missing_months_by_side"].get(side):
             problems.append(f"{side}: requested months without any rows")
     alignment = report.get("bid_ask_alignment")
