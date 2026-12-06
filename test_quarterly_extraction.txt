@@ -1,0 +1,3 @@
+Test file for quarterly extraction foundation branch
+
+This is a test to verify GitHub integration works correctly for the yearly extraction foundation branch.
