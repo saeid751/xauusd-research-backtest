@@ -81,3 +81,32 @@ def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> d
         "review_threshold_minutes": review_threshold_minutes,
         "longest_unexpected": longest,
     }
+
+
+
+def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
+    """Return expected regular-session M1 slots over [start_utc, end_utc).
+
+    This is a conservative baseline calendar. It excludes the published daily
+    break and weekend closure, but does not assume exceptional holidays are
+    closed. Missing observations during such periods therefore remain visible
+    as incomplete bars rather than being silently filled.
+    """
+    start = pd.Timestamp(start_utc)
+    end = pd.Timestamp(end_utc)
+    if start.tzinfo is None or end.tzinfo is None:
+        raise ValueError("session calendar boundaries must be timezone-aware")
+    start = start.tz_convert("UTC").floor("min")
+    end = end.tz_convert("UTC").ceil("min")
+    if end <= start:
+        return pd.Series(dtype="int8")
+    index = pd.date_range(start, end, freq="1min", inclusive="left")
+    local = index.tz_convert(NEW_YORK)
+    weekday = local.dayofweek
+    minute_of_day = local.hour * 60 + local.minute
+    is_open = (
+        ((weekday <= 3) & ((minute_of_day < 17 * 60) | (minute_of_day >= 18 * 60)))
+        | ((weekday == 4) & (minute_of_day < 17 * 60))
+        | ((weekday == 6) & (minute_of_day >= 18 * 60))
+    )
+    return pd.Series(is_open.astype("int8"), index=index)
