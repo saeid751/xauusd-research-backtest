@@ -48,7 +48,7 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
         selected = []
         for raw_path in paths:
             name = Path(raw_path).name
-            match = re.search(r"-(\\d{4}-\\d{2}-\\d{2})-(\\d{4}-\\d{2}-\\d{2})\\.csv$", name)
+            match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", name)
             if not match:
                 selected.append(raw_path)
                 continue
