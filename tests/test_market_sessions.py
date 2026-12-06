@@ -25,9 +25,24 @@ class GoldSessionCalendarTests(unittest.TestCase):
         end = datetime.fromisoformat("2025-01-05T23:01:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end), "weekend")
 
-    def test_extended_us_holiday_closure_is_not_silently_accepted(self):
+    def test_gap_after_holiday_window_is_not_silently_accepted(self):
         start = datetime.fromisoformat("2025-01-20T22:00:00+00:00")
         end = datetime.fromisoformat("2025-01-21T02:00:00+00:00")
+        self.assertIsNone(is_expected_regular_closure(start, end))
+
+    def test_federal_holiday_extended_closure_is_expected(self):
+        start = datetime.fromisoformat("2025-11-27T17:59:00+00:00")
+        end = datetime.fromisoformat("2025-11-27T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday")
+
+    def test_observed_friday_holiday_extends_weekend_closure(self):
+        start = datetime.fromisoformat("2021-12-31T17:59:00+00:00")
+        end = datetime.fromisoformat("2022-01-02T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday_weekend")
+
+    def test_good_friday_is_not_silently_assumed_to_be_a_federal_holiday(self):
+        start = datetime.fromisoformat("2025-04-18T16:59:00+00:00")
+        end = datetime.fromisoformat("2025-04-18T22:01:00+00:00")
         self.assertIsNone(is_expected_regular_closure(start, end))
 
     def test_mid_session_gap_over_threshold_is_reported(self):
@@ -59,6 +74,12 @@ class GoldSessionCalendarTests(unittest.TestCase):
             pd.Timestamp("2025-01-04T00:00:00Z"),
             pd.Timestamp("2025-01-05T00:00:00Z"))
         self.assertEqual(int(expected.sum()), 0)
+
+    def test_federal_holiday_has_five_hour_regular_session_extension(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-01-20T00:00:00Z"),
+            pd.Timestamp("2025-01-21T00:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1140)
 
 
 if __name__ == "__main__":
