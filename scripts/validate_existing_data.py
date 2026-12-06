@@ -6,6 +6,7 @@ import argparse
 import glob
 import hashlib
 import json
+import re
 import sys
 from datetime import date, timezone
 from pathlib import Path
@@ -43,6 +44,19 @@ def month_keys(start: date, end: date) -> list[str]:
 
 def load_side(side: str, start: date | None = None, end: date | None = None) -> tuple[pd.DataFrame | None, dict]:
     paths = sorted(glob.glob(str(RAW / side / "*.csv")))
+    if start is not None and end is not None:
+        selected = []
+        for raw_path in paths:
+            name = Path(raw_path).name
+            match = re.search(r"-(\\d{4}-\\d{2}-\\d{2})-(\\d{4}-\\d{2}-\\d{2})\\.csv$", name)
+            if not match:
+                selected.append(raw_path)
+                continue
+            file_start = date.fromisoformat(match.group(1))
+            file_end = date.fromisoformat(match.group(2))
+            if file_end > start and file_start < end:
+                selected.append(raw_path)
+        paths = selected
     frames, files, errors = [], [], []
     for path in paths:
         entry = {"file": Path(path).name}
