@@ -63,7 +63,7 @@ class DownloadClassificationTests(unittest.TestCase):
                 for i in range(12):
                     p = 2600 + i
                     lines.append(f"{1735689600000 + i * 60000},{p},{p + 1},{p - 1},{p + 0.5}")
-                (workdir / "partial.csv").write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+                (workdir / "partial.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
                 return subprocess.CompletedProcess(
                     args=["dukascopy-node"], returncode=1, stdout="",
                     stderr="empty dataset after a failed request")
