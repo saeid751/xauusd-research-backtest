@@ -7,7 +7,6 @@ Date end is exclusive and all dates are interpreted as UTC.
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -120,17 +119,20 @@ def main() -> int:
         "start_utc_inclusive": start.isoformat(), "end_utc_exclusive": end.isoformat(),
         "sides": args.sides, "run_id_utc": run_id, "monthly_results": monthly_results,
         "merged_build_exit_code": build_exit, "strict_audit_exit_code": audit_exit,
-        "certified": build_exit == 0 and audit_exit == 0,
+        "strict_checks_passed": build_exit == 0 and audit_exit == 0,
+        "archive_certified": False,
+        "certification_limit": "No validated session-calendar denominator yet; row counts and timestamp boundaries are audited, but complete expected-minute coverage is not certified.",
         "monthly_manifest_directory": str(monthly_manifests.relative_to(ROOT)),
     }
     summary_file = run_root / "freebuff_run_summary.json"
     summary_file.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print("\nFINAL SUMMARY")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    if not summary["certified"]:
+    if not summary["strict_checks_passed"]:
         print("NOT CERTIFIED: inspect failed/NO_DATA months and audit blockers. Do not start strategy backtests.")
         return 2
-    print("STRICT ARCHIVE AUDIT: no certification blockers detected.")
+    print("STRUCTURAL STRICT CHECKS PASSED.")
+    print("ARCHIVE COMPLETENESS IS NOT CERTIFIED: expected tradable-minute coverage still requires a validated session/holiday calendar.")
     return 0
 
 
