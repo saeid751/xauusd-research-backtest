@@ -7,8 +7,6 @@ on:
       - "scripts/plan_months.py"
       - "scripts/validate_existing_data.py"
       - "scripts/freebuff_xauusd_yearly.py"
-      - "scripts/validate_existing_data.py"
-      - "scripts/freebuff_xauusd_yearly.py"
       - ".github/workflows/xauusd-monthly-extraction.yml"
       - "tests/**"
       - ".github/workflows/test-extraction.yml"
@@ -19,6 +17,9 @@ on:
     paths:
       - "scripts/download_xauusd.py"
       - "scripts/plan_months.py"
+      - "scripts/validate_existing_data.py"
+      - "scripts/freebuff_xauusd_yearly.py"
+      - ".github/workflows/xauusd-monthly-extraction.yml"
       - "tests/**"
       - ".github/workflows/test-extraction.yml"
 
