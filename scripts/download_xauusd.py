@@ -342,7 +342,13 @@ def main() -> int:
     logging.info("Manifest: %s", REPORTS / "xauusd_data_manifest.json")
     logging.info("status=%s failed=%d missing=%d no_data=%d",
                  manifest["status"], len(failures), len(real_missing), len(no_data_months))
-    if args.strict and (failures or real_missing):
+    # A requested month with no rows is not proof of a complete archive.
+    # It may be a provider outage, a transient empty response, or a coverage hole.
+    # Keep NO_DATA visible in the manifest, but fail strict certification until
+    # the operator has independently reviewed and explicitly accepted that window.
+    if args.strict and (failures or real_missing or no_data_months):
+        logging.error("Strict validation failed: failures=%d missing=%d no_data=%d",
+                      len(failures), len(real_missing), len(no_data_months))
         return 2
     return 0
 
