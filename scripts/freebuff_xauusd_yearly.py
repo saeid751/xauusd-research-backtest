@@ -63,9 +63,22 @@ def main() -> int:
     if not args.confirm_download:
         parser.error("No download started. Re-run with --confirm-download only after reviewing the plan.")
 
-    missing = [str(p) for p in (DOWNLOADER, VALIDATOR) if not p.is_file()]
+    missing = [str(p) for p in (DOWNLOADER, VALIDATOR, ROOT / "market_sessions.py")
+               if not p.is_file()]
     if missing:
         print("Required project files are missing:", *missing, sep="\n", file=sys.stderr)
+        return 2
+    if sys.version_info < (3, 11):
+        print(f"Python 3.11+ is required; found {sys.version.split()[0]}", file=sys.stderr)
+        return 2
+    if any(shutil.which(name) is None for name in ("node", "npm", "npx")):
+        print("Node.js 20+, npm and npx are required and must be on PATH.", file=sys.stderr)
+        return 2
+    node_check = subprocess.run(["node", "--version"], capture_output=True, text=True, check=False)
+    node_match = re.match(r"v?(\d+)\.", node_check.stdout.strip())
+    if node_check.returncode != 0 or not node_match or int(node_match.group(1)) < 20:
+        print(f"Node.js 20+ is required; reported version: {node_check.stdout.strip()!r}",
+              file=sys.stderr)
         return 2
     try:
         import pandas  # noqa: F401
