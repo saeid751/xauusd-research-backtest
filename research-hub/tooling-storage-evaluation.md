@@ -67,6 +67,17 @@ Model capability and agent capability must be assessed separately. A strong mode
 
 These assignments are hypotheses. No candidate has yet passed a blinded, same-task benchmark on this repository.
 
+## Additional XAUUSD data-source alternatives
+
+| Candidate | Publicly stated coverage | Strength | Limitation / acceptance gate |
+|---|---|---|---|
+| EV Trading Labs historical OHLCV catalogue | XAUUSD listed for 2003–2026; M1, M5, M15, H1, H4, D1; 144 yearly files; catalogue reports 247.7 MB for XAUUSD across its listed files | Free with attribution; yearly compressed JSON; fields include Bid OHLC and Ask OHLC; M1/current-year files require a free account | The publisher says the data is aggregated from Dukascopy ticks. It is therefore a useful alternate packaging and cross-check, not an independent market feed. Validate one year, exact timestamps, bid/ask schema, gaps, and aggregation boundaries. Clarify whether its stated attribution license permits private cloud archival before uploading elsewhere. |
+| Hugging Face XAU/USD tick dataset (CarlosSilva1) | Dataset card reports May 2021–May 2026, 286.8M rows, 2.65 GB | Dataset card declares CC-BY-4.0 and permits reuse with attribution | It is reconstructed from a broker feed, not Dukascopy; venue/feed differs. Treat only as a secondary comparison source after inspecting provenance, file hashes, and coverage. |
+| TrueFX historical data | Official terms describe historical FX data for internal viewing/analysis | Potential independent institutional-liquidity comparison for FX | Terms explicitly prohibit transmitting, distributing, or publishing downloaded price data. XAUUSD historical availability was not verified. Not a storage/redistribution workaround. |
+| LiteFinance MT5 history | Broker-provided instrument history, subject to the user's account/server and terminal availability | Useful later to compare the actual execution feed against Dukascopy-derived history | Not a substitute for a verified long-span archive; historical depth and export access need checking in the actual terminal. |
+
+**Important:** A third-party data catalogue's code license, a downloader's MIT license, or a dataset author's declared license does not automatically grant rights to the underlying market quotes. Keep source, packaging software, and market-data rights separate in the manifest.
+
 ## Storage comparison
 
 | Option | Current official limit/terms found | Fit for this project |
@@ -106,7 +117,7 @@ Reject a candidate that claims tests passed without execution evidence, changes 
 1. Run the newly added regression tests in the actual project environment and review the patch.
 2. Merge the audit fix only after tests pass.
 3. Verify Kaggle account access and private Dataset creation; do not upload the archive yet.
-4. **Blocking legal gate:** obtain written clarification from Dukascopy on whether privately storing downloaded historical quotes in a third-party private cloud Dataset is allowed. The published terms restrict redistribution/publication and describe the download license as personal, non-commercial use; do not upload to Kaggle/R2/other third-party storage until this is resolved.
+4. **Blocking legal gate:** obtain written clarification from Dukascopy on whether privately storing downloaded historical quotes in a third-party private cloud Dataset is allowed. The published terms restrict redistribution/publication and describe the download license as personal, non-commercial use; do not upload Dukascopy-derived files to Kaggle/R2/other third-party storage until this is resolved. Separately confirm EV Trading Labs' stated attribution license covers private cloud archival of its repackaged files.
 5. If Kaggle passes, prepare a separate workflow that uploads one approved monthly archive to a private Dataset and verifies the returned version and SHA-256.
 6. Keep the current monthly extraction workflow unchanged until the storage test passes.
 7. Only after the January test is durably stored and independently re-downloaded should larger extraction ranges be considered.
@@ -122,6 +133,10 @@ Reject a candidate that claims tests passed without execution evidence, changes 
 - Kaggle Notebooks: https://www.kaggle.com/docs/notebooks
 - Kaggle Datasets: https://www.kaggle.com/docs/datasets
 - Cloudflare R2 pricing: https://developers.cloudflare.com/r2/pricing/
+- EV Trading Labs XAUUSD catalogue and attribution statement: https://evtradelabs.com/data
+- EV Trading Labs publisher/about page: https://evtradelabs.com/about
+- TrueFX terms: https://www.truefx.com/truefx-terms-and-conditions/
+- Hugging Face XAUUSD tick dataset: https://huggingface.co/datasets/CarlosSilva1/xauusd-ticks
 - OpenAI Codex plan access: https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
 - OpenAI GPT-6.2 Astra announcement: https://openai.com/index/introducing-gpt-6-2-astra-sol/
 - OpenAI GPT-6 Luna model: https://developers.openai.com/api/docs/models/gpt-6-luna
