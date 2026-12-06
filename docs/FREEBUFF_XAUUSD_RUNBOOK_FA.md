@@ -16,13 +16,19 @@
 
 ## نصب وابستگی‌ها
 
-از ریشه مخزن اجرا کنید:
+ابتدا فقط وضعیت موجود را بررسی کنید تا نصب تکراری یا دانلود غیرضروری رخ ندهد:
+
+```bash
+python --version
+node --version
+npm --version
+python -c "import pandas, pyarrow; print('pandas', pandas.__version__); print('pyarrow', pyarrow.__version__)"
+```
+
+فقط اگر دستور آخر به‌دلیل نبودن یکی از وابستگی‌ها خطا داد، از ریشه مخزن اجرا کنید:
 
 ```bash
 python -m pip install -r requirements.txt
-node --version
-npm --version
-python --version
 ```
 
 اسکریپت وجود pandas، pyarrow، node و npx را قبل از شروع دانلود کنترل می‌کند. اولین فراخوانی npx ممکن است نیازمند دریافت نسخه ثابت dukascopy-node باشد.
