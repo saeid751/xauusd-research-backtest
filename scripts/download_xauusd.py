@@ -13,6 +13,7 @@ Design rules (see docs/DATA_POLICY.md):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import shutil
@@ -145,11 +146,24 @@ def download_month(side: str, a: date, b: date, retries: int, delay: float) -> t
     return last
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def read_side(side: str):
     files = sorted((RAW / side).glob("*.csv"))
     frames, failures = [], []
+    raw_file_integrity = []
     for path in files:
         size = path.stat().st_size
+        raw_file_integrity.append({
+            "file": str(path.relative_to(ROOT)), "bytes": size,
+            "sha256": sha256_file(path),
+        })
         if size == 0:
             failures.append({"file": str(path), "error": "zero-byte file ignored"})
             continue
@@ -184,7 +198,8 @@ def read_side(side: str):
         REPORTS.mkdir(parents=True, exist_ok=True)
         data.loc[invalid].to_csv(REPORTS / f"xauusd_{side}_invalid_rows.csv")
         data = data.loc[~invalid]
-    stats = {"side": side, "files_found": len(files), "read_failures": failures,
+    stats = {"side": side, "files_found": len(files), "raw_file_integrity": raw_file_integrity,
+             "read_failures": failures,
              "duplicates_removed": duplicates, "invalid_rows_removed": invalid_count,
              "rows": int(len(data)), "first_timestamp_utc": data.index.min().isoformat(),
              "last_timestamp_utc": data.index.max().isoformat()}
