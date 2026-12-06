@@ -8,6 +8,7 @@ on:
       - "scripts/validate_existing_data.py"
       - "scripts/freebuff_xauusd_yearly.py"
       - "market_sessions.py"
+      - "requirements.txt"
       - ".github/workflows/xauusd-monthly-extraction.yml"
       - "tests/**"
       - ".github/workflows/test-extraction.yml"
