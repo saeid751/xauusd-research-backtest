@@ -33,6 +33,18 @@ class MonthRangeTests(unittest.TestCase):
         self.assertEqual(len(ranges), 12)
 
 
+class MonthlyFileRangeSelectionTests(unittest.TestCase):
+    def test_overlapping_month_file_is_selected(self):
+        path = Path("xauusd-m1-bid-2025-01-01-2025-02-01.csv")
+        self.assertTrue(module._file_overlaps_range(
+            path, date(2025, 1, 15), date(2025, 2, 1)))
+
+    def test_non_overlapping_month_file_is_skipped(self):
+        path = Path("xauusd-m1-bid-2024-12-01-2025-01-01.csv")
+        self.assertFalse(module._file_overlaps_range(
+            path, date(2025, 1, 1), date(2025, 2, 1)))
+
+
 class DownloadClassificationTests(unittest.TestCase):
     def run_mock_download(self, stdout, stderr="", returncode=0):
         with tempfile.TemporaryDirectory() as tmp:
