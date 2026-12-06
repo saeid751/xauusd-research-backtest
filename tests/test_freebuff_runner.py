@@ -49,6 +49,15 @@ class FreebuffMonthPlannerTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, 2)
         run_mock.assert_not_called()
 
+    def test_m1_request_before_provider_history_is_rejected(self):
+        argv = ["freebuff_xauusd_yearly.py", "--start", "2003-05-04",
+                "--end", "2004-05-04", "--plan-only"]
+        with patch("sys.argv", argv), patch.object(runner, "run") as run_mock:
+            with self.assertRaises(SystemExit) as raised:
+                runner.main()
+        self.assertEqual(raised.exception.code, 2)
+        run_mock.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
