@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -73,10 +74,6 @@ def main() -> int:
         print(f"Python dependency check failed: {exc}", file=sys.stderr)
         print("Install the repository requirements before running this script.", file=sys.stderr)
         return 2
-    if shutil.which("node") is None or shutil.which("npx") is None:
-        print("Node.js and npm/npx are required; neither is installed or on PATH.", file=sys.stderr)
-        return 2
-
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run_root = ROOT / "reports" / "freebuff" / "runs" / run_id
     monthly_manifests = run_root / "monthly_manifests"
