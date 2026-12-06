@@ -159,8 +159,12 @@ jobs:
         env:
           START: ${{ inputs.start }}
           END: ${{ inputs.end }}
+          SIDES: ${{ inputs.sides }}
         run: |
-          python scripts/download_xauusd.py --no-download --start "$START" --end "$END"
+          # Import each isolated month's status manifest so NO_DATA is not
+          # misreported as a missing file during the merged no-download build.
+          python scripts/download_xauusd.py --no-download --start "$START" --end "$END" \
+            --sides $SIDES --import-manifests monthly --strict
           python scripts/validate_existing_data.py
 
       - name: Write run summary
