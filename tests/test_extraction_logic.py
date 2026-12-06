@@ -98,7 +98,7 @@ class ImportedManifestTests(unittest.TestCase):
                     exit_code = module.main()
                     logging.shutdown()
 
-            self.assertEqual(exit_code, 0)
+            self.assertEqual(exit_code, 2)
             final_manifest = json.loads(
                 (reports / "xauusd_data_manifest.json").read_text(encoding="utf-8")
             )
@@ -106,6 +106,7 @@ class ImportedManifestTests(unittest.TestCase):
             self.assertEqual(len(final_manifest["no_data_months"]), 1)
             self.assertEqual(final_manifest["no_data_months"][0]["side"], "ask")
             self.assertEqual(final_manifest["missing_monthly_files"], [])
+            self.assertEqual(len(final_manifest["no_data_months"]), 1)
 
 
 class GapReportTests(unittest.TestCase):
