@@ -174,12 +174,15 @@ def gap_report(canonical: pd.DataFrame) -> dict[str, Any]:
         return {"gaps_over_10_minutes": 0, "gaps_over_1_hour": 0, "gaps_over_1_day": 0,
                 "max_gap_hours": None, "largest_gaps": [], "classification": "NOT_CLASSIFIED"}
     idx = canonical.index
-    seconds = idx.to_series().diff().dt.total_seconds().dropna()
-    positions = np.flatnonzero(seconds.to_numpy() > 600)
+    # Keep the diff Series aligned to the destination timestamp. Dropping its
+    # first NaN before calculating positions shifts every gap by one row.
+    deltas = idx.to_series().diff().dt.total_seconds()
+    gap_positions = np.flatnonzero(deltas.to_numpy() > 600)
     largest = []
-    for pos in sorted(positions, key=lambda p: seconds.iloc[p], reverse=True)[:100]:
+    for pos in sorted(gap_positions, key=lambda p: deltas.iloc[p], reverse=True)[:100]:
         largest.append({"from_utc": idx[pos - 1].isoformat(), "to_utc": idx[pos].isoformat(),
-                        "duration_minutes": float(seconds.iloc[pos] / 60)})
+                        "duration_minutes": float(deltas.iloc[pos] / 60)})
+    seconds = deltas.dropna()
     return {"gaps_over_10_minutes": int((seconds > 600).sum()),
             "gaps_over_1_hour": int((seconds > 3600).sum()),
             "gaps_over_1_day": int((seconds > 86400).sum()),
