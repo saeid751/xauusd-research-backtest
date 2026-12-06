@@ -77,12 +77,13 @@ def is_valid_file(path: Path) -> bool:
 
 
 def _run_cli(side: str, a: date, b: date, workdir: Path) -> subprocess.CompletedProcess:
-    cmd = ["npx", "--yes", "dukascopy-node", "-i", "xauusd",
+    cmd = ["npx", "--yes", "dukascopy-node@1.52.0", "-i", "xauusd",
            "-from", a.isoformat(), "-to", b.isoformat(), "-t", "m1",
            "-p", side, "-f", "csv", "-v", "-dir", str(workdir),
            "--cache", "--cache-path", str(RAW / ".cache"),
-           "--retries", "3", "--batch-pause", "1500",
-           "--retry-on-empty", "--no-fail-after-retries"]
+           "--retries", "3", "--rate-limit-retries", "3",
+           "--batch-size", "5", "--batch-pause", "1500",
+           "--retry-on-empty"]
     return subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True)
 
 
@@ -245,6 +246,8 @@ def main() -> int:
                         help="Exclusive UTC date; defaults to today (current day never included)")
     parser.add_argument("--sides", nargs="+", choices=["bid", "ask"], default=["bid", "ask"])
     parser.add_argument("--no-download", action="store_true", help="Only rebuild outputs from existing raw files")
+    parser.add_argument("--download-only", action="store_true",
+                        help="Download and write the manifest without rebuilding all historical timeframes")
     parser.add_argument("--retries", type=int, default=3, help="Attempts per month (default 3)")
     parser.add_argument("--retry-delay", type=float, default=5.0, help="Base backoff seconds")
     parser.add_argument("--strict", action="store_true",
@@ -255,6 +258,8 @@ def main() -> int:
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     if start >= end:
         parser.error("--start must be earlier than --end")
+    if args.no_download and args.download_only:
+        parser.error("--no-download and --download-only cannot be used together")
     setup_logging()
     RAW.mkdir(parents=True, exist_ok=True)
     REPORTS.mkdir(parents=True, exist_ok=True)
@@ -306,19 +311,20 @@ def main() -> int:
                 "generated_at_utc": datetime.now(timezone.utc).isoformat(), "sides": {}}
 
     side_frames = {}
-    for side in args.sides:
-        frame, stats = read_side(side)
-        if frame is None:
+    if not args.download_only:
+        for side in args.sides:
+            frame, stats = read_side(side)
+            if frame is None:
+                manifest["sides"][side] = stats
+                logging.error("No usable raw %s data found", side)
+                continue
+            stats["timeframes"] = resample_side(frame, side)
+            stats["monthly_rows"] = monthly_coverage(frame)
+            stats["gap_analysis"] = gap_report(frame.index)
             manifest["sides"][side] = stats
-            logging.error("No usable raw %s data found", side)
-            continue
-        stats["timeframes"] = resample_side(frame, side)
-        stats["monthly_rows"] = monthly_coverage(frame)
-        stats["gap_analysis"] = gap_report(frame.index)
-        manifest["sides"][side] = stats
-        side_frames[side] = frame
+            side_frames[side] = frame
 
-    if "bid" in side_frames and "ask" in side_frames:
+    if not args.download_only and "bid" in side_frames and "ask" in side_frames:
         aligned = side_frames["ask"][["close"]].join(
             side_frames["bid"][["close"]], how="inner", lsuffix="_ask", rsuffix="_bid")
         aligned["close_spread"] = aligned["close_ask"] - aligned["close_bid"]
