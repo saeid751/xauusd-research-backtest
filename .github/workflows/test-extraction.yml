@@ -5,6 +5,8 @@ on:
     paths:
       - "scripts/download_xauusd.py"
       - "scripts/plan_months.py"
+      - "scripts/validate_existing_data.py"
+      - ".github/workflows/xauusd-monthly-extraction.yml"
       - "tests/**"
       - ".github/workflows/test-extraction.yml"
   push:
