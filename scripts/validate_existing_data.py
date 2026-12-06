@@ -28,7 +28,7 @@ def month_keys(start: date, end: date) -> list[str]:
     return result
 
 
-def load_side(side: str) -> tuple[pd.DataFrame | None, dict]:
+def load_side(side: str, start: date | None = None, end: date | None = None) -> tuple[pd.DataFrame | None, dict]:
     paths = sorted(glob.glob(str(RAW / side / "*.csv")))
     frames, files, errors = [], [], []
     for path in paths:
@@ -70,6 +70,14 @@ def load_side(side: str) -> tuple[pd.DataFrame | None, dict]:
                       "duplicates": 0, "invalid_ohlc_rows": 0, "months_present": []}
 
     raw = pd.concat(frames, ignore_index=True).sort_values("ts")
+    if start is not None and end is not None:
+        lower = pd.Timestamp(start, tz="UTC")
+        upper = pd.Timestamp(end, tz="UTC")
+        raw = raw[(raw["ts"] >= lower) & (raw["ts"] < upper)]
+    if raw.empty:
+        return None, {"files": files, "rows": 0, "errors": errors,
+                      "duplicates": 0, "invalid_ohlc_rows": 0, "months_present": [],
+                      "monthly_coverage": {}}
     duplicates = int(raw.duplicated("ts").sum())
     data = raw.drop_duplicates("ts", keep="last").set_index("ts").sort_index()
     invalid = ((data[OHLC] <= 0).any(axis=1)
@@ -104,7 +112,7 @@ def audit(start: date | None = None, end: date | None = None,
               "sides": {}}
     loaded = {}
     for side in sides:
-        frame, stats = load_side(side)
+        frame, stats = load_side(side, start, end)
         report["sides"][side] = stats
         if frame is not None:
             loaded[side] = frame
