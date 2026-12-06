@@ -1,14 +1,14 @@
 """UTC timestamp-gap classification using Dukascopy XAUUSD trading sessions.
 
-Gold's published regular session is 18:00-17:00 America/New_York,
-Sunday through Friday, with a daily 17:00-18:00 New York break.
-The Friday closure continues until Sunday 18:00. DST is handled by zoneinfo.
-Exceptional holiday closures are deliberately NOT auto-accepted; they remain
-visible as unclassified gaps for manual review.
+Regular XAUUSD hours: Sunday 18:00 through Friday 17:00 America/New_York,
+with a daily 17:00-18:00 break. On US federal holidays, Dukascopy's published
+schedule adds a 13:00-17:00 New York closure before the regular break.
+The federal-holiday dates are a documented proxy based on OPM's calendar;
+unlisted/special closures remain unclassified for manual review.
 """
 from __future__ import annotations
 
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -17,12 +17,71 @@ NEW_YORK = ZoneInfo("America/New_York")
 UTC = ZoneInfo("UTC")
 
 
+def _nth_weekday(year: int, month: int, weekday: int, occurrence: int) -> date:
+    first = date(year, month, 1)
+    return first + timedelta(days=(weekday - first.weekday()) % 7 + 7 * (occurrence - 1))
+
+
+def _last_weekday(year: int, month: int, weekday: int) -> date:
+    if month == 12:
+        last = date(year, 12, 31)
+    else:
+        last = date(year, month + 1, 1) - timedelta(days=1)
+    return last - timedelta(days=(last.weekday() - weekday) % 7)
+
+
+def _observed(day: date) -> date:
+    if day.weekday() == 5:
+        return day - timedelta(days=1)
+    if day.weekday() == 6:
+        return day + timedelta(days=1)
+    return day
+
+
+def us_federal_holidays(year: int) -> set[date]:
+    """Federal holiday dates plus OPM-style observed dates; Juneteenth from 2021."""
+    actual = {
+        date(year, 1, 1),
+        _nth_weekday(year, 1, 0, 3),       # Martin Luther King Jr. Day
+        _nth_weekday(year, 2, 0, 3),       # Washington's Birthday
+        _last_weekday(year, 5, 0),         # Memorial Day
+        date(year, 7, 4),
+        _nth_weekday(year, 9, 0, 1),       # Labor Day
+        _nth_weekday(year, 10, 0, 2),      # Columbus Day
+        date(year, 11, 11),                # Veterans Day
+        _nth_weekday(year, 11, 3, 4),      # Thanksgiving
+        date(year, 12, 25),
+    }
+    if year >= 2021:
+        actual.add(date(year, 6, 19))      # Juneteenth
+    result = set(actual)
+    result.update(_observed(day) for day in actual)
+    return result
+
+
+def _holiday_set(first_year: int, last_year: int) -> set[date]:
+    holidays: set[date] = set()
+    for year in range(first_year, last_year + 1):
+        holidays.update(us_federal_holidays(year))
+    return holidays
+
+
 def _closure_windows(start: datetime, end: datetime):
     local_start = start.astimezone(NEW_YORK).date() - timedelta(days=1)
     local_end = end.astimezone(NEW_YORK).date() + timedelta(days=1)
+    holidays = _holiday_set(local_start.year - 1, local_end.year + 1)
     day = local_start
     while day <= local_end:
-        if day.weekday() in (0, 1, 2, 3):
+        if day in holidays and day.weekday() in (0, 1, 2, 3):
+            close_start = datetime.combine(day, time(13, 0), NEW_YORK)
+            close_end = datetime.combine(day, time(18, 0), NEW_YORK)
+            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday"
+        elif day in holidays and day.weekday() == 4:
+            sunday = day + timedelta(days=2)
+            close_start = datetime.combine(day, time(13, 0), NEW_YORK)
+            close_end = datetime.combine(sunday, time(18, 0), NEW_YORK)
+            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday_weekend"
+        elif day.weekday() in (0, 1, 2, 3):
             close_start = datetime.combine(day, time(17, 0), NEW_YORK)
             close_end = datetime.combine(day, time(18, 0), NEW_YORK)
             yield close_start.astimezone(UTC), close_end.astimezone(UTC), "daily_break"
@@ -83,14 +142,12 @@ def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> d
     }
 
 
-
 def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
     """Return expected regular-session M1 slots over [start_utc, end_utc).
 
-    This is a conservative baseline calendar. It excludes the published daily
-    break and weekend closure, but does not assume exceptional holidays are
-    closed. Missing observations during such periods therefore remain visible
-    as incomplete bars rather than being silently filled.
+    Daily breaks, weekends and OPM federal-holiday closures are excluded.
+    The federal-holiday calendar is a proxy; other special closures are not
+    assumed and therefore remain visible as incomplete bars.
     """
     start = pd.Timestamp(start_utc)
     end = pd.Timestamp(end_utc)
@@ -109,4 +166,8 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
         | ((weekday == 4) & (minute_of_day < 17 * 60))
         | ((weekday == 6) & (minute_of_day >= 18 * 60))
     )
+    holidays = _holiday_set(local[0].year - 1, local[-1].year + 1)
+    holiday_mask = pd.Index(local.date).isin(holidays)
+    holiday_closure = holiday_mask & (minute_of_day >= 13 * 60) & (minute_of_day < 18 * 60)
+    is_open = is_open & ~holiday_closure
     return pd.Series(is_open.astype("int8"), index=index)
