@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from market_sessions import gap_report, is_expected_regular_closure
+from market_sessions import gap_report, is_expected_regular_closure, session_open_minute_series
 
 UTC = ZoneInfo("UTC")
 
@@ -47,6 +47,18 @@ class GoldSessionCalendarTests(unittest.TestCase):
         result = gap_report(index)
         self.assertEqual(result["expected_closure_runs"], 1)
         self.assertEqual(result["unexpected_over_threshold"], 0)
+
+    def test_regular_monday_has_1380_expected_trading_minutes(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-01-06T00:00:00Z"),
+            pd.Timestamp("2025-01-07T00:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1380)
+
+    def test_saturday_has_no_expected_trading_minutes(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-01-04T00:00:00Z"),
+            pd.Timestamp("2025-01-05T00:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
 
 
 if __name__ == "__main__":
