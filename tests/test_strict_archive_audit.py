@@ -19,7 +19,7 @@ class StrictArchiveAuditTests(unittest.TestCase):
         rows = ["timestamp,open,high,low,close"]
         for ts, price in zip(timestamps, prices):
             rows.append(f"{ts},{price},{price + 0.2},{price - 0.2},{price + 0.1}")
-        path.write_text("\\n".join(rows) + "\\n", encoding="utf-8")
+        path.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     def test_exact_bid_ask_timestamp_alignment_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -61,7 +61,7 @@ class StrictArchiveAuditTests(unittest.TestCase):
             path = root / "bid" / "bad.csv"
             path.parent.mkdir(parents=True)
             path.write_text(
-                "timestamp,open,high,low,close\\n1735689600000,2600,2590,2595,2601\\n",
+                "timestamp,open,high,low,close\n1735689600000,2600,2590,2595,2601\n",
                 encoding="utf-8")
             with patch.object(audit_module, "RAW", root):
                 report = audit_module.audit(sides=("bid",))
