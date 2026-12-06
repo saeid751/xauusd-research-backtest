@@ -1,3 +1,7 @@
+# CI validation run: verifies the known-good baseline rebuild
+# (fix/rebuild-from-known-good) still passes the regression suite on Python 3.11 and 3.12.
+# This workflow file is listed in its own paths filter, so this comment-only edit
+# is what triggers the run; no command, version, dependency, matrix, trigger or logic is changed.
 name: Extraction regression tests
 
 on:
