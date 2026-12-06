@@ -1,6 +1,7 @@
 from datetime import date
 import importlib.util
 import json
+import logging
 import unittest
 from unittest.mock import patch
 import subprocess
@@ -72,7 +73,7 @@ class ImportedManifestTests(unittest.TestCase):
             for i in range(30):
                 price = 2600 + i / 10
                 rows.append(f"{base_ms + i * 60000},{price},{price + 0.2},{price - 0.2},{price + 0.1}")
-            bid_file.write_text("\\n".join(rows) + "\\n", encoding="utf-8")
+            bid_file.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
             monthly_dir = root / "monthly" / "xauusd-raw-2025-01" / "reports" / "data_quality"
             monthly_dir.mkdir(parents=True)
@@ -95,6 +96,7 @@ class ImportedManifestTests(unittest.TestCase):
                     "--import-manifests", str(root / "monthly"), "--strict",
                 ]):
                     exit_code = module.main()
+                    logging.shutdown()
 
             self.assertEqual(exit_code, 0)
             final_manifest = json.loads(
