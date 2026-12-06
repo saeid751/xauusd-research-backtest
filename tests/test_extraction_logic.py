@@ -1,6 +1,9 @@
 from datetime import date
 import importlib.util
 import unittest
+from unittest.mock import patch
+import subprocess
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -26,6 +29,28 @@ class MonthRangeTests(unittest.TestCase):
     def test_year_is_twelve_months(self):
         ranges = list(module.month_ranges(date(2025, 1, 1), date(2026, 1, 1)))
         self.assertEqual(len(ranges), 12)
+
+
+class DownloadClassificationTests(unittest.TestCase):
+    def run_mock_download(self, stdout, stderr="", returncode=0):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(module, "RAW", Path(tmp)):
+                completed = subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=returncode,
+                    stdout=stdout, stderr=stderr
+                )
+                with patch.object(module, "_run_cli", return_value=completed):
+                    return module.attempt_download(
+                        "bid", date(2025, 1, 1), date(2025, 2, 1)
+                    )
+
+    def test_silent_success_without_csv_is_not_confirmed_no_data(self):
+        status, _ = self.run_mock_download("")
+        self.assertEqual(status, module.STATUS_FAILED)
+
+    def test_explicit_empty_dataset_is_classified_as_no_data(self):
+        status, _ = self.run_mock_download("Error: empty dataset")
+        self.assertEqual(status, module.STATUS_NO_DATA)
 
 
 class GapReportTests(unittest.TestCase):
