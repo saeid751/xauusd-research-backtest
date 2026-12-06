@@ -32,6 +32,9 @@ class StrictArchiveAuditTests(unittest.TestCase):
             self.assertEqual(report["bid_ask_alignment"]["bid_only_timestamps"], 0)
             self.assertEqual(report["bid_ask_alignment"]["ask_only_timestamps"], 0)
             self.assertEqual(audit_module.certification_errors(report, ("bid", "ask")), [])
+            for side in ("bid", "ask"):
+                self.assertEqual(len(report["sides"][side]["files"][0]["sha256"]), 64)
+                self.assertEqual(report["sides"][side]["monthly_coverage"]["2025-01"]["rows"], 2)
 
     def test_bid_ask_timestamp_mismatch_blocks_certification(self):
         with tempfile.TemporaryDirectory() as tmp:
