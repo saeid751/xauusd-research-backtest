@@ -54,6 +54,26 @@ class DownloadClassificationTests(unittest.TestCase):
         status, _ = self.run_mock_download("Error: empty dataset")
         self.assertEqual(status, module.STATUS_NO_DATA)
 
+    def test_partial_csv_from_nonzero_cli_exit_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp)
+            def failed_cli(side, a, b, workdir):
+                workdir.mkdir(parents=True, exist_ok=True)
+                lines = ["timestamp,open,high,low,close"]
+                for i in range(12):
+                    p = 2600 + i
+                    lines.append(f"{1735689600000 + i * 60000},{p},{p + 1},{p - 1},{p + 0.5}")
+                (workdir / "partial.csv").write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+                return subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=1, stdout="",
+                    stderr="empty dataset after a failed request")
+            with patch.object(module, "RAW", raw), patch.object(module, "_run_cli", side_effect=failed_cli):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1))
+            self.assertEqual(status, module.STATUS_FAILED)
+            self.assertIn("partial CSV", detail)
+            self.assertFalse(module.expected_file("bid", date(2025, 1, 1), date(2025, 2, 1)).exists())
+
 
 class ImportedManifestTests(unittest.TestCase):
     def test_no_data_month_is_preserved_in_no_download_build(self):
