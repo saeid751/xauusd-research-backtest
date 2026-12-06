@@ -96,7 +96,8 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
         if result.stdout:
             logging.info(result.stdout[-2000:])
         produced = [p for p in sorted(workdir.glob("*.csv")) if is_valid_file(p)]
-        if produced:
+        # Never accept a partial CSV from a failed CLI process as a complete month.
+        if produced and result.returncode == 0:
             target = expected_file(side, a, b)
             target.parent.mkdir(parents=True, exist_ok=True)
             if target.exists():
@@ -105,9 +106,11 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
             return STATUS_OK, f"{target.stat().st_size} bytes"
         combined = f"{result.stdout}\n{result.stderr}".lower()
         empty_markers = ("empty dataset", "no data", "empty response")
-        if any(m in combined for m in empty_markers):
+        if result.returncode == 0 and any(m in combined for m in empty_markers):
             return STATUS_NO_DATA, "provider explicitly reported an empty data window"
         detail = result.stderr or result.stdout or f"CLI exited {result.returncode} without a valid CSV"
+        if produced and result.returncode != 0:
+            detail = f"CLI exited {result.returncode} after producing a partial CSV; discarded. {detail}"
         return STATUS_FAILED, detail[-500:]
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
