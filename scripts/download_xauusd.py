@@ -104,9 +104,10 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
             return STATUS_OK, f"{target.stat().st_size} bytes"
         combined = f"{result.stdout}\n{result.stderr}".lower()
         empty_markers = ("empty dataset", "no data", "empty response")
-        if any(m in combined for m in empty_markers) or result.returncode == 0:
-            return STATUS_NO_DATA, "provider returned no rows for this window"
-        return STATUS_FAILED, (result.stderr or result.stdout or "unknown CLI failure")[-500:]
+        if any(m in combined for m in empty_markers):
+            return STATUS_NO_DATA, "provider explicitly reported an empty data window"
+        detail = result.stderr or result.stdout or f"CLI exited {result.returncode} without a valid CSV"
+        return STATUS_FAILED, detail[-500:]
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 
@@ -124,9 +125,10 @@ def download_month(side: str, a: date, b: date, retries: int, delay: float) -> t
             return status, detail
         last = (status, detail)
         if status == STATUS_NO_DATA:
-            logging.warning("No data for %s %s-%s: %s", side, a, b, detail)
+            logging.warning("Empty response for %s %s-%s (attempt %d/%d): %s",
+                            side, a, b, attempt, retries, detail)
             if attempt < retries:
-                time.sleep(delay)
+                time.sleep(delay * (2 ** (attempt - 1)))
             continue
         logging.error("Attempt %d failed for %s %s-%s: %s", attempt, side, a, b, detail)
         if attempt < retries:
