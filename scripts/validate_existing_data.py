@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import json
 import sys
 from datetime import date, timezone
@@ -18,6 +19,14 @@ from market_sessions import gap_report
 RAW = ROOT / "data" / "raw" / "dukascopy"
 OUT = ROOT / "reports" / "data_quality" / "existing_data_audit.json"
 OHLC = ["open", "high", "low", "close"]
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def month_keys(start: date, end: date) -> list[str]:
@@ -39,6 +48,7 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
         entry = {"file": Path(path).name}
         try:
             entry["bytes"] = Path(path).stat().st_size
+            entry["sha256"] = sha256_file(Path(path))
             if entry["bytes"] == 0:
                 raise ValueError("zero-byte file")
             df = pd.read_csv(path)
