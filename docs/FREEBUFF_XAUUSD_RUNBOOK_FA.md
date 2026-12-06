@@ -7,7 +7,7 @@
 ## محیط مورد انتظار
 
 - Python 3.11 یا جدیدتر
-- Node.js و npm/npx در PATH
+- Node.js نسخه 20 یا بالاتر و npm/npx در PATH
 - وابستگی‌های Python مطابق `requirements.txt` (pandas و pyarrow)
 - فضای ذخیره‌سازی کافی برای CSV خام Bid و Ask و فایل‌های Parquet
 - نسخه CLI به‌صورت ثابت در کد: `dukascopy-node@1.52.0`
@@ -31,7 +31,7 @@ python -c "import pandas, pyarrow; print('pandas', pandas.__version__); print('p
 python -m pip install -r requirements.txt
 ```
 
-اسکریپت وجود pandas، pyarrow، node و npx را قبل از شروع دانلود کنترل می‌کند. اولین فراخوانی npx ممکن است نیازمند دریافت نسخه ثابت dukascopy-node باشد.
+اسکریپت Python 3.11+، Node.js 20+، npm/npx، فایل‌های لازم و وجود pandas و pyarrow را پیش از شروع دانلود کنترل می‌کند. اولین فراخوانی npx ممکن است نیازمند دریافت نسخه ثابت dukascopy-node باشد.
 
 ## مرحله اول: فقط برنامه‌ریزی
 
