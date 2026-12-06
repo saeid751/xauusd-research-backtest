@@ -82,8 +82,7 @@ def _run_cli(side: str, a: date, b: date, workdir: Path) -> subprocess.Completed
            "-p", side, "-f", "csv", "-v", "-dir", str(workdir),
            "--cache", "--cache-path", str(RAW / ".cache"),
            "--retries", "3", "--rate-limit-retries", "3",
-           "--batch-size", "5", "--batch-pause", "1500",
-           "--retry-on-empty"]
+           "--batch-size", "5", "--batch-pause", "1500"]
     return subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True)
 
 
