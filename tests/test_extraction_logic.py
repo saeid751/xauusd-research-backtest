@@ -1,5 +1,6 @@
 from datetime import date
 import importlib.util
+import json
 import unittest
 from unittest.mock import patch
 import subprocess
@@ -83,18 +84,17 @@ class ImportedManifestTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            with patch.object(module, "ROOT", root), \\
-                 patch.object(module, "RAW", raw), \\
-                 patch.object(module, "REPORTS", reports), \\
-                 patch.object(module, "PROCESSED", processed), \\
-                 patch.object(module, "LOGS", logs), \\
-                 patch("sys.argv", [
-                     "download_xauusd.py", "--no-download",
-                     "--start", "2025-01-01", "--end", "2025-02-01",
-                     "--sides", "bid", "ask",
-                     "--import-manifests", str(root / "monthly"), "--strict",
-                 ]):
-                exit_code = module.main()
+            with patch.multiple(
+                module, ROOT=root, RAW=raw, REPORTS=reports,
+                PROCESSED=processed, LOGS=logs
+            ):
+                with patch("sys.argv", [
+                    "download_xauusd.py", "--no-download",
+                    "--start", "2025-01-01", "--end", "2025-02-01",
+                    "--sides", "bid", "ask",
+                    "--import-manifests", str(root / "monthly"), "--strict",
+                ]):
+                    exit_code = module.main()
 
             self.assertEqual(exit_code, 0)
             final_manifest = json.loads(
