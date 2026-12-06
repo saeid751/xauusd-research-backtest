@@ -158,7 +158,7 @@ def sha256_file(path: Path) -> str:
 def _file_overlaps_range(path: Path, start: date | None, end: date | None) -> bool:
     if start is None or end is None:
         return True
-    match = re.search(r"-(\\d{4}-\\d{2}-\\d{2})-(\\d{4}-\\d{2}-\\d{2})\\.csv$", path.name)
+    match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", path.name)
     if not match:
         return True
     file_start, file_end = date.fromisoformat(match.group(1)), date.fromisoformat(match.group(2))
