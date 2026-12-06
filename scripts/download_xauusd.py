@@ -3,8 +3,8 @@
 
 Design rules (see docs/DATA_POLICY.md):
   * one request per calendar month, per side, so a failure stays local to that month;
-  * a month that genuinely has no data (before the instrument's history) is reported
-    as NO_DATA and does not abort the run;
+  * a month with no data is reported as NO_DATA; strict certification rejects it
+    until the window is independently reviewed;
   * transient errors are retried with exponential backoff;
   * a 0-byte / header-only file is never accepted as data;
   * months already present with a valid file are reused, never re-downloaded;
@@ -248,7 +248,7 @@ def main() -> int:
     parser.add_argument("--retries", type=int, default=3, help="Attempts per month (default 3)")
     parser.add_argument("--retry-delay", type=float, default=5.0, help="Base backoff seconds")
     parser.add_argument("--strict", action="store_true",
-                        help="Exit 2 if any month FAILED (NO_DATA months never fail the run)")
+                        help="Exit 2 if any month FAILED, is missing, or is explicitly NO_DATA")
     parser.add_argument("--import-manifests", type=Path, default=None,
                         help="Import per-month extraction manifests from this directory during a no-download build")
     args = parser.parse_args()
