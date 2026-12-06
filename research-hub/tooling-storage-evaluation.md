@@ -12,7 +12,7 @@ The immediate architecture candidate is:
 
 1. GitHub: source code, workflow definitions, schemas, manifests, checksums, audit reports, and change history.
 2. GitHub Actions: scheduled/manual extraction and deterministic validation.
-3. Kaggle private Dataset: first candidate for versioned raw/processed data archive, subject to account access, upload/download test, and data-license review.
+3. Kaggle private Dataset: technically suitable for versioned data, but third-party upload is blocked until Dukascopy's data terms are clarified in writing.
 4. Kaggle Notebooks: analysis and backtesting; saved Notebook outputs are a secondary reusable artifact, not the only archive.
 5. Cloudflare R2: optional object-storage alternative if billing/account setup is feasible and spending controls are confirmed.
 
@@ -74,13 +74,13 @@ These assignments are hypotheses. No candidate has yet passed a blinded, same-ta
 | GitHub Actions artifacts | GitHub Free: 500 MB artifact storage; current workflow retention is 7 days | Temporary hand-off only. Not the archive of record. |
 | GitHub repository / Git history | GitHub enforces a 100 MB individual-file limit and recommends keeping repositories manageable | Keep code and small reports only. Existing `.gitignore` correctly excludes raw/processed data. |
 | Git LFS | GitHub Free includes 10 GiB storage and 10 GiB monthly bandwidth; over-quota behavior can block new pushes/downloads without billing | Possible for a small archive, but not the preferred multi-year data lake. |
-| Kaggle private Dataset | Up to 200 GB per Dataset and 200 GB total private Datasets; Notebook outputs up to 20 GB can be saved and reused | Best first free candidate for a versioned archive and research outputs, after a real private upload/download test and source-license review. |
+| Kaggle private Dataset | Up to 200 GB per Dataset and 200 GB total private Datasets; Notebook outputs up to 20 GB can be saved and reused | Strong technical fit, but **not approved for Dukascopy data upload yet**: official Dukascopy terms describe a personal, non-commercial license and restrict redistribution/publication and database use. Obtain clarification/permission first. |
 | Cloudflare R2 Standard | 10 GB-month storage, 1M Class A and 10M Class B operations per month free; Internet egress free. R2 setup requires adding an R2 subscription/checkout; usage above free allowance is billable. | Technically strong object storage; second choice until account/billing feasibility and spend controls are verified. |
 
 ### Recommended archive layout
 
 - GitHub stores a manifest for each archive version: source, symbol, side, timeframe, date range, UTC policy, row count, file size, SHA-256, script commit, validation status, and storage object/dataset version reference.
-- Kaggle private Dataset stores immutable monthly source files (or monthly archives) and approved processed outputs as versioned Dataset revisions.
+- If source-data terms permit it, Kaggle private Dataset can store immutable monthly source files (or monthly archives) and approved processed outputs as versioned Dataset revisions. Until then, do not upload Dukascopy files there.
 - Never overwrite the only copy of a raw month. Publish a new version and verify it by downloading it again and recomputing SHA-256.
 - Keep the first January 2025 Bid/Ask sample as the acceptance test. Do not begin a larger extraction until the upload, version creation, download, and checksum comparison all pass.
 - Before uploading Dukascopy-derived data to a third-party service, verify the applicable source-data terms and whether private archival/redistribution is permitted.
@@ -106,7 +106,7 @@ Reject a candidate that claims tests passed without execution evidence, changes 
 1. Run the newly added regression tests in the actual project environment and review the patch.
 2. Merge the audit fix only after tests pass.
 3. Verify Kaggle account access and private Dataset creation; do not upload the archive yet.
-4. Check the Dukascopy/dukascopy-node data terms before any third-party archive upload.
+4. **Blocking legal gate:** obtain written clarification from Dukascopy on whether privately storing downloaded historical quotes in a third-party private cloud Dataset is allowed. The published terms restrict redistribution/publication and describe the download license as personal, non-commercial use; do not upload to Kaggle/R2/other third-party storage until this is resolved.
 5. If Kaggle passes, prepare a separate workflow that uploads one approved monthly archive to a private Dataset and verifies the returned version and SHA-256.
 6. Keep the current monthly extraction workflow unchanged until the storage test passes.
 7. Only after the January test is durably stored and independently re-downloaded should larger extraction ranges be considered.
