@@ -48,6 +48,8 @@ def main() -> int:
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     if start >= end:
         parser.error("--start must be earlier than --end")
+    if start < date(2003, 5, 5):
+        parser.error("XAUUSD M1 history begins on 2003-05-05; earlier data is only available for D1/MN1, not this M1 pipeline.")
     if args.retries < 1 or args.retry_delay < 0:
         parser.error("--retries must be >= 1 and --retry-delay must be >= 0")
     if len(set(args.sides)) != len(args.sides):
