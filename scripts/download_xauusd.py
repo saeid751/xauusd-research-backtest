@@ -159,11 +159,15 @@ def read_side(side: str):
     frames, failures = [], []
     raw_file_integrity = []
     for path in files:
-        size = path.stat().st_size
-        raw_file_integrity.append({
-            "file": str(path.relative_to(ROOT)), "bytes": size,
-            "sha256": sha256_file(path),
-        })
+        try:
+            size = path.stat().st_size
+            raw_file_integrity.append({
+                "file": str(path.relative_to(ROOT)), "bytes": size,
+                "sha256": sha256_file(path),
+            })
+        except OSError as exc:
+            failures.append({"file": str(path), "error": f"cannot inspect raw file: {exc!r}"})
+            continue
         if size == 0:
             failures.append({"file": str(path), "error": "zero-byte file ignored"})
             continue
@@ -185,7 +189,7 @@ def read_side(side: str):
         except Exception as exc:  # noqa: BLE001 - reported, never silently dropped
             failures.append({"file": str(path), "error": repr(exc)})
     if not frames:
-        return None, {"side": side, "files_found": len(files), "read_failures": failures, "rows": 0}
+        return None, {"side": side, "files_found": len(files), "raw_file_integrity": raw_file_integrity, "read_failures": failures, "rows": 0}
     data = pd.concat(frames, ignore_index=True).sort_values("timestamp")
     duplicates = int(data.duplicated("timestamp").sum())
     data = data.drop_duplicates("timestamp", keep="last").set_index("timestamp").sort_index()
