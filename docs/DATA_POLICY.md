@@ -22,7 +22,9 @@ Dukascopy از طریق dukascopy-node:
 - XAUUSD بازار OTC و فاقد حجم متمرکز واحد است.
 - فید Dukascopy لزوماً با بروکر کاربر یکسان نیست.
 - Bid و Ask جدا هستند؛ spread با timestamp هم‌تراز محاسبه می‌شود.
-- ساعات بازار، تعطیلات و DST خارج از UTC مدیریت می‌شوند.
+- تقویم پایه XAUUSD از ساعت‌های اعلامی Dukascopy برای فلزات گران‌بها استفاده می‌کند: 18:00 تا 17:00 به وقت America/New_York، یکشنبه تا جمعه، با وقفه روزانه 17:00 تا 18:00 و تعطیلی آخر هفته تا یکشنبه 18:00.
+- منطقه زمانی America/New_York برای DST استفاده می‌شود. تعطیلی‌های استثنایی تعطیلات رسمی خودکار نادیده گرفته نمی‌شوند و در ممیزی به‌عنوان شکاف نامشخص گزارش می‌شوند.
+- این تقویم پایه جایگزین تقویم کامل تعطیلات و تأیید پوشش دقیقه‌به‌دقیقه نیست.
 - نبود کندل آخر هفته لزوماً نقص نیست؛ شکاف در ساعات فعال بازار باید بررسی شود.
 - هر ماه ناموفق در manifest ثبت می‌شود؛ بازه ناقص هرگز کامل معرفی نمی‌شود.
 
@@ -30,3 +32,8 @@ Dukascopy از طریق dukascopy-node:
 - https://www.dukascopy-node.app/download-free-forex-tick-data
 - https://www.dukascopy-node.app/instruments/fx_metals
 - https://www.dukascopy-node.app/config/cli
+
+
+## منابع ساعات معاملاتی
+- Dukascopy Bank, Trading Hours: https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link/?c=659ee037587d8
+- Dukascopy Wiki, Precious Metals trading sessions: https://wiki.dukascopy.com/en/manuals/jforex4-desktop/trading-sessions/
