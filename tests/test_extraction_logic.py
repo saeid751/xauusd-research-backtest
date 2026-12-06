@@ -135,7 +135,7 @@ class GapReportTests(unittest.TestCase):
         return module.gap_report(index)
 
     def test_weekend_closure_is_not_unexpected(self):
-        result = self.report("2025-01-03T21:00:00Z", "2025-01-05T22:00:00Z")
+        result = self.report("2025-01-03T22:00:00Z", "2025-01-05T23:00:00Z")
         self.assertEqual(result["unexpected_runs"], 0)
 
     def test_multi_year_archive_hole_is_unexpected(self):
