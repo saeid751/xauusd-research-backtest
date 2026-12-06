@@ -28,7 +28,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from market_sessions import gap_report as session_gap_report
+from market_sessions import gap_report as session_gap_report, session_open_minute_series
 RAW = ROOT / "data" / "raw" / "dukascopy"
 PROCESSED = ROOT / "data" / "processed"
 REPORTS = ROOT / "reports" / "data_quality"
@@ -222,19 +222,46 @@ def monthly_coverage(data: pd.DataFrame) -> dict:
 
 def resample_side(data: pd.DataFrame, side: str) -> dict:
     outputs = {}
+    calendar_start = data.index.min().floor("D")
+    # Extend beyond the final observation so the last weekly/daily bin is not
+    # incorrectly marked complete merely because the source ends at its last row.
+    calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+    expected_minutes = session_open_minute_series(calendar_start, calendar_end)
+
     for tf, rule in TIMEFRAMES.items():
         if rule is None:
             bars = data.copy()
+            bars["is_session_open"] = expected_minutes.reindex(bars.index).fillna(0).astype(bool)
+            out_of_session = int((~bars["is_session_open"]).sum())
+            complete_count = None
+            incomplete_count = None
         else:
             agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
             if "volume" in data.columns:
                 agg["volume"] = "sum"
             bars = data.resample(rule, label="left", closed="left", origin="start_day").agg(agg)
             bars = bars.dropna(subset=OHLC)
+            source_counts = data["close"].resample(
+                rule, label="left", closed="left", origin="start_day"
+            ).count().reindex(bars.index).fillna(0).astype("int32")
+            expected_counts = expected_minutes.resample(
+                rule, label="left", closed="left", origin="start_day"
+            ).sum().reindex(bars.index).fillna(0).astype("int32")
+            bars["source_m1_count"] = source_counts
+            bars["expected_m1_count"] = expected_counts
+            bars["is_complete"] = (expected_counts > 0) & (source_counts == expected_counts)
+            complete_count = int(bars["is_complete"].sum())
+            incomplete_count = int((~bars["is_complete"]).sum())
+            out_of_session = None
+
         path = PROCESSED / f"xauusd_{side}_{tf.lower()}.parquet"
         path.parent.mkdir(parents=True, exist_ok=True)
         bars.to_parquet(path, index=True, compression="zstd")
-        outputs[tf] = {"rows": int(len(bars)), "file": str(path.relative_to(ROOT))}
+        outputs[tf] = {
+            "rows": int(len(bars)), "file": str(path.relative_to(ROOT)),
+            "complete_bars": complete_count, "incomplete_bars": incomplete_count,
+            "out_of_session_m1_rows": out_of_session,
+        }
     return outputs
 
 
