@@ -8,6 +8,8 @@ class ReleaseRangePolicyTests(unittest.TestCase):
     def test_only_initial_source_month_may_be_partial(self):
         validate_range(date(2003, 5, 5), date(2003, 7, 1))
         validate_range(date(2025, 1, 1), date(2025, 3, 1))
+        with self.assertRaisesRegex(ValueError, "cannot precede"):
+            validate_range(date(2003, 5, 4), date(2003, 6, 1))
         with self.assertRaisesRegex(ValueError, "first day of a month"):
             validate_range(date(2025, 1, 15), date(2025, 2, 1))
         with self.assertRaisesRegex(ValueError, "first day of a month"):
