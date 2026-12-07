@@ -23,6 +23,8 @@ on:
       - "scripts/plan_months.py"
       - "scripts/validate_existing_data.py"
       - "scripts/freebuff_xauusd_yearly.py"
+      - "scripts/package_xauusd_month.py"
+      - "scripts/restore_xauusd_release_range.py"
       - "market_sessions.py"
       - ".github/workflows/xauusd-monthly-extraction.yml"
       - "tests/**"
