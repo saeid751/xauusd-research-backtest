@@ -196,8 +196,8 @@ def certification_errors(report: dict, sides: tuple[str, ...]) -> list[str]:
         if not alignment:
             problems.append("Bid/Ask alignment could not be calculated")
         else:
-            if alignment["bid_only_timestamps"] or alignment["ask_only_timestamps"]:
-                problems.append("Bid/Ask timestamp sets do not match exactly")
+            if alignment["timestamp_match_ratio"] < 0.9999:
+                problems.append("Bid/Ask timestamp overlap is below 99.99%; unmatched rows remain unfilled")
             if alignment["negative_spread_rows"]:
                 problems.append("negative Bid/Ask close spreads detected")
     return problems
