@@ -63,7 +63,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     if len(raw) < 200:
         raise ValueError(f"{path.name}: file too small ({len(raw)} bytes)")
     frame = pd.read_csv(io.BytesIO(raw))
-    required = {"timestamp", *OHLC}
+    required = {"timestamp", *OHLC, "volume"}
     if frame.empty or not required.issubset(frame.columns):
         raise ValueError(f"{path.name}: empty CSV or missing required columns")
     if len(frame) < row_floor:
@@ -104,6 +104,11 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         raise ValueError(f"{path.name}: non-finite OHLC")
     if (prices <= 0).any().any():
         raise ValueError(f"{path.name}: non-positive OHLC")
+    volume = pd.to_numeric(frame["volume"], errors="coerce")
+    if volume.isna().any() or not pd.notna(volume).all() or not (abs(volume.to_numpy(dtype="float64")) < float("inf")).all():
+        raise ValueError(f"{path.name}: non-numeric or non-finite volume")
+    if (volume < 0).any():
+        raise ValueError(f"{path.name}: negative volume")
     bad = (
         (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
         | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
