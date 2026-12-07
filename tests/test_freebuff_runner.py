@@ -13,6 +13,9 @@ SPEC.loader.exec_module(runner)
 
 
 class FreebuffMonthPlannerTests(unittest.TestCase):
+    def test_runner_is_marked_noncanonical(self):
+        self.assertIn("not the canonical durable archive publisher", runner.__doc__)
+
     def test_partial_year_month_boundaries_are_correct(self):
         actual = list(runner.iter_months(date(2025, 1, 15), date(2025, 4, 1)))
         self.assertEqual(actual, [
