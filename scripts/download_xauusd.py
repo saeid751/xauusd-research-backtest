@@ -185,7 +185,7 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
             return STATUS_NO_DATA, "provider explicitly reported an empty data window"
         detail = result.stderr or result.stdout or f"CLI exited {result.returncode} without a valid CSV"
         if csv_outputs and result.returncode != 0:
-            detail = f"CLI exited {result.returncode} after producing a partial or invalid CSV; discarded. {detail}"
+            detail = f"CLI exited {result.returncode} after producing a partial CSV or invalid CSV; discarded. {detail}"
         elif csv_outputs and not produced:
             detail = f"CLI produced a CSV that failed full-file validation; discarded. {detail}"
         return STATUS_FAILED, detail[-500:]
