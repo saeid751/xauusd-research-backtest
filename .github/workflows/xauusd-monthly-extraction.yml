@@ -8,11 +8,11 @@ on:
       start:
         description: "UTC start date, inclusive (first month may be partial)"
         required: true
-        default: "2003-05-05"
+        default: "2025-01-01"
       end:
         description: "UTC end date, exclusive; must be the first day of a month"
         required: true
-        default: "2003-11-01"
+        default: "2025-02-01"
       build:
         description: "Restore verified monthly releases and rebuild Parquet timeframes"
         type: boolean
