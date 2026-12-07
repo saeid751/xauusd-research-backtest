@@ -48,6 +48,20 @@ class StrictArchiveAuditTests(unittest.TestCase):
             blockers = audit_module.certification_errors(report, ("bid", "ask"))
             self.assertTrue(any("overlap is below 99.99%" in x for x in blockers))
 
+    def test_negligible_single_timestamp_asymmetry_is_reported_but_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ms = [1735689600000 + i * 60_000 for i in range(10_000)]
+            self.write_csv(root / "bid" / "bid.csv", ms, [2600 + i / 1000 for i in range(len(ms))])
+            ask_ms = ms[:5000] + ms[5001:]
+            self.write_csv(root / "ask" / "ask.csv", ask_ms, [2600.2 + i / 1000 for i in range(len(ask_ms))])
+            with patch.object(audit_module, "RAW", root):
+                report = audit_module.audit(sides=("bid", "ask"))
+            self.assertEqual(report["bid_ask_alignment"]["bid_only_timestamps"], 1)
+            self.assertGreaterEqual(report["bid_ask_alignment"]["timestamp_match_ratio"], 0.9999)
+            blockers = audit_module.certification_errors(report, ("bid", "ask"))
+            self.assertFalse(any("overlap is below 99.99%" in x for x in blockers))
+
     def test_missing_requested_month_blocks_certification(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
