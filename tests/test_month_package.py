@@ -10,18 +10,24 @@ from pathlib import Path
 import pandas as pd
 
 from scripts import package_xauusd_month as package
+from market_sessions import session_open_minute_series
 
 
 class MonthlyBundleTests(unittest.TestCase):
-    def write_side(self, root: Path, side: str, rows: int = 10_000) -> Path:
+    def write_side(self, root: Path, side: str, rows: int | None = None) -> Path:
         start = pd.Timestamp("2025-01-01T00:00:00Z")
+        end = pd.Timestamp("2025-02-01T00:00:00Z")
+        expected = session_open_minute_series(start, end)
+        timestamps = expected.index[expected.astype(bool)]
+        if rows is not None:
+            timestamps = timestamps[:rows]
         path = root / side / f"xauusd-m1-{side}-2025-01-01-2025-02-01.csv"
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
             writer.writerow(["timestamp", "open", "high", "low", "close", "volume"])
-            for i in range(rows):
-                ts = int((start + pd.Timedelta(minutes=i)).timestamp() * 1000)
+            for i, stamp in enumerate(timestamps):
+                ts = int(stamp.timestamp() * 1000)
                 close = 2600.0 + i / 1000 + (0.5 if side == "ask" else 0)
                 writer.writerow([ts, close, close + 0.1, close - 0.1, close, 1])
         return path
