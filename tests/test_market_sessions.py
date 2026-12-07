@@ -22,7 +22,7 @@ class GoldSessionCalendarTests(unittest.TestCase):
 
     def test_weekend_closure_is_expected(self):
         start = datetime.fromisoformat("2025-01-03T21:59:00+00:00")
-        end = datetime.fromisoformat("2025-01-05T23:01:00+00:00")
+        end = datetime.fromisoformat("2025-01-05T22:01:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end), "weekend")
 
     def test_gap_after_holiday_window_is_not_silently_accepted(self):
@@ -37,7 +37,7 @@ class GoldSessionCalendarTests(unittest.TestCase):
 
     def test_observed_friday_holiday_extends_weekend_closure(self):
         start = datetime.fromisoformat("2021-12-31T17:59:00+00:00")
-        end = datetime.fromisoformat("2022-01-02T23:01:00+00:00")
+        end = datetime.fromisoformat("2022-01-02T22:01:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday_weekend")
 
     def test_good_friday_is_not_silently_assumed_to_be_a_federal_holiday(self):
@@ -74,6 +74,22 @@ class GoldSessionCalendarTests(unittest.TestCase):
             pd.Timestamp("2025-01-04T00:00:00Z"),
             pd.Timestamp("2025-01-05T00:00:00Z"))
         self.assertEqual(int(expected.sum()), 0)
+
+    def test_sunday_open_matches_dukascopy_winter_schedule(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-01-05T21:00:00Z"),
+            pd.Timestamp("2025-01-05T23:00:00Z"))
+        self.assertEqual(int(expected.sum()), 60)
+        self.assertEqual(int(expected.loc["2025-01-05T21:59:00Z"]), 0)
+        self.assertEqual(int(expected.loc["2025-01-05T22:00:00Z"]), 1)
+
+    def test_sunday_open_matches_dukascopy_summer_schedule(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-07-06T20:00:00Z"),
+            pd.Timestamp("2025-07-06T22:00:00Z"))
+        self.assertEqual(int(expected.sum()), 60)
+        self.assertEqual(int(expected.loc["2025-07-06T20:59:00Z"]), 0)
+        self.assertEqual(int(expected.loc["2025-07-06T21:00:00Z"]), 1)
 
     def test_federal_holiday_has_five_hour_regular_session_extension(self):
         expected = session_open_minute_series(

@@ -6,6 +6,7 @@
 - Base timeframe: M1; Bid and Ask are requested separately.
 - Time standard: UTC; source timestamps are Unix epoch milliseconds.
 - `-fl` is enabled so flat/zero-volume M1 candles are not silently omitted.
+- Session calendar follows Dukascopy's published XAU/USD schedule: Sunday open 22:00 UTC in winter / 21:00 UTC in summer, the 22:00-23:00 UTC winter / 21:00-22:00 UTC summer daily break, and the published US-national-holiday closure; the calendar is expressed in `America/New_York` so DST transitions are automatic.
 - Dukascopy is an OTC feed; it is not guaranteed to match the user's LiteFinance feed.
 
 ## One canonical working layout
@@ -44,7 +45,8 @@ logs/
 ## Validation gates
 A monthly CSV is not accepted merely because it has a header and one row. Validation checks:
 - minimum row floor scaled to the requested fraction of the month (10,000 rows for a full month);
-- at least 99.5% coverage of the DST-aware expected XAUUSD session minutes, no missing expected-session run longer than 10 minutes, and no observed rows outside the modeled session;
+- at least 99.5% coverage of the DST-aware expected XAUUSD tradable-session minutes and no missing expected-session run longer than 10 minutes;
+- zero-volume flat candles outside the modeled tradable session are retained because `-fl` explicitly requests Dukascopy flat candles; every such row must have exactly zero volume and identical Open/High/Low/Close values. Any non-flat or positive-volume out-of-session row blocks the monthly Release;
 - parseable, strictly increasing, unique UTC timestamps within the requested date range;
 - numeric, finite, positive OHLC values, valid high/low geometry, and numeric finite non-negative volume;
 - Bid/Ask timestamp overlap of at least 99.99% (small unmatched rows are reported and never filled) and no negative Ask-minus-Bid close spread;

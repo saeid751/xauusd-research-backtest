@@ -84,7 +84,9 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     expected_slots = session_open_minute_series(lower, upper)
     expected_open = expected_slots.index[expected_slots.astype(bool)]
     missing_open = expected_open.difference(pd.DatetimeIndex(ts))
-    outside_session = pd.DatetimeIndex(ts).difference(expected_open)
+    timestamp_index = pd.DatetimeIndex(ts)
+    outside_mask = ~timestamp_index.isin(expected_open)
+    outside_session_rows = int(outside_mask.sum())
     missing_steps = missing_open.to_series().diff().dt.total_seconds()
     run_ids = missing_steps.ne(60).cumsum()
     max_missing_run = int(run_ids.groupby(run_ids).size().max()) if len(run_ids) else 0
@@ -94,8 +96,6 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         raise ValueError(f"{path.name}: expected-session coverage only {coverage:.4%}")
     if max_missing_run > 10:
         raise ValueError(f"{path.name}: longest missing expected-session run is {max_missing_run} minutes")
-    if len(outside_session):
-        raise ValueError(f"{path.name}: {len(outside_session)} rows fall outside the modeled XAUUSD session")
     prices = frame[OHLC].apply(pd.to_numeric, errors="coerce")
     if prices.isna().any().any():
         raise ValueError(f"{path.name}: non-numeric or missing OHLC")
@@ -109,6 +109,25 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         raise ValueError(f"{path.name}: non-numeric or non-finite volume")
     if (volume < 0).any():
         raise ValueError(f"{path.name}: negative volume")
+
+    # The downloader deliberately uses -fl/--flats: Dukascopy documents these
+    # zero-volume candles as occurring typically on weekends and market holidays.
+    # Preserve them, but never let non-flat or positive-volume bars extend the
+    # modeled tradable session.
+    outside_flat_zero_volume_rows = 0
+    if outside_session_rows:
+        outside_prices = prices.loc[outside_mask]
+        outside_volume = volume.loc[outside_mask]
+        flat_rows = outside_prices.nunique(axis=1).eq(1)
+        zero_volume_rows = outside_volume.eq(0)
+        valid_outside = flat_rows & zero_volume_rows
+        invalid_outside = int((~valid_outside).sum())
+        if invalid_outside:
+            raise ValueError(
+                f"{path.name}: {invalid_outside} out-of-session rows are not "
+                "zero-volume flat candles"
+            )
+        outside_flat_zero_volume_rows = int(valid_outside.sum())
     bad = (
         (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
         | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
@@ -133,7 +152,8 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "missing_expected_open_minutes": int(len(missing_open)),
         "max_missing_expected_run_minutes": max_missing_run,
         "session_coverage_ratio": float(coverage),
-        "out_of_session_rows": int(len(outside_session)),
+        "out_of_session_rows": outside_session_rows,
+        "out_of_session_flat_zero_volume_rows": outside_flat_zero_volume_rows,
         "gap_analysis": gap_stats,
     }
     return frame, details

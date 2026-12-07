@@ -14,7 +14,13 @@ from market_sessions import session_open_minute_series
 
 
 class MonthlyBundleTests(unittest.TestCase):
-    def write_side(self, root: Path, side: str, rows: int | None = None) -> Path:
+    def write_side(
+        self,
+        root: Path,
+        side: str,
+        rows: int | None = None,
+        include_out_of_session_flat: bool = False,
+    ) -> Path:
         start = pd.Timestamp("2025-01-01T00:00:00Z")
         end = pd.Timestamp("2025-02-01T00:00:00Z")
         expected = session_open_minute_series(start, end)
@@ -23,13 +29,22 @@ class MonthlyBundleTests(unittest.TestCase):
             timestamps = timestamps[:rows]
         path = root / side / f"xauusd-m1-{side}-2025-01-01-2025-02-01.csv"
         path.parent.mkdir(parents=True, exist_ok=True)
+        records = []
+        side_offset = 0.5 if side == "ask" else 0.0
+        for i, stamp in enumerate(timestamps):
+            ts = int(stamp.timestamp() * 1000)
+            close = 2600.0 + i / 1000 + side_offset
+            records.append([ts, close, close + 0.1, close - 0.1, close, 1])
+        if include_out_of_session_flat:
+            stamp = pd.Timestamp("2025-01-04T12:00:00Z")
+            ts = int(stamp.timestamp() * 1000)
+            close = 2600.0 + side_offset
+            records.append([ts, close, close, close, close, 0])
+        records.sort(key=lambda row: row[0])
         with path.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
             writer.writerow(["timestamp", "open", "high", "low", "close", "volume"])
-            for i, stamp in enumerate(timestamps):
-                ts = int(stamp.timestamp() * 1000)
-                close = 2600.0 + i / 1000 + (0.5 if side == "ask" else 0)
-                writer.writerow([ts, close, close + 0.1, close - 0.1, close, 1])
+            writer.writerows(records)
         return path
 
     def test_short_sample_is_rejected(self):
@@ -57,6 +72,35 @@ class MonthlyBundleTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
                                  hashlib.sha256(actual.read_bytes()).hexdigest())
             self.assertEqual(restored["month"], "2025-01")
+
+    def test_zero_volume_flat_rows_outside_session_are_retained(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = self.write_side(
+                root, "bid", include_out_of_session_flat=True
+            )
+            frame, detail = package.inspect_csv(path, "2025-01", "bid")
+            self.assertEqual(len(frame), detail["rows"])
+            self.assertEqual(detail["out_of_session_rows"], 1)
+            self.assertEqual(detail["out_of_session_flat_zero_volume_rows"], 1)
+
+    def test_nonflat_or_positive_volume_out_of_session_rows_are_rejected(self):
+        for mutation in ("nonflat", "positive_volume"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                path = self.write_side(
+                    root, "bid", include_out_of_session_flat=True
+                )
+                frame = pd.read_csv(path)
+                outside_ts = int(pd.Timestamp("2025-01-04T12:00:00Z").timestamp() * 1000)
+                row_mask = frame["timestamp"].eq(outside_ts)
+                if mutation == "nonflat":
+                    frame.loc[row_mask, "high"] += 0.1
+                else:
+                    frame.loc[row_mask, "volume"] = 1
+                frame.to_csv(path, index=False)
+                with self.assertRaisesRegex(ValueError, "not zero-volume flat candles"):
+                    package.inspect_csv(path, "2025-01", "bid")
 
     def test_restore_refuses_to_overwrite_different_raw_file(self):
         with tempfile.TemporaryDirectory() as temp:
