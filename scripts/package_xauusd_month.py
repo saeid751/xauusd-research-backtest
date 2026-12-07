@@ -34,8 +34,24 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def inspect_csv(path: Path, month: str, min_rows: int = MIN_FULL_MONTH_ROWS) -> tuple[pd.DataFrame, dict]:
-    start, end = month_bounds(month)
+def parse_file_range(path: Path, side: str, month: str) -> tuple[date, date]:
+    match = re.fullmatch(
+        rf"xauusd-m1-{side}-(\\d{{4}}-\\d{{2}}-\\d{{2}})-(\\d{{4}}-\\d{{2}}-\\d{{2}})\\.csv",
+        path.name,
+    )
+    if not match:
+        raise ValueError(f"{path.name}: filename does not match the monthly archive convention")
+    start, end = (date.fromisoformat(x) for x in match.groups())
+    month_start, month_end = month_bounds(month)
+    if start < month_start or start >= month_end or end != month_end or start >= end:
+        raise ValueError(f"{path.name}: file range must be within {month} and end at {month_end}")
+    return start, end
+
+
+def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONTH_ROWS) -> tuple[pd.DataFrame, dict]:
+    start, end = parse_file_range(path, side, month)
+    month_start, month_end = month_bounds(month)
+    row_floor = max(100, math.ceil(min_rows * (end - start).days / (month_end - month_start).days))
     raw = path.read_bytes()
     if len(raw) < 200:
         raise ValueError(f"{path.name}: file too small ({len(raw)} bytes)")
@@ -43,8 +59,8 @@ def inspect_csv(path: Path, month: str, min_rows: int = MIN_FULL_MONTH_ROWS) -> 
     required = {"timestamp", *OHLC}
     if frame.empty or not required.issubset(frame.columns):
         raise ValueError(f"{path.name}: empty CSV or missing required columns")
-    if len(frame) < min_rows:
-        raise ValueError(f"{path.name}: only {len(frame)} rows; minimum is {min_rows}")
+    if len(frame) < row_floor:
+        raise ValueError(f"{path.name}: only {len(frame)} rows; minimum is {row_floor}")
     ts_raw = pd.to_numeric(frame["timestamp"], errors="coerce")
     if ts_raw.isna().any():
         raise ValueError(f"{path.name}: invalid Unix-millisecond timestamp")
@@ -96,13 +112,20 @@ def expected_name(side: str, start: date, end: date) -> str:
 
 def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dict[str, Path]]:
     start, end = month_bounds(month)
-    files = {
-        side: raw_root / side / expected_name(side, start, end)
-        for side in ("bid", "ask")
-    }
+    files = {}
+    file_ranges = {}
+    for side in ("bid", "ask"):
+        candidates = sorted((raw_root / side).glob(f"xauusd-m1-{side}-{month}-*.csv"))
+        if len(candidates) != 1:
+            raise ValueError(f"{side}: expected exactly one CSV for {month}, found {len(candidates)}")
+        files[side] = candidates[0]
+        file_ranges[side] = parse_file_range(candidates[0], side, month)
+    if file_ranges["bid"] != file_ranges["ask"]:
+        raise ValueError("Bid and Ask file date ranges do not match")
+    requested_start, requested_end = file_ranges["bid"]
     frames, details = {}, {}
     for side, path in files.items():
-        frame, detail = inspect_csv(path, month, min_rows)
+        frame, detail = inspect_csv(path, month, side, min_rows)
         frames[side], details[side] = frame, detail
 
     bid = frames["bid"].set_index("timestamp")
@@ -123,8 +146,8 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
         "timeframe": "M1",
         "price_sides": ["bid", "ask"],
         "month": month,
-        "from_utc_inclusive": start.isoformat(),
-        "to_utc_exclusive": end.isoformat(),
+        "from_utc_inclusive": requested_start.isoformat(),
+        "to_utc_exclusive": requested_end.isoformat(),
         "timestamp_unit": "Unix epoch milliseconds converted to UTC",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "files": details,
@@ -180,16 +203,21 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
             if stream is None:
                 raise ValueError(f"cannot read archive member: {member.name}")
             members[member.name] = stream.read()
+    manifest = json.loads(members["manifest.json"].decode("utf-8"))
     required = {"manifest.json"}
     for side in ("bid", "ask"):
-        required.add(f"{side}/{expected_name(side, start, end)}")
+        name = manifest.get("files", {}).get(side, {}).get("file")
+        if not isinstance(name, str) or Path(name).name != name:
+            raise ValueError(f"{side} manifest filename is invalid")
+        required.add(f"{side}/{name}")
     if set(members) != required:
         raise ValueError(f"archive members mismatch: expected {sorted(required)}, got {sorted(members)}")
-    manifest = json.loads(members["manifest.json"].decode("utf-8"))
     if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("month") != month:
         raise ValueError("manifest schema/month mismatch")
     for side in ("bid", "ask"):
-        name = expected_name(side, start, end)
+        name = manifest.get("files", {}).get(side, {}).get("file")
+        if not isinstance(name, str) or Path(name).name != name:
+            raise ValueError(f"{side} manifest filename is invalid")
         payload = members[f"{side}/{name}"]
         recorded = manifest.get("files", {}).get(side, {})
         if recorded.get("sha256") != sha256_bytes(payload) or recorded.get("bytes") != len(payload):
@@ -197,7 +225,7 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir) / name
             temp_path.write_bytes(payload)
-            _, actual = inspect_csv(temp_path, month, min_rows)
+            _, actual = inspect_csv(temp_path, month, side, min_rows)
         for key in ("rows", "first_utc", "last_utc"):
             if recorded.get(key) != actual.get(key):
                 raise ValueError(f"{side} manifest field mismatch: {key}")
@@ -210,7 +238,9 @@ def restore_bundle(bundle: Path, month: str, raw_root: Path, min_rows: int) -> d
     manifest, members = verify_bundle(bundle, month, min_rows)
     for side in ("bid", "ask"):
         start, end = month_bounds(month)
-        name = expected_name(side, start, end)
+        name = manifest.get("files", {}).get(side, {}).get("file")
+        if not isinstance(name, str) or Path(name).name != name:
+            raise ValueError(f"{side} manifest filename is invalid")
         destination = raw_root / side / name
         payload = members[f"{side}/{name}"]
         digest = sha256_bytes(payload)
