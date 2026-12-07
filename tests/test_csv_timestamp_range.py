@@ -8,17 +8,20 @@ from scripts.download_xauusd import validate_csv_file
 
 
 class TestCsvTimestampRange(unittest.TestCase):
-    def _write(self, directory: str, timestamp: str) -> Path:
+    def _write(self, directory: str, first_timestamp: str) -> Path:
         path = Path(directory) / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
-        epoch_ms = int(pd.Timestamp(timestamp, tz="UTC").timestamp() * 1000)
-        pd.DataFrame([{
-            "timestamp": epoch_ms,
-            "open": 2600.0,
-            "high": 2601.0,
-            "low": 2599.0,
-            "close": 2600.5,
-            "volume": 1.0,
-        }]).to_csv(path, index=False)
+        first = pd.Timestamp(first_timestamp, tz="UTC")
+        rows = []
+        for offset in range(4):
+            rows.append({
+                "timestamp": int((first + pd.Timedelta(minutes=offset)).timestamp() * 1000),
+                "open": 2600.0,
+                "high": 2601.0,
+                "low": 2599.0,
+                "close": 2600.5,
+                "volume": 1.0,
+            })
+        pd.DataFrame(rows).to_csv(path, index=False)
         return path
 
     def test_rejects_timestamp_at_exclusive_end(self):
