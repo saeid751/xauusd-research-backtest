@@ -48,6 +48,10 @@ jobs:
           start, end = date.fromisoformat(os.environ["START"]), date.fromisoformat(os.environ["END"])
           if start >= end:
               raise SystemExit("start must be earlier than end")
+          if start < date(2003, 5, 5):
+              raise SystemExit("M1 archive start cannot precede 2003-05-05")
+          if start.day != 1 and start != date(2003, 5, 5):
+              raise SystemExit("start must be the first day of a month; only the initial source boundary 2003-05-05 may be partial")
           if end.day != 1:
               raise SystemExit("end must be the first day of a month; do not archive an incomplete final month")
           PY
