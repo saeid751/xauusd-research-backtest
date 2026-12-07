@@ -1,32 +1,66 @@
-# سیاست داده و تصمیم‌های فنی
+# XAUUSD data policy
 
-## بازه
-هدف نهایی از 1999-06-03 است؛ این قدیمی‌ترین تاریخ اعلام‌شده برای XAUUSD در صفحه ابزار Dukascopy است. به‌دلیل حجم بیشتر، ابتدا تست یک‌ماهه و بررسی فضای ذخیره‌سازی انجام می‌شود. اگر منابع محیط محدود باشد، ابتدا بازه 2015 تا امروز دریافت و سپس سال‌های قدیمی‌تر به‌صورت مرحله‌ای backfill می‌شوند. پوشش واقعی و کیفیت سال‌های قدیمی باید جداگانه ممیزی شود.
+## Canonical instrument and source
+- Instrument: XAUUSD (Gold vs US Dollar), not XAUUSDT.
+- Primary source: Dukascopy via pinned `dukascopy-node@1.52.0`.
+- Base timeframe: M1; Bid and Ask are requested separately.
+- Time standard: UTC; source timestamps are Unix epoch milliseconds.
+- `-fl` is enabled so flat/zero-volume M1 candles are not silently omitted.
+- Dukascopy is an OTC feed; it is not guaranteed to match the user's LiteFinance feed.
 
-## منبع اصلی
-Dukascopy از طریق dukascopy-node:
-- شناسه ابزار: xauusd
-- تاریخ شروع اعلامی صفحه ابزار: 1999-06-03
-- تایم‌فریم‌های پشتیبانی‌شده در ابزار: tick، s1، m1، m5، m15، m30، h1، h4، d1 و mn1
-- خروجی کندل: timestamp، open، high، low، close و در صورت درخواست volume
-- زمان‌ها UTC؛ قیمت پیش‌فرض Bid است؛ Ask جداگانه قابل دریافت است.
-- dukascopy-node مستقل از Dukascopy Bank SA است و تضمین رسمی بانک را ندارد.
+## One canonical working layout
+All working raw files use exactly one path convention:
 
-## دریافت و تبدیل
-- دریافت ماهانه M1 برای Bid و Ask؛ ماهانه بودن امکان retry و resume می‌دهد.
-- ساخت M5/M15/H1/H4/D1/W1 از M1 با مرز UTC.
-- حفظ CSV خام و cache؛ خروجی پردازش‌شده Parquet.
-- داده حجیم به GitHub commit نمی‌شود.
+```text
+data/raw/dukascopy/
+  bid/xauusd-m1-bid-YYYY-MM-DD-YYYY-MM-DD.csv
+  ask/xauusd-m1-ask-YYYY-MM-DD-YYYY-MM-DD.csv
+  .cache/
+  .tmp/
+  .quarantine/
+data/processed/
+reports/data_quality/
+logs/
+```
 
-## ریسک‌ها
-- XAUUSD بازار OTC و فاقد حجم متمرکز واحد است.
-- فید Dukascopy لزوماً با بروکر کاربر یکسان نیست.
-- Bid و Ask جدا هستند؛ spread با timestamp هم‌تراز محاسبه می‌شود.
-- ساعات بازار، تعطیلات و DST خارج از UTC مدیریت می‌شوند.
-- نبود کندل آخر هفته لزوماً نقص نیست؛ شکاف در ساعات فعال بازار باید بررسی شود.
-- هر ماه ناموفق در manifest ثبت می‌شود؛ بازه ناقص هرگز کامل معرفی نمی‌شود.
+`data/raw/dukascopy/`, `data/processed/`, cache, quarantine and logs are local/runner working data and are Git-ignored. The separate `data/xauusd/` directory in the Git tree contains only small documentation, status files and indexes; it is not a second raw-data destination.
 
-## منابع
-- https://www.dukascopy-node.app/download-free-forex-tick-data
-- https://www.dukascopy-node.app/instruments/fx_metals
-- https://www.dukascopy-node.app/config/cli
+## Durable remote storage
+- Each calendar month is stored as one compressed bundle attached to a GitHub Release.
+- The bundle contains exactly two raw M1 CSV files (Bid and Ask) plus `manifest.json`.
+- The manifest records file names, byte sizes, row counts, UTC bounds, SHA-256 hashes, Bid/Ask timestamp overlap and close-spread statistics.
+- Release tag convention: `xauusd-data-YYYY-MM-FROM-TO-v1`; asset: `xauusd-YYYY-MM.tar.gz`.
+- GitHub Actions artifacts are temporary hand-off/debug outputs only. They are never the canonical archive.
+- Raw CSVs are not committed to Git history. This avoids repository bloat and Git-history duplication.
+
+## Resume and no-redownload rules
+1. Before any network extraction, the workflow checks whether the exact month/range Release already exists.
+2. If it exists, the asset is downloaded inside the GitHub runner, verified against its manifest and SHA-256 hashes, and restored byte-for-byte. The Dukascopy downloader is not called.
+3. If the Release exists but the asset is absent, malformed or fails verification, the workflow stops. It does not silently overwrite or re-download.
+4. Only when the exact Release does not exist does the workflow request that month from Dukascopy.
+5. A new archive is published only after both sides pass full-file validation and packaging checks.
+6. If an invalid local raw file already exists, the downloader preserves a byte-identical copy in `.quarantine/` before atomically replacing the working path with a validated file.
+
+## Validation gates
+A monthly CSV is not accepted merely because it has a header and one row. Validation checks:
+- minimum row floor scaled to the requested fraction of the month (10,000 rows for a full month);
+- parseable, strictly increasing, unique UTC timestamps within the requested date range;
+- numeric, finite, positive OHLC values and valid high/low geometry;
+- non-empty Bid/Ask timestamp overlap and no negative Ask-minus-Bid close spread;
+- file size, row count and SHA-256 recorded in the manifest.
+
+The independent archive audit additionally checks duplicates, malformed rows, Bid/Ask alignment and DST-aware XAUUSD session gaps. Unclassified in-session gaps remain blockers for certification; they are not filled or invented.
+
+## Date-window rules
+- Start is inclusive; end is exclusive.
+- The first month may be partial (for example, the earliest known archive starts on 2003-05-05).
+- Every month thereafter is a calendar-month window.
+- End must be the first day of a month so the final requested month is complete.
+- A zero-row response is not proof of a legitimate no-data month. It is recorded and fails strict extraction until independently reviewed.
+
+## Rebuild and research
+- Restore verified monthly Releases with `scripts/restore_xauusd_release_range.py`.
+- Build M1/M5/M15/H1/H4/D1/W1 Parquet from raw M1 using `scripts/download_xauusd.py --no-download`.
+- Never forward-fill missing prices or synthesize candles.
+- Preserve Bid and Ask separately; execution-side pricing and spread are modeled later without double-counting.
+- No strategy backtest is certified until data coverage, gap classification, Bid/Ask integrity and resampling have passed review.
