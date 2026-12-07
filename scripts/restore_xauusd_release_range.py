@@ -48,7 +48,7 @@ def main() -> int:
         asset = f"xauusd-{month}.tar.gz"
         with tempfile.TemporaryDirectory(prefix=f"xauusd-{month}-") as temp_dir:
             command = ["gh", "release", "download", tag, "--pattern", asset, "--dir", temp_dir]
-            subprocess.run(command, check=True, text=True, capture_output=True)
+            subprocess.run(command, check=True, text=True)
             bundle = Path(temp_dir) / asset
             manifest = restore_bundle(bundle, month, args.raw_root, args.min_rows)
             restored.append({
