@@ -31,7 +31,7 @@ class MonthlyBundleTests(unittest.TestCase):
             root = Path(temp)
             path = self.write_side(root, "bid", rows=20)
             with self.assertRaisesRegex(ValueError, "minimum is"):
-                package.inspect_csv(path, "2025-01")
+                package.inspect_csv(path, "2025-01", "bid")
 
     def test_bundle_round_trip_and_checksum(self):
         with tempfile.TemporaryDirectory() as temp:
