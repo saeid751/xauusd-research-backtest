@@ -110,6 +110,7 @@ jobs:
           MONTH: ${{ matrix.label }}
           FROM_DATE: ${{ matrix.from }}
           TO_DATE: ${{ matrix.to }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
         shell: bash
         run: |
           set -euo pipefail
@@ -120,7 +121,7 @@ jobs:
             mkdir -p existing
             gh release download "$TAG" --pattern "$ASSET" --dir existing
             python scripts/package_xauusd_month.py               --month "$MONTH" --verify-archive "existing/$ASSET"               --extract-to data/raw/dukascopy
-            if python -c 'import json,sys; raise SystemExit(0 if json.load(open(sys.argv[1])).get("draft") else 1)' "$RUNNER_TEMP/release.json"; then
+            if [[ "$PUBLISH_RELEASE" == "true" ]] && python -c 'import json,sys; raise SystemExit(0 if json.load(open(sys.argv[1])).get("draft") else 1)' "$RUNNER_TEMP/release.json"; then
               gh release edit "$TAG" --draft=false
             fi
             echo "verified=true" >> "$GITHUB_OUTPUT"
