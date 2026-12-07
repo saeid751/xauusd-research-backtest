@@ -27,6 +27,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -73,7 +74,7 @@ def expected_file(side: str, a: date, b: date) -> Path:
 
 def minimum_expected_rows(path: Path) -> int:
     """Scale a conservative row floor to the requested fraction of its calendar month."""
-    match = re.search(r"-(\\d{4}-\\d{2}-\\d{2})-(\\d{4}-\\d{2}-\\d{2})\\.csv$", path.name)
+    match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", path.name)
     if not match:
         return MIN_FULL_MONTH_ROWS
     start, end = date.fromisoformat(match.group(1)), date.fromisoformat(match.group(2))
@@ -115,7 +116,7 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
         prices = frame[OHLC].apply(pd.to_numeric, errors="coerce")
         if prices.isna().any().any():
             return False, "OHLC contains non-numeric or missing values"
-        if prices.replace([float("inf"), float("-inf")], pd.NA).isna().any().any():
+        if not np.isfinite(prices.to_numpy(dtype="float64")).all():
             return False, "OHLC contains non-finite values"
         if (prices <= 0).any().any():
             return False, "OHLC contains non-positive prices"
@@ -154,11 +155,12 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
         result = _run_cli(side, a, b, workdir)
         if result.stdout:
             logging.info(result.stdout[-2000:])
-        produced = [p for p in sorted(workdir.glob("*.csv")) if is_valid_file(p)]
-        # Never accept a partial CSV from a failed CLI process as a complete month.
+        csv_outputs = sorted(workdir.glob("*.csv"))
+        produced = [p for p in csv_outputs if is_valid_file(p)]
+        # Never accept a partial or malformed CSV from a failed CLI process.
         if produced and result.returncode == 0:
-            if len(produced) != 1:
-                return STATUS_FAILED, f"expected exactly one valid CSV, found {len(produced)}"
+            if len(produced) != 1 or len(csv_outputs) != 1:
+                return STATUS_FAILED, f"expected exactly one CSV output, found {len(csv_outputs)} ({len(produced)} valid)"
             target = expected_file(side, a, b)
             target.parent.mkdir(parents=True, exist_ok=True)
             if target.exists():
@@ -182,8 +184,10 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
         if result.returncode == 0 and any(m in combined for m in empty_markers):
             return STATUS_NO_DATA, "provider explicitly reported an empty data window"
         detail = result.stderr or result.stdout or f"CLI exited {result.returncode} without a valid CSV"
-        if produced and result.returncode != 0:
-            detail = f"CLI exited {result.returncode} after producing a partial CSV; discarded. {detail}"
+        if csv_outputs and result.returncode != 0:
+            detail = f"CLI exited {result.returncode} after producing a partial or invalid CSV; discarded. {detail}"
+        elif csv_outputs and not produced:
+            detail = f"CLI produced a CSV that failed full-file validation; discarded. {detail}"
         return STATUS_FAILED, detail[-500:]
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
