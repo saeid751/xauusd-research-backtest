@@ -36,7 +36,7 @@ class StrictArchiveAuditTests(unittest.TestCase):
                 self.assertEqual(len(report["sides"][side]["files"][0]["sha256"]), 64)
                 self.assertEqual(report["sides"][side]["monthly_coverage"]["2025-01"]["rows"], 2)
 
-    def test_bid_ask_timestamp_mismatch_blocks_certification(self):
+    def test_material_bid_ask_timestamp_mismatch_blocks_certification(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.write_csv(root / "bid" / "bid.csv",
@@ -46,7 +46,7 @@ class StrictArchiveAuditTests(unittest.TestCase):
             with patch.object(audit_module, "RAW", root):
                 report = audit_module.audit(sides=("bid", "ask"))
             blockers = audit_module.certification_errors(report, ("bid", "ask"))
-            self.assertTrue(any("timestamp sets do not match" in x for x in blockers))
+            self.assertTrue(any("overlap is below 99.99%" in x for x in blockers))
 
     def test_missing_requested_month_blocks_certification(self):
         with tempfile.TemporaryDirectory() as tmp:
