@@ -37,6 +37,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install Python dependencies for preflight
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
       - name: Validate requested range
         env:
           START: ${{ inputs.start }}
@@ -45,20 +49,12 @@ jobs:
           python - <<'PY'
           import os
           from datetime import date
-          start, end = date.fromisoformat(os.environ["START"]), date.fromisoformat(os.environ["END"])
-          if start >= end:
-              raise SystemExit("start must be earlier than end")
-          if start < date(2003, 5, 5):
-              raise SystemExit("M1 archive start cannot precede 2003-05-05")
-          if start.day != 1 and start != date(2003, 5, 5):
-              raise SystemExit("start must be the first day of a month; only the initial source boundary 2003-05-05 may be partial")
-          if end.day != 1:
-              raise SystemExit("end must be the first day of a month; do not archive an incomplete final month")
+          from scripts.restore_xauusd_release_range import validate_range
+          try:
+              validate_range(date.fromisoformat(os.environ["START"]), date.fromisoformat(os.environ["END"]))
+          except ValueError as exc:
+              raise SystemExit(str(exc))
           PY
-      - name: Install Python dependencies for preflight
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
       - name: Run regression tests before any network job is created
         run: python -m unittest discover -s tests -v
       - name: Build month matrix
