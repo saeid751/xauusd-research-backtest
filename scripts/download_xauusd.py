@@ -3,8 +3,8 @@
 
 Design rules (see docs/DATA_POLICY.md):
   * one request per calendar month, per side, so a failure stays local to that month;
-  * a month that genuinely has no data (before the instrument's history) is reported
-    as NO_DATA and does not abort the run;
+  * a month with no data is reported as NO_DATA; strict certification rejects it
+    until the window is independently reviewed;
   * transient errors are retried with exponential backoff;
   * a 0-byte / header-only file is never accepted as data;
   * months already present with a valid file are reused, never re-downloaded;
@@ -13,8 +13,10 @@ Design rules (see docs/DATA_POLICY.md):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
+import re
 import shutil
 import subprocess
 import sys
@@ -25,6 +27,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from market_sessions import gap_report as session_gap_report, session_open_minute_series
 RAW = ROOT / "data" / "raw" / "dukascopy"
 PROCESSED = ROOT / "data" / "processed"
 REPORTS = ROOT / "reports" / "data_quality"
@@ -55,7 +60,8 @@ def setup_logging():
     LOGS.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         handlers=[logging.FileHandler(LOGS / "download_xauusd.log", encoding="utf-8"),
-                                  logging.StreamHandler(sys.stdout)])
+                                  logging.StreamHandler(sys.stdout)],
+                        force=True)
 
 
 def expected_file(side: str, a: date, b: date) -> Path:
@@ -76,12 +82,12 @@ def is_valid_file(path: Path) -> bool:
 
 
 def _run_cli(side: str, a: date, b: date, workdir: Path) -> subprocess.CompletedProcess:
-    cmd = ["npx", "--yes", "dukascopy-node", "-i", "xauusd",
+    cmd = ["npx", "--yes", "dukascopy-node@1.52.0", "-i", "xauusd",
            "-from", a.isoformat(), "-to", b.isoformat(), "-t", "m1",
            "-p", side, "-f", "csv", "-v", "-dir", str(workdir),
            "--cache", "--cache-path", str(RAW / ".cache"),
-           "--retries", "3", "--batch-pause", "1500",
-           "--retry-on-empty", "--no-fail-after-retries"]
+           "--retries", "3", "--rate-limit-retries", "3",
+           "--batch-size", "5", "--batch-pause", "1500"]
     return subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True)
 
 
@@ -95,7 +101,8 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
         if result.stdout:
             logging.info(result.stdout[-2000:])
         produced = [p for p in sorted(workdir.glob("*.csv")) if is_valid_file(p)]
-        if produced:
+        # Never accept a partial CSV from a failed CLI process as a complete month.
+        if produced and result.returncode == 0:
             target = expected_file(side, a, b)
             target.parent.mkdir(parents=True, exist_ok=True)
             if target.exists():
@@ -104,9 +111,12 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
             return STATUS_OK, f"{target.stat().st_size} bytes"
         combined = f"{result.stdout}\n{result.stderr}".lower()
         empty_markers = ("empty dataset", "no data", "empty response")
-        if any(m in combined for m in empty_markers) or result.returncode == 0:
-            return STATUS_NO_DATA, "provider returned no rows for this window"
-        return STATUS_FAILED, (result.stderr or result.stdout or "unknown CLI failure")[-500:]
+        if result.returncode == 0 and any(m in combined for m in empty_markers):
+            return STATUS_NO_DATA, "provider explicitly reported an empty data window"
+        detail = result.stderr or result.stdout or f"CLI exited {result.returncode} without a valid CSV"
+        if produced and result.returncode != 0:
+            detail = f"CLI exited {result.returncode} after producing a partial CSV; discarded. {detail}"
+        return STATUS_FAILED, detail[-500:]
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 
@@ -124,9 +134,10 @@ def download_month(side: str, a: date, b: date, retries: int, delay: float) -> t
             return status, detail
         last = (status, detail)
         if status == STATUS_NO_DATA:
-            logging.warning("No data for %s %s-%s: %s", side, a, b, detail)
+            logging.warning("Empty response for %s %s-%s (attempt %d/%d): %s",
+                            side, a, b, attempt, retries, detail)
             if attempt < retries:
-                time.sleep(delay)
+                time.sleep(delay * (2 ** (attempt - 1)))
             continue
         logging.error("Attempt %d failed for %s %s-%s: %s", attempt, side, a, b, detail)
         if attempt < retries:
@@ -136,11 +147,39 @@ def download_month(side: str, a: date, b: date, retries: int, delay: float) -> t
     return last
 
 
-def read_side(side: str):
-    files = sorted((RAW / side).glob("*.csv"))
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _file_overlaps_range(path: Path, start: date | None, end: date | None) -> bool:
+    if start is None or end is None:
+        return True
+    match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", path.name)
+    if not match:
+        return True
+    file_start, file_end = date.fromisoformat(match.group(1)), date.fromisoformat(match.group(2))
+    return file_end > start and file_start < end
+
+
+def read_side(side: str, start: date | None = None, end: date | None = None):
+    files = sorted(p for p in (RAW / side).glob("*.csv")
+                   if _file_overlaps_range(p, start, end))
     frames, failures = [], []
+    raw_file_integrity = []
     for path in files:
-        size = path.stat().st_size
+        try:
+            size = path.stat().st_size
+            raw_file_integrity.append({
+                "file": str(path.relative_to(ROOT)), "bytes": size,
+                "sha256": sha256_file(path),
+            })
+        except OSError as exc:
+            failures.append({"file": str(path), "error": f"cannot inspect raw file: {exc!r}"})
+            continue
         if size == 0:
             failures.append({"file": str(path), "error": "zero-byte file ignored"})
             continue
@@ -154,6 +193,9 @@ def read_side(side: str):
                 failures.append({"file": str(path), "error": "required columns missing or no rows"})
                 continue
             frame["timestamp"] = pd.to_datetime(frame["timestamp"], unit="ms", utc=True, errors="coerce")
+            if start is not None and end is not None:
+                frame = frame[(frame["timestamp"] >= pd.Timestamp(start, tz="UTC"))
+                              & (frame["timestamp"] < pd.Timestamp(end, tz="UTC"))]
             for col in OHLC + (["volume"] if "volume" in frame.columns else []):
                 frame[col] = pd.to_numeric(frame[col], errors="coerce")
             frame = frame.dropna(subset=["timestamp"] + OHLC)
@@ -162,7 +204,7 @@ def read_side(side: str):
         except Exception as exc:  # noqa: BLE001 - reported, never silently dropped
             failures.append({"file": str(path), "error": repr(exc)})
     if not frames:
-        return None, {"side": side, "files_found": len(files), "read_failures": failures, "rows": 0}
+        return None, {"side": side, "files_found": len(files), "raw_file_integrity": raw_file_integrity, "read_failures": failures, "rows": 0}
     data = pd.concat(frames, ignore_index=True).sort_values("timestamp")
     duplicates = int(data.duplicated("timestamp").sum())
     data = data.drop_duplicates("timestamp", keep="last").set_index("timestamp").sort_index()
@@ -175,7 +217,8 @@ def read_side(side: str):
         REPORTS.mkdir(parents=True, exist_ok=True)
         data.loc[invalid].to_csv(REPORTS / f"xauusd_{side}_invalid_rows.csv")
         data = data.loc[~invalid]
-    stats = {"side": side, "files_found": len(files), "read_failures": failures,
+    stats = {"side": side, "files_found": len(files), "raw_file_integrity": raw_file_integrity,
+             "read_failures": failures,
              "duplicates_removed": duplicates, "invalid_rows_removed": invalid_count,
              "rows": int(len(data)), "first_timestamp_utc": data.index.min().isoformat(),
              "last_timestamp_utc": data.index.max().isoformat()}
@@ -183,34 +226,8 @@ def read_side(side: str):
 
 
 def gap_report(index: pd.DatetimeIndex) -> dict:
-    """Missing-minute runs derived from timestamp diffs (no minute grid, so multi-year spans stay cheap).
-
-    Runs that start in a weekend or last 12h+ (holiday, month end, or a real archive gap such as the
-    2003->2025 hole) are counted separately from unexplained intra-session gaps.
-    """
-    if len(index) < 2:
-        return {"missing_runs": 0, "unexpected_runs": 0, "unexpected_minutes": 0, "longest_unexpected": []}
-    series = pd.Series(pd.DatetimeIndex(index))
-    diff_seconds = series.diff().dt.total_seconds()
-    mask = diff_seconds > 60
-    starts = series.shift(1)[mask]
-    ends = series[mask]
-    gaps = [(s, e, max(int(sec // 60) - 1, 1)) for s, e, sec in zip(starts, ends, diff_seconds[mask])]
-
-    def expected_closure(s: pd.Timestamp, e: pd.Timestamp, minutes: int) -> bool:
-        if minutes >= 12 * 60:
-            return True
-        # weekend: Friday 21:00 UTC until Sunday 22:00 UTC
-        if s.dayofweek == 4 and s.hour >= 21:
-            return True
-        return s.dayofweek >= 5
-
-    unexpected = [(s, e, m) for s, e, m in gaps if not expected_closure(s, e, m)]
-    longest = sorted(unexpected, key=lambda r: r[2], reverse=True)[:10]
-    return {"missing_runs": len(gaps), "unexpected_runs": len(unexpected),
-            "unexpected_minutes": sum(m for _, _, m in unexpected),
-            "longest_unexpected": [{"from": s.isoformat(), "to": e.isoformat(), "minutes": m}
-                                   for s, e, m in longest]}
+    """Use DST-aware Dukascopy XAUUSD sessions; holidays remain unclassified."""
+    return session_gap_report(index)
 
 
 def monthly_coverage(data: pd.DataFrame) -> dict:
@@ -220,19 +237,46 @@ def monthly_coverage(data: pd.DataFrame) -> dict:
 
 def resample_side(data: pd.DataFrame, side: str) -> dict:
     outputs = {}
+    calendar_start = data.index.min().floor("D")
+    # Extend beyond the final observation so the last weekly/daily bin is not
+    # incorrectly marked complete merely because the source ends at its last row.
+    calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+    expected_minutes = session_open_minute_series(calendar_start, calendar_end)
+
     for tf, rule in TIMEFRAMES.items():
         if rule is None:
             bars = data.copy()
+            bars["is_session_open"] = expected_minutes.reindex(bars.index).fillna(0).astype(bool)
+            out_of_session = int((~bars["is_session_open"]).sum())
+            complete_count = None
+            incomplete_count = None
         else:
             agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
             if "volume" in data.columns:
                 agg["volume"] = "sum"
             bars = data.resample(rule, label="left", closed="left", origin="start_day").agg(agg)
             bars = bars.dropna(subset=OHLC)
+            source_counts = data["close"].resample(
+                rule, label="left", closed="left", origin="start_day"
+            ).count().reindex(bars.index).fillna(0).astype("int32")
+            expected_counts = expected_minutes.resample(
+                rule, label="left", closed="left", origin="start_day"
+            ).sum().reindex(bars.index).fillna(0).astype("int32")
+            bars["source_m1_count"] = source_counts
+            bars["expected_m1_count"] = expected_counts
+            bars["is_complete"] = (expected_counts > 0) & (source_counts == expected_counts)
+            complete_count = int(bars["is_complete"].sum())
+            incomplete_count = int((~bars["is_complete"]).sum())
+            out_of_session = None
+
         path = PROCESSED / f"xauusd_{side}_{tf.lower()}.parquet"
         path.parent.mkdir(parents=True, exist_ok=True)
         bars.to_parquet(path, index=True, compression="zstd")
-        outputs[tf] = {"rows": int(len(bars)), "file": str(path.relative_to(ROOT))}
+        outputs[tf] = {
+            "rows": int(len(bars)), "file": str(path.relative_to(ROOT)),
+            "complete_bars": complete_count, "incomplete_bars": incomplete_count,
+            "out_of_session_m1_rows": out_of_session,
+        }
     return outputs
 
 
@@ -243,20 +287,38 @@ def main() -> int:
                         help="Exclusive UTC date; defaults to today (current day never included)")
     parser.add_argument("--sides", nargs="+", choices=["bid", "ask"], default=["bid", "ask"])
     parser.add_argument("--no-download", action="store_true", help="Only rebuild outputs from existing raw files")
+    parser.add_argument("--download-only", action="store_true",
+                        help="Download and write the manifest without rebuilding all historical timeframes")
     parser.add_argument("--retries", type=int, default=3, help="Attempts per month (default 3)")
     parser.add_argument("--retry-delay", type=float, default=5.0, help="Base backoff seconds")
     parser.add_argument("--strict", action="store_true",
-                        help="Exit 2 if any month FAILED (NO_DATA months never fail the run)")
+                        help="Exit 2 if any month FAILED, is missing, or is explicitly NO_DATA")
+    parser.add_argument("--import-manifests", type=Path, default=None,
+                        help="Import per-month extraction manifests from this directory during a no-download build")
     args = parser.parse_args()
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     if start >= end:
         parser.error("--start must be earlier than --end")
+    if args.no_download and args.download_only:
+        parser.error("--no-download and --download-only cannot be used together")
     setup_logging()
     RAW.mkdir(parents=True, exist_ok=True)
     REPORTS.mkdir(parents=True, exist_ok=True)
 
     ranges = list(month_ranges(start, end))
-    months, failures = [], []
+    months, failures, imported_no_data = [], [], []
+    if args.no_download and args.import_manifests:
+        manifest_files = sorted(args.import_manifests.rglob("xauusd_data_manifest.json"))
+        for manifest_path in manifest_files:
+            try:
+                imported = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                failures.append({"manifest": str(manifest_path), "status": STATUS_FAILED,
+                                 "detail": f"cannot read imported manifest: {exc}"})
+                continue
+            months.extend(imported.get("month_attempts", []))
+            failures.extend(imported.get("failed_months", []))
+            imported_no_data.extend(imported.get("no_data_months", []))
     if not args.no_download:
         if shutil.which("npx") is None:
             raise SystemExit("npx not found: run in a Node.js/npm environment")
@@ -274,8 +336,10 @@ def main() -> int:
         for side in args.sides:
             path = expected_file(side, a, b)
             if not is_valid_file(path):
-                if any(m["side"] == side and m["from"] == a.isoformat() and m["status"] == STATUS_NO_DATA
-                       for m in months):
+                if (any(m.get("side") == side and m.get("from") == a.isoformat()
+                        and m.get("status") == STATUS_NO_DATA for m in months)
+                    or any(m.get("side") == side and m.get("from") == a.isoformat()
+                           for m in imported_no_data)):
                     no_data_months.append({"side": side, "from": a.isoformat(), "to": b.isoformat()})
                 else:
                     missing_files.append({"side": side, "from": a.isoformat(),
@@ -288,19 +352,20 @@ def main() -> int:
                 "generated_at_utc": datetime.now(timezone.utc).isoformat(), "sides": {}}
 
     side_frames = {}
-    for side in args.sides:
-        frame, stats = read_side(side)
-        if frame is None:
+    if not args.download_only:
+        for side in args.sides:
+            frame, stats = read_side(side, start, end)
+            if frame is None:
+                manifest["sides"][side] = stats
+                logging.error("No usable raw %s data found", side)
+                continue
+            stats["timeframes"] = resample_side(frame, side)
+            stats["monthly_rows"] = monthly_coverage(frame)
+            stats["gap_analysis"] = gap_report(frame.index)
             manifest["sides"][side] = stats
-            logging.error("No usable raw %s data found", side)
-            continue
-        stats["timeframes"] = resample_side(frame, side)
-        stats["monthly_rows"] = monthly_coverage(frame)
-        stats["gap_analysis"] = gap_report(frame.index)
-        manifest["sides"][side] = stats
-        side_frames[side] = frame
+            side_frames[side] = frame
 
-    if "bid" in side_frames and "ask" in side_frames:
+    if not args.download_only and "bid" in side_frames and "ask" in side_frames:
         aligned = side_frames["ask"][["close"]].join(
             side_frames["bid"][["close"]], how="inner", lsuffix="_ask", rsuffix="_bid")
         aligned["close_spread"] = aligned["close_ask"] - aligned["close_bid"]
@@ -324,7 +389,13 @@ def main() -> int:
     logging.info("Manifest: %s", REPORTS / "xauusd_data_manifest.json")
     logging.info("status=%s failed=%d missing=%d no_data=%d",
                  manifest["status"], len(failures), len(real_missing), len(no_data_months))
-    if args.strict and (failures or real_missing):
+    # A requested month with no rows is not proof of a complete archive.
+    # It may be a provider outage, a transient empty response, or a coverage hole.
+    # Keep NO_DATA visible in the manifest, but fail strict certification until
+    # the operator has independently reviewed and explicitly accepted that window.
+    if args.strict and (failures or real_missing or no_data_months):
+        logging.error("Strict validation failed: failures=%d missing=%d no_data=%d",
+                      len(failures), len(real_missing), len(no_data_months))
         return 2
     return 0
 
