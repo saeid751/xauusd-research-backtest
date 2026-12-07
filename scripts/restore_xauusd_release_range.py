@@ -43,6 +43,10 @@ def main() -> int:
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     if start >= end:
         parser.error("--start must be earlier than --end")
+    if start < date(2003, 5, 5):
+        parser.error("M1 archive start cannot precede 2003-05-05")
+    if start.day != 1 and start != date(2003, 5, 5):
+        parser.error("--start must be the first day of a month, except the initial source boundary 2003-05-05")
     if end.day != 1:
         parser.error("--end must be the first day of a month; only completed calendar months are archived")
 
