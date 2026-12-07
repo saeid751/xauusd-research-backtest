@@ -46,7 +46,7 @@ A monthly CSV is not accepted merely because it has a header and one row. Valida
 - minimum row floor scaled to the requested fraction of the month (10,000 rows for a full month);
 - at least 99.5% coverage of the DST-aware expected XAUUSD session minutes, no missing expected-session run longer than 10 minutes, and no observed rows outside the modeled session;
 - parseable, strictly increasing, unique UTC timestamps within the requested date range;
-- numeric, finite, positive OHLC values and valid high/low geometry;
+- numeric, finite, positive OHLC values, valid high/low geometry, and numeric finite non-negative volume;
 - Bid/Ask timestamp overlap of at least 99.99% (small unmatched rows are reported and never filled) and no negative Ask-minus-Bid close spread;
 - file size, row count and SHA-256 recorded in the manifest.
 
