@@ -108,7 +108,7 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
             return False, "timestamps are not strictly ordered"
         if ts.duplicated().any():
             return False, "duplicate timestamps found"
-        match = re.search(r"-(\\d{4}-\\d{2}-\\d{2})-(\\d{4}-\\d{2}-\\d{2})\\.csv$", path.name)
+        match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", path.name)
         if match:
             start, end = (pd.Timestamp(date.fromisoformat(x), tz="UTC") for x in match.groups())
             if (ts < start).any() or (ts >= end).any():
