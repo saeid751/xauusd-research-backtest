@@ -13,8 +13,13 @@ import tarfile
 import tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
+import sys
 
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from market_sessions import gap_report, session_open_minute_series
 
