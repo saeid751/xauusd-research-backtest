@@ -162,6 +162,9 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
     if common.empty:
         raise ValueError("Bid and Ask have no common timestamps")
     spread = common["close_ask"] - common["close_bid"]
+    match_ratio = len(common) / max(len(bid.index.union(ask.index)), 1)
+    if match_ratio < 0.9999:
+        raise ValueError(f"Bid/Ask timestamp overlap is below 99.99% ({match_ratio:.6%})")
     negative = int((spread < 0).sum())
     if negative:
         raise ValueError(f"Ask below Bid at {negative} common timestamps")
@@ -181,6 +184,7 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
         "files": details,
         "bid_ask": {
             "common_timestamps": int(len(common)),
+            "timestamp_match_ratio": float(match_ratio),
             "bid_only_timestamps": int(len(bid.index.difference(ask.index))),
             "ask_only_timestamps": int(len(ask.index.difference(bid.index))),
             "negative_spread_rows": negative,
@@ -242,6 +246,7 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         raise ValueError(f"archive members mismatch: expected {sorted(required)}, got {sorted(members)}")
     if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("month") != month:
         raise ValueError("manifest schema/month mismatch")
+    verified_frames = {}
     for side in ("bid", "ask"):
         name = manifest.get("files", {}).get(side, {}).get("file")
         if not isinstance(name, str) or Path(name).name != name:
@@ -253,10 +258,22 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir) / name
             temp_path.write_bytes(payload)
-            _, actual = inspect_csv(temp_path, month, side, min_rows)
+            actual_frame, actual = inspect_csv(temp_path, month, side, min_rows)
+        verified_frames[side] = actual_frame.set_index("timestamp")
         for key in ("rows", "first_utc", "last_utc"):
             if recorded.get(key) != actual.get(key):
                 raise ValueError(f"{side} manifest field mismatch: {key}")
+    bid, ask = verified_frames["bid"], verified_frames["ask"]
+    common = bid[["close"]].join(ask[["close"]], lsuffix="_bid", rsuffix="_ask", how="inner")
+    spread = common["close_ask"] - common["close_bid"]
+    ratio = len(common) / max(len(bid.index.union(ask.index)), 1)
+    if ratio < 0.9999 or (spread < 0).any():
+        raise ValueError("Bid/Ask alignment or spread verification failed")
+    recorded_pair = manifest.get("bid_ask", {})
+    if recorded_pair.get("common_timestamps") != len(common):
+        raise ValueError("Bid/Ask common timestamp count does not match manifest")
+    if recorded_pair.get("negative_spread_rows") != int((spread < 0).sum()):
+        raise ValueError("Bid/Ask negative spread count does not match manifest")
     if manifest.get("status") != "QC_PASSED":
         raise ValueError("bundle is not marked QC_PASSED")
     return manifest, members
