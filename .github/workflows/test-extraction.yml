@@ -1,0 +1,56 @@
+# CI validation run: verifies the known-good baseline rebuild
+# (fix/rebuild-from-known-good) still passes the regression suite on Python 3.11 and 3.12.
+# This workflow file is listed in its own paths filter, so this comment-only edit
+# is what triggers the run; no command, version, dependency, matrix, trigger or logic is changed.
+name: Extraction regression tests
+
+on:
+  pull_request:
+    paths:
+      - "scripts/download_xauusd.py"
+      - "scripts/plan_months.py"
+      - "scripts/validate_existing_data.py"
+      - "scripts/freebuff_xauusd_yearly.py"
+      - "market_sessions.py"
+      - "requirements.txt"
+      - ".github/workflows/xauusd-monthly-extraction.yml"
+      - "tests/**"
+      - ".github/workflows/test-extraction.yml"
+  push:
+    branches:
+      - main
+      - "fix/**"
+    paths:
+      - "scripts/download_xauusd.py"
+      - "scripts/plan_months.py"
+      - "scripts/validate_existing_data.py"
+      - "scripts/freebuff_xauusd_yearly.py"
+      - "market_sessions.py"
+      - ".github/workflows/xauusd-monthly-extraction.yml"
+      - "tests/**"
+      - ".github/workflows/test-extraction.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      PYTHONHASHSEED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
