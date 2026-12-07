@@ -142,6 +142,22 @@ jobs:
           mkdir -p dist
           python scripts/package_xauusd_month.py             --month "$MONTH" --raw-root data/raw/dukascopy             --output "dist/xauusd-$MONTH.tar.gz"
 
+      - name: Diagnose out-of-session rows (diagnostic only)
+        if: always() && steps.existing.outputs.verified != 'true'
+        env:
+          MONTH: ${{ matrix.label }}
+        run: |
+          python scripts/diagnose_xauusd_session_rows.py             --month "$MONTH" --raw-root data/raw/dukascopy             --output "reports/diagnostics/xauusd-session-$MONTH.json"
+
+      - name: Upload row-level session diagnostics
+        if: always() && steps.existing.outputs.verified != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-session-diagnostics-${{ matrix.label }}
+          path: reports/diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Publish durable monthly Release
         if: steps.existing.outputs.verified != 'true'
         env:
