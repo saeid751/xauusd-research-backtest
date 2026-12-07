@@ -44,9 +44,10 @@ logs/
 ## Validation gates
 A monthly CSV is not accepted merely because it has a header and one row. Validation checks:
 - minimum row floor scaled to the requested fraction of the month (10,000 rows for a full month);
+- at least 99.5% coverage of the DST-aware expected XAUUSD session minutes, no missing expected-session run longer than 10 minutes, and no observed rows outside the modeled session;
 - parseable, strictly increasing, unique UTC timestamps within the requested date range;
 - numeric, finite, positive OHLC values and valid high/low geometry;
-- non-empty Bid/Ask timestamp overlap and no negative Ask-minus-Bid close spread;
+- Bid/Ask timestamp overlap of at least 99.99% (small unmatched rows are reported and never filled) and no negative Ask-minus-Bid close spread;
 - file size, row count and SHA-256 recorded in the manifest.
 
 The independent archive audit additionally checks duplicates, malformed rows, Bid/Ask alignment and DST-aware XAUUSD session gaps. Unclassified in-session gaps remain blockers for certification; they are not filled or invented.
