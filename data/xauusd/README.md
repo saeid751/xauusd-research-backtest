@@ -1,5 +1,7 @@
 # XAUUSD recovered data (2026-03 .. 2026-11)
 
+> **January 2025 warning:** `2025/01/` currently contains only two identical 977-byte sample CSVs (20 data rows each). They are marked `INVALID_SAMPLE_DO_NOT_USE` in `2025/01/STATUS.json` and must not be used for research or backtesting. The commit message's 30,197-row claim is not supported by the actual Git objects.
+
 Read-only recovery of the existing monthly XAUUSD data. **No file was re-downloaded.**
 Source: Dukascopy via dukascopy-node. Timezone: **UTC**. Side: **bid only** (no ask in this set).
 Timeframes: **M1** and **M5** (M5 built from M1, complete 5-minute buckets only).
