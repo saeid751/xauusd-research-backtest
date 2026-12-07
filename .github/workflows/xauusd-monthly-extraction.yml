@@ -89,14 +89,18 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Run extraction regression tests
+        run: python -m unittest discover -s tests -v
+
       - name: Download one month
         env:
           FROM_DATE: ${{ matrix.from }}
           TO_DATE: ${{ matrix.to }}
           SIDES: ${{ matrix.sides }}
         run: |
-          # --strict fails only real failures; an empty window is reported as NO_DATA
-          # and still exits 0, so a holiday-only month cannot stop the matrix.
+          # Strict mode intentionally fails on NO_DATA as well as FAILED/missing.
+          # The artifact is still uploaded below so the merged audit can preserve
+          # the exact per-month status instead of silently treating it as success.
           python scripts/download_xauusd.py \
             --start "$FROM_DATE" --end "$TO_DATE" --sides $SIDES \
             --retries 3 --retry-delay 5 --strict
@@ -159,9 +163,23 @@ jobs:
         env:
           START: ${{ inputs.start }}
           END: ${{ inputs.end }}
+          SIDES: ${{ inputs.sides }}
         run: |
-          python scripts/download_xauusd.py --no-download --start "$START" --end "$END"
-          python scripts/validate_existing_data.py
+          # Import each isolated month's status manifest so NO_DATA is not
+          # misreported as a missing file during the merged no-download build.
+          set +e
+          python scripts/download_xauusd.py --no-download --start "$START" --end "$END" \
+            --sides $SIDES --import-manifests monthly --strict
+          BUILD_EXIT=$?
+          python scripts/validate_existing_data.py --start "$START" --end "$END" --sides $SIDES --strict
+          AUDIT_EXIT=$?
+          set -e
+          echo "merged_build_exit=$BUILD_EXIT" >> "$GITHUB_STEP_SUMMARY"
+          echo "strict_audit_exit=$AUDIT_EXIT" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BUILD_EXIT" -ne 0 ] || [ "$AUDIT_EXIT" -ne 0 ]; then
+            echo "Strict extraction/audit gate failed." >&2
+            exit 2
+          fi
 
       - name: Write run summary
         if: always()
