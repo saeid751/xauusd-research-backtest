@@ -13,6 +13,8 @@ on:
       - "requirements.txt"
       - ".github/workflows/xauusd-monthly-extraction.yml"
       - "tests/**"
+      - "data/xauusd/**"
+      - "reports/data_recovery/**"
       - ".github/workflows/test-extraction.yml"
   push:
     branches:
