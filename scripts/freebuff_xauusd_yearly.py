@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Freebuff runner for resumable XAUUSD monthly Bid/Ask extraction.
+"""Legacy Freebuff diagnostic runner; not the canonical durable archive publisher.
 
 This script never downloads unless --confirm-download is explicitly supplied.
+For durable, verified monthly Releases use .github/workflows/xauusd-monthly-extraction.yml.
 Date end is exclusive and all dates are interpreted as UTC.
 """
 from __future__ import annotations
@@ -139,7 +140,7 @@ def main() -> int:
         "strict_checks_passed": build_exit == 0 and audit_exit == 0
                                 and all(m["exit_code"] == 0 for m in monthly_results),
         "archive_certified": False,
-        "certification_limit": "No validated session-calendar denominator yet; row counts and timestamp boundaries are audited, but complete expected-minute coverage is not certified.",
+        "certification_limit": "This legacy runner does not create or verify durable monthly GitHub Release bundles or enforce the monthly 99.5% expected-session coverage gate.",
         "monthly_manifest_directory": str(monthly_manifests.relative_to(ROOT)),
     }
     summary_file = run_root / "freebuff_run_summary.json"
@@ -150,7 +151,7 @@ def main() -> int:
         print("NOT CERTIFIED: inspect failed/NO_DATA months and audit blockers. Do not start strategy backtests.")
         return 2
     print("STRUCTURAL STRICT CHECKS PASSED.")
-    print("ARCHIVE COMPLETENESS IS NOT CERTIFIED: expected tradable-minute coverage still requires a validated session/holiday calendar.")
+    print("ARCHIVE COMPLETENESS IS NOT CERTIFIED: use the GitHub monthly Release workflow for per-month session coverage and durable storage.")
     return 0
 
 
