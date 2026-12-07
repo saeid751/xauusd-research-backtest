@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from market_sessions import gap_report, session_open_minute_series
+
 OHLC = ["open", "high", "low", "close"]
 MIN_FULL_MONTH_ROWS = 10_000
 SCHEMA_VERSION = 1
@@ -74,6 +76,21 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     lower, upper = pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
     if (ts < lower).any() or (ts >= upper).any():
         raise ValueError(f"{path.name}: timestamp outside [{start}, {end}) UTC")
+    expected_slots = session_open_minute_series(lower, upper)
+    expected_open = expected_slots.index[expected_slots.astype(bool)]
+    missing_open = expected_open.difference(pd.DatetimeIndex(ts))
+    outside_session = pd.DatetimeIndex(ts).difference(expected_open)
+    missing_steps = missing_open.to_series().diff().dt.total_seconds()
+    run_ids = missing_steps.ne(60).cumsum()
+    max_missing_run = int(run_ids.groupby(run_ids).size().max()) if len(run_ids) else 0
+    coverage = (len(expected_open) - len(missing_open)) / max(len(expected_open), 1)
+    gap_stats = gap_report(pd.DatetimeIndex(ts))
+    if coverage < 0.995:
+        raise ValueError(f"{path.name}: expected-session coverage only {coverage:.4%}")
+    if max_missing_run > 10:
+        raise ValueError(f"{path.name}: longest missing expected-session run is {max_missing_run} minutes")
+    if len(outside_session):
+        raise ValueError(f"{path.name}: {len(outside_session)} rows fall outside the modeled XAUUSD session")
     prices = frame[OHLC].apply(pd.to_numeric, errors="coerce")
     if prices.isna().any().any():
         raise ValueError(f"{path.name}: non-numeric or missing OHLC")
@@ -102,6 +119,12 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "ordered": True,
         "duplicates": 0,
         "bad_ohlc": 0,
+        "expected_open_minutes": int(len(expected_open)),
+        "missing_expected_open_minutes": int(len(missing_open)),
+        "max_missing_expected_run_minutes": max_missing_run,
+        "session_coverage_ratio": float(coverage),
+        "out_of_session_rows": int(len(outside_session)),
+        "gap_analysis": gap_stats,
     }
     return frame, details
 
