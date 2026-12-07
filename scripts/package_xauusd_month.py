@@ -36,7 +36,7 @@ def sha256_bytes(data: bytes) -> str:
 
 def parse_file_range(path: Path, side: str, month: str) -> tuple[date, date]:
     match = re.fullmatch(
-        rf"xauusd-m1-{side}-(\\d{{4}}-\\d{{2}}-\\d{{2}})-(\\d{{4}}-\\d{{2}}-\\d{{2}})\\.csv",
+        rf"xauusd-m1-{side}-(\d{{4}}-\d{{2}}-\d{{2}})-(\d{{4}}-\d{{2}}-\d{{2}})\.csv",
         path.name,
     )
     if not match:
