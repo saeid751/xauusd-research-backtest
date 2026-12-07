@@ -54,7 +54,8 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 
 ## Date-window rules
 - Start is inclusive; end is exclusive.
-- The first month may be partial (for example, the earliest known archive starts on 2003-05-05).
+- The first month may be partial only at the fixed source boundary 2003-05-05.
+- Any other start date must be the first day of a month; this keeps each month tag canonical and prevents overlapping range variants from triggering a duplicate full-month download.
 - Every month thereafter is a calendar-month window.
 - End must be the first day of a month so the final requested month is complete.
 - A zero-row response is not proof of a legitimate no-data month. It is recorded and fails strict extraction until independently reviewed.
