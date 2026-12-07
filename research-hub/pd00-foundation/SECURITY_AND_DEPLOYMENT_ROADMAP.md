@@ -78,3 +78,27 @@ Live trading is never enabled by default. A passing historical backtest does not
 - Kaggle documents private datasets and private notebooks as separate visibility/sharing controls.
 
 This roadmap is a project plan. It does not claim that any candidate setup has passed validation or that any indicator/EA/Pine implementation already exists.
+
+
+## 7. Session and US equity-market-open effects (included in first research pass)
+
+Treat time-of-day and market-session context as explanatory variables and candidate filters, not assumed trading edges.
+
+- Label Asia, London, New York, London–New York overlap, broker daily maintenance/rollover, weekly open/close, and relevant holidays using UTC timestamps plus daylight-saving-aware session calendars.
+- Explicitly label the US cash-equity core open at 09:30 America/New_York and close at 16:00 America/New_York, including early-close/holiday dates. Do not hard-code a fixed UTC offset.
+- Measure XAUUSD behavior in event windows around the US equity open (for example, pre-open and post-open windows) and compare against matched non-open control windows on the same weekday/session/regime.
+- Evaluate volatility, range, returns, direction, spread where available, slippage proxy, sweep/MSS frequency, follow-through, reversals, and cost-adjusted strategy expectancy.
+- Separate the US equity cash open effect from COMEX futures activity, US macroeconomic releases, and London–New York overlap. Record overlapping events rather than attributing all movement to the stock-market open.
+- Test whether session labels improve out-of-sample performance after multiple-testing correction. Do not assume the stock-market open is beneficial or that it should be a mandatory trade filter.
+- Gold OTC is a near-continuous global market and liquidity varies through the day; published market descriptions commonly identify the Europe–US overlap as a high-liquidity period. These are hypotheses/context for testing, not guarantees for this broker's XAUUSD feed.
+
+## 8. First pilot: one-year extraction and test
+
+When the Freebuff workspace is available, first inspect the existing archive and downloader state. Select one contiguous year with the best available coverage (preferably a year already present locally or remotely). Do not automatically choose the latest year if it is incomplete.
+
+1. Inventory existing files and manifests; compare expected and actual months, Bid/Ask sides, file sizes, row counts, date bounds, and hashes where already available.
+2. Extract only missing months for the selected year. Do not overwrite or re-download verified existing months.
+3. Preserve raw files unchanged; write a manifest and extraction/QC report with source, UTC coverage, row counts, gaps, duplicates, and integrity checks.
+4. Build a small test dataset and run the PD-00 inventory, candle/line feature generation, and a minimal pattern-discovery smoke test.
+5. Verify reproducibility and runtime; report all missing coverage and failures. This pilot tests the pipeline, not profitability.
+6. Only after the pilot passes should the project request approval for broader historical extraction or larger compute.
