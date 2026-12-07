@@ -6,7 +6,7 @@
 - Base timeframe: M1; Bid and Ask are requested separately.
 - Time standard: UTC; source timestamps are Unix epoch milliseconds.
 - `-fl` is enabled so flat/zero-volume M1 candles are not silently omitted.
-- Session calendar follows Dukascopy's published XAU/USD schedule: Sunday open 22:00 UTC in winter / 21:00 UTC in summer, the 22:00-23:00 UTC winter / 21:00-22:00 UTC summer daily break, and the published US-national-holiday closure; the calendar is expressed in `America/New_York` so DST transitions are automatic.
+- Session calendar follows Dukascopy's XAU/USD-specific Precious Metals schedule: Sunday 18:00 through Friday 17:00 `America/New_York`, with a weekday 17:00-18:00 maintenance break and an additional 13:00-17:00 closure on US national holidays. The IANA time zone database handles DST transitions automatically.
 - Dukascopy is an OTC feed; it is not guaranteed to match the user's LiteFinance feed.
 
 ## One canonical working layout
