@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Build and verify an immutable, checksum-addressed monthly XAUUSD Bid/Ask bundle."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import math
+import os
+import re
+import tarfile
+import tempfile
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+OHLC = ["open", "high", "low", "close"]
+MIN_FULL_MONTH_ROWS = 10_000
+SCHEMA_VERSION = 1
+
+
+def month_bounds(value: str) -> tuple[date, date]:
+    if not re.fullmatch(r"\d{4}-\d{2}", value):
+        raise ValueError("--month must be YYYY-MM")
+    year, month = map(int, value.split("-"))
+    start = date(year, month, 1)
+    end = date(year + (month == 12), 1 if month == 12 else month + 1, 1)
+    return start, end
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def inspect_csv(path: Path, month: str, min_rows: int = MIN_FULL_MONTH_ROWS) -> tuple[pd.DataFrame, dict]:
+    start, end = month_bounds(month)
+    raw = path.read_bytes()
+    if len(raw) < 200:
+        raise ValueError(f"{path.name}: file too small ({len(raw)} bytes)")
+    frame = pd.read_csv(io.BytesIO(raw))
+    required = {"timestamp", *OHLC}
+    if frame.empty or not required.issubset(frame.columns):
+        raise ValueError(f"{path.name}: empty CSV or missing required columns")
+    if len(frame) < min_rows:
+        raise ValueError(f"{path.name}: only {len(frame)} rows; minimum is {min_rows}")
+    ts_raw = pd.to_numeric(frame["timestamp"], errors="coerce")
+    if ts_raw.isna().any():
+        raise ValueError(f"{path.name}: invalid Unix-millisecond timestamp")
+    ts = pd.to_datetime(ts_raw, unit="ms", utc=True, errors="coerce")
+    if ts.isna().any():
+        raise ValueError(f"{path.name}: timestamp conversion failed")
+    if not ts.is_monotonic_increasing:
+        raise ValueError(f"{path.name}: timestamps are not ordered")
+    if ts.duplicated().any():
+        raise ValueError(f"{path.name}: duplicate timestamps")
+    lower, upper = pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
+    if (ts < lower).any() or (ts >= upper).any():
+        raise ValueError(f"{path.name}: timestamp outside [{start}, {end}) UTC")
+    prices = frame[OHLC].apply(pd.to_numeric, errors="coerce")
+    if prices.isna().any().any():
+        raise ValueError(f"{path.name}: non-numeric or missing OHLC")
+    values = prices.to_numpy(dtype="float64")
+    if not pd.notna(values).all() or not (abs(values) < float("inf")).all():
+        raise ValueError(f"{path.name}: non-finite OHLC")
+    if (prices <= 0).any().any():
+        raise ValueError(f"{path.name}: non-positive OHLC")
+    bad = (
+        (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
+        | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
+        | (prices["high"] < prices["low"])
+    )
+    if bad.any():
+        raise ValueError(f"{path.name}: {int(bad.sum())} OHLC invariant violations")
+    frame = frame.copy()
+    frame["timestamp"] = ts
+    frame[OHLC] = prices
+    details = {
+        "file": path.name,
+        "rows": int(len(frame)),
+        "bytes": len(raw),
+        "sha256": sha256_bytes(raw),
+        "first_utc": ts.iloc[0].isoformat().replace("+00:00", "Z"),
+        "last_utc": ts.iloc[-1].isoformat().replace("+00:00", "Z"),
+        "ordered": True,
+        "duplicates": 0,
+        "bad_ohlc": 0,
+    }
+    return frame, details
+
+
+def expected_name(side: str, start: date, end: date) -> str:
+    return f"xauusd-m1-{side}-{start.isoformat()}-{end.isoformat()}.csv"
+
+
+def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dict[str, Path]]:
+    start, end = month_bounds(month)
+    files = {
+        side: raw_root / side / expected_name(side, start, end)
+        for side in ("bid", "ask")
+    }
+    frames, details = {}, {}
+    for side, path in files.items():
+        frame, detail = inspect_csv(path, month, min_rows)
+        frames[side], details[side] = frame, detail
+
+    bid = frames["bid"].set_index("timestamp")
+    ask = frames["ask"].set_index("timestamp")
+    common = bid[["close"]].join(ask[["close"]], lsuffix="_bid", rsuffix="_ask", how="inner")
+    if common.empty:
+        raise ValueError("Bid and Ask have no common timestamps")
+    spread = common["close_ask"] - common["close_bid"]
+    negative = int((spread < 0).sum())
+    if negative:
+        raise ValueError(f"Ask below Bid at {negative} common timestamps")
+
+    manifest = {
+        "schema_version": SCHEMA_VERSION,
+        "instrument": "XAUUSD",
+        "provider": "Dukascopy via dukascopy-node",
+        "dukascopy_node_version": "1.52.0",
+        "timeframe": "M1",
+        "price_sides": ["bid", "ask"],
+        "month": month,
+        "from_utc_inclusive": start.isoformat(),
+        "to_utc_exclusive": end.isoformat(),
+        "timestamp_unit": "Unix epoch milliseconds converted to UTC",
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "files": details,
+        "bid_ask": {
+            "common_timestamps": int(len(common)),
+            "bid_only_timestamps": int(len(bid.index.difference(ask.index))),
+            "ask_only_timestamps": int(len(ask.index.difference(bid.index))),
+            "negative_spread_rows": negative,
+            "spread_close_min": float(spread.min()),
+            "spread_close_median": float(spread.median()),
+            "spread_close_mean": float(spread.mean()),
+            "spread_close_max": float(spread.max()),
+        },
+        "status": "QC_PASSED",
+    }
+    return manifest, files
+
+
+def write_bundle(month: str, raw_root: Path, output: Path, min_rows: int) -> dict:
+    manifest, files = build_manifest(month, raw_root, min_rows)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(prefix=output.name + ".", suffix=".tmp", dir=output.parent, delete=False) as tmp:
+        temp_path = Path(tmp.name)
+    try:
+        with tarfile.open(temp_path, "w:gz") as archive:
+            for side, path in files.items():
+                archive.add(path, arcname=f"{side}/{path.name}")
+            payload = json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8")
+            info = tarfile.TarInfo("manifest.json")
+            info.size = len(payload)
+            info.mtime = 0
+            info.mode = 0o644
+            archive.addfile(info, io.BytesIO(payload))
+        os.replace(temp_path, output)
+    finally:
+        temp_path.unlink(missing_ok=True)
+    manifest["bundle"] = {"file": output.name, "bytes": output.stat().st_size,
+                          "sha256": sha256_bytes(output.read_bytes())}
+    return manifest
+
+
+def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[str, bytes]]:
+    start, end = month_bounds(month)
+    expected = {"manifest.json"}
+    members: dict[str, bytes] = {}
+    with tarfile.open(bundle, "r:gz") as archive:
+        for member in archive.getmembers():
+            if not member.isfile() or member.name.startswith("/") or ".." in Path(member.name).parts:
+                raise ValueError(f"unsafe or unexpected archive member: {member.name}")
+            if member.name in members:
+                raise ValueError(f"duplicate archive member: {member.name}")
+            stream = archive.extractfile(member)
+            if stream is None:
+                raise ValueError(f"cannot read archive member: {member.name}")
+            members[member.name] = stream.read()
+    required = {"manifest.json"}
+    for side in ("bid", "ask"):
+        required.add(f"{side}/{expected_name(side, start, end)}")
+    if set(members) != required:
+        raise ValueError(f"archive members mismatch: expected {sorted(required)}, got {sorted(members)}")
+    manifest = json.loads(members["manifest.json"].decode("utf-8"))
+    if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("month") != month:
+        raise ValueError("manifest schema/month mismatch")
+    for side in ("bid", "ask"):
+        name = expected_name(side, start, end)
+        payload = members[f"{side}/{name}"]
+        recorded = manifest.get("files", {}).get(side, {})
+        if recorded.get("sha256") != sha256_bytes(payload) or recorded.get("bytes") != len(payload):
+            raise ValueError(f"{side} checksum/size does not match manifest")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir) / name
+            temp_path.write_bytes(payload)
+            _, actual = inspect_csv(temp_path, month, min_rows)
+        for key in ("rows", "first_utc", "last_utc"):
+            if recorded.get(key) != actual.get(key):
+                raise ValueError(f"{side} manifest field mismatch: {key}")
+    if manifest.get("status") != "QC_PASSED":
+        raise ValueError("bundle is not marked QC_PASSED")
+    return manifest, members
+
+
+def restore_bundle(bundle: Path, month: str, raw_root: Path, min_rows: int) -> dict:
+    manifest, members = verify_bundle(bundle, month, min_rows)
+    for side in ("bid", "ask"):
+        start, end = month_bounds(month)
+        name = expected_name(side, start, end)
+        destination = raw_root / side / name
+        payload = members[f"{side}/{name}"]
+        digest = sha256_bytes(payload)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            if sha256_bytes(destination.read_bytes()) != digest:
+                raise ValueError(f"refusing to overwrite different existing raw file: {destination}")
+            continue
+        temp = destination.with_suffix(destination.suffix + ".tmp")
+        temp.write_bytes(payload)
+        if sha256_bytes(temp.read_bytes()) != digest:
+            temp.unlink(missing_ok=True)
+            raise ValueError(f"restored file checksum mismatch: {destination}")
+        os.replace(temp, destination)
+    return manifest
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--month", required=True, help="Calendar month YYYY-MM")
+    parser.add_argument("--raw-root", type=Path, default=Path("data/raw/dukascopy"))
+    parser.add_argument("--min-rows", type=int, default=MIN_FULL_MONTH_ROWS)
+    parser.add_argument("--output", type=Path, help="Create a verified .tar.gz monthly bundle")
+    parser.add_argument("--verify-archive", type=Path, help="Verify an existing monthly bundle")
+    parser.add_argument("--extract-to", type=Path, help="Restore verified raw files under this raw root")
+    args = parser.parse_args()
+    if args.min_rows < 1:
+        parser.error("--min-rows must be positive")
+    if bool(args.output) == bool(args.verify_archive):
+        parser.error("provide exactly one of --output or --verify-archive")
+    if args.verify_archive:
+        manifest = restore_bundle(args.verify_archive, args.month, args.extract_to or args.raw_root, args.min_rows)
+        print(json.dumps({"status": "VERIFIED_AND_RESTORED", "month": args.month,
+                          "files": manifest["files"], "bid_ask": manifest["bid_ask"]}, indent=2))
+    else:
+        manifest = write_bundle(args.month, args.raw_root, args.output, args.min_rows)
+        print(json.dumps(manifest, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
