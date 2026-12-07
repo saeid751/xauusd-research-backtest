@@ -92,7 +92,7 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
         if size < MIN_VALID_BYTES:
             return False, f"file too small ({size} bytes)"
         frame = pd.read_csv(path)
-        required = {"timestamp", *OHLC}
+        required = {"timestamp", *OHLC, "volume"}
         if frame.empty or not required.issubset(frame.columns):
             return False, "empty CSV or required columns missing"
         floor = minimum_expected_rows(path) if min_rows is None else min_rows
@@ -120,6 +120,11 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
             return False, "OHLC contains non-finite values"
         if (prices <= 0).any().any():
             return False, "OHLC contains non-positive prices"
+        volume = pd.to_numeric(frame["volume"], errors="coerce")
+        if volume.isna().any() or not np.isfinite(volume.to_numpy(dtype="float64")).all():
+            return False, "volume contains non-numeric or non-finite values"
+        if (volume < 0).any():
+            return False, "volume contains negative values"
         invalid = (
             (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
             | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
