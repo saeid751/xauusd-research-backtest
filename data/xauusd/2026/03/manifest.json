@@ -1,0 +1,48 @@
+{
+  "month": "2026-03",
+  "instrument": "XAUUSD",
+  "source": "Dukascopy via dukascopy-node 1.52.0",
+  "price_type": ["bid", "ask"],
+  "timeframes": ["M1"],
+  "from": "2026-03-01",
+  "to_exclusive": "2026-04-01",
+  "timezone": "UTC",
+  "timestamp_unit": "unix epoch milliseconds",
+  "volume_units": "dukascopy-node CLI default (not centralized market volume)",
+  "extracted_utc": "2026-12-07T22:08:00Z",
+  "download_attempts": 1,
+  "bid": {
+    "file": "xauusd-m1-bid-2026-03-01-2026-04-01.csv",
+    "rows": 38220,
+    "bytes": 2166738,
+    "first_utc": "2026-03-01T00:00:00Z",
+    "last_utc": "2026-03-31T23:59:00Z",
+    "sha256": "bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b",
+    "reproduces_recovered_raw_m1_sha256": true
+  },
+  "ask": {
+    "file": "xauusd-m1-ask-2026-03-01-2026-04-01.csv",
+    "rows": 38220,
+    "bytes": 2166930,
+    "first_utc": "2026-03-01T00:00:00Z",
+    "last_utc": "2026-03-31T23:59:00Z",
+    "sha256": "cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc"
+  },
+  "validation": {
+    "duplicates": 0,
+    "ordered": true,
+    "bad_ohlc": 0,
+    "unexpected_gap_runs": 0,
+    "unexpected_gap_minutes": 0,
+    "bid_ask_common_timestamps": 38220,
+    "bid_only": 0,
+    "ask_only": 0,
+    "spread_min": 0.1,
+    "spread_median": 0.79,
+    "spread_mean": 1.18603,
+    "spread_max": 11.561,
+    "negative_spread": 0
+  },
+  "notes": "Bid file is byte-identical (same SHA-256 and 38,220 rows) to the raw_m1_sha256 recorded for 2026-03 in data/xauusd/manifest.csv, confirming the extraction reproduces the previously recovered data.",
+  "status": "QC_PASSED_COMMITTED"
+}
