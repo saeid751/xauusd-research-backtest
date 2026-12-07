@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.package_xauusd_month import month_bounds, restore_bundle
+from scripts.package_xauusd_month import restore_bundle
 
 
 def month_ranges(start: date, end: date):
@@ -33,6 +33,17 @@ def release_tag(start: date, end: date) -> str:
     return f"xauusd-data-{month}-{start.isoformat()}-{end.isoformat()}-v1"
 
 
+def validate_range(start: date, end: date) -> None:
+    if start >= end:
+        raise ValueError("--start must be earlier than --end")
+    if start < date(2003, 5, 5):
+        raise ValueError("M1 archive start cannot precede 2003-05-05")
+    if start.day != 1 and start != date(2003, 5, 5):
+        raise ValueError("--start must be the first day of a month, except the initial source boundary 2003-05-05")
+    if end.day != 1:
+        raise ValueError("--end must be the first day of a month; only completed calendar months are archived")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", required=True, help="UTC inclusive start date")
@@ -41,14 +52,10 @@ def main() -> int:
     parser.add_argument("--min-rows", type=int, default=10_000)
     args = parser.parse_args()
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
-    if start >= end:
-        parser.error("--start must be earlier than --end")
-    if start < date(2003, 5, 5):
-        parser.error("M1 archive start cannot precede 2003-05-05")
-    if start.day != 1 and start != date(2003, 5, 5):
-        parser.error("--start must be the first day of a month, except the initial source boundary 2003-05-05")
-    if end.day != 1:
-        parser.error("--end must be the first day of a month; only completed calendar months are archived")
+    try:
+        validate_range(start, end)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     restored = []
     for first, last in month_ranges(start, end):
