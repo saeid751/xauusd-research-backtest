@@ -102,7 +102,7 @@ class ImportedManifestTests(unittest.TestCase):
             bid_file = bid_dir / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
             rows = ["timestamp,open,high,low,close"]
             base_ms = 1735689600000
-            for i in range(30):
+            for i in range(10_000):
                 price = 2600 + i / 10
                 rows.append(f"{base_ms + i * 60000},{price},{price + 0.2},{price - 0.2},{price + 0.1}")
             bid_file.write_text("\n".join(rows) + "\n", encoding="utf-8")
