@@ -13,10 +13,18 @@ on:
         description: "UTC end date, exclusive; must be the first day of a month"
         required: true
         default: "2025-02-01"
+      run_extraction:
+        description: "Explicitly allow the extraction job to access monthly source data"
+        type: boolean
+        default: false
+      publish_release:
+        description: "Explicitly allow publishing a validated monthly GitHub Release"
+        type: boolean
+        default: false
       build:
         description: "Restore verified monthly releases and rebuild Parquet timeframes"
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -70,8 +78,9 @@ jobs:
 
   extract:
     needs: plan
+    if: ${{ inputs.run_extraction }}
     permissions:
-      contents: write
+      contents: read
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -101,6 +110,7 @@ jobs:
           MONTH: ${{ matrix.label }}
           FROM_DATE: ${{ matrix.from }}
           TO_DATE: ${{ matrix.to }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
         shell: bash
         run: |
           set -euo pipefail
@@ -111,9 +121,6 @@ jobs:
             mkdir -p existing
             gh release download "$TAG" --pattern "$ASSET" --dir existing
             python scripts/package_xauusd_month.py               --month "$MONTH" --verify-archive "existing/$ASSET"               --extract-to data/raw/dukascopy
-            if python -c 'import json,sys; raise SystemExit(0 if json.load(open(sys.argv[1])).get("draft") else 1)' "$RUNNER_TEMP/release.json"; then
-              gh release edit "$TAG" --draft=false
-            fi
             echo "verified=true" >> "$GITHUB_OUTPUT"
             echo "Verified and reused existing Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
           else
@@ -142,19 +149,30 @@ jobs:
           mkdir -p dist
           python scripts/package_xauusd_month.py             --month "$MONTH" --raw-root data/raw/dukascopy             --output "dist/xauusd-$MONTH.tar.gz"
 
-      - name: Publish durable monthly Release
-        if: steps.existing.outputs.verified != 'true'
+      - name: Upload validated bundle for the isolated publisher
+        if: ${{ inputs.publish_release && steps.existing.outputs.verified != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-month-bundle-${{ matrix.label }}
+          path: dist/xauusd-${{ matrix.label }}.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Diagnose out-of-session rows (diagnostic only)
+        if: always() && steps.existing.outputs.verified != 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MONTH: ${{ matrix.label }}
-          FROM_DATE: ${{ matrix.from }}
-          TO_DATE: ${{ matrix.to }}
         run: |
-          set -euo pipefail
-          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
-          gh release create "$TAG" "dist/xauusd-$MONTH.tar.gz"             --draft --target "$GITHUB_SHA"             --title "XAUUSD $MONTH M1 Bid Ask archive"             --notes "Validated monthly archive. The attached bundle contains Bid, Ask and a manifest with row counts, UTC bounds, byte sizes, SHA-256 checksums and Bid/Ask spread checks."
-          gh release edit "$TAG" --draft=false
-          echo "Published durable Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          python scripts/diagnose_xauusd_session_rows.py             --month "$MONTH" --raw-root data/raw/dukascopy             --output "reports/diagnostics/xauusd-session-$MONTH.json"
+
+      - name: Upload row-level session diagnostics
+        if: always() && steps.existing.outputs.verified != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-session-diagnostics-${{ matrix.label }}
+          path: reports/diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Record monthly result
         if: always()
@@ -163,9 +181,88 @@ jobs:
           echo "from=${{ matrix.from }} to_exclusive=${{ matrix.to }}" >> "$GITHUB_STEP_SUMMARY"
           find data/raw/dukascopy -type f -name '*.csv' -printf '%s %p\n' 2>/dev/null | sort || true
 
-  build:
+  publish:
     needs: [plan, extract]
-    if: ${{ always() && inputs.build && needs.extract.result == 'success' }}
+    if: ${{ inputs.run_extraction && inputs.publish_release && needs.extract.result == 'success' }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: xauusd-publish-${{ matrix.label }}
+      cancel-in-progress: false
+    steps:
+      - name: Check existing Release state
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.label }}
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/release-error.txt"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            if python -c 'import json,sys; raise SystemExit(0 if json.load(open(sys.argv[1])).get("draft") else 1)' "$RUNNER_TEMP/release.json"; then
+              echo "draft=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "draft=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            if grep -q "HTTP 404" "$RUNNER_TEMP/release-error.txt"; then
+              echo "exists=false" >> "$GITHUB_OUTPUT"
+              echo "draft=false" >> "$GITHUB_OUTPUT"
+            else
+              cat "$RUNNER_TEMP/release-error.txt" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Download validated bundle from this workflow run
+        if: steps.release.outputs.exists != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: xauusd-month-bundle-${{ matrix.label }}
+          path: ${{ runner.temp }}/bundle
+
+      - name: Publish validated monthly Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.label }}
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+          RELEASE_EXISTS: ${{ steps.release.outputs.exists }}
+          RELEASE_DRAFT: ${{ steps.release.outputs.draft }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          if [[ "$RELEASE_EXISTS" == "true" ]]; then
+            if [[ "$RELEASE_DRAFT" == "true" ]]; then
+              gh release edit "$TAG" --draft=false
+              echo "Published previously validated draft Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Verified Release already published: $TAG" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/bundle/xauusd-$MONTH.tar.gz" \
+              --draft --target "$GITHUB_SHA" \
+              --title "XAUUSD $MONTH M1 Bid Ask archive" \
+              --notes "Validated monthly archive. The attached bundle contains Bid, Ask and a manifest with row counts, UTC bounds, byte sizes, SHA-256 checksums and Bid/Ask spread checks."
+            gh release edit "$TAG" --draft=false
+            echo "Published durable Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  build:
+    needs: [plan]
+    if: ${{ inputs.build }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
