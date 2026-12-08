@@ -25,8 +25,9 @@ import subprocess
 import sys
 from collections import deque
 from datetime import datetime, timezone
+from pathlib import Path
 
-WORK_DIR = "/workspace/chats/8cc4b82120b7321573b76be1"
+WORK_DIR = Path(__file__).resolve().parent
 BID_BLOB = "3185078ad4b7d03b720b011288ff3f52c4461b7d"
 ASK_BLOB = "9ebeb4d37fb2c6a240828fb9c10be86a02b5c919"
 COMMIT_SHA = "817ea090c72ce76e2e0c91d66a81e41a0b8a1302"
