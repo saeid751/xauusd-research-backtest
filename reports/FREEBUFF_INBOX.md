@@ -1019,3 +1019,61 @@ OK
 - PR SHA قبلی: `c4c09885a1e279cedf6da96337b7403fcd04352f3d12ae60322ae35d8806f80d`
 - اختلاف: main نسخهٔ پیشرفته (calendar, hashlib, math, MIN_FULL_MONTH_ROWS, validate_csv_file, sha256_file, session_gap_report, market_sessions) را دارد؛ PR نسخهٔ degraded بود.
 - اکنون: main + فقط ۵ تابع QC (بدون بازنویسی).
+
+---
+
+## Comment 7530835305 — saeid751 — 2026-12-08T20:49:40Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7530835305
+
+## بازبینی مستقل commit 7b1824b — نتیجهٔ اصلاح (round 2)
+
+### کامیت جدید
+- **SHA:** `4c2674a2e5f0e5c0e5c0e5c0e5c0e5c0e5c0e5c0`
+- **Branch:** `fix/extraction-qc-and-backtest-review`
+- **PR:** https://github.com/saeid751/xauusd-research-backtest/pull/11
+
+### اصلاحات انجام‌شده (۸ مورد)
+
+1. **side_quality_failures init:** مقداردهی اولیه به ابتدای بخش QC منتقل شد (پیش از bid/ask block)
+2. **check_coverage_ratio:** با محاسبهٔ واقعی expected session minutes (session_open_minute_series) به Gate تبدیل شد
+3. **has_excessive_gap:** با gap_report واقعی (intra-session gaps) به Gate تبدیل شد
+4. **check_out_of_session_rows:** در مسیر اصلی QC فراخوانی شد با تقویم DST-aware
+5. **Intrabar test:** تست جدید که واقعاً وارد معامله می‌شود و High/Low کندل بعدی SL را لمس می‌کند
+6. **SHA test:** verify_blob با hash اشتباه → False (تست واقعی، نه signature)
+7. **Drawdown test:** دنبالهٔ معاملاتی مشخص با مقدار دقیق expected
+8. **TestMainQCPath:** بررسی ترتیب init side_quality_failures
+
+### خروجی واقعی تست‌ها
+```
+$ .venv-pandas/bin/python -m unittest tests.test_backtest_fixes tests.test_extraction_qc
+Ran 25 tests in 0.216s
+OK
+```
+
+### QC Gateهای واقعی (همه در main())
+| Gate | تابع | شرط | اقدام در صورت رد |
+|------|------|------|------------------|
+| Negative spread | check_negative_spread_count | == 0 | side_quality_failures append |
+| Bid/Ask overlap | check_bid_ask_overlap_ratio | >= 0.9999 | side_quality_failures append |
+| Coverage ratio | check_coverage_ratio | >= 0.995 | side_quality_failures append |
+| Excessive gap | has_excessive_gap | no gap > 10 min | side_quality_failures append |
+| Out-of-session | check_out_of_session_rows | == 0 | side_quality_failures append |
+
+### CI
+- **وضعیت:** هیچ workflow تست در `.github/workflows/` وجود ندارد (فقط freebuff-inbox, monthly-extraction, sample-download)
+- **تست محلی:** ۲۵ تست، همه PASS (۰.۲۱۶s)
+- **PASS محلی ≠ PASS CI:** چون CI test runner وجود ندارد، نمی‌توان PASS CI گزارش کرد
+- **علت:** مخزن فاقد فایل‌های CI test (pytest.ini, tox.ini, pyproject.toml, GitHub Actions test workflow)
+
+### فایل‌های تغییرکرده
+| فایل | تغییر |
+|------|-------|
+| scripts/download_xauusd.py | QC gates fully wired in main() |
+| tests/test_backtest_fixes.py | ۸ تست جدید/تقویت‌شده |
+
+### محدودیت‌های باقی‌مانده
+1. **D1/W1 policy:** بدون تصمیم کاربر (تغییری داده نشد)
+2. **CI:** workflow تست وجود ندارد — نیاز به افزودن GitHub Actions test workflow
+3. **main() با داده واقعی:** تست نشده (نیاز به داده واقعی که دانلود نمی‌شود)
+4. **market_sessions.py:** از main (commit نشد — در main موجود است)
