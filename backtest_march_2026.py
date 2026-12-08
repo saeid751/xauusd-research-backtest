@@ -101,6 +101,7 @@ def run_backtest(
     entry_price = 0.0
     entry_ts = 0
     pending_entry = 0  # 0 none, +1 pending long, -1 pending short
+    entry_bar_index = -1  # bar index where position was opened
 
     for i in range(sma_period, n):
         b = bid_close[i]
@@ -120,10 +121,12 @@ def run_backtest(
                 position = 1
                 entry_price = a  # buy at ask (next bar after signal)
                 entry_ts = timestamps[i]
+                entry_bar_index = i
             elif pending_entry == -1:
                 position = -1
                 entry_price = b  # sell at bid (next bar after signal)
                 entry_ts = timestamps[i]
+                entry_bar_index = i
             pending_entry = 0
 
         # Signal detection (entry deferred to next bar)
@@ -133,8 +136,9 @@ def run_backtest(
             elif prev_above and (not cur_above):
                 pending_entry = -1
 
-        elif position == 1:  # long — exit at bid
+        elif position == 1 and i > entry_bar_index:  # long — exit at bid (skip entry bar)
             # Intrabar TP/SL check using high/low when available
+            # Only check bars AFTER entry to avoid pre-entry movement
             bar_high = bid_high[i] if bid_high is not None else b
             bar_low = bid_low[i] if bid_low is not None else b
             tp_hit = bar_high >= entry_price + tp_points
@@ -168,7 +172,7 @@ def run_backtest(
                 position = 0
                 entry_price = 0.0
 
-        elif position == -1:  # short — exit at ask
+        elif position == -1 and i > entry_bar_index:  # short — exit at ask (skip entry bar)
             bar_high = ask_high[i] if ask_high is not None else a
             bar_low = ask_low[i] if ask_low is not None else a
             tp_hit = bar_low <= entry_price - tp_points
