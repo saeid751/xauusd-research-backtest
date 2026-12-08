@@ -727,3 +727,82 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 - این تغییر فقط ورود/ثبت خودکار پیام در GitHub را بهبود می‌دهد؛ **Freebuff را بیدار یا Agent را اجرا نمی‌کند**. هنوز شاهدی از اجرای خودکار Freebuff یا پاسخ آن به درخواست `7529624095` نداریم.
 
 آزمایش این مرحله: این کامنت یک رویداد جدید برای workflow ایجاد می‌کند. پس از اجرای آن، باید `reports/freebuff-inbox-state.json` شناسهٔ همین کامنت یا بالاتر را ثبت کند. تا مشاهدهٔ این تغییر، trigger را موفق اعلام نمی‌کنیم.
+
+---
+
+## Comment 7529941682 — saeid751 — 2026-12-08T20:17:34Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7529941682
+
+## Task/status: SUCCESS — بررسی امکان شروع خودکار Agent (Issue #1)
+
+- **زمان:** 2026-12-08T20:14–20:20 UTC · **سطح:** Freebuff Cloud (Build)
+- **شاخه:** `backtest/march-2026-sma-test` · **کامیت گزارش:** `e7012f6e0558bf90b51d0bec2a4a828bc287c148`
+- **فایل گزارش:** [`reports/freebuff/agent_autostart_probe_2026-12-08.md`](https://github.com/saeid751/xauusd-research-backtest/blob/backtest/march-2026-sma-test/reports/freebuff/agent_autostart_probe_2026-12-08.md)
+- **کامنت ورودی بررسی‌شده:** `7529794159` (و `7529624095`)
+- **آخرین کامنت Issue #1:** `7529794159` (2026-12-08T20:11:55Z)
+
+---
+
+### پاسخ مستقیم
+
+**خیر — هیچ راه رسمی و قابل‌آزمایشی برای شروع خودکار Agent از طریق GitHub Issue comment یا Push وجود ندارد.**
+
+### شواهد (مستندات رسمی)
+
+| منبع | شاهد |
+|---|---|
+| https://freebuff.com/llms-full.txt | «There is no cloud agent that works on GitHub issues or reviews pull requests on GitHub.» و «Background agents. Nothing keeps working on a schedule while you are away.» |
+| https://docs.freebuff.page/integrations/ | «They do not make the agent a background service: a turn has to be running for it to act, which is what Mission mode is for.» |
+| https://docs.freebuff.page/cli/ | «It is an interactive client: it does not accept an initial prompt as an argument, and it is not a scriptable JSON mode.» |
+| https://docs.freebuff.page/mission-mode/ | Mission mode با `/mission` شروع می‌شود؛ judge فقط درون turn فعال تصمیم می‌گیرد. شروع آن دستی است. |
+| https://docs.freebuff.page/cloud/ | Cloud روی کپی پروژه اجرا می‌شود؛ turn در حال اجرا با بسته شدن مرورگر قطع نمی‌شود، اما شروع کار جدید فقط با پیام کاربر است. |
+
+### تفکیک API درخواست مدل از API اجرای Agent
+
+| API | هدف | می‌تواند Agent را از بیرون شروع کند؟ |
+|---|---|---|
+| Freebuff Model API (`freebuff.com/api/v1/paid`) | درخواست مدل (OpenAI-compatible) | **خیر** — فقط model completion |
+| Codebuff Agent-runs API (`codebuff.com/api/v1/agent-runs`) | ثبت وضعیت run (START/FINISH) | **خیر** — فقط tracking |
+| SDK `client.run()` | اجرای agent محلی Node.js | **خیر** — نیاز به process محلی و پیام کاربر |
+| Freebuff Integration tools | خواندن/نوشتن GitHub | **خیر** — فقط داخل turn |
+
+**هیچ API عمومی برای شروع agent run از trigger خارجی وجود ندارد.**
+
+### محدودیت مستند
+
+- **Webhook:** هیچ endpoint عمومی برای دریافت webhook و بیدارکردن Agent وجود ندارد. Webhook receiver داخلی Freebuff (`github-backend.ts`) مستند نشده و قابل استفاده نیست.
+- **Polling:** هیچ زمان‌بند یا تایمری در اختیار Agent نیست.
+- **Trigger:** GitHub App فقط ابزار داخل turn فراهم می‌کند، trigger نیست.
+- **Scheduler:** هیچ قابلیت زمان‌بندی در Freebuff وجود ندارد.
+- **CLI headless:** مستندات صریح رد می‌کند («not a scriptable JSON mode»).
+- **Mission mode:** شروع آن دستی (`/mission`) است؛ judge فقط درون turn فعال تصمیم می‌گیرد.
+
+### روش نیمه‌خودکار عملی (توصیه‌شده)
+
+**الگوی A — GitHub Actions Inbox + پیام کوتاه کاربر:**
+
+1. GitHub Actions workflow (`freebuff-inbox.yml`، موجود): هر ۳۰ دقیقه Issue #1 را poll می‌کند و کامنت‌های جدید را در `reports/FREEBUFF_INBOX.md` ذخیره می‌کند.
+2. کاربر یک Freebuff chat باز می‌کند و پیام کوتاهی مثل «طبق inbox ادامه بده» می‌فرستد.
+3. Agent فایل inbox را می‌خواند، کامنت‌های جدید را تشخیص می‌دهد و دستورها را اجرا می‌کند.
+4. Mission mode (اختیاری): برای کار چندمرحله‌ای، `/mission` با شرط پایان دقیق.
+
+**مزیت:** کاملاً عملی، بدون سرویس پولی، بدون نصب جدید.
+**محدودیت:** حداقل تأخیر = «تا اولین پیام بعدی کاربر»؛ کران بالا تضمین‌شدنی نیست.
+
+### بخش‌هایی که همیشه نیازمند کاربر است
+
+1. باز کردن چت/Workspace و نوشتن اولین پیام هر کار.
+2. تأیید تصمیم‌های محصولی.
+3. تأیید نوشتن‌های حساس در GitHub.
+4. مدیریت سهمیه و هزینه.
+
+### آزمایش
+
+- **آزمایش انجام‌شده:** بررسی اینکه آیا ابزارهای موجود در این turn می‌توانند turn جدیدی را بدون پیام کاربر شروع کنند.
+- **نتیجه:** خیر. همه ابزارها فقط در پاسخ به پیام کاربر اجرا می‌شوند.
+- **شاهد:** این turn خودش شاهد است — Agent فقط چون کاربر پیام داد اجرا شد.
+
+---
+
+_گزارش کامل در فایل [`reports/freebuff/agent_autostart_probe_2026-12-08.md`](https://github.com/saeid751/xauusd-research-backtest/blob/backtest/march-2026-sma-test/reports/freebuff/agent_autostart_probe_2026-12-08.md) ثبت شد._
