@@ -356,12 +356,16 @@ def check_out_of_session_rows(data: pd.DataFrame, expected_minutes: pd.Series) -
     return int((~open_mask).sum())
 
 
-def resample_side(data: pd.DataFrame, side: str) -> dict:
+def resample_side(data: pd.DataFrame, side: str, start=None, end=None) -> dict:
     outputs = {}
-    calendar_start = data.index.min().floor("D")
-    # Extend beyond the final observation so the last weekly/daily bin is not
-    # incorrectly marked complete merely because the source ends at its last row.
-    calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+    if start is not None and end is not None:
+        calendar_start = pd.Timestamp(start, tz="UTC")
+        calendar_end = pd.Timestamp(end, tz="UTC")
+    else:
+        calendar_start = data.index.min().floor("D")
+        # Extend beyond the final observation so the last weekly/daily bin is not
+        # incorrectly marked complete merely because the source ends at its last row.
+        calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
     expected_minutes = session_open_minute_series(calendar_start, calendar_end)
 
     for tf, rule in TIMEFRAMES.items():
@@ -480,7 +484,7 @@ def main() -> int:
                 manifest["sides"][side] = stats
                 logging.error("No usable raw %s data found", side)
                 continue
-            stats["timeframes"] = resample_side(frame, side)
+            stats["timeframes"] = resample_side(frame, side, start, end)
             stats["monthly_rows"] = monthly_coverage(frame)
             stats["gap_analysis"] = gap_report(frame.index)
             manifest["sides"][side] = stats
@@ -519,8 +523,9 @@ def main() -> int:
     # Per-side QC gates: coverage ratio, excessive gaps, out-of-session rows
     for side, frame in side_frames.items():
         # Coverage ratio: actual M1 rows vs expected session minutes
-        calendar_start = frame.index.min().floor("D")
-        calendar_end = frame.index.max().ceil("D") + pd.Timedelta(days=8)
+        # Use exact requested interval [start, end) per QC audit requirement
+        calendar_start = pd.Timestamp(start, tz="UTC")
+        calendar_end = pd.Timestamp(end, tz="UTC")
         expected_minutes = session_open_minute_series(calendar_start, calendar_end)
         expected_count = int(expected_minutes.sum())
         actual_count = len(frame)
