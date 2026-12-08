@@ -231,3 +231,5 @@ This section records a connection/permission verification only. No code, data, r
 | `main` | Untouched. Remote `main` remains `aa1833f87bcfa152766e6228fd798de8e70b7d7e`. |
 
 Verification record of the push that carries this section is appended below once the commit exists.
+
+**Push verification record.** Commit `fffe2a3890da2ad26eb7c584d53dfa7190fb7bb4` carries Section 12. It and this one-line addendum are pushed together to `research/constructive-review-consolidated-2026-12-08` as a plain fast-forward of `d205f7a…406d` (no force, `main` not touched). The record is therefore accurate only in the form that actually reached GitHub.
