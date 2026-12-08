@@ -41,7 +41,9 @@ class FVGBacktestTests(unittest.TestCase):
 
     def test_pending_setup_is_cancelled_across_missing_minute(self):
         data = synthetic_data()
-        for i in range(16, len(data["timestamp"])):\n            data["timestamp"][i] += 120000\n        result = run_fvg_retest(data)
+        for i in range(16, len(data["timestamp"])):
+            data["timestamp"][i] += 120000
+        result = run_fvg_retest(data)
         self.assertEqual(result["summary"]["trades"], 0)
 
     def test_stop_gap_fills_at_open_not_stale_stop_level(self):
@@ -52,7 +54,9 @@ class FVGBacktestTests(unittest.TestCase):
         self.assertEqual(trade["exit_reason"], "TP")
         # Re-run with a weekend-style gap and an opening quote through the stop.
         data = synthetic_data()
-        for i in range(17, len(data["timestamp"])):\n            data["timestamp"][i] += 120000\n        data["bid_open"][17] = 98.0
+        for i in range(17, len(data["timestamp"])):
+            data["timestamp"][i] += 120000
+        data["bid_open"][17] = 98.0
         data["bid_high"][17] = 99.0
         data["bid_low"][17] = 97.0
         data["bid_close"][17] = 98.0
