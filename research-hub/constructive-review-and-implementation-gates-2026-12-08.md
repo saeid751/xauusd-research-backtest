@@ -212,3 +212,22 @@ A missing `GITHUB_TOKEN` or `GH_TOKEN` in the workspace shell is **not, by itsel
 ## 11. Final recommendation
 
 Keep the existing core architecture. Prioritise the Freebuff native GitHub connection and read/write verification, then reproduce the raw-data audit and resolve the January 20 session anomaly. Only after data and temporal definitions pass their gates should implementation begin. Use a hybrid screening/event-driven backtest and a hardened, transaction-safe experiment ledger. Preserve every negative result and never promote a research hypothesis to a validated strategy without independent out-of-sample evidence.
+
+## 12. Freebuff Cloud → GitHub connection verification (2026-12-08)
+
+This section records a connection/permission verification only. No code, data, raw file or workflow was changed.
+
+| Item | Observed result |
+|---|---|
+| Freebuff surface | **Cloud chat** (Cloud workspace at `/workspace/chats/...`, a git worktree of the shared bare repository, `previewHostname` supplied by the Cloud runtime). Not Legacy Web / Website Builder. |
+| Repository connected to this project | `saeid751/xauusd-research-backtest` (private), `origin` = `https://github.com/saeid751/xauusd-research-backtest.git`. Confirmed identical to the requested repository, not a similarly named one. |
+| GitHub write permission | Freebuff's connected GitHub account reports `admin: true`, `maintain: true`, `push: true`, `pull: true` for this private repository. |
+| Transport used | Freebuff's internal managed GitHub connection (`cloud_git` fetch/pull/push). No `GITHUB_TOKEN`/`GH_TOKEN` lookup and no personal access token was used or created. |
+| Shell `git fetch` without the managed transport | Fails with `fatal: could not read Username for 'https://github.com'`. This is expected: the Cloud shell deliberately holds no GitHub credentials, so it is **not** a repository-permission fault. |
+| Corrective action in the UI | None required. The GitHub section of the project header and *Manage GitHub access* need no change because the managed connection already reads and writes this repository. |
+| Guide branch state from GitHub | Remote `research/constructive-review-consolidated-2026-12-08` head = `d205f7a94fe4ffc2d4d50189cffc0f9c825d406d` (`docs: link consolidated constructive review`). |
+| Local copy before verification | The branch did not exist in this Cloud worktree at all (only `freebuff/...` and `freebuff-base` were present), so there was nothing to diverge. It was fetched through the managed connection and created locally at exactly `d205f7a…406d`. |
+| Remote vs local comparison | Identical: local branch head = remote branch head = `d205f7a…406d`, no local commits ahead, none behind, no force push used. |
+| `main` | Untouched. Remote `main` remains `aa1833f87bcfa152766e6228fd798de8e70b7d7e`. |
+
+Verification record of the push that carries this section is appended below once the commit exists.
