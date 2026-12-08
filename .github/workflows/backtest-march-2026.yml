@@ -1,6 +1,8 @@
 name: March 2026 single-month backtest
 
 on:
+  push:
+    branches: [fix/extraction-qc-and-backtest-review]
   pull_request:
     branches: [main]
     paths:
