@@ -38,3 +38,11 @@ jobs:
           path: backtest_march_2026_report.json
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publish ICT FVG trade-level report
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-march-2026-ict-fvg-report
+          path: ict_fvg_march_2026_report.json
+          if-no-files-found: error
+          retention-days: 90
