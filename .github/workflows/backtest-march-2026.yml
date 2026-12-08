@@ -1,0 +1,38 @@
+name: March 2026 single-month backtest
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backtest_march_2026.py"
+      - "data/xauusd/2026/03/**"
+      - ".github/workflows/backtest-march-2026.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  march-2026-backtest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full Git history and data blobs
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify source blobs and run March 2026 backtest
+        run: python backtest_march_2026.py
+
+      - name: Publish backtest report
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-march-2026-backtest-report
+          path: backtest_march_2026_report.json
+          if-no-files-found: error
+          retention-days: 90
