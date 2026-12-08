@@ -784,3 +784,72 @@ The external report contains useful high-level ideas, particularly separation of
 The correct next step is authenticated read-only source inspection and evidence-led comparison with the current implementation—not making the repository public and not immediately generating replacement code.
 
 **Status:** This section records the review and recommendations only. No code, data, workflow, branch protection, or main-branch content was changed by the review itself. The document remains a research/audit record and does not certify data completeness or strategy profitability.
+
+
+---
+
+## 11. Final supplementary audit submission — Part 5/5 completion (2026-12-08)
+
+### 11.1 Experiment Ledger final submission
+
+The final supplementary submission re-presented the Experiment Ledger implementation, its example execution and the same seven unit-test cases already preserved in Section 5. The code and test bodies are not duplicated here; Section 5 is the canonical stored copy.
+
+The submitted schema records:
+- canonical parameters and parameter hash;
+- data sources and declared data hashes;
+- split specification and split hash;
+- results, diagnostics and artifact metadata;
+- failure type, message and traceback;
+- runtime environment and package versions;
+- random seeds;
+- Parent/Child experiment relationships;
+- Git commit and dirty state;
+- Lockbox access flag;
+- running and terminal execution status with timestamps.
+
+The submission's seven tests and expected outcomes are recorded in Section 5.3 and Section 5.3.1. They were **not executed**. The expected pass result is based on reasoning only and must not be reported as a CI result.
+
+### 11.2 Remaining Ledger limitations reaffirmed
+
+- JSONL append operations are not transaction-safe for concurrent processes; use a transactional database (SQLite is the proposed first choice) and unique snapshot identifiers.
+- Use an appropriate file/database lock or atomic transaction for snapshot writes.
+- Parameter hashes do not replace hashes of the actual raw data and split artifacts.
+- Recording package versions does not guarantee bit-for-bit reproducibility across BLAS implementations, GPUs or different hardware.
+- The Ledger only captures the true trial universe if all runs—including failed, abandoned and negative results—are recorded.
+- Do not store secrets, credentials, account numbers or sensitive local paths.
+- Plain JSONL can be manually altered; stronger auditability requires a hash chain and/or digital signatures with protected keys.
+
+### 11.3 Final consolidated methodology status
+
+| Area | Final status in the submitted audit |
+|---|---|
+| WFE | Methodological corrections specified: unique ownership of OOS observations, distinguish Flat from Missing, permit natural IS overlap |
+| Circular shift | Exact versus Monte Carlo distinction and shift-invariance assumptions specified |
+| Stratified permutation | Cluster-level permutation and Exchangeability assumption specified |
+| Regime | Causal threshold design excludes the decision-time feature from its own calibration |
+| Motif | Overlap, entry delay, horizon and embargo controls specified |
+| FVG / Sweep / Pivot / OB | Base temporal specification provided; full mitigation, invalidation and expiry state machines remain to be implemented |
+| DSR | Initial reference code/specification provided; independent numerical validation remains outstanding |
+| PBO | Initial reference code/specification provided; independent numerical validation remains outstanding |
+| Experiment Ledger | Extended initial implementation and tests supplied; production hardening, SQLite migration and actual CI execution remain outstanding |
+
+The word “corrected” in the submitted summary refers to methodological specification/design changes, not to independently executed or CI-certified code. No test result is upgraded to “passed” without an actual recorded run.
+
+### 11.4 Mandatory next actions
+
+1. Run all unit and integration tests in CI with pinned Python, NumPy, pandas and SciPy versions.
+2. Compare DSR and PBO outputs against numerical reference examples and an independent implementation.
+3. Implement separate ICT state machines for Mitigation, Invalidation and Expiry.
+4. Add property-based causality tests: modifying future observations must not change earlier outputs.
+5. Migrate the Ledger from JSONL to SQLite with transactions and a unique constraint on snapshot IDs.
+6. Freeze the specification, code revision, data hashes and primary metric before any Lockbox access.
+
+### 11.5 Source-document limitations and explicit non-claims
+
+- The complete text of source document 01 was not available; only visible excerpts from the mission and constraints were available. Missing content has not been reconstructed.
+- No text or excerpt from source document 04 was available. Alignment with document 04 therefore cannot be evaluated, and its content has not been guessed.
+- None of the code or tests in this audit submission were actually executed.
+- No strategy/setup has been declared a winner and no profitability claim is made.
+- The five-part audit submission is declared complete by the user; no further source part is pending.
+
+**Final status:** Methodology and implementation proposals have been documented. Actual CI verification, independent DSR/PBO comparison, complete ICT event state machines, SQLite Ledger migration and pre-Lockbox freeze remain pending. This record is not a certification of archive completeness, code correctness, or trading profitability.
