@@ -91,21 +91,34 @@ def calculate_atr(data: dict[str, list], period: int = ATR_PERIOD) -> list[float
 
 def _exit_check(position: dict, i: int, data: dict[str, list]) -> dict | None:
     if position["side"] == "LONG":
-        sl_hit = data["bid_low"][i] <= position["stop"]
-        tp_hit = data["bid_high"][i] >= position["target"]
-        if not (sl_hit or tp_hit):
-            return None
-        # Conservative ordering when M1 OHLC cannot reveal which level came first.
-        price = position["stop"] if sl_hit else position["target"]
-        reason = "SL" if sl_hit else "TP"
+        op = data["bid_open"][i]
+        # A stop/target crossed by the opening quote fills at the opening quote,
+        # not at the stale level (gap-aware execution).
+        if op <= position["stop"]:
+            price, reason = op, "SL_GAP"
+        elif op >= position["target"]:
+            price, reason = op, "TP_GAP"
+        else:
+            sl_hit = data["bid_low"][i] <= position["stop"]
+            tp_hit = data["bid_high"][i] >= position["target"]
+            if not (sl_hit or tp_hit):
+                return None
+            price = position["stop"] if sl_hit else position["target"]
+            reason = "SL" if sl_hit else "TP"
         pnl = price - position["entry"]
     else:
-        sl_hit = data["ask_high"][i] >= position["stop"]
-        tp_hit = data["ask_low"][i] <= position["target"]
-        if not (sl_hit or tp_hit):
-            return None
-        price = position["stop"] if sl_hit else position["target"]
-        reason = "SL" if sl_hit else "TP"
+        op = data["ask_open"][i]
+        if op >= position["stop"]:
+            price, reason = op, "SL_GAP"
+        elif op <= position["target"]:
+            price, reason = op, "TP_GAP"
+        else:
+            sl_hit = data["ask_high"][i] >= position["stop"]
+            tp_hit = data["ask_low"][i] <= position["target"]
+            if not (sl_hit or tp_hit):
+                return None
+            price = position["stop"] if sl_hit else position["target"]
+            reason = "SL" if sl_hit else "TP"
         pnl = position["entry"] - price
     return {
         "side": position["side"],
@@ -132,6 +145,11 @@ def run_fvg_retest(data: dict[str, list]) -> dict:
     position: dict | None = None
 
     for i in range(2, n):
+        # A pending intraday FVG setup is invalidated across any missing M1 bar
+        # (weekend/session closure or archive gap). Open positions remain active.
+        if data["timestamp"][i] - data["timestamp"][i - 1] != 60000:
+            setup = None
+
         # Manage an existing position first. All exits use executable opposite-side quotes.
         if position is not None:
             closed = _exit_check(position, i, data)
@@ -186,7 +204,8 @@ def run_fvg_retest(data: dict[str, list]) -> dict:
                 position = None
 
         # Detect a new 3-candle FVG only when flat and no unexpired setup exists.
-        if position is None and setup is None and atr[i] is not None and atr[i] > 0:
+        consecutive_three_bars = data["timestamp"][i] - data["timestamp"][i - 2] == 120000
+        if position is None and setup is None and consecutive_three_bars and atr[i] is not None and atr[i] > 0:
             bull_gap = data["bid_low"][i] - data["bid_high"][i - 2]
             bear_gap = data["bid_low"][i - 2] - data["bid_high"][i]
             if bull_gap >= MIN_FVG_GAP:
@@ -252,8 +271,9 @@ def run_fvg_retest(data: dict[str, list]) -> dict:
             "total_r": total_r, "max_drawdown_points": max_dd,
             "long_trades": sum(t["side"] == "LONG" for t in trades),
             "short_trades": sum(t["side"] == "SHORT" for t in trades),
-            "tp_exits": sum(t["exit_reason"] == "TP" for t in trades),
-            "sl_exits": sum(t["exit_reason"] == "SL" for t in trades),
+            "tp_exits": sum(t["exit_reason"].startswith("TP") for t in trades),
+            "sl_exits": sum(t["exit_reason"].startswith("SL") for t in trades),
+            "gap_exits": sum(t["exit_reason"].endswith("_GAP") for t in trades),
             "month_end_exits": sum(t["exit_reason"] == "MONTH_END" for t in trades),
         },
         "trades": trades,
