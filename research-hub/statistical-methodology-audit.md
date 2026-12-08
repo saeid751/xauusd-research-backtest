@@ -591,3 +591,121 @@ This file is the durable reference for the statistical-methodology audit. When c
 - interpreting any backtest result
 
 Update this document only through a new, dated audit entry or a reviewed commit; do not silently rewrite historical decisions.
+
+
+### 5.3.1 Exact test cases supplied with Part 5/5
+
+The following seven test bodies were included in the user's Part 5/5 message. They are stored as source examples; they have **not** been run.
+
+```python
+def test_parameter_hash_is_order_invariant():
+    first = {"x": 1, "y": 2}
+    second = {"y": 2, "x": 1}
+    assert sha256_json(first) == sha256_json(second)
+
+
+def test_nan_is_rejected_from_canonical_json():
+    with pytest.raises(ValueError, match="NaN"):
+        canonical_json({"metric": np.nan})
+
+
+def test_parameter_mutation_breaks_hash_validation():
+    record = new_experiment(
+        hypothesis_family="test",
+        hypothesis_id="H1",
+        setup_name="demo",
+        research_stage="development",
+        split_name="development",
+        lockbox_access=False,
+        parameters={"x": 1},
+        seeds={"numpy": 42},
+        data_sources=[],
+        data_hashes={},
+        split_specification={"start": "2020-01-01"},
+        primary_metric_name="metric",
+    )
+    record.parameters["x"] = 2
+    with pytest.raises(ValueError, match="parameter_hash"):
+        validate_record(record)
+
+
+def test_lockbox_access_is_rejected_during_discovery():
+    record = new_experiment(
+        hypothesis_family="test",
+        hypothesis_id="H1",
+        setup_name="demo",
+        research_stage="discovery",
+        split_name="lockbox",
+        lockbox_access=True,
+        parameters={},
+        seeds={},
+        data_sources=[],
+        data_hashes={},
+        split_specification={},
+        primary_metric_name="metric",
+    )
+    with pytest.raises(ValueError, match="Lockbox"):
+        validate_record(record)
+
+
+def test_failed_record_requires_failure_message():
+    record = new_experiment(
+        hypothesis_family="test",
+        hypothesis_id="H1",
+        setup_name="demo",
+        research_stage="development",
+        split_name="development",
+        lockbox_access=False,
+        parameters={},
+        seeds={},
+        data_sources=[],
+        data_hashes={},
+        split_specification={},
+        primary_metric_name="metric",
+    )
+    record.status = "failed"
+    record.completed_at_utc = utc_now_iso()
+    with pytest.raises(ValueError, match="failure_message"):
+        validate_record(record)
+
+
+def test_parent_relationship_is_preserved():
+    record = new_experiment(
+        hypothesis_family="test",
+        hypothesis_id="H2",
+        setup_name="child",
+        research_stage="validation",
+        split_name="validation",
+        lockbox_access=False,
+        parameters={},
+        seeds={},
+        data_sources=[],
+        data_hashes={},
+        split_specification={},
+        primary_metric_name="metric",
+        parent_experiment_ids=["parent-001"],
+        relation_to_parents="validation_of",
+    )
+    assert record.parent_experiment_ids == ["parent-001"]
+    assert record.relation_to_parents == "validation_of"
+
+
+def test_success_requires_completion_timestamp():
+    record = new_experiment(
+        hypothesis_family="test",
+        hypothesis_id="H1",
+        setup_name="demo",
+        research_stage="development",
+        split_name="development",
+        lockbox_access=False,
+        parameters={},
+        seeds={},
+        data_sources=[],
+        data_hashes={},
+        split_specification={},
+        primary_metric_name="metric",
+    )
+    record.status = "succeeded"
+    with pytest.raises(ValueError, match="completed_at_utc"):
+        validate_record(record)
+```
