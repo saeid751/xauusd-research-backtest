@@ -9,6 +9,8 @@ on:
       - "backtest_march_2026.py"
       - "research/ict_fvg_march_2026.py"
       - "research/ict_sweep_mss_march_2026.py"
+      - "research/ict_sweep_mss_fvg_march_2026.py"
+      - "tests/test_ict_sweep_mss_fvg_backtest.py"
       - "tests/test_ict_sweep_mss_backtest.py"
       - "tests/test_ict_fvg_backtest.py"
       - "tests/test_ict_sweep_mss_backtest.py"
@@ -42,6 +44,9 @@ jobs:
       - name: Run liquidity sweep to micro-MSS backtest on the same verified Git blobs
         run: python research/ict_sweep_mss_march_2026.py
 
+      - name: Run sweep MSS FVG sequence backtest on the same verified Git blobs
+        run: python research/ict_sweep_mss_fvg_march_2026.py
+
       - name: Publish backtest report
         uses: actions/upload-artifact@v4
         with:
@@ -63,5 +68,13 @@ jobs:
         with:
           name: xauusd-march-2026-ict-sweep-mss-report
           path: ict_sweep_mss_march_2026_report.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish sweep MSS FVG trade-level report
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-march-2026-ict-sweep-mss-fvg-report
+          path: ict_sweep_mss_fvg_march_2026_report.json
           if-no-files-found: error
           retention-days: 90
