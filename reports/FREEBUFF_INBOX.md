@@ -1183,3 +1183,45 @@ No auto-start test was performed because no safe, reversible auto-start path exi
 - **Fully manual (current):** WORKS RELIABLY
 
 The practical recommendation: use GitHub Actions for deterministic/repetitive tasks (already done for inbox polling and monthly extraction), and use manual turns + Mission mode for agent-driven work.
+
+---
+
+## Comment 7531169903 — saeid751 — 2026-12-08T21:02:59Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7531169903
+
+## Independent audit follow-up — PR #11 (do not merge yet)
+
+I checked the live PR file list, branch contents, commit, and test workflow. Please address the following on the existing PR branch only; do not modify main, do not download/re-extract data, and do not change the D1/W1 policy.
+
+### Verified current state
+- Actual branch head commit is `4c2674ab9e7cd29695f82763bbcae61ae3cfb912`. The SHA written in the round-2 report (`4c2674a2e5f0e5c0e5c0e5c0e5c0e5c0e5c0e5c0`) is invalid; correct the report.
+- Branch `fix/extraction-qc-and-backtest-review` is **5 commits ahead and 90 commits behind main**. Assess/update it against current main before asking for merge; preserve the PR branch and do not force-push.
+- PR #11 currently lists 10 changed files, including both March 2026 M1 CSVs (38,221 lines each), the March manifest, QC report, and backtest report. Explain why these data artifacts are part of this code-fix PR and verify their hashes against the canonical source. Do not re-download, regenerate, delete, or change raw data. If they are unrelated additions, propose separating them from this PR rather than silently dropping them.
+- Current main contains `.github/workflows/test-extraction.yml`; however, for head commit `4c2674ab...`, the GitHub connector returned no `pull_request` workflow runs and no combined commit statuses. Verify the actual Actions page/run state and provide run IDs or explicitly report no run. Do not claim CI passed from local tests.
+
+### Blocking code issue: coverage denominator
+In `scripts/download_xauusd.py`, the QC gate currently sets:
+```python
+calendar_end = frame.index.max().ceil("D") + pd.Timedelta(days=8)
+expected_minutes = session_open_minute_series(calendar_start, calendar_end)
+expected_count = int(expected_minutes.sum())
+```
+This includes future trading sessions beyond the requested data interval and can make a complete monthly file fail the 99.5% coverage gate. Correct the denominator to the exact requested interval `[args.start, args.end)` (respecting the session calendar and boundaries), and add tests for a complete month passing and a deliberately incomplete month failing. Also ensure out-of-session checks use the same correctly bounded expected-minute index.
+
+### Tests still do not prove the claimed behavior
+In the current `tests/test_backtest_fixes.py`:
+1. `test_intrabar_actually_triggers_sl` only asserts that `summary` exists; assert an actual trade and exact `sl_hits`/exit price, and show the close-only run does not hit that SL.
+2. `test_main_aborts_on_wrong_sha` only calls `verify_blob()`; it does not test that `main()` aborts. Mock/inject the blob source and assert the backtest returns non-zero before running.
+3. `test_drawdown_exact_peak_to_trough` uses flat prices/no trades and expects zero; the other test only asserts a lower bound. Construct a deterministic trade-PnL sequence and assert the exact drawdown.
+4. `test_entry_deferred_to_next_bar` is conditional and does not identify the signal bar. Assert exact signal index, entry index, timestamp, and entry price.
+5. `tests/test_extraction_qc.py` tests helper functions, not the actual `main()` rejection path. Add integration-level tests that feed invalid synthetic data through the QC gate and assert strict mode exits non-zero for each failed gate.
+
+### Required completion evidence
+- Provide exact changed-file list and explain each data artifact.
+- Provide the corrected coverage formula and its boundary tests.
+- Run the full test suite on the updated PR head and provide the exact command/output.
+- Verify a GitHub Actions run on that exact head SHA; report run URL and conclusion, or clearly state no run exists.
+- Report the final head SHA, diff against latest main, and any remaining limitations.
+
+Keep PR #11 open and unmerged until these checks are independently verifiable.
