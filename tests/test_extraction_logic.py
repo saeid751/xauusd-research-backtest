@@ -1,7 +1,6 @@
 from datetime import date
 import importlib.util
 import json
-import sys
 import logging
 import unittest
 from unittest.mock import patch
@@ -131,15 +130,10 @@ class ImportedManifestTests(unittest.TestCase):
                     exit_code = module.main()
                     logging.shutdown()
 
-            print("DEBUG exit_code=", exit_code, file=sys.stderr)
+            self.assertEqual(exit_code, 2)
             final_manifest = json.loads(
                 (reports / "xauusd_data_manifest.json").read_text(encoding="utf-8")
             )
-            print("DEBUG status=", final_manifest["status"], file=sys.stderr)
-            print("DEBUG no_data_months=", final_manifest["no_data_months"], file=sys.stderr)
-            print("DEBUG missing_monthly_files=", final_manifest["missing_monthly_files"], file=sys.stderr)
-            print("DEBUG side_quality_failures=", final_manifest.get("side_quality_failures"), file=sys.stderr)
-            self.assertEqual(exit_code, 2)
             self.assertEqual(final_manifest["status"], "PARTIAL")
             self.assertEqual(len(final_manifest["no_data_months"]), 1)
             self.assertEqual(final_manifest["no_data_months"][0]["side"], "ask")
