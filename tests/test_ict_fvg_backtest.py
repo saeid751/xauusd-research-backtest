@@ -39,6 +39,33 @@ class FVGBacktestTests(unittest.TestCase):
         for left, right in zip(ordered, ordered[1:]):
             self.assertGreaterEqual(right["entry_ts"], left["exit_ts"])
 
+    def test_pending_setup_is_cancelled_across_missing_minute(self):
+        data = synthetic_data()
+        data["timestamp"][16] += 120000
+        result = run_fvg_retest(data)
+        self.assertEqual(result["summary"]["trades"], 0)
+
+    def test_stop_gap_fills_at_open_not_stale_stop_level(self):
+        data = synthetic_data()
+        result = run_fvg_retest(data)
+        self.assertGreaterEqual(len(result["trades"]), 1)
+        trade = result["trades"][0]
+        self.assertEqual(trade["exit_reason"], "TP")
+        # Re-run with a weekend-style gap and an opening quote through the stop.
+        data = synthetic_data()
+        data["timestamp"][17] += 120000
+        data["bid_open"][17] = 98.0
+        data["bid_high"][17] = 99.0
+        data["bid_low"][17] = 97.0
+        data["bid_close"][17] = 98.0
+        data["ask_open"][17] = 98.2
+        data["ask_high"][17] = 99.2
+        data["ask_low"][17] = 97.2
+        data["ask_close"][17] = 98.2
+        result = run_fvg_retest(data)
+        self.assertEqual(result["trades"][0]["exit_reason"], "SL_GAP")
+        self.assertLess(result["trades"][0]["exit_price"], result["trades"][0]["stop"])
+
     def test_report_contains_explicit_execution_cost_side(self):
         result = run_fvg_retest(synthetic_data())
         self.assertEqual(result["strategy"], "3-candle FVG midpoint limit retest")
