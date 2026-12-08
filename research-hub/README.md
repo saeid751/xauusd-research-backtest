@@ -23,6 +23,8 @@ This hub is the durable project memory. Record decisions, data lineage, experime
 - [Experiment register](experiment-register.md) — strategy hypotheses, test status, metrics, and evidence.
 - [Statistical methodology audit](statistical-methodology-audit.md) — consolidated five-part audit record, DSR/PBO review, ICT temporal specifications, Experiment Ledger design, limitations and next gates.
 
+- [Constructive review and implementation gates](constructive-review-and-implementation-gates-2026-12-08.md) — consolidated recommendations, unresolved evidence, Freebuff/GitHub recovery path, and ordered implementation gates.
+
 ## Status vocabulary
 
 - `PLANNED`: specified, not implemented.
