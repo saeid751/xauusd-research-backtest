@@ -1,5 +1,5 @@
 name: March 2026 single-month backtest
-# Includes independent SMA, FVG, sweep-MSS, and combined sequence research runs.
+# Includes independent SMA, FVG, sweep-MSS, and combined sequence research runs; fixture coverage is CI-gated.
 
 on:
   push:
