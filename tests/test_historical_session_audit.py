@@ -57,6 +57,14 @@ class HistoricalSessionAuditTests(unittest.TestCase):
         self.assertEqual(report["out_of_session_flat_zero_volume_rows"], 1)
         self.assertEqual(report["out_of_session_active_rows"], 0)
 
+    def test_non_finite_prices_are_rejected(self):
+        start = pd.Timestamp("2025-01-06T21:55:00Z")
+        end = pd.Timestamp("2025-01-06T23:05:00Z")
+        frame = self._frame(start, end)
+        frame.loc[0, "close"] = float("inf")
+        with self.assertRaisesRegex(ValueError, "non-finite"):
+            analyze_frame(frame, start, end)
+
     def test_duplicate_timestamps_are_rejected(self):
         start = pd.Timestamp("2025-01-06T21:55:00Z")
         end = pd.Timestamp("2025-01-06T23:05:00Z")
