@@ -32,6 +32,14 @@ All PnL figures are XAUUSD price units (often called points in the scripts). Bid
   - [Sweep → MSS](xauusd_2026-03_ict_sweep_mss.md)
   - [Sweep → MSS → FVG](xauusd_2026-03_ict_sweep_mss_fvg.md)
 
+## Repository data availability audit
+
+The monthly manifest lists 2026-04 through 2026-11 as `DATA_COMPLETE` and includes raw-data SHA-256 values, but the Git tree currently exposes only the March 2026 raw Bid/Ask month under `data/xauusd/2026`. The April–November per-month CSVs and manifests are not present at the expected monthly paths, so those months cannot yet be backtested from this checkout.
+
+The only other monthly folder found is 2025-01. Its `STATUS.json` explicitly marks it `INVALID_SAMPLE_DO_NOT_USE`: both Bid and Ask files are identical 977-byte samples with 20 rows each, not the claimed full month. They were excluded from all tests.
+
+Therefore March 2026 is currently the only verified full monthly raw sample found in the repository tree. The 2026-04..11 rows in the summary manifest are metadata claims, not evidence that the underlying raw CSV blobs are presently available at their expected paths.
+
 ## Next protocol
 
-Freeze these four results. Do not optimize against March 2026. Next, run the exact same frozen rules across a broader set of already-archived months, with month-by-month trade logs and costs, then use separate development/validation/lockbox periods. Only after that should parameter variants or additional filters be explored.
+Freeze these four results. Do not optimize against March 2026. Next, recover or restore the already-claimed April–November raw CSV blobs from their verified Git history/object provenance without re-downloading. If those exact blobs cannot be recovered, stop and request authorization before any replacement extraction. Then run the exact same frozen rules month by month, with separate development/validation/lockbox periods. Only after that should parameter variants or additional filters be explored.
