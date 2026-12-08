@@ -218,6 +218,38 @@ def monthly_coverage(data: pd.DataFrame) -> dict:
     return {f"{y}-{m:02d}": int(n) for (y, m), n in per_month.items()}
 
 
+def check_negative_spread_count(spreads) -> int:
+    """Count rows where ask close < bid close (negative spread). Policy: must be 0."""
+    import numpy as np
+    arr = np.asarray(spreads, dtype=float)
+    return int((arr < 0).sum())
+
+
+def check_bid_ask_overlap_ratio(bid_timestamps, ask_timestamps) -> float:
+    """Compute Bid/Ask overlap ratio. Policy: must be >= 0.9999."""
+    bid_set = set(bid_timestamps)
+    ask_set = set(ask_timestamps)
+    if not bid_set and not ask_set:
+        return 1.0
+    union = bid_set | ask_set
+    if not union:
+        return 1.0
+    intersection = bid_set & ask_set
+    return len(intersection) / len(union)
+
+
+def has_excessive_gap(gap_minutes, threshold: int = 10) -> bool:
+    """Check if any gap exceeds threshold minutes. Policy: no intra-session gap > 10 min."""
+    return any(g > threshold for g in gap_minutes)
+
+
+def check_coverage_ratio(actual_minutes: int, expected_minutes: int) -> float:
+    """Compute coverage ratio. Policy: must be >= 0.995."""
+    if expected_minutes <= 0:
+        return 1.0
+    return actual_minutes / expected_minutes
+
+
 def resample_side(data: pd.DataFrame, side: str) -> dict:
     outputs = {}
     for tf, rule in TIMEFRAMES.items():

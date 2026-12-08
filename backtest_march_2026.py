@@ -50,7 +50,7 @@ def verify_blob(blob_sha: str, expected_sha256: str, label: str) -> bool:
     return ok
 
 
-def load_aligned() -> tuple[list[int], list[float], list[float]]:
+def load_aligned() -> tuple[list[int], list[float], list[float], list[float], list[float], list[float], list[float]]:
     bid_raw = git_cat_file(BID_BLOB)
     ask_raw = git_cat_file(ASK_BLOB)
     bid_rows = list(csv.DictReader(io.StringIO(bid_raw)))
@@ -61,17 +61,29 @@ def load_aligned() -> tuple[list[int], list[float], list[float]]:
     ts = []
     bc = []
     ac = []
+    bh = []
+    bl = []
+    ah = []
+    al = []
     for t in common:
         ts.append(t)
         bc.append(float(bid_by_ts[t]["close"]))
         ac.append(float(ask_by_ts[t]["close"]))
-    return ts, bc, ac
+        bh.append(float(bid_by_ts[t]["high"]))
+        bl.append(float(bid_by_ts[t]["low"]))
+        ah.append(float(ask_by_ts[t]["high"]))
+        al.append(float(ask_by_ts[t]["low"]))
+    return ts, bc, ac, bh, bl, ah, al
 
 
 def run_backtest(
     timestamps: list[int],
     bid_close: list[float],
     ask_close: list[float],
+    bid_high: list[float] | None = None,
+    bid_low: list[float] | None = None,
+    ask_high: list[float] | None = None,
+    ask_low: list[float] | None = None,
     sma_period: int = 20,
     tp_points: float = 50.0,
     sl_points: float = 30.0,
@@ -88,6 +100,7 @@ def run_backtest(
     position = 0  # 0 flat, +1 long, -1 short
     entry_price = 0.0
     entry_ts = 0
+    pending_entry = 0  # 0 none, +1 pending long, -1 pending short
 
     for i in range(sma_period, n):
         b = bid_close[i]
@@ -101,44 +114,89 @@ def run_backtest(
         prev_above = prev_bid > prev_sma
         cur_above = b > cur_sma
 
-        if position == 0:
-            if (not prev_above) and cur_above:
+        # Execute pending entry from previous bar's signal (deferred entry)
+        if position == 0 and pending_entry != 0:
+            if pending_entry == 1:
                 position = 1
-                entry_price = a  # buy at ask
+                entry_price = a  # buy at ask (next bar after signal)
                 entry_ts = timestamps[i]
-            elif prev_above and (not cur_above):
+            elif pending_entry == -1:
                 position = -1
-                entry_price = b  # sell at bid
+                entry_price = b  # sell at bid (next bar after signal)
                 entry_ts = timestamps[i]
+            pending_entry = 0
+
+        # Signal detection (entry deferred to next bar)
+        if position == 0 and pending_entry == 0:
+            if (not prev_above) and cur_above:
+                pending_entry = 1
+            elif prev_above and (not cur_above):
+                pending_entry = -1
 
         elif position == 1:  # long — exit at bid
-            pnl = b - entry_price
-            if pnl >= tp_points or pnl <= -sl_points:
+            # Intrabar TP/SL check using high/low when available
+            bar_high = bid_high[i] if bid_high is not None else b
+            bar_low = bid_low[i] if bid_low is not None else b
+            tp_hit = bar_high >= entry_price + tp_points
+            sl_hit = bar_low <= entry_price - sl_points
+            if tp_hit or sl_hit:
+                # Conservative: if both hit in same bar, assume SL first
+                if sl_hit and tp_hit:
+                    exit_price = entry_price - sl_points
+                    hit_sl = True
+                    hit_tp = False
+                elif sl_hit:
+                    exit_price = entry_price - sl_points
+                    hit_sl = True
+                    hit_tp = False
+                else:
+                    exit_price = entry_price + tp_points
+                    hit_sl = False
+                    hit_tp = True
+                pnl = exit_price - entry_price
                 trades.append({
                     "type": "LONG",
                     "entry_ts": entry_ts,
                     "exit_ts": timestamps[i],
                     "entry_price": entry_price,
-                    "exit_price": b,
+                    "exit_price": exit_price,
                     "pnl_points": pnl,
-                    "sl": pnl <= -sl_points,
-                    "tp": pnl >= tp_points,
+                    "sl": hit_sl,
+                    "tp": hit_tp,
+                    "intrabar": True,
                 })
                 position = 0
                 entry_price = 0.0
 
         elif position == -1:  # short — exit at ask
-            pnl = entry_price - a
-            if pnl >= tp_points or pnl <= -sl_points:
+            bar_high = ask_high[i] if ask_high is not None else a
+            bar_low = ask_low[i] if ask_low is not None else a
+            tp_hit = bar_low <= entry_price - tp_points
+            sl_hit = bar_high >= entry_price + sl_points
+            if tp_hit or sl_hit:
+                if sl_hit and tp_hit:
+                    exit_price = entry_price + sl_points
+                    hit_sl = True
+                    hit_tp = False
+                elif sl_hit:
+                    exit_price = entry_price + sl_points
+                    hit_sl = True
+                    hit_tp = False
+                else:
+                    exit_price = entry_price - tp_points
+                    hit_sl = False
+                    hit_tp = True
+                pnl = entry_price - exit_price
                 trades.append({
                     "type": "SHORT",
                     "entry_ts": entry_ts,
                     "exit_ts": timestamps[i],
                     "entry_price": entry_price,
-                    "exit_price": a,
+                    "exit_price": exit_price,
                     "pnl_points": pnl,
-                    "sl": pnl <= -sl_points,
-                    "tp": pnl >= tp_points,
+                    "sl": hit_sl,
+                    "tp": hit_tp,
+                    "intrabar": True,
                 })
                 position = 0
                 entry_price = 0.0
@@ -180,17 +238,17 @@ def run_backtest(
     losses = [t for t in trades if t["pnl_points"] < 0]
     r_vals = [t["pnl_points"] / sl_points for t in trades if t["pnl_points"] != 0]
 
-    # running drawdown
+    # running drawdown: peak-to-trough (max drawdown from peak equity)
     peak = 0.0
-    trough = 0.0
+    max_dd = 0.0
     run = 0.0
     for t in trades:
         run += t["pnl_points"]
         if run > peak:
             peak = run
-        if run < trough:
-            trough = run
-    max_dd = peak - trough if peak > 0 else 0.0
+        dd = peak - run
+        if dd > max_dd:
+            max_dd = dd
 
     return {
         "parameters": {
@@ -243,16 +301,29 @@ def main() -> int:
 
     bid_by_ts = {int(r["timestamp"]): r for r in bid_rows}
     ask_by_ts = {int(r["timestamp"]): r for r in ask_rows}
+    bid_only_ts = set(bid_by_ts) - set(ask_by_ts)
+    ask_only_ts = set(ask_by_ts) - set(bid_by_ts)
     common = sorted(set(bid_by_ts) & set(ask_by_ts))
     print(f"  Common timestamps (inner join): {len(common)}")
+    print(f"  Dropped (bid-only): {len(bid_only_ts)}, Dropped (ask-only): {len(ask_only_ts)}")
+    if bid_only_ts or ask_only_ts:
+        print(f"  [WARNING] Inner join dropped {len(bid_only_ts) + len(ask_only_ts)} timestamps")
 
     timestamps = []
     bid_close = []
     ask_close = []
+    bid_high = []
+    bid_low = []
+    ask_high = []
+    ask_low = []
     for t in common:
         timestamps.append(t)
         bid_close.append(float(bid_by_ts[t]["close"]))
         ask_close.append(float(ask_by_ts[t]["close"]))
+        bid_high.append(float(bid_by_ts[t]["high"]))
+        bid_low.append(float(bid_by_ts[t]["low"]))
+        ask_high.append(float(ask_by_ts[t]["high"]))
+        ask_low.append(float(ask_by_ts[t]["low"]))
 
     first_dt = datetime.fromtimestamp(timestamps[0] / 1000, tz=timezone.utc)
     last_dt = datetime.fromtimestamp(timestamps[-1] / 1000, tz=timezone.utc)
@@ -264,8 +335,11 @@ def main() -> int:
     ask_sha = hashlib.sha256(ask_raw.encode()).hexdigest()
     expected_bid = "bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b"
     expected_ask = "cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc"
-    verify_blob(BID_BLOB, expected_bid, "Bid")
-    verify_blob(ASK_BLOB, expected_ask, "Ask")
+    bid_ok = verify_blob(BID_BLOB, expected_bid, "Bid")
+    ask_ok = verify_blob(ASK_BLOB, expected_ask, "Ask")
+    if not (bid_ok and ask_ok):
+        print("\n[FATAL] SHA256 verification failed — aborting backtest.")
+        return 1
 
     print("\n[3] PRICE STATISTICS (M1 March 2026)")
     print(f"  Bid close:  min={min(bid_close):.3f}  max={max(bid_close):.3f}  "
@@ -277,7 +351,7 @@ def main() -> int:
           f"median={sorted(spread)[len(spread)//2]:.3f}  mean={sum(spread)/len(spread):.3f}")
 
     print("\n[4] BACKTEST ENGINE")
-    result = run_backtest(timestamps, bid_close, ask_close)
+    result = run_backtest(timestamps, bid_close, ask_close, bid_high, bid_low, ask_high, ask_low)
 
     print("\n[5] RESULTS")
     p = result["parameters"]
