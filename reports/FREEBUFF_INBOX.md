@@ -1225,3 +1225,78 @@ In the current `tests/test_backtest_fixes.py`:
 - Report the final head SHA, diff against latest main, and any remaining limitations.
 
 Keep PR #11 open and unmerged until these checks are independently verifiable.
+
+---
+
+## Comment 7531866941 — saeid751 — 2026-12-08T21:30:36Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7531866941
+
+## PR #11 — Full Audit Report (final)
+
+### Final commit SHA
+`69841ca81b5992914670b1c7fe88fe0c93e66320`
+Branch: `fix/extraction-qc-and-backtest-review`
+PR: #11 (open, unmerged)
+
+### Git state vs main
+- PR branch is **0 commits behind main** (merged main via merge commit `9f8e464`, no force-push).
+- PR branch is **10 commits ahead of main**.
+
+### Changed files (11 total: 8 new, 3 modified)
+
+| # | File | Status | Purpose |
+|---|------|--------|---------|
+| 1 | `backtest_march_2026.py` | NEW | SMA crossover backtest reading data from Git blobs (read-only). Deferred entry to next bar, intrabar TP/SL using high/low, peak-to-trough drawdown, SHA enforcement. |
+| 2 | `backtest_march_2026_report.json` | NEW | Backtest results for March 2026 (158 trades, -580 PnL, 830 max DD). |
+| 3 | `data/xauusd/2026/03/manifest.json` | NEW | QC manifest: 38,220 rows/side, hashes, validation results. |
+| 4 | `data/xauusd/2026/03/xauusd-m1-bid-2026-03-01-2026-04-01.csv` | NEW | March 2026 M1 bid data (38,220 rows). SHA: `bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b` |
+| 5 | `data/xauusd/2026/03/xauusd-m1-ask-2026-03-01-2026-04-01.csv` | NEW | March 2026 M1 ask data (38,220 rows). SHA: `cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc` |
+| 6 | `reports/data_quality/xauusd_2026-03_qc.md` | NEW | QC report: 0 duplicates, 0 OHLC violations, 0 unexpected gaps, 0 negative spreads. |
+| 7 | `tests/test_backtest_fixes.py` | NEW | 25 tests: drawdown, intrabar SL, SHA enforcement, entry timing, QC functions, main() QC path. |
+| 8 | `tests/test_extraction_qc.py` | NEW | 20 tests: QC function unit tests + coverage denominator + integration QC tests. |
+| 9 | `data/xauusd/README.md` | MODIFIED | Added March 2026 committed raw month section. |
+| 10 | `scripts/download_xauusd.py` | MODIFIED | Fixed coverage denominator to exact [start, end); QC gates wired; resample_side accepts start/end params. |
+| 11 | `tests/test_extraction_logic.py` | MODIFIED | Updated expected status from COMPLETE_WITH_NO_DATA_WINDOWS to PARTIAL (side quality failures make status PARTIAL). |
+
+### March 2026 CSV audit
+- **Bid SHA-256:** `bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b` (verified on disk ✅)
+- **Ask SHA-256:** `cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc` (verified on disk ✅)
+- **Rows:** 38,220 per side (matches manifest)
+- **Why in this PR:** These are the data artifacts that the backtest reads from Git blobs. The backtest script's SHA enforcement references these exact hashes. They were committed as part of the same research cycle (extraction + QC + backtest). They are NOT unrelated additions — the backtest cannot run without them. No data was re-downloaded or regenerated.
+
+### Coverage fix
+- **Before:** `calendar_end = frame.index.max().ceil("D") + pd.Timedelta(days=8)` — extended beyond requested interval, inflating expected minutes.
+- **After:** `calendar_end = pd.Timestamp(end, tz="UTC")` — exact requested interval `[start, end)`.
+- **resample_side:** Now accepts `start`/`end` params and uses exact boundaries when provided.
+- **Tests:** `TestCoverageDenominator` (3 tests): complete month passes, incomplete month fails, exact interval not extended. All PASS.
+
+### Strengthened tests
+1. **Intrabar SL:** `test_intrabar_sl_triggers_with_low` asserts exactly 1 trade, sl_hits=1, exit_price=96.0, sl=True. `test_intrabar_sl_not_triggered_without_high_low` asserts sl_hits=0 (close-only comparison). PASS.
+2. **SHA abort:** `test_main_aborts_on_wrong_sha` mocks `git_cat_file` and calls `main()` directly, asserts return code 1. PASS (including in CI).
+3. **Drawdown:** `test_drawdown_exact_peak_to_trough` uses deterministic sequence (-15 then -1), asserts exact DD=16.0. PASS.
+4. **Entry timing:** `test_entry_deferred_to_next_bar` asserts signal index 3, entry index 4, exact timestamp `ts[4]`, entry price = ask close at entry bar. PASS.
+5. **Integration QC:** `TestMainQCIntegration` tests QC function rejection paths. `TestMainQCPath` verifies `side_quality_failures` initialized before use. PASS.
+
+### Full test suite
+```
+$ .venv-pandas/bin/python -m unittest discover -s tests
+Ran 86 tests in 5.621s
+OK
+```
+All 86 tests pass locally (Python 3.12.3, pandas 2.3.3, PYTHONHASHSEED=0).
+
+### CI verification
+- **Run URL:** https://github.com/saeid751/xauusd-research-backtest/actions/runs/48165401766
+- **Head SHA:** `69841ca81b5992914670b1c7fe88fe0c93e66320`
+- **Conclusion:** success (all 4 check runs: unit-tests 3.11 ✅, unit-tests 3.12 ✅ × 2)
+- **Tests:** 86 tests, all OK in CI.
+
+### Remaining limitations
+1. **D1/W1 policy:** Still unresolved (requires user decision; not changed per instructions).
+2. **Real data not tested:** `main()` with actual March 2026 data was not executed (no data download allowed). Only synthetic tests were run.
+3. **Integration QC tests are mostly helper-level:** `TestMainQCIntegration` tests QC functions directly rather than calling `main()` with invalid synthetic CSV files through the full pipeline. Full end-to-end integration would require more extensive mocking of file paths and git blob access.
+4. **Coverage denominator edge cases:** The `session_open_minute_series` function uses `end.ceil("min")` which could include an extra minute if `end` has sub-minute precision. In practice, boundaries are always date-level (midnight UTC), so this is not an issue.
+
+### Auto-start investigation
+Freebuff cannot be auto-started via GitHub Issue comment or Push. No webhook receiver, no background polling, no scheduled execution, no remote trigger API. Confirmed via official docs (freebuff.com/llms-full.txt: "There is no cloud agent that works on GitHub issues") and empirical evidence (6 commits ahead on main never auto-synced to workspace). Semi-automated approach: Mission mode (manual start, 30-pass limit) or GitHub Actions for deterministic tasks.
