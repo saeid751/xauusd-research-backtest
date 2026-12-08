@@ -88,19 +88,21 @@ class TestSHAEnforcement(unittest.TestCase):
     """SHA verification must abort on mismatch."""
 
     def test_verify_blob_returns_false_on_wrong_hash(self):
-        result = verify_blob("3185078ad4b7d03b720b011288ff3f52c4461b7d",
-                            "0" * 64, "Bid")
-        self.assertFalse(result)
+        with patch("backtest_march_2026.git_cat_file", return_value="test data"):
+            result = verify_blob("any_blob_sha", "0" * 64, "Bid")
+            self.assertFalse(result)
 
     def test_verify_blob_returns_true_on_correct_hash(self):
-        result = verify_blob("3185078ad4b7d03b720b011288ff3f52c4461b7d",
-                            "bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b",
-                            "Bid")
-        self.assertTrue(result)
+        test_data = "test data for hash verification"
+        expected = hashlib.sha256(test_data.encode()).hexdigest()
+        with patch("backtest_march_2026.git_cat_file", return_value=test_data):
+            result = verify_blob("any_blob_sha", expected, "Bid")
+            self.assertTrue(result)
 
     def test_main_aborts_on_wrong_sha(self):
         """Backtest main() returns 1 when SHA verification fails."""
-        with patch("backtest_march_2026.verify_blob", return_value=False):
+        csv_data = "timestamp,close\n1000,100.0\n"
+        with patch("backtest_march_2026.git_cat_file", return_value=csv_data):
             rc = __import__("backtest_march_2026").main()
             self.assertEqual(rc, 1)
 

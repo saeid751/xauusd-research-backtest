@@ -298,6 +298,18 @@ def main() -> int:
     print("\n[1] DATA EXTRACTION")
     bid_raw = git_cat_file(BID_BLOB)
     ask_raw = git_cat_file(ASK_BLOB)
+
+    print("\n[2] SHA256 VERIFICATION")
+    bid_sha = hashlib.sha256(bid_raw.encode()).hexdigest()
+    ask_sha = hashlib.sha256(ask_raw.encode()).hexdigest()
+    expected_bid = "bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b"
+    expected_ask = "cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc"
+    bid_ok = verify_blob(BID_BLOB, expected_bid, "Bid")
+    ask_ok = verify_blob(ASK_BLOB, expected_ask, "Ask")
+    if not (bid_ok and ask_ok):
+        print("\n[FATAL] SHA256 verification failed — aborting backtest.")
+        return 1
+
     bid_rows = list(csv.DictReader(io.StringIO(bid_raw)))
     ask_rows = list(csv.DictReader(io.StringIO(ask_raw)))
     print(f"  Bid rows from blob {BID_BLOB[:12]}...: {len(bid_rows)}")
@@ -333,17 +345,6 @@ def main() -> int:
     last_dt = datetime.fromtimestamp(timestamps[-1] / 1000, tz=timezone.utc)
     print(f"  First: {first_dt.isoformat()}")
     print(f"  Last:  {last_dt.isoformat()}")
-
-    print("\n[2] SHA256 VERIFICATION")
-    bid_sha = hashlib.sha256(bid_raw.encode()).hexdigest()
-    ask_sha = hashlib.sha256(ask_raw.encode()).hexdigest()
-    expected_bid = "bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b"
-    expected_ask = "cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc"
-    bid_ok = verify_blob(BID_BLOB, expected_bid, "Bid")
-    ask_ok = verify_blob(ASK_BLOB, expected_ask, "Ask")
-    if not (bid_ok and ask_ok):
-        print("\n[FATAL] SHA256 verification failed — aborting backtest.")
-        return 1
 
     print("\n[3] PRICE STATISTICS (M1 March 2026)")
     print(f"  Bid close:  min={min(bid_close):.3f}  max={max(bid_close):.3f}  "
