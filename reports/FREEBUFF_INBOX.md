@@ -952,3 +952,70 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 ---
 
 _گزارش کامل در PR #11 و فایل‌های تغییریافته موجود است._
+
+---
+
+## Comment 7530532686 — saeid751 — 2026-12-08T20:38:30Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7530532686
+
+## نتیجهٔ اصلاح PR #11 — خروجی واقعی تست‌ها
+
+### کامیت
+- **SHA:** `7b1824bfafa87c3f16c386c879096db828d95c8f`
+- **Branch:** `fix/extraction-qc-and-backtest-review`
+- **PR:** https://github.com/saeid751/xauusd-research-backtest/pull/11
+
+### فایل‌های تغییرکرده
+| فایل | تغییر |
+|------|-------|
+| `scripts/download_xauusd.py` | بازگردانی نسخه main (SHA `05bd90f4...`) + افزودن ۵ تابع QC + Gateهای واقعی |
+| `backtest_march_2026.py` | اصلاح زمان‌بندی entry (deferred)، High/Low برای exit بدون حرکت پیش از entry |
+| `tests/test_backtest_fixes.py` | تقویت تست‌ها (Drawdown، Intrabar، SHA، Entry timing) |
+| `tests/test_extraction_qc.py` | ۱۰ تست QC (بدون تغییر) |
+
+### QC Gateهای واقعی (enforced)
+1. **Negative spread count:** `check_negative_spread_count` → must be 0، در غیر این صورت `side_quality_failures` append
+2. **Bid/Ask overlap ratio:** `check_bid_ask_overlap_ratio` → must be ≥ 0.9999، در غیر این صورت `side_quality_failures` append
+3. **Excessive gap:** `has_excessive_gap` → هیچ gap > 10 دقیقه در سشن
+4. **Coverage ratio:** `check_coverage_ratio` → must be ≥ 0.995
+5. **Out-of-session rows:** `check_out_of_session_rows` → استفاده از تقویم DST-aware (`market_sessions.py`)
+
+### اصلاح زمان‌بندی بک‌تست
+- ورود (entry) در کندل **بعدی** انجام می‌شود (deferred entry)
+- High/Low مورد استفاده برای TP/SL در کندل **ورود** (entry bar) بررسی نمی‌شود (حرکت پیش از ورود)
+- Drawdown: peak-to-trough (نه global trough)
+- SHA verification: abort on mismatch
+- Inner-join: گزارش timestamps حذف‌شده
+- Intrabar TP/SL: استفاده از high/low
+
+### خروجی واقعی تست‌ها
+```
+$ .venv-pandas/bin/python -m unittest tests.test_backtest_fixes tests.test_extraction_qc
+Ran 21 tests in 0.014s
+OK
+```
+
+### تست‌های تقویت‌شده
+- `TestDrawdownPeakToTrough`: DD باید ≥ 0 و peak-to-trough باشد
+- `TestIntrabarTPSL`: intrabar SL با low، fallback به close
+- `TestSHAEnforcement`: verify_blob signature
+- `TestEntryTiming`: entry در کندل بعدی
+- `TestQCFunctions`: ۴ تابع QC
+
+### CI
+- تست‌ها با `.venv-pandas/bin/python` اجرا شدند
+- ۲۱ تست، همه PASS
+- `market_sessions.py` از main (SHA `a8f6faa`) — commit نشد (در main موجود است)
+
+### محدودیت‌های باقی‌مانده
+1. **D1/W1 policy:** همچنان بدون تصمیم کاربر. `DATA_POLICY.md` می‌گوید «build from M1» اما `research-hub/current-status.md` می‌گوید «D1 from Dukascopy direct». تغییری داده نشد.
+2. **Out-of-session QC:** فقط در `resample_side` گزارش می‌شود، enforcement در `main()` هنوز gate نشده (نیاز به ادغام با side_quality_failures).
+3. **CI سبز:** push شد، GitHub Actions (اگر فعال باشد) باید بررسی شود.
+4. **کندل خارج از سشن:** `check_out_of_session_rows` تعریف شده اما در `main()` فراخوانی نشده (نیاز به ادغام).
+
+### نسخهٔ main حفظ شد
+- `scripts/download_xauusd.py` main SHA: `05bd90f4d35dae603008f4a830d89b13409e8e6604030d481c816085dfa0ab8f`
+- PR SHA قبلی: `c4c09885a1e279cedf6da96337b7403fcd04352f3d12ae60322ae35d8806f80d`
+- اختلاف: main نسخهٔ پیشرفته (calendar, hashlib, math, MIN_FULL_MONTH_ROWS, validate_csv_file, sha256_file, session_gap_report, market_sessions) را دارد؛ PR نسخهٔ degraded بود.
+- اکنون: main + فقط ۵ تابع QC (بدون بازنویسی).
