@@ -709,3 +709,78 @@ def test_success_requires_completion_timestamp():
     with pytest.raises(ValueError, match="completed_at_utc"):
         validate_record(record)
 ```
+
+
+---
+
+## 10. Review of the proposed read-only repository audit and architecture report (2026-12-08)
+
+### 10.1 Evidence boundary and GitHub access
+
+The submitted report states that repository and file requests returned HTTP 404 and therefore the author could not inspect the actual code. This is a valid limitation statement, but HTTP 404 alone does **not** prove that the repository name or path is wrong: private repositories can return 404 to clients that lack suitable authentication or repository permissions.
+
+The canonical repository remains `saeid751/xauusd-research-backtest`. Do not make it public merely to work around an unauthenticated 404. First verify that the auditing agent/tool is authenticated and has read access to the private repository. Until actual file contents are fetched, no claim about a confirmed code defect should be made.
+
+### 10.2 Assessment of the proposed extraction/storage architecture
+
+The separation of download, validation/packaging, and publication is a useful architectural principle. An append-only manifest, immutable verified raw data, temporary downloads followed by atomic promotion, and reproducible aggregation are also useful design goals.
+
+However, several proposed numeric rules are **not approved as universal acceptance criteria** and must not be copied into production without evidence:
+
+- A Bid/Ask row-count difference below 2% is not sufficient proof of alignment. Compare timestamp sets, missing intervals, price validity and source-specific behavior; report unmatched timestamps explicitly.
+- A universal maximum timestamp gap of six hours can misclassify legitimate weekend, holiday and scheduled trading breaks as missing data. Gap limits must be derived from the instrument's verified session calendar and the interval being audited.
+- Requiring the last timestamp to be within one day of calendar month-end can incorrectly reject a complete month when the final calendar day falls on a weekend or market closure. Validate against the expected final tradable interval, not calendar month-end alone.
+- A manifest entry is not proof by itself. Re-validate the file's actual SHA-256, byte size, schema, timestamp range, row count and relevant QC results against the manifest.
+- Do not replace or quarantine a previously verified raw file in place. Any re-extraction or corrected source must be stored as a separately versioned artifact with provenance; preserve the original bytes and record the reason for the new version.
+- Bid and Ask must remain separately recoverable at timestamp level. A mean-spread column alone is not a substitute for preserving the underlying Bid and Ask observations.
+- Any aggregation must document bar-boundary conventions, timezone, missing-minute policy, OHLC construction, volume semantics, and how Bid/Ask are handled. Reproducibility requires input hashes and code/version identity.
+
+The proposed GitHub storage capacity statement (including the suggestion that a decade of M1 data will remain below repository limits) is unverified and should not be treated as a fact without measuring the actual compressed files and considering Git history growth and GitHub repository limits.
+
+### 10.3 Assessment of the proposed backtest architecture
+
+A two-stage architecture is reasonable as a candidate design:
+1. Vectorized feature and signal generation for broad screening.
+2. Event-driven execution simulation for selected candidates, with exact entry/exit pricing and order-state handling.
+
+This is a proposal, not a finding that a particular library or engine is already suitable. The chosen execution engine must be validated against hand-calculated reference cases and the project's Bid/Ask conventions.
+
+Causality must be enforced using the actual information-availability timestamp, not merely a generic rule that a signal uses the previous bar. Signal confirmation, order submission, executable quote, fill, and exit must have distinct timestamps where applicable.
+
+For XAUUSD, spread and execution costs must be modeled consistently with the chosen data source and broker scenario. The project's historical Dukascopy Bid/Ask observations must not be conflated with the user's separate statement that their LiteFinance MT5 broker currently displays zero spread. Stress costs and slippage assumptions must be explicit, not inferred from a single spread statistic.
+
+Same-bar SL/TP ambiguity should be resolved using finer Bid/Ask data when available; otherwise a conservative SL-first rule may be used and clearly disclosed as a simulation assumption.
+
+DSR and PBO are useful diagnostics but are not standalone proof of an edge. Their trial universe, return frequency, serial dependence, missing observations, correlated configurations and independent numerical validation must be documented. Walk-Forward and an untouched Lockbox remain separate safeguards.
+
+### 10.4 Specific caution: 20 January 2025 out-of-session rows
+
+The hypothesis that the 89 non-flat, positive-volume rows on 20 January 2025 may represent genuine Dukascopy trading during a special holiday schedule remains **unproven**. Neither deleting those rows nor changing the session calendar is authorized by the current evidence.
+
+Required read-only investigation:
+- inspect all 89 timestamps and their Bid/Ask OHLCV values;
+- verify that Bid and Ask timestamps correspond and inspect their price/spread behavior;
+- compare the interval with the official Dukascopy special trading-break notice and the applicable trading calendar, observing the stated timezone;
+- inspect the extraction command, timestamp conversion and session-validation code;
+- where possible, compare the exact interval with an independent retrieval from the original Dukascopy source;
+- distinguish an extraction defect, timezone defect, calendar-model defect and validator defect rather than assuming one cause.
+
+The rows must be preserved while the investigation is pending.
+
+### 10.5 Required workflow before implementation
+
+1. Obtain authenticated read-only access to the existing private repository.
+2. Inspect the complete current versions of the downloader, monthly packager, session calendar, workflow, dependency/lock files, relevant tests and the January 2025 diagnostic artifact where available.
+3. Record the exact branch, commit SHA, file paths and relevant line ranges for every finding.
+4. Classify each statement as **confirmed from source**, **requires experiment/source comparison**, or **architecture recommendation**.
+5. Compare recommendations with existing code before proposing changes; do not rewrite working components by assumption.
+6. Present the findings and proposed patch plan for review.
+7. Make no repository changes, commits, merges, downloads, installations, workflow runs, raw-file deletion/quarantine or paid actions until the user explicitly authorizes the specific action.
+
+### 10.6 Overall assessment
+
+The external report contains useful high-level ideas, particularly separation of pipeline stages, immutable raw data, a manifest with integrity checks, vectorized screening followed by event-driven execution, and explicit causality controls. It is not a completed audit of this repository because the author did not access the code. Some proposed thresholds (2% Bid/Ask count difference, six-hour maximum gap, one-day month-end tolerance) are unsafe as universal rules and require instrument/session-specific validation.
+
+The correct next step is authenticated read-only source inspection and evidence-led comparison with the current implementation—not making the repository public and not immediately generating replacement code.
+
+**Status:** This section records the review and recommendations only. No code, data, workflow, branch protection, or main-branch content was changed by the review itself. The document remains a research/audit record and does not certify data completeness or strategy profitability.
