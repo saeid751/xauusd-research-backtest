@@ -124,7 +124,9 @@ def main() -> int:
     parser.add_argument("--end", required=True, help="Exclusive UTC date/time")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    start, end = pd.Timestamp(args.start, tz="UTC"), pd.Timestamp(args.end, tz="UTC")
+    start, end = pd.Timestamp(args.start), pd.Timestamp(args.end)
+    start = start.tz_localize("UTC") if start.tzinfo is None else start.tz_convert("UTC")
+    end = end.tz_localize("UTC") if end.tzinfo is None else end.tz_convert("UTC")
     if start >= end:
         parser.error("--start must be earlier than --end")
 
