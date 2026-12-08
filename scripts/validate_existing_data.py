@@ -1,123 +1,231 @@
 #!/usr/bin/env python3
-"""Validate whatever raw XAUUSD M1 files already exist, without downloading anything.
-
-Writes reports/data_quality/existing_data_audit.json and prints a summary.
-"""
+"""Audit raw XAUUSD M1 Bid/Ask files without downloading; --strict gates certification."""
 from __future__ import annotations
 
+import argparse
 import glob
+import hashlib
 import json
-import os
-from datetime import timezone
+import re
+import sys
+from datetime import date, timezone
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from market_sessions import gap_report
 RAW = ROOT / "data" / "raw" / "dukascopy"
 OUT = ROOT / "reports" / "data_quality" / "existing_data_audit.json"
 OHLC = ["open", "high", "low", "close"]
 
 
-def load_side(side: str):
-    files = sorted(glob.glob(str(RAW / side / "*.csv")))
-    frames, file_stats = [], []
-    for path in files:
-        size = os.path.getsize(path)
-        entry = {"file": os.path.basename(path), "bytes": size, "rows": 0}
-        if size == 0:
-            entry["status"] = "EMPTY_ZERO_BYTES"
-            file_stats.append(entry)
-            continue
-        df = pd.read_csv(path)
-        if df.empty:
-            entry["status"] = "EMPTY_NO_ROWS"
-            file_stats.append(entry)
-            continue
-        df["ts"] = pd.to_datetime(df["timestamp"], unit="ms", utc=True, errors="coerce")
-        entry.update({
-            "status": "OK",
-            "rows": int(len(df)),
-            "first_utc": df["ts"].min().isoformat(),
-            "last_utc": df["ts"].max().isoformat(),
-        })
-        file_stats.append(entry)
-        frames.append(df)
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def month_keys(start: date, end: date) -> list[str]:
+    result = []
+    y, m = start.year, start.month
+    while date(y, m, 1) < end:
+        result.append(f"{y}-{m:02d}")
+        if m == 12:
+            y, m = y + 1, 1
+        else:
+            m += 1
+    return result
+
+
+def load_side(side: str, start: date | None = None, end: date | None = None) -> tuple[pd.DataFrame | None, dict]:
+    paths = sorted(glob.glob(str(RAW / side / "*.csv")))
+    if start is not None and end is not None:
+        selected = []
+        for raw_path in paths:
+            name = Path(raw_path).name
+            match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", name)
+            if not match:
+                selected.append(raw_path)
+                continue
+            file_start = date.fromisoformat(match.group(1))
+            file_end = date.fromisoformat(match.group(2))
+            if file_end > start and file_start < end:
+                selected.append(raw_path)
+        paths = selected
+    frames, files, errors = [], [], []
+    for path in paths:
+        entry = {"file": Path(path).name}
+        try:
+            entry["bytes"] = Path(path).stat().st_size
+            entry["sha256"] = sha256_file(Path(path))
+            if entry["bytes"] == 0:
+                raise ValueError("zero-byte file")
+            df = pd.read_csv(path)
+            required = {"timestamp", *OHLC}
+            if not required.issubset(df.columns):
+                raise ValueError(f"missing columns: {sorted(required - set(df.columns))}")
+            if df.empty:
+                raise ValueError("CSV contains no rows")
+            raw_ts = pd.to_numeric(df["timestamp"], errors="coerce")
+            ts = pd.to_datetime(raw_ts, unit="ms", utc=True, errors="coerce")
+            bad_ts = int(ts.isna().sum())
+            for col in OHLC:
+                df[col] = pd.to_numeric(df[col], errors="coerce")
+            bad_ohlc = int(df[OHLC].isna().any(axis=1).sum())
+            df["ts"] = ts
+            df = df.dropna(subset=["ts"] + OHLC)
+            entry.update({"status": "OK" if not (bad_ts or bad_ohlc) else "INVALID_ROWS",
+                          "rows": int(len(df)), "invalid_timestamps": bad_ts,
+                          "invalid_ohlc_rows": bad_ohlc})
+            if bad_ts or bad_ohlc:
+                errors.append({"file": entry["file"], "invalid_timestamps": bad_ts,
+                               "invalid_ohlc_rows": bad_ohlc})
+            if not df.empty:
+                frames.append(df[["ts"] + OHLC])
+        except Exception as exc:
+            entry["status"] = "ERROR"
+            entry["error"] = str(exc)
+            errors.append({"file": entry["file"], "error": str(exc)})
+        files.append(entry)
+
     if not frames:
-        return None, file_stats
-    data = pd.concat(frames, ignore_index=True).sort_values("ts")
-    dup = int(data.duplicated("ts").sum())
-    data = data.drop_duplicates("ts", keep="last").set_index("ts").sort_index()
-    for col in OHLC:
-        data[col] = pd.to_numeric(data[col], errors="coerce")
-    stats = {
-        "rows": int(len(data)),
-        "duplicates_removed": dup,
-        "first_utc": data.index.min().isoformat(),
-        "last_utc": data.index.max().isoformat(),
-        "nan_ohlc": int(data[OHLC].isna().sum().sum()),
-        "non_positive_prices": int((data[OHLC] <= 0).any(axis=1).sum()),
-        "high_below_ohlc_max": int((data["high"] < data[["open", "close", "low"]].max(axis=1)).sum()),
-        "low_above_ohlc_min": int((data["low"] > data[["open", "close", "high"]].min(axis=1)).sum()),
-        "high_below_low": int((data["high"] < data["low"]).sum()),
-        "months_present": sorted({f"{t.year}-{t.month:02d}" for t in data.index}),
-    }
-    steps = data.index.to_series().diff().dt.total_seconds().dropna()
-    stats["median_step_minutes"] = float(steps.median() / 60) if len(steps) else None
-    stats["gaps_over_10min"] = int((steps > 600).sum())
-    stats["max_gap_hours"] = float(steps.max() / 3600) if len(steps) else None
-    return data, {"files": file_stats, **stats}
+        return None, {"files": files, "rows": 0, "errors": errors,
+                      "duplicates": 0, "invalid_ohlc_rows": 0, "months_present": []}
+
+    raw = pd.concat(frames, ignore_index=True).sort_values("ts")
+    if start is not None and end is not None:
+        lower = pd.Timestamp(start, tz="UTC")
+        upper = pd.Timestamp(end, tz="UTC")
+        raw = raw[(raw["ts"] >= lower) & (raw["ts"] < upper)]
+    if raw.empty:
+        return None, {"files": files, "rows": 0, "errors": errors,
+                      "duplicates": 0, "invalid_ohlc_rows": 0, "months_present": [],
+                      "monthly_coverage": {}}
+    duplicates = int(raw.duplicated("ts").sum())
+    data = raw.drop_duplicates("ts", keep="last").set_index("ts").sort_index()
+    invalid = ((data[OHLC] <= 0).any(axis=1)
+               | (data["high"] < data[["open", "close", "low"]].max(axis=1))
+               | (data["low"] > data[["open", "close", "high"]].min(axis=1))
+               | (data["high"] < data["low"]))
+    invalid_count = int(invalid.sum())
+    if invalid_count:
+        errors.append({"invalid_ohlc_geometry_rows": invalid_count})
+    months = sorted({f"{x.year}-{x.month:02d}" for x in data.index})
+    month_coverage = {}
+    grouped = data.groupby([data.index.year, data.index.month], sort=True)
+    for (year, month), chunk in grouped:
+        month_coverage[f"{year}-{month:02d}"] = {
+            "rows": int(len(chunk)),
+            "first_utc": chunk.index.min().isoformat(),
+            "last_utc": chunk.index.max().isoformat(),
+        }
+    stats = {"files": files, "rows": int(len(data)), "errors": errors,
+             "duplicates": duplicates, "invalid_ohlc_rows": invalid_count,
+             "first_utc": data.index.min().isoformat(),
+             "last_utc": data.index.max().isoformat(), "months_present": months,
+             "monthly_coverage": month_coverage,
+             "gap_analysis": gap_report(data.index)}
+    return data, stats
 
 
-def main() -> None:
-    report = {"instrument": "XAUUSD", "source": "data/raw/dukascopy (existing files, no download)",
-              "check_utc": pd.Timestamp.now(tz=timezone.utc).isoformat(), "sides": {}}
+def audit(start: date | None = None, end: date | None = None,
+          sides: tuple[str, ...] = ("bid", "ask")) -> dict:
+    report = {"instrument": "XAUUSD", "source": "existing raw CSV files; no download",
+              "check_utc": pd.Timestamp.now(tz=timezone.utc).isoformat(),
+              "requested_months": month_keys(start, end) if start and end else None,
+              "sides": {}}
     loaded = {}
-    for side in ("bid", "ask"):
-        data, stats = load_side(side)
+    for side in sides:
+        frame, stats = load_side(side, start, end)
         report["sides"][side] = stats
-        if data is not None:
-            loaded[side] = data
+        if frame is not None:
+            loaded[side] = frame
+
+    missing_by_side = {}
+    if start and end:
+        expected = set(month_keys(start, end))
+        for side in sides:
+            present = set(report["sides"][side]["months_present"])
+            missing_by_side[side] = sorted(expected - present)
+    report["missing_months_by_side"] = missing_by_side
+
     if "bid" in loaded and "ask" in loaded:
-        joined = loaded["ask"][["close"]].join(loaded["bid"][["close"]], how="inner",
-                                               lsuffix="_ask", rsuffix="_bid")
+        bid_idx, ask_idx = loaded["bid"].index, loaded["ask"].index
+        bid_only = bid_idx.difference(ask_idx)
+        ask_only = ask_idx.difference(bid_idx)
+        joined = loaded["ask"][["close"]].join(loaded["bid"][["close"]],
+                                               how="inner", lsuffix="_ask", rsuffix="_bid")
         spread = joined["close_ask"] - joined["close_bid"]
-        report["bid_ask_overlap"] = {
-            "rows": int(len(joined)),
-            "mean_close_spread": float(spread.mean()) if len(joined) else None,
-            "median_close_spread": float(spread.median()) if len(joined) else None,
+        report["bid_ask_alignment"] = {
+            "bid_rows": int(len(bid_idx)), "ask_rows": int(len(ask_idx)),
+            "matched_timestamps": int(len(joined)),
+            "bid_only_timestamps": int(len(bid_only)),
+            "ask_only_timestamps": int(len(ask_only)),
+            "timestamp_match_ratio": float(len(joined) / max(len(bid_idx.union(ask_idx)), 1)),
             "negative_spread_rows": int((spread < 0).sum()),
             "zero_spread_rows": int((spread == 0).sum()),
+            "mean_close_spread": float(spread.mean()) if len(spread) else None,
         }
-    # Continuity between blocks: identify missing months between first and last month present
-    present = set()
-    for stats in report["sides"].values():
-        if isinstance(stats, dict):
-            present.update(stats.get("months_present") or [])
-    report["contiguous_months"] = sorted(present)
-    report["missing_calendar_months"] = _missing_months(sorted(present))
+    return report
+
+
+def certification_errors(report: dict, sides: tuple[str, ...]) -> list[str]:
+    problems = []
+    for side in sides:
+        stats = report["sides"].get(side) or {}
+        if not stats.get("rows"):
+            problems.append(f"{side}: no usable rows")
+        if stats.get("errors"):
+            problems.append(f"{side}: malformed files/rows or invalid OHLC")
+        if stats.get("duplicates", 0):
+            problems.append(f"{side}: duplicate timestamps")
+        if stats.get("invalid_ohlc_rows", 0):
+            problems.append(f"{side}: invalid OHLC geometry")
+        gap = stats.get("gap_analysis") or {}
+        if gap.get("unexpected_over_threshold", 0):
+            problems.append(f"{side}: unclassified in-session gaps exceed {gap.get('review_threshold_minutes', 10)} missing minutes")
+        if report.get("requested_months") and report["missing_months_by_side"].get(side):
+            problems.append(f"{side}: requested months without any rows")
+    alignment = report.get("bid_ask_alignment")
+    if set(sides) == {"bid", "ask"}:
+        if not alignment:
+            problems.append("Bid/Ask alignment could not be calculated")
+        else:
+            if alignment["timestamp_match_ratio"] < 0.9999:
+                problems.append("Bid/Ask timestamp overlap is below 99.99%; unmatched rows remain unfilled")
+            if alignment["negative_spread_rows"]:
+                problems.append("negative Bid/Ask close spreads detected")
+    return problems
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--start", help="Requested UTC start date, inclusive")
+    parser.add_argument("--end", help="Requested UTC end date, exclusive")
+    parser.add_argument("--sides", nargs="+", choices=("bid", "ask"), default=["bid", "ask"])
+    parser.add_argument("--strict", action="store_true", help="Exit 2 if audit has certification blockers")
+    args = parser.parse_args()
+    if bool(args.start) != bool(args.end):
+        parser.error("--start and --end must be supplied together")
+    start = date.fromisoformat(args.start) if args.start else None
+    end = date.fromisoformat(args.end) if args.end else None
+    if start and start >= end:
+        parser.error("--start must be earlier than --end")
+
+    report = audit(start, end, tuple(args.sides))
+    problems = certification_errors(report, tuple(args.sides))
+    report["certification"] = "BLOCKED" if problems else "NO_BLOCKERS_FOUND"
+    report["certification_blockers"] = problems
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({k: v for k, v in report.items() if k != "sides"}, ensure_ascii=False, indent=2))
-    for side, stats in report["sides"].items():
-        if isinstance(stats, dict) and "files" in stats:
-            print(side, {k: v for k, v in stats.items() if k != "files"})
-    print("audit ->", OUT.relative_to(ROOT))
-
-
-def _missing_months(present: list[str]) -> list[str]:
-    if not present:
-        return []
-    years = sorted({int(m[:4]) for m in present})
-    have = set(present)
-    missing = []
-    for y in range(years[0], years[-1] + 1):
-        for mm in range(1, 13):
-            key = f"{y}-{mm:02d}"
-            if key not in have:
-                missing.append(key)
-    return missing
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 2 if args.strict and problems else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

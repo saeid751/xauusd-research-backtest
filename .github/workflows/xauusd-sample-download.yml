@@ -1,7 +1,7 @@
-name: XAUUSD sample extraction (smoke test)
+name: XAUUSD sample extraction (temporary smoke test only)
 
-# Manual smoke test: one short window, both sides, full validation + artifact upload.
-# It is deliberately NOT the multi-year job (see xauusd-monthly-extraction.yml).
+# Temporary diagnostic only. Its 7-day Actions artifact is NOT a durable archive.
+# For canonical storage and resume-safe monthly Releases, use xauusd-monthly-extraction.yml.
 on:
   workflow_dispatch:
     inputs:
@@ -56,6 +56,9 @@ jobs:
           python -m pip show pandas pyarrow | grep -E "^(Name|Version)"
           npx --yes dukascopy-node --help | head -n 5
 
+      - name: Run regression tests before network access
+        run: python -m unittest discover -s tests -v
+
       - name: Download and validate the requested window
         env:
           START: ${{ inputs.start }}
@@ -107,7 +110,7 @@ jobs:
             find data/raw/dukascopy -name '*.csv' -printf '%10s  %p\n' 2>/dev/null | sort -k2 || true
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload data, parquet and quality reports
+      - name: Upload temporary smoke-test artifact only (expires after 7 days)
         if: always()
         uses: actions/upload-artifact@v4
         with:
