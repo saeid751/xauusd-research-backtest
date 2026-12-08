@@ -10,3 +10,6 @@ __pycache__/
 *.py[cod]
 .venv/
 node_modules/
+
+# Temporary release bundles created by CI
+dist/

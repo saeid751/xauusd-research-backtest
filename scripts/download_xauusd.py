@@ -554,6 +554,7 @@ def main() -> int:
             })
 
     real_missing = [m for m in missing_files]
+
     for side, stats in manifest["sides"].items():
         if not isinstance(stats, dict):
             continue
