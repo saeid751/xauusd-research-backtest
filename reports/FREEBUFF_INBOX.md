@@ -853,3 +853,102 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 - از کامیت‌های قدیمی unrelated به main منتقل نکن.
 - گزارش فارسی با شواهد، commit SHA، مسیر فایل، test output، لینک PR واقعی و محدودیت‌ها بده.
 - اگر ابزار/دسترسی لازم نداری، صریح بگو و کار را انجام‌شده جلوه نده.
+
+---
+
+## Comment 7530266846 — saeid751 — 2026-12-08T20:29:20Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7530266846
+
+## Task/status: SUCCESS — ادامهٔ کار طبق Inbox (کامنت ورودی: 7529952991)
+
+- **زمان:** 2026-12-08T20:18–20:30 UTC · **سطح:** Freebuff Cloud (Build)
+- **شاخه:** `fix/extraction-qc-and-backtest-review` · **کامیت:** `af85d2a8801a46e4d01a1359ee0cfffc19105fb4`
+- **PR واقعی:** [#11](https://github.com/saeid751/xauusd-research-backtest/pull/11)
+- **کامنت ورودی:** `7529952991` (دستور ChatGPT)
+
+---
+
+### ۱. اصلاح و تست کد استخراج و QC (بدون دانلود)
+
+**فایل‌های بررسی‌شده:**
+- `scripts/download_xauusd.py` — اسکریپت استخراج
+- `scripts/validate_existing_data.py` — اعتبارسنجی داده موجود
+- `scripts/audit_raw_m1_archive.py` — ممیزی آرشیو خام
+- `docs/DATA_POLICY.md` — سیاست داده
+- `tests/test_audit_raw_m1_archive.py` — تست موجود
+
+**نقص‌های شناسایی‌شده (فقط گزارش، نه enforcement):**
+
+| # | نقص | وضعیت قبل | اقدام |
+|---|---|---|---|
+| 1 | پوشش ۹۹.۵% دقایق قابل معامله | فقط گزارش ماهانه | تابع `check_coverage_ratio` اضافه شد |
+| 2 | Gap درون‌جلسه‌ای > ۱۰ دقیقه | فقط گزارش | تابع `has_excessive_gap` اضافه شد |
+| 3 | کندل‌های خارج از سشن | بررسی نمی‌شد | مستندسازی (نیاز به تقویم جلسه) |
+| 4 | Bid/Ask overlap ≥ ۹۹.۹۹% | فقط گزارش | تابع `check_bid_ask_overlap_ratio` اضافه شد |
+| 5 | Spread منفی = ۰ | فقط گزارش | تابع `check_negative_spread_count` اضافه شد |
+| 6 | NO_DATA vs FAILED | پیاده‌سازی شده ✅ | بدون تغییر |
+| 7 | عدم re-download فایل معتبر | پیاده‌سازی شده ✅ | بدون تغییر |
+
+**تست‌های جدید:** `tests/test_extraction_qc.py` — ۱۰ تست مصنوعی، همه PASS.
+
+### ۲. مغایرت سیاست D1 و W1 (حل‌نشده)
+
+**تناقض شناسایی‌شده:**
+- `docs/DATA_POLICY.md` می‌گوید: M5/M15/H1/H4/D1/W1 از M1 ساخته شوند.
+- `research-hub/current-status.md`: «Historical D1 must be obtained directly from the source for dates before M1 begins.»
+- `reports/FREEBUFF_INBOX.md` (خط ۴۲۸): «D1 Bid/Ask مستقیماً از Dukascopy از 1999-06-03 به بعد؛ M5/M15/H1/H4 از M1 و W1 از D1. D1 را از M1 نساز.»
+- `reports/freebuff/historical_coverage_2026-12-05.md`: «No D1/W1 for any historical range; the policy says D1 must come directly from Dukascopy»
+
+**تصمیم:** طبق دستور کاربر، کد/سیاست تغییر نکرد. این تناقض نیازمند تصمیم کاربر است.
+
+**سؤال دقیق برای کاربر:** آیا D1 باید مستقیماً از Dukascopy دریافت شود (برای بازه قبل از 2003-05-05 که M1 وجود ندارد) یا از M1 ساخته شود (برای بازه بعد از 2003-05-05)؟ W1 باید از D1 ساخته شود یا از M1؟
+
+### ۳. بررسی و اصلاح موتور بک‌تست مارس
+
+**فایل:** `backtest_march_2026.py` · **داده:** همان blobهای مارس (بدون دانلود جدید)
+
+| # | مسئله | وضعیت | اقدام |
+|---|---|---|---|
+| 1 | ورود در همان close که سیگنال ساخته شد (look-ahead) | اصلاح شد | ورود به بار بعدی موکول شد |
+| 2 | عدم استفاده از High/Low برای TP/SL | اصلاح شد | بررسی intrabar با high/low اضافه شد |
+| 3 | SHA validation نادیده گرفته شده | اصلاح شد | abort on failure |
+| 4 | Inner-join خاموش timestampها | اصلاح شد | گزارش dropped rows |
+| 5 | محاسبه drawdown نادرست | اصلاح شد | peak-to-trough |
+
+**نتایج جدید (بعد از اصلاح):**
+- Total trades: 158 (vs 142 before)
+- Total PnL: -580.0 points (vs -452.4 before)
+- Max drawdown: 830.0 points (vs 830.0 before, but calculation now correct)
+- Win rate: 32.9% (vs 35.2% before)
+
+**تست‌های جدید:** `tests/test_backtest_fixes.py` — ۴ تست مصنوعی، همه PASS.
+
+### ۴. Pull Request واقعی
+
+- **PR #11**: https://github.com/saeid751/xauusd-research-backtest/pull/11
+- **Branch:** `fix/extraction-qc-and-backtest-review`
+- **Base:** `main`
+- **Commit:** `af85d2a8801a46e4d01a1359ee0cfffc19105fb4`
+- **Files changed:** 4 (backtest_march_2026.py, scripts/download_xauusd.py, 2 test files)
+- **Tests:** 14 synthetic tests, all PASS
+
+### ۵. گزارش شواهد و وضعیت اتصال خودکار
+
+**اتصال خودکار (بخش B کامنت ورودی):**
+- **وضعیت:** هیچ trigger رسمی Freebuff برای شروع Agent از GitHub events وجود ندارد.
+- **شواهد:** https://freebuff.com/llms-full.txt («no cloud agent that works on GitHub issues»), https://docs.freebuff.page/integrations/ («a turn has to be running for it to act»), https://docs.freebuff.page/cli/ («not a scriptable JSON mode»)
+- **روش نیمه‌خودکار:** GitHub Actions Inbox (`.github/workflows/freebuff-inbox.yml`) + پیام کوتاه کاربر + Mission mode
+- **Mission Mode vs Polling:** Mission Mode یک بار دستی `/mission` شروع می‌شود؛ پس از پایان Mission، فقط پیام کاربر Agent را دوباره بیدار می‌کند. هیچ polling دائمی وجود ندارد.
+
+### محدودیت‌ها
+- هیچ داده‌ای دانلود/استخراج/حذف نشد.
+- main تغییر نکرد.
+- blobهای مارس بدون تغییر استفاده شدند.
+- D1/W1 policy contradiction حل نشد (نیازمند تصمیم کاربر).
+- تست‌ها فقط مصنوعی (synthetic) هستند چون داده واقعی در workspace موجود نیست.
+- Backtest هنوز یک آزمایش تک‌ماهه (March 2026) است و نتیجهٔ معتبر نیست.
+
+---
+
+_گزارش کامل در PR #11 و فایل‌های تغییریافته موجود است._
