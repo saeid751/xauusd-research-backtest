@@ -1077,3 +1077,109 @@ OK
 2. **CI:** workflow تست وجود ندارد — نیاز به افزودن GitHub Actions test workflow
 3. **main() با داده واقعی:** تست نشده (نیاز به داده واقعی که دانلود نمی‌شود)
 4. **market_sessions.py:** از main (commit نشد — در main موجود است)
+
+---
+
+## Comment 7530890342 — saeid751 — 2026-12-08T20:51:52Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7530890342
+
+## Consolidated report: Can Freebuff be auto-started via GitHub Issue comment or Push?
+
+**Conclusion: NO — fully automatic start is NOT possible.** Freebuff has no webhook receiver, no background polling, no scheduled execution, and no remote trigger API. Every turn requires a manual user message.
+
+### Referenced prior comments
+- `7445075140` — Initial autonomy investigation (auto-start not supported)
+- `7445218288` — Repository handoff protocol
+- `7445335954` — Follow-up research request
+- `7445430392` — Part 1/4: direct answer (no auto-sync/polling)
+- `7445443413` — Part 2/3: capability matrix
+- `7530532686` — PR #11 fix round 1 results
+- `7530835305` — PR #11 fix round 2 results
+
+### Evidence (commands/API responses)
+
+**1. No webhooks configured:**
+```
+GET /repos/saeid751/xauusd-research-backtest/hooks → {"webhooks": []}
+```
+
+**2. No branch protection (main is unprotected):**
+```
+GET /repos/.../branches/main → {"protected": false}
+```
+
+**3. No GitHub Agent Automations configured:**
+```
+GITHUB_AGENT_AUTOMATIONS_LIST_REPO_AUTOMATIONS → {"automations": [], "total_count": 0}
+GITHUB_AGENT_TASKS_LIST_TASKS_FOR_REPO → {"tasks": []}
+```
+
+**4. No auto-start-capable assignees:**
+```
+GITHUB_LIST_ASSIGNEES → only "saeid751" (repo owner). No copilot/bot/agent user.
+```
+
+**5. 6 GitHub Actions workflows exist, but NONE trigger Freebuff:**
+- `freebuff-inbox.yml` (polls Issue #1 every 30 min via cron)
+- `xauusd-monthly-extraction.yml` (scheduled data extraction)
+- `xauusd-sample-download.yml` (manual smoke test)
+- `test-extraction.yml` (regression tests)
+- `audit-regression-tests.yml` (audit tests)
+- `xauusd-extract.yml` (extraction pipeline)
+All are GitHub-side automation; none can invoke Freebuff.
+
+**6. Freebuff official documentation confirms:**
+- "There is no cloud agent that works on GitHub issues or reviews pull requests on GitHub." (freebuff.com/llms-full.txt)
+- "Background agents. Nothing keeps working on a schedule while you are away." (docs.freebuff.page)
+- "They do not make the agent a background service: a turn has to be running for it to act." (docs.freebuff.page/integrations/)
+- "It is an interactive client: it does not accept an initial prompt as an argument, and it is not a scriptable JSON mode." (docs.freebuff.page/cli/)
+
+**7. SDK runs locally, not remotely:**
+- `@codebuff/sdk` requires `apiKey` + `cwd` + local process (docs.freebuff.page/advanced/sdk)
+- No HTTP endpoint to trigger agent runs
+- No webhook receiver
+
+**8. Model Request API ≠ Agent Execution API:**
+- `freebuff.com/api/v1/paid` — Model inference API (OpenAI-compatible, for LLM calls)
+- `codebuff.com/api/v1/agent-runs` — Agent execution API (requires local SDK/process)
+- Neither can auto-start a turn from a GitHub event
+
+### What DOES work (semi-automatic)
+
+**A) GitHub Actions for deterministic tasks** (recommended for this repo):
+- Scheduled workflows (cron) handle data extraction, validation, parquet build
+- Commit only small manifests/reports, not raw data
+- No model quota consumed
+- Already configured: `freebuff-inbox.yml` polls Issue #1 every 30 min
+
+**B) Mission mode (semi-automatic):**
+- Start manually with `/mission` + end condition
+- Agent continues without "continue" messages (up to 30 passes)
+- Stops on error or needs user input
+- Consumes model quota
+
+**C) Manual turn (current workflow):**
+- User opens chat → sends message → agent reads repo → works → commits/pushes → reports in Issue #1
+- This is the only fully reliable path
+
+### Safe test performed
+No auto-start test was performed because no safe, reversible auto-start path exists for Freebuff. The GitHub Copilot coding agent (separate product) exists in public preview but requires:
+1. "Allow automations" repo setting enabled
+2. An automation created via `GITHUB_AGENT_AUTOMATIONS_CREATE_REPO_AUTOMATION`
+3. This is GitHub's feature, not Freebuff's — it cannot trigger Freebuff
+
+### Limitations
+1. Freebuff Cloud is a stateless copy, not a live clone (git remote is empty in Cloud)
+2. Chats archive after 7 days of inactivity
+3. Terminal commands have 180s timeout
+4. One concurrent session; second chat queues
+5. No background execution between turns
+6. GitHub Actions polling (30 min) is repo-side, not Freebuff-side
+
+### Conclusion
+- **Fully automatic (no user intervention):** NOT POSSIBLE
+- **Semi-automatic (minimal manual steps):** POSSIBLE via Mission mode or manual turns
+- **Fully manual (current):** WORKS RELIABLY
+
+The practical recommendation: use GitHub Actions for deterministic/repetitive tasks (already done for inbox polling and monthly extraction), and use manual turns + Mission mode for agent-driven work.
