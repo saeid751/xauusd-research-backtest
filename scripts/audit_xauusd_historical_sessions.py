@@ -8,9 +8,11 @@ currently modeled session so historical calendar changes can be reviewed safely.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +64,8 @@ def analyze_frame(frame: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -
     volume = pd.to_numeric(frame["volume"], errors="coerce")
     if prices.isna().any().any() or volume.isna().any():
         raise ValueError("non-numeric OHLC or volume")
+    if not np.isfinite(prices.to_numpy(dtype="float64")).all() or not np.isfinite(volume.to_numpy(dtype="float64")).all():
+        raise ValueError("non-finite OHLC or volume")
 
     expected = session_open_minute_series(start, end)
     expected_open = pd.DatetimeIndex(expected.index[expected.astype(bool)])
@@ -132,8 +136,12 @@ def main() -> int:
 
     results = {}
     for side, path in (("bid", args.bid), ("ask", args.ask)):
+        raw = path.read_bytes()
         frame = pd.read_csv(path)
         results[side] = analyze_frame(frame, start, end)
+        results[side]["source_file"] = str(path)
+        results[side]["source_bytes"] = len(raw)
+        results[side]["source_sha256"] = hashlib.sha256(raw).hexdigest()
     if results["bid"]["rows"] != results["ask"]["rows"]:
         alignment = "ROW_COUNTS_DIFFER"
     else:
