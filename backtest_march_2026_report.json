@@ -1,0 +1,1482 @@
+{
+  "script": "backtest_march_2026.py",
+  "data": {
+    "bid_blob": "3185078ad4b7d03b720b011288ff3f52c4461b7d",
+    "ask_blob": "9ebeb4d37fb2c6a240828fb9c10be86a02b5c919",
+    "bid_sha256": "bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b",
+    "ask_sha256": "cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc",
+    "commit_sha": "817ea090c72ce76e2e0c91d66a81e41a0b8a1302",
+    "rows_per_side": 38220,
+    "common_timestamps": 38220,
+    "first_utc": "2026-03-01T00:00:00+00:00",
+    "last_utc": "2026-03-31T23:59:00+00:00"
+  },
+  "parameters": {
+    "sma_period": 20,
+    "tp_points": 50.0,
+    "sl_points": 30.0
+  },
+  "results": {
+    "parameters": {
+      "sma_period": 20,
+      "tp_points": 50.0,
+      "sl_points": 30.0
+    },
+    "summary": {
+      "total_trades": 142,
+      "long_entries": 83,
+      "short_entries": 59,
+      "wins": 50,
+      "losses": 92,
+      "win_rate_pct": 35.2112676056338,
+      "total_pnl_points": -452.3840000000009,
+      "long_pnl_points": -570.635000000002,
+      "short_pnl_points": 118.25100000000111,
+      "avg_win_points": 54.10329999999995,
+      "avg_loss_points": -34.321184782608675,
+      "sl_hits": 91,
+      "tp_hits": 50,
+      "total_r": -15.079466666666699,
+      "max_drawdown_points": 918.418999999998,
+      "final_running_pnl_points": -452.3840000000009
+    },
+    "r_analysis": {
+      "total_r": -15.079466666666699,
+      "positive_r_trades": 50,
+      "negative_r_trades": 92,
+      "max_r": 3.141333333333326,
+      "min_r": -2.089999999999994,
+      "avg_r_per_trade": -0.10619342723004717
+    },
+    "trades": [
+      {
+        "type": "LONG",
+        "entry_ts": 1772406060000,
+        "exit_ts": 1772408220000,
+        "entry_price": 5321.752,
+        "exit_price": 5374.665,
+        "pnl_points": 52.912999999999556,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772409300000,
+        "exit_ts": 1772413380000,
+        "entry_price": 5380.135,
+        "exit_price": 5318.035,
+        "pnl_points": 62.100000000000364,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772413980000,
+        "exit_ts": 1772414940000,
+        "entry_price": 5339.315,
+        "exit_price": 5306.855,
+        "pnl_points": -32.460000000000036,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772415300000,
+        "exit_ts": 1772432400000,
+        "entry_price": 5328.305,
+        "exit_price": 5378.745,
+        "pnl_points": 50.4399999999996,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772433300000,
+        "exit_ts": 1772435580000,
+        "entry_price": 5376.585,
+        "exit_price": 5406.635,
+        "pnl_points": -30.050000000000182,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772436540000,
+        "exit_ts": 1772461320000,
+        "entry_price": 5408.285,
+        "exit_price": 5349.735,
+        "pnl_points": 58.55000000000018,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772462220000,
+        "exit_ts": 1772467200000,
+        "entry_price": 5339.502,
+        "exit_price": 5288.995,
+        "pnl_points": -50.50700000000052,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772467980000,
+        "exit_ts": 1772496960000,
+        "entry_price": 5302.202,
+        "exit_price": 5352.485,
+        "pnl_points": 50.28299999999945,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772498100000,
+        "exit_ts": 1772518320000,
+        "entry_price": 5353.055,
+        "exit_price": 5300.865,
+        "pnl_points": 52.19000000000051,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772518860000,
+        "exit_ts": 1772529900000,
+        "entry_price": 5310.445,
+        "exit_price": 5247.745,
+        "pnl_points": -62.69999999999982,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772530740000,
+        "exit_ts": 1772535960000,
+        "entry_price": 5266.995,
+        "exit_price": 5236.015,
+        "pnl_points": -30.979999999999563,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772538300000,
+        "exit_ts": 1772540040000,
+        "entry_price": 5139.862,
+        "exit_price": 5192.125,
+        "pnl_points": 52.26299999999992,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772541120000,
+        "exit_ts": 1772542560000,
+        "entry_price": 5192.295,
+        "exit_price": 5223.275,
+        "pnl_points": -30.979999999999563,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772542800000,
+        "exit_ts": 1772545500000,
+        "entry_price": 5196.595,
+        "exit_price": 5140.675,
+        "pnl_points": 55.92000000000007,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772546220000,
+        "exit_ts": 1772548260000,
+        "entry_price": 5148.782,
+        "exit_price": 5116.035,
+        "pnl_points": -32.7470000000003,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772550120000,
+        "exit_ts": 1772550780000,
+        "entry_price": 5061.441,
+        "exit_price": 5028.725,
+        "pnl_points": -32.71599999999944,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772551260000,
+        "exit_ts": 1772553540000,
+        "entry_price": 5044.822,
+        "exit_price": 5095.098,
+        "pnl_points": 50.27599999999984,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772554620000,
+        "exit_ts": 1772563140000,
+        "entry_price": 5101.625,
+        "exit_price": 5133.505,
+        "pnl_points": -31.88000000000011,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772564820000,
+        "exit_ts": 1772588820000,
+        "entry_price": 5133.775,
+        "exit_price": 5166.125,
+        "pnl_points": -32.350000000000364,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772589840000,
+        "exit_ts": 1772619420000,
+        "entry_price": 5170.315,
+        "exit_price": 5202.415,
+        "pnl_points": -32.100000000000364,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772619600000,
+        "exit_ts": 1772637240000,
+        "entry_price": 5188.915,
+        "exit_price": 5135.105,
+        "pnl_points": 53.8100000000004,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772637660000,
+        "exit_ts": 1772647860000,
+        "entry_price": 5150.435,
+        "exit_price": 5118.775,
+        "pnl_points": -31.660000000000764,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772648640000,
+        "exit_ts": 1772669940000,
+        "entry_price": 5126.145,
+        "exit_price": 5177.485,
+        "pnl_points": 51.339999999999236,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772670480000,
+        "exit_ts": 1772716800000,
+        "entry_price": 5173.805,
+        "exit_price": 5117.945,
+        "pnl_points": 55.86000000000058,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772717520000,
+        "exit_ts": 1772721540000,
+        "entry_price": 5129.705,
+        "exit_price": 5097.565,
+        "pnl_points": -32.14000000000033,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772722500000,
+        "exit_ts": 1772723280000,
+        "entry_price": 5103.265,
+        "exit_price": 5060.405,
+        "pnl_points": -42.86000000000058,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772723880000,
+        "exit_ts": 1772727960000,
+        "entry_price": 5093.715,
+        "exit_price": 5061.695,
+        "pnl_points": -32.02000000000044,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772728620000,
+        "exit_ts": 1772761500000,
+        "entry_price": 5069.695,
+        "exit_price": 5119.735,
+        "pnl_points": 50.039999999999964,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772762640000,
+        "exit_ts": 1772791500000,
+        "entry_price": 5130.695,
+        "exit_price": 5079.202,
+        "pnl_points": 51.49299999999948,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1772791740000,
+        "exit_ts": 1772809260000,
+        "entry_price": 5086.905,
+        "exit_price": 5143.245,
+        "pnl_points": 56.340000000000146,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772811180000,
+        "exit_ts": 1772928000000,
+        "entry_price": 5154.795,
+        "exit_price": 5192.965,
+        "pnl_points": -38.17000000000007,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1772929140000,
+        "exit_ts": 1773008160000,
+        "entry_price": 5190.748,
+        "exit_price": 5135.595,
+        "pnl_points": 55.15299999999934,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773008520000,
+        "exit_ts": 1773009660000,
+        "entry_price": 5154.402,
+        "exit_price": 5114.615,
+        "pnl_points": -39.78700000000026,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773010500000,
+        "exit_ts": 1773011400000,
+        "entry_price": 5128.225,
+        "exit_price": 5094.545,
+        "pnl_points": -33.68000000000029,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773012420000,
+        "exit_ts": 1773013140000,
+        "entry_price": 5103.172,
+        "exit_price": 5068.375,
+        "pnl_points": -34.79699999999957,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773014100000,
+        "exit_ts": 1773015180000,
+        "entry_price": 5069.915,
+        "exit_price": 5028.295,
+        "pnl_points": -41.61999999999989,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773015660000,
+        "exit_ts": 1773018000000,
+        "entry_price": 5049.795,
+        "exit_price": 5019.195,
+        "pnl_points": -30.600000000000364,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773018300000,
+        "exit_ts": 1773032760000,
+        "entry_price": 5050.525,
+        "exit_price": 5100.855,
+        "pnl_points": 50.32999999999993,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773033420000,
+        "exit_ts": 1773035100000,
+        "entry_price": 5093.358,
+        "exit_price": 5127.282,
+        "pnl_points": -33.92399999999998,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773035760000,
+        "exit_ts": 1773065280000,
+        "entry_price": 5120.625,
+        "exit_price": 5070.002,
+        "pnl_points": 50.62299999999959,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773065760000,
+        "exit_ts": 1773082800000,
+        "entry_price": 5075.435,
+        "exit_price": 5125.545,
+        "pnl_points": 50.10999999999967,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773083100000,
+        "exit_ts": 1773097140000,
+        "entry_price": 5121.598,
+        "exit_price": 5153.822,
+        "pnl_points": -32.22400000000016,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773097320000,
+        "exit_ts": 1773107640000,
+        "entry_price": 5143.698,
+        "exit_price": 5174.655,
+        "pnl_points": -30.956999999999425,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773108360000,
+        "exit_ts": 1773148680000,
+        "entry_price": 5175.185,
+        "exit_price": 5214.895,
+        "pnl_points": -39.710000000000036,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773149580000,
+        "exit_ts": 1773237060000,
+        "entry_price": 5209.325,
+        "exit_price": 5150.335,
+        "pnl_points": 58.98999999999978,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773237240000,
+        "exit_ts": 1773269760000,
+        "entry_price": 5168.995,
+        "exit_price": 5136.645,
+        "pnl_points": -32.349999999999454,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773270600000,
+        "exit_ts": 1773328260000,
+        "entry_price": 5149.235,
+        "exit_price": 5117.455,
+        "pnl_points": -31.779999999999745,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773328800000,
+        "exit_ts": 1773340440000,
+        "entry_price": 5130.402,
+        "exit_price": 5100.175,
+        "pnl_points": -30.22699999999986,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773341580000,
+        "exit_ts": 1773347400000,
+        "entry_price": 5099.782,
+        "exit_price": 5055.858,
+        "pnl_points": -43.92399999999998,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773348120000,
+        "exit_ts": 1773367140000,
+        "entry_price": 5071.795,
+        "exit_price": 5124.085,
+        "pnl_points": 52.289999999999964,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773368040000,
+        "exit_ts": 1773388980000,
+        "entry_price": 5122.995,
+        "exit_price": 5070.795,
+        "pnl_points": 52.19999999999982,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773389580000,
+        "exit_ts": 1773413760000,
+        "entry_price": 5077.465,
+        "exit_price": 5037.655,
+        "pnl_points": -39.8100000000004,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773414420000,
+        "exit_ts": 1773417720000,
+        "entry_price": 5058.815,
+        "exit_price": 5026.755,
+        "pnl_points": -32.05999999999949,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773418140000,
+        "exit_ts": 1773613080000,
+        "entry_price": 5037.665,
+        "exit_price": 5007.025,
+        "pnl_points": -30.640000000000327,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773613800000,
+        "exit_ts": 1773616920000,
+        "entry_price": 5015.905,
+        "exit_price": 4976.885,
+        "pnl_points": -39.01999999999953,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773617940000,
+        "exit_ts": 1773722640000,
+        "entry_price": 4986.925,
+        "exit_price": 5039.505,
+        "pnl_points": 52.57999999999993,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773723660000,
+        "exit_ts": 1773761760000,
+        "entry_price": 5036.725,
+        "exit_price": 4984.465,
+        "pnl_points": 52.26000000000022,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773762360000,
+        "exit_ts": 1773831420000,
+        "entry_price": 4992.625,
+        "exit_price": 4962.475,
+        "pnl_points": -30.149999999999636,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773832440000,
+        "exit_ts": 1773834180000,
+        "entry_price": 4970.645,
+        "exit_price": 4939.075,
+        "pnl_points": -31.57000000000062,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773838260000,
+        "exit_ts": 1773839460000,
+        "entry_price": 4882.835,
+        "exit_price": 4852.505,
+        "pnl_points": -30.329999999999927,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773840060000,
+        "exit_ts": 1773864840000,
+        "entry_price": 4859.455,
+        "exit_price": 4825.615,
+        "pnl_points": -33.840000000000146,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773866400000,
+        "exit_ts": 1773902460000,
+        "entry_price": 4819.865,
+        "exit_price": 4788.795,
+        "pnl_points": -31.06999999999971,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773903660000,
+        "exit_ts": 1773906240000,
+        "entry_price": 4771.775,
+        "exit_price": 4739.375,
+        "pnl_points": -32.399999999999636,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773908100000,
+        "exit_ts": 1773909600000,
+        "entry_price": 4726.465,
+        "exit_price": 4695.225,
+        "pnl_points": -31.23999999999978,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773910020000,
+        "exit_ts": 1773915600000,
+        "entry_price": 4712.345,
+        "exit_price": 4678.518,
+        "pnl_points": -33.827000000000226,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773916380000,
+        "exit_ts": 1773920520000,
+        "entry_price": 4696.355,
+        "exit_price": 4660.535,
+        "pnl_points": -35.81999999999971,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773923520000,
+        "exit_ts": 1773924180000,
+        "entry_price": 4615.655,
+        "exit_price": 4575.865,
+        "pnl_points": -39.789999999999964,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773924900000,
+        "exit_ts": 1773925260000,
+        "entry_price": 4577.365,
+        "exit_price": 4524.145,
+        "pnl_points": -53.219999999999345,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773925500000,
+        "exit_ts": 1773925860000,
+        "entry_price": 4560.985,
+        "exit_price": 4530.548,
+        "pnl_points": -30.436999999999898,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773926160000,
+        "exit_ts": 1773928560000,
+        "entry_price": 4549.265,
+        "exit_price": 4614.765,
+        "pnl_points": 65.5,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773929700000,
+        "exit_ts": 1773947160000,
+        "entry_price": 4617.779,
+        "exit_price": 4651.345,
+        "pnl_points": -33.5659999999998,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773948000000,
+        "exit_ts": 1773958500000,
+        "entry_price": 4647.015,
+        "exit_price": 4677.242,
+        "pnl_points": -30.22699999999986,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773958980000,
+        "exit_ts": 1773971100000,
+        "entry_price": 4664.835,
+        "exit_price": 4696.455,
+        "pnl_points": -31.61999999999989,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773971400000,
+        "exit_ts": 1773975900000,
+        "entry_price": 4679.165,
+        "exit_price": 4714.725,
+        "pnl_points": -35.5600000000004,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773977520000,
+        "exit_ts": 1773988560000,
+        "entry_price": 4728.175,
+        "exit_price": 4677.775,
+        "pnl_points": 50.400000000000546,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1773989700000,
+        "exit_ts": 1773994620000,
+        "entry_price": 4670.015,
+        "exit_price": 4720.065,
+        "pnl_points": 50.04999999999927,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1773995340000,
+        "exit_ts": 1773999960000,
+        "entry_price": 4722.485,
+        "exit_price": 4671.355,
+        "pnl_points": 51.13000000000011,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774001160000,
+        "exit_ts": 1774014660000,
+        "entry_price": 4667.735,
+        "exit_price": 4630.635,
+        "pnl_points": -37.099999999999454,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774017120000,
+        "exit_ts": 1774030920000,
+        "entry_price": 4570.915,
+        "exit_price": 4539.025,
+        "pnl_points": -31.890000000000327,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774033260000,
+        "exit_ts": 1774216860000,
+        "entry_price": 4513.655,
+        "exit_price": 4476.725,
+        "pnl_points": -36.92999999999938,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774217100000,
+        "exit_ts": 1774223280000,
+        "entry_price": 4491.905,
+        "exit_price": 4460.875,
+        "pnl_points": -31.029999999999745,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774225380000,
+        "exit_ts": 1774226040000,
+        "entry_price": 4436.195,
+        "exit_price": 4400.555,
+        "pnl_points": -35.63999999999942,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774227420000,
+        "exit_ts": 1774228080000,
+        "entry_price": 4357.595,
+        "exit_price": 4411.885,
+        "pnl_points": 54.289999999999964,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774229340000,
+        "exit_ts": 1774233600000,
+        "entry_price": 4421.495,
+        "exit_price": 4370.685,
+        "pnl_points": 50.80999999999949,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774234860000,
+        "exit_ts": 1774237200000,
+        "entry_price": 4373.525,
+        "exit_price": 4338.255,
+        "pnl_points": -35.26999999999953,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774237620000,
+        "exit_ts": 1774244700000,
+        "entry_price": 4350.235,
+        "exit_price": 4319.688,
+        "pnl_points": -30.54699999999957,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774245420000,
+        "exit_ts": 1774245840000,
+        "entry_price": 4320.405,
+        "exit_price": 4286.375,
+        "pnl_points": -34.029999999999745,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774246440000,
+        "exit_ts": 1774247280000,
+        "entry_price": 4295.195,
+        "exit_price": 4251.025,
+        "pnl_points": -44.17000000000007,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774248600000,
+        "exit_ts": 1774249380000,
+        "entry_price": 4217.995,
+        "exit_price": 4187.858,
+        "pnl_points": -30.136999999999716,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774250880000,
+        "exit_ts": 1774251480000,
+        "entry_price": 4137.445,
+        "exit_price": 4192.275,
+        "pnl_points": 54.82999999999993,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774252380000,
+        "exit_ts": 1774252800000,
+        "entry_price": 4189.198,
+        "exit_price": 4226.425,
+        "pnl_points": -37.22699999999986,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774253820000,
+        "exit_ts": 1774254720000,
+        "entry_price": 4220.745,
+        "exit_price": 4260.135,
+        "pnl_points": -39.39000000000033,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774255740000,
+        "exit_ts": 1774257300000,
+        "entry_price": 4241.115,
+        "exit_price": 4280.945,
+        "pnl_points": -39.82999999999993,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774258320000,
+        "exit_ts": 1774258800000,
+        "entry_price": 4287.148,
+        "exit_price": 4236.585,
+        "pnl_points": 50.5630000000001,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774259700000,
+        "exit_ts": 1774263900000,
+        "entry_price": 4242.765,
+        "exit_price": 4337.005,
+        "pnl_points": 94.23999999999978,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774264800000,
+        "exit_ts": 1774265160000,
+        "entry_price": 4367.398,
+        "exit_price": 4401.192,
+        "pnl_points": -33.79399999999987,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774265400000,
+        "exit_ts": 1774267020000,
+        "entry_price": 4404.295,
+        "exit_price": 4365.815,
+        "pnl_points": -38.48000000000047,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774267800000,
+        "exit_ts": 1774269720000,
+        "entry_price": 4375.405,
+        "exit_price": 4437.435,
+        "pnl_points": 62.030000000000655,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774270860000,
+        "exit_ts": 1774275420000,
+        "entry_price": 4452.945,
+        "exit_price": 4487.225,
+        "pnl_points": -34.280000000000655,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774276200000,
+        "exit_ts": 1774280100000,
+        "entry_price": 4479.755,
+        "exit_price": 4427.235,
+        "pnl_points": 52.52000000000044,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774282080000,
+        "exit_ts": 1774287300000,
+        "entry_price": 4379.752,
+        "exit_price": 4434.265,
+        "pnl_points": 54.51299999999992,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774287840000,
+        "exit_ts": 1774291020000,
+        "entry_price": 4420.205,
+        "exit_price": 4450.675,
+        "pnl_points": -30.470000000000255,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774291920000,
+        "exit_ts": 1774293360000,
+        "entry_price": 4452.375,
+        "exit_price": 4400.345,
+        "pnl_points": 52.029999999999745,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774294080000,
+        "exit_ts": 1774303440000,
+        "entry_price": 4413.285,
+        "exit_price": 4379.001,
+        "pnl_points": -34.28399999999965,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774303980000,
+        "exit_ts": 1774312380000,
+        "entry_price": 4401.305,
+        "exit_price": 4364.745,
+        "pnl_points": -36.5600000000004,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774313220000,
+        "exit_ts": 1774314840000,
+        "entry_price": 4367.415,
+        "exit_price": 4330.775,
+        "pnl_points": -36.64000000000033,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774315200000,
+        "exit_ts": 1774316640000,
+        "entry_price": 4355.005,
+        "exit_price": 4321.545,
+        "pnl_points": -33.460000000000036,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774317660000,
+        "exit_ts": 1774320360000,
+        "entry_price": 4326.612,
+        "exit_price": 4377.165,
+        "pnl_points": 50.552999999999884,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774320540000,
+        "exit_ts": 1774333500000,
+        "entry_price": 4363.325,
+        "exit_price": 4394.435,
+        "pnl_points": -31.110000000000582,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774334160000,
+        "exit_ts": 1774335600000,
+        "entry_price": 4381.515,
+        "exit_price": 4412.555,
+        "pnl_points": -31.039999999999964,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774336860000,
+        "exit_ts": 1774355940000,
+        "entry_price": 4417.045,
+        "exit_price": 4365.965,
+        "pnl_points": 51.07999999999993,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774356420000,
+        "exit_ts": 1774359300000,
+        "entry_price": 4386.642,
+        "exit_price": 4354.865,
+        "pnl_points": -31.777000000000044,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774360020000,
+        "exit_ts": 1774363320000,
+        "entry_price": 4365.795,
+        "exit_price": 4418.715,
+        "pnl_points": 52.92000000000007,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774363500000,
+        "exit_ts": 1774383840000,
+        "entry_price": 4408.288,
+        "exit_price": 4464.315,
+        "pnl_points": -56.027000000000044,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774384860000,
+        "exit_ts": 1774389900000,
+        "entry_price": 4455.255,
+        "exit_price": 4485.472,
+        "pnl_points": -30.216999999999643,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774390620000,
+        "exit_ts": 1774394880000,
+        "entry_price": 4478.295,
+        "exit_price": 4508.515,
+        "pnl_points": -30.220000000000255,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774396860000,
+        "exit_ts": 1774399500000,
+        "entry_price": 4540.425,
+        "exit_price": 4572.152,
+        "pnl_points": -31.72699999999986,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774399800000,
+        "exit_ts": 1774403220000,
+        "entry_price": 4562.898,
+        "exit_price": 4594.855,
+        "pnl_points": -31.956999999999425,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774404000000,
+        "exit_ts": 1774419240000,
+        "entry_price": 4586.435,
+        "exit_price": 4535.115,
+        "pnl_points": 51.32000000000062,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774419480000,
+        "exit_ts": 1774465680000,
+        "entry_price": 4548.685,
+        "exit_price": 4516.315,
+        "pnl_points": -32.3700000000008,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774466580000,
+        "exit_ts": 1774503840000,
+        "entry_price": 4514.265,
+        "exit_price": 4482.945,
+        "pnl_points": -31.32000000000062,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774506000000,
+        "exit_ts": 1774542060000,
+        "entry_price": 4436.085,
+        "exit_price": 4400.365,
+        "pnl_points": -35.720000000000255,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774543560000,
+        "exit_ts": 1774555380000,
+        "entry_price": 4386.745,
+        "exit_price": 4356.585,
+        "pnl_points": -30.159999999999854,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774555860000,
+        "exit_ts": 1774577340000,
+        "entry_price": 4384.362,
+        "exit_price": 4435.585,
+        "pnl_points": 51.222999999999956,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774577940000,
+        "exit_ts": 1774589640000,
+        "entry_price": 4429.315,
+        "exit_price": 4459.955,
+        "pnl_points": -30.640000000000327,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774590540000,
+        "exit_ts": 1774608300000,
+        "entry_price": 4462.105,
+        "exit_price": 4411.935,
+        "pnl_points": 50.16999999999916,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774608780000,
+        "exit_ts": 1774622820000,
+        "entry_price": 4419.235,
+        "exit_price": 4472.398,
+        "pnl_points": 53.163000000000466,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774625700000,
+        "exit_ts": 1774822260000,
+        "entry_price": 4534.345,
+        "exit_price": 4483.395,
+        "pnl_points": 50.94999999999982,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774822440000,
+        "exit_ts": 1774825560000,
+        "entry_price": 4498.352,
+        "exit_price": 4468.148,
+        "pnl_points": -30.203999999999724,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774826100000,
+        "exit_ts": 1774827300000,
+        "entry_price": 4482.415,
+        "exit_price": 4449.768,
+        "pnl_points": -32.646999999999935,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774828380000,
+        "exit_ts": 1774840080000,
+        "entry_price": 4451.292,
+        "exit_price": 4505.695,
+        "pnl_points": 54.40299999999934,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774841220000,
+        "exit_ts": 1774852500000,
+        "entry_price": 4506.905,
+        "exit_price": 4540.655,
+        "pnl_points": -33.75,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774853580000,
+        "exit_ts": 1774871040000,
+        "entry_price": 4536.195,
+        "exit_price": 4566.735,
+        "pnl_points": -30.539999999999964,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774871880000,
+        "exit_ts": 1774896840000,
+        "entry_price": 4557.465,
+        "exit_price": 4507.405,
+        "pnl_points": 50.0600000000004,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774898100000,
+        "exit_ts": 1774919880000,
+        "entry_price": 4500.445,
+        "exit_price": 4559.555,
+        "pnl_points": 59.11000000000058,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774922220000,
+        "exit_ts": 1774928760000,
+        "entry_price": 4601.905,
+        "exit_price": 4551.432,
+        "pnl_points": 50.472999999999956,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "LONG",
+        "entry_ts": 1774929180000,
+        "exit_ts": 1774965600000,
+        "entry_price": 4557.885,
+        "exit_price": 4616.365,
+        "pnl_points": 58.47999999999956,
+        "sl": false,
+        "tp": true
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774966140000,
+        "exit_ts": 1774975200000,
+        "entry_price": 4605.105,
+        "exit_price": 4640.315,
+        "pnl_points": -35.210000000000036,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774976100000,
+        "exit_ts": 1774981020000,
+        "entry_price": 4636.805,
+        "exit_price": 4667.875,
+        "pnl_points": -31.06999999999971,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774981440000,
+        "exit_ts": 1774996740000,
+        "entry_price": 4663.805,
+        "exit_price": 4695.195,
+        "pnl_points": -31.389999999999418,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1774997220000,
+        "exit_ts": 1775000400000,
+        "entry_price": 4662.895,
+        "exit_price": 4693.842,
+        "pnl_points": -30.946999999999207,
+        "sl": true,
+        "tp": false
+      },
+      {
+        "type": "SHORT",
+        "entry_ts": 1775000940000,
+        "exit_ts": 1775001540000,
+        "entry_price": 4688.805,
+        "exit_price": 4697.055,
+        "pnl_points": -8.25,
+        "sl": false,
+        "tp": false,
+        "forced": true
+      }
+    ]
+  },
+  "python_version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "notes": [
+    "READ-ONLY: data read directly from Git blob objects.",
+    "No download, no extraction, no new data created.",
+    "Spread not double-counted as cost.",
+    "Single-month test only (March 2026)."
+  ]
+}
