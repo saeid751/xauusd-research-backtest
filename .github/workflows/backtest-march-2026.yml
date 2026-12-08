@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - "backtest_march_2026.py"
+      - "research/ict_fvg_march_2026.py"
+      - "tests/test_ict_fvg_backtest.py"
       - "data/xauusd/2026/03/**"
       - ".github/workflows/backtest-march-2026.yml"
   workflow_dispatch:
@@ -30,6 +32,9 @@ jobs:
 
       - name: Verify source blobs and run March 2026 backtest
         run: python backtest_march_2026.py
+
+      - name: Run ICT FVG retest backtest on the same verified Git blobs
+        run: python research/ict_fvg_march_2026.py
 
       - name: Publish backtest report
         uses: actions/upload-artifact@v4
