@@ -11,6 +11,7 @@ on:
       - "research/ict_sweep_mss_march_2026.py"
       - "tests/test_ict_sweep_mss_backtest.py"
       - "tests/test_ict_fvg_backtest.py"
+      - "tests/test_ict_sweep_mss_backtest.py"
       - "data/xauusd/2026/03/**"
       - ".github/workflows/backtest-march-2026.yml"
   workflow_dispatch:
