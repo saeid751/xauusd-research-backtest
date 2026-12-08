@@ -21,6 +21,7 @@ This hub is the durable project memory. Record decisions, data lineage, experime
 - [Lessons learned](lessons-learned.md) — mistakes, validated decisions, and reusable operational rules.
 - [Market roadmap](market-roadmap.md) — XAUUSD first, then Dow Jones, EURUSD, Nasdaq, Iran equities, and crypto.
 - [Experiment register](experiment-register.md) — strategy hypotheses, test status, metrics, and evidence.
+- [Statistical methodology audit](statistical-methodology-audit.md) — consolidated five-part audit record, DSR/PBO review, ICT temporal specifications, Experiment Ledger design, limitations and next gates.
 
 ## Status vocabulary
 
