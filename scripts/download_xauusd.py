@@ -486,6 +486,9 @@ def main() -> int:
             manifest["sides"][side] = stats
             side_frames[side] = frame
 
+    # Initialize side_quality_failures before any QC gate (fix: was used before init)
+    side_quality_failures = []
+
     if not args.download_only and "bid" in side_frames and "ask" in side_frames:
         aligned = side_frames["ask"][["close"]].join(
             side_frames["bid"][["close"]], how="inner", lsuffix="_ask", rsuffix="_bid")
@@ -513,8 +516,39 @@ def main() -> int:
                 "overlap": overlap,
             })
 
+    # Per-side QC gates: coverage ratio, excessive gaps, out-of-session rows
+    for side, frame in side_frames.items():
+        # Coverage ratio: actual M1 rows vs expected session minutes
+        calendar_start = frame.index.min().floor("D")
+        calendar_end = frame.index.max().ceil("D") + pd.Timedelta(days=8)
+        expected_minutes = session_open_minute_series(calendar_start, calendar_end)
+        expected_count = int(expected_minutes.sum())
+        actual_count = len(frame)
+        cov = check_coverage_ratio(actual_count, expected_count)
+        if cov < 0.995:
+            side_quality_failures.append({
+                "side": side, "error": "coverage ratio below 99.5%",
+                "coverage": cov, "actual": actual_count, "expected": expected_count,
+            })
+
+        # Excessive gaps: intra-session gaps > 10 min
+        gr = gap_report(frame.index)
+        gap_minutes = [g["missing_minutes"] for g in gr.get("longest_unexpected", [])]
+        if has_excessive_gap(gap_minutes, threshold=10):
+            side_quality_failures.append({
+                "side": side, "error": "excessive intra-session gap found",
+                "gap_minutes": gap_minutes,
+            })
+
+        # Out-of-session rows: DST-aware calendar
+        oos = check_out_of_session_rows(frame, expected_minutes)
+        if oos > 0:
+            side_quality_failures.append({
+                "side": side, "error": "out-of-session M1 rows found",
+                "count": oos,
+            })
+
     real_missing = [m for m in missing_files]
-    side_quality_failures = []
     for side, stats in manifest["sides"].items():
         if not isinstance(stats, dict):
             continue
