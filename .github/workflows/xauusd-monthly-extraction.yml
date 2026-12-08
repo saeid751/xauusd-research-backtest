@@ -197,7 +197,8 @@ jobs:
       group: xauusd-publish-${{ matrix.label }}
       cancel-in-progress: false
     steps:
-      - name: Publish only a validated monthly bundle
+      - name: Check existing Release state
+        id: release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MONTH: ${{ matrix.label }}
@@ -208,21 +209,52 @@ jobs:
           set -euo pipefail
           TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/release-error.txt"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
             if python -c 'import json,sys; raise SystemExit(0 if json.load(open(sys.argv[1])).get("draft") else 1)' "$RUNNER_TEMP/release.json"; then
+              echo "draft=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "draft=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            if grep -q "HTTP 404" "$RUNNER_TEMP/release-error.txt"; then
+              echo "exists=false" >> "$GITHUB_OUTPUT"
+              echo "draft=false" >> "$GITHUB_OUTPUT"
+            else
+              cat "$RUNNER_TEMP/release-error.txt" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Download validated bundle from this workflow run
+        if: steps.release.outputs.exists != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: xauusd-month-bundle-${{ matrix.label }}
+          path: ${{ runner.temp }}/bundle
+
+      - name: Publish validated monthly Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.label }}
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+          RELEASE_EXISTS: ${{ steps.release.outputs.exists }}
+          RELEASE_DRAFT: ${{ steps.release.outputs.draft }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          if [[ "$RELEASE_EXISTS" == "true" ]]; then
+            if [[ "$RELEASE_DRAFT" == "true" ]]; then
               gh release edit "$TAG" --draft=false
               echo "Published previously validated draft Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "Verified Release already published: $TAG" >> "$GITHUB_STEP_SUMMARY"
             fi
           else
-            if ! grep -q "HTTP 404" "$RUNNER_TEMP/release-error.txt"; then
-              cat "$RUNNER_TEMP/release-error.txt" >&2
-              exit 1
-            fi
-            gh run download "$GITHUB_RUN_ID" --name "xauusd-month-bundle-$MONTH" --dir "$RUNNER_TEMP/bundle"
-            gh release create "$TAG" "$RUNNER_TEMP/bundle/xauusd-$MONTH.tar.gz" \\
-              --draft --target "$GITHUB_SHA" \\
-              --title "XAUUSD $MONTH M1 Bid Ask archive" \\
+            gh release create "$TAG" "$RUNNER_TEMP/bundle/xauusd-$MONTH.tar.gz" \
+              --draft --target "$GITHUB_SHA" \
+              --title "XAUUSD $MONTH M1 Bid Ask archive" \
               --notes "Validated monthly archive. The attached bundle contains Bid, Ask and a manifest with row counts, UTC bounds, byte sizes, SHA-256 checksums and Bid/Ask spread checks."
             gh release edit "$TAG" --draft=false
             echo "Published durable Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
