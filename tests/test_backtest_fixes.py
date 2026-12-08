@@ -15,6 +15,18 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backtest_march_2026 import run_backtest, verify_blob, load_aligned
 
+import backtest_march_2026
+
+
+class TestRepositoryPath(unittest.TestCase):
+    """The backtest must locate the Git repository from its own file path."""
+
+    def test_work_dir_is_repository_root(self):
+        root = Path(backtest_march_2026.__file__).resolve().parent
+        self.assertEqual(backtest_march_2026.WORK_DIR, root)
+        self.assertTrue((root / ".git").exists(),
+                        "Backtest WORK_DIR must be the checked-out Git repository")
+
 
 class TestDrawdownPeakToTrough(unittest.TestCase):
     """Drawdown must be peak-to-trough with exact expected value."""
