@@ -10,7 +10,8 @@ class HistoricalSessionAuditTests(unittest.TestCase):
     def _frame(self, start, end, extra_outside=()):
         expected = session_open_minute_series(start, end)
         expected_open = pd.DatetimeIndex(expected.index[expected.astype(bool)])
-        observed = expected_open.delete(expected_open.get_loc(pd.Timestamp("2025-01-06T16:57:00Z")))
+        missing_stamp = pd.Timestamp("2025-01-06T16:57:00Z")
+        observed = expected_open.delete(expected_open.get_loc(missing_stamp)) if missing_stamp in expected_open else expected_open
         observed = observed.append(pd.DatetimeIndex(extra_outside)).sort_values()
         rows = []
         for stamp in observed:
