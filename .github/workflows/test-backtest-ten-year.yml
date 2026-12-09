@@ -1,0 +1,33 @@
+name: Test XAUUSD backtest and ten-year planner
+
+on:
+  push:
+    branches:
+      - research/backtest-and-ten-year-pipeline-2026-12-09
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Compile all new Python modules
+        run: python -m py_compile scripts/plan_xauusd_ten_year.py scripts/backtest_xauusd_ema_baseline.py tests/test_backtest_and_ten_year_plan.py
+      - name: Run regression suite
+        run: python -m unittest discover -s tests -v
+      - name: Verify default ten-year plan
+        run: |
+          python scripts/plan_xauusd_ten_year.py --start 2016-12-01 --end 2026-12-01 > /tmp/plan.json
+          python -c 'import json; p=json.load(open("/tmp/plan.json")); assert len(p)==120; assert p[0]["label"]=="2016-12"; assert p[-1]["to"]=="2026-12-01"; print("120-month plan PASS")'
