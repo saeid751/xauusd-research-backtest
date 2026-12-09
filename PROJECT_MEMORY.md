@@ -26,8 +26,9 @@
 - **Repository:** `saeid751/xauusd-research-backtest` (private).
 - **Working branch:** `research/backtest-and-ten-year-pipeline-2026-12-09`.
 - **Base main tip:** `e7001eb75fdbaa528ab8be14cdc34e6c14c269f5`.
-- **Current HEAD (verified local, pushed):** `7fd99754e821456d4597fbe30ddf0594f5ee19a5`.
-- **Evidence:** `git rev-parse HEAD` and `git log --oneline` run on 2026-12-09; remote fetch matched (FETCH_HEAD = same SHA). Independently verified.
+- **Last verified code commit (HEAD before memory docs):** `7fd99754e821456d4597fbe30ddf0594f5ee19a5`.
+- **Memory consolidation commit:** the commit that added `PROJECT_MEMORY.md`, `reports/daily/2026-12-09.md`, and `docs/PROJECT_CONTEXT_RECOVERY.md`. Run `git log -1 --format=%H -- PROJECT_MEMORY.md` to get its exact SHA (self-reference avoided).
+- **Evidence:** `git rev-parse HEAD` and `git log --oneline` run on 2026-12-09; remote fetch matched. Independently verified.
 - **Other branches present (local):** `backtest/march-2026-sma-test`, `fix/extraction-qc-and-backtest-review`, `fix/good-friday-xauusd-calendar-april-2026`, `research/constructive-review-consolidated-2026-12-08`, `research/xauusd-year-2025-12_2026-11-full`, plus `freebuff/*` working branches.
 - **No remote-tracking refs** are configured in this checkout; branch list above is from local refs.
 
