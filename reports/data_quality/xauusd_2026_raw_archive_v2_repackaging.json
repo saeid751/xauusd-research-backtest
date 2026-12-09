@@ -58,7 +58,7 @@
       "asset": "xauusd-2026-08-v2.tar.gz",
       "asset_size": 954991,
       "asset_sha256": "1a6b86f3f0fdf614aacc447424004582cbfbc189c0fa1dd33aed1aa2d0306a2c",
-      "research_release": null
+      "research_release": "xauusd-research-session-2026-08-v1"
     },
     {
       "month": "2026-09",
