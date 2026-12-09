@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       publish_release:
-        description: "Explicitly allow publishing a validated monthly GitHub Release"
+        description: "Explicitly allow publishing an immutable monthly raw-data Release"
         type: boolean
         default: false
       build:
@@ -71,8 +71,8 @@ jobs:
       - name: Build month matrix
         id: plan
         env:
-          START: ${{ inputs.start }}
-          END: ${{ inputs.end }}
+          START: ${{ inputs.start || '2026-05-01' }}
+          END: ${{ inputs.end || '2026-06-01' }}
         run: |
           MATRIX=$(python scripts/plan_months.py --start "$START" --end "$END" --sides "bid ask" --max-months 60)
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
