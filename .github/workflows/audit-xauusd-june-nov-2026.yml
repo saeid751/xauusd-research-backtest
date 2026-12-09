@@ -42,6 +42,6 @@ jobs:
           PY
       - name: Independently download and verify six immutable raw v2 Releases
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: python scripts/verify_published_xauusd_june_nov_2026.py
