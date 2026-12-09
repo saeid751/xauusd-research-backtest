@@ -1618,3 +1618,26 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 PR #17: https://github.com/saeid751/xauusd-research-backtest/pull/17
 Workflow: https://github.com/saeid751/xauusd-research-backtest/actions/workflows/xauusd-yearly-research.yml
 اجرای بعدی با این نسخه باید ۱۲ ماه را کامل اجرا کند؛ از دانلود مجدد rawهای موجود خودداری کن. پس از موفقیت همه ماه‌ها، تایم‌فریم‌های سالانه و Release نهایی را نیز دوباره دانلود و SHA-256 آن را verify کن. هیچ ادغامی به main انجام نده.
+
+---
+
+## Comment 7546675219 — saeid751 — 2026-12-09T09:34:29Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7546675219
+
+### نتیجهٔ نهایی مأموریت یک‌ساله XAUUSD — PASS
+
+- بازهٔ UTC: 2025-12-01 تا 2026-12-01، شامل ۱۲ ماه کامل.
+- آرشیو خام Bid/Ask: ۱۲/۱۲ Release موجود و verify شد؛ استخراج مجدد از Dukascopy فقط برای ماه‌های فاقد آرشیو معتبر انجام شد. در اجرای نهایی، هیچ raw موجودی دوباره از منبع استخراج نشد.
+- دیتاست session-only research: ۱۲/۱۲ Release نسخه v2 موجود و verify شد؛ lineage و SHA-256 به raw ثبت شده است.
+- دیتاست سالانهٔ بک‌تست: M1/M5/M15/H1/H4/D1/W1، Bid و Ask جداگانه؛ 354,469 دقیقهٔ M1 موردانتظار و مشاهده‌شده، پوشش 100%، missing=0، longest gap=0، Bid/Ask alignment=100% و negative spread=0.
+- تایم‌فریم‌ها به‌ترتیب در هر سمت: M1=354,469؛ M5=70,885؛ M15=23,621؛ H1=5,900؛ H4=1,281؛ D1=312؛ W1=53.
+- Release نهایی: https://github.com/saeid751/xauusd-research-backtest/releases/tag/xauusd-backtest-2025-12-2026-11-v1
+- SHA-256 منتشرشده: 2b87a2485af0ad69b5773f89d292d65cb0b855ce202119fb9f0f8aff5e77f011
+- گزارش QA: https://github.com/saeid751/xauusd-research-backtest/blob/research/yearly-xauusd-2025-12_2026-11/reports/audits/xauusd_2025-12_2026-11_yearly_extraction_and_backtest.md
+- اجرای نهایی موفق: https://github.com/saeid751/xauusd-research-backtest/actions/runs/48271096026
+- PR #17 باز و draft است و merge نشده: https://github.com/saeid751/xauusd-research-backtest/pull/17
+
+یادداشت تقویمی: دقیقهٔ 2026-04-02 20:59 UTC یک دقیقهٔ کامل معاملاتی نیست و به‌دلیل شروع تعطیلی رسمی در 20:59:59 UTC از expected full M1 کنار گذاشته شده است؛ دو کندل مرزی نوامبر در raw حفظ و از research حذف شده‌اند. هیچ کندل مصنوعی یا پرکردن gap انجام نشده است.
+
+این نتیجه فقط آماده‌بودن و صحت دیتاست برای شروع بک‌تست را تأیید می‌کند؛ هیچ ادعایی دربارهٔ سودآوری استراتژی یا مزیت آماری هنوز انجام نشده است. هیچ تغییری از PR در main ادغام نشود.
