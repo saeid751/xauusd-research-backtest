@@ -213,3 +213,5 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
 - Run #507 failed-job retry also failed before steps. CI remains NOT GREEN.
 - Detailed evidence: `reports/execution/2026-12-09-engine-hardening-report.md`.
 - Report update commit: `d15f59f`; no merge, main change, download, extraction, or release publication.
+
+- Run #509 check-run annotations exist (one annotation on each matrix check); IDs `148552474507` (3.11) and `148552478742` (3.12). Connector could not fetch annotation bodies; Freebuff must retrieve them from GitHub Checks/API to establish the actual failure reason. Report update commit: `e7fac36`.
