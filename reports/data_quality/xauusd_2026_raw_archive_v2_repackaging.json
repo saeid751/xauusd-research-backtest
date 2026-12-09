@@ -104,5 +104,6 @@
       "asset_sha256": "d15d0f13f42efff8fabd871db4be07362b8d302516b584af4debed67f866f34c",
       "research_release": "xauusd-research-session-2026-11-v1"
     }
-  ]
+  ],
+  "provider_boundary_partial_m1_policy_version": "minute_interval_overlap_v1"
 }
