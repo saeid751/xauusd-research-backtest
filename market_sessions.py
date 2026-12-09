@@ -31,6 +31,24 @@ def _last_weekday(year: int, month: int, weekday: int) -> date:
     return last - timedelta(days=(last.weekday() - weekday) % 7)
 
 
+def _easter_sunday(year: int) -> date:
+    """Gregorian Easter computus (Meeus/Jones/Butcher)."""
+    a = year % 19
+    b, c = divmod(year, 100)
+    d, e = divmod(b, 4)
+    f, g = divmod(b + 8, 25)
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month, day = divmod(h + l - 7 * m + 114, 31)
+    return date(year, month, day + 1)
+
+
+def _good_friday(year: int) -> date:
+    return _easter_sunday(year) - timedelta(days=2)
+
+
 def _observed(day: date) -> date:
     if day.weekday() == 5:
         return day - timedelta(days=1)
@@ -73,7 +91,16 @@ def _closure_windows(start: datetime, end: datetime):
     holidays = _holiday_set(local_start.year - 1, local_end.year + 1)
     day = local_start
     while day <= local_end:
-        if day in holidays and day.weekday() in (0, 1, 2, 3):
+        good_friday = _good_friday(day.year)
+        if day == good_friday - timedelta(days=1):
+            # Dukascopy's official bullion holiday notice closes Gold & Silver
+            # on Good Friday; the feed shows closure from Thursday 18:00 NY
+            # through the regular Sunday 18:00 NY reopening.
+            close_start = datetime.combine(day, time(18, 0), NEW_YORK)
+            sunday = good_friday + timedelta(days=2)
+            close_end = datetime.combine(sunday, time(18, 0), NEW_YORK)
+            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "good_friday"
+        elif day in holidays and day.weekday() in (0, 1, 2, 3):
             close_start = datetime.combine(day, time(13, 0), NEW_YORK)
             close_end = datetime.combine(day, time(18, 0), NEW_YORK)
             yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday"
@@ -146,9 +173,9 @@ def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> d
 def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
     """Return expected regular-session M1 slots over [start_utc, end_utc).
 
-    Daily breaks, weekends and OPM federal-holiday closures are excluded.
-    The federal-holiday calendar is a proxy; other special closures are not
-    assumed and therefore remain visible as incomplete bars.
+    Daily breaks, weekends, OPM federal-holiday closures and the documented
+    Dukascopy Gold/Silver Good Friday closure are excluded. Other special
+    closures are not assumed and remain visible as incomplete bars.
     """
     start = pd.Timestamp(start_utc)
     end = pd.Timestamp(end_utc)
@@ -170,5 +197,9 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
     holidays = _holiday_set(local[0].year - 1, local[-1].year + 1)
     holiday_mask = pd.Index(local.date).isin(holidays)
     holiday_closure = holiday_mask & (minute_of_day >= 13 * 60) & (minute_of_day < 18 * 60)
-    is_open = is_open & ~holiday_closure
+    good_fridays = {_good_friday(year) for year in range(local[0].year - 1, local[-1].year + 2)}
+    good_friday_eves = {day - timedelta(days=1) for day in good_fridays}
+    dates = pd.Index(local.date)
+    good_friday_closure = dates.isin(good_fridays) | (dates.isin(good_friday_eves) & (minute_of_day >= 18 * 60))
+    is_open = is_open & ~holiday_closure & ~good_friday_closure
     return pd.Series(is_open.astype("int8"), index=index)
