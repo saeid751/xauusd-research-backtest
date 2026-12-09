@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from market_sessions import session_open_minute_series
+from market_sessions import provider_boundary_partial_m1_slots, session_open_minute_series
 from scripts import build_xauusd_research_session_dataset as builder
 
 
@@ -70,6 +70,45 @@ class ResearchSessionDatasetTests(unittest.TestCase):
             verified = builder.verify(archive, "2025-01", raw_root=raw)
             self.assertTrue(verified["research_eligible"])
             self.assertIn("All out-of-session rows are excluded", report.read_text(encoding="utf-8"))
+
+
+    def test_provider_boundary_partial_m1_rows_are_excluded_and_reported_separately(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / "raw"
+            start = pd.Timestamp("2026-11-01T00:00:00Z")
+            end = pd.Timestamp("2026-12-01T00:00:00Z")
+            slots = session_open_minute_series(start, end)
+            timestamps = list(slots.index[slots.astype(bool)])
+            timestamps.extend(provider_boundary_partial_m1_slots(start, end))
+            timestamps.sort()
+            sources = {}
+            for side in ("bid", "ask"):
+                offset = 0.5 if side == "ask" else 0.0
+                rows = []
+                for i, stamp in enumerate(timestamps):
+                    close = 3600.0 + i / 10000 + offset
+                    rows.append([int(stamp.timestamp() * 1000), close, close + 0.2,
+                                 close - 0.2, close + 0.05, 1.0])
+                path = raw / side / f"xauusd-m1-{side}-2026-11-01-2026-12-01.csv"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                pd.DataFrame(rows, columns=["timestamp", "open", "high", "low", "close", "volume"]).to_csv(
+                    path, index=False
+                )
+                sources[side] = path
+
+            archive = root / "out" / "xauusd-2026-11-session.tar.gz"
+            manifest = builder.build("2026-11", raw, archive, root / "qc.md")
+            self.assertTrue(manifest["research_eligible"])
+            self.assertEqual(manifest["expected_session_minutes"], len(slots[slots.astype(bool)]))
+            for side in ("bid", "ask"):
+                detail = manifest["files"][side]
+                self.assertEqual(detail["excluded_provider_boundary_partial_m1_rows"], 2)
+                self.assertEqual(detail["excluded_provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows"], 2)
+                self.assertEqual(detail["excluded_nonflat_or_nonzero_volume_rows"], 0)
+                self.assertEqual(detail["research_rows"], len(slots[slots.astype(bool)]))
+            verified = builder.verify(archive, "2026-11", raw_root=raw)
+            self.assertTrue(verified["research_eligible"])
 
     def test_builder_runs_as_standalone_script_from_repository_root(self):
         script = Path(__file__).resolve().parents[1] / "scripts" / "build_xauusd_research_session_dataset.py"
