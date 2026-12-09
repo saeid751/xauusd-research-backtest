@@ -37,6 +37,8 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Run all regression tests before extraction
         run: python -m unittest discover -s tests -v
+      - name: Smoke-test annual timeframe builder CLI
+        run: python scripts/build_xauusd_research_timeframes.py --help
       - id: plan
         run: |
           MATRIX=$(python scripts/plan_months.py --start 2025-12-01 --end 2026-12-01 --sides "bid ask" --max-months 12)
