@@ -73,6 +73,14 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python scripts/run_xauusd_yearly_month.py --month "${{ matrix.label }}" --raw-root data/raw/dukascopy --dist-dir dist --report-dir reports/yearly
+      - name: Preserve downloaded raw CSVs for diagnosis when QC fails
+        if: failure()
+        env:
+          MONTH: ${{ matrix.label }}
+        run: |
+          mkdir -p "out/$MONTH/raw-debug"
+          cp -n data/raw/dukascopy/bid/xauusd-m1-bid-$MONTH-*.csv "out/$MONTH/raw-debug/" 2>/dev/null || true
+          cp -n data/raw/dukascopy/ask/xauusd-m1-ask-$MONTH-*.csv "out/$MONTH/raw-debug/" 2>/dev/null || true
       - name: Prepare isolated monthly evidence artifact
         if: always()
         env:
