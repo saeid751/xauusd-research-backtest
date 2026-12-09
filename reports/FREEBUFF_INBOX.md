@@ -1300,3 +1300,28 @@ All 86 tests pass locally (Python 3.12.3, pandas 2.3.3, PYTHONHASHSEED=0).
 
 ### Auto-start investigation
 Freebuff cannot be auto-started via GitHub Issue comment or Push. No webhook receiver, no background polling, no scheduled execution, no remote trigger API. Confirmed via official docs (freebuff.com/llms-full.txt: "There is no cloud agent that works on GitHub issues") and empirical evidence (6 commits ahead on main never auto-synced to workspace). Semi-automated approach: Mission mode (manual start, 30-pass limit) or GitHub Actions for deterministic tasks.
+
+---
+
+## Comment 7537732518 — saeid751 — 2026-12-09T02:03:26Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7537732518
+
+## کار اجرایی محدود — فقط داده‌های موجود XAUUSD در Freebuff و انتقال به GitHub
+
+این دستور فقط به داده‌هایی مربوط است که قبلاً در Workspace فریباف استخراج شده‌اند. هیچ استخراج تازه‌ای شروع نکن.
+
+1. در Workspace فعال، فایل‌ها و آرشیو موجود XAUUSD را پیدا کن و فهرست دقیق ماه‌های موجود، مسیر، حجم، نوع داده (Bid/Ask، M1/M5)، تعداد ردیف و SHA-256 را گزارش کن. بازه را از روی فایل‌های واقعی تعیین کن؛ «یک سال کامل» فرض نکن.
+2. دو ماه مسئله‌دار موردنظر **2026-07 و 2026-10** هستند. گزارش قبلی می‌گوید داده خام این دو ماه ناقص نبوده و مشکل در طبقه‌بندی تعطیلی آخر هفته و نبود manifest بوده؛ اصلاح manifest و audit consistency نیز قبلاً گزارش شده است. این اصلاح را روی فایل‌های موجود دوباره بررسی کن:
+   - manifest هر دو ماه موجود و معتبر باشد؛
+   - trailing weekend closure به‌درستی طبقه‌بندی شده باشد؛
+   - unexpected=0 در تعریف audit مربوطه؛
+   - partial_bars=[] و M1→M5 material_mismatches=0.
+   اگر اصلاح واقعاً در آرشیو موجود است، تکرارش نکن. اگر نیست، فقط manifest/audit را از روی داده خام موجود بازسازی کن؛ CSV خام را تغییر نده و چیزی را دوباره دانلود نکن.
+3. تمام داده‌های موجودِ همین دوره استخراج‌شده (حداکثر تا یک سال، فقط ماه‌هایی که واقعاً در Workspace هستند) را همراه manifestها، گزارش QC و SHA256SUMS در یک بسته آماده کن.
+4. همان بسته موجود/اصلاح‌شده را به Release زیر منتقل کن؛ ابتدا asset هم‌نام را بررسی کن تا آپلود تکراری نشود:
+https://github.com/saeid751/xauusd-research-backtest/releases/tag/data-2026-03_2026-11
+   اگر بسته شامل ماه‌های خارج از عنوان Release شد، Release مناسب و نام‌گذاری دقیق پیشنهاد بده؛ بدون ساخت Release تکراری.
+5. پس از انتقال، از GitHub دوباره فهرست assetها را بخوان و نام، اندازه، SHA-256/digest و لینک دانلود را تأیید کن. نتیجه را در همین Issue با commit/asset ID و شواهد بنویس.
+
+**ممنوع:** دانلود مجدد هر ماه موجود، استخراج ماه‌های جدید، تغییر یا حذف CSV خام، تغییر main، یا ادغام PR. اگر Workspace فعلی فایل‌ها را ندارد یا انتقال باینری واقعاً ممکن نیست، دقیقاً همان مانع و آخرین مسیر/هش تأییدشده را گزارش کن؛ از کاربر نخواه داده را دوباره دانلود کند.
