@@ -117,6 +117,7 @@ class MonthlyBundleTests(unittest.TestCase):
             self.assertTrue(manifest["research_eligible"])
             self.assertTrue(manifest["strict_research_eligible"])
             self.assertEqual(manifest["research_readiness"], "STRICT_READY")
+            self.assertEqual(manifest["provider_boundary_partial_m1_policy_version"], "minute_interval_overlap_v1")
             restore = root / "restored"
             restored = package.restore_bundle(bundle, "2025-01", restore, 10_000)
             for side, source in (("bid", bid), ("ask", ask)):
