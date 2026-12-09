@@ -1,21 +1,34 @@
 """UTC timestamp-gap classification using Dukascopy XAUUSD trading sessions.
 
 Regular XAUUSD hours: Sunday 18:00 through Friday 17:00 America/New_York.
-The weekday maintenance break is 17:00-18:00 New York time. On US national
-holidays, Dukascopy closes XAU/USD from 13:00-17:00 New York time in addition
-to the regular maintenance break. DST is handled by the IANA time zone database.
-The federal-holiday dates are a documented proxy based on OPM's calendar;
-unlisted/special closures remain unclassified for manual review.
+The weekday maintenance break is 17:00-18:00 New York time. For 2026, exact
+XAU/USD holiday/special breaks come from Dukascopy's official Trading Breaks
+API (instrument ID 2482); M1 slots intersecting a break are excluded. For
+other years, OPM federal-holiday dates remain a documented proxy. DST is
+handled by the IANA time zone database.
 """
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
+import json
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 
 NEW_YORK = ZoneInfo("America/New_York")
 UTC = ZoneInfo("UTC")
+
+_BREAKS_FILE = Path(__file__).resolve().parent / "data" / "calendar" / "dukascopy_xauusd_breaks_2026.json"
+_BREAKS_DATA = json.loads(_BREAKS_FILE.read_text(encoding="utf-8"))
+DUKASCOPY_XAUUSD_BREAKS_2026 = tuple(
+    (
+        pd.Timestamp(entry["start_utc"]),
+        pd.Timestamp(entry["end_utc"]),
+        entry["reason"],
+    )
+    for entry in _BREAKS_DATA["entries"]
+)
 
 
 def _nth_weekday(year: int, month: int, weekday: int, occurrence: int) -> date:
@@ -73,15 +86,15 @@ def _closure_windows(start: datetime, end: datetime):
     holidays = _holiday_set(local_start.year - 1, local_end.year + 1)
     day = local_start
     while day <= local_end:
-        if day in holidays and day.weekday() in (0, 1, 2, 3):
+        if day.year != 2026 and day in holidays and day.weekday() in (0, 1, 2, 3):
             close_start = datetime.combine(day, time(13, 0), NEW_YORK)
             close_end = datetime.combine(day, time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday"
-        elif day in holidays and day.weekday() == 4:
+            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday_proxy"
+        elif day.year != 2026 and day in holidays and day.weekday() == 4:
             sunday = day + timedelta(days=2)
             close_start = datetime.combine(day, time(13, 0), NEW_YORK)
             close_end = datetime.combine(sunday, time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday_weekend"
+            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday_weekend_proxy"
         elif day.weekday() in (0, 1, 2, 3):
             close_start = datetime.combine(day, time(17, 0), NEW_YORK)
             close_end = datetime.combine(day, time(18, 0), NEW_YORK)
@@ -92,6 +105,14 @@ def _closure_windows(start: datetime, end: datetime):
             close_end = datetime.combine(sunday, time(18, 0), NEW_YORK)
             yield close_start.astimezone(UTC), close_end.astimezone(UTC), "weekend"
         day += timedelta(days=1)
+
+    # Exact provider-defined special breaks take precedence over the generic
+    # OPM proxy for 2026. Keep the full UTC boundaries (including seconds).
+    for close_start, close_end, reason in DUKASCOPY_XAUUSD_BREAKS_2026:
+        start_dt = close_start.to_pydatetime()
+        end_dt = close_end.to_pydatetime()
+        if end_dt >= start and start_dt <= end:
+            yield start_dt, end_dt, f"dukascopy_special:{reason}"
 
 
 def is_expected_regular_closure(start_utc: datetime, end_utc: datetime,
@@ -169,6 +190,19 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
     )
     holidays = _holiday_set(local[0].year - 1, local[-1].year + 1)
     holiday_mask = pd.Index(local.date).isin(holidays)
-    holiday_closure = holiday_mask & (minute_of_day >= 13 * 60) & (minute_of_day < 18 * 60)
+    # OPM holiday windows are only a proxy outside 2026. For 2026, use the
+    # exact Dukascopy XAU/USD break schedule stored with source provenance.
+    holiday_closure = (
+        holiday_mask
+        & (local.year != 2026)
+        & (minute_of_day >= 13 * 60)
+        & (minute_of_day < 18 * 60)
+    )
     is_open = is_open & ~holiday_closure
+
+    minute_end = index + pd.Timedelta(minutes=1)
+    special_break = pd.Series(False, index=index)
+    for break_start, break_end, _reason in DUKASCOPY_XAUUSD_BREAKS_2026:
+        special_break |= (index < break_end) & (minute_end > break_start)
+    is_open = is_open & ~special_break
     return pd.Series(is_open.astype("int8"), index=index)
