@@ -31,14 +31,14 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertIsNone(is_expected_regular_closure(start, end))
 
     def test_federal_holiday_extended_closure_is_expected(self):
-        start = datetime.fromisoformat("2025-11-27T17:59:00+00:00")
-        end = datetime.fromisoformat("2025-11-27T23:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday")
+        start = datetime.fromisoformat("2017-11-23T17:59:00+00:00")
+        end = datetime.fromisoformat("2017-11-23T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_proxy")
 
     def test_observed_friday_holiday_extends_weekend_closure(self):
-        start = datetime.fromisoformat("2021-12-31T17:59:00+00:00")
-        end = datetime.fromisoformat("2022-01-02T23:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday_weekend")
+        start = datetime.fromisoformat("2010-12-31T17:59:00+00:00")
+        end = datetime.fromisoformat("2011-01-02T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_weekend_proxy")
 
     def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):
         start = datetime.fromisoformat("2017-04-13T21:59:00+00:00")
@@ -142,11 +142,14 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertEqual(int(expected.loc["2025-07-06T21:59:00Z"]), 0)
         self.assertEqual(int(expected.loc["2025-07-06T22:00:00Z"]), 1)
 
-    def test_federal_holiday_has_five_hour_regular_session_extension(self):
+    def test_provider_calendar_uses_exact_2025_mlk_break(self):
         expected = session_open_minute_series(
             pd.Timestamp("2025-01-20T00:00:00Z"),
             pd.Timestamp("2025-01-21T00:00:00Z"))
-        self.assertEqual(int(expected.sum()), 1140)
+        self.assertEqual(int(expected.sum()), 1229)
+        start = datetime.fromisoformat("2025-01-20T19:29:59+00:00")
+        end = datetime.fromisoformat("2025-01-20T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "Martin Luther King Jr. Day")
 
 
 if __name__ == "__main__":
