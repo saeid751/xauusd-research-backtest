@@ -206,6 +206,15 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
         "from_utc_inclusive": requested_start.isoformat(),
         "to_utc_exclusive": requested_end.isoformat(),
         "timestamp_unit": "Unix epoch milliseconds converted to UTC",
+        "session_calendar_version": (
+            "dukascopy_xauusd_breaks_2026_v1" if month.startswith("2026-")
+            else "opm_federal_proxy_v1"
+        ),
+        "session_calendar_source": (
+            "Dukascopy official XAU/USD Trading Breaks API (instrument 2482)"
+            if month.startswith("2026-")
+            else "OPM federal-holiday proxy plus America/New_York DST"
+        ),
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "files": details,
         "bid_ask": {
@@ -298,6 +307,7 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         raise ValueError(f"archive members mismatch: expected {sorted(required)}, got {sorted(members)}")
     if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("month") != month:
         raise ValueError("manifest schema/month mismatch")
+    legacy_calendar_metadata = not manifest.get("session_calendar_version")
     verified_frames = {}
     for side in ("bid", "ask"):
         name = manifest.get("files", {}).get(side, {}).get("file")
@@ -316,10 +326,16 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
             if recorded.get(key) != actual.get(key):
                 raise ValueError(f"{side} manifest field mismatch: {key}")
         # Older verified releases predate the explicit exception counter.
-        for key in ("out_of_session_flat_zero_volume_rows",
-                    "out_of_session_nonflat_or_nonzero_volume_rows"):
-            if recorded.get(key, 0) != actual.get(key, 0):
-                raise ValueError(f"{side} manifest field mismatch: {key}")
+        # Session counters are calendar-dependent. Immutable legacy Releases
+        # predate the provider-exact 2026 calendar, so verify their raw bytes
+        # and stable row bounds without comparing counters recalculated under
+        # the new calendar. New manifests must match every session counter.
+        if not legacy_calendar_metadata:
+            for key in ("out_of_session_flat_zero_volume_rows",
+                        "out_of_session_nonflat_or_nonzero_volume_rows",
+                        "missing_expected_open_minutes"):
+                if recorded.get(key, 0) != actual.get(key, 0):
+                    raise ValueError(f"{side} manifest field mismatch: {key}")
     bid, ask = verified_frames["bid"], verified_frames["ask"]
     common = bid[["close"]].join(ask[["close"]], lsuffix="_bid", rsuffix="_ask", how="inner")
     spread = common["close_ask"] - common["close_bid"]
