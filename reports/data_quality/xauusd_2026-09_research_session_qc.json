@@ -1,7 +1,7 @@
 {
   "month": "2026-09",
-  "status": "QC_PASSED",
-  "research_eligible": true,
+  "status": "SUPERSEDED",
+  "research_eligible": false,
   "expected_session_minutes": 30120,
   "missing_expected_session_minutes": 0,
   "bid_ask_timestamp_alignment_ratio": 1,
@@ -30,5 +30,8 @@
   "research_release_tag": "xauusd-research-session-2026-09-v1",
   "research_asset": "xauusd-2026-09-session-research.tar.gz",
   "research_asset_sha256": "3214fed7ecb584852a0798b51f9394c05e89483f770da31fcf4ea8e99b0be1ac",
-  "note": "Out-of-session source rows remain in the immutable raw Release and are excluded only from the derived research archive."
+  "note": "This v1 dataset incorrectly excluded 89 in-session bars per side under the former generic holiday proxy. The official Dukascopy break starts at 18:29:59 UTC; use v2, which includes those bars and passes strict QC.",
+  "superseded_by_research_release": "xauusd-research-session-2026-09-v2",
+  "corrected_session_calendar_version": "dukascopy_xauusd_breaks_2026_v1",
+  "corrected_expected_session_minutes": 30209
 }
