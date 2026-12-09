@@ -88,19 +88,6 @@ jobs:
             --raw-root data/raw/dukascopy \
             --verify-archive "$RUNNER_TEMP/published/$ASSET"
           echo "Published asset independently verified against exact raw Bid/Ask source checksums and session calendar." >> "$GITHUB_STEP_SUMMARY"
-      - name: Re-download and independently verify published research Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/published"
-          gh release download xauusd-research-session-2026-05-v1 \
-            --repo "$GITHUB_REPOSITORY" \
-            --pattern xauusd-2026-05-session-research.tar.gz \
-            --dir "$RUNNER_TEMP/published"
-          python scripts/build_xauusd_research_session_dataset.py \
-            --month 2026-05 \
-            --verify-archive "$RUNNER_TEMP/published/xauusd-2026-05-session-research.tar.gz"
       - name: Persist QC report on the repair branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -109,5 +96,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/data_quality/xauusd_2026-05_research_session_qc.md
-          git commit -m "Record verified May 2026 session-only research QC"
-          git push origin HEAD:fix/may-2026-archive-session-exceptions
+          if git diff --cached --quiet; then
+            echo "QC report already matches the branch; no commit needed." >> "$GITHUB_STEP_SUMMARY"
+          else
+            git commit -m "Record verified May 2026 session-only research QC"
+            git push origin HEAD:fix/may-2026-archive-session-exceptions
+          fi
