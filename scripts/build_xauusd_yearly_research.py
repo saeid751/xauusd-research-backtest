@@ -113,8 +113,12 @@ def raw_specs(month: str, a: date, b: date):
 
 
 def session_specs(month: str):
-    return ([f"xauusd-research-session-{month}-v2", f"xauusd-research-session-{month}-v1"],
-            [f"xauusd-{month}-session-research-v2.tar.gz", f"xauusd-{month}-session-research.tar.gz"])
+    tags, assets = [], []
+    for version in (4, 3, 2, 1):
+        suffix = "" if version == 1 else f"-v{version}"
+        tags.append(f"xauusd-research-session-{month}{suffix}")
+        assets.append(f"xauusd-{month}-session-research{suffix}.tar.gz")
+    return tags, assets
 
 
 def diagnose_month(month: str, a: date, b: date) -> None:
@@ -271,32 +275,46 @@ def extract_session(bundle: Path, month: str) -> dict:
     return manifest
 
 
+def next_session_spec(month: str) -> tuple[str, str]:
+    for version in range(1, 6):
+        suffix = "" if version == 1 else f"-v{version}"
+        tag = f"xauusd-research-session-{month}{suffix}"
+        asset = f"xauusd-{month}-session-research{suffix}.tar.gz"
+        if release_info(tag) is None:
+            return tag, asset
+    raise RuntimeError(f"{month}: no free session Release version remains")
+
+
 def ensure_session(month: str, workspace: Path) -> dict:
     tags, assets = session_specs(month)
     found = find_release(tags, assets)
     if found:
         tag, asset, _ = found
         bundle = download_asset(tag, asset, workspace / "session")
-        run([sys.executable, "scripts/build_xauusd_research_session_dataset.py", "--month", month,
-             "--raw-root", str(RAW), "--verify-archive", str(bundle)])
-        manifest = extract_session(bundle, month)
-        return {"session_release": tag, "session_asset": asset,
-                "session_asset_bytes": bundle.stat().st_size,
-                "session_asset_sha256": sha256_file(bundle),
-                "expected_session_minutes": manifest["expected_session_minutes"],
-                "bid_rows": manifest["files"]["bid"]["research_rows"],
-                "ask_rows": manifest["files"]["ask"]["research_rows"],
-                "excluded_nonflat_out_of_session": manifest["files"]["bid"]["excluded_nonflat_or_nonzero_volume_rows"],
-                "source": "restored_existing_release"}
-    print(f"{month}: no session Release; building from raw", flush=True)
+        try:
+            run([sys.executable, "scripts/build_xauusd_research_session_dataset.py", "--month", month,
+                 "--raw-root", str(RAW), "--verify-archive", str(bundle)])
+            manifest = extract_session(bundle, month)
+            return {"session_release": tag, "session_asset": asset,
+                    "session_asset_bytes": bundle.stat().st_size,
+                    "session_asset_sha256": sha256_file(bundle),
+                    "expected_session_minutes": manifest["expected_session_minutes"],
+                    "bid_rows": manifest["files"]["bid"]["research_rows"],
+                    "ask_rows": manifest["files"]["ask"]["research_rows"],
+                    "excluded_nonflat_out_of_session": manifest["files"]["bid"]["excluded_nonflat_or_nonzero_volume_rows"],
+                    "source": "restored_existing_release"}
+        except subprocess.CalledProcessError as exc:
+            print(f"{month}: existing session Release {tag} does not match the current calendar "
+                  f"({exc}); a new immutable version will be built from the raw archive", flush=True)
+    print(f"{month}: building a session dataset from the verified raw month", flush=True)
     DIST.mkdir(exist_ok=True)
-    bundle = DIST / f"xauusd-{month}-session-research.tar.gz"
+    tag, asset = next_session_spec(month)
+    bundle = DIST / asset
     report = REPORTS / f"xauusd_{month}_research_session_qc.md"
     run([sys.executable, "scripts/build_xauusd_research_session_dataset.py", "--month", month,
          "--raw-root", str(RAW), "--output", str(bundle), "--report", str(report)])
     run([sys.executable, "scripts/build_xauusd_research_session_dataset.py", "--month", month,
          "--verify-archive", str(bundle)])
-    tag, asset = tags[1], assets[1]
     run(["gh", "release", "create", tag, "--repo", REPO, str(bundle), "--draft",
          "--target", os.environ.get("GITHUB_SHA", "HEAD"),
          "--title", f"XAUUSD {month} session-only research dataset",
