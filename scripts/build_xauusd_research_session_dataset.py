@@ -279,7 +279,6 @@ def main() -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--verify-archive", type=Path)
-    parser.add_argument("--raw-root", type=Path, default=Path("data/raw/dukascopy"))
     args = parser.parse_args()
     if bool(args.output) == bool(args.verify_archive):
         parser.error("provide exactly one of --output or --verify-archive")
