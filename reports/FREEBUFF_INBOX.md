@@ -1738,3 +1738,23 @@ https://github.com/saeid751/xauusd-research-backtest/actions/runs/48331696042
 - برخی ماه‌های QC-pass در انتشار Release با HTTP 403 مواجه شدند. اجرای جدید از `secrets.GITHUB_TOKEN` و permission صریح contents:write استفاده می‌کند. اگر 403 تکرار شد، آن را به‌عنوان مجوز مخزن گزارش کن؛ داده را overwrite نکن.
 
 لطفاً فقط همین Run جاری را دنبال کن؛ اجرای ده‌سالهٔ موازی دیگری نساز.
+
+---
+
+## Comment 7555961966 — saeid751 — 2026-12-09T15:21:50Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7555961966
+
+### به‌روزرسانی اجرایی — اجرای مرجع جدید
+
+اجرای قبلی به‌دلیل اصلاح کد در شاخه لغو شد؛ اجرای مرجع فعلی این است و Freebuff نباید اجرای موازی دیگری بسازد:
+https://github.com/saeid751/xauusd-research-backtest/actions/runs/48335021371
+
+- Plan و regression suite در مرحله plan موفق شدند: دقیقاً 120 ماه.
+- تست‌های CI روی Python 3.11 و 3.12 در commit `ae5a9aa` موفق شدند.
+- تقویم رسمی Dukascopy برای XAU/USD (instrument ID 2482) با 87 بازه از 2018-07-04 تا 2026-11-30 به مخزن اضافه شده است.
+- تقویم 2017 Good Friday، Thanksgiving early close و اصلاحات Columbus/Veterans اضافه و تست شده‌اند.
+- خروجی QC-failed اکنون در Release جداگانه `-quarantine-v1` با manifest صریح `QC_FAILED_QUARANTINE` و `research_eligible=false` نگهداری می‌شود؛ هرگز به‌عنوان دیتاست research پذیرفته نشود.
+- raw Releases موفق به‌صورت v1/v2 immutable می‌مانند و قبل از استفاده دوباره دانلود و hash-verify می‌شوند.
+
+پس از پایان Run، تعداد QC_PASSED و QC_FAILED_QUARANTINE را جداگانه گزارش کن. هر ماه quarantine باید با شواهد مستقل اصلاح شود؛ فقط به‌خاطر وجود archive، آن را PASS اعلام نکن.
