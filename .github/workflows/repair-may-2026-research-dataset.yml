@@ -1,0 +1,95 @@
+name: Repair May 2026 session-only research dataset
+
+on:
+  push:
+    branches:
+      - fix/may-2026-archive-session-exceptions
+    paths:
+      - .github/workflows/repair-may-2026-research-dataset.yml
+
+permissions:
+  contents: write
+
+jobs:
+  build-verify-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repair branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/may-2026-archive-session-exceptions
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Restore existing immutable May raw Release (no Dukascopy re-download)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/raw"
+          gh release download xauusd-data-2026-05-2026-05-01-2026-06-01-v1 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern xauusd-2026-05.tar.gz \
+            --dir "$RUNNER_TEMP/raw"
+          python scripts/package_xauusd_month.py \
+            --month 2026-05 \
+            --verify-archive "$RUNNER_TEMP/raw/xauusd-2026-05.tar.gz" \
+            --extract-to data/raw/dukascopy
+      - name: Build May session-only dataset and QC report
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/derived"
+          python scripts/build_xauusd_research_session_dataset.py \
+            --month 2026-05 \
+            --raw-root data/raw/dukascopy \
+            --output "$RUNNER_TEMP/derived/xauusd-2026-05-session-research.tar.gz" \
+            --report reports/data_quality/xauusd_2026-05_research_session_qc.md
+      - name: Verify locally built derived archive
+        run: |
+          python scripts/build_xauusd_research_session_dataset.py \
+            --month 2026-05 \
+            --verify-archive "$RUNNER_TEMP/derived/xauusd-2026-05-session-research.tar.gz"
+      - name: Publish a separate immutable research Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="xauusd-research-session-2026-05-v1"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "A derived research Release with this tag already exists; refusing to overwrite it." >&2
+            exit 1
+          fi
+          gh release create "$TAG" \
+            "$RUNNER_TEMP/derived/xauusd-2026-05-session-research.tar.gz" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "XAUUSD May 2026 session-only research dataset" \
+            --notes "Derived from the existing immutable May 2026 raw Bid/Ask Release. Every out-of-session row, including the 89 non-flat/positive-volume Memorial Day rows on each side, is excluded from the research files. Raw source bytes are unchanged and remain in the separate raw Release. The attached manifest contains source and derived checksums plus strict session-coverage and Bid/Ask QC."
+      - name: Re-download and independently verify published research Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/published"
+          gh release download xauusd-research-session-2026-05-v1 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern xauusd-2026-05-session-research.tar.gz \
+            --dir "$RUNNER_TEMP/published"
+          python scripts/build_xauusd_research_session_dataset.py \
+            --month 2026-05 \
+            --verify-archive "$RUNNER_TEMP/published/xauusd-2026-05-session-research.tar.gz"
+      - name: Persist QC report on the repair branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/data_quality/xauusd_2026-05_research_session_qc.md
+          git commit -m "Record verified May 2026 session-only research QC"
+          git push origin HEAD:fix/may-2026-archive-session-exceptions
