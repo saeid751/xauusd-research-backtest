@@ -93,7 +93,8 @@ def find_release(tags: list[str], asset_names: list[str]) -> tuple[str, str, dic
             continue
         names = [a["name"] for a in release.get("assets", [])]
         if asset not in names:
-            raise RuntimeError(f"Release {tag} exists but asset {asset} is missing")
+            print(f"{tag}: Release exists without asset {asset}; trying the next candidate", flush=True)
+            continue
         return tag, asset, release
     return None
 
@@ -276,20 +277,23 @@ def extract_session(bundle: Path, month: str) -> dict:
 
 
 def next_session_spec(month: str) -> tuple[str, str]:
-    for version in range(1, 6):
+    highest = 0
+    for version in range(1, 10):
         suffix = "" if version == 1 else f"-v{version}"
-        tag = f"xauusd-research-session-{month}{suffix}"
-        asset = f"xauusd-{month}-session-research{suffix}.tar.gz"
-        if release_info(tag) is None:
-            return tag, asset
-    raise RuntimeError(f"{month}: no free session Release version remains")
+        if release_info(f"xauusd-research-session-{month}{suffix}") is not None:
+            highest = version
+    version = highest + 1
+    suffix = f"-v{version}"
+    return (f"xauusd-research-session-{month}{suffix}",
+            f"xauusd-{month}-session-research{suffix}.tar.gz")
 
 
 def ensure_session(month: str, workspace: Path) -> dict:
     tags, assets = session_specs(month)
-    found = find_release(tags, assets)
-    if found:
-        tag, asset, _ = found
+    for tag, asset in zip(tags, assets):
+        release = release_info(tag)
+        if release is None or asset not in [a["name"] for a in release.get("assets", [])]:
+            continue
         bundle = download_asset(tag, asset, workspace / "session")
         try:
             run([sys.executable, "scripts/build_xauusd_research_session_dataset.py", "--month", month,
@@ -304,8 +308,8 @@ def ensure_session(month: str, workspace: Path) -> dict:
                     "excluded_nonflat_out_of_session": manifest["files"]["bid"]["excluded_nonflat_or_nonzero_volume_rows"],
                     "source": "restored_existing_release"}
         except subprocess.CalledProcessError as exc:
-            print(f"{month}: existing session Release {tag} does not match the current calendar "
-                  f"({exc}); a new immutable version will be built from the raw archive", flush=True)
+            print(f"{month}: session Release {tag} does not match the current calendar "
+                  f"({exc}); trying the next version", flush=True)
     print(f"{month}: building a session dataset from the verified raw month", flush=True)
     DIST.mkdir(exist_ok=True)
     tag, asset = next_session_spec(month)
