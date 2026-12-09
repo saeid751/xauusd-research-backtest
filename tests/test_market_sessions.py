@@ -60,6 +60,20 @@ class GoldSessionCalendarTests(unittest.TestCase):
             pd.Timestamp("2018-03-30T21:00:00Z"))
         self.assertEqual(int(expected.sum()), 0)
 
+    def test_official_provider_calendar_is_loaded_for_2018_through_2026(self):
+        from market_sessions import DUKASCOPY_XAUUSD_BREAKS_2026, _PROVIDER_COVERAGE
+        self.assertEqual(len(DUKASCOPY_XAUUSD_BREAKS_2026), 88)
+        self.assertEqual(_PROVIDER_COVERAGE[0][0], pd.Timestamp("2018-07-04T00:00:00Z"))
+        holiday_break = session_open_minute_series(
+            pd.Timestamp("2018-07-04T17:00:00Z"),
+            pd.Timestamp("2018-07-04T23:00:00Z"))
+        self.assertEqual(int(holiday_break.sum()), 60)
+        # Columbus Day has no XAUUSD break in the official provider calendar.
+        columbus_2018 = session_open_minute_series(
+            pd.Timestamp("2018-10-08T17:00:00Z"),
+            pd.Timestamp("2018-10-08T21:00:00Z"))
+        self.assertEqual(int(columbus_2018.sum()), 240)
+
     def test_columbus_and_veterans_days_are_not_assumed_gold_closures(self):
         columbus = session_open_minute_series(
             pd.Timestamp("2017-10-09T17:00:00Z"),
