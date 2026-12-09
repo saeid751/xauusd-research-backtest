@@ -88,19 +88,8 @@ jobs:
             --raw-root data/raw/dukascopy \
             --verify-archive "$RUNNER_TEMP/published/$ASSET"
           echo "Published asset independently verified against exact raw Bid/Ask source checksums and session calendar." >> "$GITHUB_STEP_SUMMARY"
-      - name: Persist QC report on the repair branch
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Confirm QC report exists without pushing over concurrent branch updates
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/data_quality/xauusd_2026-05_research_session_qc.md
-          if git diff --cached --quiet; then
-            echo "QC report already matches the branch; no commit needed." >> "$GITHUB_STEP_SUMMARY"
-          else
-            git commit -m "Record verified May 2026 session-only research QC"
-            git fetch origin fix/may-2026-archive-session-exceptions
-            git rebase origin/fix/may-2026-archive-session-exceptions
-            git push origin HEAD:fix/may-2026-archive-session-exceptions
-          fi
+          test -s reports/data_quality/xauusd_2026-05_research_session_qc.md
+          echo "QC report is present in the repair branch; the immutable research Release was independently re-downloaded and verified. No branch push is required from this workflow." >> "$GITHUB_STEP_SUMMARY"
