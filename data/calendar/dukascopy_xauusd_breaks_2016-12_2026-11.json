@@ -4,792 +4,529 @@
   "source_url": "https://freeserv.dukascopy.com/2.0/api/?group=trading&method=breaks&enabled=true&key=bsq3l3p5lc8w4s0c&start=1480550400000&end=1796083199999",
   "instrument": "XAU/USD",
   "instrument_id": 2482,
+  "query_window_start_utc": "2018-07-04T00:00:00Z",
+  "query_window_end_exclusive_utc": "2026-12-01T00:00:00Z",
   "retrieved_utc": "2026-12-09T00:00:00Z",
-  "requested_start_utc": "2016-12-01T00:00:00Z",
-  "requested_end_utc_exclusive": "2026-12-01T00:00:00Z",
-  "records_coverage_start_utc": "2018-07-04T18:00:00.000Z",
-  "records_coverage_end_utc": "2026-11-29T22:59:59.000Z",
-  "records_count": 87,
-  "records": [
+  "calendar_scope": "provider_schedule",
+  "entries": [
     {
       "id": "25",
-      "instrument_id": 2482,
-      "start_ms": 1530727200000,
-      "end_ms": 1530745199000,
       "start_utc": "2018-07-04T18:00:00.000Z",
       "end_utc": "2018-07-04T22:59:59.000Z",
       "reason": "Independence day"
     },
     {
       "id": "155",
-      "instrument_id": 2482,
-      "start_ms": 1542909600000,
-      "end_ms": 1542927599000,
       "start_utc": "2018-11-22T18:00:00.000Z",
       "end_utc": "2018-11-22T22:59:59.000Z",
       "reason": "Thanksgiving"
     },
     {
       "id": "157",
-      "instrument_id": 2482,
-      "start_ms": 1542998700000,
-      "end_ms": 1543186799000,
       "start_utc": "2018-11-23T18:45:00.000Z",
       "end_utc": "2018-11-25T22:59:59.000Z",
       "reason": "Labor Thanksgiving"
     },
     {
       "id": "1955",
-      "instrument_id": 2482,
-      "start_ms": 1545677100000,
-      "end_ms": 1545865199000,
       "start_utc": "2018-12-24T18:45:00.000Z",
       "end_utc": "2018-12-26T22:59:59.000Z",
       "reason": "Christmas"
     },
     {
       "id": "1957",
-      "instrument_id": 2482,
-      "start_ms": 1546300800000,
-      "end_ms": 1546469999000,
       "start_utc": "2019-01-01T00:00:00.000Z",
       "end_utc": "2019-01-02T22:59:59.000Z",
       "reason": "New Year's Day"
     },
     {
       "id": "3936",
-      "instrument_id": 2482,
-      "start_ms": 1548093600000,
-      "end_ms": 1548111599000,
       "start_utc": "2019-01-21T18:00:00.000Z",
       "end_utc": "2019-01-21T22:59:59.000Z",
       "reason": "Martin Luther King Day"
     },
     {
       "id": "5110",
-      "instrument_id": 2482,
-      "start_ms": 1550512800000,
-      "end_ms": 1550530799000,
       "start_utc": "2019-02-18T18:00:00.000Z",
       "end_utc": "2019-02-18T22:59:59.000Z",
       "reason": "President's Day"
     },
     {
       "id": "5134",
-      "instrument_id": 2482,
-      "start_ms": 1555621200000,
-      "end_ms": 1555883999000,
       "start_utc": "2019-04-18T21:00:00.000Z",
       "end_utc": "2019-04-21T21:59:59.000Z",
       "reason": "Easter"
     },
     {
       "id": "7175",
-      "instrument_id": 2482,
-      "start_ms": 1558976400000,
-      "end_ms": 1558994399000,
       "start_utc": "2019-05-27T17:00:00.000Z",
       "end_utc": "2019-05-27T21:59:59.000Z",
       "reason": "Memorial Day"
     },
     {
       "id": "8052",
-      "instrument_id": 2482,
-      "start_ms": 1562259600000,
-      "end_ms": 1562277599000,
       "start_utc": "2019-07-04T17:00:00.000Z",
       "end_utc": "2019-07-04T21:59:59.000Z",
       "reason": "US Independence Day"
     },
     {
       "id": "8782",
-      "instrument_id": 2482,
-      "start_ms": 1567443600000,
-      "end_ms": 1567461599000,
       "start_utc": "2019-09-02T17:00:00.000Z",
       "end_utc": "2019-09-02T21:59:59.000Z",
       "reason": "US Labor Day"
     },
     {
       "id": "9445",
-      "instrument_id": 2482,
-      "start_ms": 1574964000000,
-      "end_ms": 1574981940000,
       "start_utc": "2019-11-28T18:00:00.000Z",
       "end_utc": "2019-11-28T22:59:00.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "10037",
-      "instrument_id": 2482,
-      "start_ms": 1575053100000,
-      "end_ms": 1575241140000,
       "start_utc": "2019-11-29T18:45:00.000Z",
       "end_utc": "2019-12-01T22:59:00.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "11056",
-      "instrument_id": 2482,
-      "start_ms": 1577213100000,
-      "end_ms": 1577314740000,
       "start_utc": "2019-12-24T18:45:00.000Z",
       "end_utc": "2019-12-25T22:59:00.000Z",
       "reason": "Christmas"
     },
     {
       "id": "14179",
-      "instrument_id": 2482,
-      "start_ms": 1577833200000,
-      "end_ms": 1577919540000,
       "start_utc": "2019-12-31T23:00:00.000Z",
       "end_utc": "2020-01-01T22:59:00.000Z",
       "reason": "New Year's Day"
     },
     {
       "id": "14924",
-      "instrument_id": 2482,
-      "start_ms": 1579543200000,
-      "end_ms": 1579561140000,
       "start_utc": "2020-01-20T18:00:00.000Z",
       "end_utc": "2020-01-20T22:59:00.000Z",
       "reason": "Martin Luther King Jr. Day"
     },
     {
       "id": "15519",
-      "instrument_id": 2482,
-      "start_ms": 1581962400000,
-      "end_ms": 1581980340000,
       "start_utc": "2020-02-17T18:00:00.000Z",
       "end_utc": "2020-02-17T22:59:00.000Z",
       "reason": "President's Day"
     },
     {
       "id": "16442",
-      "instrument_id": 2482,
-      "start_ms": 1586466000000,
-      "end_ms": 1586728740000,
       "start_utc": "2020-04-09T21:00:00.000Z",
       "end_utc": "2020-04-12T21:59:00.000Z",
       "reason": "Easter"
     },
     {
       "id": "17656",
-      "instrument_id": 2482,
-      "start_ms": 1590426000000,
-      "end_ms": 1590443940000,
       "start_utc": "2020-05-25T17:00:00.000Z",
       "end_utc": "2020-05-25T21:59:00.000Z",
       "reason": "Memorial Day"
     },
     {
       "id": "18411",
-      "instrument_id": 2482,
-      "start_ms": 1593795600000,
-      "end_ms": 1593986340000,
       "start_utc": "2020-07-03T17:00:00.000Z",
       "end_utc": "2020-07-05T21:59:00.000Z",
       "reason": "Independence Day"
     },
     {
       "id": "19114",
-      "instrument_id": 2482,
-      "start_ms": 1599498000000,
-      "end_ms": 1599515940000,
       "start_utc": "2020-09-07T17:00:00.000Z",
       "end_utc": "2020-09-07T21:59:00.000Z",
       "reason": "US Labor Day"
     },
     {
       "id": "20504",
-      "instrument_id": 2482,
-      "start_ms": 1606413600000,
-      "end_ms": 1606431599000,
       "start_utc": "2020-11-26T18:00:00.000Z",
       "end_utc": "2020-11-26T22:59:59.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "20506",
-      "instrument_id": 2482,
-      "start_ms": 1606502700000,
-      "end_ms": 1606690799000,
       "start_utc": "2020-11-27T18:45:00.000Z",
       "end_utc": "2020-11-29T22:59:59.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "22617",
-      "instrument_id": 2482,
-      "start_ms": 1608835500000,
-      "end_ms": 1609109940000,
       "start_utc": "2020-12-24T18:45:00.000Z",
       "end_utc": "2020-12-27T22:59:00.000Z",
       "reason": "Christmas Day"
     },
     {
       "id": "22618",
-      "instrument_id": 2482,
-      "start_ms": 1609452000000,
-      "end_ms": 1609714740000,
       "start_utc": "2020-12-31T22:00:00.000Z",
       "end_utc": "2021-01-03T22:59:00.000Z",
       "reason": "New Year's Day"
     },
     {
       "id": "23453",
-      "instrument_id": 2482,
-      "start_ms": 1610992800000,
-      "end_ms": 1611010740000,
       "start_utc": "2021-01-18T18:00:00.000Z",
       "end_utc": "2021-01-18T22:59:00.000Z",
       "reason": "Martin Luther King Jr. Day"
     },
     {
       "id": "24153",
-      "instrument_id": 2482,
-      "start_ms": 1613412000000,
-      "end_ms": 1613429940000,
       "start_utc": "2021-02-15T18:00:00.000Z",
       "end_utc": "2021-02-15T22:59:00.000Z",
       "reason": "President's Day"
     },
     {
       "id": "25908",
-      "instrument_id": 2482,
-      "start_ms": 1617310800000,
-      "end_ms": 1617573540000,
       "start_utc": "2021-04-01T21:00:00.000Z",
       "end_utc": "2021-04-04T21:59:00.000Z",
       "reason": "Easter"
     },
     {
       "id": "27059",
-      "instrument_id": 2482,
-      "start_ms": 1622480400000,
-      "end_ms": 1622498340000,
       "start_utc": "2021-05-31T17:00:00.000Z",
       "end_utc": "2021-05-31T21:59:00.000Z",
       "reason": "Memorial Day"
     },
     {
       "id": "27798",
-      "instrument_id": 2482,
-      "start_ms": 1625504400000,
-      "end_ms": 1625522340000,
       "start_utc": "2021-07-05T17:00:00.000Z",
       "end_utc": "2021-07-05T21:59:00.000Z",
       "reason": "Independence Day"
     },
     {
       "id": "28746",
-      "instrument_id": 2482,
-      "start_ms": 1630947600000,
-      "end_ms": 1630965540000,
       "start_utc": "2021-09-06T17:00:00.000Z",
       "end_utc": "2021-09-06T21:59:00.000Z",
       "reason": "Labor Day"
     },
     {
       "id": "30455",
-      "instrument_id": 2482,
-      "start_ms": 1637863140000,
-      "end_ms": 1637967540000,
       "start_utc": "2021-11-25T17:59:00.000Z",
       "end_utc": "2021-11-26T22:59:00.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "30456",
-      "instrument_id": 2482,
-      "start_ms": 1637952240000,
-      "end_ms": 1638140340000,
       "start_utc": "2021-11-26T18:44:00.000Z",
       "end_utc": "2021-11-28T22:59:00.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "31535",
-      "instrument_id": 2482,
-      "start_ms": 1640296740000,
-      "end_ms": 1640559540000,
       "start_utc": "2021-12-23T21:59:00.000Z",
       "end_utc": "2021-12-26T22:59:00.000Z",
       "reason": "Christmas Day"
     },
     {
       "id": "32818",
-      "instrument_id": 2482,
-      "start_ms": 1642442340000,
-      "end_ms": 1642460340000,
       "start_utc": "2022-01-17T17:59:00.000Z",
       "end_utc": "2022-01-17T22:59:00.000Z",
       "reason": "Martin Luther King Day"
     },
     {
       "id": "33518",
-      "instrument_id": 2482,
-      "start_ms": 1645471740000,
-      "end_ms": 1645484340000,
       "start_utc": "2022-02-21T19:29:00.000Z",
       "end_utc": "2022-02-21T22:59:00.000Z",
       "reason": "Presidents Day and Washington's Birthday"
     },
     {
       "id": "34897",
-      "instrument_id": 2482,
-      "start_ms": 1649969940000,
-      "end_ms": 1650232740000,
       "start_utc": "2022-04-14T20:59:00.000Z",
       "end_utc": "2022-04-17T21:59:00.000Z",
       "reason": "Easter"
     },
     {
       "id": "37021",
-      "instrument_id": 2482,
-      "start_ms": 1653935340000,
-      "end_ms": 1653947940000,
       "start_utc": "2022-05-30T18:29:00.000Z",
       "end_utc": "2022-05-30T21:59:00.000Z",
       "reason": "Memorial Day"
     },
     {
       "id": "38948",
-      "instrument_id": 2482,
-      "start_ms": 1655749740000,
-      "end_ms": 1655762340000,
       "start_utc": "2022-06-20T18:29:00.000Z",
       "end_utc": "2022-06-20T21:59:00.000Z",
       "reason": "Juneteenth Holiday"
     },
     {
       "id": "41230",
-      "instrument_id": 2482,
-      "start_ms": 1656959340000,
-      "end_ms": 1656971940000,
       "start_utc": "2022-07-04T18:29:00.000Z",
       "end_utc": "2022-07-04T21:59:00.000Z",
       "reason": "Independence Day"
     },
     {
       "id": "42572",
-      "instrument_id": 2482,
-      "start_ms": 1662402540000,
-      "end_ms": 1662415140000,
       "start_utc": "2022-09-05T18:29:00.000Z",
       "end_utc": "2022-09-05T21:59:00.000Z",
       "reason": "Labor Day"
     },
     {
       "id": "45128",
-      "instrument_id": 2482,
-      "start_ms": 1669318140000,
-      "end_ms": 1669330740000,
       "start_utc": "2022-11-24T19:29:00.000Z",
       "end_utc": "2022-11-24T22:59:00.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "45129",
-      "instrument_id": 2482,
-      "start_ms": 1669401840000,
-      "end_ms": 1669589940000,
       "start_utc": "2022-11-25T18:44:00.000Z",
       "end_utc": "2022-11-27T22:59:00.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "46760",
-      "instrument_id": 2482,
-      "start_ms": 1671832740000,
-      "end_ms": 1672095540000,
       "start_utc": "2022-12-23T21:59:00.000Z",
       "end_utc": "2022-12-26T22:59:00.000Z",
       "reason": "Christmas Day"
     },
     {
       "id": "48048",
-      "instrument_id": 2482,
-      "start_ms": 1672437540000,
-      "end_ms": 1672700340000,
       "start_utc": "2022-12-30T21:59:00.000Z",
       "end_utc": "2023-01-02T22:59:00.000Z",
       "reason": "New Year's Day"
     },
     {
       "id": "49342",
-      "instrument_id": 2482,
-      "start_ms": 1673891940000,
-      "end_ms": 1673909940000,
       "start_utc": "2023-01-16T17:59:00.000Z",
       "end_utc": "2023-01-16T22:59:00.000Z",
       "reason": "Martin Luther King Jr. Day"
     },
     {
       "id": "50460",
-      "instrument_id": 2482,
-      "start_ms": 1676921340000,
-      "end_ms": 1676933940000,
       "start_utc": "2023-02-20T19:29:00.000Z",
       "end_utc": "2023-02-20T22:59:00.000Z",
       "reason": "Washington's Birthday"
     },
     {
       "id": "52294",
-      "instrument_id": 2482,
-      "start_ms": 1680814740000,
-      "end_ms": 1681077540000,
       "start_utc": "2023-04-06T20:59:00.000Z",
       "end_utc": "2023-04-09T21:59:00.000Z",
       "reason": "Easter"
     },
     {
       "id": "54377",
-      "instrument_id": 2482,
-      "start_ms": 1685384940000,
-      "end_ms": 1685397540000,
       "start_utc": "2023-05-29T18:29:00.000Z",
       "end_utc": "2023-05-29T21:59:00.000Z",
       "reason": "Memorial Day"
     },
     {
       "id": "55285",
-      "instrument_id": 2482,
-      "start_ms": 1687199340000,
-      "end_ms": 1687211940000,
       "start_utc": "2023-06-19T18:29:00.000Z",
       "end_utc": "2023-06-19T21:59:00.000Z",
       "reason": "Juneteenth Holiday"
     },
     {
       "id": "56238",
-      "instrument_id": 2482,
-      "start_ms": 1688495340000,
-      "end_ms": 1688507940000,
       "start_utc": "2023-07-04T18:29:00.000Z",
       "end_utc": "2023-07-04T21:59:00.000Z",
       "reason": "Independence Day"
     },
     {
       "id": "57466",
-      "instrument_id": 2482,
-      "start_ms": 1693852140000,
-      "end_ms": 1693864740000,
       "start_utc": "2023-09-04T18:29:00.000Z",
       "end_utc": "2023-09-04T21:59:00.000Z",
       "reason": "Labor Day"
     },
     {
       "id": "59365",
-      "instrument_id": 2482,
-      "start_ms": 1700764140000,
-      "end_ms": 1700780340000,
       "start_utc": "2023-11-23T18:29:00.000Z",
       "end_utc": "2023-11-23T22:59:00.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "59366",
-      "instrument_id": 2482,
-      "start_ms": 1700847840000,
-      "end_ms": 1701039540000,
       "start_utc": "2023-11-24T17:44:00.000Z",
       "end_utc": "2023-11-26T22:59:00.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "63031",
-      "instrument_id": 2482,
-      "start_ms": 1703282340000,
-      "end_ms": 1703545140000,
       "start_utc": "2023-12-22T21:59:00.000Z",
       "end_utc": "2023-12-25T22:59:00.000Z",
       "reason": "Christmas Day"
     },
     {
       "id": "63032",
-      "instrument_id": 2482,
-      "start_ms": 1703887140000,
-      "end_ms": 1704149940000,
       "start_utc": "2023-12-29T21:59:00.000Z",
       "end_utc": "2024-01-01T22:59:00.000Z",
       "reason": "New Year's Day"
     },
     {
       "id": "63887",
-      "instrument_id": 2482,
-      "start_ms": 1705347000000,
-      "end_ms": 1705359540000,
       "start_utc": "2024-01-15T19:30:00.000Z",
       "end_utc": "2024-01-15T22:59:00.000Z",
       "reason": "Martin Luther King Jr. Day"
     },
     {
       "id": "65124",
-      "instrument_id": 2482,
-      "start_ms": 1708371000000,
-      "end_ms": 1708383599000,
       "start_utc": "2024-02-19T19:30:00.000Z",
       "end_utc": "2024-02-19T22:59:59.000Z",
       "reason": "Presidents's Day"
     },
     {
       "id": "66559",
-      "instrument_id": 2482,
-      "start_ms": 1711659599000,
-      "end_ms": 1711922399000,
       "start_utc": "2024-03-28T20:59:59.000Z",
       "end_utc": "2024-03-31T21:59:59.000Z",
       "reason": "Easter"
     },
     {
       "id": "68246",
-      "instrument_id": 2482,
-      "start_ms": 1716834599000,
-      "end_ms": 1716847199000,
       "start_utc": "2024-05-27T18:29:59.000Z",
       "end_utc": "2024-05-27T21:59:59.000Z",
       "reason": "Memorial Day"
     },
     {
       "id": "69041",
-      "instrument_id": 2482,
-      "start_ms": 1718821800000,
-      "end_ms": 1718834399000,
       "start_utc": "2024-06-19T18:30:00.000Z",
       "end_utc": "2024-06-19T21:59:59.000Z",
       "reason": "Juneteenth Holiday"
     },
     {
       "id": "69826",
-      "instrument_id": 2482,
-      "start_ms": 1720117799000,
-      "end_ms": 1720130399000,
       "start_utc": "2024-07-04T18:29:59.000Z",
       "end_utc": "2024-07-04T21:59:59.000Z",
       "reason": "Independence Day"
     },
     {
       "id": "70882",
-      "instrument_id": 2482,
-      "start_ms": 1725301799000,
-      "end_ms": 1725314399000,
       "start_utc": "2024-09-02T18:29:59.000Z",
       "end_utc": "2024-09-02T21:59:59.000Z",
       "reason": "Labor Day"
     },
     {
       "id": "72895",
-      "instrument_id": 2482,
-      "start_ms": 1732822199000,
-      "end_ms": 1732834799000,
       "start_utc": "2024-11-28T19:29:59.000Z",
       "end_utc": "2024-11-28T22:59:59.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "72896",
-      "instrument_id": 2482,
-      "start_ms": 1732909499000,
-      "end_ms": 1733093999000,
       "start_utc": "2024-11-29T19:44:59.000Z",
       "end_utc": "2024-12-01T22:59:59.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "74343",
-      "instrument_id": 2482,
-      "start_ms": 1735065899000,
-      "end_ms": 1735167599000,
       "start_utc": "2024-12-24T18:44:59.000Z",
       "end_utc": "2024-12-25T22:59:59.000Z",
       "reason": "Christmas"
     },
     {
       "id": "75803",
-      "instrument_id": 2482,
-      "start_ms": 1735682399000,
-      "end_ms": 1735772399000,
       "start_utc": "2024-12-31T21:59:59.000Z",
       "end_utc": "2025-01-01T22:59:59.000Z",
       "reason": "New Year's Day"
     },
     {
       "id": "76810",
-      "instrument_id": 2482,
-      "start_ms": 1737401399000,
-      "end_ms": 1737413999000,
       "start_utc": "2025-01-20T19:29:59.000Z",
       "end_utc": "2025-01-20T22:59:59.000Z",
       "reason": "Martin Luther King Jr. Day"
     },
     {
       "id": "78517",
-      "instrument_id": 2482,
-      "start_ms": 1739820599000,
-      "end_ms": 1739833199000,
       "start_utc": "2025-02-17T19:29:59.000Z",
       "end_utc": "2025-02-17T22:59:59.000Z",
       "reason": "Presidents's Day"
     },
     {
       "id": "80061",
-      "instrument_id": 2482,
-      "start_ms": 1744923599000,
-      "end_ms": 1745186399000,
       "start_utc": "2025-04-17T20:59:59.000Z",
       "end_utc": "2025-04-20T21:59:59.000Z",
       "reason": "Easter"
     },
     {
       "id": "81581",
-      "instrument_id": 2482,
-      "start_ms": 1748284199000,
-      "end_ms": 1748296799000,
       "start_utc": "2025-05-26T18:29:59.000Z",
       "end_utc": "2025-05-26T21:59:59.000Z",
       "reason": "Memorial Day"
     },
     {
       "id": "82501",
-      "instrument_id": 2482,
-      "start_ms": 1750357799000,
-      "end_ms": 1750370399000,
       "start_utc": "2025-06-19T18:29:59.000Z",
       "end_utc": "2025-06-19T21:59:59.000Z",
       "reason": "Juneteenth Holiday"
     },
     {
       "id": "83309",
-      "instrument_id": 2482,
-      "start_ms": 1751648399000,
-      "end_ms": 1751839199000,
       "start_utc": "2025-07-04T16:59:59.000Z",
       "end_utc": "2025-07-06T21:59:59.000Z",
       "reason": "Independence Day in the United States"
     },
     {
       "id": "84411",
-      "instrument_id": 2482,
-      "start_ms": 1756751399000,
-      "end_ms": 1756763999000,
       "start_utc": "2025-09-01T18:29:59.000Z",
       "end_utc": "2025-09-01T21:59:59.000Z",
       "reason": "Labor Day"
     },
     {
       "id": "87371",
-      "instrument_id": 2482,
-      "start_ms": 1764271799000,
-      "end_ms": 1764284399000,
       "start_utc": "2025-11-27T19:29:59.000Z",
       "end_utc": "2025-11-27T22:59:59.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "87372",
-      "instrument_id": 2482,
-      "start_ms": 1764359099000,
-      "end_ms": 1764543599000,
       "start_utc": "2025-11-28T19:44:59.000Z",
       "end_utc": "2025-11-30T22:59:59.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "91082",
-      "instrument_id": 2482,
-      "start_ms": 1766601899000,
-      "end_ms": 1766703599000,
       "start_utc": "2025-12-24T18:44:59.000Z",
       "end_utc": "2025-12-25T22:59:59.000Z",
       "reason": "Christmas Day"
     },
     {
       "id": "92495",
-      "instrument_id": 2482,
-      "start_ms": 1767218399000,
-      "end_ms": 1767308399000,
       "start_utc": "2025-12-31T21:59:59.000Z",
       "end_utc": "2026-01-01T22:59:59.000Z",
       "reason": "New Year's Day"
     },
     {
       "id": "93612",
-      "instrument_id": 2482,
-      "start_ms": 1768850999000,
-      "end_ms": 1768863599000,
       "start_utc": "2026-01-19T19:29:59.000Z",
       "end_utc": "2026-01-19T22:59:59.000Z",
       "reason": "Martin Luther King Jr. Day"
     },
     {
       "id": "94471",
-      "instrument_id": 2482,
-      "start_ms": 1771270199000,
-      "end_ms": 1771282799000,
       "start_utc": "2026-02-16T19:29:59.000Z",
       "end_utc": "2026-02-16T22:59:59.000Z",
       "reason": "President's Day"
     },
     {
       "id": "98545",
-      "instrument_id": 2482,
-      "start_ms": 1775163599000,
-      "end_ms": 1775253599000,
       "start_utc": "2026-04-02T20:59:59.000Z",
       "end_utc": "2026-04-03T21:59:59.000Z",
       "reason": "Easter"
     },
     {
       "id": "100257",
-      "instrument_id": 2482,
-      "start_ms": 1779733799000,
-      "end_ms": 1779746399000,
       "start_utc": "2026-05-25T18:29:59.000Z",
       "end_utc": "2026-05-25T21:59:59.000Z",
       "reason": "Memorial Day"
     },
     {
       "id": "101098",
-      "instrument_id": 2482,
-      "start_ms": 1781888399000,
-      "end_ms": 1782079199000,
       "start_utc": "2026-06-19T16:59:59.000Z",
       "end_utc": "2026-06-21T21:59:59.000Z",
       "reason": "Juneteenth Holiday"
     },
     {
       "id": "101963",
-      "instrument_id": 2482,
-      "start_ms": 1783097999000,
-      "end_ms": 1783288799000,
       "start_utc": "2026-07-03T16:59:59.000Z",
       "end_utc": "2026-07-05T21:59:59.000Z",
       "reason": "Independence Day"
     },
     {
       "id": "103097",
-      "instrument_id": 2482,
-      "start_ms": 1788805799000,
-      "end_ms": 1788818399000,
       "start_utc": "2026-09-07T18:29:59.000Z",
       "end_utc": "2026-09-07T21:59:59.000Z",
       "reason": "Labor Day"
     },
     {
       "id": "105131",
-      "instrument_id": 2482,
-      "start_ms": 1795721399000,
-      "end_ms": 1795733999000,
       "start_utc": "2026-11-26T19:29:59.000Z",
       "end_utc": "2026-11-26T22:59:59.000Z",
       "reason": "Thanksgiving Day"
     },
     {
       "id": "105132",
-      "instrument_id": 2482,
-      "start_ms": 1795808699000,
-      "end_ms": 1795993199000,
       "start_utc": "2026-11-27T19:44:59.000Z",
       "end_utc": "2026-11-29T22:59:59.000Z",
       "reason": "Thanksgiving Day"
