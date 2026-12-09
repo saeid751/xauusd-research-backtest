@@ -17,6 +17,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from market_sessions import gap_report as classify_session_gaps
+
 OHLC = ["open", "high", "low", "close"]
 SIDES = ("bid", "ask")
 
@@ -171,20 +173,38 @@ def summarize(frame: pd.DataFrame) -> tuple[dict[str, Any], pd.DataFrame]:
 
 def gap_report(canonical: pd.DataFrame) -> dict[str, Any]:
     if len(canonical) < 2:
-        return {"gaps_over_10_minutes": 0, "gaps_over_1_hour": 0, "gaps_over_1_day": 0,
-                "max_gap_hours": None, "largest_gaps": [], "classification": "NOT_CLASSIFIED"}
-    idx = canonical.index
-    seconds = idx.to_series().diff().dt.total_seconds().dropna()
-    positions = np.flatnonzero(seconds.to_numpy() > 600)
+        calendar = classify_session_gaps(canonical.index)
+        return {
+            "gaps_over_10_minutes": 0, "gaps_over_1_hour": 0, "gaps_over_1_day": 0,
+            "max_gap_hours": None, "largest_gaps": [],
+            "classification": "CALENDAR_CLASSIFIED",
+            "session_calendar": calendar,
+        }
+    idx = pd.DatetimeIndex(canonical.index).sort_values().unique()
+    # Keep the leading NaN so positional indexes line up with idx. Dropping it
+    # before building endpoints shifts every reported gap by one candle.
+    seconds = idx.to_series().diff().dt.total_seconds()
+    gap_positions = np.flatnonzero(seconds.to_numpy() > 600)
     largest = []
-    for pos in sorted(positions, key=lambda p: seconds.iloc[p], reverse=True)[:100]:
-        largest.append({"from_utc": idx[pos - 1].isoformat(), "to_utc": idx[pos].isoformat(),
-                        "duration_minutes": float(seconds.iloc[pos] / 60)})
-    return {"gaps_over_10_minutes": int((seconds > 600).sum()),
-            "gaps_over_1_hour": int((seconds > 3600).sum()),
-            "gaps_over_1_day": int((seconds > 86400).sum()),
-            "max_gap_hours": float(seconds.max() / 3600), "largest_gaps": largest,
-            "classification": "NOT_CLASSIFIED: no market calendar applied"}
+    for pos in sorted(gap_positions, key=lambda p: seconds.iloc[p], reverse=True)[:100]:
+        largest.append({
+            "from_utc": idx[pos - 1].isoformat(),
+            "to_utc": idx[pos].isoformat(),
+            "duration_minutes": float(seconds.iloc[pos] / 60),
+        })
+    calendar = classify_session_gaps(idx)
+    return {
+        "gaps_over_10_minutes": int((seconds > 600).sum()),
+        "gaps_over_1_hour": int((seconds > 3600).sum()),
+        "gaps_over_1_day": int((seconds > 86400).sum()),
+        "max_gap_hours": float(seconds.dropna().max() / 3600),
+        "largest_gaps": largest,
+        "classification": (
+            "CALENDAR_CLASSIFIED" if calendar["unexpected_runs"] == 0
+            else "REVIEW_REQUIRED"
+        ),
+        "session_calendar": calendar,
+    }
 
 
 def anti_records(index: pd.Index, canonical: pd.DataFrame) -> list[dict[str, Any]]:
@@ -264,8 +284,9 @@ def main() -> int:
                 warnings.append(f"{side}: {s[key]} {label}")
         if d["naive_datetime_text_rows_assumed_utc"]:
             warnings.append(f"{side}: {d['naive_datetime_text_rows_assumed_utc']} naive datetime strings assumed UTC")
-        if d["gaps"]["gaps_over_10_minutes"]:
-            warnings.append(f"{side}: {d['gaps']['gaps_over_10_minutes']} gaps over 10 minutes; unclassified")
+        unexpected = d["gaps"]["session_calendar"]["unexpected_runs"]
+        if unexpected:
+            warnings.append(f"{side}: {unexpected} session gaps remain unclassified")
     if len(bid_only) or len(ask_only):
         warnings.append("Bid and Ask unique timestamp sets differ")
 
@@ -282,7 +303,7 @@ def main() -> int:
         "monthly": monthly_report(frames, args.year),
         "errors": errors, "warnings": warnings,
         "overall_status": "FAIL" if errors else ("PASS_WITH_WARNINGS" if warnings else "PASS"),
-        "not_checked": ["market-calendar gap classification", "M5/M15/H1/H4/D1/W1 reconciliation",
+        "not_checked": ["M5/M15/H1/H4/D1/W1 reconciliation",
                         "Parquet-to-CSV row-level reconciliation", "external Dukascopy source completeness"],
     }
     out = root / "reports/data_quality"
