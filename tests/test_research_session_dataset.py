@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+from market_sessions import session_open_minute_series
+from scripts import build_xauusd_research_session_dataset as builder
+
+
+class ResearchSessionDatasetTests(unittest.TestCase):
+    def write_side(self, root: Path, side: str, *, missing_expected: bool = False) -> Path:
+        start = pd.Timestamp("2025-01-01T00:00:00Z")
+        end = pd.Timestamp("2025-02-01T00:00:00Z")
+        slots = session_open_minute_series(start, end)
+        timestamps = list(slots.index[slots.astype(bool)])
+        if missing_expected:
+            timestamps.pop(100)
+        offset = 0.2 if side == "ask" else 0.0
+        rows = []
+        for i, stamp in enumerate(timestamps):
+            close = 2600 + i / 10000 + offset
+            rows.append([int(stamp.timestamp() * 1000), close, close + 0.1,
+                         close - 0.1, close, 1])
+        # Two out-of-session source records: one expected flat placeholder and
+        # one non-flat/positive-volume exception. Both must be excluded.
+        for stamp, flat, volume in (
+            (pd.Timestamp("2025-01-04T12:00:00Z"), True, 0),
+            (pd.Timestamp("2025-01-04T12:01:00Z"), False, 1),
+        ):
+            close = 2600 + offset
+            high = close if flat else close + 0.2
+            rows.append([int(stamp.timestamp() * 1000), close, high,
+                         close, close, volume])
+        rows.sort(key=lambda row: row[0])
+        path = root / side / f"xauusd-m1-{side}-2025-01-01-2025-02-01.csv"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(rows, columns=["timestamp", "open", "high", "low", "close", "volume"]).to_csv(
+            path, index=False
+        )
+        return path
+
+    def test_build_and_verify_excludes_all_out_of_session_rows_without_touching_raw(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / "raw"
+            sources = {side: self.write_side(raw, side) for side in ("bid", "ask")}
+            before = {side: hashlib.sha256(path.read_bytes()).hexdigest()
+                      for side, path in sources.items()}
+            archive = root / "out" / "xauusd-2025-01-session.tar.gz"
+            report = root / "reports" / "qc.md"
+
+            manifest = builder.build("2025-01", raw, archive, report)
+            self.assertTrue(manifest["research_eligible"])
+            self.assertEqual(manifest["status"], "QC_PASSED")
+            self.assertEqual(manifest["expected_session_minutes"], 30_000 if False else len(
+                builder.expected_minutes("2025-01")
+            ))
+            for side in ("bid", "ask"):
+                detail = manifest["files"][side]
+                self.assertEqual(detail["source_out_of_session_rows_excluded"], 2)
+                self.assertEqual(detail["excluded_flat_zero_volume_rows"], 1)
+                self.assertEqual(detail["excluded_nonflat_or_nonzero_volume_rows"], 1)
+                self.assertEqual(detail["research_rows"], len(builder.expected_minutes("2025-01")))
+                self.assertEqual(hashlib.sha256(sources[side].read_bytes()).hexdigest(), before[side])
+
+            verified = builder.verify(archive, "2025-01")
+            self.assertTrue(verified["research_eligible"])
+            self.assertIn("89 Memorial Day rows", report.read_text(encoding="utf-8"))
+
+    def test_missing_expected_minute_blocks_dataset_creation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / "raw"
+            self.write_side(raw, "bid", missing_expected=True)
+            self.write_side(raw, "ask")
+            with self.assertRaisesRegex(ValueError, "expected session minutes are missing"):
+                builder.build("2025-01", raw, root / "out.tar.gz", root / "qc.md")
+
+
+if __name__ == "__main__":
+    unittest.main()
