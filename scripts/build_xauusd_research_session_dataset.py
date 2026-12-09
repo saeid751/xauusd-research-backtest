@@ -152,6 +152,7 @@ def build(month: str, raw_root: Path, output: Path, report: Path) -> dict:
         "timezone": "UTC",
         "session_calendar": "Dukascopy official XAU/USD Trading Breaks API for 2026 plus America/New_York DST; OPM proxy outside 2026",
         "session_calendar_version": "dukascopy_xauusd_breaks_2026_v1",
+        "provider_boundary_partial_m1_policy_version": "minute_interval_overlap_v1",
         "raw_source_is_immutable": True,
         "raw_rows_are_filtered_not_modified": True,
         "expected_session_minutes": int(len(expected)),
