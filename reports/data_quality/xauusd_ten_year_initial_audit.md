@@ -17,7 +17,11 @@ Corrected-calendar run: https://github.com/saeid751/xauusd-research-backtest/act
 | 2017-06 | One missing expected minute at 2017-06-23 20:59 UTC; no invalid out-of-session rows. | Within the monthly QC tolerance (one missing minute); still requires successful Release publication. |
 | 2017-07 | One non-flat, positive-volume out-of-session bar at 2017-07-04 17:00 UTC / 13:00 New York; one missing expected minute at 2017-07-07 20:59 UTC. | FAIL pending exact session-boundary interpretation; do not suppress the bar or weaken QC. |
 
-## Calendar source
+## Calendar source and corrections
+
+The official Dukascopy Trading Breaks API was retrieved using the key embedded in its official calendar page. The XAU/USD instrument ID is `2482`. The repository now stores 87 instrument-specific break intervals covering 2018-07-04 through 2026-11-30 in `data/calendar/dukascopy_xauusd_breaks_2016-12_2026-11.json`. This coverage supersedes the generic US-holiday proxy for dates inside the provider coverage; it does not claim coverage for 2016-2017 or 2018 H1.
+
+The Gregorian Easter computus was corrected and regression-tested for 2017, 2018 and 2019. A manual 2017 Thanksgiving early-close interval was added from Dukascopy's official notice. Columbus Day and Veterans Day were removed from the generic XAUUSD holiday proxy because the instrument-specific schedule/data show regular Gold trading on those dates.
 
 Dukascopy's 2017 Easter notice explicitly lists Gold & Silver as closed on Friday 14 April 2017:
 https://www.dukascopy.com/europe/english/about/ournews/easter-weekend-market-closures-dbl200763
