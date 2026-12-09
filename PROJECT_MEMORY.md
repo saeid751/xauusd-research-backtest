@@ -283,3 +283,14 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
   - All three check-run annotations (148574851427, 148574850550, 148574850875) carry the identical message: "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings".
   - Cause: GitHub billing/spending limit, not a code or workflow defect. No CI success is claimed.
 - No download, extraction, publish, deletion, main-branch change, or merge performed.
+
+
+## Fail-closed month coverage guard for range backtests (2026-12-09)
+
+- Code review found that `scripts/backtest_xauusd_range.py` could report `COMPLETED` when a requested multi-month interval contained only a subset of its calendar months. This was especially dangerous for the 21-month request: the verified 12-month subset (2025-12..2026-11) could be mistaken for a full 21-month run if passed as the input data.
+- Added `expected_month_labels()` and `validate_month_coverage()`; the range backtest now stops before simulation unless every calendar month intersecting the requested half-open range is represented on both Bid and Ask sides. The JSON report records the month-presence summary.
+- Added tests for exact month coverage, one-side missing month, and the concrete 21-month request supplied with only the 12-month subset.
+- Commits: script `e27a9e8c17e2163f4ce36764c2bba7c7cddb5ffd`; tests `dfdcdf95df84d3e8ed8dec0d0945a29156bd7c09`.
+- This guard checks month presence only; it does not replace strict per-month session coverage, checksum, Bid/Ask integrity, or archive QC.
+- Test execution and compileall on the new HEAD are pending Freebuff. GitHub Actions remains blocked by the confirmed account billing/spending limit. Do not claim the new tests pass until they are executed.
+- No market-data download, extraction, Release publication, deletion, main-branch change, or merge.
