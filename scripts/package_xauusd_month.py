@@ -317,7 +317,6 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         raise ValueError(f"archive members mismatch: expected {sorted(required)}, got {sorted(members)}")
     if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("month") != month:
         raise ValueError("manifest schema/month mismatch")
-    legacy_calendar_metadata = not manifest.get("session_calendar_version")
     verified_frames = {}
     for side in ("bid", "ask"):
         name = manifest.get("files", {}).get(side, {}).get("file")
