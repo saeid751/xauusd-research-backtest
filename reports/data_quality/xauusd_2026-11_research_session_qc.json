@@ -1,0 +1,38 @@
+{
+  "month": "2026-11",
+  "status": "QC_PASSED",
+  "research_eligible": true,
+  "session_calendar_version": "dukascopy_xauusd_breaks_2026_v1",
+  "provider_boundary_partial_m1_policy_version": "minute_interval_overlap_v1",
+  "expected_session_minutes": 28753,
+  "missing_expected_session_minutes": 0,
+  "bid_ask_timestamp_alignment_ratio": 1,
+  "negative_in_session_spread_rows": 0,
+  "sides": {
+    "bid": {
+      "source_rows": 36825,
+      "source_sha256": "bbc9891e5bf5412eb87fcc000fe6de98ce5411075d85c07bf7021154698e5c3e",
+      "excluded_flat_zero_volume_rows": 8070,
+      "excluded_provider_boundary_partial_m1_rows": 2,
+      "excluded_provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows": 2,
+      "excluded_nonflat_or_nonzero_volume_rows": 0,
+      "research_rows": 28753,
+      "research_sha256": "08f72befaa9f1e100af22ab89c92936e5af6a4dc5a31d696c7ee627b48a0383e"
+    },
+    "ask": {
+      "source_rows": 36825,
+      "source_sha256": "43aea8cadbbb0a931e4db6bdb963e1c92d30a7131b5b3ba766354ff54a3811c3",
+      "excluded_flat_zero_volume_rows": 8070,
+      "excluded_provider_boundary_partial_m1_rows": 2,
+      "excluded_provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows": 2,
+      "excluded_nonflat_or_nonzero_volume_rows": 0,
+      "research_rows": 28753,
+      "research_sha256": "2396a5ec3ca9e9e24240e2ad32c1680386280374d4cc59f50c60c51274bc4c7b"
+    }
+  },
+  "raw_release_tag": "xauusd-data-2026-11-2026-11-01-2026-12-01-v2",
+  "raw_asset_sha256": "d15d0f13f42efff8fabd871db4be07362b8d302516b584af4debed67f866f34c",
+  "research_release_tag": "xauusd-research-session-2026-11-v1",
+  "research_asset": "xauusd-2026-11-session-research.tar.gz",
+  "research_asset_sha256": "7716d895bd7ec9b717726bf04319fa27bf5648802e344b79b7926b846fa66382"
+}
