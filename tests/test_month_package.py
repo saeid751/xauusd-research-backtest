@@ -231,6 +231,10 @@ class MonthlyBundleTests(unittest.TestCase):
             legacy = json.loads(members["manifest.json"].decode("utf-8"))
             legacy.pop("session_calendar_version", None)
             legacy.pop("session_calendar_source", None)
+            legacy.pop("provider_boundary_partial_m1_policy_version", None)
+            for side in ("bid", "ask"):
+                legacy["files"][side].pop("provider_boundary_partial_m1_rows", None)
+                legacy["files"][side].pop("provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows", None)
             legacy.pop("strict_research_eligible", None)
             legacy.pop("research_readiness", None)
             legacy["files"]["bid"]["out_of_session_nonflat_or_nonzero_volume_rows"] = 1
