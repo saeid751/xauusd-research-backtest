@@ -1,0 +1,130 @@
+name: Audit XAUUSD July 2026 strict research readiness
+
+on:
+  push:
+    branches:
+      - fix/may-2026-archive-session-exceptions
+    paths:
+      - .github/workflows/audit-july-2026-readiness.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xauusd-july-2026-readiness-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repair branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/may-2026-archive-session-exceptions
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Restore immutable July raw Release (no market-data re-download)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/july-raw"
+          gh release download xauusd-data-2026-07-2026-07-01-2026-08-01-v1 \
+            --repo "$GITHUB_REPOSITORY" --pattern xauusd-2026-07.tar.gz \
+            --dir "$RUNNER_TEMP/july-raw"
+          python scripts/package_xauusd_month.py \
+            --month 2026-07 --verify-archive "$RUNNER_TEMP/july-raw/xauusd-2026-07.tar.gz" \
+            --extract-to data/raw/dukascopy
+      - name: Identify exact missing session minute and strict readiness
+        run: |
+          set -euo pipefail
+          mkdir -p reports/data_quality
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          import pandas as pd
+          from market_sessions import session_open_minute_series
+          month = "2026-07"
+          start = pd.Timestamp("2026-07-01", tz="UTC")
+          end = pd.Timestamp("2026-08-01", tz="UTC")
+          expected_series = session_open_minute_series(start, end)
+          expected = expected_series.index[expected_series.astype(bool)]
+          sides = {}
+          for side in ("bid", "ask"):
+              matches = sorted(Path("data/raw/dukascopy", side).glob(f"xauusd-m1-{side}-{month}-*.csv"))
+              if len(matches) != 1:
+                  raise SystemExit(f"{side}: expected exactly one raw CSV, found {len(matches)}")
+              path = matches[0]
+              raw = path.read_bytes()
+              frame = pd.read_csv(path)
+              ts = pd.to_datetime(pd.to_numeric(frame["timestamp"], errors="coerce"), unit="ms", utc=True)
+              present = pd.DatetimeIndex(ts)
+              missing = expected.difference(present)
+              unexpected = present.difference(expected)
+              sides[side] = {
+                  "file": path.name,
+                  "bytes": len(raw),
+                  "sha256": hashlib.sha256(raw).hexdigest(),
+                  "rows": len(frame),
+                  "expected_session_minutes": len(expected),
+                  "missing_expected_session_minutes": [x.isoformat() for x in missing],
+                  "unexpected_timestamps_count": len(unexpected),
+                  "first_utc": ts.min().isoformat(),
+                  "last_utc": ts.max().isoformat(),
+              }
+          bid = pd.read_csv(sorted(Path("data/raw/dukascopy/bid").glob("xauusd-m1-bid-2026-07-*.csv"))[0])
+          ask = pd.read_csv(sorted(Path("data/raw/dukascopy/ask").glob("xauusd-m1-ask-2026-07-*.csv"))[0])
+          bid_ts = pd.to_numeric(bid["timestamp"], errors="coerce")
+          ask_ts = pd.to_numeric(ask["timestamp"], errors="coerce")
+          alignment = bid_ts.equals(ask_ts)
+          report = {
+              "month": month,
+              "expected_session_minutes": len(expected),
+              "bid_ask_timestamps_exactly_aligned": bool(alignment),
+              "strict_research_ready": bool(alignment and not any(v["missing_expected_session_minutes"] for v in sides.values())),
+              "sides": sides,
+              "note": "Read-only audit of the immutable raw Release; no timestamps or prices were modified, filled, or synthesized."
+          }
+          Path("reports/data_quality/xauusd_2026-07_research_readiness.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          lines = [
+              "# XAUUSD July 2026 strict research readiness",
+              "",
+              f"- Expected session minutes: {len(expected)}",
+              f"- Bid/Ask exact timestamp alignment: {alignment}",
+              f"- Strict research ready: {report['strict_research_ready']}",
+              "",
+          ]
+          for side, values in sides.items():
+              lines += [
+                  f"## {side.upper()}",
+                  f"- Rows: {values['rows']}",
+                  f"- SHA-256: {values['sha256']}",
+                  f"- Missing expected session minutes: {len(values['missing_expected_session_minutes'])}",
+                  f"- Exact missing timestamps: {', '.join(values['missing_expected_session_minutes']) or 'none'}",
+                  f"- Unexpected timestamps: {values['unexpected_timestamps_count']}",
+                  "",
+              ]
+          lines += ["Raw Release remains immutable. No missing bar has been synthesized."]
+          Path("reports/data_quality/xauusd_2026-07_research_readiness.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Persist strict readiness report on repair branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/data_quality/xauusd_2026-07_research_readiness.json reports/data_quality/xauusd_2026-07_research_readiness.md
+          if git diff --cached --quiet; then
+            echo "Readiness report already matches the branch." >> "$GITHUB_STEP_SUMMARY"
+          else
+            git commit -m "Record July 2026 strict research readiness audit"
+            git push origin HEAD:fix/may-2026-archive-session-exceptions
+          fi
