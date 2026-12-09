@@ -65,3 +65,5 @@ echo done
 - Expanded `.github/workflows/test-extraction.yml` in commit `c5c8044`: added `research/**` push coverage, `workflow_dispatch`, project-wide script/test/workflow path filters, workflow YAML validation for the one-year and ten-year workflows, and Python compileall.
 - PR run #509 for `c5c8044` also failed before any steps; no job logs were available. CI is therefore still BLOCKED/FAILED pending a runner-level diagnosis. Do not mark CI green based on local unittest results.
 - No main-branch change, merge, data download, extraction, or Release publication was performed.
+
+- Additional API evidence for run #509: the two matrix check-runs report `annotations_count=1` each (Python 3.11 check `148552474507`, Python 3.12 check `148552478742`). The available connector cannot fetch the annotations subresource, so the annotation text remains to be retrieved from Freebuff/GitHub Checks before assigning a root cause.
