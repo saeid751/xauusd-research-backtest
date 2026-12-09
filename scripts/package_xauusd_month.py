@@ -219,13 +219,32 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
             "spread_close_mean": float(spread.mean()),
             "spread_close_max": float(spread.max()),
         },
+        # Raw archive QC and strict research readiness are separate gates.
+        # Preserve raw rows even when a short expected-session gap exists, but
+        # never label that bundle strictly research-eligible.
         "status": (
             "RAW_ARCHIVED_REVIEW_REQUIRED"
             if any(d["out_of_session_nonflat_or_nonzero_volume_rows"] for d in details.values())
             else "QC_PASSED"
         ),
         "research_eligible": not any(
-            d["out_of_session_nonflat_or_nonzero_volume_rows"] for d in details.values()
+            d["out_of_session_nonflat_or_nonzero_volume_rows"]
+            or d["missing_expected_open_minutes"]
+            for d in details.values()
+        ),
+        "strict_research_eligible": not any(
+            d["out_of_session_nonflat_or_nonzero_volume_rows"]
+            or d["missing_expected_open_minutes"]
+            for d in details.values()
+        ),
+        "research_readiness": (
+            "STRICT_READY"
+            if all(
+                d["missing_expected_open_minutes"] == 0
+                and d["out_of_session_nonflat_or_nonzero_volume_rows"] == 0
+                for d in details.values()
+            )
+            else "REVIEW_REQUIRED"
         ),
     }
     return manifest, files
@@ -324,13 +343,28 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
     )
     if manifest.get("status") != expected_status:
         raise ValueError("bundle status does not match verified session-exception counts")
-    research_eligible = expected_status == "QC_PASSED"
+    strict_research_eligible = expected_status == "QC_PASSED" and not any(
+        manifest.get("files", {}).get(side, {}).get("missing_expected_open_minutes", 0)
+        for side in ("bid", "ask")
+    )
+    recorded_strict = manifest.get("strict_research_eligible")
     recorded_research_eligible = manifest.get("research_eligible")
-    # Legacy QC_PASSED releases predate this explicit boolean.
-    if recorded_research_eligible is not None and recorded_research_eligible is not research_eligible:
-        raise ValueError("bundle research_eligible flag does not match verified session status")
-    if recorded_research_eligible is None and not research_eligible:
-        raise ValueError("review-required bundle is missing research_eligible=false")
+    # Backward compatibility: older immutable Releases used research_eligible
+    # only for out-of-session exceptions and did not include a strict field.
+    if recorded_strict is not None:
+        if recorded_strict is not strict_research_eligible:
+            raise ValueError("bundle strict_research_eligible flag does not match verified session completeness")
+        if recorded_research_eligible is not strict_research_eligible:
+            raise ValueError("bundle research_eligible flag does not match strict session readiness")
+        expected_readiness = "STRICT_READY" if strict_research_eligible else "REVIEW_REQUIRED"
+        if manifest.get("research_readiness") != expected_readiness:
+            raise ValueError("bundle research_readiness does not match verified session completeness")
+    else:
+        legacy_research_eligible = expected_status == "QC_PASSED"
+        if recorded_research_eligible is not None and recorded_research_eligible is not legacy_research_eligible:
+            raise ValueError("legacy bundle research_eligible flag does not match verified session status")
+        if recorded_research_eligible is None and not legacy_research_eligible:
+            raise ValueError("review-required legacy bundle is missing research_eligible=false")
     return manifest, members
 
 
