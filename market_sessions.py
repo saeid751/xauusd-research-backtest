@@ -236,7 +236,7 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
     )
     is_open = is_open & ~holiday_closure
 
-    minute_end = index + pd.Timedelta(minutes=1)
+    minute_end = index + pd.Timedelta(seconds=60)
     special_break = pd.Series(False, index=index)
     for break_start, break_end, _reason in DUKASCOPY_XAUUSD_BREAKS_2026:
         special_break |= (index < break_end) & (minute_end > break_start)
