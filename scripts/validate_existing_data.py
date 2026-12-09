@@ -16,7 +16,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from market_sessions import gap_report
+from market_sessions import gap_report, session_open_minute_series
 RAW = ROOT / "data" / "raw" / "dukascopy"
 OUT = ROOT / "reports" / "data_quality" / "existing_data_audit.json"
 OHLC = ["open", "high", "low", "close"]
@@ -76,6 +76,10 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
             bad_ts = int(ts.isna().sum())
             for col in OHLC:
                 df[col] = pd.to_numeric(df[col], errors="coerce")
+            if "volume" in df.columns:
+                df["volume"] = pd.to_numeric(df["volume"], errors="coerce")
+            else:
+                df["volume"] = float("nan")
             bad_ohlc = int(df[OHLC].isna().any(axis=1).sum())
             df["ts"] = ts
             df = df.dropna(subset=["ts"] + OHLC)
@@ -86,7 +90,7 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
                 errors.append({"file": entry["file"], "invalid_timestamps": bad_ts,
                                "invalid_ohlc_rows": bad_ohlc})
             if not df.empty:
-                frames.append(df[["ts"] + OHLC])
+                frames.append(df[["ts"] + OHLC + ["volume"]])
         except Exception as exc:
             entry["status"] = "ERROR"
             entry["error"] = str(exc)
@@ -115,6 +119,14 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
     invalid_count = int(invalid.sum())
     if invalid_count:
         errors.append({"invalid_ohlc_geometry_rows": invalid_count})
+    expected_slots = session_open_minute_series(
+        data.index.min(), data.index.max() + pd.Timedelta(minutes=1)
+    )
+    expected_open = expected_slots.index[expected_slots.astype(bool)]
+    outside_mask = ~data.index.isin(expected_open)
+    flat_outside = data[OHLC].nunique(axis=1).eq(1) & data["volume"].eq(0)
+    session_exception_rows = int((outside_mask & ~flat_outside).sum())
+    out_of_session_rows = int(outside_mask.sum())
     months = sorted({f"{x.year}-{x.month:02d}" for x in data.index})
     month_coverage = {}
     grouped = data.groupby([data.index.year, data.index.month], sort=True)
@@ -129,6 +141,8 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
              "first_utc": data.index.min().isoformat(),
              "last_utc": data.index.max().isoformat(), "months_present": months,
              "monthly_coverage": month_coverage,
+             "out_of_session_rows": out_of_session_rows,
+             "out_of_session_nonflat_or_nonzero_volume_rows": session_exception_rows,
              "gap_analysis": gap_report(data.index)}
     return data, stats
 
@@ -186,6 +200,11 @@ def certification_errors(report: dict, sides: tuple[str, ...]) -> list[str]:
             problems.append(f"{side}: duplicate timestamps")
         if stats.get("invalid_ohlc_rows", 0):
             problems.append(f"{side}: invalid OHLC geometry")
+        if stats.get("out_of_session_nonflat_or_nonzero_volume_rows", 0):
+            problems.append(
+                f"{side}: {stats['out_of_session_nonflat_or_nonzero_volume_rows']} "
+                "non-flat/positive-volume rows outside documented XAUUSD sessions"
+            )
         gap = stats.get("gap_analysis") or {}
         if gap.get("unexpected_over_threshold", 0):
             problems.append(f"{side}: unclassified in-session gaps exceed {gap.get('review_threshold_minutes', 10)} missing minutes")
