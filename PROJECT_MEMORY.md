@@ -294,3 +294,21 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
 - This guard checks month presence only; it does not replace strict per-month session coverage, checksum, Bid/Ask integrity, or archive QC.
 - Test execution and compileall on the new HEAD are pending Freebuff. GitHub Actions remains blocked by the confirmed account billing/spending limit. Do not claim the new tests pass until they are executed.
 - No market-data download, extraction, Release publication, deletion, main-branch change, or merge.
+
+
+## HEAD 6dde328 verification — backtest month coverage (2026-12-09)
+
+- Pulled branch `research/backtest-and-ten-year-pipeline-2026-12-09` to HEAD `6dde3283417b7ca999ea2d0abc1fcd3258a7c24f` (fast-forward from `2423a02`; working tree clean).
+- Reviewed `scripts/backtest_xauusd_range.py` and `tests/test_backtest_xauusd_range.py` directly from HEAD.
+- Three named tests run separately, all OK:
+  - `test_exact_requested_months_pass` → ok
+  - `test_missing_month_on_one_quote_side_fails` → ok
+  - `test_21_month_request_rejects_only_12_month_subset` → ok
+- Full suite: `python3 -m unittest discover -s tests -p "test_*.py"` → `Ran 128 tests in 25.346s`, `OK` (0 failures, 0 errors). Python 3.12.3.
+- `python3 -m compileall -q scripts tests market_sessions.py` → exit code 0.
+- Range gate verified end-to-end with synthetic data (no download): request 2025-03-01..2026-12-01 supplied with only 2025-12..2026-11 data stops at `validate_month_coverage` (before `make_signals`/simulation) and reports `expected=21 months 2025-03..2026-11; missing_bid=['2025-03'..'2025-11']; missing_ask=['2025-03'..'2025-11']`. CLI exit code 1.
+- No code defect found; no source/test changes made in this step. Only documentation recorded here.
+- File content SHA-256 (unchanged by this step): `scripts/backtest_xauusd_range.py` = `193a89357db15c2e740e4d8ec97ad97d0fc6ff344e1254c15482f678857c0d7d`; `tests/test_backtest_xauusd_range.py` = `9b496a389d8a65509b4adea60014c2eb532b690c0d1225b5e284f9a87f9b58a3`.
+- 12-month backtest re-run feasibility: NOT POSSIBLE in this environment. Raw M1 Bid/Ask data for 2025-12..2026-11 is not present (only `data/xauusd/2025/01` sample and a 2026-12 partial snapshot exist; no bundles). The existing report `reports/backtests/xauusd_ema_baseline_2025-12_2026-11.json` (110 trades) cannot be regenerated without downloading Release assets, which requires explicit user consent. No download performed.
+- GitHub Actions remains blocked by the billing/spending limit (blocker B2). No CI success claimed.
+- No download, extraction, Release publish, data deletion, main-branch change, or merge performed.
