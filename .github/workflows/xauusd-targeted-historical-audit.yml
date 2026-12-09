@@ -1,0 +1,159 @@
+name: XAUUSD targeted historical session audit and archive
+
+on:
+  push:
+    branches:
+      - ops/targeted-xauusd-historical-audit-2003-2004
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xauusd-targeted-historical-audit
+  cancel-in-progress: false
+
+jobs:
+  extract_audit_archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - month: "2003-05"
+            start: "2003-05-05"
+            end: "2003-06-01"
+          - month: "2004-03"
+            start: "2004-03-01"
+            end: "2004-04-01"
+
+    steps:
+      - name: Checkout the audited code branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run regression tests before data access
+        run: python -m unittest discover -s tests -v
+
+      - name: Reuse an existing verified private Release if present
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.month }}
+          FROM_DATE: ${{ matrix.start }}
+          TO_DATE: ${{ matrix.end }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          ASSET="xauusd-${MONTH}.tar.gz"
+          ERR="$RUNNER_TEMP/release-error.txt"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" 2> "$ERR"; then
+            mkdir -p "$RUNNER_TEMP/existing"
+            gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/existing"
+            python scripts/package_xauusd_month.py \
+              --month "$MONTH" --verify-archive "$RUNNER_TEMP/existing/$ASSET" \
+              --extract-to data/raw/dukascopy
+            echo "verified=true" >> "$GITHUB_OUTPUT"
+            echo "Reused existing checksum-verified Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            if grep -q "HTTP 404" "$ERR"; then
+              echo "verified=false" >> "$GITHUB_OUTPUT"
+              echo "No verified Release found; only this approved month will be downloaded." >> "$GITHUB_STEP_SUMMARY"
+            else
+              cat "$ERR" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Download only the approved month and BID/ASK sides
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          FROM_DATE: ${{ matrix.start }}
+          TO_DATE: ${{ matrix.end }}
+        run: |
+          python scripts/download_xauusd.py \
+            --start "$FROM_DATE" --end "$TO_DATE" --sides bid ask \
+            --download-only --retries 3 --retry-delay 5 --strict
+
+      - name: Audit observed historical session behavior (read-only)
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          MONTH: ${{ matrix.month }}
+          FROM_DATE: ${{ matrix.start }}
+          TO_DATE: ${{ matrix.end }}
+        run: |
+          python scripts/audit_xauusd_historical_sessions.py \
+            --bid "data/raw/dukascopy/bid/xauusd-m1-bid-${FROM_DATE}-${TO_DATE}.csv" \
+            --ask "data/raw/dukascopy/ask/xauusd-m1-ask-${FROM_DATE}-${TO_DATE}.csv" \
+            --start "${FROM_DATE}T00:00:00Z" --end "${TO_DATE}T00:00:00Z" \
+            --output "reports/diagnostics/xauusd-historical-session-${MONTH}.json"
+
+      - name: Build strict checksum-verified monthly archive
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          MONTH: ${{ matrix.month }}
+        run: |
+          mkdir -p dist
+          python scripts/package_xauusd_month.py \
+            --month "$MONTH" --raw-root data/raw/dukascopy \
+            --output "dist/xauusd-$MONTH.tar.gz"
+
+      - name: Independently verify the completed archive
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          MONTH: ${{ matrix.month }}
+        run: |
+          python scripts/package_xauusd_month.py \
+            --month "$MONTH" --verify-archive "dist/xauusd-$MONTH.tar.gz"
+
+      - name: Publish the validated archive to this private repository
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.month }}
+          FROM_DATE: ${{ matrix.start }}
+          TO_DATE: ${{ matrix.end }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          gh release create "$TAG" "dist/xauusd-$MONTH.tar.gz" \
+            --title "XAUUSD $MONTH M1 Bid Ask archive" \
+            --notes "Private monthly raw M1 Bid/Ask archive. Published only after strict CSV, session-coverage, Bid/Ask alignment, spread, manifest and archive checksum validation. Contains raw CSVs and manifest.json with SHA-256 integrity fields."
+          echo "Published validated private Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload small diagnostic report only
+        if: always() && steps.existing.outputs.verified != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-historical-session-audit-${{ matrix.month }}
+          path: reports/diagnostics/xauusd-historical-session-${{ matrix.month }}.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Record exact scope and outcome
+        if: always()
+        env:
+          MONTH: ${{ matrix.month }}
+          FROM_DATE: ${{ matrix.start }}
+          TO_DATE: ${{ matrix.end }}
+        run: |
+          {
+            echo "Month: $MONTH"
+            echo "UTC range: [$FROM_DATE, $TO_DATE)"
+            echo "BID and ASK only; no other dates requested."
+          } >> "$GITHUB_STEP_SUMMARY"
