@@ -1,4 +1,5 @@
 name: Recover and publish June 2026 raw archive from validated artifact
+# Retry trigger commit: the June bundle is already built and verified.
 
 on:
   push:
