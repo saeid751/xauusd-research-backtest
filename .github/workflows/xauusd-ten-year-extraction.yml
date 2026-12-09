@@ -119,7 +119,8 @@ jobs:
             grep -q "HTTP 404" "$RUNNER_TEMP/release.err" || { cat "$RUNNER_TEMP/release.err"; exit 1; }
           done
           echo "verified=false" >> "$GITHUB_OUTPUT"
-      - name: Extract only if neither v2 nor v1 Release has a usable asset
+      - name: Download raw Bid and Ask only when no valid Release exists
+        id: download
         if: steps.existing.outputs.verified != 'true'
         env:
           FROM: ${{ matrix.from }}
@@ -135,6 +136,13 @@ jobs:
             fi
           done
           python scripts/download_xauusd.py --start "$FROM" --end "$TO" --sides bid ask --download-only --retries 3 --retry-delay 5 --strict
+      - name: Package and run strict monthly QC
+        id: package
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          MONTH: ${{ matrix.label }}
+        run: |
+          set -euo pipefail
           mkdir -p dist
           python scripts/package_xauusd_month.py --month "$MONTH" --raw-root data/raw/dukascopy --output "dist/xauusd-$MONTH.tar.gz"
       - name: Diagnose monthly source gaps and out-of-session rows
@@ -151,6 +159,43 @@ jobs:
         with:
           name: xauusd-ten-year-diagnostics-${{ matrix.label }}
           path: reports/diagnostics/xauusd-session-${{ matrix.label }}.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Package QC-failed raw month as a non-research quarantine archive
+        id: quarantine_package
+        if: always() && (steps.package.outcome == 'failure' || steps.download.outcome == 'failure')
+        continue-on-error: true
+        env:
+          MONTH: ${{ matrix.label }}
+        run: |
+          python scripts/package_xauusd_quarantine.py --month "$MONTH" --raw-root data/raw/dukascopy --diagnostics "reports/diagnostics/xauusd-session-$MONTH.json" --output "dist/xauusd-$MONTH-quarantine.tar.gz"
+      - name: Publish or verify immutable quarantine Release (never research-eligible)
+        if: always() && steps.quarantine_package.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.label }}
+          FROM: ${{ matrix.from }}
+          TO: ${{ matrix.to }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-$MONTH-$FROM-$TO-quarantine-v1"
+          ASSET="xauusd-$MONTH-quarantine.tar.gz"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/quarantine"
+          else
+            gh release create "$TAG" "dist/$ASSET" --draft --target "$GITHUB_SHA" --title "XAUUSD $MONTH raw QC quarantine (not research eligible)" --notes "Raw source preserved for audit only. Manifest status QC_FAILED_QUARANTINE; research_eligible=false. Never use for strategy research until independently repaired and re-certified."
+            gh release edit "$TAG" --draft=false
+            mkdir -p "$RUNNER_TEMP/quarantine"
+            gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/quarantine"
+          fi
+          python scripts/package_xauusd_quarantine.py --month "$MONTH" --raw-root data/raw/dukascopy --verify-archive "$RUNNER_TEMP/quarantine/$ASSET"
+      - name: Preserve raw source files if quarantine packaging fails
+        if: always() && steps.package.outcome == 'failure' && steps.quarantine_package.outcome != 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-raw-qc-failure-${{ matrix.label }}
+          path: data/raw/dukascopy/**/*.csv
           if-no-files-found: ignore
           retention-days: 14
       - name: Publish new immutable monthly Release
