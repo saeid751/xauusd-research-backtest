@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import hashlib
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -68,6 +70,17 @@ class ResearchSessionDatasetTests(unittest.TestCase):
             verified = builder.verify(archive, "2025-01")
             self.assertTrue(verified["research_eligible"])
             self.assertIn("All out-of-session rows are excluded", report.read_text(encoding="utf-8"))
+
+    def test_builder_runs_as_standalone_script_from_repository_root(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "build_xauusd_research_session_dataset.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--verify-archive", result.stdout)
 
     def test_missing_expected_minute_blocks_dataset_creation(self):
         with tempfile.TemporaryDirectory() as temp:
