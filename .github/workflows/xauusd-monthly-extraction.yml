@@ -76,8 +76,8 @@ jobs:
       - name: Build month matrix
         id: plan
         env:
-          START: ${{ inputs.start || '2026-05-01' }}
-          END: ${{ inputs.end || '2026-06-01' }}
+          START: ${{ inputs.start || '2026-06-01' }}
+          END: ${{ inputs.end || '2026-07-01' }}
         run: |
           MATRIX=$(python scripts/plan_months.py --start "$START" --end "$END" --sides "bid ask" --max-months 60)
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
