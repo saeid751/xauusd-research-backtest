@@ -140,3 +140,34 @@
 - research_bid_rows: 28753
 - research_ask_rows: 28753
 - negative_in_session_spread_rows: 0
+# XAUUSD one-year backtest dataset QC
+
+**BACKTEST_READY**
+
+- Period: 2025-12-01 through 2026-11-30 UTC
+- Expected session M1: 354,469
+- Observed session M1: 354,469
+- Missing expected M1: 0
+- Longest missing run: 0 minute(s)
+- Coverage: 100.000000%
+- Bid/Ask timestamp match: 100%
+- Negative in-session spread rows: 0
+
+| Timeframe | Bid bars | Ask bars |
+|---|---:|---:|
+| M1 | 354,469 | 354,469 |
+| M5 | 70,885 | 70,885 |
+| M15 | 23,621 | 23,621 |
+| H1 | 5,900 | 5,900 |
+| H4 | 1,281 | 1,281 |
+| D1 | 312 | 312 |
+| W1 | 53 | 53 |
+
+- Published Release SHA-256: 2b87a2485af0ad69b5773f89d292d65cb0b855ce202119fb9f0f8aff5e77f011
+
+## Session calendar and boundary policy
+
+- The calendar uses official Dukascopy XAU/USD Trading Breaks records for the full 2025-12 to 2026-11 window. The 2025 Christmas closure (2025-12-24 18:44:59 UTC through 2025-12-25 22:59:59 UTC) is explicitly included; December's session-only coverage is 100%.
+- The 2026-04-02 20:59 UTC M1 slot overlaps the official Good Friday closure beginning at 20:59:59 UTC. It is a partial boundary minute, not a complete 60-second expected M1 session bar. It is excluded from expected session slots; no price is synthesized. This explains the one-minute gap classification in the earlier raw audit.
+- The two observed November boundary partial bars (2026-11-26 19:29 UTC and 2026-11-27 19:44 UTC) remain preserved in immutable raw archives and are excluded from session-only research data.
+- No missing values are interpolated or forward-filled; no synthetic candles are generated.
