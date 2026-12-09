@@ -230,8 +230,21 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
   - `python3 -m compileall -q scripts tests market_sessions.py` → exit 0.
   - YAML validation of all 6 workflow files → `YAML syntax OK` for each.
   - `python3 scripts/build_xauusd_ten_year_plan_report.py` → `wrote .../xauusd_ten_year_plan.json (120 months)`; report unchanged (all 120 months `NOT VERIFIED`, `verified_months=0`, `not_verified_months=120`).
-- Month presence/absence check: the plan produces exactly 120 unique calendar months with no overlap or gap. The plan report marks every month `NOT VERIFIED` / `release_status = NOT VERIFIED IN THIS ENVIRONMENT`; no month is marked `PASS` or `VERIFIED`. Therefore a month lacking data is not mistakenly reported as PASS. Reconciliation with live GitHub Releases (74 present / 46 absent / 9 `NOT FOUND` for 2025-03..2025-11) cannot be re-run here because no GitHub API access (blocker B2); those figures stand as previously recorded findings, not as PASS.
+- Month presence/absence check: the plan produces exactly 120 unique calendar months with no overlap or gap. The plan report marks every month `NOT VERIFIED` / `release_status = NOT VERIFIED IN THIS ENVIRONMENT`; no month is marked `PASS` or `VERIFIED`. Therefore a month lacking data is not mistakenly reported as PASS. The earlier 74 present / 46 absent metadata count was superseded by a live API audit recorded in `reports/data_quality/xauusd_ten_year_release_metadata_audit_2026-12-09.md`: 62 unique months with non-quarantine raw monthly Releases and 58 months without raw monthly Release metadata. All nine months 2025-03..2025-11 remain absent. This is metadata-only, not content QC.
 - Python version: local `3.12.3`; workflow runners use `3.11` (ten-year) and `3.11`/`3.12` (test-extraction).
 - No code or workflow defect was found in the dry-run. No fix was applied; no commit of code changes. Only this memory/report update is committed.
 - Limitations: local `python` command is not available (only `python3`); CI remains blocked by the GitHub billing/spending limit (blocker B2); real extraction/publish still requires explicit consent; 9 months 2025-03..2025-11 remain NOT VERIFIED; 21-month backtest stays NOT RUN.
 - No download, extraction, data transfer, or Release publish performed in this step.
+
+
+## Correction 2026-12-09 — independent live Release metadata audit
+
+- The earlier recorded `74 present / 46 absent` count was incorrect/outdated and is superseded.
+- Connected GitHub API audit read both Releases pages (`per_page=100`): 111 total Release records.
+- Excluding quarantine, session-only and yearly-derived Releases: 71 raw monthly v1/v2 Release records, representing 62 unique calendar months; 9 are additional version records for already represented months.
+- All 71 raw Release records have an asset in uploaded state; total listed raw asset size 66,271,132 bytes. This does not validate archive contents or checksums.
+- For the 120-month range 2016-12..2026-11: 62 months have raw monthly Release metadata; 58 do not.
+- All nine 2025-03..2025-11 months remain without raw monthly Release metadata. The twelve months 2025-12..2026-11 have raw monthly Release metadata; their content still requires the applicable integrity/QC evidence.
+- Detailed month lists and method: `reports/data_quality/xauusd_ten_year_release_metadata_audit_2026-12-09.md`.
+- Freebuff's no-GitHub-API limitation applies to its runtime; the connected GitHub integration used for this audit could read Releases metadata.
+- No asset download/extraction, publish, deletion, or main-branch change.
