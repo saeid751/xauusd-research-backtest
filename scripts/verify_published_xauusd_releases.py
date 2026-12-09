@@ -104,7 +104,8 @@ def audit_tar(path, spec):
     year, month = map(int, month_key.split("-"))
     start = pd.Timestamp(datetime(year,month,1,tzinfo=timezone.utc))
     end = pd.Timestamp(datetime(year + (month==12),(month%12)+1,1,tzinfo=timezone.utc))
-    expected_index = session_open_minute_series(start,end).index
+    expected_slots = session_open_minute_series(start,end)
+    expected_index = expected_slots.index[expected_slots.astype(bool)]
     expected_minutes = {int(ts.value // 60_000_000_000) for ts in expected_index}
     observed_minutes = set(bid_ts)
     observed_session = observed_minutes & expected_minutes
