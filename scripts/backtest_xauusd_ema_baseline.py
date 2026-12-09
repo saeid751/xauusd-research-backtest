@@ -88,7 +88,7 @@ def simulate(bid,ask,signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
                 # conservative stop-first when both levels are touched in one M1 bar
                 raw_exit=position["stop"] if stop_hit else position["target"]
                 exit_px=raw_exit-(slippage if side==1 else -slippage)
-                pnl=(exit_px-position["entry"])*side
+                pnl=(exit_px-position["entry_price"])*side
                 r_mult=pnl/position["risk_per_unit"]
                 trades.append({**position,"exit_time":ts.isoformat(),"exit_price":exit_px,
                                "exit_reason":reason,"pnl_price":pnl,"r_multiple":r_mult})
