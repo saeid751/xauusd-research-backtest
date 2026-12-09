@@ -43,13 +43,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/raw"
-          gh release download xauusd-data-2026-08-2026-08-01-2026-07-01-v1 \
+          gh release download xauusd-data-2026-08-2026-08-01-2026-09-01-v2 \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern xauusd-2026-08.tar.gz \
+            --pattern xauusd-2026-08-v2.tar.gz \
             --dir "$RUNNER_TEMP/raw"
           python scripts/package_xauusd_month.py \
             --month 2026-08 \
-            --verify-archive "$RUNNER_TEMP/raw/xauusd-2026-08.tar.gz" \
+            --verify-archive "$RUNNER_TEMP/raw/xauusd-2026-08-v2.tar.gz" \
             --extract-to data/raw/dukascopy
       - name: Build August session-only dataset and QC report
         run: |
