@@ -28,11 +28,6 @@ on:
       artifact_run_id:
         description: "Optional prior Actions run ID containing a validated monthly bundle"
         required: false
-  push:
-    branches:
-      - "fix/may-2026-archive-session-exceptions"
-    paths:
-      - ".github/workflows/xauusd-monthly-extraction.yml"
 
 permissions:
   contents: read
@@ -191,7 +186,7 @@ jobs:
 
   publish:
     needs: [plan, extract]
-    if: ${{ always() && needs.plan.result == 'success' && ((inputs.run_extraction && inputs.publish_release && needs.extract.result == 'success') || (github.event_name == 'push' && github.ref_name == 'fix/may-2026-archive-session-exceptions')) }}
+    if: ${{ inputs.run_extraction && inputs.publish_release && needs.extract.result == 'success' }}
     permissions:
       actions: read
       contents: write
@@ -245,7 +240,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: xauusd-month-bundle-${{ matrix.label }}
-          run-id: ${{ inputs.artifact_run_id || (github.event_name == 'push' && '48229591983') || github.run_id }}
+          run-id: ${{ inputs.artifact_run_id || github.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/bundle
 
