@@ -1,0 +1,289 @@
+name: XAUUSD ten-year monthly extraction and immutable archive
+
+# Raw M1 Bid/Ask are stored as checksum-verified monthly GitHub Release assets.
+# This workflow is dry-run by default: no download, no publish, no real extraction.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "UTC first month, inclusive"
+        required: true
+        default: "2016-12-01"
+      end:
+        description: "UTC first month after the range (exclusive)"
+        required: true
+        default: "2026-12-01"
+      dry_run:
+        description: "Plan and test only; no download or publish"
+        type: boolean
+        default: true
+      run_extraction:
+        description: "Explicitly allow extraction (ignored when dry_run=true)"
+        type: boolean
+        default: false
+      publish_release:
+        description: "Explicitly allow publishing validated monthly Releases"
+        type: boolean
+        default: false
+      build:
+        description: "Restore verified Releases and rebuild Parquet timeframes"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xauusd-ten-year-archive
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Validate requested range
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import date
+          from scripts.restore_xauusd_release_range import validate_range
+          try:
+              validate_range(date.fromisoformat(os.environ["START"]), date.fromisoformat(os.environ["END"]))
+          except ValueError as exc:
+              raise SystemExit(str(exc))
+          except Exception as exc:
+              # validate_range may not exist on older commits; fall back to plan_months
+              print("validate_range unavailable, relying on plan_months:", exc)
+          PY
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Build 120-month plan
+        id: plan
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          set -euo pipefail
+          MATRIX=$(python scripts/plan_months.py --start "$START" --end "$END" --sides "bid ask" --max-months 120)
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "count=$(python -c 'import json,sys;print(len(json.loads(sys.argv[1])))' "$MATRIX")" >> "$GITHUB_OUTPUT"
+          echo "$MATRIX" > ten_year_month_plan.json
+          python - <<'PY'
+          import json
+          m = json.load(open("ten_year_month_plan.json"))
+          print("Planned months:", len(m))
+          print("First:", m[0]["label"], "Last:", m[-1]["label"])
+          PY
+      - name: Upload month plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-ten-year-month-plan
+          path: ten_year_month_plan.json
+          retention-days: 7
+      - name: Dry-run summary
+        if: ${{ inputs.dry_run }}
+        run: |
+          echo "DRY RUN: no download, no publish, no extraction." >> "$GITHUB_STEP_SUMMARY"
+          echo "Months planned: ${{ steps.plan.outputs.count }}" >> "$GITHUB_STEP_SUMMARY"
+
+  extract:
+    needs: plan
+    if: ${{ !inputs.dry_run && inputs.run_extraction }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: xauusd-month-${{ matrix.label }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Verify existing monthly Release before any download
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.label }}
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          ASSET="xauusd-${MONTH}.tar.gz"
+          ERR="$RUNNER_TEMP/release-error.txt"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" 2> "$ERR"; then
+            mkdir -p existing
+            gh release download "$TAG" --pattern "$ASSET" --dir existing
+            python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "existing/$ASSET" --extract-to data/raw/dukascopy
+            echo "verified=true" >> "$GITHUB_OUTPUT"
+            echo "Verified and reused existing Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            if grep -q "HTTP 404" "$ERR"; then
+              echo "verified=false" >> "$GITHUB_OUTPUT"
+              echo "No existing Release for $TAG; a new month will be extracted." >> "$GITHUB_STEP_SUMMARY"
+            else
+              cat "$ERR" >&2
+              exit 1
+            fi
+          fi
+      - name: Download one month only when no verified Release exists
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+        run: |
+          python scripts/download_xauusd.py --start "$FROM_DATE" --end "$TO_DATE" --sides bid ask --download-only --retries 3 --retry-delay 5 --strict
+      - name: Build and verify monthly Bid/Ask bundle
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          MONTH: ${{ matrix.label }}
+        run: |
+          mkdir -p dist
+          python scripts/package_xauusd_month.py --month "$MONTH" --raw-root data/raw/dukascopy --output "dist/xauusd-$MONTH.tar.gz"
+      - name: Upload validated bundle
+        if: ${{ inputs.publish_release && steps.existing.outputs.verified != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-month-bundle-${{ matrix.label }}
+          path: dist/xauusd-${{ matrix.label }}.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+      - name: Diagnose out-of-session rows (diagnostic only)
+        if: always() && steps.existing.outputs.verified != 'true'
+        env:
+          MONTH: ${{ matrix.label }}
+        run: |
+          python scripts/diagnose_xauusd_session_rows.py --month "$MONTH" --raw-root data/raw/dukascopy --output "reports/diagnostics/xauusd-session-$MONTH.json" || true
+      - name: Record monthly result
+        if: always()
+        run: |
+          echo "month=${{ matrix.label }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "from=${{ matrix.from }} to_exclusive=${{ matrix.to }}" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: [plan, extract]
+    if: ${{ !inputs.dry_run && inputs.run_extraction && inputs.publish_release && needs.extract.result == 'success' }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: xauusd-publish-${{ matrix.label }}
+      cancel-in-progress: false
+    steps:
+      - name: Check existing Release state
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.label }}
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/release-error.txt"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            if grep -q "HTTP 404" "$RUNNER_TEMP/release-error.txt"; then
+              echo "exists=false" >> "$GITHUB_OUTPUT"
+            else
+              cat "$RUNNER_TEMP/release-error.txt" >&2
+              exit 1
+            fi
+          fi
+      - name: Download validated bundle
+        if: steps.release.outputs.exists != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: xauusd-month-bundle-${{ matrix.label }}
+          path: ${{ runner.temp }}/bundle
+      - name: Publish validated monthly Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.label }}
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+          RELEASE_EXISTS: ${{ steps.release.outputs.exists }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          if [[ "$RELEASE_EXISTS" == "true" ]]; then
+            echo "Verified Release already published: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/bundle/xauusd-$MONTH.tar.gz" --draft --target "$GITHUB_SHA" --title "XAUUSD $MONTH M1 Bid Ask archive" --notes "Validated monthly archive."
+            gh release edit "$TAG" --draft=false
+            echo "Published durable Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  build:
+    needs: [plan]
+    if: ${{ inputs.build }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Restore verified Release bundles
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          python scripts/restore_xauusd_release_range.py --start "$START" --end "$END" --raw-root data/raw/dukascopy
+      - name: Rebuild timeframes from verified raw M1
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          python scripts/download_xauusd.py --no-download --start "$START" --end "$END" --sides bid ask --strict
+      - name: Independent archive certification
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          python scripts/validate_existing_data.py --start "$START" --end "$END" --sides bid ask --strict
