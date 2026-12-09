@@ -225,6 +225,7 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
             if month.startswith("2026-")
             else "OPM federal-holiday proxy plus America/New_York DST"
         ),
+        "provider_boundary_partial_m1_policy_version": "minute_interval_overlap_v1",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "files": details,
         "bid_ask": {
