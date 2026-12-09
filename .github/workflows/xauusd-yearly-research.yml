@@ -1,0 +1,120 @@
+name: XAUUSD yearly research dataset 2025-12 to 2026-11
+
+# Builds and verifies the 12-month session-only research range.
+# Raw monthly Releases are immutable and are reused; only a missing month is extracted.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "UTC start of the first complete month"
+        required: true
+        default: "2025-12-01"
+      end:
+        description: "UTC end, exclusive; first day of the month after the last month"
+        required: true
+        default: "2026-12-01"
+      publish:
+        description: "Publish and re-verify the yearly Release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xauusd-yearly-research
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Fetch and store the official Dukascopy XAU/USD break calendar
+        run: |
+          python scripts/fetch_dukascopy_breaks.py \
+            --start 2025-12-01 --end 2027-01-01 \
+            --output data/calendar/dukascopy_xauusd_breaks_2025_2026.json
+
+      - name: Assert the calendar covers every requested month
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          python - <<'PY'
+          import os, json
+          from datetime import date
+          from pathlib import Path
+          entries = []
+          for path in sorted(Path("data/calendar").glob("dukascopy_xauusd_breaks_*.json")):
+              entries.extend(json.loads(path.read_text())["entries"])
+          years = {int(e["start_utc"][:4]) for e in entries} | {int(e["end_utc"][:4]) for e in entries}
+          start = date.fromisoformat(os.environ["START"])
+          end = date.fromisoformat(os.environ["END"])
+          needed = set(range(start.year, end.year + 1))
+          missing = sorted(needed - years)
+          if missing:
+              raise SystemExit(f"provider calendar does not cover years {missing}")
+          print(f"calendar entries={len(entries)} years={sorted(years)}")
+          PY
+
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build, publish and re-verify the yearly research dataset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          ARGS="--start $START --end $END"
+          if [ "$PUBLISH" = "true" ]; then ARGS="$ARGS --publish"; fi
+          python scripts/build_xauusd_yearly_research.py $ARGS
+
+      - name: Upload QC reports and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-yearly-research-qc
+          path: |
+            reports/data_quality/xauusd_year_*.md
+            reports/data_quality/xauusd_year_*.json
+            data/xauusd/yearly/
+            data/calendar/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Commit the calendar and QC results to this branch
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/calendar reports/data_quality/xauusd_year_*.md reports/data_quality/xauusd_year_*.json data/xauusd/yearly
+          if git diff --cached --quiet; then
+            echo "no calendar/QC changes to commit"
+            exit 0
+          fi
+          git commit -m "data: verify 12-month XAUUSD research range and record QC"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

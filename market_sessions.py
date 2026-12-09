@@ -19,16 +19,36 @@ import pandas as pd
 NEW_YORK = ZoneInfo("America/New_York")
 UTC = ZoneInfo("UTC")
 
-_BREAKS_FILE = Path(__file__).resolve().parent / "data" / "calendar" / "dukascopy_xauusd_breaks_2026.json"
-_BREAKS_DATA = json.loads(_BREAKS_FILE.read_text(encoding="utf-8"))
-DUKASCOPY_XAUUSD_BREAKS_2026 = tuple(
-    (
-        pd.Timestamp(entry["start_utc"]),
-        pd.Timestamp(entry["end_utc"]),
-        entry["reason"],
-    )
-    for entry in _BREAKS_DATA["entries"]
-)
+_CALENDAR_DIR = Path(__file__).resolve().parent / "data" / "calendar"
+
+
+def _load_provider_breaks() -> tuple[tuple, set[int]]:
+    """Load every provider calendar file, deduplicate by id, return (breaks, years)."""
+    by_id: dict[str, tuple] = {}
+    years: set[int] = set()
+    for path in sorted(_CALENDAR_DIR.glob("dukascopy_xauusd_breaks_*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        query_start = data.get("query_window_start_utc")
+        query_end = data.get("query_window_end_exclusive_utc")
+        if query_start and query_end:
+            # Only complete calendar years may replace the OPM proxy; a partial
+            # leading or trailing year keeps the proxy in addition to the breaks.
+            first = int(query_start[:4]) + (0 if query_start[5:] == "01-01T00:00:00Z" else 1)
+            last = int(query_end[:4]) - 1
+            years.update(range(first, last + 1))
+        else:
+            years.update({int(e["start_utc"][:4]) for e in data.get("entries", [])})
+            years.update({int(e["end_utc"][:4]) for e in data.get("entries", [])})
+        for entry in data.get("entries", []):
+            start = pd.Timestamp(entry["start_utc"])
+            end = pd.Timestamp(entry["end_utc"])
+            if end <= start:
+                raise ValueError(f"invalid provider break {entry.get('id')}: {start} -> {end}")
+            by_id[str(entry["id"])] = (start, end, entry["reason"])
+    return tuple(by_id[key] for key in by_id), years
+
+
+DUKASCOPY_XAUUSD_BREAKS_2026, _PROVIDER_BREAK_YEARS = _load_provider_breaks()
 
 
 def _nth_weekday(year: int, month: int, weekday: int, occurrence: int) -> date:
@@ -86,11 +106,11 @@ def _closure_windows(start: datetime, end: datetime):
     holidays = _holiday_set(local_start.year - 1, local_end.year + 1)
     day = local_start
     while day <= local_end:
-        if day.year != 2026 and day in holidays and day.weekday() in (0, 1, 2, 3):
+        if day.year not in _PROVIDER_BREAK_YEARS and day in holidays and day.weekday() in (0, 1, 2, 3):
             close_start = datetime.combine(day, time(13, 0), NEW_YORK)
             close_end = datetime.combine(day, time(18, 0), NEW_YORK)
             yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday_proxy"
-        elif day.year != 2026 and day in holidays and day.weekday() == 4:
+        elif day.year not in _PROVIDER_BREAK_YEARS and day in holidays and day.weekday() == 4:
             sunday = day + timedelta(days=2)
             close_start = datetime.combine(day, time(13, 0), NEW_YORK)
             close_end = datetime.combine(sunday, time(18, 0), NEW_YORK)
@@ -226,11 +246,12 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
     )
     holidays = _holiday_set(local[0].year - 1, local[-1].year + 1)
     holiday_mask = pd.Index(local.date).isin(holidays)
-    # OPM holiday windows are only a proxy outside 2026. For 2026, use the
-    # exact Dukascopy XAU/USD break schedule stored with source provenance.
+    # OPM holiday windows are only a proxy for years without a provider calendar.
+    # Where the exact Dukascopy XAU/USD break schedule exists, it is authoritative.
+    provider_year = pd.Index(local.year).isin(sorted(_PROVIDER_BREAK_YEARS))
     holiday_closure = (
         holiday_mask
-        & (local.year != 2026)
+        & (~provider_year)
         & (minute_of_day >= 13 * 60)
         & (minute_of_day < 18 * 60)
     )
