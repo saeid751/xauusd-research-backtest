@@ -4,46 +4,40 @@
 
 | Month | Status | Raw release | Research release | Session coverage | Missing M1 | Longest gap |
 |---|---|---|---|---:|---:|---:|
-| 2025-12 | FAIL | — | — | 0.0000% | — | — |
-| 2026-01 | PASS | xauusd-data-2026-01-2026-01-01-2026-02-01-v2 | xauusd-research-session-2026-01-v2 | 100.0000% | 0 | 0 |
-| 2026-02 | PASS | xauusd-data-2026-02-2026-02-01-2026-03-01-v2 | xauusd-research-session-2026-02-v2 | 100.0000% | 0 | 0 |
+| 2025-12 | PASS | xauusd-data-2025-12-2025-12-01-2026-01-01-v2 | xauusd-research-session-2025-12-v2 | 100.0000% | 0 | 0 |
+| 2026-01 | FAIL | — | — | 0.0000% | — | — |
+| 2026-02 | FAIL | — | — | 0.0000% | — | — |
 | 2026-03 | PASS | xauusd-data-2026-03-2026-03-01-2026-04-01-v1 | xauusd-research-session-2026-03-v2 | 100.0000% | 0 | 0 |
 | 2026-04 | PASS | xauusd-data-2026-04-2026-04-01-2026-05-01-v1 | xauusd-research-session-2026-04-v2 | 100.0000% | 0 | 0 |
-| 2026-05 | FAIL | — | — | 0.0000% | — | — |
-| 2026-06 | FAIL | — | — | 0.0000% | — | — |
-| 2026-07 | FAIL | — | — | 0.0000% | — | — |
-| 2026-08 | FAIL | — | — | 0.0000% | — | — |
-| 2026-09 | FAIL | — | — | 0.0000% | — | — |
-| 2026-10 | FAIL | — | — | 0.0000% | — | — |
+| 2026-05 | PASS | xauusd-data-2026-05-2026-05-01-2026-06-01-v2 | xauusd-research-session-2026-05-v2 | 100.0000% | 0 | 0 |
+| 2026-06 | PASS | xauusd-data-2026-06-2026-06-01-2026-07-01-v2 | xauusd-research-session-2026-06-v2 | 100.0000% | 0 | 0 |
+| 2026-07 | PASS | xauusd-data-2026-07-2026-07-01-2026-08-01-v2 | xauusd-research-session-2026-07-v2 | 100.0000% | 0 | 0 |
+| 2026-08 | PASS | xauusd-data-2026-08-2026-08-01-2026-09-01-v2 | xauusd-research-session-2026-08-v2 | 100.0000% | 0 | 0 |
+| 2026-09 | PASS | xauusd-data-2026-09-2026-09-01-2026-10-01-v2 | xauusd-research-session-2026-09-v2 | 100.0000% | 0 | 0 |
+| 2026-10 | PASS | xauusd-data-2026-10-2026-10-01-2026-11-01-v2 | xauusd-research-session-2026-10-v2 | 100.0000% | 0 | 0 |
 | 2026-11 | FAIL | — | — | 0.0000% | — | — |
 
-**Monthly result:** 4/12 PASS.
+**Monthly result:** 9/12 PASS.
 
 ## Per-month details
 
 ### 2025-12
-- Status: FAIL
-- Error: ValueError: xauusd-m1-bid-2025-12-01-2026-01-01.csv: expected-session coverage only 99.1857%
+- Status: PASS
+- raw_bundle_sha256: 9aded876612904176179af40ada5c948b66eef83993973804a84698c04f2ecce
+- research_bundle_sha256: 10ffaa265c943a83dc98e6fad7ad7715e849676c9824eabaf419910284d1ec6a
+- raw_bid_rows: 37963
+- raw_ask_rows: 37963
+- research_bid_rows: 30103
+- research_ask_rows: 30103
+- negative_in_session_spread_rows: 0
 
 ### 2026-01
-- Status: PASS
-- raw_bundle_sha256: 14dfae76c89850644666b61c58b507680d08cceafd08f0214623b2b688e8d5cb
-- research_bundle_sha256: 87d59aeb72e545f322b89bd1f58670962314837ddd5a76fd5e3a612f6d44f3f8
-- raw_bid_rows: 36840
-- raw_ask_rows: 36840
-- research_bid_rows: 28829
-- research_ask_rows: 28829
-- negative_in_session_spread_rows: 0
+- Status: FAIL
+- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-01-2026-01-01-2026-02-01-v2', '--pattern', 'xauusd-2026-01-v2.tar.gz', '--dir', '/tmp/tmpst2f1yea']' returned non-zero exit status 1.
 
 ### 2026-02
-- Status: PASS
-- raw_bundle_sha256: 6037e108ec98a143c29ba6556d92fe8592a7e07a1c7e86742bb3152202a98755
-- research_bundle_sha256: a44b2da1cec6781d48e16de81e6b762c55d1481d01ab0d1288495e599e4704b2
-- raw_bid_rows: 34080
-- raw_ask_rows: 34080
-- research_bid_rows: 27449
-- research_ask_rows: 27449
-- negative_in_session_spread_rows: 0
+- Status: FAIL
+- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-02-2026-02-01-2026-03-01-v2', '--pattern', 'xauusd-2026-02-v2.tar.gz', '--dir', '/tmp/tmpz05ge3de']' returned non-zero exit status 1.
 
 ### 2026-03
 - Status: PASS
@@ -66,29 +60,65 @@
 - negative_in_session_spread_rows: 0
 
 ### 2026-05
-- Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-05-2026-05-01-2026-06-01-v2', '--pattern', 'xauusd-2026-05.tar.gz', '--dir', '/tmp/tmprc0x0671']' returned non-zero exit status 1.
+- Status: PASS
+- raw_bundle_sha256: 43650497443b95df6a7693c12d14080684a03210b3799e614420c332e019db1c
+- research_bundle_sha256: 89657dc20fdc7a5ec0aa99bb0eaba128a64f3feb2002ac26fbe3d4715b754b38
+- raw_bid_rows: 36540
+- raw_ask_rows: 36540
+- research_bid_rows: 28829
+- research_ask_rows: 28829
+- negative_in_session_spread_rows: 0
 
 ### 2026-06
-- Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-06-2026-06-01-2026-07-01-v2', '--pattern', 'xauusd-2026-06.tar.gz', '--dir', '/tmp/tmpkh692z1f']' returned non-zero exit status 1.
+- Status: PASS
+- raw_bundle_sha256: 32801009d0b521d9834eeea24e0fb65d970377926785a51023f392855266ce66
+- research_bundle_sha256: d57960571fcbad25cabcf42b42f1b6fb44f96c7f7e60903b48b5a3d09c0a3009
+- raw_bid_rows: 36479
+- raw_ask_rows: 36479
+- research_bid_rows: 30119
+- research_ask_rows: 30119
+- negative_in_session_spread_rows: 0
 
 ### 2026-07
-- Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-07-2026-07-01-2026-08-01-v2', '--pattern', 'xauusd-2026-07.tar.gz', '--dir', '/tmp/tmpue3bhzaz']' returned non-zero exit status 1.
+- Status: PASS
+- raw_bundle_sha256: f664eb6c43bf8fe6254c362386a27be9cc36ab93065480a487aea84bc36bfc7e
+- research_bundle_sha256: 0b7d23f18ae68b06837da1c9750a5011e1acaf0a197207cff713ca1ddd5f8274
+- raw_bid_rows: 37739
+- raw_ask_rows: 37739
+- research_bid_rows: 31379
+- research_ask_rows: 31379
+- negative_in_session_spread_rows: 0
 
 ### 2026-08
-- Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-08-2026-08-01-2026-09-01-v2', '--pattern', 'xauusd-2026-08.tar.gz', '--dir', '/tmp/tmpkpnchcv0']' returned non-zero exit status 1.
+- Status: PASS
+- raw_bundle_sha256: 1a6b86f3f0fdf614aacc447424004582cbfbc189c0fa1dd33aed1aa2d0306a2c
+- research_bundle_sha256: bbe95b98ee29eb557d4d79f16a7f669637b1ff788b5eec3131bead4eda6fd3c6
+- raw_bid_rows: 36720
+- raw_ask_rows: 36720
+- research_bid_rows: 29100
+- research_ask_rows: 29100
+- negative_in_session_spread_rows: 0
 
 ### 2026-09
-- Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-09-2026-09-01-2026-10-01-v2', '--pattern', 'xauusd-2026-09.tar.gz', '--dir', '/tmp/tmp006dbo_u']' returned non-zero exit status 1.
+- Status: PASS
+- raw_bundle_sha256: f9b8ff2320242d8223a5bd49a28d40ce7d3f3baa617865c4906422b72d958794
+- research_bundle_sha256: 4f2799367803aec7fe385a9da9192a495e7a0a9a49cc149e31cffd395cf53043
+- raw_bid_rows: 36720
+- raw_ask_rows: 36720
+- research_bid_rows: 30209
+- research_ask_rows: 30209
+- negative_in_session_spread_rows: 0
 
 ### 2026-10
-- Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-10-2026-10-01-2026-11-01-v2', '--pattern', 'xauusd-2026-10.tar.gz', '--dir', '/tmp/tmp0xp144an']' returned non-zero exit status 1.
+- Status: PASS
+- raw_bundle_sha256: e2383d765cc03908153d9cbd8d6961665d2d9b332a611db8a335e0f497bce3ca
+- research_bundle_sha256: 170fdf5fb21fadf467ddf40631f87cdcfda389946bcfd69628eda844a5353d85
+- raw_bid_rows: 36540
+- raw_ask_rows: 36540
+- research_bid_rows: 30240
+- research_ask_rows: 30240
+- negative_in_session_spread_rows: 0
 
 ### 2026-11
 - Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-11-2026-11-01-2026-12-01-v2', '--pattern', 'xauusd-2026-11.tar.gz', '--dir', '/tmp/tmp00swb0b0']' returned non-zero exit status 1.
+- Error: ValueError: xauusd-m1-bid-2026-11-01-2026-12-01.csv: 2 out-of-session rows are not zero-volume flat candles
