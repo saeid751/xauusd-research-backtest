@@ -1,0 +1,189 @@
+# XAUUSD Research Backtest — Project Memory
+
+**Last updated:** 2026-12-09
+**Update type:** Memory consolidation mission (no data download, no merge, no main change)
+**Maintainer of this file:** Freebuff coding agent (Buffy)
+
+> Read `docs/PROJECT_CONTEXT_RECOVERY.md` before continuing work. Every claim below is labeled by evidence status.
+
+---
+
+## 1. Project goal and priorities
+
+- **Goal:** Build, verify, and archive XAUUSD (Gold vs US Dollar) M1 historical data from Dukascopy, then run auditable backtests. Bid and Ask are kept separate. Timestamps are UTC.
+- **Priorities (in order):**
+  1. Do not lose or overwrite raw data.
+  2. Verify existing GitHub Releases before any new download.
+  3. Keep `main` untouched; work only on independent branches and open PRs (never merge).
+  4. Publish nothing and download nothing without explicit user consent.
+  5. Keep tests green; never weaken tests to make them pass.
+- **Out of scope unless asked:** new pages, auth, databases, admin, heavy animation, dark mode, SEO, READMEs, deploys.
+
+---
+
+## 2. Repository and branch state
+
+- **Repository:** `saeid751/xauusd-research-backtest` (private).
+- **Working branch:** `research/backtest-and-ten-year-pipeline-2026-12-09`.
+- **Base main tip:** `e7001eb75fdbaa528ab8be14cdc34e6c14c269f5`.
+- **Current HEAD (verified local, pushed):** `7fd99754e821456d4597fbe30ddf0594f5ee19a5`.
+- **Evidence:** `git rev-parse HEAD` and `git log --oneline` run on 2026-12-09; remote fetch matched (FETCH_HEAD = same SHA). Independently verified.
+- **Other branches present (local):** `backtest/march-2026-sma-test`, `fix/extraction-qc-and-backtest-review`, `fix/good-friday-xauusd-calendar-april-2026`, `research/constructive-review-consolidated-2026-12-08`, `research/xauusd-year-2025-12_2026-11-full`, plus `freebuff/*` working branches.
+- **No remote-tracking refs** are configured in this checkout; branch list above is from local refs.
+
+---
+
+## 3. Important paths and documents
+
+| Path | Purpose |
+|---|---|
+| `docs/ASSISTANT_GLOBAL_WORK_PROTOCOL_FA.md` | **Referenced as mandatory but NOT present** in repo (HTTP 404 on GitHub). See blocker B1. |
+| `docs/DATA_POLICY.md` | Data policy, validation gates, paths. |
+| `docs/FREEBUFF_EXECUTION.md` | Safe extraction runbook (Persian). |
+| `docs/PROJECT_PLAN.md` | Plan and status checkboxes. |
+| `docs/BACKTEST_AND_TEN_YEAR_EXECUTION.md` | Backtest + ten-year extraction notes. |
+| `docs/FREEBUFF_INBOX_PROTOCOL.md` | Issue #1 handoff protocol. |
+| `reports/execution/2026-12-09-next-phase-report.md` | Previous execution report. |
+| `reports/daily/2026-12-09.md` | Today's daily report (this mission). |
+| `docs/PROJECT_CONTEXT_RECOVERY.md` | Recovery instructions for new assistants. |
+| `backtest_march_2026_report.json` | March 2026 backtest output. |
+| `market_sessions.py` | Session calendar predicates. |
+| `scripts/verify_xauusd_release_assets.py` | Independent Release verifier. |
+| `scripts/backtest_march_2026...` (via `backtest_march_2026.py`) | March 2026 backtest. |
+| `.github/workflows/xauusd-ten-year-extraction.yml` | Ten-year extraction workflow (dry-run default). |
+
+---
+
+## 4. Real data status (PASS / FAIL / NOT VERIFIED)
+
+- **Verified continuous research range:** 2025-12-01 inclusive to 2026-12-01 exclusive (12 complete months). Source: `reports/data_quality/xauusd_verified_coverage_audit_2026-12-09.md`.
+- **Immutable raw monthly Releases:** 12 months (2025-12 through 2026-11).
+- **Session-only research Releases:** 12 months (2025-12 through 2026-11).
+- **Yearly research Release:** QC_PASSED, 355,549 Bid M1 and 355,549 Ask M1 rows.
+- **March–November 2026 Releases (9 months):** status `NOT VERIFIED`. Content not downloaded or checksum-checked in this environment. Approx. size ~1 MB each, ~9 MB total (unverified exact). Tag pattern: `xauusd-data-YYYY-MM-YYYY-MM-01-YYYY-MM-01-vN`; v2 preferred where both exist.
+- **2025-01 sample:** INVALID_SAMPLE_DO_NOT_USE (20 rows, identical Bid/Ask blobs). Must not be used.
+- **2026-12:** partial-month snapshot only (Bid M1/M5, no Ask). Not a full month.
+- **2003 fragment:** separate discontinuous block; must never be concatenated as continuous.
+- **Ten-year extraction (2016-12 to 2026-12, 120 months):** NOT COMPLETE. Every month must pass QC and have a published, re-downloaded, checksum-verified immutable Release.
+
+---
+
+## 5. Code status (extraction and backtest)
+
+- **Release verifier** `scripts/verify_xauusd_release_assets.py`: GitHub API metadata/size, total size before download, download only with `--confirm-download`, skip valid files, SHA-256/size before and after, Bid/Ask separate, atomic temp+rename, JSON/CSV output.
+- **March 2026 backtest** `backtest_march_2026.py`: separate Bid/Ask input, timestamp alignment with dropped report, checksum guard in output, SL-first intrabar policy, JSON with expectancy/profit factor/drawdown/trades, reproducible, stops on incomplete/unverified data.
+- **Ten-year workflow** `.github/workflows/xauusd-ten-year-extraction.yml`: dry-run default true, reuse valid Releases, QC before publish, no re-download of PASS months, independent Bid/Ask, per-month failure visible, JSON/Step Summary. Triggers on push to working branch (path-filtered) and workflow_dispatch.
+- **PR #18 merged into working branch** (commit `9965eb9`): brings `market_sessions.py`, `package_xauusd_month.py`, `package_xauusd_quarantine.py`, `plan_xauusd_ten_year.py`, `diagnose_xauusd_session_rows.py`, `backtest_xauusd_ema_baseline.py`, `restore_xauusd_release_range.py`, `plan_months.py`, and their tests. Workflow file conflict was resolved in favor of the remote version, then dry-run/publish gates were added.
+- **No raw CSV is committed to Git.** Archives live in GitHub Releases.
+
+---
+
+## 6. Test results and limits
+
+- **Command run:** `python3 -m unittest discover -s tests -p "test_*.py"` on 2026-12-09.
+- **Result:** `Ran 91 tests in 7.080s` — `OK` (0 failures, 0 errors). Independently verified.
+- **Note:** `pytest` is not installed in this environment; tests use `unittest` and run via the standard library. Historical notes mentioning pytest are not reproducible here.
+- **Limits:** Tests use synthetic fixtures for the verifier; they do not download real Releases. The March 2026 backtest ran on real, checksum-verified data (see section 7). Other tests are structural/regression.
+
+---
+
+## 7. Backtest results (March 2026) and limits
+
+Source: `backtest_march_2026_report.json` (verified by reading the file on 2026-12-09).
+
+- Trades: 158 (long 95, short 63)
+- Wins: 52, Losses: 106, Win rate: 32.91%
+- Total PnL: -580.0 points
+- Expectancy: -3.6709 points/trade
+- Profit factor: 0.8176
+- Max drawdown: 830.0 points
+- SL hits: 106, TP hits: 52
+- Data rows per side: 38,220; common timestamps: 38,220; dropped 0/0
+- First/last UTC: 2026-03-01T00:00 to 2026-03-31T23:59
+- Checksums recorded in report (bid/ask SHA-256).
+- **Limit:** Single month, baseline EMA/SMA-style strategy, not an ICT setup. One month is not enough to claim a durable edge. Results are points, not dollars; spread embedded via Bid/Ask.
+
+---
+
+## 8. Solved and unsolved problems
+
+**Solved:**
+- Independent Release verifier with checksum/size guards and atomic download.
+- March 2026 backtest with SL-first, separate Bid/Ask, checksum guard, reproducibility.
+- Ten-year workflow with dry-run default, reuse, per-month isolation, visible failures.
+- Merge of PR #18 scripts into working branch without changing main.
+- 91 tests passing.
+
+**Unsolved:**
+- Release verification for March–November 2026 (NOT VERIFIED) — needs `--confirm-download` and user consent.
+- Root cause of GitHub Actions run #23 failure (all 2025-03..2026-11 monthly jobs failed; 2017 jobs reused release). Logs not downloaded; not guessed.
+- Ten-year extraction (120 months) not run.
+- Exact Release sizes and asset URLs not independently recorded (needs verifier run in CI or with token).
+- `docs/ASSISTANT_GLOBAL_WORK_PROTOCOL_FA.md` missing (blocker B1).
+- No GitHub API access in this environment (no token/gh CLI) (blocker B2).
+
+---
+
+## 9. Previous decisions and reasons
+
+- **Working branch only:** all changes go to `research/backtest-and-ten-year-pipeline-2026-12-09`; `main` is never modified; PRs are never merged. Reason: user mandate and data safety.
+- **Reuse existing Releases:** never re-download a month that has a valid Release. Reason: bandwidth, reproducibility, no overwrite.
+- **v2 preferred over v1** for months where both exist (2026-05..2026-11). Reason: v2 is the newer validated archive.
+- **Dry-run default** for ten-year workflow. Reason: prevent accidental large downloads.
+- **No synthetic data as real:** synthetic fixtures are test-only. Reason: avoid false market results.
+- **Atomic rename on download** (temp + rename): never leave a partial file as valid.
+- **SL-first intrabar:** when both SL and TP could hit in one bar, count SL. Reason: conservative bias.
+- **Checkpoint skip of dependencies:** after restore, reinstall from lockfile. Reason: environment constraint.
+
+---
+
+## 10. Actions forbidden without explicit user consent
+
+- Downloading real Release assets (requires `--confirm-download`).
+- Running ten-year extraction with `run_extraction=true`.
+- Publishing Releases (`publish_release=true`).
+- Pushing to `main` or merging any PR.
+- Deleting or overwriting raw data.
+- Running real 10-year extraction.
+- Claiming a month is PASS without QC + checksum verification.
+- Storing secrets/tokens/credentials in any document or commit.
+
+---
+
+## 11. Exact next step
+
+1. Obtain user consent for real Release verification (9 months, ~9 MB) and run `scripts/verify_xauusd_release_assets.py --confirm-download` in CI or with a token.
+2. Download and inspect run #23 logs to confirm the root cause (requires Actions read access).
+3. Run ten-year workflow as dry-run first (no download), review Step Summary.
+4. Only after the above, with explicit consent, run extraction for the 3 months lacking valid Releases (2025-12, 2026-01, 2026-02) after confirming no Release exists via API.
+5. Update this memory file and the daily report after each step; never mark work complete without verification.
+
+---
+
+## 12. Last update and evidence for each claim
+
+| Claim | Evidence | Verified? |
+|---|---|---|
+| HEAD = 7fd99754e821456d4597fbe30ddf0594f5ee19a5 | `git rev-parse HEAD` + fetch | Yes |
+| 91 tests, 0 fail, 0 error | `unittest discover` output | Yes |
+| March 2026 backtest numbers | `backtest_march_2026_report.json` | Yes |
+| March–Nov Releases NOT VERIFIED | No download performed; report status | Yes (by absence) |
+| Run #23 root cause unknown | API steps empty; logs not downloaded | Reported, not verified |
+| Release sizes ~9 MB total | Next-phase report estimate | Reported, not verified |
+| GitHub Actions not run after changes | No workflow_dispatch recorded locally | Reported, not verified |
+| Protocol file missing | HTTP 404 + filesystem search | Yes |
+| GitHub API access absent | curl 404 on private repo; no token/gh | Yes |
+
+---
+
+## Blockers
+
+- **B1:** `docs/ASSISTANT_GLOBAL_WORK_PROTOCOL_FA.md` is referenced as mandatory but does not exist (404). Governing rules are taken from `docs/DATA_POLICY.md`, `docs/FREEBUFF_EXECUTION.md`, `docs/PROJECT_PLAN.md`, `docs/BACKTEST_AND_TEN_YEAR_EXECUTION.md`, `docs/FREEBUFF_INBOX_PROTOCOL.md` until the file is added. If the user has it elsewhere, it must be committed before it can be followed.
+- **B2:** No GitHub token or `gh` CLI in this environment, so GitHub API queries (releases, Actions runs, logs) cannot be made. Use `cloud_git` for commit/push only. Verification of live GitHub state requires CI or a token saved as a project secret.
+- **B3:** `pytest` not installed; tests run via `unittest`. Historical "pytest" references are not reproducible here.
+
+---
+
+## Daily auto-update status
+
+See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No automated daily updater is active.** Recommended safe method: a scheduled Freebuff/ChatGPT run (or a GitHub Actions cron running a deterministic collector) that reads git state, Actions status, and reports, then updates `PROJECT_MEMORY.md` and `reports/daily/YYYY-MM-DD.md` without downloading data or merging. Activation requires user approval and a real scheduler; until then it is NOT active.
