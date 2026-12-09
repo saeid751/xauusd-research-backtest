@@ -35,6 +35,8 @@ jobs:
           mkdir -p source-april/data/raw/dukascopy/{bid,ask}
           git show "$MARCH_SHA:data/xauusd/2026/03/xauusd-m1-bid-2026-03-01-2026-04-01.csv" > source-april/data/raw/dukascopy/bid/xauusd-m1-bid-2026-03-01-2026-04-01.csv
           git show "$MARCH_SHA:data/xauusd/2026/03/xauusd-m1-ask-2026-03-01-2026-04-01.csv" > source-april/data/raw/dukascopy/ask/xauusd-m1-ask-2026-03-01-2026-04-01.csv
+          mkdir -p source-april/reports/data_quality
+          git show "$MARCH_SHA:reports/data_quality/xauusd_2026-03_qc.md" > source-april/reports/data_quality/xauusd_2026-03_qc.md
           git show "$APRIL_SHA:data/xauusd/2026/04/xauusd-m1-bid-2026-04-01-2026-05-01.csv" > source-april/data/raw/dukascopy/bid/xauusd-m1-bid-2026-04-01-2026-05-01.csv
           git show "$APRIL_SHA:data/xauusd/2026/04/xauusd-m1-ask-2026-04-01-2026-05-01.csv" > source-april/data/raw/dukascopy/ask/xauusd-m1-ask-2026-04-01-2026-05-01.csv
           mkdir -p dist
