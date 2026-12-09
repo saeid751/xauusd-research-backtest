@@ -29,7 +29,7 @@ logs/
 ## Durable remote storage
 - Each calendar month is stored as one compressed bundle attached to a GitHub Release.
 - The bundle contains exactly two raw M1 CSV files (Bid and Ask) plus `manifest.json`.
-- The manifest records file names, byte sizes, row counts, UTC bounds, SHA-256 hashes, Bid/Ask timestamp overlap and close-spread statistics. It also records session exceptions and a separate `research_eligible` flag.
+- The manifest records file names, byte sizes, row counts, UTC bounds, SHA-256 hashes, Bid/Ask timestamp overlap and close-spread statistics. New manifests also record `strict_research_eligible` and `research_readiness`; legacy manifests may predate this strict field.
 - Release tag convention: `xauusd-data-YYYY-MM-FROM-TO-v1`; asset: `xauusd-YYYY-MM.tar.gz`.
 - GitHub Actions artifacts are temporary hand-off/debug outputs only. They are never the canonical archive.
 - Raw CSVs are not committed to Git history. This avoids repository bloat and Git-history duplication.
@@ -53,6 +53,8 @@ A monthly CSV is not accepted merely because it has a header and one row. Valida
 - file size, row count and SHA-256 recorded in the manifest.
 
 The independent archive audit additionally checks duplicates, malformed rows, Bid/Ask alignment and DST-aware XAUUSD session gaps. Unclassified in-session gaps remain blockers for certification; they are not filled or invented.
+
+**Raw archive QC and strict research readiness are separate gates.** A raw bundle can pass archival QC (including the 99.5% coverage floor) while still failing the stricter research gate if even one expected session minute is absent. New manifests therefore set `strict_research_eligible=true` only when both sides have zero missing expected-session minutes, zero non-flat/positive-volume out-of-session exceptions, exact timestamp alignment and non-negative spread; otherwise `research_readiness=REVIEW_REQUIRED`. Legacy releases without the strict field are treated as legacy metadata and must be checked against the separate readiness audit before use.
 
 ## Date-window rules
 - Start is inclusive; end is exclusive.
