@@ -151,7 +151,6 @@ def build(month: str, raw_root: Path, output: Path, report: Path) -> dict:
         "research_eligible": True,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=output.parent, suffix=".tmp", delete=False) as tmp:
         temp_path = Path(tmp.name)
     try:
@@ -201,7 +200,7 @@ def build(month: str, raw_root: Path, output: Path, report: Path) -> dict:
         )
     lines += [
         "",
-        "All out-of-session rows are excluded from the derived research files. The 89 Memorial Day rows on each side are therefore excluded, not reclassified as tradable. No source rows are edited, overwritten, filled, or synthesized.",
+        "All out-of-session rows are excluded from the derived research files, including non-flat/positive-volume exceptions. No source rows are edited, overwritten, filled, or synthesized.",
         "",
         "The original raw Bid/Ask files remain byte-for-byte preserved in the separate monthly raw Release. This QC result certifies only the derived session-only dataset.",
         "",
