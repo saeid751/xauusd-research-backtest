@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from market_sessions import gap_report, session_open_minute_series
+from market_sessions import gap_report, provider_boundary_partial_m1_slots, session_open_minute_series
 
 OHLC = ["open", "high", "low", "close"]
 MIN_FULL_MONTH_ROWS = 10_000
@@ -86,7 +86,11 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     missing_open = expected_open.difference(pd.DatetimeIndex(ts))
     timestamp_index = pd.DatetimeIndex(ts)
     outside_mask = ~timestamp_index.isin(expected_open)
+    boundary_slots = provider_boundary_partial_m1_slots(lower, upper)
+    provider_boundary_mask = timestamp_index.isin(boundary_slots) & outside_mask
+    regular_outside_mask = outside_mask & ~provider_boundary_mask
     outside_session_rows = int(outside_mask.sum())
+    provider_boundary_partial_rows = int(provider_boundary_mask.sum())
     missing_steps = missing_open.to_series().diff().dt.total_seconds()
     run_ids = missing_steps.ne(60).cumsum()
     max_missing_run = int(run_ids.groupby(run_ids).size().max()) if len(run_ids) else 0
@@ -116,8 +120,8 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     # modeled tradable session.
     outside_flat_zero_volume_rows = 0
     if outside_session_rows:
-        outside_prices = prices.loc[outside_mask]
-        outside_volume = volume.loc[outside_mask]
+        outside_prices = prices.loc[regular_outside_mask]
+        outside_volume = volume.loc[regular_outside_mask]
         flat_rows = outside_prices.nunique(axis=1).eq(1)
         zero_volume_rows = outside_volume.eq(0)
         valid_outside = flat_rows & zero_volume_rows
@@ -154,6 +158,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "session_coverage_ratio": float(coverage),
         "out_of_session_rows": outside_session_rows,
         "out_of_session_flat_zero_volume_rows": outside_flat_zero_volume_rows,
+        "out_of_session_provider_boundary_partial_m1_rows": provider_boundary_partial_rows,
         "gap_analysis": gap_stats,
     }
     return frame, details
