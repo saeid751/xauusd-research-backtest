@@ -164,6 +164,42 @@ def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> d
     }
 
 
+def provider_boundary_partial_m1_slots(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.DatetimeIndex:
+    """M1 slots intersected only by a provider break beginning at second 59.
+
+    Dukascopy may publish a final partial M1 bar labelled HH:MM:00 while the
+    official break begins at HH:MM:59. Preserve that source row in raw data,
+    but exclude the overlapping minute from session-only research.
+    """
+    start = pd.Timestamp(start_utc)
+    end = pd.Timestamp(end_utc)
+    if start.tzinfo is None or end.tzinfo is None:
+        raise ValueError("boundary-slot range must be timezone-aware")
+    start = start.tz_convert("UTC")
+    end = end.tz_convert("UTC")
+    slots = []
+    for break_start, _break_end, _reason in DUKASCOPY_XAUUSD_BREAKS_2026:
+        if break_start.second == 59 and break_start.microsecond == 0 and break_start.nanosecond == 0:
+            slot = break_start.floor("min")
+            if start <= slot < end:
+                slots.append(slot)
+    return pd.DatetimeIndex(sorted(set(slots)), tz="UTC")
+
+
+def is_provider_boundary_partial_m1(timestamp: pd.Timestamp) -> bool:
+    """Whether an M1 minute-start timestamp overlaps a provider break at :59."""
+    ts = pd.Timestamp(timestamp)
+    if ts.tzinfo is None:
+        ts = ts.tz_localize("UTC")
+    else:
+        ts = ts.tz_convert("UTC")
+    if ts != ts.floor("min"):
+        return False
+    return ts in provider_boundary_partial_m1_slots(
+        ts.floor("D"), ts.floor("D") + pd.Timedelta(days=1)
+    )
+
+
 def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
     """Return expected regular-session M1 slots over [start_utc, end_utc).
 
