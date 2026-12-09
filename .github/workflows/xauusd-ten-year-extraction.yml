@@ -79,100 +79,22 @@ jobs:
         run: |
           set -euo pipefail
           for VERSION in 2 1; do
-            if [[ "$VERSION" == "2" ]]; then TAG="xauusd-data-$MONTH-$FROM-$TO-v2"; ASSET="xauusd-$MONTH-v2.tar.gz";
-            else TAG="xauusd-data-$MONTH-$FROM-$TO-v1"; ASSET="xauusd-$MONTH.tar.gz"; fi
-            if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/release.err"; then
-              HAS_ASSET=$(python -c 'import json,sys; r=json.load(open(sys.argv[1])); print("yes" if any(a["name"]==sys.argv[2] for a in r.get("assets",[])) else "no"); print("draft" if r.get("draft") else "published")' "$RUNNER_TEMP/release.json" "$ASSET")
-              if [[ "$HAS_ASSET" == 
-              gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/existing"
-              python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/existing/$ASSET"
-              echo "verified=true" >> "$GITHUB_OUTPUT"
-              echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-              echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
-              exit 0
+            if [[ "$VERSION" == "2" ]]; then
+              TAG="xauusd-data-$MONTH-$FROM-$TO-v2"
+              ASSET="xauusd-$MONTH-v2.tar.gz"
+            else
+              TAG="xauusd-data-$MONTH-$FROM-$TO-v1"
+              ASSET="xauusd-$MONTH.tar.gz"
             fi
-            grep -q "HTTP 404" "$RUNNER_TEMP/release.err" || { cat "$RUNNER_TEMP/release.err"; exit 1; }
-          done
-          echo "verified=false" >> "$GITHUB_OUTPUT"
-      - name: Extract only if neither v2 nor v1 Release exists
-        if: steps.existing.outputs.verified != 'true'
-        env:
-          FROM: ${{ matrix.from }}
-          TO: ${{ matrix.to }}
-          MONTH: ${{ matrix.label }}
-        run: |
-          set -euo pipefail
-          python scripts/download_xauusd.py --start "$FROM" --end "$TO" --sides bid ask --download-only --retries 3 --retry-delay 5 --strict
-          mkdir -p dist
-          python scripts/package_xauusd_month.py --month "$MONTH" --raw-root data/raw/dukascopy --output "dist/xauusd-$MONTH.tar.gz"
-      - name: Publish new immutable monthly Release
-        if: steps.existing.outputs.verified != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MONTH: ${{ matrix.label }}
-          FROM: ${{ matrix.from }}
-          TO: ${{ matrix.to }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="xauusd-data-$MONTH-$FROM-$TO-v1"
-          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then
-            echo "Tag exists without a verified asset; refusing overwrite/replacement." >&2
-            exit 1
-          fi
-          gh release create "$TAG" "dist/xauusd-$MONTH.tar.gz" --draft --target "$GITHUB_SHA" --title "XAUUSD $MONTH raw M1 Bid/Ask archive" --notes "Immutable raw archive, published only after strict monthly QC and manifest SHA-256 verification."
-          gh release edit "$TAG" --draft=false
-          mkdir -p "$RUNNER_TEMP/published"
-          gh release download "$TAG" --pattern "xauusd-$MONTH.tar.gz" --dir "$RUNNER_TEMP/published"
-          python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/published/xauusd-$MONTH.tar.gz"
-no\npublished' ]]; then
-                echo "Existing tag has no asset; checking the older immutable version: $TAG"
+            if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/release.err"; then
+              HAS_ASSET=$(python -c 'import json,sys; r=json.load(open(sys.argv[1])); print("yes" if any(a["name"]==sys.argv[2] for a in r.get("assets",[])) else "no")' "$RUNNER_TEMP/release.json" "$ASSET")
+              if [[ "$HAS_ASSET" != "yes" ]]; then
+                echo "Release tag has no matching asset; checking next immutable version: $TAG"
                 continue
               fi
-              if [[ "$HAS_ASSET" == 
-              gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/existing"
-              python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/existing/$ASSET"
-              echo "verified=true" >> "$GITHUB_OUTPUT"
-              echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-              echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            grep -q "HTTP 404" "$RUNNER_TEMP/release.err" || { cat "$RUNNER_TEMP/release.err"; exit 1; }
-          done
-          echo "verified=false" >> "$GITHUB_OUTPUT"
-      - name: Extract only if neither v2 nor v1 Release exists
-        if: steps.existing.outputs.verified != 'true'
-        env:
-          FROM: ${{ matrix.from }}
-          TO: ${{ matrix.to }}
-          MONTH: ${{ matrix.label }}
-        run: |
-          set -euo pipefail
-          python scripts/download_xauusd.py --start "$FROM" --end "$TO" --sides bid ask --download-only --retries 3 --retry-delay 5 --strict
-          mkdir -p dist
-          python scripts/package_xauusd_month.py --month "$MONTH" --raw-root data/raw/dukascopy --output "dist/xauusd-$MONTH.tar.gz"
-      - name: Publish new immutable monthly Release
-        if: steps.existing.outputs.verified != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MONTH: ${{ matrix.label }}
-          FROM: ${{ matrix.from }}
-          TO: ${{ matrix.to }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="xauusd-data-$MONTH-$FROM-$TO-v1"
-          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then
-            echo "Tag exists without a verified asset; refusing overwrite/replacement." >&2
-            exit 1
-          fi
-          gh release create "$TAG" "dist/xauusd-$MONTH.tar.gz" --draft --target "$GITHUB_SHA" --title "XAUUSD $MONTH raw M1 Bid/Ask archive" --notes "Immutable raw archive, published only after strict monthly QC and manifest SHA-256 verification."
-          gh release edit "$TAG" --draft=false
-          mkdir -p "$RUNNER_TEMP/published"
-          gh release download "$TAG" --pattern "xauusd-$MONTH.tar.gz" --dir "$RUNNER_TEMP/published"
-          python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/published/xauusd-$MONTH.tar.gz"
-yes\ndraft' ]]; then
-                echo "Existing candidate Release is still draft: $TAG" >&2
+              IS_DRAFT=$(python -c 'import json,sys; print("yes" if json.load(open(sys.argv[1])).get("draft") else "no")' "$RUNNER_TEMP/release.json")
+              if [[ "$IS_DRAFT" == "yes" ]]; then
+                echo "Candidate Release is still draft: $TAG" >&2
                 exit 1
               fi
               mkdir -p "$RUNNER_TEMP/existing"
@@ -186,7 +108,7 @@ yes\ndraft' ]]; then
             grep -q "HTTP 404" "$RUNNER_TEMP/release.err" || { cat "$RUNNER_TEMP/release.err"; exit 1; }
           done
           echo "verified=false" >> "$GITHUB_OUTPUT"
-      - name: Extract only if neither v2 nor v1 Release exists
+      - name: Extract only if neither v2 nor v1 Release has a usable asset
         if: steps.existing.outputs.verified != 'true'
         env:
           FROM: ${{ matrix.from }}
@@ -194,6 +116,13 @@ yes\ndraft' ]]; then
           MONTH: ${{ matrix.label }}
         run: |
           set -euo pipefail
+          for VERSION in 2 1; do
+            if [[ "$VERSION" == "2" ]]; then TAG="xauusd-data-$MONTH-$FROM-$TO-v2"; else TAG="xauusd-data-$MONTH-$FROM-$TO-v1"; fi
+            if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then
+              echo "A release tag already exists but no valid archive asset was found; refusing overwrite: $TAG" >&2
+              exit 1
+            fi
+          done
           python scripts/download_xauusd.py --start "$FROM" --end "$TO" --sides bid ask --download-only --retries 3 --retry-delay 5 --strict
           mkdir -p dist
           python scripts/package_xauusd_month.py --month "$MONTH" --raw-root data/raw/dukascopy --output "dist/xauusd-$MONTH.tar.gz"
