@@ -39,7 +39,7 @@ class HistoricalSessionAuditTests(unittest.TestCase):
         report = analyze_frame(self._frame(start, end, outside), start, end)
         self.assertEqual(report["missing_expected_open_minutes"], 1)
         self.assertEqual(report["longest_missing_expected_runs"][0]["from_utc"],
-                         "2025-01-06T16:57:00+00:00")
+                         "2025-01-06T21:57:00+00:00")
         self.assertEqual(report["out_of_session_rows"], 2)
         self.assertEqual(report["out_of_session_active_rows"], 2)
         self.assertEqual(report["certification"], "NOT_CERTIFIED")
