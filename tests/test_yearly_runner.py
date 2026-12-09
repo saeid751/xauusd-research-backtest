@@ -18,4 +18,11 @@ class YearlyRunnerTests(unittest.TestCase):
         self.assertEqual(months[-1],"2026-11")
     def test_month_bounds(self):
         self.assertEqual(tuple(str(x) for x in month_bounds("2025-12")),("2025-12-01","2026-01-01"))
+    def test_raw_v2_asset_candidates_support_both_published_names(self):
+        from scripts.run_xauusd_yearly_month import raw_asset_candidates
+        self.assertEqual(raw_asset_candidates("2026-05","xauusd-data-2026-05-2026-05-01-2026-06-01-v2"),
+                         ["xauusd-2026-05-v2.tar.gz","xauusd-2026-05.tar.gz"])
+        self.assertEqual(raw_asset_candidates("2026-03","xauusd-data-2026-03-2026-03-01-2026-04-01-v1"),
+                         ["xauusd-2026-03.tar.gz"])
+
 if __name__=="__main__": unittest.main()
