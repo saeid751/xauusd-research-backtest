@@ -161,6 +161,38 @@ def diagnose_month(month: str, a: date, b: date) -> None:
             "Record the documented provider closure; do not relax the gate.")
 
 
+def diagnose_bundle(bundle: Path, month: str, a: date, b: date, reason: str) -> None:
+    """Print the exact missing provider minutes of an archived raw month."""
+    expected = session_open_minute_series(pd.Timestamp(a, tz="UTC"), pd.Timestamp(b, tz="UTC"))
+    expected_index = expected[expected.astype(bool)].index
+    detail = {"month": month, "verification_error": reason,
+              "expected_session_minutes": int(len(expected_index)), "sides": {}}
+    with tarfile.open(bundle, "r:gz") as archive:
+        for member in archive.getmembers():
+            if not member.isfile() or not member.name.endswith(".csv"):
+                continue
+            stream = archive.extractfile(member)
+            assert stream is not None
+            frame = pd.read_csv(io.BytesIO(stream.read()))
+            ts = pd.to_datetime(pd.to_numeric(frame["timestamp"]), unit="ms", utc=True)
+            missing = expected_index.difference(pd.DatetimeIndex(ts))
+            runs = []
+            if len(missing):
+                start = previous = missing[0]
+                for value in missing[1:]:
+                    if value - previous != pd.Timedelta(minutes=1):
+                        runs.append([start.isoformat(), previous.isoformat(),
+                                     int((previous - start) / pd.Timedelta(minutes=1)) + 1])
+                        start = value
+                    previous = value
+                runs.append([start.isoformat(), previous.isoformat(),
+                             int((previous - start) / pd.Timedelta(minutes=1)) + 1])
+            detail["sides"][member.name] = {"rows": int(len(frame)),
+                                            "missing_minutes": int(len(missing)),
+                                            "missing_runs": runs[:20]}
+    print(json.dumps(detail, indent=2), flush=True)
+
+
 def ensure_raw(month: str, a: date, b: date, workspace: Path) -> dict:
     tags, assets = raw_specs(month, a, b)
     found = find_release(tags, assets)
@@ -175,7 +207,11 @@ def ensure_raw(month: str, a: date, b: date, workspace: Path) -> dict:
                     assert stream is not None
                     entries.append({"member": member.name, "bytes": member.size,
                                     "sha256": sha256_bytes(stream.read())})
-        manifest = restore_bundle(bundle, month, RAW, 10_000)
+        try:
+            manifest = restore_bundle(bundle, month, RAW, 10_000)
+        except ValueError as exc:
+            diagnose_bundle(bundle, month, a, b, str(exc))
+            raise
         return {"month": month, "raw_release": tag, "raw_asset": asset,
                 "raw_asset_bytes": bundle.stat().st_size,
                 "raw_asset_sha256": sha256_file(bundle),
