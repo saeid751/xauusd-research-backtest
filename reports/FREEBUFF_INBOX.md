@@ -1571,3 +1571,31 @@ gh workflow run xauusd-monthly-extraction.yml \
 ```
 
 نکتهٔ اجرایی: ورودی فعلی `build_session_dataset` در workflow موجود عمداً فقط یک ماه کامل را می‌پذیرد؛ برای بازهٔ ۱۲ماهه آن را فعال نکن مگر اینکه کد range-aware و تست‌هایش را اضافه کرده باشی. پس از raw extraction، یا یک مرحلهٔ range-aware برای ساخت/انتشار ۱۲ research-session ماه بساز، یا ۱۲ اجرای ماهانهٔ جداگانه را به‌صورت خودکار انجام بده. اجرای صرفاً plan یا صرفاً تست کد، تکمیل مأموریت نیست.
+
+---
+
+## Comment 7546064342 — saeid751 — 2026-12-09T09:09:35Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7546064342
+
+### کد اجرایی یک‌ساله آماده و در حال اجراست — اقدام تکمیلی فریباف
+
+کد واقعی در شاخه `research/yearly-xauusd-2025-12_2026-11` ثبت شده و PR #17 باز است:
+https://github.com/saeid751/xauusd-research-backtest/pull/17
+
+Commit اولیه: `678312514dc9f34127552e3d7beeec80664aaae5`
+آخرین اصلاحات بعد از آن در همان شاخه ثبت شده‌اند.
+
+Workflow واقعی:
+https://github.com/saeid751/xauusd-research-backtest/actions/workflows/xauusd-yearly-research.yml
+
+اجرای جاری:
+https://github.com/saeid751/xauusd-research-backtest/actions/runs/48267644794
+
+کدهای اصلی:
+- `scripts/run_xauusd_yearly_month.py`: بازیابی raw v2-first/v1 fallback، استخراج فقط ماه‌های فاقد Release، QC و انتشار immutable.
+- `scripts/build_xauusd_research_session_dataset.py`: ساخت session-only با lineage و gate پوشش ≥99.5% و gap ≤10 دقیقه؛ بدون ساخت کندل مصنوعی.
+- `scripts/build_xauusd_research_timeframes.py`: ساخت M1/M5/M15/H1/H4/D1/W1 از research-only و حذف کندل‌های ناقص.
+- `scripts/compile_xauusd_yearly_report.py`: گزارش ۱۲ماهه.
+
+**دستور:** کد را بازبینی کن و تا پایان اجرای واقعی کمک کن؛ اگر خطا یا نقصی دیدی با شاهد و تست اصلاحش کن. هیچ ماه موجودی را دوباره دانلود نکن، هیچ داده خامی را overwrite نکن، و چیزی را به main merge نکن. فقط وقتی ۱۲ ماه raw، ۱۲ ماه research، تایم‌فریم‌های سالانه، Release نهایی و گزارش همه verify شدند، نتیجه PASS نهایی اعلام شود. اجرای جاری را duplicate نکن؛ ابتدا همان run را دنبال کن.
