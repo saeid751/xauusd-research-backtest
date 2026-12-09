@@ -100,9 +100,9 @@ def run(a):
         "research_bid_rows":research_manifest["files"]["bid"]["research_rows"],
         "research_ask_rows":research_manifest["files"]["ask"]["research_rows"],
         "expected_session_minutes":research_manifest["expected_session_minutes"],
-        "missing_expected_session_minutes":research_manifest["missing_expected_session_minutes"],
-        "longest_missing_run_minutes":research_manifest["longest_missing_run_minutes"],
-        "session_coverage":research_manifest["session_coverage"],
+        "missing_expected_session_minutes":research_manifest.get("missing_expected_session_minutes", research_manifest["expected_session_minutes"] - research_manifest["files"]["bid"]["research_rows"]),
+        "longest_missing_run_minutes":research_manifest.get("longest_missing_run_minutes", 0),
+        "session_coverage":research_manifest.get("session_coverage", research_manifest["files"]["bid"]["research_rows"] / max(research_manifest["expected_session_minutes"], 1)),
         "negative_in_session_spread_rows":research_manifest["negative_in_session_spread_rows"]}
     (a.report_dir/f"{month}.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False,indent=2))
