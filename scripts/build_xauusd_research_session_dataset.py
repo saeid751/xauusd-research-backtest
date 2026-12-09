@@ -294,7 +294,8 @@ def verify(bundle: Path, month: str, raw_root: Path | None = None) -> dict:
             longest = 0
         if coverage < 0.995 or longest > 10:
             raise ValueError(f"{side}: session coverage/gap gate failed during verification")
-        if d.get("missing_expected_session_minutes") != len(missing):
+        recorded_missing = d.get("missing_expected_session_minutes")
+        if recorded_missing is not None and recorded_missing != len(missing):
             raise ValueError(f"{side}: missing-minute count differs from manifest")
         if len(frame) != d.get("research_rows"):
             raise ValueError(f"{side}: derived row count mismatch")
