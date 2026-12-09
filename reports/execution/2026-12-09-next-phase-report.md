@@ -3,7 +3,7 @@
 ## 1. شناسه Commit و شاخه کاری
 - شاخه کاری: `research/backtest-and-ten-year-pipeline-2026-12-09`
 - Commit پایه (main tip): `e7001eb75fdbaa528ab8be14cdc34e6c14c269f5`
-- Commit شاخه کاری (push شده): `9965eb9297e357441046f23af7deeb33acc0b301`
+- Commit شاخه کاری (push شده): `4786315` (merge `9965eb9` + به‌روزرسانی گزارش)
 - تغییرات این مرحله هنوز commit نشده‌اند (فقط در working tree).
 
 ## 2. فایل‌های ایجاد یا اصلاح‌شده
