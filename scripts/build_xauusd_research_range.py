@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -24,10 +25,16 @@ if str(ROOT) not in sys.path:
 OHLC = ["open", "high", "low", "close"]
 
 
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def normalize_side_frame(frame: pd.DataFrame, name: str) -> pd.DataFrame:
     if not isinstance(frame, pd.DataFrame):
         raise ValueError(f"{name}: expected a DataFrame")
     df = frame.copy()
+    if "volume" not in df.columns:
+        df["volume"] = 0
     if "timestamp" in df.columns:
         ts = pd.to_datetime(df["timestamp"], utc=True, errors="coerce")
         if ts.isna().any():
@@ -49,6 +56,19 @@ def normalize_side_frame(frame: pd.DataFrame, name: str) -> pd.DataFrame:
     if not df.index.is_monotonic_increasing:
         raise ValueError(f"{name}: timestamps not ordered")
     return df
+
+
+def _side_csv_bytes(df: pd.DataFrame) -> bytes:
+    if df is None or len(df) == 0:
+        return b"timestamp,open,high,low,close,volume\n"
+    out = pd.DataFrame()
+    out["timestamp"] = (pd.DatetimeIndex(df.index).astype("int64") // 1_000_000)
+    for c in OHLC + ["volume"]:
+        if c in df.columns:
+            out[c] = df[c].to_numpy()
+        else:
+            out[c] = 0
+    return out.to_csv(index=False).encode("utf-8")
 
 
 def _side_value(row: pd.Series) -> tuple:
@@ -80,7 +100,9 @@ def build_research_range(sources: List[Dict[str, Any]]) -> Dict[str, Any]:
         source_info.append({"name": name, "bid": bid, "ask": ask,
                             "bid_rows": len(bid), "ask_rows": len(ask),
                             "first_utc": str(bid.index[0]) if len(bid) else None,
-                            "last_utc": str(bid.index[-1]) if len(bid) else None})
+                            "last_utc": str(bid.index[-1]) if len(bid) else None,
+                            "bid_sha256": sha256_bytes(bid.to_csv().encode()) if len(bid) else None,
+                            "ask_sha256": sha256_bytes(ask.to_csv().encode()) if len(ask) else None})
 
     # Detect timestamps shared across sources
     all_bid_ts = [s["bid"].index for s in source_info]
@@ -168,6 +190,8 @@ def build_research_range(sources: List[Dict[str, Any]]) -> Dict[str, Any]:
         "sources": source_info,
         "merged_bid": merged_bid,
         "merged_ask": merged_ask,
+        "merged_bid_sha256": sha256_bytes(_side_csv_bytes(merged_bid)) if len(merged_bid) else None,
+        "merged_ask_sha256": sha256_bytes(_side_csv_bytes(merged_ask)) if len(merged_ask) else None,
         "bid_unique_timestamps": len(merged_bid),
         "ask_unique_timestamps": len(merged_ask),
         "common_timestamps": len(common),
@@ -180,6 +204,56 @@ def build_research_range(sources: List[Dict[str, Any]]) -> Dict[str, Any]:
         "overlap_note": "21-month window inside 10-year range is counted once (union of timestamps).",
     }
     return result
+
+
+def write_merged_outputs(result: Dict[str, Any], bid_output=None, ask_output=None, manifest_output=None) -> Optional[Dict[str, Any]]:
+    merged_bid = result.get("merged_bid")
+    merged_ask = result.get("merged_ask")
+    bid_bytes = _side_csv_bytes(merged_bid) if merged_bid is not None else b""
+    ask_bytes = _side_csv_bytes(merged_ask) if merged_ask is not None else b""
+    if bid_output:
+        Path(bid_output).parent.mkdir(parents=True, exist_ok=True)
+        Path(bid_output).write_bytes(bid_bytes)
+    if ask_output:
+        Path(ask_output).parent.mkdir(parents=True, exist_ok=True)
+        Path(ask_output).write_bytes(ask_bytes)
+    manifest = None
+    if manifest_output:
+        manifest = {
+            "status": "RESEARCH_RANGE_BUILT",
+            "created_at_utc": datetime.now(timezone.utc).isoformat(),
+            "sources": result.get("sources"),
+            "bid_unique_timestamps": result.get("bid_unique_timestamps"),
+            "ask_unique_timestamps": result.get("ask_unique_timestamps"),
+            "common_timestamps": result.get("common_timestamps"),
+            "bid_duplicates_removed": result.get("bid_duplicates_removed"),
+            "ask_duplicates_removed": result.get("ask_duplicates_removed"),
+            "conflict_count": result.get("conflict_count"),
+            "conflicts": result.get("conflicts"),
+            "first_utc": result.get("first_utc"),
+            "last_utc": result.get("last_utc"),
+            "columns": ["timestamp", "open", "high", "low", "close", "volume"],
+            "outputs": {},
+        }
+        if bid_output:
+            manifest["outputs"]["bid"] = {
+                "path": str(bid_output),
+                "sha256": sha256_bytes(bid_bytes),
+                "rows": len(merged_bid) if merged_bid is not None else 0,
+                "first_utc": str(merged_bid.index[0]) if merged_bid is not None and len(merged_bid) else None,
+                "last_utc": str(merged_bid.index[-1]) if merged_bid is not None and len(merged_bid) else None,
+            }
+        if ask_output:
+            manifest["outputs"]["ask"] = {
+                "path": str(ask_output),
+                "sha256": sha256_bytes(ask_bytes),
+                "rows": len(merged_ask) if merged_ask is not None else 0,
+                "first_utc": str(merged_ask.index[0]) if merged_ask is not None and len(merged_ask) else None,
+                "last_utc": str(merged_ask.index[-1]) if merged_ask is not None and len(merged_ask) else None,
+            }
+        Path(manifest_output).parent.mkdir(parents=True, exist_ok=True)
+        Path(manifest_output).write_text(json.dumps(manifest, indent=2, default=str) + "\n", encoding="utf-8")
+    return manifest
 
 
 def _load_csv(path: Path) -> pd.DataFrame:
@@ -198,6 +272,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source", action="append", default=[], help="name=path (path to dir with bid/ask csv or single csv?)")
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument("--bid-output", type=Path, default=None, help="Write merged Bid CSV")
+    ap.add_argument("--ask-output", type=Path, default=None, help="Write merged Ask CSV")
+    ap.add_argument("--manifest", type=Path, default=None, help="Write merged manifest JSON")
     args = ap.parse_args()
 
     # Minimal CLI: sources are directories containing bid/*.csv and ask/*.csv
@@ -222,6 +299,7 @@ def main() -> int:
         raise SystemExit("provide at least one --source name=path")
 
     result = build_research_range(sources)
+    manifest = write_merged_outputs(result, args.bid_output, args.ask_output, args.manifest)
     # Make serializable: drop DataFrames from JSON output (save separately)
     out = {
         "sources": result["sources"],
@@ -239,6 +317,9 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(out, indent=2, default=str) + "\n", encoding="utf-8")
     print(json.dumps({"status": "COMPLETED", "output": str(args.output),
+                      "bid_output": str(args.bid_output) if args.bid_output else None,
+                      "ask_output": str(args.ask_output) if args.ask_output else None,
+                      "manifest": str(args.manifest) if args.manifest else None,
                       "unique_bid": result["bid_unique_timestamps"],
                       "conflicts": result["conflict_count"]}, indent=2))
     return 0

@@ -70,16 +70,37 @@ def parse_csv_bytes(data: bytes, label: str) -> pd.DataFrame:
     required = {"timestamp", *OHLC, "volume"}
     if df.empty or not required.issubset(df.columns):
         raise ValueError(f"{label}: missing required columns {required}")
-    ts = pd.to_datetime(pd.to_numeric(df["timestamp"], errors="coerce"), unit="ms", utc=True, errors="coerce")
+    ts_raw = pd.to_numeric(df["timestamp"], errors="coerce")
+    if ts_raw.isna().any():
+        raise ValueError(f"{label}: invalid timestamp")
+    ts = pd.to_datetime(ts_raw, unit="ms", utc=True, errors="coerce")
     if ts.isna().any():
         raise ValueError(f"{label}: invalid timestamp")
+    # ordering must be present in the input; never sort silently
+    if not ts.is_monotonic_increasing:
+        raise ValueError(f"{label}: timestamps not ordered")
+    if ts.duplicated().any():
+        raise ValueError(f"{label}: duplicate timestamps in input")
     df = df.copy()
     df["timestamp"] = ts
     for c in OHLC + ["volume"]:
         df[c] = pd.to_numeric(df[c], errors="coerce")
     if df[OHLC + ["volume"]].isna().any().any():
         raise ValueError(f"{label}: non-numeric OHLC/volume")
-    df = df.set_index("timestamp").sort_index()
+    values = df[OHLC].to_numpy(dtype="float64")
+    if not pd.notna(values).all() or not (abs(values) < float("inf")).all():
+        raise ValueError(f"{label}: non-finite OHLC")
+    if (df[OHLC] <= 0).any().any():
+        raise ValueError(f"{label}: non-positive OHLC")
+    if (df["volume"] < 0).any() or df["volume"].isna().any():
+        raise ValueError(f"{label}: invalid volume")
+    # OHLC geometry
+    o = df["open"].astype(float); h = df["high"].astype(float)
+    l = df["low"].astype(float); c = df["close"].astype(float)
+    bad = (h < o) | (h < c) | (l > o) | (l > c) | (h < l)
+    if bad.any():
+        raise ValueError(f"{label}: invalid OHLC geometry")
+    df = df.set_index("timestamp")
     if df.index.has_duplicates:
         raise ValueError(f"{label}: duplicate timestamps in input")
     if not df.index.is_monotonic_increasing:
@@ -108,39 +129,37 @@ def load_from_bundle_dir(directory: Path) -> Tuple[pd.DataFrame, pd.DataFrame, L
     bundles = sorted(directory.glob("*.tar.gz"))
     if not bundles:
         raise ValueError(f"no .tar.gz bundles in {directory}")
+    if _verify_bundle is None:
+        raise RuntimeError("bundle verifier unavailable; cannot validate bundles")
     bid_frames, ask_frames = [], []
     info = []
     for bundle in bundles:
-        if _verify_bundle is not None:
-            try:
-                month = None
-                # infer month from filename: xauusd-YYYY-MM*.tar.gz
-                import re
-                m = re.search(r"xauusd-(\d{4}-\d{2})", bundle.name)
-                month = m.group(1) if m else None
-                if month:
-                    manifest, members = _verify_bundle(bundle, month, 10000)
-                else:
-                    manifest, members = None, None
-            except Exception:
-                manifest, members = None, None
-        else:
-            manifest, members = None, None
-
-        # fallback: read tar directly
-        with tarfile.open(bundle, "r:gz") as tf:
-            members_map = {m.name: m for m in tf.getmembers() if m.isfile()}
-            # find csvs
-            bid_name = next((n for n in members_map if n.startswith("bid/") and n.endswith(".csv")), None)
-            ask_name = next((n for n in members_map if n.startswith("ask/") and n.endswith(".csv")), None)
-            if not bid_name or not ask_name:
-                raise ValueError(f"{bundle.name}: missing bid/ask csv")
-            bid_df = parse_csv_bytes(tf.extractfile(members_map[bid_name]).read(), f"bid:{bundle.name}:{bid_name}")
-            ask_df = parse_csv_bytes(tf.extractfile(members_map[ask_name]).read(), f"ask:{bundle.name}:{ask_name}")
+        import re
+        m = re.search(r"xauusd-(\d{4}-\d{2})", bundle.name)
+        month = m.group(1) if m else None
+        if month is None:
+            raise ValueError(f"{bundle.name}: cannot infer month for validation")
+        # Fail-closed: any verification error stops the backtest
+        manifest, members = _verify_bundle(bundle, month, 10000)
+        # research_eligible already checked in verifier; double-check here
+        if manifest.get("status") != "QC_PASSED" or manifest.get("research_eligible") is not True:
+            raise ValueError(f"{bundle.name}: bundle not QC_PASSED/research_eligible")
+        # exact member names from manifest
+        bid_name = manifest["files"]["bid"]["file"]
+        ask_name = manifest["files"]["ask"]["file"]
+        bid_member = f"bid/{bid_name}"
+        ask_member = f"ask/{ask_name}"
+        if bid_member not in members or ask_member not in members:
+            raise ValueError(f"{bundle.name}: missing bid/ask member")
+        bid_df = parse_csv_bytes(members[bid_member], f"bid:{bundle.name}:{bid_member}")
+        ask_df = parse_csv_bytes(members[ask_member], f"ask:{bundle.name}:{ask_member}")
         bid_frames.append(bid_df)
         ask_frames.append(ask_df)
-        info.append({"bundle": str(bundle), "bid_rows": len(bid_df), "ask_rows": len(ask_df),
-                     "bid_sha256": sha256_file(bundle), "first_utc": str(bid_df.index[0]), "last_utc": str(bid_df.index[-1])})
+        info.append({"bundle": str(bundle), "month": month,
+                     "bid_rows": len(bid_df), "ask_rows": len(ask_df),
+                     "manifest_status": manifest.get("status"),
+                     "research_eligible": manifest.get("research_eligible"),
+                     "first_utc": str(bid_df.index[0]), "last_utc": str(bid_df.index[-1])})
     bid = pd.concat(bid_frames).sort_index()
     ask = pd.concat(ask_frames).sort_index()
     if bid.index.has_duplicates:
@@ -238,7 +257,15 @@ def main() -> int:
     # Check conflicts: same timestamp different? already aligned by ts
     # Check price conflicts across overlapping sources? handled at load (fail on dup)
 
-    # Check for duplicate timestamps within common set (none)
+    # Time gaps in common series
+    common_idx = pd.DatetimeIndex(common)
+    gaps = []
+    if len(common_idx) > 1:
+        deltas = common_idx.to_series().diff().dt.total_seconds().dropna()
+        for i, d in enumerate(deltas, start=1):
+            if d > 60:
+                gaps.append({"start": common_idx[i-1].isoformat(), "end": common_idx[i].isoformat(),
+                             "duration_seconds": float(d)})
 
     # Run strategy using ema_baseline make_signals (expects M1 DataFrames)
     # Need bid/ask as DataFrames with OHLC and timestamp index
@@ -292,6 +319,8 @@ def main() -> int:
             "bid_only_dropped": bid_only,
             "ask_only_dropped": ask_only,
             "total_dropped": bid_only + ask_only,
+            "time_gap_count": len(gaps),
+            "time_gaps": gaps,
             "first_utc": common[0].isoformat() if common else None,
             "last_utc": common[-1].isoformat() if common else None,
             "bid_content_sha256": bid_content_sha,

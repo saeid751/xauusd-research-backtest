@@ -139,7 +139,7 @@ def metrics(trades):
     if trades.empty: return {"trades":0,"win_rate":0.0,"expectancy_r":0.0,"profit_factor":0.0,"max_drawdown_r":0.0}
     r=trades["r_multiple"].astype(float)
     wins=float(r[r>0].sum()); losses=float(-r[r<0].sum())
-    equity=r.cumsum(); peak=equity.cummax(); dd=equity-peak
+    equity=r.cumsum(); peak=equity.cummax().clip(lower=0.0); dd=equity-peak
     return {"trades":int(len(r)),"win_rate":float((r>0).mean()),
             "expectancy_r":float(r.mean()),"profit_factor":float(wins/losses) if losses else (None if wins else 0.0),
             "max_drawdown_r":float(dd.min()),"net_r":float(r.sum()),

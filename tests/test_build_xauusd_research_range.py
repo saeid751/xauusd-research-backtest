@@ -64,3 +64,38 @@ class TestBuildResearchRange(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+import io as _io
+import tempfile as _tempfile
+from pathlib import Path as _Path
+from scripts.backtest_xauusd_range import parse_csv_bytes
+from scripts.build_xauusd_research_range import build_research_range, write_merged_outputs
+
+
+class TestMergedOutputUsable(unittest.TestCase):
+    def test_merged_csv_parses_and_dedups(self):
+        ts = [1000, 2000, 3000]
+        src_a = {"name": "a", "bid": make_df(ts + [4000], [1.0, 2.0, 3.0, 4.0]),
+                 "ask": make_df(ts + [4000], [1.1, 2.1, 3.1, 4.1])}
+        src_b = {"name": "b", "bid": make_df(ts, [1.0, 2.0, 3.0]),
+                 "ask": make_df(ts, [1.1, 2.1, 3.1])}
+        res = build_research_range([src_a, src_b])
+        with _tempfile.TemporaryDirectory() as td:
+            td = _Path(td)
+            bid_p = td / "bid.csv"
+            ask_p = td / "ask.csv"
+            man_p = td / "manifest.json"
+            write_merged_outputs(res, bid_p, ask_p, man_p)
+            bid_bytes = bid_p.read_bytes()
+            ask_bytes = ask_p.read_bytes()
+            bid_df = parse_csv_bytes(bid_bytes, "bid")
+            ask_df = parse_csv_bytes(ask_bytes, "ask")
+            self.assertEqual(len(bid_df), 4)
+            self.assertEqual(len(ask_df), 4)
+            # no duplicate timestamps
+            self.assertFalse(bid_df.index.has_duplicates)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -26,6 +26,18 @@ class BacktestMetricTests(unittest.TestCase):
         self.assertEqual(m["trades"],3)
         self.assertAlmostEqual(m["expectancy_r"],2.5/3)
         self.assertAlmostEqual(m["profit_factor"],6.0)
+    def test_drawdown_first_trade_negative_not_zero(self):
+        t=pd.DataFrame({"r_multiple":[-1.0],"entry_time":["2026-01-01T00:00Z"],
+                        "exit_time":["2026-01-01T00:15Z"]})
+        m=metrics(t)
+        self.assertAlmostEqual(m["max_drawdown_r"], -1.0)
+    def test_drawdown_exact_sequence(self):
+        # equity path: -1, +1, -2 ; max drawdown -3
+        t=pd.DataFrame({"r_multiple":[-1.0, 2.0, -3.0],"entry_time":["2026-01-01T00:00Z"]*3,
+                        "exit_time":["2026-01-01T00:15Z"]*3})
+        m=metrics(t)
+        self.assertAlmostEqual(m["max_drawdown_r"], -3.0)
+        self.assertAlmostEqual(m["net_r"], -2.0)
     def test_killzone_uses_new_york_dst_aware_time(self):
         self.assertTrue(in_killzone(pd.Timestamp("2026-01-05T08:00:00Z")))
         self.assertFalse(in_killzone(pd.Timestamp("2026-01-05T15:00:00Z")))

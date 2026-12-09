@@ -230,6 +230,7 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
             "spread_close_max": float(spread.max()),
         },
         "status": "QC_PASSED",
+        "research_eligible": True,
     }
     return manifest, files
 
@@ -312,6 +313,8 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         raise ValueError("Bid/Ask negative spread count does not match manifest")
     if manifest.get("status") != "QC_PASSED":
         raise ValueError("bundle is not marked QC_PASSED")
+    if manifest.get("research_eligible") is not True:
+        raise ValueError("bundle is not research_eligible")
     return manifest, members
 
 
