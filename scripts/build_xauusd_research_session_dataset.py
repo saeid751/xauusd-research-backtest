@@ -72,8 +72,8 @@ def inspect_source(path: Path, side: str, month: str, expected: pd.DatetimeIndex
     values = prices.to_numpy(dtype="float64")
     if not pd.notna(values).all() or not (abs(values) < float("inf")).all():
         raise ValueError(f"{side}: non-finite OHLC")
-    if (prices <= 0).any().any() or (volume < 0).any():
-        raise ValueError(f"{side}: non-positive OHLC or negative volume")
+    if (prices <= 0).any().any() or (volume < 0).any() or volume.isna().any() or not (volume.abs() < float("inf")).all():
+        raise ValueError(f"{side}: non-positive OHLC or invalid/non-finite/negative volume")
     bad = (
         (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
         | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
@@ -214,7 +214,7 @@ def build(month: str, raw_root: Path, output: Path, report: Path) -> dict:
     return manifest
 
 
-def verify(bundle: Path, month: str) -> dict:
+def verify(bundle: Path, month: str, raw_root: Path | None = None) -> dict:
     expected = expected_minutes(month)
     members = {}
     with tarfile.open(bundle, "r:gz") as archive:
@@ -246,6 +246,13 @@ def verify(bundle: Path, month: str) -> dict:
         payload = members.get(member_name)
         if payload is None or sha256(payload) != d.get("research_sha256") or len(payload) != d.get("research_bytes"):
             raise ValueError(f"{side}: derived CSV checksum/size mismatch")
+        if raw_root is not None:
+            raw_matches = sorted((raw_root / side).glob(f"xauusd-m1-{side}-{month}-*.csv"))
+            if len(raw_matches) != 1:
+                raise ValueError(f"{side}: expected exactly one raw source file during lineage verification")
+            raw_bytes = raw_matches[0].read_bytes()
+            if sha256(raw_bytes) != d.get("source_sha256") or len(raw_bytes) != d.get("source_bytes"):
+                raise ValueError(f"{side}: raw source checksum/size differs from derived manifest")
         frame = pd.read_csv(io.BytesIO(payload))
         ts = pd.to_datetime(pd.to_numeric(frame["timestamp"], errors="coerce"), unit="ms", utc=True)
         if ts.isna().any() or not pd.DatetimeIndex(ts).equals(expected):
@@ -272,11 +279,12 @@ def main() -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--verify-archive", type=Path)
+    parser.add_argument("--raw-root", type=Path, default=Path("data/raw/dukascopy"))
     args = parser.parse_args()
     if bool(args.output) == bool(args.verify_archive):
         parser.error("provide exactly one of --output or --verify-archive")
     if args.verify_archive:
-        result = verify(args.verify_archive, args.month)
+        result = verify(args.verify_archive, args.month, args.raw_root)
         print(json.dumps({"status": "VERIFIED", "month": args.month,
                           "research_eligible": result["research_eligible"],
                           "expected_session_minutes": result["expected_session_minutes"]}, indent=2))
