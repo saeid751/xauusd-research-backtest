@@ -94,3 +94,15 @@ All 76 active out-of-session rows occurred during 17:00–17:59 New York time. T
 6. No raw data, QC thresholds, session-calendar rules, or `main` branch files were changed by this audit.
 
 **Next safe step:** validate the historical trading schedule independently (including the daily break, Sunday open, Friday close, and US-holiday treatment) before changing `market_sessions.py` or relaxing any QC gate. After that decision is supported and tested, the two approved source windows may need one controlled re-extraction for durable, checksum-verified Release publication.
+
+
+## Independent source check (historical applicability remains unresolved)
+
+The discrepancy was checked against published Dukascopy and downloader documentation:
+
+- Dukascopy's company-news archive states that Gold (XAU/USD) was launched for **Live trading accounts on 2011-04-08**. The same notice lists summer hours as Sunday 22:00 GMT to Friday 21:00 GMT, with a daily settlement interruption from 21:00 to 22:00 GMT. This is a post-sample statement; it does not establish the 2003 or 2004 schedule. See [Dukascopy company news, 2011-04-08](https://www.dukascopy.com/swiss/english/about/ournews/news-194921).
+- Dukascopy's current JForex manual lists XAU trading hours as 18:00–17:00 in `America/New_York`, which implies the daily 17:00–18:00 New York break used by the current model. The page also carries a general disclaimer that information may be incomplete or outdated. See [Dukascopy Trading Sessions](https://wiki.dukascopy.com/en/manuals/jforex4-desktop/trading-sessions/).
+- The Dukascopy historical-data export page warns clients about changes in regular trading hours and directs them to its Trading Breaks Calendar. This confirms schedules can change, but does not provide a dated 2003/2004 XAU schedule. See [Dukascopy Historical Data Export](https://www.dukascopy.com/swiss/english/marketwatch/historical/).
+- The `dukascopy-node` CLI reference says `-utc` shifts the requested range while output timestamps remain UTC; its output-format documentation defines candle timestamps as Unix epoch milliseconds in UTC. Therefore the observed 17:00–18:00 New York bars are not explained by the CLI intentionally formatting timestamps in New York time. See [CLI reference](https://www.dukascopy-node.app/config/cli) and [output formats](https://www.dukascopy-node.app/output-formats).
+
+**Conclusion:** the official material available in this check supports the *later/current* 17:00–18:00 New York settlement break, but does not establish that it applied to the 2003–2004 archive. The 2011 live-trading launch notice also means the historical archive's pre-2011 provenance and market-session definition need clarification. Do not treat either the current calendar or a shifted calendar as historically proven. Request a dated 2003/2004 schedule or a provider explanation before changing session rules.
