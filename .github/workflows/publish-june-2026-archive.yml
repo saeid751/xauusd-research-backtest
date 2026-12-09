@@ -48,7 +48,7 @@ jobs:
             exit 1
           fi
           gh release create "$TAG" "$RUNNER_TEMP/bundle/xauusd-2026-06.tar.gz" \
-            --draft --target "$GITHUB_SHA" \
+            --draft --target main \
             --title "XAUUSD 2026-06 M1 Bid Ask raw archive" \
             --notes "Immutable raw monthly archive. Manifest status: QC_PASSED; research_eligible=true. Both Bid and Ask have 36,479 rows, 100% timestamp overlap, zero negative spreads, 99.9967% session coverage, and zero non-flat/positive-volume out-of-session rows. One expected-session minute (2026-06-19 16:59Z) is missing on both sides; the longest gap is one minute."
           gh release edit "$TAG" --draft=false
