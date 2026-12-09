@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from market_sessions import gap_report, is_expected_regular_closure, session_open_minute_series
+from market_sessions import gap_report, is_expected_regular_closure, provider_boundary_partial_m1_slots, session_open_minute_series
 
 UTC = ZoneInfo("UTC")
 
@@ -105,6 +105,15 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertEqual(int(expected.loc["2025-12-24T18:44:00Z"]), 0)
         self.assertEqual(int(expected.loc["2025-12-25T22:59:00Z"]), 0)
         self.assertEqual(int(expected.loc["2025-12-25T23:00:00Z"]), 1)
+
+    def test_november_2026_official_boundary_partial_slots_are_exact(self):
+        slots = provider_boundary_partial_m1_slots(
+            pd.Timestamp("2026-11-01T00:00:00Z"),
+            pd.Timestamp("2026-12-01T00:00:00Z"))
+        self.assertEqual(list(slots), [
+            pd.Timestamp("2026-11-26T19:29:00Z"),
+            pd.Timestamp("2026-11-27T19:44:00Z"),
+        ])
 
 
 if __name__ == "__main__":
