@@ -3,36 +3,25 @@ name: Extraction regression tests
 on:
   pull_request:
     paths:
-      - "scripts/download_xauusd.py"
-      - "scripts/plan_months.py"
-      - "scripts/validate_existing_data.py"
-      - "scripts/freebuff_xauusd_yearly.py"
-      - "scripts/package_xauusd_month.py"
-      - "scripts/diagnose_xauusd_session_rows.py"
-      - "scripts/restore_xauusd_release_range.py"
+      - "scripts/**"
+      - "tests/**"
       - "market_sessions.py"
       - "requirements.txt"
-      - ".github/workflows/xauusd-monthly-extraction.yml"
-      - "tests/**"
-      - "data/xauusd/**"
-      - "reports/data_recovery/**"
-      - ".github/workflows/test-extraction.yml"
+      - "data/calendar/**"
+      - ".github/workflows/**"
   push:
     branches:
       - main
       - "fix/**"
+      - "research/**"
     paths:
-      - "scripts/download_xauusd.py"
-      - "scripts/plan_months.py"
-      - "scripts/validate_existing_data.py"
-      - "scripts/freebuff_xauusd_yearly.py"
-      - "scripts/package_xauusd_month.py"
-      - "scripts/diagnose_xauusd_session_rows.py"
-      - "scripts/restore_xauusd_release_range.py"
-      - "market_sessions.py"
-      - ".github/workflows/xauusd-monthly-extraction.yml"
+      - "scripts/**"
       - "tests/**"
-      - ".github/workflows/test-extraction.yml"
+      - "market_sessions.py"
+      - "requirements.txt"
+      - "data/calendar/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,7 +29,7 @@ permissions:
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -56,9 +45,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+          python -m pip install pyyaml
       - name: Validate workflow YAML syntax
         run: |
-          python -m pip install pyyaml
           python - <<'PY'
           from pathlib import Path
           import yaml
@@ -66,10 +55,16 @@ jobs:
               Path(".github/workflows/test-extraction.yml"),
               Path(".github/workflows/xauusd-monthly-extraction.yml"),
               Path(".github/workflows/xauusd-sample-download.yml"),
+              Path(".github/workflows/xauusd-one-year-backtest.yml"),
+              Path(".github/workflows/xauusd-ten-year-extraction.yml"),
           ]
           for path in files:
+              if not path.is_file():
+                  raise SystemExit(f"Required workflow missing: {path}")
               yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
               print(f"YAML syntax OK: {path}")
           PY
+      - name: Compile Python sources
+        run: python -m compileall -q scripts tests market_sessions.py
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
