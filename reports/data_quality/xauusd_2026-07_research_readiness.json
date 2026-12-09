@@ -23,5 +23,22 @@
     }
   },
   "negative_spread_rows": 0,
-  "note": "Read-only audit of immutable raw Release. No prices or timestamps were modified, interpolated, or synthesized."
+  "note": "Read-only audit of immutable raw Release plus independent one-day provider check. No prices or timestamps were modified, interpolated, or synthesized.",
+  "independent_one_day_dukascopy_check": {
+    "requested_date": "2026-07-03",
+    "timeframe": "M1",
+    "sides": [
+      "bid",
+      "ask"
+    ],
+    "rows_per_side": 1019,
+    "target_minute_utc": "2026-07-03T16:59:00Z",
+    "target_minute_present_bid": false,
+    "target_minute_present_ask": false,
+    "final_observed_minutes_utc": [
+      "2026-07-03T16:57:00Z",
+      "2026-07-03T16:58:00Z"
+    ],
+    "files_temporary_only": true
+  }
 }
