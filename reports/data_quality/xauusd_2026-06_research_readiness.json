@@ -40,5 +40,11 @@
     ],
     "files_temporary_only": true
   },
-  "note": "Read-only audit of immutable raw Release plus independent one-day provider check. No prices or timestamps were modified, interpolated, or synthesized."
+  "note": "The previously missing 16:59 UTC M1 slot intersects the official Juneteenth break starting 16:59:59 UTC and is not expected to be open. The corrected strict session-only dataset passed QC.",
+  "status": "SUPERSEDED_BY_OFFICIAL_DUKASCOPY_BREAK_CALENDAR",
+  "strict_research_ready_after_correction": true,
+  "corrected_session_calendar_version": "dukascopy_xauusd_breaks_2026_v1",
+  "corrected_expected_session_minutes": 30119,
+  "corrected_missing_expected_session_minutes": [],
+  "superseded_by_research_release": "xauusd-research-session-2026-06-v1"
 }
