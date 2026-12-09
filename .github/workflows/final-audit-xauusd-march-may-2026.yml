@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - audit/final-monthly-release-certification-2026-12-09
+  pull_request:
+    branches:
+      - fix/may-2026-archive-session-exceptions
   workflow_dispatch:
 
 permissions:
