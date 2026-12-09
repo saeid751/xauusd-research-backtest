@@ -9,6 +9,7 @@ import pandas as pd
 
 from scripts.backtest_xauusd_range import (
     parse_csv_bytes, load_csv_paths, filter_range,
+    expected_month_labels, validate_month_coverage,
 )
 
 
@@ -84,6 +85,41 @@ class TestLoadCsvPaths(unittest.TestCase):
             self.assertEqual(len(df), 1)
             self.assertEqual(len(info), 1)
             self.assertIn("sha256", info[0])
+
+
+class TestCalendarMonthCoverage(unittest.TestCase):
+    def _frame(self, months):
+        index = pd.DatetimeIndex(
+            [pd.Timestamp(f"{month}-01T00:00:00Z") for month in months]
+        )
+        return pd.DataFrame({"open": [1.0] * len(index)}, index=index)
+
+    def test_exact_requested_months_pass(self):
+        start = pd.Timestamp("2025-03-01", tz="UTC")
+        end = pd.Timestamp("2025-06-01", tz="UTC")
+        months = ["2025-03", "2025-04", "2025-05"]
+        self.assertEqual(expected_month_labels(start, end), months)
+        result = validate_month_coverage(
+            self._frame(months), self._frame(months), start, end
+        )
+        self.assertTrue(result["all_months_present_on_both_sides"])
+        self.assertEqual(result["expected_months"], 3)
+
+    def test_missing_month_on_one_quote_side_fails(self):
+        start = pd.Timestamp("2025-03-01", tz="UTC")
+        end = pd.Timestamp("2025-06-01", tz="UTC")
+        bid = self._frame(["2025-03", "2025-04", "2025-05"])
+        ask = self._frame(["2025-03", "2025-05"])
+        with self.assertRaisesRegex(ValueError, "missing_ask=\\['2025-04'\\]"):
+            validate_month_coverage(bid, ask, start, end)
+
+    def test_21_month_request_rejects_only_12_month_subset(self):
+        start = pd.Timestamp("2025-03-01", tz="UTC")
+        end = pd.Timestamp("2026-12-01", tz="UTC")
+        available = pd.date_range("2025-12-01", "2026-11-01", freq="MS", tz="UTC")
+        frame = pd.DataFrame({"open": [1.0] * len(available)}, index=available)
+        with self.assertRaisesRegex(ValueError, "expected=21 months"):
+            validate_month_coverage(frame, frame, start, end)
 
 
 if __name__ == "__main__":
