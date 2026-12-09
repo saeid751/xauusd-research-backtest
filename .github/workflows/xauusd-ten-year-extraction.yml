@@ -23,7 +23,7 @@ permissions:
 
 concurrency:
   group: xauusd-ten-year-archive
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   plan:
@@ -55,6 +55,8 @@ jobs:
 
   extract:
     needs: plan
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -132,6 +134,22 @@ jobs:
           python scripts/download_xauusd.py --start "$FROM" --end "$TO" --sides bid ask --download-only --retries 3 --retry-delay 5 --strict
           mkdir -p dist
           python scripts/package_xauusd_month.py --month "$MONTH" --raw-root data/raw/dukascopy --output "dist/xauusd-$MONTH.tar.gz"
+      - name: Diagnose monthly source gaps and out-of-session rows
+        if: always()
+        continue-on-error: true
+        env:
+          MONTH: ${{ matrix.label }}
+        run: |
+          set -euo pipefail
+          python scripts/diagnose_xauusd_session_rows.py --month "$MONTH" --raw-root data/raw/dukascopy --output "reports/diagnostics/xauusd-session-$MONTH.json"
+      - name: Upload monthly QC diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-ten-year-diagnostics-${{ matrix.label }}
+          path: reports/diagnostics/xauusd-session-${{ matrix.label }}.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Publish new immutable monthly Release
         if: steps.existing.outputs.verified != 'true'
         env:
