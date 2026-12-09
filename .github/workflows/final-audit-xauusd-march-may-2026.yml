@@ -6,6 +6,7 @@ on:
       - audit/final-monthly-release-certification-2026-12-09
       - fix/may-2026-archive-session-exceptions
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - fix/may-2026-archive-session-exceptions
   workflow_dispatch:
