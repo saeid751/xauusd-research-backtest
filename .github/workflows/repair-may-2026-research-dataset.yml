@@ -6,7 +6,7 @@ on:
       - fix/may-2026-archive-session-exceptions
     paths:
       - .github/workflows/repair-may-2026-research-dataset.yml
-      - scripts/build_xauusd_research_session_dataset.py
+      - scripts/**
 
 permissions:
   contents: write
