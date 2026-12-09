@@ -45,7 +45,11 @@ def load_bundle(path: Path):
 
 def make_signals(bid: pd.DataFrame, ask: pd.DataFrame):
     mid=(bid["close"].astype(float)+ask["close"].astype(float))/2
-    m15=mid.resample("15min",label="left",closed="left").ohlc().dropna()
+    grouped=mid.resample("15min",label="left",closed="left")
+    m15=grouped.ohlc()
+    source_counts=grouped.count()
+    # Only full 15-minute bars may generate a signal; partial session-edge bars are excluded.
+    m15=m15.loc[source_counts.eq(15)].dropna()
     fast=m15["close"].ewm(span=20,adjust=False,min_periods=20).mean()
     slow=m15["close"].ewm(span=50,adjust=False,min_periods=50).mean()
     prev=(fast.shift(1)-slow.shift(1))
@@ -56,6 +60,8 @@ def make_signals(bid: pd.DataFrame, ask: pd.DataFrame):
     sig=pd.DataFrame({"signal":0,"atr":atr},index=m15.index)
     sig.loc[(prev<=0)&(curr>0),"signal"]=1
     sig.loc[(prev>=0)&(curr<0),"signal"]=-1
+    # Signal becomes actionable at the close timestamp, never at the bar's opening timestamp.
+    sig.index=sig.index+pd.Timedelta(minutes=15)
     return sig
 
 def in_killzone(ts):
@@ -72,6 +78,7 @@ def simulate(bid,ask,signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
     for i in range(1,len(idx)):
         ts=idx[i]; prev_ts=idx[i-1]
         b=bid.iloc[i]; a=ask.iloc[i]
+        closed_this_bar=False
         if position:
             side=position["side"]
             stop_hit=(float(b["low"])<=position["stop"]) if side==1 else (float(a["high"])>=position["stop"])
@@ -86,8 +93,12 @@ def simulate(bid,ask,signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
                 trades.append({**position,"exit_time":ts.isoformat(),"exit_price":exit_px,
                                "exit_reason":reason,"pnl_price":pnl,"r_multiple":r_mult})
                 position=None
+                closed_this_bar=True
+        if closed_this_bar:
+            continue
         if position is None:
-            sig=signal_map.get(prev_ts)
+            # Signal index is the completed M15 close; execution is only at that exact next M1 open.
+            sig=signal_map.get(ts)
             if not sig or int(sig["signal"])==0 or not math.isfinite(float(sig["atr"])): continue
             if not in_killzone(ts): continue
             day=ts.tz_convert(NY).date().isoformat()
@@ -101,8 +112,20 @@ def simulate(bid,ask,signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
             target=entry+risk*target_r*side
             position={"side":side,"entry_time":ts.isoformat(),"entry_price":entry,
                       "stop":stop,"target":target,"risk_per_unit":risk,
-                      "signal_bar":prev_ts.isoformat(),"atr":atr}
+                      "signal_bar":(ts-pd.Timedelta(minutes=15)).isoformat(),"atr":atr}
             day_counts[day]=day_counts.get(day,0)+1
+            # The entry M1 bar itself can hit the stop or target; apply the same stop-first rule.
+            stop_hit=(float(b["low"])<=stop) if side==1 else (float(a["high"])>=stop)
+            target_hit=(float(b["high"])>=target) if side==1 else (float(a["low"])<=target)
+            if stop_hit or target_hit:
+                reason="stop" if stop_hit else "target"
+                raw_exit=stop if stop_hit else target
+                exit_px=raw_exit-(slippage if side==1 else -slippage)
+                pnl=(exit_px-entry)*side
+                trades.append({**position,"exit_time":ts.isoformat(),"exit_price":exit_px,
+                               "exit_reason":reason,"pnl_price":pnl,
+                               "r_multiple":pnl/risk})
+                position=None
     if position:
         ts=idx[-1]; px=float(bid.iloc[-1]["close"] if position["side"]==1 else ask.iloc[-1]["close"])
         px -= slippage if position["side"]==1 else -slippage
@@ -118,7 +141,7 @@ def metrics(trades):
     wins=float(r[r>0].sum()); losses=float(-r[r<0].sum())
     equity=r.cumsum(); peak=equity.cummax(); dd=equity-peak
     return {"trades":int(len(r)),"win_rate":float((r>0).mean()),
-            "expectancy_r":float(r.mean()),"profit_factor":float(wins/losses) if losses else (float("inf") if wins else 0.0),
+            "expectancy_r":float(r.mean()),"profit_factor":float(wins/losses) if losses else (None if wins else 0.0),
             "max_drawdown_r":float(dd.min()),"net_r":float(r.sum()),
             "median_r":float(r.median()),"average_hold_minutes":float(
                 (pd.to_datetime(trades["exit_time"])-pd.to_datetime(trades["entry_time"])).dt.total_seconds().mean()/60)}
