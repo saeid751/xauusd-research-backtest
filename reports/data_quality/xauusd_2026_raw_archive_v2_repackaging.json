@@ -73,6 +73,36 @@
       "asset_size": 994700,
       "asset_sha256": "f9b8ff2320242d8223a5bd49a28d40ce7d3f3baa617865c4906422b72d958794",
       "research_release": "xauusd-research-session-2026-09-v2"
+    },
+    {
+      "month": "2026-10",
+      "bid_rows": 36540,
+      "ask_rows": 36540,
+      "expected_session_minutes": 30240,
+      "missing_expected_minutes": 0,
+      "nonflat_out_of_session_exceptions": 0,
+      "provider_boundary_partial_m1_rows": 0,
+      "strict_research_eligible": true,
+      "release_tag": "xauusd-data-2026-10-2026-10-01-2026-11-01-v2",
+      "asset": "xauusd-2026-10-v2.tar.gz",
+      "asset_size": 994952,
+      "asset_sha256": "e2383d765cc03908153d9cbd8d6961665d2d9b332a611db8a335e0f497bce3ca",
+      "research_release": "xauusd-research-session-2026-10-v1"
+    },
+    {
+      "month": "2026-11",
+      "bid_rows": 36825,
+      "ask_rows": 36825,
+      "expected_session_minutes": 28753,
+      "missing_expected_minutes": 0,
+      "nonflat_out_of_session_exceptions": 0,
+      "provider_boundary_partial_m1_rows": 2,
+      "strict_research_eligible": true,
+      "release_tag": "xauusd-data-2026-11-2026-11-01-2026-12-01-v2",
+      "asset": "xauusd-2026-11-v2.tar.gz",
+      "asset_size": 1032273,
+      "asset_sha256": "d15d0f13f42efff8fabd871db4be07362b8d302516b584af4debed67f866f34c",
+      "research_release": "xauusd-research-session-2026-11-v1"
     }
   ]
 }
