@@ -21,7 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from market_sessions import gap_report, session_open_minute_series
+from market_sessions import (
+    gap_report, session_open_minute_series,
+    is_provider_break_start_timestamp, is_us_holiday_close_boundary,
+)
 
 OHLC = ["open", "high", "low", "close"]
 MIN_FULL_MONTH_ROWS = 10_000
