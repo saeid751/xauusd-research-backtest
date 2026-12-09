@@ -4,6 +4,7 @@ import csv
 import hashlib
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -101,6 +102,28 @@ class MonthlyBundleTests(unittest.TestCase):
                 frame.to_csv(path, index=False)
                 with self.assertRaisesRegex(ValueError, "not zero-volume flat candles"):
                     package.inspect_csv(path, "2025-01", "bid")
+
+
+    def test_exact_provider_boundary_partial_m1_is_preserved_in_raw_archive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = self.write_side(root, "bid", include_out_of_session_flat=True)
+            frame = pd.read_csv(path)
+            outside_ts = int(pd.Timestamp("2025-01-04T12:00:00Z").timestamp() * 1000)
+            row_mask = frame["timestamp"].eq(outside_ts)
+            frame.loc[row_mask, "open"] = 2600.0
+            frame.loc[row_mask, "high"] = 2600.2
+            frame.loc[row_mask, "low"] = 2599.9
+            frame.loc[row_mask, "close"] = 2600.1
+            frame.loc[row_mask, "volume"] = 1
+            frame.to_csv(path, index=False)
+            boundary_slot = pd.DatetimeIndex(["2025-01-04T12:00:00Z"])
+            with patch.object(package, "provider_boundary_partial_m1_slots",
+                              return_value=boundary_slot):
+                _frame, detail = package.inspect_csv(path, "2025-01", "bid")
+            self.assertEqual(detail["out_of_session_provider_boundary_partial_m1_rows"], 1)
+            self.assertEqual(detail["out_of_session_flat_zero_volume_rows"], 0)
+
 
     def test_restore_refuses_to_overwrite_different_raw_file(self):
         with tempfile.TemporaryDirectory() as temp:
