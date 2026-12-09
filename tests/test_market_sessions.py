@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime
+from datetime import datetime, date
 from zoneinfo import ZoneInfo
 
 import pandas as pd
