@@ -131,13 +131,15 @@ jobs:
         run: |
           TAG=xauusd-backtest-2025-12-2026-11-v1
           ASSET=xauusd-backtest-2025-12-2026-11-v1.tar.gz
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            mkdir -p verify
-            gh release download "$TAG" --pattern "$ASSET" --dir verify
-            python scripts/build_xauusd_research_timeframes.py --input-dir monthly --output-dir dist/backtest --report reports/yearly/timeframes.md --verify-archive "verify/$ASSET"
-          else
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" "dist/backtest/$ASSET" --title "XAUUSD one-year backtest dataset 2025-12 to 2026-11" --notes "Immutable session-only M1/M5/M15/H1/H4/D1/W1 Bid/Ask datasets with source lineage, SHA-256, coverage and gap QC."
           fi
+          mkdir -p verify-published
+          gh release download "$TAG" --pattern "$ASSET" --dir verify-published
+          python scripts/build_xauusd_research_timeframes.py --input-dir monthly --output-dir dist/backtest --report reports/yearly/timeframes.md --verify-archive "verify-published/$ASSET"
+          LOCAL_SHA=$(sha256sum "dist/backtest/$ASSET" | cut -d' ' -f1)
+          REMOTE_SHA=$(sha256sum "verify-published/$ASSET" | cut -d' ' -f1)
+          test "$LOCAL_SHA" = "$REMOTE_SHA"
       - name: Upload annual build evidence
         uses: actions/upload-artifact@v4
         with:
