@@ -66,8 +66,8 @@ def us_federal_holidays(year: int) -> set[date]:
         _last_weekday(year, 5, 0),         # Memorial Day
         date(year, 7, 4),
         _nth_weekday(year, 9, 0, 1),       # Labor Day
-        _nth_weekday(year, 10, 0, 2),      # Columbus Day
-        date(year, 11, 11),                # Veterans Day
+        # Columbus Day and Veterans Day are intentionally not OPM-proxied:
+        # XAU/USD provider schedule/data show regular Gold trading on these dates.
         _nth_weekday(year, 11, 3, 4),      # Thanksgiving
         date(year, 12, 25),
     }
