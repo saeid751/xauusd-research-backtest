@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - research/backtest-and-ten-year-pipeline-2026-12-09
+    paths:
+      - scripts/backtest_xauusd_ema_baseline.py
+      - .github/workflows/xauusd-one-year-backtest.yml
   workflow_dispatch:
     inputs:
       release_tag:
@@ -12,7 +15,7 @@ on:
         default: "xauusd-year-2025-12_2026-12-v1"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   backtest:
@@ -46,3 +49,18 @@ jobs:
             reports/backtests/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Commit backtest report and trade ledger to the working branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtests/xauusd_ema_baseline_2025-12_2026-11.json reports/backtests/xauusd_ema_baseline_2025-12_2026-11.trades.csv
+          if git diff --cached --quiet; then
+            echo "Backtest outputs already match the committed report."
+          else
+            git commit -m "backtest: record one-year EMA baseline results"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
