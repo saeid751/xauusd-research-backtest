@@ -117,6 +117,50 @@ def session_specs(month: str):
             [f"xauusd-{month}-session-research-v2.tar.gz", f"xauusd-{month}-session-research.tar.gz"])
 
 
+def diagnose_month(month: str, a: date, b: date) -> None:
+    """Fail with the exact missing provider minutes instead of guessing a closure."""
+    expected = session_open_minute_series(pd.Timestamp(a, tz="UTC"), pd.Timestamp(b, tz="UTC"))
+    expected_index = expected[expected.astype(bool)].index
+    reports = {}
+    failed = False
+    for side in ("bid", "ask"):
+        matches = sorted((RAW / side).glob(f"xauusd-m1-{side}-{month}-*.csv"))
+        if len(matches) != 1:
+            raise RuntimeError(f"{month} {side}: expected exactly one raw CSV, found {len(matches)}")
+        frame = pd.read_csv(matches[0])
+        ts = pd.to_datetime(pd.to_numeric(frame["timestamp"]), unit="ms", utc=True)
+        present = pd.DatetimeIndex(ts)
+        missing = expected_index.difference(present)
+        runs = []
+        if len(missing):
+            failed = True
+            start = previous = missing[0]
+            for value in missing[1:]:
+                if value - previous != pd.Timedelta(minutes=1):
+                    runs.append([start.isoformat(), previous.isoformat(),
+                                 int((previous - start) / pd.Timedelta(minutes=1)) + 1])
+                    start = value
+                previous = value
+            runs.append([start.isoformat(), previous.isoformat(),
+                         int((previous - start) / pd.Timedelta(minutes=1)) + 1])
+        reports[side] = {"rows": int(len(frame)), "expected": int(len(expected_index)),
+                         "missing_minutes": int(len(missing)), "missing_runs": runs[:20]}
+    frame = pd.read_csv(sorted((RAW / "bid").glob(f"xauusd-m1-bid-{month}-*.csv"))[0])
+    ts = pd.to_datetime(pd.to_numeric(frame["timestamp"]), unit="ms", utc=True)
+    outside = ~ts.isin(expected_index)
+    flat = frame[OHLC].apply(pd.to_numeric, errors="coerce").nunique(axis=1).eq(1)
+    zero_volume = pd.to_numeric(frame["volume"], errors="coerce").eq(0)
+    nonflat = int((outside & ~(flat & zero_volume)).sum())
+    print(json.dumps({"month": month, "expected_session_minutes": int(len(expected_index)),
+                      "sides": reports, "out_of_session_non_flat_rows": nonflat}, indent=2),
+          flush=True)
+    if failed or nonflat:
+        raise RuntimeError(
+            f"{month}: the provider calendar does not match the source data "
+            f"(missing expected minutes or {nonflat} non-flat out-of-session rows). "
+            "Record the documented provider closure; do not relax the gate.")
+
+
 def ensure_raw(month: str, a: date, b: date, workspace: Path) -> dict:
     tags, assets = raw_specs(month, a, b)
     found = find_release(tags, assets)
@@ -143,6 +187,7 @@ def ensure_raw(month: str, a: date, b: date, workspace: Path) -> dict:
     print(f"{month}: no raw Release; extracting from Dukascopy", flush=True)
     run([sys.executable, "scripts/download_xauusd.py", "--start", a.isoformat(), "--end", b.isoformat(),
          "--sides", "bid", "ask", "--download-only", "--strict"])
+    diagnose_month(month, a, b)
     DIST.mkdir(exist_ok=True)
     bundle = DIST / f"xauusd-{month}.tar.gz"
     run([sys.executable, "scripts/package_xauusd_month.py", "--month", month,
