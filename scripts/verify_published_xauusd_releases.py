@@ -19,7 +19,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 def audit_tar(path, expected):
-    hashes, names, manifests = set(), [], 0
+    hashes, names, manifests, member_info = set(), [], [], []
     with tarfile.open(path, "r:gz") as tar:
         for member in tar.getmembers():
             if not member.isfile() or member.name.startswith("/") or ".." in Path(member.name).parts:
@@ -31,16 +31,19 @@ def audit_tar(path, expected):
             if stream is None:
                 raise RuntimeError("unreadable tar member: " + member.name)
             payload = stream.read()
-            hashes.add(digest(payload))
+            member_hash = digest(payload)
+            hashes.add(member_hash)
+            member_info.append({"name": member.name, "bytes": len(payload), "sha256": member_hash})
             if Path(member.name).name == "manifest.json":
-                json.loads(payload.decode("utf-8"))
-                manifests += 1
+                manifests.append(json.loads(payload.decode("utf-8")))
     missing = expected - hashes
     if missing:
-        raise RuntimeError("CSV payload hashes missing from archive: " + repr(sorted(missing)))
+        raise RuntimeError("CSV payload hashes missing: " + repr(sorted(missing))
+                           + "; actual_members=" + json.dumps(member_info, ensure_ascii=False)
+                           + "; manifests=" + json.dumps(manifests, ensure_ascii=False))
     if not manifests:
         raise RuntimeError("manifest.json missing")
-    return {"members": names, "manifest_count": manifests, "expected_csv_hashes_found": sorted(expected)}
+    return {"members": member_info, "manifest_count": len(manifests), "expected_csv_hashes_found": sorted(expected)}
 
 def audit_release(spec, dest):
     release = json.loads(run("gh","api",f"repos/{REPOSITORY}/releases/tags/{spec['tag']}"))
