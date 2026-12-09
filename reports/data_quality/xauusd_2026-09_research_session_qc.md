@@ -1,6 +1,6 @@
 # XAUUSD September 2026 session-only research QC
 
-<badge>QC_PASSED</badge>
+**QC_PASSED**
 
 ## Result
 
