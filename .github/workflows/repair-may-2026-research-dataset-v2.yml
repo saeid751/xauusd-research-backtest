@@ -100,5 +100,7 @@ jobs:
             echo "QC report already matches the branch; no commit needed." >> "$GITHUB_STEP_SUMMARY"
           else
             git commit -m "Record verified May 2026 session-only research QC"
+            git fetch origin fix/may-2026-archive-session-exceptions
+            git rebase origin/fix/may-2026-archive-session-exceptions
             git push origin HEAD:fix/may-2026-archive-session-exceptions
           fi
