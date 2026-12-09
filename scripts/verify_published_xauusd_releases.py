@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Independent read-only audit of published XAUUSD monthly Release assets."""
 from __future__ import annotations
-import csv, hashlib, io, json, math, os, subprocess, tarfile, tempfile
+import csv, hashlib, io, json, math, os, subprocess, sys, tarfile, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import pandas as pd
 from market_sessions import session_open_minute_series
