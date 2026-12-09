@@ -126,22 +126,37 @@ def audit_tar(path, spec):
 
     manifest = manifests[0]
     if manifest.get("instrument") != "XAUUSD" or manifest.get("timeframe") != "M1":
-        raise RuntimeError(f"manifest instrument/timeframe mismatch: {manifest}")
+        raise RuntimeError("manifest instrument/timeframe mismatch")
     if manifest.get("month") != month_key:
         raise RuntimeError(f"manifest month mismatch: {manifest.get('month')} != {month_key}")
-    if manifest.get("dataset_type") != spec["dataset_type"]:
-        raise RuntimeError(f"manifest dataset_type mismatch: {manifest.get('dataset_type')} != {spec['dataset_type']}")
+    files = manifest.get("files", {})
     if spec["dataset_type"] == "research_session_only":
-        if manifest.get("research_eligible") is not True and manifest.get("status") != "QC_PASSED":
-            raise RuntimeError("May research manifest is not marked eligible/QC_PASSED")
-        files = manifest.get("files",{})
-        for side, rows in (("bid",bid),("ask",ask)):
-            expected_hash = digest(member_info[bid_names[0] if side=="bid" else ask_names[0]]["payload"])
-            file_meta = files.get(side,{})
-            if file_meta.get("research_sha256") != expected_hash or file_meta.get("research_rows") != len(rows):
+        if manifest.get("dataset_type") != "research_session_only" or manifest.get("research_eligible") is not True or manifest.get("status") != "QC_PASSED":
+            raise RuntimeError("May research manifest is not explicitly QC_PASSED and research_eligible")
+        for side, rows, name in (("bid",bid,bid_names[0]),("ask",ask,ask_names[0])):
+            payload = member_info[name]["payload"]
+            meta = files.get(side,{})
+            if meta.get("research_sha256") != digest(payload) or meta.get("research_rows") != len(rows) or meta.get("research_bytes") != len(payload):
                 raise RuntimeError(f"manifest {side} research lineage mismatch")
-        if manifest.get("expected_session_minutes") != spec["expected_session_minutes"] or manifest.get("missing_expected_session_minutes") != 0:
-            raise RuntimeError("May research manifest session totals mismatch")
+        if manifest.get("expected_session_minutes") != spec["expected_session_minutes"] or manifest.get("missing_expected_session_minutes") != 0 or manifest.get("bid_ask_timestamp_alignment_ratio") != 1:
+            raise RuntimeError("May research manifest session/alignment totals mismatch")
+    else:
+        if manifest.get("status") != "QC_PASSED":
+            raise RuntimeError("raw archive manifest is not QC_PASSED")
+        for side, rows, name in (("bid",bid,bid_names[0]),("ask",ask,ask_names[0])):
+            payload = member_info[name]["payload"]
+            meta = files.get(side,{})
+            if meta.get("sha256") != digest(payload) or meta.get("rows") != len(rows) or meta.get("bytes") != len(payload):
+                raise RuntimeError(f"manifest {side} raw file lineage mismatch")
+            for key, expected in (("expected_open_minutes",spec["expected_session_minutes"]),
+                                  ("missing_expected_open_minutes",spec["missing_expected_minutes"]),
+                                  ("out_of_session_rows",spec["out_of_session_rows"]),
+                                  ("out_of_session_flat_zero_volume_rows",spec["out_of_session_rows"])):
+                if meta.get(key) != expected:
+                    raise RuntimeError(f"manifest {side} {key}={meta.get(key)} != independently calculated {expected}")
+        pair = manifest.get("bid_ask",{})
+        if pair.get("common_timestamps") != len(bid_ts) or pair.get("negative_spread_rows") != 0 or pair.get("timestamp_match_ratio") != 1:
+            raise RuntimeError("raw manifest Bid/Ask alignment/spread metadata mismatch")
 
     return {
       "members":[{"name":n,"bytes":member_info[n]["bytes"],"sha256":member_info[n]["sha256"]} for n in names],
