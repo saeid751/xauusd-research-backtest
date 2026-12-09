@@ -68,3 +68,11 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 - Never forward-fill missing prices or synthesize candles.
 - Preserve Bid and Ask separately; execution-side pricing and spread are modeled later without double-counting.
 - No strategy backtest is certified until data coverage, gap classification, Bid/Ask integrity and resampling have passed review.
+
+## Session-only research dataset (derived; raw remains immutable)
+- Raw monthly Release assets are immutable source evidence. Do not edit or delete out-of-session source rows to make a raw archive pass QC.
+- For strategy research, build a separate session-only dataset with `scripts/build_xauusd_research_session_dataset.py`. It retains only timestamps in the DST-aware Dukascopy XAUUSD expected-session calendar; this excludes weekend/maintenance flat placeholders and any non-flat/positive-volume rows recorded outside the modeled session.
+- The builder requires complete expected-session minute coverage, valid OHLC/volume, exact Bid/Ask timestamp alignment, and no negative in-session Ask-minus-Bid spread. It never fills or synthesizes missing bars.
+- The derived archive has its own manifest, checksums, and QC report. Its `research_eligible=true` applies only to the derived session-only dataset; it does not change the status or bytes of the raw source Release.
+- If any expected session minute is missing, derivation fails and the month remains blocked pending separate investigation. Do not relax the calendar or coverage thresholds to force a pass.
+- Raw and derived assets must remain separately named and separately verifiable; never replace the raw Release with the derived dataset.
