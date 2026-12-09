@@ -1,0 +1,130 @@
+name: XAUUSD ten-year monthly extraction and immutable archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "UTC first month, inclusive (exactly 120 months)"
+        required: true
+        default: "2016-12-01"
+      end:
+        description: "UTC first month after the range (exactly 120 months)"
+        required: true
+        default: "2026-12-01"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xauusd-ten-year-archive
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Regression tests and exact 120-month plan
+        id: plan
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          python -m unittest discover -s tests -v
+          MATRIX=$(python scripts/plan_xauusd_ten_year.py --start "$START" --end "$END")
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "$MATRIX" > ten_year_month_plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-ten-year-month-plan
+          path: ten_year_month_plan.json
+          retention-days: 7
+
+  extract:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Reuse the highest valid immutable raw Release (v2 first)
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ matrix.label }}
+          FROM: ${{ matrix.from }}
+          TO: ${{ matrix.to }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for VERSION in 2 1; do
+            if [[ "$VERSION" == "2" ]]; then TAG="xauusd-data-$MONTH-$FROM-$TO-v2"; ASSET="xauusd-$MONTH-v2.tar.gz";
+            else TAG="xauusd-data-$MONTH-$FROM-$TO-v1"; ASSET="xauusd-$MONTH.tar.gz"; fi
+            if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/release.err"; then
+              if ! python -c 'import json,sys; r=json.load(open(sys.argv[1])); raise SystemExit(0 if any(a["name"]==sys.argv[2] for a in r.get("assets",[])) and not r.get("draft") else 1)' "$RUNNER_TEMP/release.json" "$ASSET"; then
+                echo "Release exists but is draft or asset missing: $TAG" >&2
+                exit 1
+              fi
+              mkdir -p "$RUNNER_TEMP/existing"
+              gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/existing"
+              python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/existing/$ASSET"
+              echo "verified=true" >> "$GITHUB_OUTPUT"
+              echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+              echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            grep -q "HTTP 404" "$RUNNER_TEMP/release.err" || { cat "$RUNNER_TEMP/release.err"; exit 1; }
+          done
+          echo "verified=false" >> "$GITHUB_OUTPUT"
+      - name: Extract only if neither v2 nor v1 Release exists
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          FROM: ${{ matrix.from }}
+          TO: ${{ matrix.to }}
+          MONTH: ${{ matrix.label }}
+        run: |
+          set -euo pipefail
+          python scripts/download_xauusd.py --start "$FROM" --end "$TO" --sides bid ask --download-only --retries 3 --retry-delay 5 --strict
+          mkdir -p dist
+          python scripts/package_xauusd_month.py --month "$MONTH" --raw-root data/raw/dukascopy --output "dist/xauusd-$MONTH.tar.gz"
+      - name: Publish new immutable monthly Release
+        if: steps.existing.outputs.verified != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ matrix.label }}
+          FROM: ${{ matrix.from }}
+          TO: ${{ matrix.to }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-$MONTH-$FROM-$TO-v1"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag exists without a verified asset; refusing overwrite/replacement." >&2
+            exit 1
+          fi
+          gh release create "$TAG" "dist/xauusd-$MONTH.tar.gz" --draft --target "$GITHUB_SHA" --title "XAUUSD $MONTH raw M1 Bid/Ask archive" --notes "Immutable raw archive, published only after strict monthly QC and manifest SHA-256 verification."
+          gh release edit "$TAG" --draft=false
+          mkdir -p "$RUNNER_TEMP/published"
+          gh release download "$TAG" --pattern "xauusd-$MONTH.tar.gz" --dir "$RUNNER_TEMP/published"
+          python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/published/xauusd-$MONTH.tar.gz"
