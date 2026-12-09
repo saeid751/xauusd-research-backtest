@@ -6,6 +6,9 @@ on:
       - research/backtest-and-ten-year-pipeline-2026-12-09
     paths:
       - scripts/plan_xauusd_ten_year.py
+      - scripts/diagnose_xauusd_session_rows.py
+      - market_sessions.py
+      - tests/test_market_sessions.py
       - .github/workflows/xauusd-ten-year-extraction.yml
   workflow_dispatch:
     inputs:
@@ -79,7 +82,7 @@ jobs:
       - name: Reuse the highest valid immutable raw Release (v2 first)
         id: existing
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MONTH: ${{ matrix.label }}
           FROM: ${{ matrix.from }}
           TO: ${{ matrix.to }}
@@ -153,7 +156,7 @@ jobs:
       - name: Publish new immutable monthly Release
         if: steps.existing.outputs.verified != 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MONTH: ${{ matrix.label }}
           FROM: ${{ matrix.from }}
           TO: ${{ matrix.to }}
