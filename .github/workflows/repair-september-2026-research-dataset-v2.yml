@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/september-2026-archive-session-exceptions
+      - fix/may-2026-archive-session-exceptions
     paths:
       - .github/workflows/repair-september-2026-research-dataset-v2.yml
       - scripts/**
@@ -26,7 +26,7 @@ jobs:
       - name: Checkout repair branch
         uses: actions/checkout@v4
         with:
-          ref: fix/september-2026-archive-session-exceptions
+          ref: fix/may-2026-archive-session-exceptions
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
