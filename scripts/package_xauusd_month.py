@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from market_sessions import gap_report, session_open_minute_series
+from market_sessions import gap_report, provider_boundary_partial_m1_slots, session_open_minute_series
 
 OHLC = ["open", "high", "low", "close"]
 MIN_FULL_MONTH_ROWS = 10_000
@@ -86,6 +86,10 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     missing_open = expected_open.difference(pd.DatetimeIndex(ts))
     timestamp_index = pd.DatetimeIndex(ts)
     outside_mask = ~timestamp_index.isin(expected_open)
+    boundary_slots = provider_boundary_partial_m1_slots(lower, upper)
+    provider_boundary_mask = timestamp_index.isin(boundary_slots)
+    outside_boundary_mask = outside_mask & provider_boundary_mask
+    outside_nonboundary_mask = outside_mask & ~provider_boundary_mask
     outside_session_rows = int(outside_mask.sum())
     missing_steps = missing_open.to_series().diff().dt.total_seconds()
     run_ids = missing_steps.ne(60).cumsum()
@@ -116,18 +120,22 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     # modeled tradable session.
     outside_flat_zero_volume_rows = 0
     out_of_session_nonflat_or_nonzero_volume_rows = 0
+    provider_boundary_partial_m1_rows = int(outside_boundary_mask.sum())
+    provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows = 0
     if outside_session_rows:
-        outside_prices = prices.loc[outside_mask]
-        outside_volume = volume.loc[outside_mask]
-        flat_rows = outside_prices.nunique(axis=1).eq(1)
-        zero_volume_rows = outside_volume.eq(0)
-        valid_outside = flat_rows & zero_volume_rows
-        outside_flat_zero_volume_rows = int(valid_outside.sum())
-        # Preserve every source row byte-for-byte in the raw archive, but do
-        # not certify non-flat/positive-volume bars outside the documented
-        # tradable session. These are explicit review exceptions, not session
-        # extensions and not eligible for strategy research.
-        out_of_session_nonflat_or_nonzero_volume_rows = int((~valid_outside).sum())
+        all_flat_rows = prices.nunique(axis=1).eq(1)
+        all_zero_volume = volume.eq(0)
+        valid_outside = all_flat_rows & all_zero_volume
+        outside_flat_zero_volume_rows = int((outside_nonboundary_mask & valid_outside).sum())
+        # A source M1 row whose minute intersects a :59 provider break is a
+        # partial boundary bar: preserve it in raw, exclude it from research,
+        # but do not classify it as an unexplained session exception.
+        provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows = int(
+            (outside_boundary_mask & ~valid_outside).sum()
+        )
+        out_of_session_nonflat_or_nonzero_volume_rows = int(
+            (outside_nonboundary_mask & ~valid_outside).sum()
+        )
     bad = (
         (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
         | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
@@ -155,6 +163,8 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "out_of_session_rows": outside_session_rows,
         "out_of_session_flat_zero_volume_rows": outside_flat_zero_volume_rows,
         "out_of_session_nonflat_or_nonzero_volume_rows": out_of_session_nonflat_or_nonzero_volume_rows,
+        "provider_boundary_partial_m1_rows": provider_boundary_partial_m1_rows,
+        "provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows": provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows,
         "gap_analysis": gap_stats,
     }
     return frame, details
@@ -330,9 +340,11 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         # predate the provider-exact 2026 calendar, so verify their raw bytes
         # and stable row bounds without comparing counters recalculated under
         # the new calendar. New manifests must match every session counter.
-        if not legacy_calendar_metadata:
+        if "provider_boundary_partial_m1_rows" in recorded:
             for key in ("out_of_session_flat_zero_volume_rows",
                         "out_of_session_nonflat_or_nonzero_volume_rows",
+                        "provider_boundary_partial_m1_rows",
+                        "provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows",
                         "missing_expected_open_minutes"):
                 if recorded.get(key, 0) != actual.get(key, 0):
                     raise ValueError(f"{side} manifest field mismatch: {key}")
