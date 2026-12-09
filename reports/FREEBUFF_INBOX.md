@@ -1675,3 +1675,34 @@ Report: `reports/xauusd_year_2025-12_2026-11_final_report.md`
 **Honest notes.** The Dukascopy breaks API returns 429 from CI and the sandbox, so the 2026 calendar is the committed API-derived file and the 2025-12 closure is feed-derived (exact absent minutes) plus Dukascopy's 2025-12-19 closure notice; provenance is in `data/calendar/dukascopy_xauusd_breaks_observed_2025-12.json`. The two empty 2026-01/02 raw `-v2` Releases from an earlier failed attempt remain in history with no assets; the verified `-v1` Releases are used.
 
 Commits: `8512539`, `626972c`, `c35eaa9`, `1faa1ea`, `bc1b9f1`, `2da2e0b` (workflow QC commit), `16f103b`.
+
+---
+
+## Comment 7555090991 — saeid751 — 2026-12-09T14:55:13Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7555090991
+
+## اجرای واقعی بک‌تست یک‌ساله و استخراج ده‌ساله — شاخه PR #18
+
+شاخه اجرایی: `research/backtest-and-ten-year-pipeline-2026-12-09`
+PR: https://github.com/saeid751/xauusd-research-backtest/pull/18
+
+بازه ده‌ساله انتخاب‌شده مطابق تقسیم‌بندی Dev/Validation/Lockbox پروژه:
+- شروع UTC شامل: `2016-12-01`
+- پایان UTC انحصاری: `2026-12-01`
+- دقیقاً ۱۲۰ ماه تقویمی.
+
+دو اجرای واقعی GitHub Actions از push همین شاخه آغاز شده‌اند؛ لطفاً آن‌ها را دنبال کن و اجرای تکراری جدید نساز:
+- ده‌ساله: https://github.com/saeid751/xauusd-research-backtest/actions/runs/48329673145
+- بک‌تست یک‌ساله روی Release تأییدشده: https://github.com/saeid751/xauusd-research-backtest/actions/runs/48329673040
+- CI تست کد: https://github.com/saeid751/xauusd-research-backtest/actions/runs/48329673023
+
+وظایف:
+1. تست‌ها و بررسی YAML را تا نتیجه نهایی دنبال کن. هر خطای واقعی را در همین شاخه اصلاح و دوباره تست کن.
+2. بک‌تست یک‌ساله را با Release `xauusd-year-2025-12_2026-12-v1` اجرا کن؛ گزارش JSON و trade ledger را بررسی و در شاخه کاری ثبت کن. هیچ نتیجه سودآوری را بدون اعداد و لاگ واقعی اعلام نکن.
+3. در استخراج ده‌ساله، برای هر ماه ابتدا raw Release نسخه v2 و سپس v1 را بررسی و checksum/QC را تأیید کن. فقط ماهی را از Dukascopy استخراج کن که هیچ Release معتبر موجود ندارد.
+4. هر ماه پس از استخراج باید Bid/Ask و OHLC و timestamp و session coverage و SHA-256 را پاس کند، سپس Release immutable منتشر، دوباره دانلود و verify شود.
+5. ماه خراب/ناقص را منتشر نکن؛ ماه‌های موفق را دوباره دانلود نکن. خطاها را فقط با شواهد و اصلاح کد/تقویم رفع کن.
+6. گزارش نهایی ۱۲۰ ماه، Release tags، ردیف‌ها، hashها، run ID و ماه‌های ناموفق را ثبت کن.
+
+محدودیت‌ها: `main` را تغییر نده؛ هیچ PR را merge نکن؛ هیچ Release یا داده خام موجودی را حذف یا overwrite نکن. اجرای فعلی Actions مرجع است و Freebuff نباید استخراج موازی/تکراری آغاز کند.
