@@ -29,12 +29,14 @@ def inspect_csv(path: Path):
         rows=list(reader)
     stamps=[int(r["timestamp"]) for r in rows]
     ordered=all(a<b for a,b in zip(stamps,stamps[1:]))
+    timestamp_sequence_sha256=digest("\\n".join(map(str,stamps)).encode())
     bad_ohlc=0
     for r in rows:
         o,h,l,c=map(float,(r["open"],r["high"],r["low"],r["close"]))
         if h<max(o,c,l) or l>min(o,c,h): bad_ohlc+=1
     return {"rows":len(rows),"first_timestamp_ms":stamps[0] if stamps else None,
             "last_timestamp_ms":stamps[-1] if stamps else None,
+            "timestamp_sequence_sha256":timestamp_sequence_sha256,
             "strictly_increasing_unique":ordered,"bad_ohlc_rows":bad_ohlc}
 
 def build(month: str, raw_root: Path, diagnostics: Path|None, output: Path):
@@ -50,7 +52,10 @@ def build(month: str, raw_root: Path, diagnostics: Path|None, output: Path):
               "start_utc_inclusive":start.isoformat(),"end_utc_exclusive":end.isoformat(),
               "status":"QC_FAILED_QUARANTINE","research_eligible":False,
               "purpose":"Preserve source bytes for audit; not approved for strategy research or backtesting.",
-              "sides":records,"bid_ask_timestamps_aligned":None,"diagnostics":diag,
+              "sides":records,
+              "bid_ask_timestamps_aligned":(records["bid"]["rows"]==records["ask"]["rows"] and
+                  records["bid"]["timestamp_sequence_sha256"]==records["ask"]["timestamp_sequence_sha256"]),
+              "diagnostics":diag,
               "certification":"FAILED_OR_NOT_CERTIFIED"}
     output.parent.mkdir(parents=True,exist_ok=True)
     with tarfile.open(output,"w:gz") as tf:
