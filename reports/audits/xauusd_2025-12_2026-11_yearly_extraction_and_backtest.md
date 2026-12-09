@@ -15,9 +15,9 @@
 | 2026-08 | PASS | xauusd-data-2026-08-2026-08-01-2026-09-01-v2 | xauusd-research-session-2026-08-v2 | 100.0000% | 0 | 0 |
 | 2026-09 | PASS | xauusd-data-2026-09-2026-09-01-2026-10-01-v2 | xauusd-research-session-2026-09-v2 | 100.0000% | 0 | 0 |
 | 2026-10 | PASS | xauusd-data-2026-10-2026-10-01-2026-11-01-v2 | xauusd-research-session-2026-10-v2 | 100.0000% | 0 | 0 |
-| 2026-11 | FAIL | — | — | 0.0000% | — | — |
+| 2026-11 | PASS | xauusd-data-2026-11-2026-11-01-2026-12-01-v2 | xauusd-research-session-2026-11-v2 | 100.0000% | 0 | 0 |
 
-**Monthly result:** 11/12 PASS.
+**Monthly result:** 12/12 PASS.
 
 ## Per-month details
 
@@ -132,5 +132,11 @@
 - negative_in_session_spread_rows: 0
 
 ### 2026-11
-- Status: FAIL
-- Error: ValueError: xauusd-m1-bid-2026-11-01-2026-12-01.csv: 2 out-of-session rows are not zero-volume flat candles
+- Status: PASS
+- raw_bundle_sha256: d15d0f13f42efff8fabd871db4be07362b8d302516b584af4debed67f866f34c
+- research_bundle_sha256: 512fa6ec4bfe972652a8da233bc571f9e9c4155eb5ebc59f13662befb30b5c78
+- raw_bid_rows: 36825
+- raw_ask_rows: 36825
+- research_bid_rows: 28753
+- research_ask_rows: 28753
+- negative_in_session_spread_rows: 0
