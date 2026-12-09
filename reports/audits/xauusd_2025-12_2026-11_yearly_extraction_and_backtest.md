@@ -140,3 +140,27 @@
 - research_bid_rows: 28753
 - research_ask_rows: 28753
 - negative_in_session_spread_rows: 0
+# XAUUSD one-year backtest dataset QC
+
+**BACKTEST_READY**
+
+- Period: 2025-12-01 through 2026-11-30 UTC
+- Expected session M1: 354,469
+- Observed session M1: 354,469
+- Missing expected M1: 0
+- Longest missing run: 0 minute(s)
+- Coverage: 100.000000%
+- Bid/Ask timestamp match: 100%
+- Negative in-session spread rows: 0
+
+| Timeframe | Bid bars | Ask bars |
+|---|---:|---:|
+| M1 | 354,469 | 354,469 |
+| M5 | 70,885 | 70,885 |
+| M15 | 23,621 | 23,621 |
+| H1 | 5,900 | 5,900 |
+| H4 | 1,281 | 1,281 |
+| D1 | 312 | 312 |
+| W1 | 53 | 53 |
+
+- Bundle SHA-256: 2b87a2485af0ad69b5773f89d292d65cb0b855ce202119fb9f0f8aff5e77f011
