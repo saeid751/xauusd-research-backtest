@@ -204,3 +204,12 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
 - 21-month backtest: NOT RUN (9 months unverified).
 - Ten-year plan: 120 months; dry-run only.
 - Code commit: `240faf4` on `research/backtest-and-ten-year-pipeline-2026-12-09`.
+
+
+## Update 2026-12-09 (CI investigation)
+
+- Expanded `.github/workflows/test-extraction.yml` in commit `c5c8044`: research/** push trigger, workflow_dispatch, scripts/tests/workflows path filters, YAML validation for one-year/ten-year workflows, and compileall.
+- GitHub Actions PR runs #507 and #509 both failed before executing any step for Python 3.11 and 3.12. Job records have empty steps; log downloads return BlobNotFound. Root cause is UNKNOWN; this is not evidence that the unit tests failed.
+- Run #507 failed-job retry also failed before steps. CI remains NOT GREEN.
+- Detailed evidence: `reports/execution/2026-12-09-engine-hardening-report.md`.
+- Report update commit: `d15f59f`; no merge, main change, download, extraction, or release publication.
