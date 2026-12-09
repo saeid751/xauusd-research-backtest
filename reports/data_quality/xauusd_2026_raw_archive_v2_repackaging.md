@@ -25,3 +25,15 @@ All manifests record calendar version `dukascopy_xauusd_breaks_2026_v1`, `QC_PAS
 | 2026-09 | `xauusd-data-2026-09-2026-09-01-2026-10-01-v2` | 994,700 B | `f9b8ff2320242d8223a5bd49a28d40ce7d3f3baa617865c4906422b72d958794` |
 
 The v1 raw Releases remain unchanged. The v2 assets contain the same raw candle CSVs with corrected provider-calendar metadata and QC results.
+
+## Session-only research Releases
+
+All five months now also have separate session-only research Releases, each independently re-downloaded and verified:
+
+- May: `xauusd-research-session-2026-05-v2`
+- June: `xauusd-research-session-2026-06-v1`
+- July: `xauusd-research-session-2026-07-v1`
+- August: `xauusd-research-session-2026-08-v1`
+- September: `xauusd-research-session-2026-09-v2`
+
+The earlier May and September research v1 Releases are superseded; they remain immutable for audit history.
