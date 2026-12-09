@@ -6,6 +6,8 @@ on:
       - fix/may-2026-archive-session-exceptions
     paths:
       - .github/workflows/audit-verified-2026-monthly-raw-v2.yml
+      - scripts/audit_raw_m1_archive.py
+      - market_sessions.py
 
 permissions:
   contents: write
