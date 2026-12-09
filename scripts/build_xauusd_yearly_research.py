@@ -624,6 +624,36 @@ def main() -> int:
         summary["published_asset_bytes"] = published.stat().st_size
         (ROOT / summary["qc_json_file"]).write_text(
             json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    last_month = (pd.Timestamp(end, tz="UTC") - pd.offsets.MonthBegin(1)).strftime("%Y-%m")
+    index = {
+        "range_start_utc": start.isoformat(),
+        "range_end_exclusive_utc": end.isoformat(),
+        "first_month": f"{start:%Y-%m}",
+        "last_month": last_month,
+        "months": len(lineage),
+        "expected_session_minutes": summary["expected_session_minutes"],
+        "bid_rows": summary["sides"]["bid"]["rows"],
+        "ask_rows": summary["sides"]["ask"]["rows"],
+        "timeframes_built": sorted(summary["timeframes"]),
+        "qc_status": summary["status"],
+        "qc_report": summary["qc_report_file"],
+        "qc_json": summary["qc_json_file"],
+        "bundle": summary["bundle_file"],
+        "bundle_sha256": summary["bundle_sha256"],
+        "bundle_bytes": summary["bundle_bytes"],
+        "release": summary.get("published_release"),
+        "monthly_lineage": [
+            {"month": item["month"], "raw_release": item["raw_release"],
+             "raw_bid_sha256": item["bid_sha256"], "raw_ask_sha256": item["ask_sha256"],
+             "session_release": item["session_release"],
+             "session_asset_sha256": item["session_asset_sha256"],
+             "rows": item["bid_rows"]} for item in lineage],
+    }
+    index_path = (ROOT / "data" / "xauusd" / "yearly"
+                  / f"{start:%Y-%m}_{last_month}.json")
+    index_path.parent.mkdir(parents=True, exist_ok=True)
+    index_path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"status": summary["status"], "months": summary["months"],
                       "bundle": bundle.name, "bundle_sha256": summary["bundle_sha256"],
                       "published": summary.get("published_verification")}, indent=2))
