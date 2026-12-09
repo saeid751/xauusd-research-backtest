@@ -58,7 +58,7 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 
 For 2026, the official Dukascopy break schedule supersedes the generic OPM holiday proxy. The minute-level rule is based on exact UTC break boundaries: the 2026-05-25 Memorial Day and 2026-09-07 Labor Day breaks begin at 18:29:59 UTC, so 13:00–14:28 New York bars are in-session and the 14:29 M1 slot is closed; the 2026-06-19 Juneteenth and 2026-07-03 Independence Day breaks begin at 16:59:59 UTC, so the 16:59 M1 slot is closed. These exact boundaries explain the previously flagged rows/gaps without altering source prices or timestamps.
 
-Corrected session-only research Releases have now passed QC: May v2, June v1, July v1 and September v2. The earlier May/September v1 derived datasets are superseded and must not be used. June/July readiness reports based on the former generic holiday proxy are also superseded. Raw v1 Releases remain immutable; their source CSV bytes were not changed.
+Corrected session-only research Releases have now passed QC for all five archived months: May v2, June v1, July v1, August v1 and September v2. The earlier May/September v1 derived datasets are superseded and must not be used. June/July readiness reports based on the former generic holiday proxy are also superseded. Immutable raw v2 Releases for May through September were repackaged from the v1 raw CSVs with the corrected manifest; all five are STRICT_READY and were re-downloaded and verified. No market data was re-downloaded and no raw CSV bytes were changed; raw v1 Releases remain immutable.
 
 ## Date-window rules
 - Start is inclusive; end is exclusive.
