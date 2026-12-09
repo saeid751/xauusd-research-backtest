@@ -5,7 +5,7 @@
 - Expected tradable M1 minutes: 28,740
 - Bid/Ask common timestamps: 28,740 (100% exact alignment)
 - Negative in-session spreads: 0
-- Derived archive SHA-256: `d95739d6a4436b9002e0d7d5df7d3bb49179e44103342aaaa4dd6214d82b53c8`
+- Derived archive SHA-256: `78fe97d404876964395448f2ac9523af244c2165d3d4d2e88b0a0ea3f3966133`
 
 | Side | Raw rows | Excluded outside session | Flat zero-volume excluded | Non-flat/positive-volume exceptions excluded | Research rows |
 |---|---:|---:|---:|---:|---:|
