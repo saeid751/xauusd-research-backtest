@@ -97,6 +97,15 @@ class GoldSessionCalendarTests(unittest.TestCase):
             pd.Timestamp("2025-01-21T00:00:00Z"))
         self.assertEqual(int(expected.sum()), 1140)
 
+    def test_official_dukascopy_2025_christmas_bullion_break(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-12-24T18:30:00Z"),
+            pd.Timestamp("2025-12-26T00:00:00Z"))
+        self.assertEqual(int(expected.loc["2025-12-24T18:43:00Z"]), 1)
+        self.assertEqual(int(expected.loc["2025-12-24T18:44:00Z"]), 0)
+        self.assertEqual(int(expected.loc["2025-12-25T22:59:00Z"]), 0)
+        self.assertEqual(int(expected.loc["2025-12-25T23:00:00Z"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
