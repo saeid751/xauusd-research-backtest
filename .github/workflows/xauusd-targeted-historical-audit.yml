@@ -1,9 +1,7 @@
 name: XAUUSD targeted historical session audit and archive
 
 on:
-  push:
-    branches:
-      - ops/targeted-xauusd-historical-audit-2003-2004
+  workflow_dispatch:
 
 permissions:
   contents: write
