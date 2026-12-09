@@ -193,3 +193,14 @@ Source: `backtest_march_2026_report.json` (verified by reading the file on 2026-
 ## Daily auto-update status
 
 See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No automated daily updater is active.** Recommended safe method: a scheduled Freebuff/ChatGPT run (or a GitHub Actions cron running a deterministic collector) that reads git state, Actions status, and reports, then updates `PROJECT_MEMORY.md` and `reports/daily/YYYY-MM-DD.md` without downloading data or merging. Activation requires user approval and a real scheduler; until then it is NOT active.
+
+---
+
+## Update 2026-12-09 (engine hardening)
+
+- Hardened bundle validation (fail-closed), CSV ordering/OHLC/volume checks, max drawdown from zero equity, merged research range CSV+manifest outputs.
+- Added tests; total 124 passing.
+- Verified 2025-03..2025-11 Releases: NOT FOUND (9 months).
+- 21-month backtest: NOT RUN (9 months unverified).
+- Ten-year plan: 120 months; dry-run only.
+- Code commit: `240faf4` on `research/backtest-and-ten-year-pipeline-2026-12-09`.
