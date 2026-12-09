@@ -13,7 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from scripts import package_xauusd_month as package
-from market_sessions import session_open_minute_series
+from market_sessions import provider_boundary_partial_m1_slots, session_open_minute_series
 
 
 class MonthlyBundleTests(unittest.TestCase):
@@ -52,6 +52,50 @@ class MonthlyBundleTests(unittest.TestCase):
             writer.writerow(["timestamp", "open", "high", "low", "close", "volume"])
             writer.writerows(records)
         return path
+
+
+    def write_november_2026_side(self, root: Path, side: str) -> Path:
+        start = pd.Timestamp("2026-11-01T00:00:00Z")
+        end = pd.Timestamp("2026-12-01T00:00:00Z")
+        slots = session_open_minute_series(start, end)
+        timestamps = list(slots.index[slots.astype(bool)])
+        boundary = list(provider_boundary_partial_m1_slots(start, end))
+        timestamps.extend(boundary)
+        timestamps.sort()
+        path = root / side / f"xauusd-m1-{side}-2026-11-01-2026-12-01.csv"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        offset = 0.5 if side == "ask" else 0.0
+        rows = []
+        for i, stamp in enumerate(timestamps):
+            close = 3600.0 + i / 10000 + offset
+            rows.append([int(stamp.timestamp() * 1000), close, close + 0.2,
+                         close - 0.2, close + 0.05, 1.0])
+        with path.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["timestamp", "open", "high", "low", "close", "volume"])
+            writer.writerows(rows)
+        return path
+
+    def test_provider_boundary_partial_rows_are_separate_from_raw_review_exceptions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / "raw"
+            bid = self.write_november_2026_side(raw, "bid")
+            ask = self.write_november_2026_side(raw, "ask")
+            _, bid_detail = package.inspect_csv(bid, "2026-11", "bid")
+            _, ask_detail = package.inspect_csv(ask, "2026-11", "ask")
+            for detail in (bid_detail, ask_detail):
+                self.assertEqual(detail["provider_boundary_partial_m1_rows"], 2)
+                self.assertEqual(detail["provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows"], 2)
+                self.assertEqual(detail["out_of_session_nonflat_or_nonzero_volume_rows"], 0)
+                self.assertEqual(detail["missing_expected_open_minutes"], 0)
+
+            manifest, _ = package.build_manifest("2026-11", raw, 10_000)
+            self.assertEqual(manifest["status"], "QC_PASSED")
+            self.assertTrue(manifest["research_eligible"])
+            self.assertTrue(manifest["strict_research_eligible"])
+            self.assertEqual(manifest["files"]["bid"]["provider_boundary_partial_m1_rows"], 2)
+            self.assertEqual(manifest["files"]["ask"]["provider_boundary_partial_m1_rows"], 2)
 
     def test_short_sample_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
