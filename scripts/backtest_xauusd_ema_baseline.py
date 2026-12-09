@@ -147,6 +147,7 @@ def metrics(trades):
                 (pd.to_datetime(trades["exit_time"])-pd.to_datetime(trades["entry_time"])).dt.total_seconds().mean()/60)}
 
 def run_backtest(bundle:Path, output:Path):
+    output.parent.mkdir(parents=True,exist_ok=True)
     manifest,bid,ask=load_bundle(bundle)
     signals=make_signals(bid,ask)
     scenarios={}
