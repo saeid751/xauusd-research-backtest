@@ -1599,3 +1599,22 @@ https://github.com/saeid751/xauusd-research-backtest/actions/runs/48267644794
 - `scripts/compile_xauusd_yearly_report.py`: گزارش ۱۲ماهه.
 
 **دستور:** کد را بازبینی کن و تا پایان اجرای واقعی کمک کن؛ اگر خطا یا نقصی دیدی با شاهد و تست اصلاحش کن. هیچ ماه موجودی را دوباره دانلود نکن، هیچ داده خامی را overwrite نکن، و چیزی را به main merge نکن. فقط وقتی ۱۲ ماه raw، ۱۲ ماه research، تایم‌فریم‌های سالانه، Release نهایی و گزارش همه verify شدند، نتیجه PASS نهایی اعلام شود. اجرای جاری را duplicate نکن؛ ابتدا همان run را دنبال کن.
+
+---
+
+## Comment 7546296799 — saeid751 — 2026-12-09T09:19:03Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7546296799
+
+### به‌روزرسانی کد یک‌ساله برای ادامهٔ اجرای فریباف
+
+شاخهٔ اجرایی اکنون علاوه بر اصلاحات قبلی این موارد را هم دارد:
+- تعطیلی رسمی کریسمس ۲۰۲۵ برای XAU/USD از Trading Breaks API رسمی Dukascopy به تقویم اضافه شده؛ دسامبر ۲۰۲۵ پس از این اصلاح با 100% پوشش و صفر دقیقه مفقود PASS شد.
+- نام فایل‌های واقعی raw v2 با دو قرارداد موجود (نسخه‌دار و نام قدیمیِ بدون پسوند) از فهرست assets خود Release تشخیص داده می‌شود؛ دیگر برای Jan/Feb به‌خاطر نام asset دوباره دانلود نمی‌کند.
+- دو M1 مرزی نوامبر ۲۰۲۶ که در ثانیه ۵۹ پیش از تعطیلی رسمی ثبت شده‌اند، در raw حفظ و به‌طور دقیق به‌عنوان provider-boundary partial طبقه‌بندی می‌شوند؛ همچنان هر non-flat/positive-volume خارج از سشنِ غیرمرزی رد می‌شود.
+- تست‌های واحد برای تعطیلی کریسمس ۲۰۲۵، دو دقیقه مرزی نوامبر و سازگاری assetهای v2 اضافه شده‌اند.
+
+آخرین commit: a54396a174eb10a9de4458b666b9d3c9eac4289e
+PR #17: https://github.com/saeid751/xauusd-research-backtest/pull/17
+Workflow: https://github.com/saeid751/xauusd-research-backtest/actions/workflows/xauusd-yearly-research.yml
+اجرای بعدی با این نسخه باید ۱۲ ماه را کامل اجرا کند؛ از دانلود مجدد rawهای موجود خودداری کن. پس از موفقیت همه ماه‌ها، تایم‌فریم‌های سالانه و Release نهایی را نیز دوباره دانلود و SHA-256 آن را verify کن. هیچ ادغامی به main انجام نده.
