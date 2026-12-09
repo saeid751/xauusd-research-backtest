@@ -1,0 +1,45 @@
+name: XAUUSD one-year baseline backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Verified yearly research Release tag"
+        required: true
+        default: "xauusd-year-2025-12_2026-12-v1"
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install requirements
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Download the exact immutable yearly research Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tar.gz' --dir dist
+          test "$(find dist -maxdepth 1 -name '*.tar.gz' | wc -l)" -eq 1
+      - name: Run baseline backtest
+        run: |
+          python scripts/backtest_xauusd_ema_baseline.py --bundle "$(find dist -maxdepth 1 -name '*.tar.gz' -print -quit)" --output reports/backtests/xauusd_ema_baseline_2025-12_2026-11.json
+      - name: Upload trades and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-one-year-baseline-backtest
+          path: |
+            reports/backtests/
+          if-no-files-found: error
+          retention-days: 30
