@@ -3,9 +3,13 @@
 No missing bars are filled and incomplete intraday bars are excluded.
 """
 from __future__ import annotations
-import argparse, hashlib, io, json, tarfile
+import argparse, hashlib, io, json, tarfile, sys
 from pathlib import Path
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 from scripts import build_xauusd_research_session_dataset as research
 from market_sessions import session_open_minute_series
 
