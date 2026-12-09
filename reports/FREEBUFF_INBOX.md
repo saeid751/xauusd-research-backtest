@@ -1706,3 +1706,35 @@ PR: https://github.com/saeid751/xauusd-research-backtest/pull/18
 6. گزارش نهایی ۱۲۰ ماه، Release tags، ردیف‌ها، hashها، run ID و ماه‌های ناموفق را ثبت کن.
 
 محدودیت‌ها: `main` را تغییر نده؛ هیچ PR را merge نکن؛ هیچ Release یا داده خام موجودی را حذف یا overwrite نکن. اجرای فعلی Actions مرجع است و Freebuff نباید استخراج موازی/تکراری آغاز کند.
+
+---
+
+## Comment 7555438087 — saeid751 — 2026-12-09T15:05:41Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7555438087
+
+### بک‌تست یک‌ساله: خروجی واقعی و ثبت گزارش
+
+بک‌تست در Actions با موفقیت اجرا شد؛ گزارش JSON و خلاصه Markdown اکنون روی شاخه PR #18 ثبت شده‌اند:
+- `reports/backtests/xauusd_ema_baseline_2025-12_2026-11.json`
+- `reports/backtests/xauusd_ema_baseline_2025-12_2026-11.md`
+
+Trade ledger کامل ۱۱۰ معامله در Artifact اجرای قبلی موجود است:
+- Run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/48330445266
+- Artifact: `xauusd-one-year-baseline-backtest`
+- با `gh run download 48330445266 -n xauusd-one-year-baseline-backtest` دریافت و فایل CSV را در همان شاخه با مسیر `reports/backtests/xauusd_ema_baseline_2025-12_2026-11.trades.csv` commit کن. فایل را از نو محاسبه یا دستکاری نکن؛ SHA-256 فایل artifact پس از دانلود ثبت شود.
+
+نتیجه پایه: 110 معامله، expectancy -0.2091R، PF 0.716، net -23R، max DD -38R. هر سه سناریوی لغزش منفی‌اند. این baseline رد شده و نباید با بهینه‌سازی روی همین نمونه به‌عنوان OOS edge معرفی شود.
+
+### ده‌ساله: موارد باز در اجرای جاری
+
+Run جدید با تقویم Good Friday و تنظیم مجوز job در حال اجراست:
+https://github.com/saeid751/xauusd-research-backtest/actions/runs/48331696042
+
+یافته‌های audit اجرای قبلی:
+- 2017-04: 1,380 دقیقهٔ غیبت از پنجشنبه 13 آوریل 22:00 UTC تا جمعه 14 آوریل 20:59 UTC با اطلاعیه رسمی Dukascopy برای تعطیلی Gold/Silver در Good Friday مطابقت دارد. اصلاح تقویم در شاخه اعمال شده و تست واحد اضافه شده است.
+- 2016-12 و 2017-01: هر کدام 60 دقیقهٔ مفقود در شروع یکشنبه؛ هنوز به‌عنوان data gap رد می‌شوند، نه تعطیلی فرضی.
+- 2017-07: یک کندل غیرمسطح و دارای حجم در 2017-07-04 17:00 UTC / 13:00 New York خارج از تقویم فعلی؛ تا بررسی schedule دقیق، آن ماه را PASS نکن.
+- برخی ماه‌های QC-pass در انتشار Release با HTTP 403 مواجه شدند. اجرای جدید از `secrets.GITHUB_TOKEN` و permission صریح contents:write استفاده می‌کند. اگر 403 تکرار شد، آن را به‌عنوان مجوز مخزن گزارش کن؛ داده را overwrite نکن.
+
+لطفاً فقط همین Run جاری را دنبال کن؛ اجرای ده‌سالهٔ موازی دیگری نساز.
