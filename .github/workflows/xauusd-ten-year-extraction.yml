@@ -109,14 +109,16 @@ jobs:
           for VERSION in 2 1; do
             if [[ "$VERSION" == "2" ]]; then
               TAG="xauusd-data-$MONTH-$FROM-$TO-v2"
-              ASSET="xauusd-$MONTH-v2.tar.gz"
+              # v2 Releases may use either the versioned filename or the
+              # legacy month-only filename. Prefer the versioned name.
+              ASSET_CANDIDATES=("xauusd-$MONTH-v2.tar.gz" "xauusd-$MONTH.tar.gz")
             else
               TAG="xauusd-data-$MONTH-$FROM-$TO-v1"
-              ASSET="xauusd-$MONTH.tar.gz"
+              ASSET_CANDIDATES=("xauusd-$MONTH.tar.gz")
             fi
             if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/release.err"; then
-              HAS_ASSET=$(python -c 'import json,sys; r=json.load(open(sys.argv[1])); print("yes" if any(a["name"]==sys.argv[2] for a in r.get("assets",[])) else "no")' "$RUNNER_TEMP/release.json" "$ASSET")
-              if [[ "$HAS_ASSET" != "yes" ]]; then
+              ASSET=$(python -c 'import json,sys; names={a["name"] for a in json.load(open(sys.argv[1])).get("assets",[])}; print(next((n for n in sys.argv[2:] if n in names), ""))' "$RUNNER_TEMP/release.json" "${ASSET_CANDIDATES[@]}")
+              if [[ -z "$ASSET" ]]; then
                 echo "Release tag has no matching asset; checking next immutable version: $TAG"
                 continue
               fi
