@@ -25,6 +25,14 @@ on:
         description: "Restore verified monthly releases and rebuild Parquet timeframes"
         type: boolean
         default: false
+      artifact_run_id:
+        description: "Optional prior Actions run ID containing a validated monthly bundle"
+        required: false
+  push:
+    branches:
+      - "fix/may-2026-archive-session-exceptions"
+    paths:
+      - ".github/workflows/xauusd-monthly-extraction.yml"
 
 permissions:
   contents: read
@@ -183,8 +191,9 @@ jobs:
 
   publish:
     needs: [plan, extract]
-    if: ${{ inputs.run_extraction && inputs.publish_release && needs.extract.result == 'success' }}
+    if: ${{ always() && needs.plan.result == 'success' && ((inputs.run_extraction && inputs.publish_release && needs.extract.result == 'success') || (github.event_name == 'push' && github.ref_name == 'fix/may-2026-archive-session-exceptions')) }}
     permissions:
+      actions: read
       contents: write
     strategy:
       fail-fast: false
@@ -236,7 +245,15 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: xauusd-month-bundle-${{ matrix.label }}
+          run-id: ${{ inputs.artifact_run_id || (github.event_name == 'push' && '48229591983') || github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/bundle
+
+      - name: Verify downloaded bundle before publication
+        if: steps.release.outputs.exists != 'true'
+        env:
+          MONTH: ${{ matrix.label }}
+        run: python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/bundle/xauusd-$MONTH.tar.gz"
 
       - name: Publish immutable monthly raw Release
         env:
