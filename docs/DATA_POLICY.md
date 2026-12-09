@@ -29,7 +29,7 @@ logs/
 ## Durable remote storage
 - Each calendar month is stored as one compressed bundle attached to a GitHub Release.
 - The bundle contains exactly two raw M1 CSV files (Bid and Ask) plus `manifest.json`.
-- The manifest records file names, byte sizes, row counts, UTC bounds, SHA-256 hashes, Bid/Ask timestamp overlap and close-spread statistics.
+- The manifest records file names, byte sizes, row counts, UTC bounds, SHA-256 hashes, Bid/Ask timestamp overlap and close-spread statistics. It also records session exceptions and a separate `research_eligible` flag.
 - Release tag convention: `xauusd-data-YYYY-MM-FROM-TO-v1`; asset: `xauusd-YYYY-MM.tar.gz`.
 - GitHub Actions artifacts are temporary hand-off/debug outputs only. They are never the canonical archive.
 - Raw CSVs are not committed to Git history. This avoids repository bloat and Git-history duplication.
@@ -46,7 +46,7 @@ logs/
 A monthly CSV is not accepted merely because it has a header and one row. Validation checks:
 - minimum row floor scaled to the requested fraction of the month (10,000 rows for a full month);
 - at least 99.5% coverage of the DST-aware expected XAUUSD tradable-session minutes and no missing expected-session run longer than 10 minutes;
-- zero-volume flat candles outside the modeled tradable session are retained because `-fl` explicitly requests Dukascopy flat candles; every such row must have exactly zero volume and identical Open/High/Low/Close values. Any non-flat or positive-volume out-of-session row blocks the monthly Release;
+- zero-volume flat candles outside the modeled tradable session are retained because `-fl` explicitly requests Dukascopy flat candles; every such row must have exactly zero volume and identical Open/High/Low/Close values. Non-flat or positive-volume out-of-session rows are retained unchanged in the raw archive and counted as session exceptions; they block research certification, not byte-preserving raw archival;
 - parseable, strictly increasing, unique UTC timestamps within the requested date range;
 - numeric, finite, positive OHLC values, valid high/low geometry, and numeric finite non-negative volume;
 - Bid/Ask timestamp overlap of at least 99.99% (small unmatched rows are reported and never filled) and no negative Ask-minus-Bid close spread;
