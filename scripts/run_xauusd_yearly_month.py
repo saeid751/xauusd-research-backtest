@@ -49,8 +49,9 @@ def run(a):
     repo=os.environ.get("GITHUB_REPOSITORY")
     if not repo: raise RuntimeError("GITHUB_REPOSITORY is required")
     a.raw_root.mkdir(parents=True,exist_ok=True); a.dist_dir.mkdir(parents=True,exist_ok=True); a.report_dir.mkdir(parents=True,exist_ok=True)
-    raw_asset=f"xauusd-{month}.tar.gz"; raw_bundle=a.dist_dir/raw_asset
     raw_tag=next((tag for tag in raw_release_candidates(month) if release_exists(tag,repo)),None)
+    raw_asset=f"xauusd-{month}-v2.tar.gz" if (raw_tag and raw_tag.endswith("-v2")) or not raw_tag else f"xauusd-{month}.tar.gz"
+    raw_bundle=a.dist_dir/raw_asset
     if raw_tag:
         with tempfile.TemporaryDirectory() as td:
             downloaded=download_release(raw_tag,raw_asset,Path(td))
