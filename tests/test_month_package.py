@@ -20,11 +20,14 @@ class MonthlyBundleTests(unittest.TestCase):
         side: str,
         rows: int | None = None,
         include_out_of_session_flat: bool = False,
+        omit_expected_timestamp: str | None = None,
     ) -> Path:
         start = pd.Timestamp("2025-01-01T00:00:00Z")
         end = pd.Timestamp("2025-02-01T00:00:00Z")
         expected = session_open_minute_series(start, end)
         timestamps = expected.index[expected.astype(bool)]
+        if omit_expected_timestamp is not None:
+            timestamps = timestamps.delete(timestamps.get_loc(pd.Timestamp(omit_expected_timestamp)))
         if rows is not None:
             timestamps = timestamps[:rows]
         path = root / side / f"xauusd-m1-{side}-2025-01-01-2025-02-01.csv"
@@ -64,6 +67,9 @@ class MonthlyBundleTests(unittest.TestCase):
             manifest = package.write_bundle("2025-01", raw, bundle, 10_000)
             self.assertEqual(manifest["status"], "QC_PASSED")
             self.assertEqual(manifest["bid_ask"]["negative_spread_rows"], 0)
+            self.assertTrue(manifest["research_eligible"])
+            self.assertTrue(manifest["strict_research_eligible"])
+            self.assertEqual(manifest["research_readiness"], "STRICT_READY")
             restore = root / "restored"
             restored = package.restore_bundle(bundle, "2025-01", restore, 10_000)
             for side, source in (("bid", bid), ("ask", ask)):
@@ -121,6 +127,8 @@ class MonthlyBundleTests(unittest.TestCase):
             manifest = package.write_bundle("2025-01", raw, bundle, 10_000)
             self.assertEqual(manifest["status"], "RAW_ARCHIVED_REVIEW_REQUIRED")
             self.assertFalse(manifest["research_eligible"])
+            self.assertFalse(manifest["strict_research_eligible"])
+            self.assertEqual(manifest["research_readiness"], "REVIEW_REQUIRED")
             verified, members = package.verify_bundle(bundle, "2025-01", 10_000)
             self.assertEqual(verified["status"], "RAW_ARCHIVED_REVIEW_REQUIRED")
             for side in ("bid", "ask"):
@@ -129,6 +137,32 @@ class MonthlyBundleTests(unittest.TestCase):
                 self.assertEqual(
                     verified["files"][side]["out_of_session_nonflat_or_nonzero_volume_rows"], 1
                 )
+
+
+    def test_missing_expected_minute_blocks_strict_research_eligibility_but_preserves_raw_bundle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / "raw"
+            missing = "2025-01-15T15:00:00Z"
+            source_files = {}
+            for side in ("bid", "ask"):
+                path = self.write_side(raw, side, omit_expected_timestamp=missing)
+                source_files[side] = path.read_bytes()
+
+            bundle = root / "out" / "xauusd-2025-01.tar.gz"
+            manifest = package.write_bundle("2025-01", raw, bundle, 10_000)
+            self.assertEqual(manifest["status"], "QC_PASSED")
+            self.assertEqual(manifest["files"]["bid"]["missing_expected_open_minutes"], 1)
+            self.assertEqual(manifest["files"]["ask"]["missing_expected_open_minutes"], 1)
+            self.assertFalse(manifest["research_eligible"])
+            self.assertFalse(manifest["strict_research_eligible"])
+            self.assertEqual(manifest["research_readiness"], "REVIEW_REQUIRED")
+
+            verified, members = package.verify_bundle(bundle, "2025-01", 10_000)
+            self.assertFalse(verified["strict_research_eligible"])
+            for side in ("bid", "ask"):
+                name = verified["files"][side]["file"]
+                self.assertEqual(members[f"{side}/{name}"], source_files[side])
 
     def test_restore_refuses_to_overwrite_different_raw_file(self):
         with tempfile.TemporaryDirectory() as temp:
