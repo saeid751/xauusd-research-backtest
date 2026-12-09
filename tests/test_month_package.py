@@ -84,7 +84,7 @@ class MonthlyBundleTests(unittest.TestCase):
             self.assertEqual(detail["out_of_session_rows"], 1)
             self.assertEqual(detail["out_of_session_flat_zero_volume_rows"], 1)
 
-    def test_nonflat_or_positive_volume_out_of_session_rows_are_rejected(self):
+    def test_nonflat_or_positive_volume_out_of_session_rows_are_flagged_not_certified(self):
         for mutation in ("nonflat", "positive_volume"):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
@@ -99,8 +99,36 @@ class MonthlyBundleTests(unittest.TestCase):
                 else:
                     frame.loc[row_mask, "volume"] = 1
                 frame.to_csv(path, index=False)
-                with self.assertRaisesRegex(ValueError, "not zero-volume flat candles"):
-                    package.inspect_csv(path, "2025-01", "bid")
+                _, detail = package.inspect_csv(path, "2025-01", "bid")
+                self.assertEqual(detail["out_of_session_nonflat_or_nonzero_volume_rows"], 1)
+
+    def test_session_exception_raw_bundle_round_trip_is_not_research_eligible(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / "raw"
+            source_files = {}
+            outside_ts = int(pd.Timestamp("2025-01-04T12:00:00Z").timestamp() * 1000)
+            for side in ("bid", "ask"):
+                path = self.write_side(raw, side, include_out_of_session_flat=True)
+                frame = pd.read_csv(path)
+                mask = frame["timestamp"].eq(outside_ts)
+                frame.loc[mask, "high"] += 0.1
+                frame.loc[mask, "volume"] = 1
+                frame.to_csv(path, index=False)
+                source_files[side] = path.read_bytes()
+
+            bundle = root / "out" / "xauusd-2025-01.tar.gz"
+            manifest = package.write_bundle("2025-01", raw, bundle, 10_000)
+            self.assertEqual(manifest["status"], "RAW_ARCHIVED_REVIEW_REQUIRED")
+            self.assertFalse(manifest["research_eligible"])
+            verified, members = package.verify_bundle(bundle, "2025-01", 10_000)
+            self.assertEqual(verified["status"], "RAW_ARCHIVED_REVIEW_REQUIRED")
+            for side in ("bid", "ask"):
+                name = verified["files"][side]["file"]
+                self.assertEqual(members[f"{side}/{name}"], source_files[side])
+                self.assertEqual(
+                    verified["files"][side]["out_of_session_nonflat_or_nonzero_volume_rows"], 1
+                )
 
     def test_restore_refuses_to_overwrite_different_raw_file(self):
         with tempfile.TemporaryDirectory() as temp:
