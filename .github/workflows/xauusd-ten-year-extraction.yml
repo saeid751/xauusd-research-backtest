@@ -7,8 +7,12 @@ on:
     paths:
       - scripts/plan_xauusd_ten_year.py
       - scripts/diagnose_xauusd_session_rows.py
+      - scripts/package_xauusd_month.py
+      - scripts/package_xauusd_quarantine.py
       - market_sessions.py
       - tests/test_market_sessions.py
+      - tests/test_month_package.py
+      - tests/test_xauusd_quarantine.py
       - .github/workflows/xauusd-ten-year-extraction.yml
   workflow_dispatch:
     inputs:
