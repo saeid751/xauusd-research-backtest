@@ -1,17 +1,13 @@
-# XAUUSD 2026-05 research session-only dataset QC
+# XAUUSD May 2026 session-only research QC — superseded
 
-**Disposition:** `QC_PASSED` — derived research dataset is eligible; original raw archive remains unchanged.
+**Do not use this v1 dataset. It was superseded by the corrected v2 archive.**
 
-- Expected tradable M1 minutes: 28,740
-- Bid/Ask common timestamps: 28,740 (100% exact alignment)
-- Negative in-session spreads: 0
-- Derived archive SHA-256: `23cb0f208a5566b11c9daef36a820377f40bd217fb66f93578b7463cd4f89937`
+The v1 research dataset used the earlier generic holiday proxy, which incorrectly treated the 13:00–14:28 New York time interval on Memorial Day as closed. Dukascopy's official XAU/USD Trading Breaks API records the actual break start at 2026-05-25 18:29:59 UTC (14:29:59 EDT). Those 89 bars per side are valid in-session data and are included in v2.
 
-| Side | Raw rows | Excluded outside session | Flat zero-volume excluded | Non-flat/positive-volume exceptions excluded | Research rows |
-|---|---:|---:|---:|---:|---:|
-| BID | 36,540 | 7,800 | 7,711 | 89 | 28,740 |
-| ASK | 36,540 | 7,800 | 7,711 | 89 | 28,740 |
+Use instead:
 
-All out-of-session rows are excluded from the derived research files, including non-flat/positive-volume exceptions. No source rows are edited, overwritten, filled, or synthesized.
+- Release: `xauusd-research-session-2026-05-v2`
+- Asset: `xauusd-2026-05-session-research-v2.tar.gz`
+- QC report: `reports/data_quality/xauusd_2026-05_research_session_v2_qc.md`
 
-The original raw Bid/Ask files remain byte-for-byte preserved in the separate monthly raw Release. This QC result certifies only the derived session-only dataset.
+The original raw Release and this v1 research Release remain immutable; neither was overwritten.
