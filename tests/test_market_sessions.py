@@ -90,6 +90,12 @@ class GoldSessionCalendarTests(unittest.TestCase):
             pd.Timestamp("2017-11-26T23:00:00Z"))
         self.assertEqual(int(expected.sum()), 0)
 
+    def test_only_exact_documented_close_boundary_timestamps_are_flagged(self):
+        from market_sessions import is_provider_break_start_timestamp, is_us_holiday_close_boundary
+        self.assertTrue(is_us_holiday_close_boundary(pd.Timestamp("2017-05-29T17:00:00Z")))
+        self.assertFalse(is_us_holiday_close_boundary(pd.Timestamp("2017-05-29T17:01:00Z")))
+        self.assertTrue(is_provider_break_start_timestamp(pd.Timestamp("2017-11-24T18:45:00Z")))
+
     def test_mid_session_gap_over_threshold_is_reported(self):
         index = pd.DatetimeIndex([
             "2025-01-06T10:00:00Z",
