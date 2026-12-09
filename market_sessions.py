@@ -1,21 +1,21 @@
-"""UTC timestamp-gap classification using Dukascopy XAUUSD trading sessions.
+"""UTC XAU/USD session calendar using Dukascopy's instrument-specific breaks.
 
 Regular XAUUSD hours: Sunday 18:00 through Friday 17:00 America/New_York.
-The weekday maintenance break is 17:00-18:00 New York time. On US national
-holidays, Dukascopy closes XAU/USD from 13:00-17:00 New York time in addition
-to the regular maintenance break. DST is handled by the IANA time zone database.
-The federal-holiday dates are a documented proxy based on OPM's calendar;
-unlisted/special closures remain unclassified for manual review.
+The weekday maintenance break is 17:00-18:00 New York time. Exact Dukascopy
+provider breaks supersede the generic US-holiday proxy inside their coverage.
 """
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 
 NEW_YORK = ZoneInfo("America/New_York")
 UTC = ZoneInfo("UTC")
+CALENDAR_DIR = Path(__file__).resolve().parent / "data" / "calendar"
 
 
 def _nth_weekday(year: int, month: int, weekday: int, occurrence: int) -> date:
@@ -24,10 +24,7 @@ def _nth_weekday(year: int, month: int, weekday: int, occurrence: int) -> date:
 
 
 def _last_weekday(year: int, month: int, weekday: int) -> date:
-    if month == 12:
-        last = date(year, 12, 31)
-    else:
-        last = date(year, month + 1, 1) - timedelta(days=1)
+    last = date(year, 12, 31) if month == 12 else date(year, month + 1, 1) - timedelta(days=1)
     return last - timedelta(days=(last.weekday() - weekday) % 7)
 
 
@@ -45,6 +42,7 @@ def _easter_sunday(year: int) -> date:
     month, day = divmod(h + l - 7 * m + 114, 31)
     return date(year, month, day + 1)
 
+
 def _good_friday(year: int) -> date:
     return _easter_sunday(year) - timedelta(days=2)
 
@@ -58,67 +56,111 @@ def _observed(day: date) -> date:
 
 
 def us_federal_holidays(year: int) -> set[date]:
-    """Federal holiday dates plus OPM-style observed dates; Juneteenth from 2021."""
+    """Fallback proxy dates for XAUUSD; Columbus/Veterans are not closures."""
     actual = {
         date(year, 1, 1),
-        _nth_weekday(year, 1, 0, 3),       # Martin Luther King Jr. Day
-        _nth_weekday(year, 2, 0, 3),       # Washington's Birthday
-        _last_weekday(year, 5, 0),         # Memorial Day
+        _nth_weekday(year, 1, 0, 3),
+        _nth_weekday(year, 2, 0, 3),
+        _last_weekday(year, 5, 0),
         date(year, 7, 4),
-        _nth_weekday(year, 9, 0, 1),       # Labor Day
-        # Columbus Day and Veterans Day are intentionally not OPM-proxied:
-        # XAU/USD provider schedule/data show regular Gold trading on these dates.
-        _nth_weekday(year, 11, 3, 4),      # Thanksgiving
+        _nth_weekday(year, 9, 0, 1),
+        _nth_weekday(year, 11, 3, 4),
         date(year, 12, 25),
     }
     if year >= 2021:
-        actual.add(date(year, 6, 19))      # Juneteenth
+        actual.add(date(year, 6, 19))
     result = set(actual)
     result.update(_observed(day) for day in actual)
     return result
 
 
-def _holiday_set(first_year: int, last_year: int) -> set[date]:
-    holidays: set[date] = set()
-    for year in range(first_year, last_year + 1):
-        holidays.update(us_federal_holidays(year))
-    return holidays
+def _load_provider_breaks():
+    by_id = {}
+    coverage = []
+    for path in sorted(CALENDAR_DIR.glob("dukascopy_xauusd_breaks_*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        scope = data.get("calendar_scope")
+        start_text = data.get("query_window_start_utc")
+        end_text = data.get("query_window_end_exclusive_utc")
+        if scope != "single_closure" and start_text and end_text:
+            start = pd.Timestamp(start_text).tz_convert("UTC")
+            end = pd.Timestamp(end_text).tz_convert("UTC")
+            if end <= start:
+                raise ValueError(f"invalid provider calendar coverage in {path}")
+            coverage.append((start, end))
+        for entry in data.get("entries", []):
+            start = pd.Timestamp(entry["start_utc"]).tz_convert("UTC")
+            end = pd.Timestamp(entry["end_utc"]).tz_convert("UTC")
+            if end <= start:
+                raise ValueError(f"invalid provider break interval in {path}: {entry}")
+            key = str(entry.get("id") or f"{start.isoformat()}|{end.isoformat()}")
+            value = (start, end, str(entry.get("reason", "dukascopy_provider_break")))
+            if key in by_id and by_id[key] != value:
+                raise ValueError(f"conflicting provider break id {key}")
+            by_id[key] = value
+    ordered = tuple(sorted(by_id.values(), key=lambda x: (x[0], x[1], x[2])))
+    return ordered, tuple(sorted(coverage, key=lambda x: x[0]))
+
+
+DUKASCOPY_XAUUSD_BREAKS_2026, _PROVIDER_COVERAGE = _load_provider_breaks()
+
+
+def _provider_covers_day(day: date) -> bool:
+    start = datetime.combine(day, time.min, NEW_YORK).astimezone(UTC)
+    end = datetime.combine(day + timedelta(days=1), time.min, NEW_YORK).astimezone(UTC)
+    return any(a < end and b > start for a, b in _PROVIDER_COVERAGE)
+
+
+def is_provider_break_start_timestamp(value) -> bool:
+    ts = pd.Timestamp(value)
+    ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+    return any(ts == start for start, _end, _reason in DUKASCOPY_XAUUSD_BREAKS_2026)
+
+
+def is_us_holiday_close_boundary(value) -> bool:
+    """One M1 print stamped exactly at the 13:00 New York proxy-close boundary."""
+    ts = pd.Timestamp(value)
+    ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+    local = ts.tz_convert(NEW_YORK)
+    return (local.date() in us_federal_holidays(local.year)
+            and local.date().weekday() in (0, 1, 2, 3)
+            and local.hour == 13 and local.minute == 0 and local.second == 0)
 
 
 def _closure_windows(start: datetime, end: datetime):
     local_start = start.astimezone(NEW_YORK).date() - timedelta(days=1)
     local_end = end.astimezone(NEW_YORK).date() + timedelta(days=1)
-    holidays = _holiday_set(local_start.year - 1, local_end.year + 1)
+    holidays = set()
+    for year in range(local_start.year - 1, local_end.year + 2):
+        holidays.update(us_federal_holidays(year))
     day = local_start
     while day <= local_end:
-        good_friday = _good_friday(day.year)
-        if day == good_friday - timedelta(days=1):
-            # Dukascopy's official bullion holiday notice closes Gold & Silver
-            # on Good Friday; the feed shows closure from Thursday 18:00 NY
-            # through the regular Sunday 18:00 NY reopening.
-            close_start = datetime.combine(day, time(18, 0), NEW_YORK)
-            sunday = good_friday + timedelta(days=2)
-            close_end = datetime.combine(sunday, time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "good_friday"
-        elif day in holidays and day.weekday() in (0, 1, 2, 3):
-            close_start = datetime.combine(day, time(13, 0), NEW_YORK)
-            close_end = datetime.combine(day, time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday"
-        elif day in holidays and day.weekday() == 4:
-            sunday = day + timedelta(days=2)
-            close_start = datetime.combine(day, time(13, 0), NEW_YORK)
-            close_end = datetime.combine(sunday, time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday_weekend"
-        elif day.weekday() in (0, 1, 2, 3):
-            close_start = datetime.combine(day, time(17, 0), NEW_YORK)
-            close_end = datetime.combine(day, time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "daily_break"
-        elif day.weekday() == 4:
-            sunday = day + timedelta(days=2)
-            close_start = datetime.combine(day, time(17, 0), NEW_YORK)
-            close_end = datetime.combine(sunday, time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "weekend"
+        if not _provider_covers_day(day):
+            good_friday = _good_friday(day.year)
+            if day == good_friday - timedelta(days=1):
+                close_start = datetime.combine(day, time(18, 0), NEW_YORK)
+                close_end = datetime.combine(good_friday + timedelta(days=2), time(18, 0), NEW_YORK)
+                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "good_friday"
+            elif day in holidays and day.weekday() in (0, 1, 2, 3):
+                close_start = datetime.combine(day, time(13, 0), NEW_YORK)
+                close_end = datetime.combine(day, time(18, 0), NEW_YORK)
+                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_holiday_proxy"
+            elif day in holidays and day.weekday() == 4:
+                close_start = datetime.combine(day, time(13, 0), NEW_YORK)
+                close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
+                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_holiday_weekend_proxy"
+            elif day.weekday() in (0, 1, 2, 3):
+                close_start = datetime.combine(day, time(17, 0), NEW_YORK)
+                close_end = datetime.combine(day, time(18, 0), NEW_YORK)
+                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "daily_break"
+            elif day.weekday() == 4:
+                close_start = datetime.combine(day, time(17, 0), NEW_YORK)
+                close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
+                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "weekend"
         day += timedelta(days=1)
+    for break_start, break_end, reason in DUKASCOPY_XAUUSD_BREAKS_2026:
+        if break_start < end and break_end > start:
+            yield break_start.to_pydatetime(), break_end.to_pydatetime(), reason
 
 
 def is_expected_regular_closure(start_utc: datetime, end_utc: datetime,
@@ -132,13 +174,9 @@ def is_expected_regular_closure(start_utc: datetime, end_utc: datetime,
 
 def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> dict:
     if len(index) < 2:
-        return {
-            "missing_runs": 0, "expected_closure_runs": 0, "unexpected_runs": 0,
-            "unexpected_over_threshold": 0, "unexpected_minutes": 0,
-            "review_threshold_minutes": review_threshold_minutes,
-            "longest_unexpected": [],
-        }
-
+        return {"missing_runs": 0, "expected_closure_runs": 0, "unexpected_runs": 0,
+                "unexpected_over_threshold": 0, "unexpected_minutes": 0,
+                "review_threshold_minutes": review_threshold_minutes, "longest_unexpected": []}
     ordered = pd.DatetimeIndex(index).sort_values().unique()
     seconds = ordered.to_series().diff().dt.total_seconds()
     gaps = []
@@ -148,58 +186,48 @@ def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> d
         start = end - pd.Timedelta(seconds=float(delta))
         missing_minutes = max(int(delta // 60) - 1, 1)
         kind = is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime())
-        gaps.append({
-            "from": start.isoformat(), "to": end.isoformat(),
-            "missing_minutes": missing_minutes,
-            "classification": kind or "UNCLASSIFIED",
-        })
-
+        gaps.append({"from": start.isoformat(), "to": end.isoformat(),
+                     "missing_minutes": missing_minutes, "classification": kind or "UNCLASSIFIED"})
     expected = [g for g in gaps if g["classification"] != "UNCLASSIFIED"]
     unexpected = [g for g in gaps if g["classification"] == "UNCLASSIFIED"]
-    over_threshold = [g for g in unexpected
-                      if g["missing_minutes"] > review_threshold_minutes]
+    over = [g for g in unexpected if g["missing_minutes"] > review_threshold_minutes]
     longest = sorted(unexpected, key=lambda g: g["missing_minutes"], reverse=True)[:20]
-    return {
-        "missing_runs": len(gaps),
-        "expected_closure_runs": len(expected),
-        "unexpected_runs": len(unexpected),
-        "unexpected_over_threshold": len(over_threshold),
-        "unexpected_minutes": sum(g["missing_minutes"] for g in unexpected),
-        "review_threshold_minutes": review_threshold_minutes,
-        "longest_unexpected": longest,
-    }
+    return {"missing_runs": len(gaps), "expected_closure_runs": len(expected),
+            "unexpected_runs": len(unexpected), "unexpected_over_threshold": len(over),
+            "unexpected_minutes": sum(g["missing_minutes"] for g in unexpected),
+            "review_threshold_minutes": review_threshold_minutes, "longest_unexpected": longest}
 
 
 def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
-    """Return expected regular-session M1 slots over [start_utc, end_utc).
-
-    Daily breaks, weekends, OPM federal-holiday closures and the documented
-    Dukascopy Gold/Silver Good Friday closure are excluded. Other special
-    closures are not assumed and remain visible as incomplete bars.
-    """
-    start = pd.Timestamp(start_utc)
-    end = pd.Timestamp(end_utc)
+    """Expected regular-session M1 slots over [start_utc, end_utc)."""
+    start, end = pd.Timestamp(start_utc), pd.Timestamp(end_utc)
     if start.tzinfo is None or end.tzinfo is None:
         raise ValueError("session calendar boundaries must be timezone-aware")
-    start = start.tz_convert("UTC").floor("min")
-    end = end.tz_convert("UTC").ceil("min")
+    start, end = start.tz_convert("UTC").floor("min"), end.tz_convert("UTC").ceil("min")
     if end <= start:
         return pd.Series(dtype="int8")
     index = pd.date_range(start, end, freq="1min", inclusive="left")
     local = index.tz_convert(NEW_YORK)
     weekday = local.dayofweek
-    minute_of_day = local.hour * 60 + local.minute
-    is_open = (
-        ((weekday <= 3) & ((minute_of_day < 17 * 60) | (minute_of_day >= 18 * 60)))
-        | ((weekday == 4) & (minute_of_day < 17 * 60))
-        | ((weekday == 6) & (minute_of_day >= 18 * 60))
-    )
-    holidays = _holiday_set(local[0].year - 1, local[-1].year + 1)
-    holiday_mask = pd.Index(local.date).isin(holidays)
-    holiday_closure = holiday_mask & (minute_of_day >= 13 * 60) & (minute_of_day < 18 * 60)
-    good_fridays = {_good_friday(year) for year in range(local[0].year - 1, local[-1].year + 2)}
-    good_friday_eves = {day - timedelta(days=1) for day in good_fridays}
+    minute = local.hour * 60 + local.minute
+    is_open = (((weekday <= 3) & ((minute < 17 * 60) | (minute >= 18 * 60)))
+               | ((weekday == 4) & (minute < 17 * 60))
+               | ((weekday == 6) & (minute >= 18 * 60)))
+    holidays = set()
+    for year in range(local[0].year - 1, local[-1].year + 2):
+        holidays.update(us_federal_holidays(year))
     dates = pd.Index(local.date)
-    good_friday_closure = dates.isin(good_fridays) | (dates.isin(good_friday_eves) & (minute_of_day >= 18 * 60))
-    is_open = is_open & ~holiday_closure & ~good_friday_closure
+    holiday_mask = dates.isin(holidays)
+    provider_coverage = pd.Series(False, index=index)
+    for a, b in _PROVIDER_COVERAGE:
+        provider_coverage |= (index >= a) & (index < b)
+    holiday_proxy = holiday_mask & (~provider_coverage.to_numpy()) & (minute >= 13 * 60) & (minute < 18 * 60)
+    good_fridays = {_good_friday(y) for y in range(local[0].year - 1, local[-1].year + 2)}
+    good_friday_eves = {d - timedelta(days=1) for d in good_fridays}
+    good_friday_mask = dates.isin(good_fridays) | (dates.isin(good_friday_eves) & (minute >= 18 * 60))
+    provider_break_mask = pd.Series(False, index=index)
+    minute_end = index + pd.Timedelta(minutes=1)
+    for a, b, _reason in DUKASCOPY_XAUUSD_BREAKS_2026:
+        provider_break_mask |= (index < b) & (minute_end > a)
+    is_open &= ~holiday_proxy & ~good_friday_mask & ~provider_break_mask.to_numpy()
     return pd.Series(is_open.astype("int8"), index=index)
