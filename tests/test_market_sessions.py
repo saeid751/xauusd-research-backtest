@@ -60,6 +60,22 @@ class GoldSessionCalendarTests(unittest.TestCase):
             pd.Timestamp("2018-03-30T21:00:00Z"))
         self.assertEqual(int(expected.sum()), 0)
 
+    def test_columbus_and_veterans_days_are_not_assumed_gold_closures(self):
+        columbus = session_open_minute_series(
+            pd.Timestamp("2017-10-09T17:00:00Z"),
+            pd.Timestamp("2017-10-09T21:00:00Z"))
+        veterans = session_open_minute_series(
+            pd.Timestamp("2017-11-10T18:00:00Z"),
+            pd.Timestamp("2017-11-10T21:00:00Z"))
+        self.assertEqual(int(columbus.sum()), 240)
+        self.assertEqual(int(veterans.sum()), 180)
+
+    def test_official_2017_thanksgiving_early_close_is_excluded(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2017-11-24T18:45:00Z"),
+            pd.Timestamp("2017-11-26T23:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
+
     def test_mid_session_gap_over_threshold_is_reported(self):
         index = pd.DatetimeIndex([
             "2025-01-06T10:00:00Z",
