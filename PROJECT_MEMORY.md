@@ -214,4 +214,24 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
 - Detailed evidence: `reports/execution/2026-12-09-engine-hardening-report.md`.
 - Report update commit: `d15f59f`; no merge, main change, download, extraction, or release publication.
 
-- Run #509 check-run annotations exist (one annotation on each matrix check); IDs `148552474507` (3.11) and `148552478742` (3.12). Connector could not fetch annotation bodies; Freebuff must retrieve them from GitHub Checks/API to establish the actual failure reason. Report update commit: `e7fac36`.
+
+## Update 2026-12-09 (ten-year dry-run verification)
+
+- Branch verified: `research/backtest-and-ten-year-pipeline-2026-12-09` at HEAD `9016ccbdcacf94244bca7921049a979e4b911a89` (fetch + pull fast-forward; working tree clean).
+- Workflow read directly from branch: `.github/workflows/xauusd-ten-year-extraction.yml` (dry-run default `true`; extract job gated by `inputs.dry_run != true && inputs.run_extraction == true`; publish gated by `inputs.publish_release == true`).
+- Scripts called by the workflow read directly: `scripts/plan_xauusd_ten_year.py`, `scripts/diagnose_xauusd_session_rows.py`, `scripts/package_xauusd_month.py`, `scripts/package_xauusd_quarantine.py`, plus `market_sessions.py` and tests `test_market_sessions.py`, `test_month_package.py`, `test_xauusd_quarantine.py`.
+- Exact dry-run command extracted from the workflow plan job:
+  - `python -m unittest discover -s tests -v`
+  - `python scripts/plan_xauusd_ten_year.py --start 2016-12-01 --end 2026-12-01`
+  - (local environment has only `python3`; runner uses `python`. No command was invented.)
+- Local dry-run executed (no download, extraction, data transfer, or Release publish):
+  - `python3 -m unittest discover -s tests -p "test_*.py"` → `Ran 124 tests in 13.034s`, `OK` (0 failures, 0 errors).
+  - `python3 scripts/plan_xauusd_ten_year.py --start 2016-12-01 --end 2026-12-01` → 120 months, first `2016-12` (2016-12-01 → 2017-01-01), last `2026-11` (2026-11-01 → 2026-12-01), 120 unique labels.
+  - `python3 -m compileall -q scripts tests market_sessions.py` → exit 0.
+  - YAML validation of all 6 workflow files → `YAML syntax OK` for each.
+  - `python3 scripts/build_xauusd_ten_year_plan_report.py` → `wrote .../xauusd_ten_year_plan.json (120 months)`; report unchanged (all 120 months `NOT VERIFIED`, `verified_months=0`, `not_verified_months=120`).
+- Month presence/absence check: the plan produces exactly 120 unique calendar months with no overlap or gap. The plan report marks every month `NOT VERIFIED` / `release_status = NOT VERIFIED IN THIS ENVIRONMENT`; no month is marked `PASS` or `VERIFIED`. Therefore a month lacking data is not mistakenly reported as PASS. Reconciliation with live GitHub Releases (74 present / 46 absent / 9 `NOT FOUND` for 2025-03..2025-11) cannot be re-run here because no GitHub API access (blocker B2); those figures stand as previously recorded findings, not as PASS.
+- Python version: local `3.12.3`; workflow runners use `3.11` (ten-year) and `3.11`/`3.12` (test-extraction).
+- No code or workflow defect was found in the dry-run. No fix was applied; no commit of code changes. Only this memory/report update is committed.
+- Limitations: local `python` command is not available (only `python3`); CI remains blocked by the GitHub billing/spending limit (blocker B2); real extraction/publish still requires explicit consent; 9 months 2025-03..2025-11 remain NOT VERIFIED; 21-month backtest stays NOT RUN.
+- No download, extraction, data transfer, or Release publish performed in this step.
