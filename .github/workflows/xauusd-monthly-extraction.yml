@@ -197,6 +197,12 @@ jobs:
       group: xauusd-publish-${{ matrix.label }}
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies for post-publish verification
+        run: python -m pip install -r requirements.txt
       - name: Check existing Release state
         id: release
         env:
@@ -259,6 +265,22 @@ jobs:
             gh release edit "$TAG" --draft=false
             echo "Published durable Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Re-download and verify the published Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.label }}
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          ASSET="xauusd-${MONTH}.tar.gz"
+          mkdir -p "$RUNNER_TEMP/published"
+          gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/published"
+          python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/published/$ASSET"
+          echo "Published Release re-downloaded and checksum/session-manifest verified: $TAG" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     needs: [plan]
