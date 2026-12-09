@@ -1641,3 +1641,37 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 یادداشت تقویمی: دقیقهٔ 2026-04-02 20:59 UTC یک دقیقهٔ کامل معاملاتی نیست و به‌دلیل شروع تعطیلی رسمی در 20:59:59 UTC از expected full M1 کنار گذاشته شده است؛ دو کندل مرزی نوامبر در raw حفظ و از research حذف شده‌اند. هیچ کندل مصنوعی یا پرکردن gap انجام نشده است.
 
 این نتیجه فقط آماده‌بودن و صحت دیتاست برای شروع بک‌تست را تأیید می‌کند؛ هیچ ادعایی دربارهٔ سودآوری استراتژی یا مزیت آماری هنوز انجام نشده است. هیچ تغییری از PR در main ادغام نشود.
+
+---
+
+## Comment 7548582876 — saeid751 — 2026-12-09T10:50:52Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7548582876
+
+## Final result: SUCCESS (QC_PASSED)
+
+Range **2025-12-01 .. 2026-12-01** (end exclusive), branch `research/xauusd-year-2025-12_2026-11-full`. `main` untouched, no PR merged, no raw Release overwritten.
+
+**1. Raw archive: 12/12 months, Bid and Ask.**
+2025-12 v2 (existing), 2026-01 v1 and 2026-02 v1 (extracted in this run, because their earlier `-v2` Releases were empty), 2026-03/04 v1, 2026-05..11 v2. All assets and manifests present.
+
+**2. Session-only research datasets: 12/12 verified** against the DST-aware provider break calendar.
+2025-12 was rebuilt and republished as `xauusd-research-session-2025-12` (the older `-v2` does not match the corrected 2025-12-24 closure; it was left in place). 2026-01..11 use `-v2`.
+Rows per month: 31,183 / 28,829 / 27,449 / 30,480 / 28,979 / 28,829 / 30,119 / 31,379 / 29,100 / 30,209 / 30,240 / 28,753 — every month `expected == bid == ask`, 100% Bid/Ask alignment, 0 negative in-session spreads.
+
+**3. Timeframes M1–W1, Bid and Ask.**
+M1 355,549 | M5 71,112 | M15 23,704 | H1 5,929 | H4 1,603 | D1 312 | W1 53. All bars complete, 0 mismatches on sampled independent re-aggregation (all M1 and W1 bars checked). No forward-fill, no synthetic candles.
+
+**4. Yearly bundle.**
+Release `xauusd-year-2025-12_2026-12-v1`, asset 22,391,392 bytes, SHA-256 `90699ac43ec3d189a27e5a37269c9aed852d9978d4a22cc5024d602a45593a34` (same as GitHub digest). Re-downloaded and verified: 14 parquet files, member hashes and asset digest match.
+
+Lineage index: `data/xauusd/yearly/2025-12_2026-11.json`
+QC: `reports/data_quality/xauusd_year_2025-12_2026-12_qc.md` / `.json`
+Report: `reports/xauusd_year_2025-12_2026-11_final_report.md`
+
+**5. Code and tests.**
+`scripts/build_xauusd_yearly_research.py`, `scripts/fetch_dukascopy_breaks.py`, `market_sessions.py`, workflow `.github/workflows/xauusd-yearly-research.yml`; 90 unittest cases pass.
+
+**Honest notes.** The Dukascopy breaks API returns 429 from CI and the sandbox, so the 2026 calendar is the committed API-derived file and the 2025-12 closure is feed-derived (exact absent minutes) plus Dukascopy's 2025-12-19 closure notice; provenance is in `data/calendar/dukascopy_xauusd_breaks_observed_2025-12.json`. The two empty 2026-01/02 raw `-v2` Releases from an earlier failed attempt remain in history with no assets; the verified `-v1` Releases are used.
+
+Commits: `8512539`, `626972c`, `c35eaa9`, `1faa1ea`, `bc1b9f1`, `2da2e0b` (workflow QC commit), `16f103b`.
