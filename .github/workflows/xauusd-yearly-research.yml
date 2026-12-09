@@ -173,7 +173,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: xauusd-yearly-timeframes-report
-          path: reports/yearly
+          path: .
         continue-on-error: true
       - name: Compile durable annual report
         run: |
