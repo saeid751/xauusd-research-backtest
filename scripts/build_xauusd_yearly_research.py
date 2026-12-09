@@ -622,6 +622,8 @@ def main() -> int:
         summary["published_verification"] = {**verification, "release_asset_size": asset.get("size"),
                                              "release_asset_digest": asset.get("digest")}
         summary["published_asset_bytes"] = published.stat().st_size
+        summary["bundle_sha256"] = verification["asset_sha256"]
+        summary["bundle_bytes"] = published.stat().st_size
         (ROOT / summary["qc_json_file"]).write_text(
             json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
