@@ -1537,3 +1537,16 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 - اجرای Actions را تا پایان دنبال کن، خطاهای واقعی را بررسی و رفع کن، و نتیجه نهایی را از روی فایل‌ها و Releaseهای واقعی GitHub راستی‌آزمایی کن.
 - هیچ داده خام موجودی را overwrite یا حذف نکن. فقط سه ماه فاقد آرشیو معتبر را در صورت تأیید دوباره نبود Release استخراج کن.
 - گزارش پایان باید PASS/FAIL هر ۱۲ ماه و لینک مستقیم PR، workflow run و گزارش را ارائه کند.
+
+---
+
+## Comment 7545284546 — saeid751 — 2026-12-09T08:36:46Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7545284546
+
+تکمیل فهرست موجودی برای جلوگیری از کار تکراری:
+- raw: برای 2026-03 و 2026-04 فقط tag v1 در فهرست Releaseها دیده شد؛ برای 2026-05 تا 2026-11 هم v1 و هم v2 وجود دارند و v2 باید انتخاب شود.
+- research-session: tagهای موجود عبارت‌اند از 2026-05-v1 و v2، 2026-06-v1، 2026-07-v1، 2026-08-v1، 2026-09-v1 و v2، 2026-10-v1 و 2026-11-v1. برای ماه‌های دارای v2، v2 اولویت دارد. همه را با verify script و lineage به raw بررسی کن؛ وجود tag به‌تنهایی PASS نیست.
+- در صفحهٔ اول و دوم Releaseهای GitHub، raw tag برای 2025-12، 2026-01 و 2026-02 پیدا نشد؛ قبل از دانلود، جست‌وجوی دقیق tagها را هم انجام بده.
+- inbox handoff با موفقیت در commit جدید main وارد `reports/FREEBUFF_INBOX.md` شده است؛ run واردکننده: https://github.com/saeid751/xauusd-research-backtest/actions/runs/48262298553 .
+لطفاً همین مأموریت را اجرا کن، نه اینکه فقط طرح یا برنامه گزارش بدهی.
