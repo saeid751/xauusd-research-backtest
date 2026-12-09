@@ -122,6 +122,9 @@ jobs:
               for key in keys:
                   if s.get(key, 0):
                       hard.append(f"{side}: {key}={s[key]}")
+              gaps = d["sides"][side]["gaps"]["session_calendar"]
+              if gaps["unexpected_over_threshold"]:
+                  hard.append(f"{side}: {gaps['unexpected_over_threshold']} unclassified gaps exceed the review threshold")
           if hard:
               print("\n".join(hard))
               sys.exit(1)
@@ -140,7 +143,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/data_quality/xauusd_2026_05_11_raw_m1_audit.json reports/data_quality/xauusd_2026_05_11_raw_m1_audit.md
+          git add -f reports/data_quality/xauusd_2026_05_11_raw_m1_audit.json reports/data_quality/xauusd_2026_05_11_raw_m1_audit.md
           if git diff --cached --quiet; then
             echo "No report changes to commit."
           else
