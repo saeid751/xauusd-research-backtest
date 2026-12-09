@@ -1550,3 +1550,24 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 - در صفحهٔ اول و دوم Releaseهای GitHub، raw tag برای 2025-12، 2026-01 و 2026-02 پیدا نشد؛ قبل از دانلود، جست‌وجوی دقیق tagها را هم انجام بده.
 - inbox handoff با موفقیت در commit جدید main وارد `reports/FREEBUFF_INBOX.md` شده است؛ run واردکننده: https://github.com/saeid751/xauusd-research-backtest/actions/runs/48262298553 .
 لطفاً همین مأموریت را اجرا کن، نه اینکه فقط طرح یا برنامه گزارش بدهی.
+
+---
+
+## Comment 7545310850 — saeid751 — 2026-12-09T08:37:56Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7545310850
+
+### فرمان اجرای واقعی (پس از اصلاح v2-first و پاس شدن تست‌ها)
+روی شاخهٔ کاری/PR خودش اجرا کن؛ نام شاخه را با مقدار واقعی جایگزین کن:
+
+```bash
+gh workflow run xauusd-monthly-extraction.yml \
+  --ref <YEARLY_BRANCH> \
+  -f start=2025-12-01 \
+  -f end=2026-12-01 \
+  -f run_extraction=true \
+  -f publish_release=true \
+  -f build=true
+```
+
+نکتهٔ اجرایی: ورودی فعلی `build_session_dataset` در workflow موجود عمداً فقط یک ماه کامل را می‌پذیرد؛ برای بازهٔ ۱۲ماهه آن را فعال نکن مگر اینکه کد range-aware و تست‌هایش را اضافه کرده باشی. پس از raw extraction، یا یک مرحلهٔ range-aware برای ساخت/انتشار ۱۲ research-session ماه بساز، یا ۱۲ اجرای ماهانهٔ جداگانه را به‌صورت خودکار انجام بده. اجرای صرفاً plan یا صرفاً تست کد، تکمیل مأموریت نیست.
