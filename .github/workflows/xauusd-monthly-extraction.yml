@@ -1,4 +1,4 @@
-name: XAUUSD monthly extraction and durable archive
+name: XAUUSD monthly extraction and durable raw archive
 
 # Raw M1 Bid/Ask are stored as checksum-verified monthly GitHub Release assets.
 # Actions artifacts are not used as the canonical archive.
@@ -232,7 +232,7 @@ jobs:
           name: xauusd-month-bundle-${{ matrix.label }}
           path: ${{ runner.temp }}/bundle
 
-      - name: Publish validated monthly Release
+      - name: Publish immutable monthly raw Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MONTH: ${{ matrix.label }}
@@ -255,7 +255,7 @@ jobs:
             gh release create "$TAG" "$RUNNER_TEMP/bundle/xauusd-$MONTH.tar.gz" \
               --draft --target "$GITHUB_SHA" \
               --title "XAUUSD $MONTH M1 Bid Ask archive" \
-              --notes "Validated monthly archive. The attached bundle contains Bid, Ask and a manifest with row counts, UTC bounds, byte sizes, SHA-256 checksums and Bid/Ask spread checks."
+              --notes "Immutable raw monthly archive. The attached bundle preserves source Bid and Ask CSVs byte-for-byte and includes row counts, UTC bounds, byte sizes, SHA-256 checksums, Bid/Ask spread checks, session-exception counts, and a research_eligible flag. If manifest status is RAW_ARCHIVED_REVIEW_REQUIRED, the data are archived but are NOT certified for strategy research."
             gh release edit "$TAG" --draft=false
             echo "Published durable Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
           fi
