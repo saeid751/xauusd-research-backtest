@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "provider": "Dukascopy",
+  "instrument": "XAU/USD",
+  "instrument_id": "2482",
+  "timezone": "UTC",
+  "retrieved_at_utc": "2026-12-09T10:06:00Z",
+  "calendar_scope": "single_closure",
+  "source_page": "https://www.dukascopy.com/swiss/english/about/ournews/market-closures-during-x-mas-and-new-year-dbl203256",
+  "source_notice_utc": "2025-12-19",
+  "evidence": {
+    "official_notice": "Dukascopy Bank SA announced market closures for X-mas and New Year on 2025-12-19 and pointed to the Trading Breaks Calendar for the exact times.",
+    "archived_feed": "The immutable 2025-12 raw Bid/Ask Release has no bars in the two intervals below on both sides, and no other expected-session minute is missing.",
+    "missing_expected_minutes_per_side": 256,
+    "missing_runs_per_side": [
+      ["2025-12-24T18:44:00Z", "2025-12-24T21:59:00Z", 196],
+      ["2025-12-24T23:00:00Z", "2025-12-24T23:59:00Z", 60]
+    ],
+    "missing_runs_identical_for_bid_and_ask": true,
+    "raw_release": "xauusd-data-2025-12-2025-12-01-2026-01-01-v2",
+    "workflow_run": "48277309525"
+  },
+  "minute_rule": "An M1 slot is excluded if its [minute_start, minute_start+60s) interval intersects a provider break.",
+  "entries": [
+    {
+      "id": "observed-2025-12-24-xmas-eve",
+      "start_utc": "2025-12-24T18:44:59Z",
+      "end_utc": "2025-12-24T23:59:59Z",
+      "reason": "Christmas Eve early close (Dukascopy XAU/USD)"
+    }
+  ]
+}

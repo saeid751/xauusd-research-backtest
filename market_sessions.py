@@ -30,7 +30,10 @@ def _load_provider_breaks() -> tuple[tuple, set[int]]:
         data = json.loads(path.read_text(encoding="utf-8"))
         query_start = data.get("query_window_start_utc")
         query_end = data.get("query_window_end_exclusive_utc")
-        if query_start and query_end:
+        if data.get("calendar_scope") == "single_closure":
+            # A reviewed single closure does not replace the OPM proxy for its year.
+            pass
+        elif query_start and query_end:
             # Only complete calendar years may replace the OPM proxy; a partial
             # leading or trailing year keeps the proxy in addition to the breaks.
             first = int(query_start[:4]) + (0 if query_start[5:] == "01-01T00:00:00Z" else 1)
@@ -45,7 +48,8 @@ def _load_provider_breaks() -> tuple[tuple, set[int]]:
             if end <= start:
                 raise ValueError(f"invalid provider break {entry.get('id')}: {start} -> {end}")
             by_id[str(entry["id"])] = (start, end, entry["reason"])
-    return tuple(by_id[key] for key in by_id), years
+    ordered = sorted(by_id.values(), key=lambda item: item[0])
+    return tuple(ordered), years
 
 
 DUKASCOPY_XAUUSD_BREAKS_2026, _PROVIDER_BREAK_YEARS = _load_provider_breaks()
