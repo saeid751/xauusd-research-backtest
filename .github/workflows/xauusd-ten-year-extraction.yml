@@ -181,12 +181,12 @@ jobs:
           set -euo pipefail
           TAG="xauusd-data-$MONTH-$FROM-$TO-quarantine-v1"
           ASSET="xauusd-$MONTH-quarantine.tar.gz"
+          mkdir -p "$RUNNER_TEMP/quarantine"
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then
             gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/quarantine"
           else
             gh release create "$TAG" "dist/$ASSET" --draft --target "$GITHUB_SHA" --title "XAUUSD $MONTH raw QC quarantine (not research eligible)" --notes "Raw source preserved for audit only. Manifest status QC_FAILED_QUARANTINE; research_eligible=false. Never use for strategy research until independently repaired and re-certified."
             gh release edit "$TAG" --draft=false
-            mkdir -p "$RUNNER_TEMP/quarantine"
             gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/quarantine"
           fi
           python scripts/package_xauusd_quarantine.py --month "$MONTH" --raw-root data/raw/dukascopy --verify-archive "$RUNNER_TEMP/quarantine/$ASSET"
