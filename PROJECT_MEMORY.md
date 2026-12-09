@@ -257,3 +257,11 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
 - Fixed in commit `9228300`: v2 lookup now checks the versioned filename first and then the legacy month-only filename; v1 lookup remains month-only.
 - Added regression contract test in commit `458453e`: `test_v2_release_accepts_legacy_asset_name_before_v1_fallback`.
 - Validation still pending in Freebuff: run the full unittest suite and compileall on the latest HEAD. GitHub Actions remains blocked by the previously confirmed billing limit. No Release assets were downloaded.
+
+
+## GitHub Actions after v2 asset lookup fix
+
+- Push of workflow fix commit `9228300` triggered test workflow run `48379933470` (#518) and ten-year workflow run `48379933543` (#27).
+- Both runs concluded failure. Check runs `148574851427` (Python 3.11), `148574850550` (Python 3.12), and `148574850875` (ten-year plan) each report one annotation; all three jobs have zero steps.
+- GitHub connector cannot retrieve annotation bodies or job logs (annotation endpoint not allowed; log download returns BlobNotFound). Therefore the failure cause for these new runs is **not yet confirmed**. Do not assume it is billing solely from prior runs.
+- Freebuff must retrieve the exact annotation text and run the latest branch tests locally. No CI success is claimed.
