@@ -67,7 +67,7 @@ class ResearchSessionDatasetTests(unittest.TestCase):
                 self.assertEqual(detail["research_rows"], len(builder.expected_minutes("2025-01")))
                 self.assertEqual(hashlib.sha256(sources[side].read_bytes()).hexdigest(), before[side])
 
-            verified = builder.verify(archive, "2025-01")
+            verified = builder.verify(archive, "2025-01", raw_root=raw)
             self.assertTrue(verified["research_eligible"])
             self.assertIn("All out-of-session rows are excluded", report.read_text(encoding="utf-8"))
 
@@ -81,6 +81,18 @@ class ResearchSessionDatasetTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--verify-archive", result.stdout)
+
+    def test_source_lineage_mismatch_blocks_verification(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / "raw"
+            source = self.write_side(raw, "bid")
+            self.write_side(raw, "ask")
+            archive = root / "out" / "session.tar.gz"
+            builder.build("2025-01", raw, archive, root / "qc.md")
+            source.write_bytes(source.read_bytes() + b"\\n")
+            with self.assertRaisesRegex(ValueError, "raw source checksum/size differs"):
+                builder.verify(archive, "2025-01", raw_root=raw)
 
     def test_missing_expected_minute_blocks_dataset_creation(self):
         with tempfile.TemporaryDirectory() as temp:
