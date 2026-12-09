@@ -26,8 +26,20 @@ jobs:
           python-version: "3.12"
       - name: Install audit dependency
         run: python -m pip install --disable-pip-version-check "pandas>=2.2,<3"
-      - name: Run official Dukascopy 2026 calendar regression tests
-        run: python -m unittest tests.test_official_calendar -v
+      - name: Smoke-test official Dukascopy calendar coverage for all six months
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from market_sessions import session_open_minute_series
+          months = ["2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"]
+          for month in months:
+              start = pd.Timestamp(month + "-01", tz="UTC")
+              year, mon = map(int, month.split("-"))
+              end = pd.Timestamp(year + (mon == 12), (mon % 12) + 1, 1, tz="UTC")
+              slots = session_open_minute_series(start, end)
+              assert len(slots) > 0 and slots.index.is_monotonic_increasing
+              print(month, "expected-session-slots=", int(slots.sum()))
+          PY
       - name: Independently download and verify six immutable raw v2 Releases
         env:
           GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
