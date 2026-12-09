@@ -51,6 +51,15 @@ class GoldSessionCalendarTests(unittest.TestCase):
             pd.Timestamp("2017-04-14T21:00:00Z"))
         self.assertEqual(int(expected.sum()), 0)
 
+    def test_good_friday_computus_is_correct_for_2018_and_2019(self):
+        from market_sessions import _good_friday
+        self.assertEqual(_good_friday(2018), date(2018, 3, 30))
+        self.assertEqual(_good_friday(2019), date(2019, 4, 19))
+        expected = session_open_minute_series(
+            pd.Timestamp("2018-03-29T22:00:00Z"),
+            pd.Timestamp("2018-03-30T21:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
+
     def test_mid_session_gap_over_threshold_is_reported(self):
         index = pd.DatetimeIndex([
             "2025-01-06T10:00:00Z",
