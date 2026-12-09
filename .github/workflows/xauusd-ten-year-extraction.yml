@@ -1,6 +1,9 @@
 name: XAUUSD ten-year monthly extraction and immutable archive
 
 on:
+  push:
+    branches:
+      - research/backtest-and-ten-year-pipeline-2026-12-09
   workflow_dispatch:
     inputs:
       start:
@@ -34,8 +37,8 @@ jobs:
       - name: Regression tests and exact 120-month plan
         id: plan
         env:
-          START: ${{ inputs.start }}
-          END: ${{ inputs.end }}
+          START: ${{ inputs.start || '2016-12-01' }}
+          END: ${{ inputs.end || '2026-12-01' }}
         run: |
           python -m unittest discover -s tests -v
           MATRIX=$(python scripts/plan_xauusd_ten_year.py --start "$START" --end "$END")
