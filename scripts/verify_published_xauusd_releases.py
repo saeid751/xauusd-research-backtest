@@ -145,8 +145,14 @@ def audit_tar(path, spec):
             meta = files.get(side,{})
             if meta.get("research_sha256") != digest(payload) or meta.get("research_rows") != len(rows) or meta.get("research_bytes") != len(payload):
                 raise RuntimeError(f"manifest {side} research lineage mismatch")
-        if manifest.get("expected_session_minutes") != spec["expected_session_minutes"] or manifest.get("missing_expected_session_minutes") != 0 or manifest.get("bid_ask_timestamp_alignment_ratio") != 1:
-            raise RuntimeError("May research manifest session/alignment totals mismatch")
+        if (manifest.get("expected_session_minutes") != spec["expected_session_minutes"]
+                or manifest.get("bid_ask_common_timestamps") != spec["expected_session_minutes"]
+                or manifest.get("bid_ask_timestamp_match_ratio") != 1
+                or manifest.get("negative_in_session_spread_rows") != 0):
+            raise RuntimeError("May research manifest session/alignment totals mismatch: "
+                               + json.dumps({k:manifest.get(k) for k in (
+                                   "expected_session_minutes","bid_ask_common_timestamps",
+                                   "bid_ask_timestamp_match_ratio","negative_in_session_spread_rows")}))
     else:
         if manifest.get("status") != "QC_PASSED":
             raise RuntimeError("raw archive manifest is not QC_PASSED")
