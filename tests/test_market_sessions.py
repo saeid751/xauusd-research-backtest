@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from market_sessions import gap_report, is_expected_regular_closure, session_open_minute_series
+from market_sessions import (gap_report, is_expected_regular_closure, is_provider_boundary_partial_m1, provider_boundary_partial_m1_slots, session_open_minute_series)
 
 UTC = ZoneInfo("UTC")
 
@@ -91,6 +91,19 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertEqual(int(expected.loc["2025-07-06T21:59:00Z"]), 0)
         self.assertEqual(int(expected.loc["2025-07-06T22:00:00Z"]), 1)
 
+
+
+    def test_provider_boundary_partial_m1_slots_match_exact_2026_break_minutes(self):
+        slots = provider_boundary_partial_m1_slots(
+            pd.Timestamp("2026-11-01T00:00:00Z"),
+            pd.Timestamp("2026-12-01T00:00:00Z"))
+        self.assertIn(pd.Timestamp("2026-11-26T19:29:00Z"), slots)
+        self.assertIn(pd.Timestamp("2026-11-27T19:44:00Z"), slots)
+        self.assertNotIn(pd.Timestamp("2026-11-26T19:28:00Z"), slots)
+        self.assertNotIn(pd.Timestamp("2026-11-27T19:43:00Z"), slots)
+        self.assertTrue(is_provider_boundary_partial_m1(pd.Timestamp("2026-11-26T19:29:00Z")))
+        self.assertTrue(is_provider_boundary_partial_m1(pd.Timestamp("2026-11-27T19:44:00Z")))
+        self.assertFalse(is_provider_boundary_partial_m1(pd.Timestamp("2026-11-26T19:28:00Z")))
 
     def test_2026_memorial_day_uses_official_dukascopy_142959_et_break(self):
         expected = session_open_minute_series(
