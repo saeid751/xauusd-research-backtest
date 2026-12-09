@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
           sha256sum -c <<'EOF'
           bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b  data/raw/dukascopy/bid/xauusd-m1-bid-2026-03-01-2026-04-01.csv
-          cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc  data/raw/dukascopy/ask/xauusd-m1-2026-03-01-2026-04-01.csv
+          cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc  data/raw/dukascopy/ask/xauusd-m1-ask-2026-03-01-2026-04-01.csv
           d825baf176d5d1fe547e076a1c07e093031d15bc953a63d979c19eca66f710b9  data/raw/dukascopy/bid/xauusd-m1-bid-2026-04-01-2026-05-01.csv
           a216519074c2fcd6cb3663ec1adea8031ca2482e8b75f980dcf29065b90795e9  data/raw/dukascopy/ask/xauusd-m1-ask-2026-04-01-2026-05-01.csv
           EOF
