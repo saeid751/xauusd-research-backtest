@@ -248,3 +248,12 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
 - Detailed month lists and method: `reports/data_quality/xauusd_ten_year_release_metadata_audit_2026-12-09.md`.
 - Freebuff's no-GitHub-API limitation applies to its runtime; the connected GitHub integration used for this audit could read Releases metadata.
 - No asset download/extraction, publish, deletion, or main-branch change.
+
+
+## Workflow defect found during live Release audit — v2 asset naming
+
+- Live GitHub Release metadata showed the immutable v2 raw Releases for 2026-01 and 2026-02 use the legacy asset names `xauusd-YYYY-MM.tar.gz`, while the ten-year workflow previously searched only for `xauusd-YYYY-MM-v2.tar.gz`.
+- This could cause the workflow to skip an existing v2 archive and fall back to v1, violating the intended v2-first reuse policy.
+- Fixed in commit `9228300`: v2 lookup now checks the versioned filename first and then the legacy month-only filename; v1 lookup remains month-only.
+- Added regression contract test in commit `458453e`: `test_v2_release_accepts_legacy_asset_name_before_v1_fallback`.
+- Validation still pending in Freebuff: run the full unittest suite and compileall on the latest HEAD. GitHub Actions remains blocked by the previously confirmed billing limit. No Release assets were downloaded.
