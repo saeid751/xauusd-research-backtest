@@ -67,28 +67,28 @@
 
 ### 2026-05
 - Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-05-2026-05-01-2026-06-01-v2', '--pattern', 'xauusd-2026-05.tar.gz', '--dir', '/tmp/tmp2qd0y5ms']' returned non-zero exit status 1.
+- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-05-2026-05-01-2026-06-01-v2', '--pattern', 'xauusd-2026-05.tar.gz', '--dir', '/tmp/tmprc0x0671']' returned non-zero exit status 1.
 
 ### 2026-06
 - Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-06-2026-06-01-2026-07-01-v2', '--pattern', 'xauusd-2026-06.tar.gz', '--dir', '/tmp/tmpqfyealln']' returned non-zero exit status 1.
+- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-06-2026-06-01-2026-07-01-v2', '--pattern', 'xauusd-2026-06.tar.gz', '--dir', '/tmp/tmpkh692z1f']' returned non-zero exit status 1.
 
 ### 2026-07
 - Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-07-2026-07-01-2026-08-01-v2', '--pattern', 'xauusd-2026-07.tar.gz', '--dir', '/tmp/tmptwobha7j']' returned non-zero exit status 1.
+- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-07-2026-07-01-2026-08-01-v2', '--pattern', 'xauusd-2026-07.tar.gz', '--dir', '/tmp/tmpue3bhzaz']' returned non-zero exit status 1.
 
 ### 2026-08
 - Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-08-2026-08-01-2026-09-01-v2', '--pattern', 'xauusd-2026-08.tar.gz', '--dir', '/tmp/tmprenn_vbm']' returned non-zero exit status 1.
+- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-08-2026-08-01-2026-09-01-v2', '--pattern', 'xauusd-2026-08.tar.gz', '--dir', '/tmp/tmpkpnchcv0']' returned non-zero exit status 1.
 
 ### 2026-09
 - Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-09-2026-09-01-2026-10-01-v2', '--pattern', 'xauusd-2026-09.tar.gz', '--dir', '/tmp/tmpi0mb3xk9']' returned non-zero exit status 1.
+- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-09-2026-09-01-2026-10-01-v2', '--pattern', 'xauusd-2026-09.tar.gz', '--dir', '/tmp/tmp006dbo_u']' returned non-zero exit status 1.
 
 ### 2026-10
 - Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-10-2026-10-01-2026-11-01-v2', '--pattern', 'xauusd-2026-10.tar.gz', '--dir', '/tmp/tmp_xrlrony']' returned non-zero exit status 1.
+- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-10-2026-10-01-2026-11-01-v2', '--pattern', 'xauusd-2026-10.tar.gz', '--dir', '/tmp/tmp0xp144an']' returned non-zero exit status 1.
 
 ### 2026-11
 - Status: FAIL
-- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-11-2026-11-01-2026-12-01-v2', '--pattern', 'xauusd-2026-11.tar.gz', '--dir', '/tmp/tmp4u2wwrnw']' returned non-zero exit status 1.
+- Error: CalledProcessError: Command '['gh', 'release', 'download', 'xauusd-data-2026-11-2026-11-01-2026-12-01-v2', '--pattern', 'xauusd-2026-11.tar.gz', '--dir', '/tmp/tmp00swb0b0']' returned non-zero exit status 1.
