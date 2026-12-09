@@ -57,3 +57,11 @@
 - `tests/test_backtest_and_ten_year_plan.py`
 PYEOF
 echo done
+
+## CI follow-up (2026-12-09)
+
+- The initial PR workflow run #507 (commit `29c453b`) failed for both Python 3.11 and 3.12 before any step started: GitHub job records had empty `steps`, `runner_id=0`, and the job-log download endpoint returned `BlobNotFound`. This does **not** establish a Python test failure; the runner/startup cause is not exposed by the available logs.
+- Retried failed jobs once; the retry failed again with empty steps and no retrievable logs.
+- Expanded `.github/workflows/test-extraction.yml` in commit `c5c8044`: added `research/**` push coverage, `workflow_dispatch`, project-wide script/test/workflow path filters, workflow YAML validation for the one-year and ten-year workflows, and Python compileall.
+- PR run #509 for `c5c8044` also failed before any steps; no job logs were available. CI is therefore still BLOCKED/FAILED pending a runner-level diagnosis. Do not mark CI green based on local unittest results.
+- No main-branch change, merge, data download, extraction, or Release publication was performed.
