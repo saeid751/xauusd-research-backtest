@@ -1,11 +1,12 @@
 name: Repair May 2026 session-only research dataset v2
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - fix/may-2026-archive-session-exceptions
     paths:
-      - .github/workflows/repair-may-2026-research-session-dataset-v2.yml
+      - .github/workflows/repair-may-2026-research-dataset-v2.yml
       - scripts/**
   pull_request:
     branches:
