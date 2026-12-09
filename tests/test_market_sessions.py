@@ -33,12 +33,12 @@ class GoldSessionCalendarTests(unittest.TestCase):
     def test_federal_holiday_extended_closure_is_expected(self):
         start = datetime.fromisoformat("2025-11-27T17:59:00+00:00")
         end = datetime.fromisoformat("2025-11-27T23:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday")
+        self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday_proxy")
 
     def test_observed_friday_holiday_extends_weekend_closure(self):
         start = datetime.fromisoformat("2021-12-31T17:59:00+00:00")
         end = datetime.fromisoformat("2022-01-02T23:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday_weekend")
+        self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday_weekend_proxy")
 
     def test_good_friday_is_not_silently_assumed_to_be_a_federal_holiday(self):
         start = datetime.fromisoformat("2025-04-18T16:59:00+00:00")
