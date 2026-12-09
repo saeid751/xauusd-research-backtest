@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "instrument": "XAUUSD",
+  "provider": "Dukascopy via dukascopy-node",
+  "dukascopy_node_version": "1.52.0",
+  "timeframe": "M1",
+  "price_sides": [
+    "bid",
+    "ask"
+  ],
+  "month": "2026-04",
+  "from_utc_inclusive": "2026-04-01",
+  "to_utc_exclusive": "2026-05-01",
+  "timestamp_unit": "Unix epoch milliseconds converted to UTC",
+  "created_at_utc": "2026-12-09T03:05:12.130880+00:00",
+  "files": {
+    "bid": {
+      "file": "xauusd-m1-bid-2026-04-01-2026-05-01.csv",
+      "rows": 35279,
+      "bytes": 2004711,
+      "sha256": "d825baf176d5d1fe547e076a1c07e093031d15bc953a63d979c19eca66f710b9",
+      "first_utc": "2026-04-01T00:00:00Z",
+      "last_utc": "2026-04-30T23:59:00Z",
+      "ordered": true,
+      "duplicates": 0,
+      "bad_ohlc": 0,
+      "expected_open_minutes": 28980,
+      "missing_expected_open_minutes": 1,
+      "max_missing_expected_run_minutes": 1,
+      "session_coverage_ratio": 0.9999654934437543,
+      "out_of_session_rows": 6300,
+      "out_of_session_flat_zero_volume_rows": 6300,
+      "gap_analysis": {
+        "missing_runs": 4,
+        "expected_closure_runs": 4,
+        "unexpected_runs": 0,
+        "unexpected_over_threshold": 0,
+        "unexpected_minutes": 0,
+        "review_threshold_minutes": 10,
+        "longest_unexpected": []
+      }
+    },
+    "ask": {
+      "file": "xauusd-m1-ask-2026-04-01-2026-05-01.csv",
+      "rows": 35279,
+      "bytes": 2004608,
+      "sha256": "a216519074c2fcd6cb3663ec1adea8031ca2482e8b75f980dcf29065b90795e9",
+      "first_utc": "2026-04-01T00:00:00Z",
+      "last_utc": "2026-04-30T23:59:00Z",
+      "ordered": true,
+      "duplicates": 0,
+      "bad_ohlc": 0,
+      "expected_open_minutes": 28980,
+      "missing_expected_open_minutes": 1,
+      "max_missing_expected_run_minutes": 1,
+      "session_coverage_ratio": 0.9999654934437543,
+      "out_of_session_rows": 6300,
+      "out_of_session_flat_zero_volume_rows": 6300,
+      "gap_analysis": {
+        "missing_runs": 4,
+        "expected_closure_runs": 4,
+        "unexpected_runs": 0,
+        "unexpected_over_threshold": 0,
+        "unexpected_minutes": 0,
+        "review_threshold_minutes": 10,
+        "longest_unexpected": []
+      }
+    }
+  },
+  "bid_ask": {
+    "common_timestamps": 35279,
+    "timestamp_match_ratio": 1.0,
+    "bid_only_timestamps": 0,
+    "ask_only_timestamps": 0,
+    "negative_spread_rows": 0,
+    "spread_close_min": 0.07999999999992724,
+    "spread_close_median": 0.7269999999998618,
+    "spread_close_mean": 1.0107364721222083,
+    "spread_close_max": 7.014000000000124
+  },
+  "status": "QC_PASSED"
+}
