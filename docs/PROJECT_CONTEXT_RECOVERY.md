@@ -74,3 +74,10 @@ Requirements before activation:
 - No credentials are stored in this repository or in these documents.
 - GitHub API access (releases, Actions, logs) requires a token or `gh` CLI, which is not present in this environment. Use `cloud_git` for commit/push only.
 - If a token is needed, the user must save it as a project secret (`CONVEX_DEPLOY_KEY` is unrelated; for GitHub, save as an appropriate secret per the platform's secret settings). Never paste tokens into files or replies.
+## Update 2026-12-09 (main mission)
+New paths added:
+- `scripts/backtest_xauusd_range.py` — generic range backtest (EMA baseline).
+- `scripts/build_xauusd_research_range.py` — unified research range merge.
+- `scripts/build_xauusd_ten_year_plan_report.py` — 120-month plan report generator.
+- `reports/execution/xauusd_ten_year_plan.json` — 120-month plan report.
+- `reports/data_quality/xauusd_21_month_coverage_audit.md` — 21-month coverage audit.

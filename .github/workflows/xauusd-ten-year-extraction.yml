@@ -187,7 +187,7 @@ jobs:
         run: |
           python scripts/package_xauusd_quarantine.py --month "$MONTH" --raw-root data/raw/dukascopy --diagnostics "reports/diagnostics/xauusd-session-$MONTH.json" --output "dist/xauusd-$MONTH-quarantine.tar.gz"
       - name: Publish or verify immutable quarantine Release (never research-eligible)
-        if: always() && steps.quarantine_package.outcome == 'success'
+        if: ${{ inputs.publish_release == true && always() && steps.quarantine_package.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MONTH: ${{ matrix.label }}
@@ -216,7 +216,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Publish new immutable monthly Release
-        if: steps.existing.outputs.verified != 'true'
+        if: ${{ inputs.publish_release == true && steps.existing.outputs.verified != 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MONTH: ${{ matrix.label }}

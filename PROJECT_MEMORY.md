@@ -1,7 +1,7 @@
 # XAUUSD Research Backtest — Project Memory
 
 **Last updated:** 2026-12-09
-**Update type:** Memory consolidation mission (no data download, no merge, no main change)
+**Update type:** Main mission execution (range backtest + 10-year pipeline prep + unified research range; no data download, no merge, no main change)
 **Maintainer of this file:** Freebuff coding agent (Buffy)
 
 > Read `docs/PROJECT_CONTEXT_RECOVERY.md` before continuing work. Every claim below is labeled by evidence status.
@@ -73,7 +73,10 @@
 
 - **Release verifier** `scripts/verify_xauusd_release_assets.py`: GitHub API metadata/size, total size before download, download only with `--confirm-download`, skip valid files, SHA-256/size before and after, Bid/Ask separate, atomic temp+rename, JSON/CSV output.
 - **March 2026 backtest** `backtest_march_2026.py`: separate Bid/Ask input, timestamp alignment with dropped report, checksum guard in output, SL-first intrabar policy, JSON with expectancy/profit factor/drawdown/trades, reproducible, stops on incomplete/unverified data.
-- **Ten-year workflow** `.github/workflows/xauusd-ten-year-extraction.yml`: dry-run default true, reuse valid Releases, QC before publish, no re-download of PASS months, independent Bid/Ask, per-month failure visible, JSON/Step Summary. Triggers on push to working branch (path-filtered) and workflow_dispatch.
+- **Ten-year workflow** `.github/workflows/xauusd-ten-year-extraction.yml`: dry-run default true, reuse valid Releases, QC before publish, no re-download of PASS months, independent Bid/Ask, per-month failure visible, JSON/Step Summary. `publish_release` and `run_extraction` gates fixed (publish step now requires `inputs.publish_release == true`). Triggers on push to working branch (path-filtered) and workflow_dispatch.
+- **Range backtest** `scripts/backtest_xauusd_range.py`: generic, reproducible M1 backtest over arbitrary UTC range; reads raw CSVs or monthly bundles; aligns Bid/Ask; EMA baseline; JSON+CSV output; checksums and dropped counts.
+- **Unified research range** `scripts/build_xauusd_research_range.py`: merges multiple sources into one unique timestamp set; reports duplicates and price conflicts; never auto-resolves conflicts.
+- **Ten-year plan report** `scripts/build_xauusd_ten_year_plan_report.py` + `reports/execution/xauusd_ten_year_plan.json`: exactly 120 months with per-month status fields.
 - **PR #18 merged into working branch** (commit `9965eb9`): brings `market_sessions.py`, `package_xauusd_month.py`, `package_xauusd_quarantine.py`, `plan_xauusd_ten_year.py`, `diagnose_xauusd_session_rows.py`, `backtest_xauusd_ema_baseline.py`, `restore_xauusd_release_range.py`, `plan_months.py`, and their tests. Workflow file conflict was resolved in favor of the remote version, then dry-run/publish gates were added.
 - **No raw CSV is committed to Git.** Archives live in GitHub Releases.
 
@@ -82,7 +85,8 @@
 ## 6. Test results and limits
 
 - **Command run:** `python3 -m unittest discover -s tests -p "test_*.py"` on 2026-12-09.
-- **Result:** `Ran 91 tests in 7.080s` — `OK` (0 failures, 0 errors). Independently verified.
+- **Result:** `Ran 113 tests in 6.759s` — `OK` (0 failures, 0 errors). Independently verified.
+- New tests: `test_backtest_xauusd_range.py`, `test_build_xauusd_research_range.py`, `test_ten_year_workflow_contract.py`, `test_ten_year_plan_report.py`.
 - **Note:** `pytest` is not installed in this environment; tests use `unittest` and run via the standard library. Historical notes mentioning pytest are not reproducible here.
 - **Limits:** Tests use synthetic fixtures for the verifier; they do not download real Releases. The March 2026 backtest ran on real, checksum-verified data (see section 7). Other tests are structural/regression.
 
@@ -156,8 +160,9 @@ Source: `backtest_march_2026_report.json` (verified by reading the file on 2026-
 1. Obtain user consent for real Release verification (9 months, ~9 MB) and run `scripts/verify_xauusd_release_assets.py --confirm-download` in CI or with a token.
 2. Download and inspect run #23 logs to confirm the root cause (requires Actions read access).
 3. Run ten-year workflow as dry-run first (no download), review Step Summary.
-4. Only after the above, with explicit consent, run extraction for the 3 months lacking valid Releases (2025-12, 2026-01, 2026-02) after confirming no Release exists via API.
-5. Update this memory file and the daily report after each step; never mark work complete without verification.
+4. Only after the above, with explicit consent, run extraction for months lacking valid Releases (after confirming via API).
+5. For the 21-month backtest: verify 2025-03..2025-11 Releases first; then run `scripts/backtest_xauusd_range.py` on the full range.
+6. Update this memory file and the daily report after each step; never mark work complete without verification.
 
 ---
 
