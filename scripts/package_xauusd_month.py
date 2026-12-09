@@ -293,10 +293,13 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
             temp_path.write_bytes(payload)
             actual_frame, actual = inspect_csv(temp_path, month, side, min_rows)
         verified_frames[side] = actual_frame.set_index("timestamp")
-        for key in ("rows", "first_utc", "last_utc",
-                    "out_of_session_flat_zero_volume_rows",
-                    "out_of_session_nonflat_or_nonzero_volume_rows"):
+        for key in ("rows", "first_utc", "last_utc"):
             if recorded.get(key) != actual.get(key):
+                raise ValueError(f"{side} manifest field mismatch: {key}")
+        # Older verified releases predate the explicit exception counter.
+        for key in ("out_of_session_flat_zero_volume_rows",
+                    "out_of_session_nonflat_or_nonzero_volume_rows"):
+            if recorded.get(key, 0) != actual.get(key, 0):
                 raise ValueError(f"{side} manifest field mismatch: {key}")
     bid, ask = verified_frames["bid"], verified_frames["ask"]
     common = bid[["close"]].join(ask[["close"]], lsuffix="_bid", rsuffix="_ask", how="inner")
@@ -321,8 +324,13 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
     )
     if manifest.get("status") != expected_status:
         raise ValueError("bundle status does not match verified session-exception counts")
-    if manifest.get("research_eligible") is not (expected_status == "QC_PASSED"):
+    research_eligible = expected_status == "QC_PASSED"
+    recorded_research_eligible = manifest.get("research_eligible")
+    # Legacy QC_PASSED releases predate this explicit boolean.
+    if recorded_research_eligible is not None and recorded_research_eligible is not research_eligible:
         raise ValueError("bundle research_eligible flag does not match verified session status")
+    if recorded_research_eligible is None and not research_eligible:
+        raise ValueError("review-required bundle is missing research_eligible=false")
     return manifest, members
 
 
