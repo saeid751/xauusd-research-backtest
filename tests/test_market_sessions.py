@@ -40,10 +40,16 @@ class GoldSessionCalendarTests(unittest.TestCase):
         end = datetime.fromisoformat("2022-01-02T23:01:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday_weekend")
 
-    def test_good_friday_is_not_silently_assumed_to_be_a_federal_holiday(self):
-        start = datetime.fromisoformat("2025-04-18T16:59:00+00:00")
-        end = datetime.fromisoformat("2025-04-18T22:01:00+00:00")
-        self.assertIsNone(is_expected_regular_closure(start, end))
+    def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):
+        start = datetime.fromisoformat("2017-04-13T21:59:00+00:00")
+        end = datetime.fromisoformat("2017-04-16T22:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "good_friday")
+
+    def test_good_friday_and_thursday_evening_are_not_expected_session_minutes(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2017-04-13T21:00:00Z"),
+            pd.Timestamp("2017-04-14T21:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
 
     def test_mid_session_gap_over_threshold_is_reported(self):
         index = pd.DatetimeIndex([
