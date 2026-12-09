@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - research/backtest-and-ten-year-pipeline-2026-12-09
+    paths:
+      - scripts/plan_xauusd_ten_year.py
+      - scripts/backtest_xauusd_ema_baseline.py
+      - tests/test_backtest_and_ten_year_plan.py
+      - .github/workflows/*.yml
   pull_request:
     branches: [main]
   workflow_dispatch:
