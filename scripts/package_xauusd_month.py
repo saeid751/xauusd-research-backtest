@@ -115,19 +115,19 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     # Preserve them, but never let non-flat or positive-volume bars extend the
     # modeled tradable session.
     outside_flat_zero_volume_rows = 0
+    out_of_session_nonflat_or_nonzero_volume_rows = 0
     if outside_session_rows:
         outside_prices = prices.loc[outside_mask]
         outside_volume = volume.loc[outside_mask]
         flat_rows = outside_prices.nunique(axis=1).eq(1)
         zero_volume_rows = outside_volume.eq(0)
         valid_outside = flat_rows & zero_volume_rows
-        invalid_outside = int((~valid_outside).sum())
-        if invalid_outside:
-            raise ValueError(
-                f"{path.name}: {invalid_outside} out-of-session rows are not "
-                "zero-volume flat candles"
-            )
         outside_flat_zero_volume_rows = int(valid_outside.sum())
+        # Preserve every source row byte-for-byte in the raw archive, but do
+        # not certify non-flat/positive-volume bars outside the documented
+        # tradable session. These are explicit review exceptions, not session
+        # extensions and not eligible for strategy research.
+        out_of_session_nonflat_or_nonzero_volume_rows = int((~valid_outside).sum())
     bad = (
         (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
         | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
@@ -154,6 +154,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "session_coverage_ratio": float(coverage),
         "out_of_session_rows": outside_session_rows,
         "out_of_session_flat_zero_volume_rows": outside_flat_zero_volume_rows,
+        "out_of_session_nonflat_or_nonzero_volume_rows": out_of_session_nonflat_or_nonzero_volume_rows,
         "gap_analysis": gap_stats,
     }
     return frame, details
@@ -218,7 +219,14 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
             "spread_close_mean": float(spread.mean()),
             "spread_close_max": float(spread.max()),
         },
-        "status": "QC_PASSED",
+        "status": (
+            "RAW_ARCHIVED_REVIEW_REQUIRED"
+            if any(d["out_of_session_nonflat_or_nonzero_volume_rows"] for d in details.values())
+            else "QC_PASSED"
+        ),
+        "research_eligible": not any(
+            d["out_of_session_nonflat_or_nonzero_volume_rows"] for d in details.values()
+        ),
     }
     return manifest, files
 
@@ -285,7 +293,9 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
             temp_path.write_bytes(payload)
             actual_frame, actual = inspect_csv(temp_path, month, side, min_rows)
         verified_frames[side] = actual_frame.set_index("timestamp")
-        for key in ("rows", "first_utc", "last_utc"):
+        for key in ("rows", "first_utc", "last_utc",
+                    "out_of_session_flat_zero_volume_rows",
+                    "out_of_session_nonflat_or_nonzero_volume_rows"):
             if recorded.get(key) != actual.get(key):
                 raise ValueError(f"{side} manifest field mismatch: {key}")
     bid, ask = verified_frames["bid"], verified_frames["ask"]
@@ -299,8 +309,20 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         raise ValueError("Bid/Ask common timestamp count does not match manifest")
     if recorded_pair.get("negative_spread_rows") != int((spread < 0).sum()):
         raise ValueError("Bid/Ask negative spread count does not match manifest")
-    if manifest.get("status") != "QC_PASSED":
-        raise ValueError("bundle is not marked QC_PASSED")
+    expected_status = (
+        "RAW_ARCHIVED_REVIEW_REQUIRED"
+        if any(
+            manifest.get("files", {}).get(side, {}).get(
+                "out_of_session_nonflat_or_nonzero_volume_rows", 0
+            )
+            for side in ("bid", "ask")
+        )
+        else "QC_PASSED"
+    )
+    if manifest.get("status") != expected_status:
+        raise ValueError("bundle status does not match verified session-exception counts")
+    if manifest.get("research_eligible") is not (expected_status == "QC_PASSED"):
+        raise ValueError("bundle research_eligible flag does not match verified session status")
     return manifest, members
 
 
