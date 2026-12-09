@@ -80,7 +80,7 @@ jobs:
               "$RUNNER_TEMP/derived/$ASSET" \
               --repo "$GITHUB_REPOSITORY" \
               --title "XAUUSD September 2026 session-only research dataset" \
-              --notes "Derived from the existing immutable September 2026 raw Bid/Ask Release. Every out-of-session row, including the 89 non-flat/positive-volume out-of-session non-flat/positive-volume rows on each side, is excluded from the research files. Raw source bytes are unchanged and remain in the separate raw Release. The attached manifest contains source and derived checksums plus strict session-coverage and Bid/Ask QC."
+              --notes "Derived from the existing immutable September 2026 raw Bid/Ask Release. Every out-of-session row, including 89 non-flat/positive-volume exceptions per side, is excluded from the research files. Raw source bytes are unchanged and remain in the separate raw Release. The attached manifest contains source and derived checksums plus strict session-coverage and Bid/Ask QC."
           fi
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$RUNNER_TEMP/published"
           python scripts/build_xauusd_research_session_dataset.py \
