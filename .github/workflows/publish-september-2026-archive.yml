@@ -1,0 +1,130 @@
+name: Publish XAUUSD September 2026 raw archive
+
+on:
+  push:
+    branches:
+      - fix/may-2026-archive-session-exceptions
+    paths:
+      - .github/workflows/publish-september-2026-archive.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xauusd-september-2026-raw-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repair branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/may-2026-archive-session-exceptions
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Reuse and verify existing September Release before any download
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-2026-09-2026-09-01-2026-10-01-v1"
+          ASSET="xauusd-2026-09.tar.gz"
+          mkdir -p "$RUNNER_TEMP/existing"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$RUNNER_TEMP/existing"
+            python scripts/package_xauusd_month.py --month 2026-09 --verify-archive "$RUNNER_TEMP/existing/$ASSET"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Verified and reused existing immutable September raw Release; no source download performed." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No September raw Release exists; proceed with exactly one month of extraction." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Download September 2026 Bid and Ask only when no Release exists
+        if: steps.existing.outputs.exists != 'true'
+        run: |
+          python scripts/download_xauusd.py \
+            --start 2026-09-01 --end 2026-10-01 --sides bid ask \
+            --download-only --retries 3 --retry-delay 5 --strict
+      - name: Build and verify immutable raw September bundle
+        if: steps.existing.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          python scripts/package_xauusd_month.py \
+            --month 2026-09 --raw-root data/raw/dukascopy \
+            --output dist/xauusd-2026-09.tar.gz
+          python scripts/package_xauusd_month.py \
+            --month 2026-09 --verify-archive dist/xauusd-2026-09.tar.gz
+          python - <<'PY'
+          import json, tarfile
+          with tarfile.open("dist/xauusd-2026-09.tar.gz", "r:gz") as archive:
+              manifest = json.load(archive.extractfile("manifest.json"))
+          print(json.dumps({
+              "month": manifest["month"],
+              "status": manifest["status"],
+              "research_eligible": manifest["research_eligible"],
+              "bid_rows": manifest["files"]["bid"]["rows"],
+              "ask_rows": manifest["files"]["ask"]["rows"],
+              "out_of_session_exceptions_bid": manifest["files"]["bid"]["out_of_session_nonflat_or_nonzero_volume_rows"],
+              "out_of_session_exceptions_ask": manifest["files"]["ask"]["out_of_session_nonflat_or_nonzero_volume_rows"],
+          }, indent=2))
+          with open("${{ github.step_summary }}", "a") as f:
+              f.write("September raw archive QC manifest inspected. Raw archive preserves source Bid/Ask bytes.\n")
+          PY
+      - name: Publish immutable September raw Release
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-2026-09-2026-09-01-2026-10-01-v1"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release appeared during this run; refusing to overwrite it." >&2
+            exit 1
+          fi
+          gh release create "$TAG" dist/xauusd-2026-09.tar.gz \
+            --repo "$GITHUB_REPOSITORY" --draft \
+            --title "XAUUSD 2026-09 M1 Bid Ask raw archive" \
+            --notes "Immutable raw monthly Bid and Ask archive from Dukascopy. Source CSV bytes are preserved unchanged. The manifest reports checksums, row counts, session coverage, Bid/Ask alignment, and whether research certification requires review. Raw archival does not imply research eligibility."
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+      - name: Re-download and verify published September Release
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/published"
+          gh release download xauusd-data-2026-09-2026-09-01-2026-10-01-v1 \
+            --repo "$GITHUB_REPOSITORY" --pattern xauusd-2026-09.tar.gz \
+            --dir "$RUNNER_TEMP/published"
+          python scripts/package_xauusd_month.py \
+            --month 2026-09 --verify-archive "$RUNNER_TEMP/published/xauusd-2026-09.tar.gz"
+      - name: Diagnose September session exceptions if extraction or packaging fails
+        if: always()
+        run: |
+          python scripts/diagnose_xauusd_session_rows.py \
+            --month 2026-09 --raw-root data/raw/dukascopy \
+            --output reports/diagnostics/xauusd-session-2026-09.json || true
+      - name: Upload September diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-session-diagnostics-2026-09
+          path: reports/diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
