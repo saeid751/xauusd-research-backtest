@@ -9,7 +9,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from market_sessions import session_open_minute_series
+from market_sessions import session_open_minute_series, provider_boundary_partial_m1_slots
 
 REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "saeid751/xauusd-research-backtest")
 MONTHS = [
@@ -87,11 +87,21 @@ def audit_bundle(path,month):
     expected_set={int(x.value//60_000_000_000) for x in expected}
     observed=set(bt); missing=sorted(expected_set-observed); outside=sorted(observed-expected_set)
     outside_set=set(outside)
+    boundary_slots=provider_boundary_partial_m1_slots(start,end)
+    boundary_set={int(x.value//60_000_000_000) for x in boundary_slots}
+    observed_boundary=outside_set & boundary_set
     for side_name,rows in (("Bid",b),("Ask",a)):
-        bad=[r for r in rows if r[0] in outside_set and not (r[1]==r[2]==r[3]==r[4] and r[5]==0)]
+        bad=[r for r in rows if r[0] in outside_set and r[0] not in boundary_set and not (r[1]==r[2]==r[3]==r[4] and r[5]==0)]
         if bad:
             details=[{"utc":pd.Timestamp(r[0]*60000,unit="ms",tz="UTC").isoformat(),"ohlcv":r[1:]} for r in bad[:10]]
-            raise RuntimeError(f"{month}: {side_name} has {len(bad)} non-flat/nonzero out-of-session rows: {json.dumps(details)}")
+            raise RuntimeError(f"{month}: {side_name} has {len(bad)} unexplained non-flat/nonzero out-of-session rows: {json.dumps(details)}")
+    # The only permitted non-flat out-of-session source rows are M1 slots
+    # intersected by an official provider break beginning at second 59.
+    boundary_rows_by_side=[]
+    for rows in (b,a):
+        boundary_rows_by_side.append({r[0] for r in rows if r[0] in observed_boundary and not (r[1]==r[2]==r[3]==r[4] and r[5]==0)})
+    if boundary_rows_by_side[0] != boundary_rows_by_side[1]:
+        raise RuntimeError(f"{month}: Bid/Ask provider-boundary partial-bar exceptions differ")
     runs=[]
     for m in missing:
         if not runs or m!=runs[-1][-1]+1: runs.append([m])
@@ -105,12 +115,14 @@ def audit_bundle(path,month):
     for side in ("bid","ask"):
         meta=manifest["files"][side]
         for key,val in {"expected_open_minutes":len(expected_set),"missing_expected_open_minutes":len(missing),
-                        "out_of_session_rows":len(outside),"out_of_session_flat_zero_volume_rows":len(outside)}.items():
+                        "out_of_session_rows":len(outside),"out_of_session_flat_zero_volume_rows":len(outside)-len(boundary_rows_by_side[0])}.items():
             if meta.get(key)!=val: raise RuntimeError(f"{month}: {side} manifest {key}={meta.get(key)} != measured {val}")
     return {"month":month,"rows_per_side":len(b),"bytes_per_side":[len(bid[0][1]),len(ask[0][1]),
       ],"expected_session_minutes":len(expected_set),"observed_session_minutes":len(expected_set)-len(missing),
       "missing_expected_minutes":len(missing),"longest_missing_run_minutes":longest,
-      "session_coverage_pct":round(coverage*100,6),"out_of_session_flat_zero_volume_rows_per_side":len(outside),
+      "session_coverage_pct":round(coverage*100,6),"out_of_session_flat_zero_volume_rows_per_side":len(outside)-len(boundary_rows_by_side[0]),
+      "provider_boundary_partial_rows_per_side":len(boundary_rows_by_side[0]),
+      "provider_boundary_partial_timestamps_utc":[pd.Timestamp(m*60000,unit="ms",tz="UTC").isoformat() for m in sorted(boundary_rows_by_side[0])],
       "bid_ask_alignment":"100%","negative_spread_rows":0,"status":"PASS"}
 
 def main():
