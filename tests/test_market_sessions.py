@@ -1,10 +1,17 @@
 import unittest
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from market_sessions import gap_report, is_expected_regular_closure, session_open_minute_series
+from market_sessions import (
+    easter_sunday,
+    gap_report,
+    good_friday,
+    is_expected_regular_closure,
+    session_open_minute_series,
+    us_federal_holidays,
+)
 
 UTC = ZoneInfo("UTC")
 
@@ -40,10 +47,62 @@ class GoldSessionCalendarTests(unittest.TestCase):
         end = datetime.fromisoformat("2022-01-02T23:01:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end), "us_federal_holiday_weekend")
 
-    def test_good_friday_is_not_silently_assumed_to_be_a_federal_holiday(self):
-        start = datetime.fromisoformat("2025-04-18T16:59:00+00:00")
-        end = datetime.fromisoformat("2025-04-18T22:01:00+00:00")
-        self.assertIsNone(is_expected_regular_closure(start, end))
+    def test_good_friday_2026_closure_is_expected(self):
+        start = datetime.fromisoformat("2026-04-02T20:58:00+00:00")
+        end = datetime.fromisoformat("2026-04-05T00:00:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "good_friday")
+
+    def test_good_friday_is_not_derived_from_the_federal_holiday_calendar(self):
+        self.assertEqual(easter_sunday(2026), date(2026, 4, 5))
+        self.assertEqual(good_friday(2026), date(2026, 4, 3))
+        self.assertNotIn(date(2026, 4, 3), us_federal_holidays(2026))
+        start = datetime.fromisoformat("2025-04-17T20:58:00+00:00")
+        end = datetime.fromisoformat("2025-04-20T00:00:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "good_friday")
+
+    def test_good_friday_has_no_expected_session_minutes(self):
+        for day in (date(2024, 3, 29), date(2025, 4, 18),
+                    date(2026, 4, 3), date(2027, 3, 26)):
+            expected = session_open_minute_series(
+                pd.Timestamp(day, tz="UTC"),
+                pd.Timestamp(day, tz="UTC") + pd.Timedelta("1D"))
+            self.assertEqual(int(expected.sum()), 0, day)
+
+    def test_thursday_before_good_friday_closes_at_17_new_york(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2026-04-02T20:00:00Z"),
+            pd.Timestamp("2026-04-02T22:00:00Z"))
+        self.assertEqual(int(expected.loc["2026-04-02T20:58:00Z"]), 1)
+        self.assertEqual(int(expected.loc["2026-04-02T21:00:00Z"]), 0)
+        self.assertEqual(int(expected.loc["2026-04-02T21:59:00Z"]), 0)
+
+    def test_days_around_good_friday_keep_their_normal_schedule(self):
+        saturday = session_open_minute_series(
+            pd.Timestamp("2026-04-04T00:00:00Z"),
+            pd.Timestamp("2026-04-05T00:00:00Z"))
+        self.assertEqual(int(saturday.sum()), 0)
+        sunday = session_open_minute_series(
+            pd.Timestamp("2026-04-05T21:00:00Z"),
+            pd.Timestamp("2026-04-05T23:00:00Z"))
+        self.assertEqual(int(sunday.loc["2026-04-05T21:59:00Z"]), 0)
+        self.assertEqual(int(sunday.loc["2026-04-05T22:00:00Z"]), 1)
+        # A UTC-midnight window on a regular Friday also contains the Thursday
+        # evening New York session (240 min) plus Friday 00:00-17:00 New York.
+        regular_friday = session_open_minute_series(
+            pd.Timestamp("2026-04-10T00:00:00Z"),
+            pd.Timestamp("2026-04-11T00:00:00Z"))
+        self.assertEqual(int(regular_friday.sum()), 1260)
+        self.assertEqual(
+            is_expected_regular_closure(
+                datetime.fromisoformat("2026-04-10T20:59:00+00:00"),
+                datetime.fromisoformat("2026-04-12T22:00:00+00:00")),
+            "weekend")
+
+    def test_april_2026_expected_minutes_drop_by_exactly_1380(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2026-04-01T00:00:00Z"),
+            pd.Timestamp("2026-05-01T00:00:00Z"))
+        self.assertEqual(int(expected.sum()), 28980)
 
     def test_mid_session_gap_over_threshold_is_reported(self):
         index = pd.DatetimeIndex([

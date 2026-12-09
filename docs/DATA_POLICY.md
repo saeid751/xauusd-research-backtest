@@ -7,6 +7,7 @@
 - Time standard: UTC; source timestamps are Unix epoch milliseconds.
 - `-fl` is enabled so flat/zero-volume M1 candles are not silently omitted.
 - Session calendar follows Dukascopy's XAU/USD-specific Precious Metals schedule: Sunday 18:00 through Friday 17:00 `America/New_York`, with a weekday 17:00-18:00 maintenance break and an additional 13:00-17:00 closure on US national holidays. The IANA time zone database handles DST transitions automatically.
+- Good Friday is a separate, explicitly modelled Dukascopy XAU/USD closure. Trading stops on the preceding Thursday at 17:00 `America/New_York` and resumes on Sunday at 18:00 `America/New_York`. Good Friday is computed from Gregorian Easter Sunday and is not inferred from the US federal holiday calendar, which does not contain it. The rule affects only that Thursday evening, Good Friday itself and the following weekend gap; the Thursday daytime session and every other Friday keep the normal schedule.
 - Dukascopy is an OTC feed; it is not guaranteed to match the user's LiteFinance feed.
 
 ## One canonical working layout

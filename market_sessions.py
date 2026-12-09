@@ -6,6 +6,13 @@ holidays, Dukascopy closes XAU/USD from 13:00-17:00 New York time in addition
 to the regular maintenance break. DST is handled by the IANA time zone database.
 The federal-holiday dates are a documented proxy based on OPM's calendar;
 unlisted/special closures remain unclassified for manual review.
+
+Good Friday is a separate, explicitly modelled closure of the Dukascopy XAU/USD
+feed: trading stops on Thursday at 17:00 New York time and resumes on Sunday at
+18:00 New York time. Good Friday is computed from Gregorian Easter Sunday; it is
+not inferred from the US federal holiday calendar, which does not contain it.
+The scope of the rule is exactly this window: the preceding Thursday daytime
+session and every other Friday are unaffected.
 """
 from __future__ import annotations
 
@@ -67,13 +74,46 @@ def _holiday_set(first_year: int, last_year: int) -> set[date]:
     return holidays
 
 
+def easter_sunday(year: int) -> date:
+    """Gregorian Easter Sunday (anonymous Gregorian algorithm)."""
+    a = year % 19
+    b, c = divmod(year, 100)
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = (h + l - 7 * m + 114) % 31 + 1
+    return date(year, month, day)
+
+
+def good_friday(year: int) -> date:
+    """Good Friday = Gregorian Easter Sunday minus two days."""
+    return easter_sunday(year) - timedelta(days=2)
+
+
+def _good_friday_set(first_year: int, last_year: int) -> set[date]:
+    return {good_friday(year) for year in range(first_year, last_year + 1)}
+
+
 def _closure_windows(start: datetime, end: datetime):
     local_start = start.astimezone(NEW_YORK).date() - timedelta(days=1)
     local_end = end.astimezone(NEW_YORK).date() + timedelta(days=1)
     holidays = _holiday_set(local_start.year - 1, local_end.year + 1)
+    good_fridays = _good_friday_set(local_start.year - 1, local_end.year + 1)
     day = local_start
     while day <= local_end:
-        if day in holidays and day.weekday() in (0, 1, 2, 3):
+        if day + timedelta(days=1) in good_fridays:
+            # Dukascopy XAU/USD: Thursday 17:00 New York through Sunday 18:00 New York.
+            close_start = datetime.combine(day, time(17, 0), NEW_YORK)
+            close_end = datetime.combine(day + timedelta(days=3), time(18, 0), NEW_YORK)
+            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "good_friday"
+        elif day in good_fridays:
+            pass  # already covered by the Thursday-to-Sunday good_friday window
+        elif day in holidays and day.weekday() in (0, 1, 2, 3):
             close_start = datetime.combine(day, time(13, 0), NEW_YORK)
             close_end = datetime.combine(day, time(18, 0), NEW_YORK)
             yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_federal_holiday"
@@ -146,9 +186,10 @@ def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> d
 def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
     """Return expected regular-session M1 slots over [start_utc, end_utc).
 
-    Daily breaks, weekends and OPM federal-holiday closures are excluded.
-    The federal-holiday calendar is a proxy; other special closures are not
-    assumed and therefore remain visible as incomplete bars.
+    Daily breaks, weekends, OPM federal-holiday closures and the explicit
+    Good Friday closure (Thursday 17:00 through Sunday 18:00 New York time)
+    are excluded. The federal-holiday calendar is a proxy; other special
+    closures are not assumed and therefore remain visible as incomplete bars.
     """
     start = pd.Timestamp(start_utc)
     end = pd.Timestamp(end_utc)
@@ -168,7 +209,15 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
         | ((weekday == 6) & (minute_of_day >= 18 * 60))
     )
     holidays = _holiday_set(local[0].year - 1, local[-1].year + 1)
-    holiday_mask = pd.Index(local.date).isin(holidays)
+    local_dates = pd.Index(local.date)
+    holiday_mask = local_dates.isin(holidays)
     holiday_closure = holiday_mask & (minute_of_day >= 13 * 60) & (minute_of_day < 18 * 60)
     is_open = is_open & ~holiday_closure
+    good_fridays = _good_friday_set(local[0].year - 1, local[-1].year + 1)
+    good_friday_mask = local_dates.isin(pd.Index(sorted(good_fridays)))
+    pre_good_friday_mask = local_dates.isin(
+        pd.Index(sorted(day - timedelta(days=1) for day in good_fridays)))
+    good_friday_closure = good_friday_mask | (
+        pre_good_friday_mask & (minute_of_day >= 17 * 60))
+    is_open = is_open & ~good_friday_closure
     return pd.Series(is_open.astype("int8"), index=index)
