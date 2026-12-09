@@ -1,6 +1,9 @@
 name: XAUUSD one-year baseline backtest
 
 on:
+  push:
+    branches:
+      - research/backtest-and-ten-year-pipeline-2026-12-09
   workflow_dispatch:
     inputs:
       release_tag:
@@ -27,7 +30,7 @@ jobs:
       - name: Download the exact immutable yearly research Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
+          TAG: ${{ inputs.release_tag || 'xauusd-year-2025-12_2026-12-v1' }}
         run: |
           mkdir -p dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tar.gz' --dir dist
