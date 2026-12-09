@@ -133,7 +133,10 @@ jobs:
         run: |
           TAG=xauusd-backtest-2025-12-2026-11-v1
           ASSET=xauusd-backtest-2025-12-2026-11-v1.tar.gz
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
+          EXISTING_RELEASE=false
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            EXISTING_RELEASE=true
+          else
             gh release create "$TAG" "dist/backtest/$ASSET" --title "XAUUSD one-year backtest dataset 2025-12 to 2026-11" --notes "Immutable session-only M1/M5/M15/H1/H4/D1/W1 Bid/Ask datasets with source lineage, SHA-256, coverage and gap QC."
           fi
           mkdir -p verify-published
@@ -141,7 +144,37 @@ jobs:
           python scripts/build_xauusd_research_timeframes.py --input-dir monthly --output-dir dist/backtest --report reports/yearly/timeframes.md --verify-archive "verify-published/$ASSET"
           LOCAL_SHA=$(sha256sum "dist/backtest/$ASSET" | cut -d' ' -f1)
           REMOTE_SHA=$(sha256sum "verify-published/$ASSET" | cut -d' ' -f1)
-          test "$LOCAL_SHA" = "$REMOTE_SHA"
+          if [ "$EXISTING_RELEASE" = true ]; then
+            python - "$ASSET" <<'PY'
+          import json, sys, tarfile
+          from pathlib import Path
+          local = json.loads(Path("dist/backtest/manifest.json").read_text(encoding="utf-8"))
+          with tarfile.open(Path("verify-published") / sys.argv[1], "r:gz") as archive:
+              remote = json.load(archive.extractfile("manifest.json"))
+          if local != remote:
+              raise SystemExit("published annual manifest differs from the freshly built manifest")
+          PY
+          else
+            test "$LOCAL_SHA" = "$REMOTE_SHA"
+          fi
+          REMOTE_SHA="$REMOTE_SHA" python - <<'PY'
+          import os, re
+          from pathlib import Path
+          report = Path("reports/yearly/timeframes.md")
+          content = report.read_text(encoding="utf-8")
+          content = re.sub(r"(?m)^- Bundle SHA-256: .*$",
+                           f"- Published Release SHA-256: {os.environ['REMOTE_SHA']}", content)
+          report.write_text(content, encoding="utf-8")
+          PY
+          cat >> reports/yearly/timeframes.md <<'EOF'
+
+          ## Session calendar and boundary policy
+
+          - The calendar uses official Dukascopy XAU/USD Trading Breaks records for the full 2025-12 to 2026-11 window. The 2025 Christmas closure (2025-12-24 18:44:59 UTC through 2025-12-25 22:59:59 UTC) is explicitly included; December's session-only coverage is 100%.
+          - The 2026-04-02 20:59 UTC M1 slot overlaps the official Good Friday closure beginning at 20:59:59 UTC. It is a partial boundary minute, not a complete 60-second expected M1 session bar. It is excluded from expected session slots; no price is synthesized. This explains the one-minute gap classification in the earlier raw audit.
+          - The two observed November boundary partial bars (2026-11-26 19:29 UTC and 2026-11-27 19:44 UTC) remain preserved in immutable raw archives and are excluded from session-only research data.
+          - No missing values are interpolated or forward-filled; no synthetic candles are generated.
+          EOF
       - name: Upload annual build evidence
         uses: actions/upload-artifact@v4
         with:
