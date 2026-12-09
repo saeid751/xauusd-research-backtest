@@ -20,6 +20,22 @@ def raw_release_candidates(month):
     prefix=f"xauusd-data-{month}-{start.isoformat()}-{end.isoformat()}"
     return [f"{prefix}-v2",f"{prefix}-v1"]
 
+def raw_asset_candidates(month, tag):
+    legacy = f"xauusd-{month}.tar.gz"
+    versioned = f"xauusd-{month}-v2.tar.gz"
+    return [versioned, legacy] if tag.endswith("-v2") else [legacy]
+
+def resolve_raw_asset_name(tag, month, repository):
+    result = subprocess.run(["gh", "api", f"repos/{repository}/releases/tags/{tag}"],
+                            capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        raise RuntimeError(f"cannot inspect assets for existing Release {tag}: {result.stderr.strip()}")
+    assets = {item["name"] for item in json.loads(result.stdout).get("assets", [])}
+    for candidate in raw_asset_candidates(month, tag):
+        if candidate in assets:
+            return candidate
+    raise RuntimeError(f"{tag}: no recognized raw archive asset; found {sorted(assets)}")
+
 def release_exists(tag, repository):
     r=subprocess.run(["gh","api",f"repos/{repository}/releases/tags/{tag}"],capture_output=True,text=True)
     if r.returncode==0: return True
@@ -50,7 +66,7 @@ def run(a):
     if not repo: raise RuntimeError("GITHUB_REPOSITORY is required")
     a.raw_root.mkdir(parents=True,exist_ok=True); a.dist_dir.mkdir(parents=True,exist_ok=True); a.report_dir.mkdir(parents=True,exist_ok=True)
     raw_tag=next((tag for tag in raw_release_candidates(month) if release_exists(tag,repo)),None)
-    raw_asset=f"xauusd-{month}-v2.tar.gz" if (raw_tag and raw_tag.endswith("-v2")) or not raw_tag else f"xauusd-{month}.tar.gz"
+    raw_asset=resolve_raw_asset_name(raw_tag,month,repo) if raw_tag else f"xauusd-{month}-v2.tar.gz"
     raw_bundle=a.dist_dir/raw_asset
     if raw_tag:
         with tempfile.TemporaryDirectory() as td:
