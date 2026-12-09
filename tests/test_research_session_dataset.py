@@ -58,6 +58,7 @@ class ResearchSessionDatasetTests(unittest.TestCase):
             manifest = builder.build("2025-01", raw, archive, report)
             self.assertTrue(manifest["research_eligible"])
             self.assertEqual(manifest["status"], "QC_PASSED")
+            self.assertEqual(manifest["provider_boundary_partial_m1_policy_version"], "minute_interval_overlap_v1")
             self.assertEqual(manifest["expected_session_minutes"], len(builder.expected_minutes("2025-01")) )
             for side in ("bid", "ask"):
                 detail = manifest["files"][side]
