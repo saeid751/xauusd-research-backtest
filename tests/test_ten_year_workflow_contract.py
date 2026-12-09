@@ -27,6 +27,14 @@ class TenYearWorkflowContractTests(unittest.TestCase):
         # find publish_release block default
         self.assertIn("publish_release:", self.text)
 
+
+    def test_v2_release_accepts_legacy_asset_name_before_v1_fallback(self):
+        # Some immutable v2 Releases use xauusd-YYYY-MM.tar.gz rather than
+        # xauusd-YYYY-MM-v2.tar.gz. The workflow must recognize both names
+        # while preferring the explicitly versioned filename.
+        self.assertIn('ASSET_CANDIDATES=("xauusd-$MONTH-v2.tar.gz" "xauusd-$MONTH.tar.gz")', self.text)
+        self.assertIn('next((n for n in sys.argv[2:] if n in names), "")', self.text)
+
     def test_max_parallel_four(self):
         self.assertIn("max-parallel: 4", self.text)
 
