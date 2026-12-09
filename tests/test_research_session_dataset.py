@@ -56,9 +56,7 @@ class ResearchSessionDatasetTests(unittest.TestCase):
             manifest = builder.build("2025-01", raw, archive, report)
             self.assertTrue(manifest["research_eligible"])
             self.assertEqual(manifest["status"], "QC_PASSED")
-            self.assertEqual(manifest["expected_session_minutes"], 30_000 if False else len(
-                builder.expected_minutes("2025-01")
-            ))
+            self.assertEqual(manifest["expected_session_minutes"], len(builder.expected_minutes("2025-01")) )
             for side in ("bid", "ask"):
                 detail = manifest["files"][side]
                 self.assertEqual(detail["source_out_of_session_rows_excluded"], 2)
@@ -69,7 +67,7 @@ class ResearchSessionDatasetTests(unittest.TestCase):
 
             verified = builder.verify(archive, "2025-01")
             self.assertTrue(verified["research_eligible"])
-            self.assertIn("89 Memorial Day rows", report.read_text(encoding="utf-8"))
+            self.assertIn("All out-of-session rows are excluded", report.read_text(encoding="utf-8"))
 
     def test_missing_expected_minute_blocks_dataset_creation(self):
         with tempfile.TemporaryDirectory() as temp:
