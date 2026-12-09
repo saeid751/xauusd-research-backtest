@@ -25,6 +25,9 @@ on:
         description: "Restore verified monthly releases and rebuild Parquet timeframes"
         type: boolean
         default: false
+  push:
+    branches:
+      - "fix/may-2026-archive-session-exceptions"
 
 permissions:
   contents: read
@@ -51,8 +54,8 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Validate requested range
         env:
-          START: ${{ inputs.start }}
-          END: ${{ inputs.end }}
+          START: ${{ inputs.start || '2026-05-01' }}
+          END: ${{ inputs.end || '2026-06-01' }}
         run: |
           python - <<'PY'
           import os
@@ -78,7 +81,7 @@ jobs:
 
   extract:
     needs: plan
-    if: ${{ inputs.run_extraction }}
+    if: ${{ inputs.run_extraction || (github.event_name == 'push' && github.ref_name == 'fix/may-2026-archive-session-exceptions') }}
     permissions:
       contents: read
     strategy:
@@ -150,7 +153,7 @@ jobs:
           python scripts/package_xauusd_month.py             --month "$MONTH" --raw-root data/raw/dukascopy             --output "dist/xauusd-$MONTH.tar.gz"
 
       - name: Upload validated bundle for the isolated publisher
-        if: ${{ inputs.publish_release && steps.existing.outputs.verified != 'true' }}
+        if: ${{ (inputs.publish_release || (github.event_name == 'push' && github.ref_name == 'fix/may-2026-archive-session-exceptions')) && steps.existing.outputs.verified != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: xauusd-month-bundle-${{ matrix.label }}
@@ -183,7 +186,7 @@ jobs:
 
   publish:
     needs: [plan, extract]
-    if: ${{ inputs.run_extraction && inputs.publish_release && needs.extract.result == 'success' }}
+    if: ${{ (inputs.run_extraction || (github.event_name == 'push' && github.ref_name == 'fix/may-2026-archive-session-exceptions')) && (inputs.publish_release || (github.event_name == 'push' && github.ref_name == 'fix/may-2026-archive-session-exceptions')) && needs.extract.result == 'success' }}
     permissions:
       contents: write
     strategy:
