@@ -1,0 +1,94 @@
+name: Archive verified XAUUSD March and April 2026 without re-extraction
+
+on:
+  push:
+    branches:
+      - archive/xauusd-march-april-2026
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xauusd-march-april-archive-publish
+  cancel-in-progress: false
+
+jobs:
+  package-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout workflow branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch only the two already-verified source commits
+        env:
+          MARCH_SHA: 817ea090c72ce76e2e0c91d66a81e41a0b8a1302
+          APRIL_SHA: 192c56a526c058cfcc2f31173a10a2d828d6b8a8
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$MARCH_SHA"
+          git fetch --no-tags --depth=1 origin "$APRIL_SHA"
+          mkdir -p source-april
+          git archive "$APRIL_SHA" | tar -x -C source-april
+          mkdir -p source-april/data/raw/dukascopy/{bid,ask}
+          git show "$MARCH_SHA:data/xauusd/2026/03/xauusd-m1-bid-2026-03-01-2026-04-01.csv" > source-april/data/raw/dukascopy/bid/xauusd-m1-bid-2026-03-01-2026-04-01.csv
+          git show "$MARCH_SHA:data/xauusd/2026/03/xauusd-m1-ask-2026-03-01-2026-04-01.csv" > source-april/data/raw/dukascopy/ask/xauusd-m1-ask-2026-03-01-2026-04-01.csv
+          git show "$APRIL_SHA:data/xauusd/2026/04/xauusd-m1-bid-2026-04-01-2026-05-01.csv" > source-april/data/raw/dukascopy/bid/xauusd-m1-bid-2026-04-01-2026-05-01.csv
+          git show "$APRIL_SHA:data/xauusd/2026/04/xauusd-m1-ask-2026-04-01-2026-05-01.csv" > source-april/data/raw/dukascopy/ask/xauusd-m1-ask-2026-04-01-2026-05-01.csv
+          mkdir -p dist
+
+      - name: Install packager dependency
+        run: |
+          python -m pip install --disable-pip-version-check "pandas>=2.2,<3"
+
+      - name: Run April calendar regression tests
+        working-directory: source-april
+        run: |
+          python -m unittest tests.test_market_sessions -v
+
+      - name: Verify source file hashes and package both months
+        working-directory: source-april
+        run: |
+          set -euo pipefail
+          sha256sum -c <<'EOF'
+          bc499555376aa84cd6974e5edd58e2f3633905c6d33ac2818fcf6d42ef09821b  data/raw/dukascopy/bid/xauusd-m1-bid-2026-03-01-2026-04-01.csv
+          cd282df28af3d3402ad609b3a2886310dfa4a5b2fcf11549c37a6555a24330bc  data/raw/dukascopy/ask/xauusd-m1-2026-03-01-2026-04-01.csv
+          d825baf176d5d1fe547e076a1c07e093031d15bc953a63d979c19eca66f710b9  data/raw/dukascopy/bid/xauusd-m1-bid-2026-04-01-2026-05-01.csv
+          a216519074c2fcd6cb3663ec1adea8031ca2482e8b75f980dcf29065b90795e9  data/raw/dukascopy/ask/xauusd-m1-ask-2026-04-01-2026-05-01.csv
+          EOF
+          python scripts/package_xauusd_month.py --month 2026-03 --raw-root data/raw/dukascopy --output ../dist/xauusd-2026-03.tar.gz
+          python scripts/package_xauusd_month.py --month 2026-03 --verify-archive ../dist/xauusd-2026-03.tar.gz
+          python scripts/package_xauusd_month.py --month 2026-04 --raw-root data/raw/dukascopy --output ../dist/xauusd-2026-04.tar.gz
+          python scripts/package_xauusd_month.py --month 2026-04 --verify-archive ../dist/xauusd-2026-04.tar.gz
+
+      - name: Publish verified March and April Release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          publish_month() {
+            local month="$1" from="$2" to="$3" report="$4"
+            local tag="xauusd-data-${month}-${from}-${to}-v1"
+            local asset="dist/xauusd-${month}.tar.gz"
+            if gh api "repos/$REPOSITORY/releases/tags/$tag" >/dev/null 2>&1; then
+              echo "Refusing to overwrite existing Release: $tag" >&2
+              exit 1
+            fi
+            if gh api "repos/$REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+              echo "Refusing to reuse existing tag without a verified Release: $tag" >&2
+              exit 1
+            fi
+            gh release create "$tag" "$asset" --draft --target "$GITHUB_SHA" \
+              --title "XAUUSD $month M1 Bid Ask archive" --notes-file "$report"
+            gh release edit "$tag" --draft=false
+            mkdir -p "verify-$month"
+            gh release download "$tag" --pattern "xauusd-$month.tar.gz" --dir "verify-$month"
+            cmp "$asset" "verify-$month/xauusd-$month.tar.gz"
+            echo "Published and byte-verified: $tag" >> "$GITHUB_STEP_SUMMARY"
+            sha256sum "$asset" >> "$GITHUB_STEP_SUMMARY"
+          }
+          publish_month "2026-03" "2026-03-01" "2026-04-01" "source-april/reports/data_quality/xauusd_2026-03_qc.md"
+          publish_month "2026-04" "2026-04-01" "2026-05-01" "source-april/reports/data_quality/xauusd_2026-04_qc.md"
