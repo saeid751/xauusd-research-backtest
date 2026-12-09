@@ -33,7 +33,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check "pandas>=2.2,<3"
 
       - name: Run XAUUSD session-calendar regression tests
-        run: python -m unittest tests.test_market_sessions -v
+        run: python -m unittest tests.test_market_sessions tests.test_official_calendar -v
 
       - name: Verify published Release metadata, downloads, archive safety, CSV content and session coverage
         env:
