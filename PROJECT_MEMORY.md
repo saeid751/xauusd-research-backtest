@@ -265,3 +265,21 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
 - Both runs concluded failure. Check runs `148574851427` (Python 3.11), `148574850550` (Python 3.12), and `148574850875` (ten-year plan) each report one annotation; all three jobs have zero steps.
 - GitHub connector cannot retrieve annotation bodies or job logs (annotation endpoint not allowed; log download returns BlobNotFound). Therefore the failure cause for these new runs is **not yet confirmed**. Do not assume it is billing solely from prior runs.
 - Freebuff must retrieve the exact annotation text and run the latest branch tests locally. No CI success is claimed.
+
+## HEAD fa1628d verification (2026-12-09)
+
+- Pulled branch `research/backtest-and-ten-year-pipeline-2026-12-09` to HEAD `fa1628d5a2425e8ff5b5d9c0f42bf722b051f09e`.
+- Read workflow and contract test directly from HEAD: v2 Release lookup checks `xauusd-YYYY-MM-v2.tar.gz` first, then legacy `xauusd-YYYY-MM.tar.gz`; v1 lookup stays month-only.
+- Local tests: `python3 -m unittest discover -s tests -p "test_*.py"` → `Ran 125 tests in 16.076s`, `OK` (Python 3.12.3).
+- `python3 -m compileall -q scripts tests market_sessions.py` → exit code 0.
+- YAML validation: all 6 workflow files passed (`YAML syntax OK`).
+- Asset-name selection logic tested with synthetic JSON (no Release download):
+  - both names present → `xauusd-2025-01-v2.tar.gz` selected.
+  - only legacy in v2 → `xauusd-2025-01.tar.gz` selected.
+  - neither present → empty string (invalid; not verified).
+- GitHub Actions root cause confirmed via connected GitHub API:
+  - Run 48379933470 (#518, `test-extraction.yml`): conclusion `failure`; jobs `unit-tests (3.11)` (check run 148574851427) and `unit-tests (3.12)` (check run 148574850550), both with zero steps and `runner_id` 0.
+  - Run 48379933543 (#27, `xauusd-ten-year-extraction.yml`): conclusion `failure`; job `plan` (check run 148574850875) with zero steps and `runner_id` 0; `extract` job skipped.
+  - All three check-run annotations (148574851427, 148574850550, 148574850875) carry the identical message: "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings".
+  - Cause: GitHub billing/spending limit, not a code or workflow defect. No CI success is claimed.
+- No download, extraction, publish, deletion, main-branch change, or merge performed.
