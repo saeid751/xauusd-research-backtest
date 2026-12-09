@@ -58,20 +58,20 @@ jobs:
           python scripts/build_xauusd_research_session_dataset.py \
             --month 2026-05 \
             --raw-root data/raw/dukascopy \
-            --output "$RUNNER_TEMP/derived/xauusd-2026-05-session-research.tar.gz" \
-            --report reports/data_quality/xauusd_2026-05_research_session_qc.md
+            --output "$RUNNER_TEMP/derived/xauusd-2026-05-session-research-v2.tar.gz" \
+            --report reports/data_quality/xauusd_2026-05_research_session_v2_qc.md
       - name: Verify locally built derived archive
         run: |
           python scripts/build_xauusd_research_session_dataset.py \
             --month 2026-05 \
-            --verify-archive "$RUNNER_TEMP/derived/xauusd-2026-05-session-research.tar.gz"
+            --verify-archive "$RUNNER_TEMP/derived/xauusd-2026-05-session-research-v2.tar.gz"
       - name: Publish or verify the separate immutable research Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="xauusd-research-session-2026-05-v1"
-          ASSET="xauusd-2026-05-session-research.tar.gz"
+          TAG="xauusd-research-session-2026-05-v2"
+          ASSET="xauusd-2026-05-session-research-v2.tar.gz"
           mkdir -p "$RUNNER_TEMP/published"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Existing immutable research Release found; verify it against restored raw source without overwriting." >> "$GITHUB_STEP_SUMMARY"
@@ -79,8 +79,8 @@ jobs:
             gh release create "$TAG" \
               "$RUNNER_TEMP/derived/$ASSET" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "XAUUSD May 2026 session-only research dataset" \
-              --notes "Derived from the existing immutable May 2026 raw Bid/Ask Release. Every out-of-session row, including the 89 non-flat/positive-volume Memorial Day rows on each side, is excluded from the research files. Raw source bytes are unchanged and remain in the separate raw Release. The attached manifest contains source and derived checksums plus strict session-coverage and Bid/Ask QC."
+              --title "XAUUSD May 2026 session-only research dataset v2" \
+              --notes "Derived from the existing immutable May 2026 raw Bid/Ask Release. Every out-of-session row, including all rows now classified by the official Dukascopy break calendar, is excluded from the research files. Raw source bytes are unchanged and remain in the separate raw Release. The attached manifest contains source and derived checksums plus strict session-coverage and Bid/Ask QC."
           fi
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$RUNNER_TEMP/published"
           python scripts/build_xauusd_research_session_dataset.py \
@@ -91,5 +91,5 @@ jobs:
       - name: Confirm QC report exists without pushing over concurrent branch updates
         run: |
           set -euo pipefail
-          test -s reports/data_quality/xauusd_2026-05_research_session_qc.md
+          test -s reports/data_quality/xauusd_2026-05_research_session_v2_qc.md
           echo "QC report is present in the repair branch; the immutable research Release was independently re-downloaded and verified. No branch push is required from this workflow." >> "$GITHUB_STEP_SUMMARY"
