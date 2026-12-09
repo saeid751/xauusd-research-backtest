@@ -89,7 +89,9 @@ def audit_bundle(path,month):
     outside_set=set(outside)
     for side_name,rows in (("Bid",b),("Ask",a)):
         bad=[r for r in rows if r[0] in outside_set and not (r[1]==r[2]==r[3]==r[4] and r[5]==0)]
-        if bad: raise RuntimeError(f"{month}: {side_name} has {len(bad)} non-flat/nonzero out-of-session rows")
+        if bad:
+            details=[{"utc":pd.Timestamp(r[0]*60000,unit="ms",tz="UTC").isoformat(),"ohlcv":r[1:]} for r in bad[:10]]
+            raise RuntimeError(f"{month}: {side_name} has {len(bad)} non-flat/nonzero out-of-session rows: {json.dumps(details)}")
     runs=[]
     for m in missing:
         if not runs or m!=runs[-1][-1]+1: runs.append([m])
