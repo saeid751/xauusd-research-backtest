@@ -135,7 +135,8 @@ def _closure_windows(start: datetime, end: datetime):
         holidays.update(us_federal_holidays(year))
     day = local_start
     while day <= local_end:
-        if not _provider_covers_day(day):
+        provider_covered = _provider_covers_day(day)
+        if not provider_covered:
             good_friday = _good_friday(day.year)
             if day == good_friday - timedelta(days=1):
                 close_start = datetime.combine(day, time(18, 0), NEW_YORK)
@@ -149,14 +150,15 @@ def _closure_windows(start: datetime, end: datetime):
                 close_start = datetime.combine(day, time(13, 0), NEW_YORK)
                 close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
                 yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_holiday_weekend_proxy"
-            elif day.weekday() in (0, 1, 2, 3):
-                close_start = datetime.combine(day, time(17, 0), NEW_YORK)
-                close_end = datetime.combine(day, time(18, 0), NEW_YORK)
-                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "daily_break"
-            elif day.weekday() == 4:
-                close_start = datetime.combine(day, time(17, 0), NEW_YORK)
-                close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
-                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "weekend"
+        # Regular maintenance/weekend closures apply regardless of provider-calendar coverage.
+        if day.weekday() in (0, 1, 2, 3):
+            close_start = datetime.combine(day, time(17, 0), NEW_YORK)
+            close_end = datetime.combine(day, time(18, 0), NEW_YORK)
+            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "daily_break"
+        elif day.weekday() == 4:
+            close_start = datetime.combine(day, time(17, 0), NEW_YORK)
+            close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
+            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "weekend"
         day += timedelta(days=1)
     for break_start, break_end, reason in DUKASCOPY_XAUUSD_BREAKS_2026:
         if break_start < end and break_end > start:
