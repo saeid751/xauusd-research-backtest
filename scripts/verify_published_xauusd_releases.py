@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
 
 import pandas as pd
 from market_sessions import session_open_minute_series
+from market_sessions_official_2026 import session_open_minute_series as official_session_open_minute_series
 
 REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "saeid751/xauusd-research-backtest")
 RELEASES = [
@@ -104,7 +105,8 @@ def audit_tar(path, spec):
     year, month = map(int, month_key.split("-"))
     start = pd.Timestamp(datetime(year,month,1,tzinfo=timezone.utc))
     end = pd.Timestamp(datetime(year + (month==12),(month%12)+1,1,tzinfo=timezone.utc))
-    expected_slots = session_open_minute_series(start,end)
+    calendar = official_session_open_minute_series if month_key == "2026-05" else session_open_minute_series
+    expected_slots = calendar(start,end)
     expected_index = expected_slots.index[expected_slots.astype(bool)]
     expected_minutes = {int(ts.value // 60_000_000_000) for ts in expected_index}
     observed_minutes = set(bid_ts)
