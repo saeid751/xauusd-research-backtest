@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from market_sessions import session_open_minute_series
+from market_sessions import provider_boundary_partial_m1_slots, session_open_minute_series
 
 OHLC = ["open", "high", "low", "close"]
 REQUIRED = {"timestamp", *OHLC, "volume"}
@@ -95,9 +95,13 @@ def inspect_source(path: Path, side: str, month: str, expected: pd.DatetimeIndex
         raise ValueError(f"{side}: derived timestamps do not exactly match expected session slots")
 
     outside = ~in_session
+    boundary_slots = provider_boundary_partial_m1_slots(*month_bounds(month))
+    provider_boundary = outside & pd.DatetimeIndex(ts).isin(boundary_slots)
+    outside_nonboundary = outside & ~provider_boundary
     flat = prices.nunique(axis=1).eq(1)
     zero_volume = volume.eq(0)
-    exceptions = int((outside & ~(flat & zero_volume)).sum())
+    exceptions = int((outside_nonboundary & ~(flat & zero_volume)).sum())
+    boundary_nonflat = int((provider_boundary & ~(flat & zero_volume)).sum())
     derived_bytes = derived.to_csv(index=False, lineterminator="\n").encode("utf-8")
     return derived_bytes, {
         "source_file": path.name,
@@ -105,8 +109,10 @@ def inspect_source(path: Path, side: str, month: str, expected: pd.DatetimeIndex
         "source_bytes": len(raw),
         "source_sha256": sha256(raw),
         "source_out_of_session_rows_excluded": int(outside.sum()),
-        "excluded_flat_zero_volume_rows": int((outside & flat & zero_volume).sum()),
+        "excluded_flat_zero_volume_rows": int((outside_nonboundary & flat & zero_volume).sum()),
         "excluded_nonflat_or_nonzero_volume_rows": exceptions,
+        "excluded_provider_boundary_partial_m1_rows": int(provider_boundary.sum()),
+        "excluded_provider_boundary_partial_m1_nonflat_or_nonzero_volume_rows": boundary_nonflat,
         "research_file": path.name,
         "research_rows": int(len(derived)),
         "research_bytes": len(derived_bytes),
@@ -192,8 +198,8 @@ def build(month: str, raw_root: Path, output: Path, report: Path) -> dict:
         f"- Negative in-session spreads: {int((spread < 0).sum())}",
         f"- Derived archive SHA-256: `{manifest['bundle']['sha256']}`",
         "",
-        "| Side | Raw rows | Excluded outside session | Flat zero-volume excluded | Non-flat/positive-volume exceptions excluded | Research rows |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Side | Raw rows | Excluded outside session | Flat zero-volume excluded | Boundary partial M1 excluded | Other non-flat/positive-volume exceptions excluded | Research rows |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for side in ("bid", "ask"):
         d = details[side]
@@ -201,6 +207,7 @@ def build(month: str, raw_root: Path, output: Path, report: Path) -> dict:
             f"| {side.upper()} | {d['source_rows']:,} | "
             f"{d['source_out_of_session_rows_excluded']:,} | "
             f"{d['excluded_flat_zero_volume_rows']:,} | "
+            f"{d['excluded_provider_boundary_partial_m1_rows']:,} | "
             f"{d['excluded_nonflat_or_nonzero_volume_rows']:,} | "
             f"{d['research_rows']:,} |"
         )
