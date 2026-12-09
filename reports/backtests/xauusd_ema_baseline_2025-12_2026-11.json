@@ -1,0 +1,51 @@
+{
+  "status": "COMPLETED",
+  "strategy": "M15 EMA20/EMA50 crossover, ATR14 stop 1.5x, target 2R",
+  "execution": "next M1 open; long Ask/Bid, short Bid/Ask; SL-first; no synthetic bars",
+  "filters": "New York London/NY killzones; max 2 entries per NY day; one open position",
+  "risk_model": "0.5% nominal risk per trade; results reported in R, no account compounding",
+  "dataset": {
+    "start": "2025-12-01",
+    "end_exclusive": "2026-12-01",
+    "bundle_status": "QC_PASSED",
+    "bid_rows": 355549,
+    "ask_rows": 355549
+  },
+  "scenarios": {
+    "base": {
+      "trades": 110,
+      "win_rate": 0.2636363636363636,
+      "expectancy_r": -0.20909090909090788,
+      "profit_factor": 0.7160493827160507,
+      "max_drawdown_r": -38.000000000000014,
+      "net_r": -22.99999999999987,
+      "median_r": -0.9999999999999897,
+      "average_hold_minutes": 89.85454545454544
+    },
+    "slippage_0_05": {
+      "trades": 110,
+      "win_rate": 0.2636363636363636,
+      "expectancy_r": -0.21429435204554856,
+      "profit_factor": 0.7104187662188419,
+      "max_drawdown_r": -38.3699954081647,
+      "net_r": -23.572378725010342,
+      "median_r": -1.003963030694,
+      "average_hold_minutes": 89.86363636363636
+    },
+    "slippage_0_10": {
+      "trades": 110,
+      "win_rate": 0.2545454545454545,
+      "expectancy_r": -0.2467705222729056,
+      "profit_factor": 0.6722128160808714,
+      "max_drawdown_r": -40.824405718280424,
+      "net_r": -27.14475745001962,
+      "median_r": -1.0079376356948004,
+      "average_hold_minutes": 87.15454545454546
+    }
+  },
+  "limitations": [
+    "One-year sample only; not sufficient to establish robust edge.",
+    "No economic-news blackout, commissions or broker-specific slippage calibration.",
+    "EMA crossover is a baseline comparator, not an ICT setup."
+  ]
+}
