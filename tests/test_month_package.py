@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import csv
+import io
+import json
+import tarfile
 import hashlib
 import tempfile
 import unittest
@@ -163,6 +166,44 @@ class MonthlyBundleTests(unittest.TestCase):
             for side in ("bid", "ask"):
                 name = verified["files"][side]["file"]
                 self.assertEqual(members[f"{side}/{name}"], source_files[side])
+
+
+    def test_legacy_raw_bundle_verifies_file_integrity_without_reinterpreting_old_session_counters(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / "raw"
+            self.write_side(raw, "bid")
+            self.write_side(raw, "ask")
+            current_bundle = root / "current.tar.gz"
+            package.write_bundle("2025-01", raw, current_bundle, 10_000)
+
+            members = {}
+            with tarfile.open(current_bundle, "r:gz") as archive:
+                for member in archive.getmembers():
+                    stream = archive.extractfile(member)
+                    members[member.name] = stream.read()
+
+            legacy = json.loads(members["manifest.json"].decode("utf-8"))
+            legacy.pop("session_calendar_version", None)
+            legacy.pop("session_calendar_source", None)
+            legacy.pop("strict_research_eligible", None)
+            legacy.pop("research_readiness", None)
+            legacy["files"]["bid"]["out_of_session_nonflat_or_nonzero_volume_rows"] = 1
+            legacy["status"] = "RAW_ARCHIVED_REVIEW_REQUIRED"
+            legacy["research_eligible"] = False
+            members["manifest.json"] = json.dumps(legacy).encode("utf-8")
+
+            legacy_bundle = root / "legacy.tar.gz"
+            with tarfile.open(legacy_bundle, "w:gz") as archive:
+                for name, payload in members.items():
+                    info = tarfile.TarInfo(name)
+                    info.size = len(payload)
+                    archive.addfile(info, io.BytesIO(payload))
+
+            verified, restored_members = package.verify_bundle(legacy_bundle, "2025-01", 10_000)
+            self.assertEqual(verified["status"], "RAW_ARCHIVED_REVIEW_REQUIRED")
+            self.assertEqual(restored_members["bid/" + legacy["files"]["bid"]["file"]],
+                             members["bid/" + legacy["files"]["bid"]["file"]])
 
     def test_restore_refuses_to_overwrite_different_raw_file(self):
         with tempfile.TemporaryDirectory() as temp:
