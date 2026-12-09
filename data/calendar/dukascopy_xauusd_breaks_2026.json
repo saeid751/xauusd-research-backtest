@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "provider": "Dukascopy",
+  "instrument": "XAU/USD",
+  "instrument_id": "2482",
+  "timezone": "UTC",
+  "retrieved_at_utc": "2026-12-09",
+  "source_page": "https://www.dukascopy.com/swiss/english/marketwatch/trading-breaks-calendar/",
+  "source_api": "https://freeserv.dukascopy.com/2.0/api/?group=trading&method=breaks&enabled=true&key=PUBLIC_WIDGET_KEY&start=1767225600000&end=1798761599999",
+  "query_window_start_utc": "2026-01-01T00:00:00Z",
+  "query_window_end_exclusive_utc": "2027-01-01T00:00:00Z",
+  "minute_rule": "An M1 slot is excluded if its [minute_start, minute_start+60s) interval intersects a provider break. Thus a break beginning at HH:MM:59 excludes the HH:MM M1 slot.",
+  "entries": [
+    {
+      "id": "92495",
+      "start_utc": "2025-12-31T21:59:59Z",
+      "end_utc": "2026-01-01T22:59:59Z",
+      "reason": "New Year's Day"
+    },
+    {
+      "id": "93612",
+      "start_utc": "2026-01-19T19:29:59Z",
+      "end_utc": "2026-01-19T22:59:59Z",
+      "reason": "Martin Luther King Jr. Day"
+    },
+    {
+      "id": "94471",
+      "start_utc": "2026-02-16T19:29:59Z",
+      "end_utc": "2026-02-16T22:59:59Z",
+      "reason": "President's Day"
+    },
+    {
+      "id": "98545",
+      "start_utc": "2026-04-02T20:59:59Z",
+      "end_utc": "2026-04-03T21:59:59Z",
+      "reason": "Easter"
+    },
+    {
+      "id": "100257",
+      "start_utc": "2026-05-25T18:29:59Z",
+      "end_utc": "2026-05-25T21:59:59Z",
+      "reason": "Memorial Day"
+    },
+    {
+      "id": "101098",
+      "start_utc": "2026-06-19T16:59:59Z",
+      "end_utc": "2026-06-21T21:59:59Z",
+      "reason": "Juneteenth Holiday"
+    },
+    {
+      "id": "101963",
+      "start_utc": "2026-07-03T16:59:59Z",
+      "end_utc": "2026-07-05T21:59:59Z",
+      "reason": "Independence Day"
+    },
+    {
+      "id": "103097",
+      "start_utc": "2026-09-07T18:29:59Z",
+      "end_utc": "2026-09-07T21:59:59Z",
+      "reason": "Labor Day"
+    },
+    {
+      "id": "105131",
+      "start_utc": "2026-11-26T19:29:59Z",
+      "end_utc": "2026-11-26T22:59:59Z",
+      "reason": "Thanksgiving Day"
+    },
+    {
+      "id": "105132",
+      "start_utc": "2026-11-27T19:44:59Z",
+      "end_utc": "2026-11-29T22:59:59Z",
+      "reason": "Thanksgiving Day"
+    },
+    {
+      "id": "107095",
+      "start_utc": "2026-12-24T18:44:59Z",
+      "end_utc": "2026-12-27T22:59:59Z",
+      "reason": "Christmas Day"
+    },
+    {
+      "id": "107096",
+      "start_utc": "2026-12-31T21:59:59Z",
+      "end_utc": "2027-01-03T22:59:59Z",
+      "reason": "New Year's Day"
+    }
+  ]
+}

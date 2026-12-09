@@ -1,0 +1,182 @@
+name: XAUUSD one-year extraction, research archive and backtest build
+
+on:
+  push:
+    branches:
+      - research/yearly-xauusd-2025-12_2026-11
+    paths:
+      - ".github/workflows/xauusd-yearly-research.yml"
+      - "scripts/run_xauusd_yearly_month.py"
+      - "scripts/build_xauusd_research_session_dataset.py"
+      - "scripts/build_xauusd_research_timeframes.py"
+      - "scripts/compile_xauusd_yearly_report.py"
+      - "market_sessions.py"
+      - "data/calendar/dukascopy_xauusd_breaks_2026.json"
+      - "tests/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xauusd-yearly-2025-12-2026-11
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: \${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Run all regression tests before extraction
+        run: python -m unittest discover -s tests -v
+      - id: plan
+        run: |
+          MATRIX=$(python scripts/plan_months.py --start 2025-12-01 --end 2026-12-01 --sides "bid ask" --max-months 12)
+          test "$(python -c 'import json,sys;print(len(json.loads(sys.argv[1])))' "$MATRIX")" = "12"
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "$MATRIX" >> "$GITHUB_STEP_SUMMARY"
+
+  monthly:
+    needs: plan
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include: \${{ fromJson(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Execute month (raw v2-first, then v1; no duplicate download)
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+        run: |
+          python scripts/run_xauusd_yearly_month.py --month "\${{ matrix.label }}" --raw-root data/raw/dukascopy --dist-dir dist --report-dir reports/yearly
+      - name: Prepare isolated monthly evidence artifact
+        if: always()
+        env:
+          MONTH: \${{ matrix.label }}
+        run: |
+          mkdir -p "out/$MONTH/dist" "out/$MONTH/reports"
+          cp -n dist/*.tar.gz "out/$MONTH/dist/" 2>/dev/null || true
+          cp -n "reports/yearly/$MONTH.json" "out/$MONTH/reports/" 2>/dev/null || true
+          cp -n reports/yearly/*_research_session_qc.md "out/$MONTH/reports/" 2>/dev/null || true
+      - name: Upload monthly evidence and research archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-yearly-month-\${{ matrix.label }}
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7
+
+  build-timeframes:
+    needs: monthly
+    if: needs.monthly.result == 'success'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Collect all monthly session-only research archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: xauusd-yearly-month-*
+          path: monthly
+          merge-multiple: true
+      - name: Build and independently verify UTC M1/M5/M15/H1/H4/D1/W1
+        run: |
+          python scripts/build_xauusd_research_timeframes.py --input-dir monthly --output-dir dist/backtest --report reports/yearly/timeframes.md
+          python scripts/build_xauusd_research_timeframes.py --input-dir monthly --output-dir dist/backtest --report reports/yearly/timeframes.md --verify-archive dist/backtest/xauusd-backtest-2025-12-2026-11-v1.tar.gz
+      - name: Publish immutable annual backtest Release
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=xauusd-backtest-2025-12-2026-11-v1
+          ASSET=xauusd-backtest-2025-12-2026-11-v1.tar.gz
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            mkdir -p verify
+            gh release download "$TAG" --pattern "$ASSET" --dir verify
+            python scripts/build_xauusd_research_timeframes.py --input-dir monthly --output-dir dist/backtest --report reports/yearly/timeframes.md --verify-archive "verify/$ASSET"
+          else
+            gh release create "$TAG" "dist/backtest/$ASSET" --title "XAUUSD one-year backtest dataset 2025-12 to 2026-11" --notes "Immutable session-only M1/M5/M15/H1/H4/D1/W1 Bid/Ask datasets with source lineage, SHA-256, coverage and gap QC."
+          fi
+      - name: Upload annual build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-yearly-timeframes-report
+          path: |
+            reports/yearly/timeframes.md
+            dist/backtest/manifest.json
+          if-no-files-found: error
+          retention-days: 7
+
+  annual-report:
+    needs: [monthly, build-timeframes]
+    if: always()
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/yearly-xauusd-2025-12_2026-11
+          token: \${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Collect monthly evidence
+        uses: actions/download-artifact@v4
+        with:
+          pattern: xauusd-yearly-month-*
+          path: reports/yearly/months
+          merge-multiple: true
+        continue-on-error: true
+      - name: Collect timeframe evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: xauusd-yearly-timeframes-report
+          path: reports/yearly
+        continue-on-error: true
+      - name: Compile durable annual report
+        run: |
+          python scripts/compile_xauusd_yearly_report.py --input-dir reports/yearly/months --output reports/audits/xauusd_2025-12_2026-11_yearly_extraction_and_backtest.md
+          if [ -f reports/yearly/timeframes.md ]; then cat reports/yearly/timeframes.md >> reports/audits/xauusd_2025-12_2026-11_yearly_extraction_and_backtest.md; fi
+      - name: Commit report to this branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/audits/xauusd_2025-12_2026-11_yearly_extraction_and_backtest.md
+          if ! git diff --cached --quiet; then
+            git commit -m "reports: record XAUUSD one-year extraction and backtest status"
+            git push origin HEAD:research/yearly-xauusd-2025-12_2026-11
+          fi
