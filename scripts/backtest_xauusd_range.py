@@ -194,6 +194,48 @@ def filter_range(df: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd
     return df[(df.index >= start) & (df.index < end)]
 
 
+def expected_month_labels(start: pd.Timestamp, end: pd.Timestamp) -> List[str]:
+    """Calendar months intersecting the requested half-open UTC range."""
+    if start >= end:
+        raise ValueError("start must be earlier than end")
+    first = start.normalize().replace(day=1)
+    last = (end - pd.Timedelta(nanoseconds=1)).normalize().replace(day=1)
+    return pd.date_range(first, last, freq="MS").strftime("%Y-%m").tolist()
+
+
+def validate_month_coverage(
+    bid: pd.DataFrame, ask: pd.DataFrame,
+    start: pd.Timestamp, end: pd.Timestamp,
+) -> Dict[str, Any]:
+    """Fail closed if any requested calendar month is absent on either quote side.
+
+    This is a month-presence gate, not a substitute for the strict monthly
+    archive QC performed by package_xauusd_month.py.
+    """
+    expected = expected_month_labels(start, end)
+    bid_months = sorted(set(pd.DatetimeIndex(bid.index).strftime("%Y-%m")))
+    ask_months = sorted(set(pd.DatetimeIndex(ask.index).strftime("%Y-%m")))
+    missing_bid = sorted(set(expected) - set(bid_months))
+    missing_ask = sorted(set(expected) - set(ask_months))
+    unexpected_bid = sorted(set(bid_months) - set(expected))
+    unexpected_ask = sorted(set(ask_months) - set(expected))
+    if missing_bid or missing_ask or unexpected_bid or unexpected_ask:
+        raise ValueError(
+            "calendar-month coverage mismatch; "
+            f"expected={len(expected)} months {expected[0]}..{expected[-1]}; "
+            f"missing_bid={missing_bid}; missing_ask={missing_ask}; "
+            f"unexpected_bid={unexpected_bid}; unexpected_ask={unexpected_ask}"
+        )
+    return {
+        "expected_months": len(expected),
+        "first_month": expected[0],
+        "last_month": expected[-1],
+        "bid_months_present": len(bid_months),
+        "ask_months_present": len(ask_months),
+        "all_months_present_on_both_sides": True,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--start", required=True, help="UTC inclusive start (ISO)")
@@ -228,9 +270,10 @@ def main() -> int:
     else:
         raise SystemExit("provide --bid/--ask, --bundle-dir, or --raw-root")
 
-    # Filter range
+    # Filter range and fail closed if an entire requested calendar month is absent.
     bid = filter_range(bid, start_ts, end_ts)
     ask = filter_range(ask, start_ts, end_ts)
+    month_coverage = validate_month_coverage(bid, ask, start_ts, end_ts)
 
     if bid.empty or ask.empty:
         raise SystemExit("no data in requested range")
@@ -321,6 +364,7 @@ def main() -> int:
             "total_dropped": bid_only + ask_only,
             "time_gap_count": len(gaps),
             "time_gaps": gaps,
+            "calendar_month_coverage": month_coverage,
             "first_utc": common[0].isoformat() if common else None,
             "last_utc": common[-1].isoformat() if common else None,
             "bid_content_sha256": bid_content_sha,
