@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - research/backtest-and-ten-year-pipeline-2026-12-09
+    paths:
+      - scripts/plan_xauusd_ten_year.py
+      - .github/workflows/xauusd-ten-year-extraction.yml
   workflow_dispatch:
     inputs:
       start:
