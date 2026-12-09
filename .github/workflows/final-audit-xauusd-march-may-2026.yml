@@ -29,7 +29,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify published Release metadata, downloads, archive safety and embedded CSV hashes
+      - name: Install session-calendar dependency
+        run: python -m pip install --disable-pip-version-check "pandas>=2.2,<3"
+
+      - name: Run XAUUSD session-calendar regression tests
+        run: python -m unittest tests.test_market_sessions -v
+
+      - name: Verify published Release metadata, downloads, archive safety, CSV content and session coverage
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
