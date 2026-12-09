@@ -1,6 +1,6 @@
 # XAUUSD July 2026 strict research readiness
 
-**Disposition:** raw archive is preserved and verified, but the month is **not strictly research-ready**.
+**Disposition:** raw archive is preserved and verified, but the month is **not strictly research-ready** under the project's exact expected-minute rule.
 
 - Expected session minutes: 31,380
 - Bid/Ask timestamps: exactly aligned
@@ -12,4 +12,10 @@
 - Negative spread rows: 0
 - Strict readiness: `false`
 
-The missing minute is present in neither Bid nor Ask. The raw Release is immutable and unchanged. No price or timestamp has been synthesized, interpolated, or filled. A separate, targeted source check is required before this month can pass the strict session-only research builder.
+## Independent source check
+
+The exact missing date was re-requested from Dukascopy separately for one day only (2026-07-03), Bid and Ask, M1, UTC. The independent response contained 1,019 rows per side and **also omitted 2026-07-03 16:59:00 UTC**. The final rows around the boundary were 16:57 and 16:58 UTC; the 16:59 minute was absent on both sides.
+
+This makes a transient failure in the original monthly download less likely. However, the provider's public notice confirms special trading breaks on Friday 3 July 2026 but does not expose the exact XAUUSD minute boundary in the accessible notice. Therefore the missing minute is not silently reclassified as a closure: the session calendar remains unchanged, and strict readiness remains false pending authoritative confirmation of the exact schedule.
+
+The original raw Release is immutable and unchanged. No price or timestamp has been synthesized, interpolated, filled, or inserted. The targeted one-day files were held only in the temporary Actions runner and were not added to the canonical raw archive.
