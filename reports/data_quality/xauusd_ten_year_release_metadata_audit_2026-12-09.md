@@ -59,3 +59,8 @@ A previously recorded count of 74 present / 46 absent months is superseded by th
 The Freebuff runtime's inability to call the GitHub API is an environment limitation, not a repository-wide limitation: this audit was independently performed through the connected GitHub integration.
 
 No data download, extraction, Release publication, deletion, or main-branch change was performed.
+
+
+## Workflow compatibility finding
+
+The v2 raw Releases for 2026-01 and 2026-02 have uploaded assets named `xauusd-YYYY-MM.tar.gz` (legacy naming), not `xauusd-YYYY-MM-v2.tar.gz`. The ten-year workflow originally looked only for the version-suffixed name and could therefore fall back to v1 even when v2 existed. The workflow now checks both names for v2, preferring the version-suffixed name; v1 lookup is unchanged. Regression test added. Fix commit: `9228300eb1d83477bfe860862f605691c8d00ff9`; test commit: `458453eb457d3318517486ed43af62bb19ac55ed`. Full test execution on the latest HEAD is pending Freebuff validation.
