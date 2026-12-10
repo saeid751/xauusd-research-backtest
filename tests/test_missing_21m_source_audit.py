@@ -25,6 +25,7 @@ class Missing21MonthSourceAuditTests(unittest.TestCase):
         self.assertTrue(relevant_name("data/xauusd/bid/xauusd-m1-bid-2025-03-01-2025-04-01.csv"))
         self.assertFalse(relevant_name("data/eurusd/eurusd-m1-bid-2025-03.csv"))
         self.assertFalse(relevant_name("data/xauusd/xauusd-m1-bid-2026-03.csv"))
+        self.assertFalse(relevant_name("data/xauusd/bid/xauusd-m1-bid-2025-02-01-2025-03-01.csv"))
 
     def test_csv_inspection_counts_rows_and_checks_timestamp_order(self):
         raw = (
