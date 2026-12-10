@@ -1,5 +1,5 @@
 {
-  "status": "COMPLETED",
+  "status": "INCOMPLETE_DATA_COVERAGE_NOT_CERTIFIED",
   "strategy": "fixed M15 EMA20/EMA50 crossover, ATR14 stop 1.5x, target 2R",
   "range": {
     "start_inclusive": "2025-03-01",
@@ -185,12 +185,24 @@
   "parameters": {
     "risk_fraction": 0.005,
     "stop_atr": 1.5,
-    "target_r": 2.0,
+    "target_r": 2,
     "max_trades_per_day": 2
   },
   "limitations": [
     "EMA baseline is a comparator, not an ICT strategy or a profitability claim.",
     "No news blackout, commissions or broker-specific slippage calibration.",
     "Dukascopy OTC feed may differ from LiteFinance quotes."
-  ]
+  ],
+  "coverage_validation": {
+    "passed": false,
+    "expected_calendar_months": 21,
+    "observed_calendar_months": 20,
+    "missing_months": [
+      "2026-11"
+    ],
+    "qc_failed_months": [
+      "2026-11"
+    ],
+    "note": "Metrics below are historical partial-run outputs only. They are not valid full-range 120-month/21-month results and must not be used for strategy selection or performance claims."
+  }
 }
