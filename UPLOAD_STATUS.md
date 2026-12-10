@@ -109,3 +109,51 @@ Therefore the correct status is: **historical extraction and flat-folder assembl
 ## Current decision
 
 **283 COMPLETE MONTHS (2003-05..2026-11) AND FLAT ROOT REPORTED BUILT / LOADER REPORTED PASS / TIMEFRAME FULL-RANGE VALIDATION INCOMPLETE OR NOT EVIDENCED / BACKTEST SMOKE TEST NOT EVIDENCED / DECEMBER 2026 PARTIAL / GITHUB AND KAGGLE TRANSFER NOT STARTED.**
+
+
+---
+
+# Update — 2026-12-11: Final validation report supplied by Freebuff
+
+> **Evidence provenance:** This section records the latest validation summary pasted by the user. It is not an independent execution by ChatGPT; the Freebuff workspace and local CSV files are not accessible in this session.
+
+## Reported checks and results
+
+- Flat output root `data/output/xauusd_all/`: no subfolders.
+- Inventory: 283 complete BID CSVs + 283 complete ASK CSVs + 2 December 2026 PARTIAL CSVs = 568 CSVs.
+- Manifest: 283 unique months, 2003-05 through 2026-11; no duplicates or missing files; monthly QC reported 283 PASS.
+- SHA256: fresh hashes reportedly match manifest for all 566 full-month CSVs and match recorded hashes for the two PARTIAL files.
+- Full Loader: 10,364,649 BID + 10,364,649 ASK rows; first timestamp 2003-05-05 00:01 UTC; last 2026-11-30 23:59 UTC; 8,611 days / 23.58 years.
+- Timeframe checks: M5/M15/H1/H4/D1/W1 were checked in chunks on **five representative files**, not all 283 months. The sampled tests reportedly passed monotonic timestamp, OHLC and volume checks. Timeframe output row counts were positive and outputs were reportedly built from M1.
+- Deterministic smoke backtest: one file, `XAUUSD_2020-03_M1_BID.csv`, EMA 12/26, lot 0.1, SL 50 pp, TP 100 pp; 601 trades; completed without error and reportedly repeatable.
+- December 2026 PARTIAL: BID 12,581 rows, ASK 12,586 rows. Five ASK-only timestamps remain documented and are intentionally not paired:
+  - 2026-12-03 23:59 UTC
+  - 2026-12-06 23:59 UTC
+  - 2026-12-07 23:59 UTC
+  - 2026-12-09 23:59 UTC
+  - 2026-12-10 19:46 UTC
+- Parser fixes: timestamp parser supports epoch milliseconds; Loader skips unparseable rows rather than crashing.
+- `final_report.md` reportedly rewritten and copied to `reports/backtests/xauusd_complete_archive_final_report.md`.
+- No GitHub/Kaggle upload; no valid raw data deleted or re-downloaded, according to the report.
+
+## Assessment and remaining qualifications
+
+**Archive structure, manifest, reported hashes and full M1 Loader are reported PASS.** This is sufficient to treat the archive as ready for an initial M1 exploratory/backtest workflow, subject to the parser caveat below. It is not evidence that every derived timeframe has been validated across all 283 months or that any trading strategy has a statistically valid edge.
+
+Two important controls remain:
+1. Because the Loader now skips unparseable rows, record the exact skipped-row count and affected file/timestamp list. A green Loader result is not sufficient if rows were silently omitted; require zero skipped rows or explicitly quarantine and document every exception.
+2. The timeframe tests covered five representative files only. Before claiming full-history timeframe validation, run the chunked checks across all 283 months and reconcile output counts against M1-derived expectations.
+
+The 601-trade EMA test is only a deterministic pipeline smoke test on March 2020. It is not the ICT/price-action research backtest, not a full-archive backtest, and not evidence of profitability or OOS edge.
+
+## Current status
+
+**283-MONTH FLAT ARCHIVE / MANIFEST / HASHES / FULL M1 LOADER: REPORTED PASS. INITIAL M1 BACKTEST READINESS: REPORTED AND ACCEPTABLE WITH PARSER AUDIT CAVEAT. ALL-MONTH DERIVED-TIMEFRAME VALIDATION: NOT COMPLETE (ONLY FIVE REPRESENTATIVE FILES TESTED). STRATEGY EDGE VALIDATION: NOT DONE. DECEMBER 2026: PARTIAL, FIVE ASK-ONLY TIMESTAMPS DOCUMENTED. GITHUB/KAGGLE TRANSFER: NOT STARTED.**
+
+## Next steps
+
+- Do not re-extract or re-download healthy source data.
+- Audit and report Loader skipped/unparseable rows; preserve original rows and do not silently discard them.
+- Extend chunked timeframe validation from five samples to all 283 months, without loading the entire archive into memory at once.
+- Then begin the actual planned strategy research/backtests on the complete canonical archive, preserving Dev/Validation/Lockbox boundaries and the pre-registered evaluation criteria.
+- GitHub and Kaggle upload remains a separate later phase and requires the appropriate secure credentials. Do not merge to main.
