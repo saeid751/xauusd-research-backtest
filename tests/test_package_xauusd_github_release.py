@@ -13,7 +13,7 @@ class GitHubReleasePackagingTests(unittest.TestCase):
             root.mkdir()
             (root / "bid.csv").write_bytes(b"bid-data")
             (root / "ask.csv").write_bytes(b"ask-data")
-            result = package_release_parts(root, out, max_asset_bytes=1024 * 1024)
+            result = package_release_parts(root, out, max_asset_bytes=4 * 1024 * 1024)
             self.assertEqual(result["status"], "RELEASE_ASSETS_PACKAGED")
             self.assertEqual(result["source_file_count"], 2)
             self.assertTrue((out / "release_manifest.json").is_file())
@@ -35,7 +35,7 @@ class GitHubReleasePackagingTests(unittest.TestCase):
             root = Path(tmp) / "xauusd_all"
             out = Path(tmp) / "release_assets"
             root.mkdir()
-            (root / "large.bin").write_bytes(b"x" * 2048)
+            (root / "large.bin").write_bytes(b"x" * (2 * 1024 * 1024))
             with self.assertRaisesRegex(ValueError, "single file exceeds"):
                 package_release_parts(root, out, max_asset_bytes=1024 * 1024)
 
