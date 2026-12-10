@@ -89,13 +89,16 @@ class DownloadClassificationTests(unittest.TestCase):
 
 class ForceDownloadTests(unittest.TestCase):
     def test_existing_valid_file_is_reused_by_default(self):
-        target = Path("existing.csv")
-        with patch.object(module, "expected_file", return_value=target), \
-             patch.object(module, "is_valid_file", return_value=True), \
-             patch.object(module, "attempt_download") as attempt:
-            status, _ = module.download_month("bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0)
-        self.assertEqual(status, module.STATUS_REUSED)
-        attempt.assert_not_called()
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "existing.csv"
+            target.write_text("existing raw bytes", encoding="utf-8")
+            with patch.object(module, "expected_file", return_value=target), \
+                 patch.object(module, "is_valid_file", return_value=True), \
+                 patch.object(module, "attempt_download") as attempt:
+                status, detail = module.download_month("bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0)
+            self.assertEqual(status, module.STATUS_REUSED)
+            self.assertIn(str(len("existing raw bytes")), detail)
+            attempt.assert_not_called()
 
     def test_force_download_bypasses_valid_file_reuse(self):
         target = Path("existing.csv")
