@@ -77,6 +77,8 @@ Deepnote run `1ad1f331-48d4-452b-943f-f606af37aced`:
 
 The tests cover flat-root enforcement, zero-byte rejection, manifest hashes, Kaggle SDK request payloads, dataset version creation without deleting old versions, raw/ZIP download handling, resumable upload offsets, release packaging, member hash verification and release-size guardrails.
 
+A subsequent full repository compile/test run completed successfully in Deepnote run `4b74385a-849a-4f65-bfda-bc1d9c8325f7`: `compileall` exit 0; **93 tests passed, 0 failed** in 25.880 seconds. The console contains an ERROR-level line emitted by an expected negative-path test; the unittest process exited 0 and the suite ended `OK`.
+
 A live Kaggle write/upload was intentionally not attempted because the source archive is absent from the connected Deepnote workspace. The uploader's actual remote write path is therefore code- and unit-tested, not yet live-upload-tested.
 
 ## 5. Exact next action
