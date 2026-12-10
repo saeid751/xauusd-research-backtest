@@ -3,6 +3,11 @@ name: XAUUSD monthly extraction and durable archive
 # Raw M1 Bid/Ask are stored as checksum-verified monthly GitHub Release assets.
 # Actions artifacts are not used as the canonical archive.
 on:
+  push:
+    branches:
+      - research/combined-10y-21m-backtest-2026-12-10
+    paths:
+      - .github/workflows/xauusd-monthly-extraction.yml
   workflow_dispatch:
     inputs:
       start:
@@ -35,6 +40,7 @@ concurrency:
 
 jobs:
   plan:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -75,6 +81,12 @@ jobs:
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
           echo "count=$(python -c 'import json,sys;print(len(json.loads(sys.argv[1])))' "$MATRIX")" >> "$GITHUB_OUTPUT"
           echo "Requested months: $MATRIX" >> "$GITHUB_STEP_SUMMARY"
+
+  recover-approved-months:
+    if: ${{ github.event_name == 'push' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/recover-approved-xauusd-months.yml
 
   extract:
     needs: plan
