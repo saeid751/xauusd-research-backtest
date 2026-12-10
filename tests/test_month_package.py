@@ -103,6 +103,24 @@ class MonthlyBundleTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "neither zero-volume flat candles"):
                     package.inspect_csv(path, "2025-01", "bid")
 
+    def test_nonflat_rows_inside_documented_holiday_closure_are_preserved_and_flagged(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = self.write_side(root, "bid")
+            frame = pd.read_csv(path)
+            stamp = pd.Timestamp("2025-01-20T20:00:00Z")
+            close = 2700.0
+            extra = pd.DataFrame([{
+                "timestamp": int(stamp.timestamp() * 1000),
+                "open": close, "high": close + 0.2, "low": close - 0.1,
+                "close": close + 0.1, "volume": 0.5,
+            }])
+            pd.concat([frame, extra], ignore_index=True).sort_values("timestamp").to_csv(path, index=False)
+            inspected, detail = package.inspect_csv(path, "2025-01", "bid")
+            self.assertEqual(len(inspected), len(frame) + 1)
+            self.assertEqual(detail["out_of_session_documented_closure_rows"], 1)
+            self.assertEqual(detail["out_of_session_rows"], 1)
+
     def test_exact_documented_close_boundary_print_is_recorded_not_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
