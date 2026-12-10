@@ -64,6 +64,7 @@ class MonthlyBundleTests(unittest.TestCase):
             bundle = root / "out" / "xauusd-2025-01.tar.gz"
             manifest = package.write_bundle("2025-01", raw, bundle, 10_000)
             self.assertEqual(manifest["status"], "QC_PASSED")
+            self.assertEqual(manifest["files"]["bid"]["out_of_session_documented_closure_rows"], 0)
             self.assertEqual(manifest["bid_ask"]["negative_spread_rows"], 0)
             restore = root / "restored"
             restored = package.restore_bundle(bundle, "2025-01", restore, 10_000)
