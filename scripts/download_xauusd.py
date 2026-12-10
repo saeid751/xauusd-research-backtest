@@ -198,9 +198,10 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
         shutil.rmtree(workdir, ignore_errors=True)
 
 
-def download_month(side: str, a: date, b: date, retries: int, delay: float) -> tuple[str, str]:
+def download_month(side: str, a: date, b: date, retries: int, delay: float,
+                   force_download: bool = False) -> tuple[str, str]:
     target = expected_file(side, a, b)
-    if is_valid_file(target):
+    if is_valid_file(target) and not force_download:
         return STATUS_REUSED, f"existing {target.stat().st_size} bytes"
     last = (STATUS_FAILED, "not attempted")
     for attempt in range(1, retries + 1):
@@ -371,6 +372,8 @@ def main() -> int:
     parser.add_argument("--retry-delay", type=float, default=5.0, help="Base backoff seconds")
     parser.add_argument("--strict", action="store_true",
                         help="Exit 2 if any month FAILED, is missing, or is explicitly NO_DATA")
+    parser.add_argument("--force-download", action="store_true",
+                        help="Re-fetch requested months even when schema-valid local CSVs exist; prior bytes are preserved in .quarantine before atomic replacement")
     parser.add_argument("--import-manifests", type=Path, default=None,
                         help="Import per-month extraction manifests from this directory during a no-download build")
     args = parser.parse_args()
@@ -379,6 +382,8 @@ def main() -> int:
         parser.error("--start must be earlier than --end")
     if args.no_download and args.download_only:
         parser.error("--no-download and --download-only cannot be used together")
+    if args.force_download and (args.no_download or not args.download_only):
+        parser.error("--force-download is permitted only with --download-only")
     setup_logging()
     RAW.mkdir(parents=True, exist_ok=True)
     REPORTS.mkdir(parents=True, exist_ok=True)
@@ -402,7 +407,8 @@ def main() -> int:
             raise SystemExit("npx not found: run in a Node.js/npm environment")
         for a, b in ranges:
             for side in args.sides:
-                status, detail = download_month(side, a, b, args.retries, args.retry_delay)
+                status, detail = download_month(side, a, b, args.retries, args.retry_delay,
+                                            force_download=args.force_download)
                 entry = {"side": side, "from": a.isoformat(), "to": b.isoformat(),
                          "status": status, "detail": detail}
                 months.append(entry)
