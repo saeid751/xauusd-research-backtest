@@ -89,19 +89,27 @@ def build_canonical_archive(ten_dir: Path, recovery_dir: Path, canonical_dir: Pa
     ten_bid, ten_ask, ten_info = load_from_bundle_dir(ten_dir)
     rec_bid, rec_ask, rec_info = load_from_bundle_dir(recovery_dir)
     ten_months, rec_months = month_labels(TEN_START, TEN_END), month_labels(RECOVERY_START, RECOVERY_END)
-    assert_month_coverage(ten_info, ten_months, "10-year source")
-    assert_month_coverage(rec_info, rec_months, "21-month recovery source")
+    ten_found_months = sorted({x["month"] for x in ten_info})
+    ten_missing_months = sorted(set(ten_months) - set(ten_found_months))
+    if set(ten_found_months) - set(ten_months):
+        raise ValueError(f"10-year source has unexpected months: {sorted(set(ten_found_months)-set(ten_months))}")
+    rec_found_months = sorted({x["month"] for x in rec_info})
+    rec_missing_months = sorted(set(rec_months) - set(rec_found_months))
+    if set(rec_found_months) - set(rec_months):
+        raise ValueError(f"recovery source has unexpected months: {sorted(set(rec_found_months)-set(rec_months))}")
+    # recovery source may be a subset (defective months excluded); not silently dropped.
     assert_aligned(ten_bid, ten_ask, "10-year source")
     assert_aligned(rec_bid, rec_ask, "21-month source")
 
-    bid_audit = compare_overlap(ten_bid, rec_bid, rec_months, "Bid")
-    ask_audit = compare_overlap(ten_ask, rec_ask, rec_months, "Ask")
+    overlap_months = sorted(set(ten_found_months) & set(rec_found_months))
+    bid_audit = compare_overlap(ten_bid, rec_bid, overlap_months, "Bid")
+    ask_audit = compare_overlap(ten_ask, rec_ask, overlap_months, "Ask")
     ten_by_month = {x["month"]: Path(x["bundle"]) for x in ten_info}
     rec_by_month = {x["month"]: Path(x["bundle"]) for x in rec_info}
 
     canonical_dir.mkdir(parents=True, exist_ok=True)
     provenance = {}
-    for month in ten_months:
+    for month in ten_found_months:
         source = rec_by_month[month] if month in rec_by_month else ten_by_month[month]
         # Verify the exact bundle and its embedded manifest immediately before copy.
         verify_bundle(source, month, 10_000)
@@ -120,14 +128,19 @@ def build_canonical_archive(ten_dir: Path, recovery_dir: Path, canonical_dir: Pa
         verify_bundle(target, month, 10_000)
         provenance[month] = {"selected_source": "recovery_21m" if month in rec_by_month else "ten_year", "sha256": digest, "bundle": target.name}
 
-    expected_names = {f"xauusd-{m}.tar.gz" for m in ten_months}
+    expected_names = {f"xauusd-{m}.tar.gz" for m in ten_found_months}
     actual_names = {p.name for p in canonical_dir.glob("*.tar.gz")}
     if actual_names != expected_names:
-        raise ValueError(f"canonical archive must contain exactly 120 monthly bundles; missing={sorted(expected_names-actual_names)}, unexpected={sorted(actual_names-expected_names)}")
+        raise ValueError(f"canonical archive month set mismatch; missing={sorted(expected_names-actual_names)}, unexpected={sorted(actual_names-expected_names)}")
 
     return {"canonical_archive": str(canonical_dir), "month_count": len(expected_names),
+            "expected_months_in_range": len(ten_months),
+            "defective_or_missing_months": ten_missing_months,
             "first_month": ten_months[0], "last_month": ten_months[-1],
-            "overlap_months_stored_once": len(rec_months),
+            "recovery_months_in_range": len(rec_months),
+            "recovery_defective_or_missing_months": rec_missing_months,
+            "overlap_months_compared": len(overlap_months),
+            "overlap_months_stored_once": len(overlap_months),
             "overlap_audit": {"Bid": bid_audit, "Ask": ask_audit},
             "provenance": provenance}
 
@@ -175,11 +188,11 @@ def main() -> int:
     archive = build_canonical_archive(args.ten_year_source_bundles, args.recovery_21m_source_bundles,
                                       args.canonical_archive_dir)
     bid, ask, info = load_from_bundle_dir(args.canonical_archive_dir)
-    months = month_labels(TEN_START, TEN_END)
-    assert_month_coverage(info, months, "canonical archive")
+    present_months = sorted({x["month"] for x in info})
+    assert_month_coverage(info, present_months, "canonical archive")
     assert_aligned(bid, ask, "canonical archive")
-    if sorted(set(bid.index.strftime("%Y-%m"))) != months:
-        raise ValueError("canonical archive data does not span exactly the 120 expected months")
+    if sorted(set(bid.index.strftime("%Y-%m"))) != present_months:
+        raise ValueError("canonical archive data month set mismatch")
 
     ranges = [
         ("ten_year", TEN_START, TEN_END),

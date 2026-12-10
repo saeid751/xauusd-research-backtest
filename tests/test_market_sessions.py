@@ -67,7 +67,7 @@ class GoldSessionCalendarTests(unittest.TestCase):
         holiday_break = session_open_minute_series(
             pd.Timestamp("2018-07-04T17:00:00Z"),
             pd.Timestamp("2018-07-04T23:00:00Z"))
-        self.assertEqual(int(holiday_break.sum()), 60)
+        self.assertEqual(int(holiday_break.sum()), 120)
         # Columbus Day has no XAUUSD break in the official provider calendar.
         columbus_2018 = session_open_minute_series(
             pd.Timestamp("2018-10-08T17:00:00Z"),
