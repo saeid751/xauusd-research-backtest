@@ -193,3 +193,5 @@ See [`reports/storage/xauusd_transfer_fallback_2026-12-11.md`](reports/storage/x
 - No raw data was re-extracted, deleted or overwritten; no payment, public visibility change, `main` modification or PR merge occurred.
 
 **Next execution:** run `python scripts/kaggle_rest_upload.py --source-dir data/output/xauusd_all --execute` in the existing Freebuff workspace containing the archive. If its Kaggle route fails, copy the existing archive bytes—not re-download candles—to an environment with the existing Kaggle credentials. For GitHub, use the Release ZIP parts from `scripts/package_xauusd_github_release.py` and upload them through an authenticated local session or the Releases UI.
+
+- Follow-up full repository compile/test run: Deepnote run `4b74385a-849a-4f65-bfda-bc1d9c8325f7`; `compileall` exit 0 and **93 tests passed, 0 failed** in 25.880 seconds. An ERROR-level log line came from an expected negative-path test; unittest completed with exit 0 and `OK`.
