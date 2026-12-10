@@ -1,11 +1,7 @@
 name: Recover approved XAUUSD monthly gaps
 
 on:
-  push:
-    branches:
-      - research/combined-10y-21m-backtest-2026-12-10
-    paths:
-      - .github/workflows/recover-approved-xauusd-months.yml
+  workflow_call:
 
 permissions:
   contents: write
