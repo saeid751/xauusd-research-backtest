@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from scripts.backtest_xauusd_archive_union import (
-    TEN_MONTHS if False else month_labels,
+    month_labels,
     TEN_START, TEN_END, RECOVERY_START, RECOVERY_END,
     prepare_flat_source_dirs,
 )
