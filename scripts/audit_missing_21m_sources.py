@@ -25,9 +25,24 @@ PRUNE_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".cache"}
 MAX_HASH_BYTES = 512 * 1024 * 1024
 
 
+def source_months(name: str) -> set[str]:
+    """Return represented months, excluding the exclusive end month in range filenames."""
+    lowered = name.lower().replace("\\", "/")
+    range_match = re.search(
+        r"xauusd-m1-(?:bid|ask)-(20\d{2}-\d{2})-\d{2}-(20\d{2}-\d{2})-\d{2}",
+        lowered,
+    )
+    if range_match:
+        return {range_match.group(1)}
+    return {
+        match.group(1)
+        for match in re.finditer(r"(?<!\d)(20\d{2}-\d{2})(?!-\d{2})", lowered)
+    }
+
+
 def relevant_name(name: str) -> bool:
     lowered = name.lower().replace("\\", "/")
-    return "xauusd" in lowered and any(month in lowered for month in TARGET_MONTHS)
+    return "xauusd" in lowered and bool(source_months(lowered) & set(TARGET_MONTHS))
 
 
 def sha256_file(path: Path) -> str | None:
@@ -171,10 +186,17 @@ def main() -> None:
             files.append({"path": str(path), "error": type(exc).__name__})
 
     month_hits = {
-        month: [item for item in files if month in item.get("path", "").replace("\\", "/")
-                or any(month in member.get("member", "") for member in item.get("matching_archive_members", []))]
+        month: [
+            item for item in files
+            if month in source_months(item.get("path", ""))
+            or any(
+                month in source_months(member.get("member", ""))
+                for member in item.get("matching_archive_members", [])
+            )
+        ]
         for month in TARGET_MONTHS
     }
+
     result = {
         "task": "XAUUSD missing 21-month archive source inventory",
         "target_months": list(TARGET_MONTHS),
