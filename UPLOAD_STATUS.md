@@ -278,3 +278,30 @@ The user explicitly selected one Kaggle destination to prevent duplicate/conflic
 - Operational docs/status now refer to this one destination only. No alternate dataset should be used for this project transfer.
 - This decision removes the second destination from the workflow; it does **not** authorize deleting a remote Kaggle dataset or its contents. No remote deletion has been attempted.
 - Actual upload remains blocked until Kaggle credentials are securely available in the Freebuff execution environment. Do not paste credentials into chat.
+
+
+---
+
+# Update — 2026-12-11: Fresh Kaggle authentication and transfer root cause
+
+A fresh live Deepnote execution corrected the earlier ambiguity about credentials:
+
+- `KAGGLE_USERNAME` and `KAGGLE_KEY` are both present in the connected Deepnote runtime.
+- The current `KGAT_` token authenticated with Bearer authorization; Kaggle returned HTTP 200.
+- `KaggleRestClient.from_environment()` passed and listed/downloaded the current dataset.
+- Run `c4bf4331-3fee-456f-ba2f-902c0ff1c96c`: REST auth PASS, six remote files, raw CSV download PASS.
+- Run `719cb9f9-2f89-4683-bb6a-f7cc226676ae`: fresh auth PASS; remote manifest, January status and CSVs downloaded.
+- Run `2cb5c32b-3289-4d51-9fae-16ca2c5b5307`: remote audit and December manifest downloaded and inspected.
+
+The same live Deepnote run confirms the source archive is absent from that project:
+- `data/output/xauusd_all/`: absent
+- `data/archive/xauusd/monthly/`: absent
+- `data/raw/dukascopy/`: absent
+
+Prior Freebuff reports say the archive is in Freebuff but the actual Freebuff process did not see `KAGGLE_USERNAME`, `KAGGLE_KEY` or `KAGGLE_API_TOKEN`. Thus the current blocker is **credential/source co-location**: Deepnote has working credentials but no archive; Freebuff has the reported archive but its process has not received the secret variables. The user has already supplied credentials multiple times; do not ask them to resend the token.
+
+The live Kaggle dataset remains exactly six files. Its two January 2025 CSVs are identical 977-byte / 20-row probe files and the remote status explicitly marks them `INVALID_SAMPLE_DO_NOT_USE`. The 4,135-byte manifest has only nine metadata rows for 2026-03..2026-11 (M1/M5), with no corresponding full monthly data files in the remote listing. The December manifest is BID-only M1/M5 for 2026-12-01..2026-12-04. The requested 283-month archive is not on Kaggle.
+
+The new single operational handoff `KAGGLE_UPLOAD_NOW.md` and detailed report `reports/storage/kaggle_transfer_root_cause_2026-12-11.md` record the exact evidence and resolution path. The requests-only uploader is the correct tool; the old `kaggle_archive_pipeline.py` expects a different 141-tarball source layout and the Kaggle CLI.
+
+**Current decision remains: Kaggle auth PASS in Deepnote / source archive absent from Deepnote / Freebuff secret injection not verified / Kaggle archive upload NOT STARTED / six-timeframe all-283-month validation NOT COMPLETE / NOT CERTIFIED.**
