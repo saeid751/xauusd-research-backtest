@@ -135,7 +135,13 @@ jobs:
           python scripts/package_xauusd_month.py \
             --month "$MONTH" --verify-archive "existing/$ASSET" \
             --extract-to data/raw/dukascopy
-          cp "existing/$ASSET" "dist/xauusd-$MONTH.tar.gz"
+          cp "existing/$ASSET" "dist/xauusd-$MONTH-ten_year.tar.gz"
+          python scripts/package_xauusd_month.py \
+            --month "$MONTH" --raw-root data/raw/dukascopy \
+            --output "dist/xauusd-$MONTH-recovery_21m.tar.gz" \
+            | tee "reports/data_quality/package-$MONTH-recovery_21m.json"
+          python scripts/package_xauusd_month.py \
+            --month "$MONTH" --verify-archive "dist/xauusd-$MONTH-recovery_21m.tar.gz"
 
       - name: Package and strictly QC the restored or newly downloaded month
         if: matrix.source != 'existing_release'
@@ -178,6 +184,35 @@ jobs:
           python scripts/package_xauusd_month.py \
             --month "$MONTH" --verify-archive "published/$ASSET"
 
+      - name: Publish the rebuilt November 2026 recovery_21m source
+        if: matrix.source == 'existing_release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-$MONTH-$FROM_DATE-$TO_DATE-recovery_21m-v1"
+          ASSET="xauusd-$MONTH-recovery_21m.tar.gz"
+          ERR="$RUNNER_TEMP/recovery-release-error.txt"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>"$ERR"; then
+            echo "Recovery release tag already exists; refusing to overwrite it." >&2
+            cat "$ERR" >&2
+            exit 1
+          fi
+          if ! grep -q "HTTP 404" "$ERR"; then
+            cat "$ERR" >&2
+            exit 1
+          fi
+          gh release create "$TAG" "dist/$ASSET" \
+            --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "XAUUSD $MONTH recovery_21m source" \
+            --notes "Repackaged from the already verified immutable ten-year v2 raw source; no new data download."
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+          mkdir -p published
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir published
+          python scripts/package_xauusd_month.py \
+            --month "$MONTH" --verify-archive "published/$ASSET"
+
       - name: Record month result
         if: always()
         run: |
@@ -185,8 +220,10 @@ jobs:
             echo "### XAUUSD recovery: $MONTH"
             echo "- Source: ${{ matrix.source }}"
             echo "- Forced re-fetch: ${{ matrix.force_download }}"
-            if [ -f "dist/xauusd-$MONTH.tar.gz" ]; then
-              echo "- Bundle SHA256: $(sha256sum "dist/xauusd-$MONTH.tar.gz" | cut -d' ' -f1)"
+            if compgen -G "dist/*.tar.gz" > /dev/null; then
+              for bundle in dist/*.tar.gz; do
+                echo "- $(basename "$bundle") SHA256: $(sha256sum "$bundle" | cut -d' ' -f1)"
+              done
             else
               echo "- Bundle: not produced"
             fi
