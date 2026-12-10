@@ -157,3 +157,21 @@ The 601-trade EMA test is only a deterministic pipeline smoke test on March 2020
 - Extend chunked timeframe validation from five samples to all 283 months, without loading the entire archive into memory at once.
 - Then begin the actual planned strategy research/backtests on the complete canonical archive, preserving Dev/Validation/Lockbox boundaries and the pre-registered evaluation criteria.
 - GitHub and Kaggle upload remains a separate later phase and requires the appropriate secure credentials. Do not merge to main.
+
+
+---
+
+# Update — 2026-12-11: Cross-system final-acceptance audit
+
+The full cross-system audit is recorded in [`reports/validation/xauusd_cross_system_acceptance_audit_2026-12-11.md`](reports/validation/xauusd_cross_system_acceptance_audit_2026-12-11.md).
+
+Key verified findings:
+- The Freebuff 283-month flat M1 archive remains **reported**, not independently reproduced here. Its supplied report validated derived timeframes on only five representative files; exact parser skipped-row counts remain missing.
+- The live GitHub `data/archive/xauusd/monthly/` directory still has 0 verified monthly source bundles (README, two zero-byte placeholders, one 103-byte unverified file). It is not the Freebuff local archive.
+- The live private Kaggle dataset listing returned six files only; no 283-month M1 archive or flat `xauusd_all/` directory is present.
+- The connected Deepnote project contains code/tests/calendar files but no raw M1 archive, no `xauusd_all/`, and no derived timeframe outputs. Its available free machine is 2 vCPU / 5 GiB; larger machine tiers are unavailable due exhausted free quota.
+- Existing ten-year/combined reports are 112/120 months and the recovery report is 20/21 months; both are `INCOMPLETE_DATA_COVERAGE_NOT_CERTIFIED` and cannot support full-range conclusions.
+- Repository resampling was fixed to preserve all raw M1 rows while excluding out-of-session rows from M5/M15/H1/H4/D1/W1 research bars. Regression test added. Deepnote compile + full suite: **82 tests passed** (run `3d178040-5e20-4b3e-a02c-be3e92aa5549`).
+- GitHub Actions for the latest code commit failed before any job step (empty step lists; logs unavailable). This is a runner/startup blocker, not evidence of a Python test failure.
+
+**Current decision: NOT CERTIFIED / NOT BACKTEST-READY.** Full parser audit, all-283-month validation of all six derived timeframes, flat-root integration, remote GitHub/Kaggle transfer and remote loader verification remain mandatory. No raw data was deleted, overwritten or re-downloaded; `main` was not changed and no PR was merged.
