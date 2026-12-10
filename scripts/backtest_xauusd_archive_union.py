@@ -15,12 +15,14 @@ import argparse
 import hashlib
 import json
 import shutil
+import tempfile
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
 from scripts.backtest_xauusd_range import load_from_bundle_dir, filter_research_session
+from scripts.audit_xauusd_flat_archive import classify_flat_directory
 from scripts.backtest_xauusd_ema_baseline import make_signals, simulate, metrics
 from scripts.package_xauusd_month import verify_bundle
 
@@ -83,6 +85,33 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def prepare_flat_source_dirs(flat_dir: Path, work_dir: Path) -> tuple[Path, Path, int]:
+    """Create temporary symlink-only views of the one flat source folder.
+
+    No source bundle is moved or copied. The temporary views let the existing
+    strict loaders verify each source set independently while the user's
+    persistent archive remains a single flat directory.
+    """
+    ten, recovery, unexpected = classify_flat_directory(flat_dir)
+    if unexpected:
+        raise ValueError(f"flat archive has unexpected filenames: {unexpected}")
+    expected_ten = month_labels(TEN_START, TEN_END)
+    expected_recovery = month_labels(RECOVERY_START, RECOVERY_END)
+    assert_month_coverage([{"month": m} for m in ten], expected_ten, "flat ten-year source")
+    assert_month_coverage([{"month": m} for m in recovery], expected_recovery, "flat 21-month source")
+    total = len(ten) + len(recovery)
+    if total != len(expected_ten) + len(expected_recovery):
+        raise ValueError(f"flat archive must contain exactly 141 source bundles; found {total}")
+    ten_dir, recovery_dir = work_dir / "ten_year", work_dir / "recovery_21m"
+    ten_dir.mkdir(parents=True, exist_ok=True)
+    recovery_dir.mkdir(parents=True, exist_ok=True)
+    for month, source in ten.items():
+        (ten_dir / source.name).symlink_to(source.resolve())
+    for month, source in recovery.items():
+        (recovery_dir / source.name).symlink_to(source.resolve())
+    return ten_dir, recovery_dir, total
 
 
 def build_canonical_archive(ten_dir: Path, recovery_dir: Path, canonical_dir: Path) -> dict:
@@ -177,10 +206,12 @@ def run_baseline(bid: pd.DataFrame, ask: pd.DataFrame, start: str, end: str,
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--ten-year-source-bundles", type=Path, required=True,
-                   help="temporary/source input: exactly 120 verified monthly bundles")
-    p.add_argument("--recovery-21m-source-bundles", type=Path, required=True,
-                   help="temporary/source input: exactly 21 verified monthly bundles")
+    p.add_argument("--flat-source-dir", type=Path, default=None,
+                   help="one flat directory containing all 120 ten-year and 21 recovery source bundles")
+    p.add_argument("--ten-year-source-bundles", type=Path, default=None,
+                   help="optional separate source directory: exactly 120 verified monthly bundles")
+    p.add_argument("--recovery-21m-source-bundles", type=Path, default=None,
+                   help="optional separate source directory: exactly 21 verified monthly bundles")
     p.add_argument("--canonical-archive-dir", type=Path, default=Path("data/archive/xauusd/monthly"),
                    help="single final archive directory; default data/archive/xauusd/monthly")
     p.add_argument("--output-dir", type=Path, default=Path("reports/backtests"))
@@ -190,16 +221,39 @@ def main() -> int:
     p.add_argument("--max-trades-per-day", type=int, default=2)
     args = p.parse_args()
 
-    archive = build_canonical_archive(args.ten_year_source_bundles, args.recovery_21m_source_bundles,
-                                      args.canonical_archive_dir)
-    bid, ask, info = load_from_bundle_dir(args.canonical_archive_dir)
-    present_months = sorted({x["month"] for x in info})
-    assert_month_coverage(info, month_labels(TEN_START, TEN_END), "canonical archive")
-    assert_aligned(bid, ask, "canonical archive")
-    if sorted(set(bid.index.strftime("%Y-%m"))) != present_months:
-        raise ValueError("canonical archive data month set mismatch")
+    if args.flat_source_dir is not None and (args.ten_year_source_bundles is not None or args.recovery_21m_source_bundles is not None):
+        p.error("use --flat-source-dir OR the two separate source directories, not both")
+    if args.flat_source_dir is None and (args.ten_year_source_bundles is None or args.recovery_21m_source_bundles is None):
+        p.error("provide --flat-source-dir or both --ten-year-source-bundles and --recovery-21m-source-bundles")
 
-    ranges = [
+    temp_context = tempfile.TemporaryDirectory(prefix="xauusd-flat-backtest-") if args.flat_source_dir is not None else None
+    if temp_context is not None:
+        temp_context.__enter__()
+    try:
+        if args.flat_source_dir is not None:
+            flat_dir = args.flat_source_dir.resolve()
+            ten_dir, recovery_dir, source_bundle_count = prepare_flat_source_dirs(flat_dir, Path(temp_context.name))
+            canonical_dir = Path(temp_context.name) / "canonical-selection"
+        else:
+            flat_dir = None
+            ten_dir, recovery_dir = args.ten_year_source_bundles, args.recovery_21m_source_bundles
+            source_bundle_count = None
+            canonical_dir = args.canonical_archive_dir
+
+        archive = build_canonical_archive(ten_dir, recovery_dir, canonical_dir)
+        if flat_dir is not None:
+            archive["canonical_archive"] = str(flat_dir)
+            archive["source_bundle_count"] = source_bundle_count
+            archive["storage_layout"] = "single_flat_folder; temporary symlinks only; no persistent bundle copies"
+            archive["persistent_copies_created"] = 0
+        bid, ask, info = load_from_bundle_dir(canonical_dir)
+        present_months = sorted({x["month"] for x in info})
+        assert_month_coverage(info, month_labels(TEN_START, TEN_END), "canonical archive")
+        assert_aligned(bid, ask, "canonical archive")
+        if sorted(set(bid.index.strftime("%Y-%m"))) != present_months:
+            raise ValueError("canonical archive data month set mismatch")
+
+        ranges = [
         ("ten_year", TEN_START, TEN_END),
         ("recovery_21m", RECOVERY_START, RECOVERY_END),
         ("combined_union", TEN_START, TEN_END),
@@ -209,9 +263,12 @@ def main() -> int:
     for label, start, end in ranges:
         report, trades = run_baseline(bid, ask, start, end, args.risk_fraction, args.stop_atr,
                                       args.target_r, args.max_trades_per_day)
-        report["canonical_archive"] = {"path": str(args.canonical_archive_dir),
+        report["canonical_archive"] = {"path": archive["canonical_archive"],
                                        "months": len(info),
-                                       "bundle_sha256": {x["month"]: sha256_file(args.canonical_archive_dir / f"xauusd-{x['month']}.tar.gz") for x in info}}
+                                       "source_bundle_count": archive.get("source_bundle_count", len(info)),
+                                       "storage_layout": archive.get("storage_layout", "canonical monthly directory"),
+                                       "persistent_copies_created": archive.get("persistent_copies_created", 0),
+                                       "bundle_sha256": {month: item["sha256"] for month, item in archive["provenance"].items()}}
         report["parameters"] = {"risk_fraction": args.risk_fraction, "stop_atr": args.stop_atr,
                                 "target_r": args.target_r, "max_trades_per_day": args.max_trades_per_day}
         report["limitations"] = ["EMA baseline is a comparator, not an ICT strategy or a profitability claim.",
@@ -230,10 +287,15 @@ def main() -> int:
         outputs[label] = {"report": str(report_path), "report_sha256": sha256_file(report_path),
                           "trades": str(trades_path), "trades_sha256": sha256_file(trades_path),
                           "trades_count": int(report["scenarios"]["base"].get("trades", 0))}
-    print(json.dumps({"status": "COMPLETED", "canonical_archive": archive["canonical_archive"],
-                      "canonical_months": archive["month_count"], "overlap_months_stored_once": archive["overlap_months_stored_once"],
-                      "outputs": outputs}, ensure_ascii=False, indent=2))
-    return 0
+        print(json.dumps({"status": "COMPLETED", "canonical_archive": archive["canonical_archive"],
+                          "canonical_months": archive["month_count"], "source_bundle_count": archive.get("source_bundle_count"),
+                          "overlap_months_stored_once": archive["overlap_months_stored_once"],
+                          "persistent_copies_created": archive.get("persistent_copies_created", archive["month_count"]),
+                          "outputs": outputs}, ensure_ascii=False, indent=2))
+        return 0
+    finally:
+        if temp_context is not None:
+            temp_context.cleanup()
 
 
 if __name__ == "__main__":
