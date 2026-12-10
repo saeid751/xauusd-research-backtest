@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Build ONE canonical 120-month XAUUSD archive and backtest all requested ranges.
+"""Backtest the exact 120-month union from either separate or one flat source folder.
 
-Temporary/source inputs may be separate, but the only durable research archive is:
-    data/archive/xauusd/monthly/xauusd-YYYY-MM.tar.gz  (120 monthly bundles)
-
-The 21-month recovery range is nested inside the 10-year range. Its bundles are
-verified against the corresponding ten-year bundles before one source bundle is
-selected for each month. The 21-month overlap is therefore stored ONCE, never
-duplicated in the canonical archive. All three backtests read that same archive.
+Flat mode accepts 120 ten-year bundles plus 21 recovery bundles (141 files total)
+in one directory, including both source versions for the 21-month overlap. It
+creates only temporary symlink views, verifies all bundles and every overlap,
+selects one source per calendar month, and never copies or rewrites persistent
+archive files. All three backtests read the same 120-month unique-month view.
 """
 from __future__ import annotations
 
@@ -181,7 +179,7 @@ def build_canonical_archive(ten_dir: Path, recovery_dir: Path, canonical_dir: Pa
             "recovery_months_in_range": len(rec_months),
             "recovery_defective_or_missing_months": rec_missing_months,
             "overlap_months_compared": len(overlap_months),
-            "overlap_months_stored_once": len(overlap_months),
+            "overlap_months_selected_once_in_backtest": len(overlap_months),
             "overlap_audit": {"Bid": bid_audit, "Ask": ask_audit},
             "provenance": provenance}
 
