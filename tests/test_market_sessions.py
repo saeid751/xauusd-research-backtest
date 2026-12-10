@@ -4,7 +4,10 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from market_sessions import gap_report, is_expected_regular_closure, session_open_minute_series
+from market_sessions import (
+    gap_report, is_expected_regular_closure, session_open_minute_series,
+    is_provider_break_boundary_minute, is_documented_closed_minute,
+)
 
 UTC = ZoneInfo("UTC")
 
@@ -95,6 +98,17 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertTrue(is_us_holiday_close_boundary(pd.Timestamp("2017-05-29T17:00:00Z")))
         self.assertFalse(is_us_holiday_close_boundary(pd.Timestamp("2017-05-29T17:01:00Z")))
         self.assertTrue(is_provider_break_start_timestamp(pd.Timestamp("2017-11-24T18:45:00Z")))
+
+    def test_provider_break_boundary_minute_with_second_59_is_recognized(self):
+        self.assertTrue(is_provider_break_boundary_minute(pd.Timestamp("2026-11-26T19:29:00Z")))
+        self.assertFalse(is_provider_break_boundary_minute(pd.Timestamp("2026-11-26T19:28:00Z")))
+
+    def test_documented_holiday_closure_minutes_are_classified(self):
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2018-02-19T18:25:00Z")))
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2019-07-04T17:00:00Z")))
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2019-09-02T17:27:00Z")))
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2019-11-29T18:45:00Z")))
+        self.assertFalse(is_documented_closed_minute(pd.Timestamp("2019-07-04T16:59:00Z")))
 
     def test_mid_session_gap_over_threshold_is_reported(self):
         index = pd.DatetimeIndex([
