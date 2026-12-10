@@ -113,3 +113,12 @@ Therefore:
 - Regression runs `48610039153` and `48609982334` also failed before runner allocation (`runner_id=0`, zero steps). These are runner-start failures, not evidence of Python test failures. The user-provided account error identifies the current GitHub Actions billing/spending restriction.
 - Current research branch head after the documentation commits: `a892308ef9142eec512ff16af580f48375de5b36`. PR #20 remains open/Draft; `main` remains `e7001eb75fdbaa528ab8be14cdc34e6c14c269f5`.
 - Freebuff's local workspace still has not returned a file inventory in the available connected tools. The issue comment is a handoff request, not proof that Freebuff executed it.
+
+
+## Freebuff handoff state rechecked (2026-12-10)
+
+- A prior user-reported local path to inspect is `data/recovery/xauusd_21m/bundles/`, described as containing 21 monthly `.tar.gz` bundles. This is retained as a **user-reported lead**, not an independently verified file inventory: no filenames, byte sizes, per-file SHA-256 values, or bundle QC output for those 21 files are available in the connected evidence.
+- The PR #19 audit report independently says 12 months (2025-12..2026-11) are available from GitHub Actions artifacts and the earlier nine months (2025-03..2025-11) have no verified GitHub-hosted raw source. It explicitly requires the Freebuff local inventory before deciding whether those nine months already exist locally.
+- Main's inbox state still reports `last_comment_id=7555961966` and `last_checked_utc=2026-12-09T15:22:01Z`. The follow-up task comment `7595328278` is therefore **not imported** into `reports/FREEBUFF_INBOX.md`.
+- The issue-comment-triggered inbox monitor run `48610094352` failed with one job, `runner_id=0`, and zero steps. Thus posting the task did not cause Freebuff to execute it in this session.
+- The available GitHub/Deepnote connectors do not expose the Freebuff filesystem or a Freebuff execution action. The prior 21-bundle path cannot be read or hashed from this session. No claim is made that the source files are absent from Freebuff.
