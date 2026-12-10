@@ -51,6 +51,7 @@ def inspect_csv_bytes(raw: bytes, member_name: str) -> dict:
         count = 0
         first = last = None
         previous = None
+        seen_timestamps = set()
         duplicates = 0
         out_of_order = 0
         invalid_timestamp = 0
@@ -63,11 +64,11 @@ def inspect_csv_bytes(raw: bytes, member_name: str) -> dict:
                 continue
             if first is None:
                 first = stamp
-            if previous is not None:
-                if stamp == previous:
-                    duplicates += 1
-                elif stamp < previous:
-                    out_of_order += 1
+            if stamp in seen_timestamps:
+                duplicates += 1
+            seen_timestamps.add(stamp)
+            if previous is not None and stamp < previous:
+                out_of_order += 1
             previous = stamp
             last = stamp
         def iso(value):
@@ -151,7 +152,8 @@ def main() -> None:
     files = []
     for path in walk_files(roots):
         try:
-            if relevant_name(str(path)):
+            is_archive = path.name.lower().endswith(ARCHIVE_SUFFIXES)
+            if relevant_name(str(path)) or is_archive:
                 item = {
                     "path": str(path),
                     "size_bytes": path.stat().st_size,
@@ -160,8 +162,10 @@ def main() -> None:
                 }
                 if path.suffix.lower() == ".csv":
                     item.update(inspect_csv_bytes(path.read_bytes(), path.name))
-                elif path.name.lower().endswith(ARCHIVE_SUFFIXES):
+                elif is_archive:
                     item["matching_archive_members"] = archive_members(path)
+                    if not item["matching_archive_members"]:
+                        continue
                 files.append(item)
         except OSError as exc:
             files.append({"path": str(path), "error": type(exc).__name__})
