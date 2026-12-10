@@ -46,11 +46,13 @@ def restore(archive: Path, month: str, raw_root: Path) -> dict:
             if member_path.parts[:2] != ("raw", side):
                 raise ValueError(f"{side}: unexpected archive member path {member_name!r}")
             basename = member_path.name
-            expected = re.fullmatch(
-                rf"xauusd-m1-{side}-{re.escape(month)}-\d{{4}}-\d{{2}}-\d{{2}}\.csv",
-                basename,
+            year, month_number = map(int, month.split("-"))
+            end_year = year + (month_number == 12)
+            end_month = 1 if month_number == 12 else month_number + 1
+            expected_basename = (
+                f"xauusd-m1-{side}-{month}-01-{end_year:04d}-{end_month:02d}-01.csv"
             )
-            if not expected:
+            if basename != expected_basename:
                 raise ValueError(f"{side}: filename does not match month {month}: {basename}")
             member = member_map.get(member_name)
             if member is None:
