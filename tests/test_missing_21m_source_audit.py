@@ -1,4 +1,7 @@
 import io
+import json
+import subprocess
+import sys
 import unittest
 import zipfile
 from pathlib import Path
@@ -57,6 +60,26 @@ class Missing21MonthSourceAuditTests(unittest.TestCase):
             members = archive_members(archive_path)
             self.assertEqual(len(members), 1)
             self.assertIn("2025-03", members[0]["member"])
+
+
+    def test_inventory_finds_target_month_inside_generic_archive_name(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive_path = root / "backup_bundle.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr(
+                    "data/xauusd/bid/xauusd-m1-bid-2025-03-01-2025-04-01.csv",
+                    "timestamp,open,high,low,close,volume\\n",
+                )
+            script = Path(__file__).resolve().parents[1] / "scripts" / "audit_missing_21m_sources.py"
+            output = root / "audit-output"
+            result = subprocess.run(
+                [sys.executable, str(script), "--root", str(root), "--output-dir", str(output)],
+                cwd=root, text=True, capture_output=True, check=True,
+            )
+            payload = json.loads((output / "xauusd_2025-03_2025-11_source_inventory.json").read_text())
+            self.assertEqual(payload["month_hits"]["2025-03"], 1)
+            self.assertIn("2025-04", payload["missing_months_in_scanned_sources"])
 
 
 if __name__ == "__main__":
