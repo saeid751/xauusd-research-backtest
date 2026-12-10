@@ -195,3 +195,76 @@ See [`reports/storage/xauusd_transfer_fallback_2026-12-11.md`](reports/storage/x
 **Next execution:** run `python scripts/kaggle_rest_upload.py --source-dir data/output/xauusd_all --execute` in the existing Freebuff workspace containing the archive. If its Kaggle route fails, copy the existing archive bytes—not re-download candles—to an environment with the existing Kaggle credentials. For GitHub, use the Release ZIP parts from `scripts/package_xauusd_github_release.py` and upload them through an authenticated local session or the Releases UI.
 
 - Follow-up full repository compile/test run: Deepnote run `4b74385a-849a-4f65-bfda-bc1d9c8325f7`; `compileall` exit 0 and **93 tests passed, 0 failed** in 25.880 seconds. An ERROR-level log line came from an expected negative-path test; unittest completed with exit 0 and `OK`.
+
+
+---
+
+# Update — 2026-12-11: Freebuff archive inventory and release packaging handoff
+
+> **Evidence provenance:** The following filesystem inventory, SHA-256 reconciliation, dry-run output and ZIP packaging results are from the latest user-supplied Freebuff execution report. They have not been independently recomputed in this GitHub-connected session. The source archive is not mounted in the connected Deepnote runtime.
+
+## Latest reported local source inventory
+
+- Source root: `data/output/xauusd_all/`
+- Layout: flat root; **0 subdirectories**.
+- Total inventory: **697 files**, **1,254,594,690 bytes** (approximately 1.17 GiB).
+- CSV inventory: **568 CSVs**:
+  - 283 complete-month BID CSVs;
+  - 283 complete-month ASK CSVs;
+  - 2 December 2026 PARTIAL CSVs.
+- Other 129 files include manifests, QC/hash/report artifacts and 129 tarballs.
+- Fresh SHA-256 reportedly reconciled for every CSV against `manifest.csv` and `qc_report.csv`: **0 mismatches**.
+- No zero-byte or obviously invalid CSVs were reported.
+- The complete-month manifest reportedly contains 283 unique months, 2003-05 through 2026-11, with 283 monthly QC PASS results.
+- December PARTIAL row counts reportedly match QC: BID 12,581; ASK 12,586. The five ASK-only timestamps remain documented; December is not part of the 283 complete-month manifest.
+- The reported `wc -l` difference of one line per PARTIAL CSV is explained by the last record lacking a trailing newline; QC record counts are the reported row counts.
+
+## Kaggle dry run
+
+Command:
+```bash
+python3 scripts/kaggle_rest_upload.py --source-dir data/output/xauusd_all
+```
+
+Reported result: **DRY_RUN_ONLY**; `execute=false`; 697 files and 1,254,594,690 bytes inventoried. The command did not contact Kaggle because `--execute` was not supplied.
+
+Freebuff reported no `KAGGLE_USERNAME`, `KAGGLE_KEY` or `KAGGLE_API_TOKEN` in that execution environment. Therefore no authenticated upload or remote verification occurred.
+
+The uploader's default target is `kbpl751/xauusd-historical-archive-20261210`. A separate prior metadata reference identifies `saeid751/xauusd-10year-archive`. **Destination selection remains unresolved**; do not silently assume one is the intended canonical target. No credentials should be pasted into chat or committed to the repository.
+
+## GitHub Release packaging
+
+Command:
+```bash
+python3 scripts/package_xauusd_github_release.py --source-dir data/output/xauusd_all --output-dir release_assets/xauusd_all
+```
+
+Reported result: **PACKAGED**. The output contains:
+- `xauusd_all_part_001.zip`: 1,254,697,140 bytes; SHA-256 `4e8aaf08f2612e9e88ac50af165ba4f9fd3c798e667454b75377d48814ddecba`.
+- `release_manifest.json`: 126,805 bytes; SHA-256 `6f457a68ab41bab241c75fcaae0e5fcdfc6ffae4885d5b8c9e8ab94c8e4c6514`.
+- `SHA256SUMS.txt`: 178 bytes; reportedly contains the two hashes above.
+
+The packager reportedly verified every ZIP member byte-for-byte against the corresponding source SHA-256. This establishes local packaging integrity only; the ZIP and sidecar files have not been uploaded to a GitHub Release or independently read back here.
+
+Freebuff reported no `GITHUB_TOKEN`, `GH_PRIVATE_KEY` or `GITHUB_APP_ID` in its execution environment. No GitHub Release upload was attempted.
+
+## Workspace ownership/merge note
+
+Freebuff reports that restoring `UPLOAD_STATUS.md` into its chat-workspace root failed due to a permission/ownership mismatch. It reports that the local file remained present and was not overwritten. The branch scripts were brought into the workspace through a merge operation that stopped on conflicts before commit. No source archive files were reported lost or changed.
+
+This status update is being recorded directly through the connected GitHub repository interface on the existing research branch, avoiding the Freebuff workspace-root permission problem.
+
+## Transfer decision
+
+**LOCAL SOURCE INVENTORY / CSV HASH RECONCILIATION / RELEASE ZIP PACKAGING: REPORTED PASS. KAGGLE: DRY RUN ONLY; NO CREDENTIALS IN FREEBUFF; NO REMOTE WRITE. GITHUB: PACKAGE ONLY; NO RELEASE UPLOAD OR REMOTE READBACK.**
+
+Do not re-extract or re-download healthy market data. Do not upload until the intended Kaggle dataset reference is explicitly selected and credentials are securely available in the execution environment. Do not expose secrets in chat, change dataset visibility, delete prior versions, pay for storage, commit the binary archive as ordinary Git blobs, or merge the draft PR into `main`.
+
+## Next executable steps and hard gates
+
+1. Preserve the exact existing `data/output/xauusd_all/` source and its local inventory/hashes.
+2. Resolve the intended Kaggle destination between the two known dataset references before writing.
+3. If the user chooses to proceed, configure Kaggle credentials only through the execution environment's secure secrets/settings; run the uploader with `--execute` against the existing source, then require remote file count, names, sizes and full SHA-256 readback to match.
+4. For GitHub, upload the already prepared ZIP, release manifest and checksums to a dedicated Release through an authenticated release-upload path; then verify the uploaded asset sizes and SHA-256. The connected GitHub repository-file interface does not itself upload binary Release assets.
+5. Keep all code/status changes on this research branch and the PR in Draft; do not merge to `main`.
+
