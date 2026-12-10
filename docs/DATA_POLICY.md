@@ -68,3 +68,11 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 - Never forward-fill missing prices or synthesize candles.
 - Preserve Bid and Ask separately; execution-side pricing and spread are modeled later without double-counting.
 - No strategy backtest is certified until data coverage, gap classification, Bid/Ask integrity and resampling have passed review.
+
+
+## Unified ten-year + recovery archive
+- Canonical research bundle path: `data/archive/xauusd/monthly/xauusd-YYYY-MM.tar.gz`.
+- The 120-month range 2016-12..2026-11 is stored as exactly 120 monthly bundles in one archive directory.
+- The recovered 21-month range 2025-03..2026-11 is nested in those 120 months; it is not maintained as a second permanent archive or separate Kaggle dataset.
+- During migration only, recovery and ten-year source directories may be staged separately. After checksum and full OHLCV overlap verification, one bundle per month is copied into the canonical archive. Backtests read only the canonical archive.
+- GitHub Releases remain the monthly durable object store. Kaggle mirrors the same 120 monthly bundles in one dataset/version. Reports record the canonical bundle hashes.
