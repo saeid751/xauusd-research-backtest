@@ -207,13 +207,13 @@ def run_baseline(bid: pd.DataFrame, ask: pd.DataFrame, start: str, end: str,
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--flat-source-dir", type=Path, default=None,
-                   help="one flat directory containing all 120 ten-year and 21 recovery source bundles")
+                   help="one flat folder with all 120 ten-year and 21 recovery source bundles")
     p.add_argument("--ten-year-source-bundles", type=Path, default=None,
-                   help="optional separate source directory: exactly 120 verified monthly bundles")
+                   help="optional separate source directory with 120 verified monthly bundles")
     p.add_argument("--recovery-21m-source-bundles", type=Path, default=None,
-                   help="optional separate source directory: exactly 21 verified monthly bundles")
+                   help="optional separate source directory with 21 verified monthly bundles")
     p.add_argument("--canonical-archive-dir", type=Path, default=Path("data/archive/xauusd/monthly"),
-                   help="single final archive directory; default data/archive/xauusd/monthly")
+                   help="persistent canonical output directory when using separate source folders")
     p.add_argument("--output-dir", type=Path, default=Path("reports/backtests"))
     p.add_argument("--risk-fraction", type=float, default=0.005)
     p.add_argument("--stop-atr", type=float, default=1.5)
@@ -221,22 +221,28 @@ def main() -> int:
     p.add_argument("--max-trades-per-day", type=int, default=2)
     args = p.parse_args()
 
-    if args.flat_source_dir is not None and (args.ten_year_source_bundles is not None or args.recovery_21m_source_bundles is not None):
+    if args.flat_source_dir is not None and (
+        args.ten_year_source_bundles is not None or args.recovery_21m_source_bundles is not None
+    ):
         p.error("use --flat-source-dir OR the two separate source directories, not both")
-    if args.flat_source_dir is None and (args.ten_year_source_bundles is None or args.recovery_21m_source_bundles is None):
+    if args.flat_source_dir is None and (
+        args.ten_year_source_bundles is None or args.recovery_21m_source_bundles is None
+    ):
         p.error("provide --flat-source-dir or both --ten-year-source-bundles and --recovery-21m-source-bundles")
 
-    temp_context = tempfile.TemporaryDirectory(prefix="xauusd-flat-backtest-") if args.flat_source_dir is not None else None
-    if temp_context is not None:
-        temp_context.__enter__()
+    temp_context = None
     try:
         if args.flat_source_dir is not None:
             flat_dir = args.flat_source_dir.resolve()
-            ten_dir, recovery_dir, source_bundle_count = prepare_flat_source_dirs(flat_dir, Path(temp_context.name))
+            temp_context = tempfile.TemporaryDirectory(prefix="xauusd-flat-backtest-")
+            ten_dir, recovery_dir, source_bundle_count = prepare_flat_source_dirs(
+                flat_dir, Path(temp_context.name)
+            )
             canonical_dir = Path(temp_context.name) / "canonical-selection"
         else:
             flat_dir = None
-            ten_dir, recovery_dir = args.ten_year_source_bundles, args.recovery_21m_source_bundles
+            ten_dir = args.ten_year_source_bundles
+            recovery_dir = args.recovery_21m_source_bundles
             source_bundle_count = None
             canonical_dir = args.canonical_archive_dir
 
@@ -244,8 +250,15 @@ def main() -> int:
         if flat_dir is not None:
             archive["canonical_archive"] = str(flat_dir)
             archive["source_bundle_count"] = source_bundle_count
-            archive["storage_layout"] = "single_flat_folder; temporary symlinks only; no persistent bundle copies"
+            archive["storage_layout"] = "single flat folder; temporary symlinks only; no persistent bundle copies"
             archive["persistent_copies_created"] = 0
+        else:
+            archive["source_bundle_count"] = (
+                archive["expected_months_in_range"] + archive["recovery_months_in_range"]
+            )
+            archive["storage_layout"] = "separate source folders with canonical monthly output folder"
+            archive["persistent_copies_created"] = archive["month_count"]
+
         bid, ask, info = load_from_bundle_dir(canonical_dir)
         present_months = sorted({x["month"] for x in info})
         assert_month_coverage(info, month_labels(TEN_START, TEN_END), "canonical archive")
@@ -254,44 +267,74 @@ def main() -> int:
             raise ValueError("canonical archive data month set mismatch")
 
         ranges = [
-        ("ten_year", TEN_START, TEN_END),
-        ("recovery_21m", RECOVERY_START, RECOVERY_END),
-        ("combined_union", TEN_START, TEN_END),
-    ]
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    outputs = {}
-    for label, start, end in ranges:
-        report, trades = run_baseline(bid, ask, start, end, args.risk_fraction, args.stop_atr,
-                                      args.target_r, args.max_trades_per_day)
-        report["canonical_archive"] = {"path": archive["canonical_archive"],
-                                       "months": len(info),
-                                       "source_bundle_count": archive.get("source_bundle_count", len(info)),
-                                       "storage_layout": archive.get("storage_layout", "canonical monthly directory"),
-                                       "persistent_copies_created": archive.get("persistent_copies_created", 0),
-                                       "bundle_sha256": {month: item["sha256"] for month, item in archive["provenance"].items()}}
-        report["parameters"] = {"risk_fraction": args.risk_fraction, "stop_atr": args.stop_atr,
-                                "target_r": args.target_r, "max_trades_per_day": args.max_trades_per_day}
-        report["limitations"] = ["EMA baseline is a comparator, not an ICT strategy or a profitability claim.",
-                                 "No news blackout, commissions or broker-specific slippage calibration.",
-                                 "Dukascopy OTC feed may differ from LiteFinance quotes."]
-        if label == "combined_union":
-            report["archive_union"] = {"unique_months": 120, "duplicate_overlap_months": 0,
-                                       "single_canonical_source": True,
-                                       "overlap_audit_before_canonicalization": archive["overlap_audit"]}
-        report_path = args.output_dir / f"xauusd_{label}_2016-12_2026-11.json"
-        if label == "recovery_21m":
-            report_path = args.output_dir / "xauusd_recovery_21m_2025-03_2026-11.json"
-        trades_path = args.output_dir / f"{report_path.stem}.trades.csv"
-        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False, default=str) + "\n", encoding="utf-8")
-        trades.to_csv(trades_path, index=False)
-        outputs[label] = {"report": str(report_path), "report_sha256": sha256_file(report_path),
-                          "trades": str(trades_path), "trades_sha256": sha256_file(trades_path),
-                          "trades_count": int(report["scenarios"]["base"].get("trades", 0))}
-        print(json.dumps({"status": "COMPLETED", "canonical_archive": archive["canonical_archive"],
-                          "canonical_months": archive["month_count"], "source_bundle_count": archive.get("source_bundle_count"),
-                          "overlap_months_stored_once": archive["overlap_months_stored_once"],
-                          "persistent_copies_created": archive.get("persistent_copies_created", archive["month_count"]),
-                          "outputs": outputs}, ensure_ascii=False, indent=2))
+            ("ten_year", TEN_START, TEN_END),
+            ("recovery_21m", RECOVERY_START, RECOVERY_END),
+            ("combined_union", TEN_START, TEN_END),
+        ]
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        outputs = {}
+        for label, start, end in ranges:
+            report, trades = run_baseline(
+                bid, ask, start, end, args.risk_fraction, args.stop_atr,
+                args.target_r, args.max_trades_per_day,
+            )
+            report["canonical_archive"] = {
+                "path": archive["canonical_archive"],
+                "months": len(info),
+                "source_bundle_count": archive["source_bundle_count"],
+                "storage_layout": archive["storage_layout"],
+                "persistent_copies_created": archive["persistent_copies_created"],
+                "bundle_sha256": {
+                    month: item["sha256"] for month, item in archive["provenance"].items()
+                },
+            }
+            report["parameters"] = {
+                "risk_fraction": args.risk_fraction,
+                "stop_atr": args.stop_atr,
+                "target_r": args.target_r,
+                "max_trades_per_day": args.max_trades_per_day,
+            }
+            report["limitations"] = [
+                "EMA baseline is a comparator, not an ICT strategy or a profitability claim.",
+                "No news blackout, commissions or broker-specific slippage calibration.",
+                "Dukascopy OTC feed may differ from LiteFinance quotes.",
+                "All out-of-session raw rows are excluded before indicators and execution.",
+            ]
+            if label == "combined_union":
+                report["archive_union"] = {
+                    "unique_months": 120,
+                    "source_overlap_months": archive["overlap_months_compared"],
+                    "duplicate_source_bundles": archive["overlap_months_compared"],
+                    "selected_source_per_month": True,
+                    "overlap_audit_before_selection": archive["overlap_audit"],
+                    "persistent_copies_created": archive["persistent_copies_created"],
+                }
+            report_path = args.output_dir / f"xauusd_{label}_2016-12_2026-11.json"
+            if label == "recovery_21m":
+                report_path = args.output_dir / "xauusd_recovery_21m_2025-03_2026-11.json"
+            trades_path = args.output_dir / f"{report_path.stem}.trades.csv"
+            report_path.write_text(
+                json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False, default=str) + "\n",
+                encoding="utf-8",
+            )
+            trades.to_csv(trades_path, index=False)
+            outputs[label] = {
+                "report": str(report_path),
+                "report_sha256": sha256_file(report_path),
+                "trades": str(trades_path),
+                "trades_sha256": sha256_file(trades_path),
+                "trades_count": int(report["scenarios"]["base"].get("trades", 0)),
+            }
+
+        print(json.dumps({
+            "status": "COMPLETED",
+            "canonical_archive": archive["canonical_archive"],
+            "canonical_months": archive["month_count"],
+            "source_bundle_count": archive["source_bundle_count"],
+            "overlap_months_compared": archive["overlap_months_compared"],
+            "persistent_copies_created": archive["persistent_copies_created"],
+            "outputs": outputs,
+        }, ensure_ascii=False, indent=2))
         return 0
     finally:
         if temp_context is not None:
