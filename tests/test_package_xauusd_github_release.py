@@ -28,7 +28,7 @@ class GitHubReleasePackagingTests(unittest.TestCase):
             (root / "a.csv").write_bytes(b"abc")
             (root / "nested").mkdir()
             with self.assertRaisesRegex(ValueError, "must be flat"):
-                package_release_parts(root, out, max_asset_bytes=1024 * 1024)
+                package_release_parts(root, out, max_asset_bytes=4 * 1024 * 1024)
 
     def test_rejects_single_file_above_asset_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -37,7 +37,7 @@ class GitHubReleasePackagingTests(unittest.TestCase):
             root.mkdir()
             (root / "large.bin").write_bytes(b"x" * (2 * 1024 * 1024))
             with self.assertRaisesRegex(ValueError, "single file exceeds"):
-                package_release_parts(root, out, max_asset_bytes=1024 * 1024)
+                package_release_parts(root, out, max_asset_bytes=2 * 1024 * 1024)
 
 
 if __name__ == "__main__":
