@@ -34,8 +34,8 @@ The first full-suite attempt exposed an incorrect assertion in the new test: it 
 
 - Deepnote run `acf550b4-ae93-4a54-965e-48d63e0a2e4f`: **PASS**, new all-timeframe synthetic test, 1 test / 0 failures.
 - Earlier full-suite run `c1e7a9fa-aed9-4a64-8096-b98dffcbb793`: 94 tests discovered; 92 passed, 2 failures were the incorrect new-test assertion described above. Existing test cases passed.
-- Corrected full-suite rerun `538a35f6-aa42-45aa-957d-21ac8475cd86`: was still running when this report was written; do not treat as PASS until its final status is retrieved.
-- GitHub Actions run `48666031907`: both Python 3.11 and 3.12 jobs failed with empty step arrays; no test steps executed. This matches the runner-startup failure pattern and is not a code-test failure result.
+- Corrected full-suite rerun `538a35f6-aa42-45aa-957d-21ac8475cd86`: **PASS**, compileall exit 0; 94 tests / 0 failures / 0 errors (26.003 seconds).
+- GitHub Actions run `48666031907`: initial attempt failed with empty step arrays; both jobs had no executed steps. A rerun was requested and the run was queued at the time of this update. Do not treat GitHub CI as PASS until it completes.
 
 ## Full-history validation still required
 
