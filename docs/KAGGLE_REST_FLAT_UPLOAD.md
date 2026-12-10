@@ -71,3 +71,13 @@ The current GitHub connector in this session can edit repository files but does 
 - It verifies the remote bytes after publication.
 - If the local directory is missing, nested, contains empty files, or credentials are absent, it stops before publishing.
 - No payment, paid storage, visibility change, GitHub main change, or PR merge is performed.
+
+## Preparing GitHub Release assets when shell upload is unavailable
+
+A read-only packaging helper is also available:
+
+```bash
+python scripts/package_xauusd_github_release.py --source-dir data/output/xauusd_all --output-dir release_assets/xauusd_all
+```
+
+It creates ZIP parts containing the original files under one `xauusd_all/` root, each below the configured Release-asset size cap, plus `release_manifest.json` and `SHA256SUMS.txt`. It verifies each ZIP member against the original SHA-256. It never uploads anything or modifies the source archive. Upload those generated assets to a dedicated GitHub Release through an authenticated GitHub session or the GitHub Releases web UI.
