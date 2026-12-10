@@ -105,3 +105,11 @@ Therefore:
 - Downloaded and inspected one existing 2025-12 Actions artifact (1.9 MB) only.
 - Updated the flat-folder README to report the actual placeholder inventory.
 - No bulk download, new extraction, install, payment, Kaggle version, Release publication, deletion, or merge was performed.
+
+## Follow-up handoff and post-audit CI (2026-12-10 17:55 UTC)
+
+- A follow-up task was posted to GitHub issue #1 as comment [7595328278](https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7595328278). It asks Freebuff to inventory the existing 112 + 20 source bundles read-only, verify actual archive contents, and transfer only verified existing bytes to the flat GitHub folder and private Kaggle dataset. It explicitly prohibits new downloads, payment, main-branch changes, merges, and deletion.
+- The Freebuff inbox monitor run `48610094352` failed before runner allocation (`runner_id=0`, zero steps).
+- Regression runs `48610039153` and `48609982334` also failed before runner allocation (`runner_id=0`, zero steps). These are runner-start failures, not evidence of Python test failures. The user-provided account error identifies the current GitHub Actions billing/spending restriction.
+- Current research branch head after the documentation commits: `a892308ef9142eec512ff16af580f48375de5b36`. PR #20 remains open/Draft; `main` remains `e7001eb75fdbaa528ab8be14cdc34e6c14c269f5`.
+- Freebuff's local workspace still has not returned a file inventory in the available connected tools. The issue comment is a handoff request, not proof that Freebuff executed it.
