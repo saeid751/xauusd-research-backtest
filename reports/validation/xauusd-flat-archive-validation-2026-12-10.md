@@ -6,6 +6,7 @@
 - Branch: `research/combined-10y-21m-backtest-2026-12-10`
 - Branch head at report creation: `958da13abd83777f5b0ede3244f0416cf387bcaa`
 - PR: [#20](https://github.com/saeid751/xauusd-research-backtest/pull/20) (Draft; not merged)
+- Default branch `main` remained unchanged at `e7001eb75fdbaa528ab8be14cdc34e6c14c269f5`.
 - The 19 Python source/test files copied into Deepnote were byte-for-byte compared with the same GitHub branch paths before testing.
 
 ## Execution evidence
