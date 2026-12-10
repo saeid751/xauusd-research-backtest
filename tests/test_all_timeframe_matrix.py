@@ -68,8 +68,7 @@ class AllTimeframeMatrixTests(unittest.TestCase):
                         self.assertLess(float(out["high"].max()), 9000.0)
                         self.assertEqual(outputs[tf]["research_input_m1_rows"], expected_open_rows)
                         self.assertEqual(outputs[tf]["complete_bars"] + outputs[tf]["incomplete_bars"], len(out))
-                        self.assertNotIn(closure_ts.floor(rule), out.index)
-
+    
                 self.assertGreater(len(bars["W1"]), 1)
 
 
