@@ -8,7 +8,7 @@ Branch: `research/combined-10y-21m-backtest-2026-12-10`
 - Added `scripts/kaggle_archive_pipeline.py`.
   - GitHub file: https://github.com/saeid751/xauusd-research-backtest/blob/research/combined-10y-21m-backtest-2026-12-10/scripts/kaggle_archive_pipeline.py
   - GitHub commit: `77630b1bbebf0fe55a80299b5d15f9a80964a1ff`
-  - Verified file blob SHA: `00e6615d7744be94f0b57138d52d0d47f10187a7`
+  - Verified file blob SHA after date correction: `c995b06f984b060b2d3c6c33a4b063478e68be29`\n  - Follow-up correction commit: `78515b2fca39d14b84359ae0f6fb6a6d2cc4268a`
 - Added `docs/KAGGLE_ARCHIVE_PIPELINE.md`.
   - GitHub file: https://github.com/saeid751/xauusd-research-backtest/blob/research/combined-10y-21m-backtest-2026-12-10/docs/KAGGLE_ARCHIVE_PIPELINE.md
   - GitHub commit: `10076db2bb8f6540939d51802537ca71ee1355ba`
