@@ -89,6 +89,11 @@ def build_canonical_archive(ten_dir: Path, recovery_dir: Path, canonical_dir: Pa
     ten_bid, ten_ask, ten_info = load_from_bundle_dir(ten_dir)
     rec_bid, rec_ask, rec_info = load_from_bundle_dir(recovery_dir)
     ten_months, rec_months = month_labels(TEN_START, TEN_END), month_labels(RECOVERY_START, RECOVERY_END)
+    # Fail closed BEFORE creating/copying anything into the canonical archive.
+    # The former implementation derived the expected set from the files found,
+    # which allowed 112/120 and 20/21 inputs to pass as "complete".
+    assert_month_coverage(ten_info, ten_months, "10-year source")
+    assert_month_coverage(rec_info, rec_months, "21-month recovery source")
     ten_found_months = sorted({x["month"] for x in ten_info})
     ten_missing_months = sorted(set(ten_months) - set(ten_found_months))
     if set(ten_found_months) - set(ten_months):
@@ -189,7 +194,7 @@ def main() -> int:
                                       args.canonical_archive_dir)
     bid, ask, info = load_from_bundle_dir(args.canonical_archive_dir)
     present_months = sorted({x["month"] for x in info})
-    assert_month_coverage(info, present_months, "canonical archive")
+    assert_month_coverage(info, month_labels(TEN_START, TEN_END), "canonical archive")
     assert_aligned(bid, ask, "canonical archive")
     if sorted(set(bid.index.strftime("%Y-%m"))) != present_months:
         raise ValueError("canonical archive data month set mismatch")
