@@ -1,88 +1,63 @@
-# XAUUSD Archive and Upload Status — 2026-12-10
+# XAUUSD Archive and Upload Status — 2026-12-10 (latest Freebuff report)
 
-> **Evidence provenance:** The local filesystem, manifest, CSVs, loader, and QC results below are reported by the user's Freebuff execution output pasted into ChatGPT on 2026-12-10. This GitHub-connected session cannot inspect the Freebuff workspace directly, so these local results are recorded as **Freebuff-reported and not independently re-hashed here**. GitHub documentation changes are made only on the existing research branch; nothing is merged to main.
+> **Evidence provenance:** The following local output, QC and loader results are reported in the user's pasted Freebuff execution log. This ChatGPT session cannot inspect the Freebuff filesystem or independently recalculate the local hashes. Treat them as **Freebuff-reported**, not independently verified. GitHub edits remain on the existing research branch; nothing is merged to main.
 
-## Latest reported local archive status
+## Latest reported local output
 
-- Canonical manifest: `data/archive/xauusd/monthly/manifest_120_month.json`
-  - Reported size: 138,186 bytes
-  - Reported SHA-256 prefix: `87dae265...`
-- CSV manifest: `manifest_120_month.csv`
-  - Reported size: 189 bytes
-  - Reported SHA-256 prefix: `105ee07e...`
-- Canonical coverage: **120/120 unique months**, 2016-12 through 2026-11.
-- Canonical bundles: **120/120 PASS**, with no duplicate months reported.
-- Hash verification: **120/120 bundles match**; **240/240 Bid/Ask CSV files match** the manifest; zero mismatches reported.
-- Loader: **PASS**; 4,388,999 Bid rows read in 21.10 seconds, zero errors reported.
-- Data range: 2016-12-01 00:00 UTC through 2026-11-30 23:59 UTC.
-- The eight previously disputed months are separately reported QC PASS (details below).
-- The earlier 132 physical bundles represented overlapping candidate sets. The latest report says the canonical manifest contains 120 unique month bundles; the 21-month period is a slice of the same archive, not 21 additional canonical months.
+- Output path: `data/output/xauusd_all/`
+- Canonical archive: **120 unique monthly bundles**, 2016-12 through 2026-11.
+- Reported QC: **120/120 PASS**.
+- Reported extracted CSVs: 120 BID + 120 ASK.
+- Reported hash checks: 360/360 files match (120 bundle files + 240 CSV files).
+- Reported total output: 367 files, approximately 581 MB.
+- Reported Loader: PASS; 4,388,999 BID rows + 4,388,999 ASK rows; 17.84 seconds; reported throughput about 246K rows/sec.
+- Reported temporal coverage: 2016-12-01 through 2026-11-30.
+- Manifest files: `manifest.json` (153,768 bytes; SHA256 prefix `0213f482...`) and `manifest.csv` (57,682 bytes; SHA256 prefix `7c536d1b...`).
+- QC reports: `qc_report.json` and `qc_report.csv`.
+- December partial reports: `dec_2026_partial.json` and `dec_2026_partial.csv`.
 
-## Eight previously missing / disputed months
+## Important output-layout discrepancy
 
-Freebuff reports all eight now physically present and QC PASS:
+The latest report says the output contains:
+- `bid/` subfolder with 120 BID CSVs;
+- `ask/` subfolder with 120 ASK CSVs.
 
-| Month | Latest reported QC |
-|---|---|
-| 2018-02 | PASS |
-| 2019-03 | PASS |
-| 2019-07 | PASS |
-| 2019-09 | PASS |
-| 2019-11 | PASS |
-| 2024-07 | PASS |
-| 2024-10 | PASS |
-| 2026-11 | PASS |
+This does **not** satisfy the user's explicit requirement that all files be directly inside one flat `xauusd_all/` folder with no separate subfolders. Do not mark the folder-layout requirement complete until the BID/ASK files and supporting manifests/reports are placed directly in the root, with unique filenames, and the final root inventory is rechecked. Preserve originals; do not delete or overwrite raw data during restructuring.
 
-The reported checks include Bid/Ask timestamp alignment, no BID_ONLY/ASK_ONLY timestamps, valid OHLC, non-negative volume, and sorted unique timestamps. Per-month row counts, date bounds, and full hashes were said to have been printed in Freebuff, but were not included in the pasted final summary; they remain to be captured in a durable detailed QC artifact.
+## 21-month range
+
+- The intended 21-month slice is 2025-03 through 2026-11 inclusive.
+- The separate recovery manifest reportedly has only 20 entries because its 2026-11 candidate was QC-defective.
+- The latest report says 2026-11 is PASS in the authoritative 120-month archive.
+- Therefore the 21-month research slice must reference the authoritative 120-month 2026-11 data; do not use the defective recovery candidate or create duplicate copies.
 
 ## December 2026 partial data
 
-December 2026 is separate from the 120 complete months and is **not QC complete**.
+- Separate partial bundle: `xauusd-2026-12.tar.gz`.
+- Reported rows: 12,581 BID and 12,586 ASK.
+- Five ASK-only timestamps remain documented; they are not valid paired candles.
+- December remains PARTIAL and is excluded from the complete 120-month manifest/backtest.
 
-- Bid rows reported: 12,581
-- Ask rows reported: 12,586
-- Five Ask-only timestamps reported:
-  - 2026-12-03 23:59 UTC
-  - 2026-12-06 23:59 UTC
-  - 2026-12-07 23:59 UTC
-  - 2026-12-09 23:59 UTC
-  - 2026-12-10 19:46 UTC
-- Raw Ask data reportedly left unchanged.
-- These five timestamps are not complete Bid/Ask candles and must not be silently treated as valid paired bars. Keep December 2026 as a separate partial-month dataset until reconciled.
+## Upload status
 
-## Reports created locally (Freebuff-reported)
+The latest Freebuff report says GitHub and Kaggle credentials are absent. No successful upload or remote SHA256 verification is reported. The previous known blocker remains:
+- GitHub credentials not configured in the Freebuff environment.
+- Kaggle credentials not configured in the Freebuff environment.
+- No remote inventory/hash comparison, remote loader test, or remote smoke backtest is evidenced.
 
-- `reports/backtests/xauusd_archive_final_status.json`
-  - 5,020 bytes
-  - SHA-256 prefix: `2057c3d3...`
-- `reports/backtests/xauusd_archive_final_summary.csv`
-  - 56,060 bytes
-  - SHA-256 prefix: `1d3aaba9...`
+Do not paste secrets into chat, commit credentials, change billing, or enable paid services. Configure credentials only through the secure project settings of the execution environment, if the user chooses to do so.
 
-The complete SHA-256 values and file contents were not included in the pasted summary. Do not treat abbreviated hashes as sufficient for a remote integrity check.
+## Required next actions
 
-## Upload status and authentication blockers
-
-No credentials were found in the Freebuff environment during the reported check:
-
-- GitHub: no `GITHUB_TOKEN`, `GH_PRIVATE_KEY`, `GITHUB_APP_ID`, or `GH_PRIVATE_KEY_PATH`.
-- Kaggle: no `KAGGLE_USERNAME`, `KAGGLE_KEY`, or `KAGGLE_API_TOKEN`; `~/.kaggle/access_token` absent (directory reported empty).
-- GitHub Release #476967957 and Kaggle dataset `saeid751/xauusd-10year-archive` have **not** received the archive according to the report.
-
-Do not paste secrets into chat or commit them. Configure secrets only in Freebuff's secure project settings. Do not change billing, enable paid services, or incur costs.
-
-## Remaining work
-
-1. Preserve the reported 120-month canonical archive and raw files; do not re-extract or overwrite already verified data.
-2. Persist the full month-by-month QC table, including exact Bid/Ask row counts, first/last UTC timestamps, complete SHA-256 values, and QC checks for all 120 months. The pasted summary does not contain these detailed values.
-3. Independently validate the five December 2026 Ask-only timestamps against source files and retain them as unmatched observations unless a legitimate matching Bid record is found. Do not fabricate or interpolate Bid bars.
-4. Configure the missing GitHub and Kaggle credentials securely inside Freebuff. Then perform a small test upload/download and compare full remote SHA-256 values before bulk transfer.
-5. Upload the verified archive to GitHub and to one flat Kaggle folder named `xauusd_all/`; verify remote inventory, sizes, and hashes for every file.
-6. Run a loader test against the remote Kaggle copy and a deterministic smoke backtest. The reported local loader test is not a substitute for remote verification.
-7. Keep all work on the existing research branch / draft PR. Do not merge to `main`.
+1. Correct the output layout to one flat `data/output/xauusd_all/` directory, no BID/ASK subfolders, preserving all source data.
+2. Rebuild and validate the root manifest so it lists exactly 120 unique complete months once each, with 240 BID/ASK CSVs and full SHA256 values.
+3. Keep the 21-month slice as a logical subset of the same archive, including authoritative 2026-11.
+4. Keep December 2026 PARTIAL and separate from the complete-month manifest.
+5. Re-run root inventory, hash validation and Loader against the final flat folder.
+6. Only after secure credentials are configured, test a small transfer, then upload and compare remote file inventories, sizes and full hashes for both GitHub and Kaggle.
+7. Run remote Loader/smoke tests after transfer.
+8. Keep all work on the existing research branch / draft PR. Do not merge to main.
 
 ## Current decision
 
-**LOCAL 120-MONTH ARCHIVE AND LOADER REPORTED PASS / DECEMBER 2026 PARTIAL / REMOTE UPLOAD BLOCKED BY MISSING SECRETS / REMOTE INTEGRITY AND BACKTEST NOT YET VERIFIED.**
-
-The next actionable blocker for upload is secure credential configuration in Freebuff. The remaining local documentation task is to persist the full detailed QC table and complete hash values, which were omitted from the pasted summary.
+**LOCAL ARCHIVE AND LOADER REPORTED PASS / 120 MONTHS REPORTED QC PASS / OUTPUT ROOT LAYOUT NOT YET COMPLIANT (BID/ASK SUBFOLDERS PRESENT) / DECEMBER 2026 PARTIAL / GITHUB AND KAGGLE UPLOAD NOT DONE / REMOTE INTEGRITY NOT VERIFIED.**
