@@ -85,6 +85,24 @@ class KaggleRestUploadTests(unittest.TestCase):
         self.assertFalse(kwargs["json"]["body"]["deleteOldVersions"])
         self.assertEqual(kwargs["json"]["body"]["files"], [{"token": "t1"}, {"token": "t2"}])
 
+    def test_resumable_upload_uses_confirmed_offset(self):
+        import tempfile
+        storage = Mock()
+        storage.put.side_effect = [
+            FakeResponse(status=308, headers={"Range": "bytes=0-3"}),
+            FakeResponse(status=308, headers={"Range": "bytes=0-3"}),
+            FakeResponse(status=201),
+        ]
+        client = KaggleRestClient("user", "KGAT_test", session=Mock(), storage_session=storage)
+        with tempfile.NamedTemporaryFile() as tmp:
+            tmp.write(b"0123456789")
+            tmp.flush()
+            client._put_file_resumable(Path(tmp.name), "https://upload.invalid")
+        self.assertEqual(storage.put.call_count, 3)
+        resume_headers = storage.put.call_args_list[2].kwargs["headers"]
+        self.assertEqual(resume_headers["Content-Length"], "6")
+        self.assertEqual(resume_headers["Content-Range"], "bytes 4-9/10")
+
     def test_download_accepts_raw_small_file_not_only_zip(self):
         session = Mock()
         session.headers = {}
