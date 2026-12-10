@@ -26,7 +26,7 @@ ARCHIVE = ROOT / "data/archive/xauusd/monthly"
 DATASET = "kbpl751/xauusd-historical-archive-20261210"
 TEN_START = date(2016, 12, 1)
 TEN_END = date(2026, 12, 1)
-HISTORY_START = date(2003, 5, 1)
+HISTORY_START = date(2003, 5, 5)
 HISTORY_END = TEN_START
 HISTORY_NAME = re.compile(r"^xauusd-(\d{4}-\d{2})-history\.tgz$")
 
