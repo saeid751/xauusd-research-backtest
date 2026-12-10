@@ -120,6 +120,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     # modeled tradable session.
     outside_flat_zero_volume_rows = 0
     outside_boundary_rows = 0
+    outside_documented_closure_rows = 0
     if outside_session_rows:
         outside_prices = prices.loc[outside_mask]
         outside_volume = volume.loc[outside_mask]
@@ -144,7 +145,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         if invalid_outside:
             raise ValueError(
                 f"{path.name}: {invalid_outside} out-of-session rows are neither "
-                "zero-volume flat candles nor exact documented close-boundary prints"
+                "zero-volume flat candles, documented closure prints, or close-boundary prints"
             )
         outside_flat_zero_volume_rows = int((flat_rows & zero_volume_rows).sum())
         outside_boundary_rows = int(boundary_rows.sum())
