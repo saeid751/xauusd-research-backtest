@@ -200,8 +200,10 @@ def main() -> int:
         ("combined_union", union_report, union_trades),
     ):
         report["source_bundles"] = {
-            "ten_year": [{"month": x["month"], "bundle": x["bundle"]} for x in ten_info],
-            "recovery_21m": [{"month": x["month"], "bundle": x["bundle"]} for x in rec_info],
+            "ten_year": [{"month": x["month"], "bundle": x["bundle"],
+                          "sha256": sha256_file(Path(x["bundle"]))} for x in ten_info],
+            "recovery_21m": [{"month": x["month"], "bundle": x["bundle"],
+                              "sha256": sha256_file(Path(x["bundle"]))} for x in rec_info],
         }
         report["parameters"] = {"risk_fraction": args.risk_fraction, "stop_atr": args.stop_atr,
                                 "target_r": args.target_r, "max_trades_per_day": args.max_trades_per_day}
@@ -214,7 +216,8 @@ def main() -> int:
             report["overlap_audit"] = {"Bid": bid_overlap, "Ask": ask_overlap,
                                        "overlap_months_counted_once": len(recovery_months),
                                        "union_month_count": len(ten_months)}
-        report_path = args.output_dir / f"xauusd_{label}_2016-12_2026-11.json"
+        range_label = "2025-03_2026-11" if label == "recovery_21m" else "2016-12_2026-11"
+        report_path = args.output_dir / f"xauusd_{label}_{range_label}.json"
         trades_path = args.output_dir / f"xauusd_{label}_trades.csv"
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False, default=str) + "\n",
                                encoding="utf-8")
