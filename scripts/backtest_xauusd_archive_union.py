@@ -20,7 +20,7 @@ from typing import Any
 
 import pandas as pd
 
-from scripts.backtest_xauusd_range import load_from_bundle_dir
+from scripts.backtest_xauusd_range import load_from_bundle_dir, filter_research_session
 from scripts.backtest_xauusd_ema_baseline import make_signals, simulate, metrics
 from scripts.package_xauusd_month import verify_bundle
 
@@ -154,8 +154,8 @@ def run_baseline(bid: pd.DataFrame, ask: pd.DataFrame, start: str, end: str,
                  risk_fraction: float, stop_atr: float, target_r: float,
                  max_trades_per_day: int) -> tuple[dict, pd.DataFrame]:
     lo, hi = pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
-    bid = bid.loc[(bid.index >= lo) & (bid.index < hi)]
-    ask = ask.loc[(ask.index >= lo) & (ask.index < hi)]
+    bid = filter_research_session(bid.loc[(bid.index >= lo) & (bid.index < hi)])
+    ask = filter_research_session(ask.loc[(ask.index >= lo) & (ask.index < hi)])
     assert_aligned(bid, ask, f"backtest {start}..{end}")
     signals = make_signals(bid, ask)
     scenarios, base_trades = {}, None
