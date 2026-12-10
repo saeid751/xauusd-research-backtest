@@ -101,8 +101,11 @@ class MonthlyBundleTests(unittest.TestCase):
                 else:
                     frame.loc[row_mask, "volume"] = 1
                 frame.to_csv(path, index=False)
-                with self.assertRaisesRegex(ValueError, "neither zero-volume flat candles"):
-                    package.inspect_csv(path, "2025-01", "bid")
+                with patch.object(package, "is_documented_closed_minute", return_value=False), \
+                     patch.object(package, "is_provider_break_boundary_minute", return_value=False), \
+                     patch.object(package, "is_us_holiday_close_boundary", return_value=False):
+                    with self.assertRaisesRegex(ValueError, "neither zero-volume flat candles"):
+                        package.inspect_csv(path, "2025-01", "bid")
 
     def test_nonflat_rows_inside_documented_holiday_closure_are_preserved_and_flagged(self):
         with tempfile.TemporaryDirectory() as temp:
