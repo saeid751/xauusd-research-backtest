@@ -87,6 +87,30 @@ class DownloadClassificationTests(unittest.TestCase):
             self.assertFalse(module.expected_file("bid", date(2025, 1, 1), date(2025, 2, 1)).exists())
 
 
+class ForceDownloadTests(unittest.TestCase):
+    def test_existing_valid_file_is_reused_by_default(self):
+        target = Path("existing.csv")
+        with patch.object(module, "expected_file", return_value=target), \
+             patch.object(module, "is_valid_file", return_value=True), \
+             patch.object(module, "attempt_download") as attempt:
+            status, _ = module.download_month("bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0)
+        self.assertEqual(status, module.STATUS_REUSED)
+        attempt.assert_not_called()
+
+    def test_force_download_bypasses_valid_file_reuse(self):
+        target = Path("existing.csv")
+        with patch.object(module, "expected_file", return_value=target), \
+             patch.object(module, "is_valid_file", return_value=True), \
+             patch.object(module, "attempt_download", return_value=(module.STATUS_OK, "fresh")) as attempt:
+            status, detail = module.download_month(
+                "bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0,
+                force_download=True,
+            )
+        self.assertEqual(status, module.STATUS_OK)
+        self.assertEqual(detail, "fresh")
+        attempt.assert_called_once()
+
+
 class ImportedManifestTests(unittest.TestCase):
     def test_no_data_month_is_preserved_in_no_download_build(self):
         with tempfile.TemporaryDirectory() as tmp:
