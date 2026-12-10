@@ -230,7 +230,7 @@ Reported result: **DRY_RUN_ONLY**; `execute=false`; 697 files and 1,254,594,690 
 
 Freebuff reported no `KAGGLE_USERNAME`, `KAGGLE_KEY` or `KAGGLE_API_TOKEN` in that execution environment. Therefore no authenticated upload or remote verification occurred.
 
-The uploader's default target is `kbpl751/xauusd-historical-archive-20261210`. A separate prior metadata reference identifies `saeid751/xauusd-10year-archive`. **Destination selection remains unresolved**; do not silently assume one is the intended canonical target. No credentials should be pasted into chat or committed to the repository.
+The canonical Kaggle destination has now been selected as **`kbpl751/xauusd-historical-archive-20261210`**. Continue using this one dataset only; do not route uploads to, duplicate data into, or list alternate destination datasets in the operational instructions. No credentials should be pasted into chat or committed to the repository.
 
 ## GitHub Release packaging
 
@@ -263,8 +263,18 @@ Do not re-extract or re-download healthy market data. Do not upload until the in
 ## Next executable steps and hard gates
 
 1. Preserve the exact existing `data/output/xauusd_all/` source and its local inventory/hashes.
-2. Resolve the intended Kaggle destination between the two known dataset references before writing.
+2. Use only the selected canonical destination `kbpl751/xauusd-historical-archive-20261210`; do not create or populate a second destination.
 3. If the user chooses to proceed, configure Kaggle credentials only through the execution environment's secure secrets/settings; run the uploader with `--execute` against the existing source, then require remote file count, names, sizes and full SHA-256 readback to match.
 4. For GitHub, upload the already prepared ZIP, release manifest and checksums to a dedicated Release through an authenticated release-upload path; then verify the uploaded asset sizes and SHA-256. The connected GitHub repository-file interface does not itself upload binary Release assets.
 5. Keep all code/status changes on this research branch and the PR in Draft; do not merge to `main`.
 
+
+
+## Destination decision — 2026-12-11
+
+The user explicitly selected one Kaggle destination to prevent duplicate/conflicting archives:
+- **Canonical destination only:** `kbpl751/xauusd-historical-archive-20261210`.
+- The uploader's `DEFAULT_DATASET` already points to this exact dataset; no script default change is required.
+- Operational docs/status now refer to this one destination only. No alternate dataset should be used for this project transfer.
+- This decision removes the second destination from the workflow; it does **not** authorize deleting a remote Kaggle dataset or its contents. No remote deletion has been attempted.
+- Actual upload remains blocked until Kaggle credentials are securely available in the Freebuff execution environment. Do not paste credentials into chat.
