@@ -175,3 +175,21 @@ Key verified findings:
 - GitHub Actions for the latest code commit failed before any job step (empty step lists; logs unavailable). This is a runner/startup blocker, not evidence of a Python test failure.
 
 **Current decision: NOT CERTIFIED / NOT BACKTEST-READY.** Full parser audit, all-283-month validation of all six derived timeframes, flat-root integration, remote GitHub/Kaggle transfer and remote loader verification remain mandatory. No raw data was deleted, overwritten or re-downloaded; `main` was not changed and no PR was merged.
+
+
+---
+
+# Update — 2026-12-11: transfer fallback implemented
+
+See [`reports/storage/xauusd_transfer_fallback_2026-12-11.md`](reports/storage/xauusd_transfer_fallback_2026-12-11.md).
+
+- The user reports all derived timeframes are complete and ready for transfer; no timeframe rebuild or new market-data extraction was started.
+- Live Deepnote preflight confirms `requests` and Kaggle credentials are available, but the Kaggle CLI/package is absent. Crucially, `data/output/xauusd_all/`, `data/archive/xauusd/monthly/`, and `data/raw/dukascopy/` are not present in the connected Deepnote project.
+- New requests-only uploader: `scripts/kaggle_rest_upload.py`. It uploads the flat directory under `xauusd_all/`, keeps prior Kaggle versions, and verifies remote file names, byte sizes and SHA-256. It does not require the Kaggle CLI or extra installation.
+- New GitHub Release packager: `scripts/package_xauusd_github_release.py`. It produces verified ZIP parts below the GitHub Release per-asset size cap, plus manifest/checksums; it does not upload or mutate source data.
+- Deepnote run `1ad1f331-48d4-452b-943f-f606af37aced`: both scripts compile and all **11 targeted transfer tests pass** (8 Kaggle uploader + 3 GitHub packager).
+- Live Kaggle read-only auth/list/download passed; the existing dataset still has six files only. A 977-byte CSV downloads as raw bytes, correcting the old ZIP-only assumption.
+- Actual Kaggle upload was not started because the completed archive is not in the connected Deepnote filesystem. GitHub Release upload was not started because the connected tool set lacks binary release-asset upload and the Freebuff shell has no confirmed GitHub credential.
+- No raw data was re-extracted, deleted or overwritten; no payment, public visibility change, `main` modification or PR merge occurred.
+
+**Next execution:** run `python scripts/kaggle_rest_upload.py --source-dir data/output/xauusd_all --execute` in the existing Freebuff workspace containing the archive. If its Kaggle route fails, copy the existing archive bytes—not re-download candles—to an environment with the existing Kaggle credentials. For GitHub, use the Release ZIP parts from `scripts/package_xauusd_github_release.py` and upload them through an authenticated local session or the Releases UI.
