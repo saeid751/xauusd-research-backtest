@@ -149,12 +149,18 @@ class KaggleRestClient:
 
     def _put_file_resumable(self, path: Path, create_url: str) -> None:
         size = path.stat().st_size
+        offset = 0
         for attempt in range(1, 7):
+            remaining = size - offset
+            headers = {"Content-Length": str(remaining)}
+            if offset:
+                headers["Content-Range"] = f"bytes {offset}-{size - 1}/{size}"
             with path.open("rb") as stream:
+                stream.seek(offset)
                 response = self.storage.put(
                     create_url,
                     data=stream,
-                    headers={"Content-Length": str(size)},
+                    headers=headers,
                     timeout=self.timeout,
                 )
             if response.status_code in (200, 201):
@@ -166,7 +172,7 @@ class KaggleRestClient:
                 response.raise_for_status()
                 raise RuntimeError(f"unexpected storage upload status: {response.status_code}")
 
-            # Ask the resumable endpoint for the confirmed byte offset.
+            # Query the resumable endpoint for the confirmed byte offset.
             probe = self.storage.put(
                 create_url,
                 headers={
@@ -180,32 +186,12 @@ class KaggleRestClient:
             if probe.status_code != 308:
                 probe.raise_for_status()
                 raise RuntimeError(f"unexpected resumable probe status: {probe.status_code}")
-            offset = self._uploaded_offset(probe)
-            if offset is None:
+            confirmed = self._uploaded_offset(probe)
+            if confirmed is None:
                 raise RuntimeError("Kaggle storage returned an invalid Range header")
-            if offset >= size:
+            if confirmed >= size:
                 return
-            remaining = size - offset
-            with path.open("rb") as stream:
-                stream.seek(offset)
-                resumed = self.storage.put(
-                    create_url,
-                    data=stream,
-                    headers={
-                        "Content-Length": str(remaining),
-                        "Content-Range": f"bytes {offset}-{size - 1}/{size}",
-                    },
-                    timeout=self.timeout,
-                )
-            if resumed.status_code in (200, 201):
-                return
-            if resumed.status_code == 503:
-                time.sleep(min(attempt * 2, 15))
-                continue
-            if resumed.status_code == 308:
-                continue
-            resumed.raise_for_status()
-            raise RuntimeError(f"unexpected resumed upload status: {resumed.status_code}")
+            offset = confirmed
         raise RuntimeError(f"upload did not complete after retries: {path.name}")
 
     def upload_path(self, path: Path, remote_name: str) -> str:
