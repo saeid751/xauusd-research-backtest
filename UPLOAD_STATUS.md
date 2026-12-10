@@ -61,3 +61,51 @@ Do not paste secrets into chat, commit credentials, change billing, or enable pa
 ## Current decision
 
 **LOCAL ARCHIVE AND LOADER REPORTED PASS / 120 MONTHS REPORTED QC PASS / OUTPUT ROOT LAYOUT NOT YET COMPLIANT (BID/ASK SUBFOLDERS PRESENT) / DECEMBER 2026 PARTIAL / GITHUB AND KAGGLE UPLOAD NOT DONE / REMOTE INTEGRITY NOT VERIFIED.**
+
+
+---
+
+# Update — 2026-12-11: Freebuff historical extraction/finalization report
+
+> **Evidence provenance:** This update summarizes the user's pasted Freebuff execution log. The ChatGPT session cannot inspect the Freebuff workspace or independently hash/load the local CSVs. All local extraction, QC, hash and loader claims below remain **Freebuff-reported** until independently reproduced.
+
+## Latest reported archive
+
+- Historical extraction: 163 months, 2003-05 through 2016-11, reportedly PASS (326 Bid/Ask source requests; 0 reported failures).
+- Existing archive: 120 months, 2016-12 through 2026-11, reused.
+- Combined complete-month range: **283 months, 2003-05 through 2026-11**.
+- Reported monthly files: 283 BID + 283 ASK CSVs.
+- December 2026: 2 separate PARTIAL CSVs; not counted among the 283 complete months.
+- Reported final output: `data/output/xauusd_all/`, 697 files, flat root with no subfolders.
+- Reported row counts: 10,364,649 BID + 10,364,649 ASK.
+- Reported SHA256 verification: all files in the final output reportedly checked.
+- Reported Loader: 10.3M rows loaded in 32 seconds.
+- Reported timeframe construction: M5/M15/H1/H4/D1/W1 generated.
+
+## Validation caveats — not yet a full PASS
+
+The pasted log explicitly says the combined full-scale timeframe test process stopped/died during execution, likely due to memory pressure. A lighter report-generation path was then used. The final summary says timeframe builds were generated, but the pasted evidence does not show a successful full-archive, end-to-end validation run for each timeframe after that failure.
+
+The log also does not expose:
+- the complete 283-row manifest and per-month PASS evidence;
+- full SHA256 values and a reproducible independent hash-check output;
+- exact final root inventory proving 697 files and zero subdirectories;
+- a successful end-to-end backtest smoke test on the final 283-month archive;
+- a memory-safe rerun of all timeframe tests on the final archive.
+
+Therefore the correct status is: **historical extraction and flat-folder assembly REPORTED COMPLETE; Loader REPORTED PASS; full final backtest-readiness NOT YET VERIFIED.**
+
+## Required next actions (do not re-extract healthy months)
+
+1. Preserve the final flat archive and all raw source files; do not delete or overwrite originals.
+2. Independently enumerate the root and confirm there are no subdirectories, exactly 283 complete month pairs, and the two December 2026 PARTIAL files.
+3. Validate that the 283 months are unique and contiguous where source data exists; verify the 2003-05 start date and every month status against source records.
+4. Re-run full SHA256 verification from the final root and retain full hashes.
+5. Re-run memory-bounded timeframe tests in chunks (month/year partitions) and then verify the combined outputs; do not load all 10M rows into memory at once if that caused the previous process to die.
+6. Run a deterministic loader + minimal smoke backtest against the final archive and record exact command, code version, runtime, row counts and output.
+7. Only after these tests pass, mark the archive BACKTEST-READY.
+8. GitHub/Kaggle transfer remains a later phase; no transfer is evidenced by this report. Keep work off main and do not merge.
+
+## Current decision
+
+**283 COMPLETE MONTHS (2003-05..2026-11) AND FLAT ROOT REPORTED BUILT / LOADER REPORTED PASS / TIMEFRAME FULL-RANGE VALIDATION INCOMPLETE OR NOT EVIDENCED / BACKTEST SMOKE TEST NOT EVIDENCED / DECEMBER 2026 PARTIAL / GITHUB AND KAGGLE TRANSFER NOT STARTED.**
