@@ -18,6 +18,16 @@ The audit verifies every bundle using the existing monthly verifier, requires ex
 
 **Important:** this audit does not download, repair, move, overwrite, or delete archive files. It does not run a strategy backtest. A PASS is a prerequisite, not a profitability result.
 
+After the audit passes, run the three backtests directly from the same flat folder:
+
+```bash
+python scripts/backtest_xauusd_archive_union.py \
+  --flat-source-dir data/archive/xauusd/monthly \
+  --output-dir reports/backtests
+```
+
+The runner requires exactly 141 source bundles (120 ten-year + 21 recovery). It builds temporary symlink-only views, compares all 21 overlap months at raw Bid/Ask timestamp + OHLCV level, selects one source bundle per unique calendar month, and deletes only its temporary symlinks after the run. It does not create subfolders or additional bundle copies in the user's archive directory. Out-of-session raw rows remain unchanged in the source bundles but are filtered from strategy indicators and execution.
+
 ## Current known blockers from the 2026-12-10 archive inventory
 
 The reported inventory contained only 112/120 ten-year bundles and 20/21 recovery bundles. Missing ten-year months were 2018-02, 2019-03, 2019-07, 2019-09, 2019-11, and 2024-10, plus the two QC-failed slots 2024-07 and 2026-11. The recovery source also had a QC-failed 2026-11 bundle. These are blockers until the exact files are re-audited and corrected.
