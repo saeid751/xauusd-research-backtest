@@ -27,7 +27,7 @@ class TimeframeSessionFilterTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with patch.object(module, "PROCESSED", root / "processed"):
+            with patch.object(module, "ROOT", root), patch.object(module, "PROCESSED", root / "processed"):
                 outputs = module.resample_side(data, "bid")
                 m1 = pd.read_parquet(root / "processed" / "xauusd_bid_m1.parquet")
                 m5 = pd.read_parquet(root / "processed" / "xauusd_bid_m5.parquet")
