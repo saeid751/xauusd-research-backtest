@@ -14,6 +14,18 @@ Do not commit incomplete or unverified bundles. Before accepting any bundle, ver
 
 The strict audit and combined backtest commands are documented in `docs/FLAT_ARCHIVE_AUDIT.md`.
 
-## Current status (2026-12-10)
+## Live status (2026-12-10)
 
-This directory currently contains only this README. The monthly bundle files have not yet been transferred here. GitHub Actions execution is blocked by the account billing/spending-limit error, so the approved recovery jobs have not run. Do not treat this directory as a complete archive or run the 120/21-month backtest until all 141 bundles pass the audit.
+The folder is **NOT COMPLETE**. At the audited branch head it contains:
+- `README.md` — this file
+- `test-direct.txt` — 0 bytes (test placeholder)
+- `test-upload.txt` — 0 bytes (test placeholder)
+- `xauusd-2016-12.tar.gz` — 103 bytes; not verified and not accepted as a monthly source bundle
+
+Therefore, **0 of the required 141 source bundles are verified in this folder**. Do not run the 120/21-month archive audit or backtest against these placeholders.
+
+The GitHub Release `xauusd-archive-10year-2026-12-10` contains only two 68-byte test assets, not the 10-year archive. The recovery Release `xauusd-recovery-21m-2025-03_2026-11-v1` has no assets. The private Kaggle dataset currently lists six metadata/probe files and no monthly archive bundles.
+
+A prior partial-run report records 112 ten-year months and a separate 20-month recovery sample, but those source bundles are not present in this GitHub folder. The corresponding backtest reports are marked `INCOMPLETE_DATA_COVERAGE_NOT_CERTIFIED`; their metrics are not valid full-range results.
+
+GitHub Actions is currently blocked by the account billing/spending-limit error. No payment or spending-limit change is authorized. The Freebuff workspace has not been directly accessible from this execution environment; its existing local source files must be inventoried before any new download.
