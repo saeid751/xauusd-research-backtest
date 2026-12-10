@@ -87,7 +87,7 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def prepare_flat_source_dirs(flat_dir: Path, work_dir: Path) -> tuple[Path, Path, int]:
+def prepare_flat_source_dirs(flat_dir: Path, work_dir: Path) -> tuple[Path, Path, Path, int]:
     """Create temporary symlink-only views of the one flat source folder.
 
     No source bundle is moved or copied. The temporary views let the existing
@@ -105,13 +105,20 @@ def prepare_flat_source_dirs(flat_dir: Path, work_dir: Path) -> tuple[Path, Path
     if total != len(expected_ten) + len(expected_recovery):
         raise ValueError(f"flat archive must contain exactly 141 source bundles; found {total}")
     ten_dir, recovery_dir = work_dir / "ten_year", work_dir / "recovery_21m"
+    canonical_dir = work_dir / "canonical-selection"
     ten_dir.mkdir(parents=True, exist_ok=True)
     recovery_dir.mkdir(parents=True, exist_ok=True)
+    canonical_dir.mkdir(parents=True, exist_ok=True)
     for month, source in ten.items():
         (ten_dir / source.name).symlink_to(source.resolve())
     for month, source in recovery.items():
         (recovery_dir / source.name).symlink_to(source.resolve())
-    return ten_dir, recovery_dir, total
+    # One temporary canonical symlink per calendar month; overlap source files
+    # remain separately preserved in the user's flat archive directory.
+    for month in expected_ten:
+        source = recovery[month] if month in recovery else ten[month]
+        (canonical_dir / f"xauusd-{month}.tar.gz").symlink_to(source.resolve())
+    return ten_dir, recovery_dir, canonical_dir, total
 
 
 def build_canonical_archive(ten_dir: Path, recovery_dir: Path, canonical_dir: Path) -> dict:
@@ -235,10 +242,9 @@ def main() -> int:
         if args.flat_source_dir is not None:
             flat_dir = args.flat_source_dir.resolve()
             temp_context = tempfile.TemporaryDirectory(prefix="xauusd-flat-backtest-")
-            ten_dir, recovery_dir, source_bundle_count = prepare_flat_source_dirs(
+            ten_dir, recovery_dir, canonical_dir, source_bundle_count = prepare_flat_source_dirs(
                 flat_dir, Path(temp_context.name)
             )
-            canonical_dir = Path(temp_context.name) / "canonical-selection"
         else:
             flat_dir = None
             ten_dir = args.ten_year_source_bundles
