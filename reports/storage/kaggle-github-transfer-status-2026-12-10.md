@@ -122,3 +122,12 @@ Therefore:
 - Main's inbox state still reports `last_comment_id=7555961966` and `last_checked_utc=2026-12-09T15:22:01Z`. The follow-up task comment `7595328278` is therefore **not imported** into `reports/FREEBUFF_INBOX.md`.
 - The issue-comment-triggered inbox monitor run `48610094352` failed with one job, `runner_id=0`, and zero steps. Thus posting the task did not cause Freebuff to execute it in this session.
 - The available GitHub/Deepnote connectors do not expose the Freebuff filesystem or a Freebuff execution action. The prior 21-bundle path cannot be read or hashed from this session. No claim is made that the source files are absent from Freebuff.
+
+
+## New explicit user authorization and Freebuff execution handoff (2026-12-10 18:18 UTC)
+
+- The user explicitly authorized resuming the remaining XAUUSD extraction through the latest available fully closed UTC M1 candle, after first preserving and transferring all existing verified extracted data to the existing private Kaggle dataset.
+- This supersedes the earlier stop-before-new-download restriction for the scoped XAUUSD historical extraction. It does **not** authorize payment, spending-limit increases, paid storage, deletion, overwriting originals, changes to `main`, or PR merges.
+- New execution instructions were posted to GitHub Issue #1, comment [7595980820](https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-7595980820). They require: inventory and QC of all existing local source data; stage and upload all verified data into one flat Kaggle directory `xauusd_all/`; resume only missing/QC-failed periods through the latest fully closed UTC M1 candle; verify remote hashes; and run the actual Kaggle data loader plus a deterministic backtest smoke test before marking `BACKTEST_READY`.
+- The comment was verified in the issue timeline. It is a handoff instruction, **not evidence that Freebuff has started or completed execution**. The available connected tools still expose no Freebuff execution/filesystem connector. Prior verified Freebuff behavior says an Issue comment does not automatically start a new Freebuff turn; the existing workspace must be opened and prompted manually.
+- No extraction, Kaggle upload/version publication, installation, payment, deletion, or merge was performed by this session.
