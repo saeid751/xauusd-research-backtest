@@ -362,6 +362,8 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
     }
     if manifest["missing_source_files"] or manifest["errors"]:
         manifest["status"] = "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD"
+    elif total_complete_bars == 0:
+        manifest["status"] = "BLOCKED_NO_COMPLETE_BARS"
     elif total_incomplete_bars:
         manifest["status"] = "PASS_WITH_INCOMPLETE_BARS"
     else:
