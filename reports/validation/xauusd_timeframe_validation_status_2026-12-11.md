@@ -12,12 +12,13 @@ The connected Deepnote project does not contain the full reported Freebuff flat 
 
 Branch: `research/add-monthly-timeframe-2026-12-11`
 
-The production resampler is `scripts/download_xauusd.py::resample_side`:
-- M1 preserves source rows and tags `is_session_open`.
-- M5/M15/H1/H4/D1/W1 aggregate only session-open M1 rows.
-- Every higher-timeframe bar records `source_m1_count`, `expected_m1_count`, and `is_complete`.
-- W1 is Monday-anchored (`W-MON`) and UTC-based.
-- A previous fix excluded maintenance/holiday closure prints from higher-timeframe OHLCV while preserving them in M1 for audit.
+The original resampler is `scripts/download_xauusd.py::resample_side`; it remains a full-side in-memory path. The new recommended flat-archive path is `scripts/build_xauusd_timeframes_flat.py`:
+- M1 source CSVs remain untouched.
+- M5/M15/H1/H4/D1/W1/MN1 aggregate only expected session-open M1 rows.
+- Each derived bar records `source_m1_count`, `expected_m1_count`, and `is_complete`.
+- W1 is Monday-anchored (`W-MON`) and is stitched across calendar-month boundaries.
+- MN1 is UTC calendar-month anchored (`MS`).
+- Out-of-session closure prints are excluded from higher-timeframe OHLCV but retained in raw M1.
 
 ## New regression coverage
 
@@ -49,7 +50,7 @@ Once the existing Freebuff source archive is accessible to the execution environ
 6. output file names, byte sizes, SHA-256, source commit, runtime and exact commands;
 7. a combined-output audit after monthly/chunked processing.
 
-Do not mark all timeframes or the archive backtest-ready based on synthetic fixtures. The existing resampler currently reads the full requested side into memory; the previously reported full-scale run died under memory pressure. A memory-bounded production build/validation path remains necessary before processing all 283 months on a constrained machine.
+Do not mark all timeframes or the archive backtest-ready based on synthetic fixtures. The original `resample_side` still reads a full requested side into memory, but the new flat builder avoids that limitation by processing one monthly file at a time. Its unit and real-month smoke tests pass. The 283-month run itself remains unexecuted because the full source archive is not staged in the available environment.
 
 
 ## MN1 extension — 2026-12-11
@@ -81,9 +82,9 @@ Added `scripts/build_xauusd_timeframes_flat.py` and `tests/test_build_xauusd_tim
 - Final metadata-enabled March 2025 sample run `d8f6883b-ed91-41b6-8024-b7c4b640ef1f`: **PASS** using the final builder version; 2 source files, 16 flat Parquet outputs, no missing files/errors. Every output SHA-256 was independently recomputed and matched the manifest; every Parquet was reopened and checked for row count, monotonicity and uniqueness. Both BID and ASK MN1 bars were marked complete.
 - The sample manifest records builder SHA-256 `479760d6ec677ed13c4badaecc92d600815e07f8310f4cbfc365d27318f4a468`, source commit `48db276865797bc8a4b77ae3333ce69fd3a3b61f`, Python 3.13.18, pandas 2.2.3, NumPy 2.4.6 and PyArrow 24.0.0.
 - Source SHA-256: BID `d9c7caf94c5362af84f8964a444606d5e4c039a1af5f6099df4852f1eb74b3f5`; ASK `d13e19c1a5cb0e2d72f0bb554acba855a967f2b8f3791818f9b64821f98fc123`.
-- Sample outputs were isolated under `data/sample_month/derived_v2` in Deepnote, not added to the canonical archive or GitHub.
+- Final sample outputs were isolated under `data/sample_month/derived_v4` in Deepnote, not added to the canonical archive or GitHub.
 - Full build command and file layout are documented in `docs/TIMEFRAME_BUILD_GUIDE.md`.
-- Latest GitHub Actions run `48713389815` (for builder commit `48db276865797bc8a4b77ae3333ce69fd3a3b61f`) failed before any step started; both matrix jobs had no runner ID/steps or logs. Earlier run `48712874010` had the same failure: both matrix jobs have no runner ID/steps and no logs. This is the same runner-startup failure seen in earlier attempts; it is not evidence of a Python test failure. Deepnote's independent full-suite run is the executed test evidence.
+- Latest GitHub Actions run `48713389815` (for builder commit `48db276865797bc8a4b77ae3333ce69fd3a3b61f`) failed before any step started; both matrix jobs had no runner ID/steps or logs. Earlier run `48712874010` had the same runner-startup failure. This is not evidence of a Python test failure. Deepnote's independent full-suite run is the executed test evidence.
 
 ### Remaining certification gate
 
