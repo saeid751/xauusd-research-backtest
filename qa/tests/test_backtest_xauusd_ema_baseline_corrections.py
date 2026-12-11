@@ -110,6 +110,34 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertEqual(trades.iloc[0]["exit_reason"], "stop")
         self.assertAlmostEqual(float(trades.iloc[0]["r_multiple"]), -1.0, places=8)
 
+    def test_zero_spread_mode_executes_both_sides_at_midpoint(self):
+        index = pd.date_range("2025-01-06T14:59:00Z", periods=2, freq="1min")
+        bid = pd.DataFrame({
+            "open": [99.9, 100.9], "high": [100.2, 101.2],
+            "low": [99.8, 100.8], "close": [100.0, 101.0],
+        }, index=index)
+        ask = pd.DataFrame({
+            "open": [100.1, 101.1], "high": [100.4, 101.4],
+            "low": [100.0, 101.0], "close": [100.2, 101.2],
+        }, index=index)
+        signals = pd.DataFrame({"signal": [1], "atr": [1.0]}, index=[index[0]])
+        source_spread = simulate(
+            bid, ask, signals, stop_atr=10.0, target_r=10.0,
+            session_close_mask=[False, True], zero_spread=False,
+        )
+        zero_spread = simulate(
+            bid, ask, signals, stop_atr=10.0, target_r=10.0,
+            session_close_mask=[False, True], zero_spread=True,
+        )
+        self.assertEqual(len(source_spread), 1)
+        self.assertEqual(len(zero_spread), 1)
+        self.assertAlmostEqual(float(source_spread.iloc[0]["entry_price"]), 100.1)
+        self.assertAlmostEqual(float(zero_spread.iloc[0]["entry_price"]), 100.0)
+        self.assertAlmostEqual(float(source_spread.iloc[0]["exit_price"]), 101.0)
+        self.assertAlmostEqual(float(zero_spread.iloc[0]["exit_price"]), 101.1)
+        self.assertEqual(source_spread.iloc[0]["spread_mode"], "source_bid_ask")
+        self.assertEqual(zero_spread.iloc[0]["spread_mode"], "zero_spread_midpoint")
+
     def test_daily_loss_limit_blocks_new_entries_after_limit_reached(self):
         index = pd.date_range("2025-01-06T14:55:00Z", periods=5, freq="1min")
         bid, ask = self.make_quotes(
