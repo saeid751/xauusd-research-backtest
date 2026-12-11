@@ -321,6 +321,7 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
             "FOMC statement times are explicit when recorded in minutes; otherwise a historically documented time-regime inference is flagged in time_status and linked to the Fed research source.",
             "Inferred FOMC timestamps should be sensitivity-tested with a wider blackout window; they are not equivalent to explicit minute-level release times.",
             "FOMC press conferences are not included as separate events.",
+            "Unscheduled/intermeeting FOMC policy announcements are not included in this scheduled-meeting calendar and require a separate press-release archive audit.",
             "When minutes omit an exact release time, the script uses a clearly flagged historical time-regime inference documented by Federal Reserve research; those rows are not represented as explicit timestamps.",
             "The event calendar contains release timestamps, not the content or surprise magnitude of the releases.",
         ],
