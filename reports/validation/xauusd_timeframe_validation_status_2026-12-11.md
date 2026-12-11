@@ -88,4 +88,4 @@ Added `scripts/build_xauusd_timeframes_flat.py` and `tests/test_build_xauusd_tim
 
 ### Remaining certification gate
 
-The full source archive is approximately 1.25 GB and is not mounted in Deepnote. Transferring it from the existing GitHub archive to Deepnote and running the 283-month build is a heavy transfer; it has not been started because explicit approval is required. Do not fetch candles again from Dukascopy. The full archive is not yet certified as multi-timeframe/backtest-ready.
+The 566 completed-month M1 BID/ASK CSVs total 1,141,732,660 bytes (about 1.14 GB decimal) and are not mounted in Deepnote. The two December 2026 partial CSVs are excluded from the 283-month build. Transferring it from the existing GitHub archive to Deepnote and running the 283-month build is a heavy transfer; it has not been started because explicit approval is required. Do not fetch candles again from Dukascopy. The full archive is not yet certified as multi-timeframe/backtest-ready.
