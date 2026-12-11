@@ -403,6 +403,54 @@ def _clean(value: Any) -> Any:
     return value
 
 
+
+def expected_open_gap_audit(
+    observed_index: pd.DatetimeIndex,
+    start_utc: pd.Timestamp,
+    end_exclusive_utc: pd.Timestamp,
+) -> tuple[dict[str, Any], pd.DatetimeIndex, pd.DatetimeIndex]:
+    """Audit expected-open M1 gaps only inside the archive's observed coverage.
+
+    Clamp the requested start to the first observed row so pre-archive minutes
+    in a partial first month are not misreported as missing data. Keep the
+    requested end exclusive so missing trailing expected-open minutes remain visible.
+    """
+    observed = pd.DatetimeIndex(observed_index)
+    if observed.tz is None:
+        raise ValueError("observed M1 index must be timezone-aware")
+    observed = observed.tz_convert("UTC").sort_values().unique()
+    if observed.empty:
+        raise ValueError("cannot audit an empty observed M1 index")
+    start = pd.Timestamp(start_utc)
+    end = pd.Timestamp(end_exclusive_utc)
+    start = start.tz_localize("UTC") if start.tzinfo is None else start.tz_convert("UTC")
+    end = end.tz_localize("UTC") if end.tzinfo is None else end.tz_convert("UTC")
+    if start >= end:
+        raise ValueError("gap audit start must precede end")
+    observed = observed[(observed >= start) & (observed < end)]
+    if observed.empty:
+        raise ValueError("no observed M1 rows inside requested range")
+    coverage_start = max(start, observed[0])
+    expected = session_open_minute_series(coverage_start, end)
+    expected_open = expected.index[expected.astype(bool)]
+    missing = expected_open.difference(observed)
+    unexpected = observed.difference(expected_open)
+    return {
+        "requested_start_utc": start.isoformat(),
+        "requested_end_exclusive_utc": end.isoformat(),
+        "coverage_start_utc": coverage_start.isoformat(),
+        "coverage_end_exclusive_utc": end.isoformat(),
+        "start_clamped_to_first_observed": bool(coverage_start > start),
+        "first_observed_m1_utc": observed[0].isoformat(),
+        "last_observed_m1_utc": observed[-1].isoformat(),
+        "expected_open_minutes": int(len(expected_open)),
+        "observed_expected_open_minutes": int(len(expected_open) - len(missing)),
+        "missing_expected_open_minutes": int(len(missing)),
+        "unexpected_observed_minutes": int(len(unexpected)),
+        "missing_gap_runs": gap_runs(missing),
+    }, missing, unexpected
+
+
 def run_research(
     data_dir: Path,
     start: str,
@@ -443,10 +491,7 @@ def run_research(
     if bid.empty:
         raise ValueError("no research-session M1 data")
 
-    expected = session_open_minute_series(start_ts, end_ts)
-    expected_open = expected.loc[expected.astype(bool)].index
-    missing = expected_open.difference(bid.index)
-    unexpected = bid.index.difference(expected_open)
+    gap_audit, missing, unexpected = expected_open_gap_audit(bid.index, start_ts, end_ts)
     events, event_meta = load_event_calendar(event_calendar, event_metadata, months)
     bars = build_complete_m15(bid)
     strategy_signals = generate_strategy_signals(bars, bid)
@@ -528,9 +573,10 @@ def run_research(
             "ask_rows_research_session": int(len(ask)),
             "bid_ask_timestamps_match": True,
             "month_coverage": month_coverage,
-            "missing_expected_open_minutes": int(len(missing)),
-            "missing_gap_runs": gap_runs(missing),
-            "unexpected_minutes_after_session_filter": int(len(unexpected)),
+            "expected_open_gap_audit": gap_audit,
+            "missing_expected_open_minutes": int(gap_audit["missing_expected_open_minutes"]),
+            "missing_gap_runs": gap_audit["missing_gap_runs"],
+            "unexpected_minutes_after_session_filter": int(gap_audit["unexpected_observed_minutes"]),
             "gap_policy": "No synthetic bars or forward-fill; trades crossing expected-open gaps are separately flagged.",
             "transfer_manifest_audit": transfer_audit,
             "github_source_manifest_audit": source_audit,
