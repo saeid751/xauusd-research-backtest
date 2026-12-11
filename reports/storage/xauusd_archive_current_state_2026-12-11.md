@@ -7,8 +7,8 @@ This audit supersedes the earlier storage reports that described a six-file Kagg
 Repository: `saeid751/xauusd-research-backtest`  
 Audited GitHub branch: `research/backtest-readiness-hardening-v2-2026-12-11`  
 Audited branch commit: `992be10f311bdfe23ed6e0cbb9651215a8e0e9cb`  
-Canonical raw directory: `data/output/xauusd_all/`  
-Kaggle dataset: `kbpl751/xauusd-historical-archive-20261210`
+Canonical raw directory: [`data/output/xauusd_all/`](https://github.com/saeid751/xauusd-research-backtest/tree/research/backtest-readiness-hardening-v2-2026-12-11/data/output/xauusd_all)  
+Kaggle dataset: [kbpl751/xauusd-historical-archive-20261210](https://www.kaggle.com/datasets/kbpl751/xauusd-historical-archive-20261210)
 
 No Dukascopy extraction, raw-file rewrite, Kaggle dataset-version publication, paid resource, deletion, or main-branch change was performed in this audit.
 
