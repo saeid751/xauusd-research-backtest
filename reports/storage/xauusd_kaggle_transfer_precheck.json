@@ -1,6 +1,6 @@
 {
   "report_type": "xauusd_kaggle_transfer_precheck",
-  "generated_utc": "2026-12-11T05:50:40.909814+00:00",
+  "generated_utc": "2026-12-11T06:41:51.855493+00:00",
   "overall_status": "SOURCE_VERIFIED_DESTINATION_NOT_RUN",
   "dataset": "kbpl751/xauusd-historical-archive-20261210",
   "remote_prefix": "xauusd_all",
