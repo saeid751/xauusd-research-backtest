@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse, hashlib, json, math, tarfile, tempfile
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import numpy as np
 import pandas as pd
 
 try:
