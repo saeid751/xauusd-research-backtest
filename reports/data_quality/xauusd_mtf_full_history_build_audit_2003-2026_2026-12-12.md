@@ -91,8 +91,21 @@ Largest non-boundary month differences, per side:
 
 The ICT runner's full-history gap audit has been corrected to clamp its start to the first observed M1 timestamp (2003-05-05), retain the exclusive end boundary, and include `gap_report` classification for calendar closures versus `UNCLASSIFIED` gaps. All missing expected-open minutes remain quarantined; none are filled. This classification will be recorded by the full-history ICT run.
 
-## Storage and next gate
+## Storage and next data-certification gate
 
 The derived Parquet archive remains in Kaggle kernel output and is reproducible from the raw archive. It was not downloaded or mirrored as a 155 MB GitHub binary. The raw archive and its source manifest remain the canonical stored input; this report records the derived output inventory and hashes.
 
-The next gate is the full-history ICT run and its actual gap classification, followed by cost-adjusted Lockbox, bootstrap CI, DSR, PBO, and WFE. This MTF audit does not approve a trading strategy.
+**Current priority is data certification only. Strategy/ICT performance testing is deferred until the full-history chart data passes the data gate.**
+
+The 9,444 expected-open M1 minute count differences outside the partial May-2003 boundary (4,722 per side) remain unresolved. They must be classified minute-by-minute as either (a) a documented/provider closure omitted from the session calendar or (b) a true missing source interval. No gap may be filled or silently removed. Only independently supported calendar corrections may change expected-open minutes; genuine source gaps require targeted recovery review or explicit quarantine.
+
+A read-only raw-gap diagnostic was added to Deepnote block `09be114391c54d1e87967032b7e283a2` (version 23). It has **not executed**: Kaggle rejected the new batch with HTTP 409 because the maximum batch CPU session count (1) was already occupied. The ICT kernel status probe reported `RUNNING` with zero output files. A subsequent status-probe request encountered HTTP 429 rate limiting. No new MTF rebuild or raw-gap classification is claimed.
+
+Next data-only sequence:
+1. Release the occupied Kaggle batch session through a supported control path, then run the raw M1 gap diagnostic without re-downloading source data.
+2. Reconcile all 9,444 missing expected-open minutes by month, side, timestamp and closure evidence.
+3. Correct the session calendar only where provider/exchange evidence supports the exact interval; otherwise keep true gaps quarantined and determine whether a targeted source recovery is available.
+4. Rebuild M5/M15/H1/H4/D1/W1/MN1 from the immutable canonical M1 archive, then verify every file hash, timestamp sequence, Bid/Ask parity, OHLCV geometry, expected-session coverage, and complete/incomplete classification.
+5. Produce a final chart-readiness manifest that explicitly identifies eligible intervals and any quarantined intervals. Only after this passes may strategy tests resume.
+
+This audit remains `PASS_WITH_INCOMPLETE_BARS`, not a final full-history data PASS.
