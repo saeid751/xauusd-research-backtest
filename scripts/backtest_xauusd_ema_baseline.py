@@ -59,6 +59,8 @@ def make_signals(bid: pd.DataFrame, ask: pd.DataFrame):
     """
     if not bid.index.equals(ask.index):
         raise ValueError("Bid/Ask M1 timestamps are not aligned")
+    if bid.index.tz is None or ask.index.tz is None or str(bid.index.tz) != "UTC" or str(ask.index.tz) != "UTC":
+        raise ValueError("Bid/Ask M1 indexes must be timezone-aware UTC")
     if not bid.index.is_monotonic_increasing or bid.index.has_duplicates:
         raise ValueError("M1 index must be strictly increasing and unique")
     if (bid.index != bid.index.floor("min")).any():
@@ -121,6 +123,10 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
     """
     if not bid.index.equals(ask.index):
         raise ValueError("Bid/Ask M1 timestamps are not aligned")
+    if bid.index.tz is None or ask.index.tz is None or str(bid.index.tz) != "UTC" or str(ask.index.tz) != "UTC":
+        raise ValueError("Bid/Ask M1 indexes must be timezone-aware UTC")
+    if signals.index.tz is None or str(signals.index.tz) != "UTC":
+        raise ValueError("Signal index must be timezone-aware UTC")
     if not bid.index.is_monotonic_increasing or bid.index.has_duplicates:
         raise ValueError("M1 index must be strictly increasing and unique")
     if not signals.index.is_monotonic_increasing or signals.index.has_duplicates:
