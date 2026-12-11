@@ -18,6 +18,7 @@ on:
     paths:
       - "scripts/**"
       - "tests/**"
+      - "qa/**"
       - "market_sessions.py"
       - "requirements.txt"
       - "data/calendar/**"
