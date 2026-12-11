@@ -212,14 +212,34 @@ def parse_fomc_minutes(html: str, source_url: str):
     }, None
 
 
-def build_calendar(start_date: date, end_date: date, session=None, pause_seconds=0.05):
+def fetch_page(session, url, attempts=4):
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            response = session.get(url, timeout=45)
+            if response.status_code == 404:
+                return response
+            if response.status_code in (429, 500, 502, 503, 504):
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            response.raise_for_status()
+            return response
+        except requests.RequestException as exc:
+            last_error = exc
+            time.sleep(1.5 * (attempt + 1))
+    if last_error:
+        raise last_error
+    raise RuntimeError(f"Unable to fetch {url} after {attempts} attempts")
+
+
+def build_calendar(start_date: date, end_date: date, session=None, pause_seconds=0.15):
     session = session or requests.Session()
     session.headers.update({"User-Agent": "XAUUSD-Research-Backtest/1.0 (historical event calendar audit)"})
     records, unresolved = [], []
 
     for year in range(start_date.year, end_date.year + 1):
         url = BLS_YEAR_URL.format(year=year)
-        response = session.get(url, timeout=45)
+        response = fetch_page(session, url)
         response.raise_for_status()
         parsed = parse_bls_schedule(year, response.text, url)
         records.extend(parsed)
@@ -228,18 +248,18 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
     fomc_pages = []
     for year in range(max(2003, start_date.year), min(2020, end_date.year) + 1):
         url = FED_YEAR_URL.format(year=year)
-        response = session.get(url, timeout=45)
+        response = fetch_page(session, url)
         response.raise_for_status()
         fomc_pages.extend(extract_minutes_urls(response.text, url))
         time.sleep(pause_seconds)
     if end_date.year >= 2021:
-        response = session.get(FED_CURRENT_URL, timeout=45)
+        response = fetch_page(session, FED_CURRENT_URL)
         response.raise_for_status()
         fomc_pages.extend(extract_minutes_urls(response.text, FED_CURRENT_URL))
 
     fomc_pages = sorted(set(fomc_pages))
     for url in fomc_pages:
-        response = session.get(url, timeout=45)
+        response = fetch_page(session, url)
         if response.status_code == 404:
             unresolved.append({"source_url": url, "reason": "MINUTES_PAGE_404"})
             continue
