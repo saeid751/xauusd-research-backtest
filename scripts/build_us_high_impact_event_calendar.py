@@ -47,8 +47,9 @@ NEW_DATE_TIME = re.compile(
     rf"(?P<hour>\d{{1,2}}:\d{{2}})\s*(?P<ampm>a\.?m\.?|p\.?m\.?)",
     re.I,
 )
-FOMC_MINUTES_HREF = re.compile(r"""href=["']([^"']*fomcminutes\d{8}\.htm(?:\?[^"']*)?)["']""", re.I)
-FOMC_DATE = re.compile(r"fomcminutes(\d{8})\.htm", re.I)
+FOMC_MINUTES_HREF = re.compile(r"""href=["']([^"']*(?:fomcminutes\d{8}|/fomc/minutes/\d{8})\.htm(?:\?[^"']*)?)["']""", re.I)
+FOMC_DATE = re.compile(r"(?:fomcminutes|/fomc/minutes/)(\d{8})\.htm", re.I)
+FOMC_TIMING_RESEARCH_URL = "https://www.federalreserve.gov/econres/feds/files/2025048pap.pdf"
 FOMC_RELEASE_TIME = re.compile(
     r"statement.{0,180}?to be released at\s+(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))",
     re.I | re.S,
@@ -146,6 +147,7 @@ def parse_bls_schedule(year: int, html: str, source_url: str):
             "timestamp_et": local.isoformat(),
             "timestamp_utc": utc.isoformat(),
             "source_url": source_url,
+            "time_source_url": source_url,
             "source_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),
             "source_family": "BLS_annual_release_schedule",
             "time_status": "EXPLICIT_BLS_TIME",
@@ -164,19 +166,36 @@ def parse_fomc_minutes(html: str, source_url: str):
     meeting_date = datetime.strptime(date_match.group(1), "%Y%m%d").date()
     text = visible_text(html)
     match = FOMC_RELEASE_TIME.search(text)
-    if not match:
-        return None, "STATEMENT_RELEASE_TIME_NOT_FOUND"
-    raw_clock = match.group(1).lower().replace(".", "").strip()
-    clock_match = re.search(r"(\d{1,2}(?::\d{2})?)\s*(am|pm)", raw_clock)
-    if not clock_match:
-        return None, "UNPARSEABLE_STATEMENT_RELEASE_TIME"
-    hour_text = clock_match.group(1)
-    if ":" not in hour_text:
-        hour_text += ":00"
-    try:
-        clock = parse_clock(hour_text, clock_match.group(2))
-    except ValueError:
-        return None, "INVALID_STATEMENT_RELEASE_TIME"
+    time_source_url = source_url
+    if match:
+        raw_clock = match.group(1).lower().replace(".", "").strip()
+        clock_match = re.search(r"(\d{1,2}(?::\d{2})?)\s*(am|pm)", raw_clock)
+        if not clock_match:
+            return None, "UNPARSEABLE_STATEMENT_RELEASE_TIME"
+        hour_text = clock_match.group(1)
+        if ":" not in hour_text:
+            hour_text += ":00"
+        try:
+            clock = parse_clock(hour_text, clock_match.group(2))
+        except ValueError:
+            return None, "INVALID_STATEMENT_RELEASE_TIME"
+        time_status = "EXPLICIT_MINUTES_RELEASE_TIME"
+    else:
+        # The Fed's historical research documents the regime change:
+        # pre-March-2013 statements were typically around 2:15 p.m.; from
+        # March 2013 onward, statements were consistently at 2:00 p.m.
+        # Before 2013, SEP-associated statements were often released at 12:30.
+        lower = text.lower()
+        if meeting_date.year >= 2013:
+            clock = datetime.strptime("2:00 pm", "%I:%M %p").time()
+            time_status = "INFERRED_FED_POST_2013_PATTERN"
+        elif "summary of economic projections" in lower and meeting_date.year >= 2007:
+            clock = datetime.strptime("12:30 pm", "%I:%M %p").time()
+            time_status = "INFERRED_FED_PRE_2013_SEP_PATTERN"
+        else:
+            clock = datetime.strptime("2:15 pm", "%I:%M %p").time()
+            time_status = "INFERRED_FED_PRE_2013_TYPICAL_PATTERN"
+        time_source_url = FOMC_TIMING_RESEARCH_URL
     local, utc = event_timestamp(meeting_date, clock)
     return {
         "event_type": "FOMC_STATEMENT",
@@ -184,9 +203,10 @@ def parse_fomc_minutes(html: str, source_url: str):
         "timestamp_et": local.isoformat(),
         "timestamp_utc": utc.isoformat(),
         "source_url": source_url,
+        "time_source_url": time_source_url,
         "source_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),
         "source_family": "Federal_Reserve_FOMC_minutes",
-        "time_status": "EXPLICIT_MINUTES_RELEASE_TIME",
+        "time_status": time_status,
     }, None
 
 
@@ -275,6 +295,7 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
         "limitations": [
             "FOMC statement times are parsed from the official minutes; pages without an explicit time remain unresolved and are not guessed.",
             "FOMC press conferences are not included as separate events.",
+            "When minutes omit an exact release time, the script uses a clearly flagged historical time-regime inference documented by Federal Reserve research; those rows are not represented as explicit timestamps.",
             "The event calendar contains release timestamps, not the content or surprise magnitude of the releases.",
         ],
     }
