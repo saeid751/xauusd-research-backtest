@@ -42,6 +42,18 @@ The full-history session-calendar audit found 11,149 M1 minutes absent from the 
 
 The current gap report can classify an entire multi-day gap as unclassified when only a short early-close segment is outside the closure model. Therefore its whole-gap classification must not be mistaken for a minute-level count of unexpected missing data. A minute-level missing-expected-open list and documented closure review are still required before full data certification.
 
+## Thanksgiving early-close and boundary-print audit
+
+The raw M1 archive was inspected directly in Kaggle for both BID and ASK around the Thanksgiving Friday close and Sunday reopen:
+- 2014-11-28: last observed M1 timestamp 18:44 UTC on both sides; no 18:45 row.
+- 2015-11-27: an M1 row exists at 18:45 UTC on both sides, but this timestamp is exactly the official CME Globex Energy/Metals early-close boundary (13:45 ET / 18:45 UTC). Dukascopy candle timestamps denote bar start, so this is a close-boundary print, not a full open minute; it is retained in immutable raw data but excluded from expected-open bars and signals.
+- 2016-11-25: last observed M1 timestamp 18:44 UTC on both sides; no 18:45 row.
+- All three Sundays show zero-volume/flat rows before the active session; the first active minute resumes at 23:00 UTC (18:00 ET).
+
+The calendar branch now documents the three year-specific close windows and the 2015 boundary print. It adds `is_documented_boundary_print_minute()` and `last_expected_open_minute_mask()`. The latter identifies the final expected open M1 bar before a scheduled closure so the simulator can flatten at that bar's close, rather than carry a position across an early close until the next session. The 2015 boundary print remains available in raw audit data but is excluded from resampling and trading.
+
+CME's official 2015 Globex Thanksgiving schedule lists the Energy/Metals early close at 12:45 CT / 13:45 ET / 18:45 UTC: https://www.cmegroup.com/tools-information/holiday-calendar/files/2015-thanksgiving-holiday-schedule.pdf
+
 ## News-calendar defects found and corrected in this branch
 
 The previous event-calendar implementation had two material problems:
