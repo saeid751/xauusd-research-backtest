@@ -8,23 +8,47 @@ from scripts.build_us_high_impact_event_calendar import (
     parse_fomc_minutes,
     parse_fomc_statement_page,
     validate_bls_month_coverage,
+    apply_bls_release_overrides,
     visible_text,
     derive_related_fomc_events,
 )
 
 
 class EventCalendarParserTests(unittest.TestCase):
-    def test_bls_month_coverage_requires_one_nfp_and_cpi_per_month(self):
+    def test_bls_reference_period_coverage_allows_documented_cancellation(self):
         records = [
-            {"event_type": "NFP", "timestamp_et": "2003-05-02T08:30:00-04:00"},
-            {"event_type": "NFP", "timestamp_et": "2003-05-02T08:30:00-04:00"},
-            {"event_type": "CPI", "timestamp_et": "2003-05-14T08:30:00-04:00"},
-            {"event_type": "NFP", "timestamp_et": "2003-06-06T08:30:00-04:00"},
+            {"event_type": "NFP", "reference_period": "2003-04"},
+            {"event_type": "NFP", "reference_period": "2003-06"},
+            {"event_type": "CPI", "reference_period": "2003-04"},
+            {"event_type": "CPI", "reference_period": "2003-05"},
+            {"event_type": "CPI", "reference_period": "2003-06"},
         ]
-        result = validate_bls_month_coverage(records, date(2003, 5, 1), date(2003, 6, 30))
-        self.assertEqual(result["by_type"]["NFP"]["duplicate_months"], ["2003-05"])
-        self.assertEqual(result["by_type"]["CPI"]["missing_months"], ["2003-06"])
-        self.assertEqual(result["by_type"]["CPI"]["observed_months"], 1)
+        result = validate_bls_month_coverage(
+            records, date(2003, 5, 1), date(2003, 7, 31),
+            documented_cancellations={("NFP", "2003-05")},
+        )
+        self.assertEqual(result["expected_reference_months"], ["2003-04", "2003-05", "2003-06"])
+        self.assertEqual(result["by_type"]["NFP"]["documented_cancelled_reference_months"], ["2003-05"])
+        self.assertEqual(result["by_type"]["NFP"]["unexplained_missing_reference_months"], [])
+        self.assertEqual(result["by_type"]["CPI"]["unexplained_missing_reference_months"], [])
+
+    def test_bls_revised_dates_replace_mirror_schedule_and_drop_cancelled_releases(self):
+        rows = [
+            {"event_type": "NFP", "reference_period": "2025-10", "source_family": "BLS_annual_release_schedule"},
+            {"event_type": "CPI", "reference_period": "2025-10", "source_family": "BLS_annual_release_schedule"},
+            {"event_type": "CPI", "reference_period": "2025-11", "source_family": "BLS_annual_release_schedule"},
+            {"event_type": "NFP", "reference_period": "2026-01", "source_family": "BLS_annual_release_schedule"},
+            {"event_type": "CPI", "reference_period": "2026-01", "source_family": "BLS_annual_release_schedule"},
+        ]
+        out = apply_bls_release_overrides(rows, "test-source-sha256")
+        by_key = {(x["event_type"], x["reference_period"]): x for x in out}
+        self.assertNotIn(("NFP", "2025-10"), by_key)
+        self.assertNotIn(("CPI", "2025-10"), by_key)
+        self.assertEqual(by_key[("CPI", "2025-11")]["timestamp_utc"], "2025-12-18T13:30:00+00:00")
+        self.assertEqual(by_key[("NFP", "2026-01")]["timestamp_utc"], "2026-02-11T13:30:00+00:00")
+        self.assertEqual(by_key[("CPI", "2026-01")]["timestamp_utc"], "2026-02-13T13:30:00+00:00")
+        self.assertTrue(all(x["source_sha256"] == "test-source-sha256" for x in out))
+
 
     def test_old_bls_schedule_format_and_year_rollover(self):
         html = """
@@ -37,7 +61,9 @@ class EventCalendarParserTests(unittest.TestCase):
         rows = parse_bls_schedule(2003, html, "https://www.bls.gov/schedule/2003/home.htm")
         self.assertEqual([x["event_type"] for x in rows], ["NFP", "CPI", "NFP"])
         self.assertTrue(rows[0]["timestamp_et"].startswith("2003-01-10T08:30:00"))
+        self.assertEqual(rows[0]["reference_period"], "2002-12")
         self.assertTrue(rows[2]["timestamp_et"].startswith("2003-12-05T08:30:00"))
+        self.assertEqual(rows[2]["reference_period"], "2003-11")
 
     def test_visible_text_keeps_bls_table_cells_on_one_row(self):
         html = "<table><tr><td>Friday, January 9, 2026</td><td>08:30 AM</td>\n<td>Employment Situation for December 2025</td></tr></table>"
@@ -51,12 +77,16 @@ class EventCalendarParserTests(unittest.TestCase):
         <table><tr><td>Friday, January 9, 2026</td><td>08:30 AM</td>
         <td>Employment Situation for December 2025</td></tr>
         <tr><td>Tuesday, June 16, 2026</td><td>08:30 AM</td>
-        <td>Consumer Price Index for May 2026</td></tr></table>
+        <td>Consumer Price Index for May 2026</td></tr>
+        <tr><td>Thursday, March 20, 2008</td><td>10:00 AM</td>
+        <td>Employment Situation of Veterans for August 2007</td></tr></table>
         """
         rows = parse_bls_schedule(2026, html, "https://www.bls.gov/schedule/2026/home.htm")
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["timestamp_utc"], "2026-01-09T13:30:00+00:00")
+        self.assertEqual(rows[0]["reference_period"], "2025-12")
         self.assertEqual(rows[1]["timestamp_utc"], "2026-06-16T12:30:00+00:00")
+        self.assertEqual(rows[1]["reference_period"], "2026-05")
 
     def test_extracts_legacy_and_current_fomc_minutes_urls(self):
         html = """
