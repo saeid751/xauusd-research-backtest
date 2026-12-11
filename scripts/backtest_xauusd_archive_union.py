@@ -186,7 +186,7 @@ def build_canonical_archive(ten_dir: Path, recovery_dir: Path, canonical_dir: Pa
 
 def run_baseline(bid: pd.DataFrame, ask: pd.DataFrame, start: str, end: str,
                  risk_fraction: float, stop_atr: float, target_r: float,
-                 max_trades_per_day: int) -> tuple[dict, pd.DataFrame]:
+                 max_trades_per_day: int, events: pd.DataFrame | None = None) -> tuple[dict, pd.DataFrame]:
     lo, hi = pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
     bid = filter_research_session(bid.loc[(bid.index >= lo) & (bid.index < hi)])
     ask = filter_research_session(ask.loc[(ask.index >= lo) & (ask.index < hi)])
@@ -197,7 +197,8 @@ def run_baseline(bid: pd.DataFrame, ask: pd.DataFrame, start: str, end: str,
                        ("slippage_1_5x", 0.15), ("slippage_2x", 0.20)):
         trades = simulate(bid, ask, signals, risk_fraction=risk_fraction, stop_atr=stop_atr,
                           target_r=target_r, max_trades_per_day=max_trades_per_day, slippage=slip,
-                          flat_time_et="16:00", daily_loss_limit_r=2.0)
+                          flat_time_et="16:00", daily_loss_limit_r=2.0,
+                          events=events, event_blackout_minutes=15, include_inferred_events=True)
         scenarios[name] = metrics(trades)
         if name == "base":
             base_trades = trades
@@ -225,7 +226,10 @@ def main() -> int:
     p.add_argument("--stop-atr", type=float, default=1.5)
     p.add_argument("--target-r", type=float, default=2.0)
     p.add_argument("--max-trades-per-day", type=int, default=2)
+    p.add_argument("--event-calendar", type=Path, default=None,
+                   help="optional official BLS/FOMC event calendar CSV")
     args = p.parse_args()
+    events = pd.read_csv(args.event_calendar) if args.event_calendar else None
 
     if args.flat_source_dir is not None and (
         args.ten_year_source_bundles is not None or args.recovery_21m_source_bundles is not None
@@ -281,7 +285,7 @@ def main() -> int:
         for label, start, end in ranges:
             report, trades = run_baseline(
                 bid, ask, start, end, args.risk_fraction, args.stop_atr,
-                args.target_r, args.max_trades_per_day,
+                args.target_r, args.max_trades_per_day, events,
             )
             report["canonical_archive"] = {
                 "path": archive["canonical_archive"],
@@ -301,10 +305,15 @@ def main() -> int:
                 "flat_time_et": "16:00",
                 "daily_loss_limit_r": 2.0,
                 "risk_fraction_used_for_sizing": False,
+                "event_calendar": str(args.event_calendar) if args.event_calendar else None,
+                "event_count": len(events) if events is not None else 0,
+                "event_blackout_minutes": 15 if events is not None else None,
+                "includes_inferred_fomc_times": True if events is not None else None,
             }
             report["limitations"] = [
                 "EMA baseline is a comparator, not an ICT strategy or a profitability claim.",
-                "No news blackout, commissions or broker-specific slippage calibration.",
+                "No event blackout is applied when --event-calendar is omitted; inferred FOMC times require sensitivity testing.",
+                "No commissions or broker-specific slippage calibration.",
                 "Dukascopy OTC feed may differ from LiteFinance quotes.",
                 "All out-of-session raw rows are excluded before indicators and execution.",
             ]
