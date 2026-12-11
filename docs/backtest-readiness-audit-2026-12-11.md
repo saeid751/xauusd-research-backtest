@@ -50,7 +50,7 @@ The raw M1 archive was inspected directly in Kaggle for both BID and ASK around 
 - 2016-11-25: last observed M1 timestamp 18:44 UTC on both sides; no 18:45 row.
 - All three Sundays show zero-volume/flat rows before the active session; the first active minute resumes at 23:00 UTC (18:00 ET).
 
-The calendar branch now documents the three year-specific close windows and the 2015 boundary print. It adds `is_documented_boundary_print_minute()` and `last_expected_open_minute_mask()`. The latter identifies the final expected open M1 bar before a scheduled closure so the simulator can flatten at that bar's close, rather than carry a position across an early close until the next session. The 2015 boundary print remains available in raw audit data but is excluded from resampling and trading.
+The calendar branch now documents the three year-specific close windows and the 2015 boundary print. It adds `is_documented_boundary_print_minute()` and `last_expected_open_minute_mask()`. The expanded session-calendar regression suite passed 25 QA tests plus 22 root session tests in Deepnote, including all three Thanksgiving dates and the 2015 boundary-print exclusion. The latter identifies the final expected open M1 bar before a scheduled closure so the simulator can flatten at that bar's close, rather than carry a position across an early close until the next session. The 2015 boundary print remains available in raw audit data but is excluded from resampling and trading.
 
 CME's official 2015 Globex Thanksgiving schedule lists the Energy/Metals early close at 12:45 CT / 13:45 ET / 18:45 UTC: https://www.cmegroup.com/tools-information/holiday-calendar/files/2015-thanksgiving-holiday-schedule.pdf
 
@@ -69,7 +69,7 @@ Official timing references:
 
 ## Still-open gates before ICT backtests
 
-1. Run and pass the revised timeframe-builder and event-calendar unit tests in the execution environment.
+1. Session-calendar regression tests now pass (25 QA + 22 root tests). Re-run the revised timeframe-builder, backtest execution, event-blackout and event-calendar suites after the latest boundary-print/session-close changes.
 2. Build the full 2003-05..2026-11 BLS NFP/CPI and FOMC calendar; report event counts, unresolved pages, duplicate events, inferred-time counts, and coverage by year. Do not silently accept unresolved pages.
 3. Integrate the ±15-minute event blackout into the actual backtest simulator, not only into a calendar file.
 4. Unify the Kaggle backtest with the tested simulator. The recorded EMA baseline did not activate the 16:00 ET forced flatten or daily -2R stop, and it did not include the news blackout. Gap-through stop execution also needs conservative handling. Its existing negative result is a comparator, not a fully configured production baseline.
