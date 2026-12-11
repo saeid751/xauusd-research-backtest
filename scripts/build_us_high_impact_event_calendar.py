@@ -469,12 +469,31 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
                 meeting_date,
                 response.text,
                 url,
-                has_press_conference=(press_item is not None),
-                press_conference_url=press_item["source_url"] if press_item else None,
+                has_press_conference=False,
             )
             records.extend(related)
         else:
             unresolved.append({"source_url": url, "reason": reason})
+        time.sleep(pause_seconds)
+
+    seen_press = set()
+    for item in sorted(press_conference_pages, key=lambda x: (x["meeting_date"], x["source_url"])):
+        key = (item["meeting_date"], item["source_url"])
+        if key in seen_press:
+            continue
+        seen_press.add(key)
+        response = fetch_page(session, item["source_url"])
+        if response.status_code == 404:
+            unresolved.append({"source_url": item["source_url"], "reason": "PRESS_CONFERENCE_PAGE_404"})
+            continue
+        response.raise_for_status()
+        record, reason = parse_fomc_press_conference(
+            response.text, item["source_url"], item["calendar_page_url"]
+        )
+        if record:
+            records.append(record)
+        else:
+            unresolved.append({"source_url": item["source_url"], "reason": reason})
         time.sleep(pause_seconds)
 
     for item in SUPPLEMENTAL_FOMC_STATEMENTS:
@@ -544,6 +563,7 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
             "https://www.bls.gov/bls/archived_sched.htm",
             "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm",
             FED_CURRENT_URL,
+            FOMC_TIMING_RESEARCH_URL,
         ],
         "time_zone_basis": "BLS release times and FOMC statement times are interpreted in America/New_York; UTC conversion uses IANA ZoneInfo and therefore applies historical DST rules.",
         "blackout_rule": "Exclude entries with execution/confirmation timestamp within +/-15 minutes of the event timestamp.",
@@ -551,7 +571,8 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
             "FOMC statement times are explicit when recorded in minutes; otherwise a historically documented time-regime inference is flagged in time_status and linked to the Fed research source.",
             "Inferred FOMC timestamps should be sensitivity-tested with a wider blackout window; they are not equivalent to explicit minute-level release times.",
             "FOMC press conferences are separate events: only SEP meetings from 2011-2018, then every scheduled meeting from January 2019. The first 2011 press conference began at 2:15 p.m.; subsequent 2011-2012 conferences and all conferences from 2013 onward are at 2:30 p.m. SEP release timing is separate in 2011-2012 (2:00 p.m., except the first conference day at 2:15 p.m.); from March 2013 SEP and statement are jointly released at 2:00 p.m.",
-            "Unscheduled/intermeeting FOMC policy announcements are not included in this scheduled-meeting calendar and require a separate press-release archive audit.",
+            "The supplemental emergency FOMC statement list covers the documented 2008 and March 2020 releases currently enumerated in the source; it is not guaranteed exhaustive for every unscheduled statement.",
+            "FOMC SEP and press-conference timestamps are separate event rows when the historical release regime requires it; the Federal Reserve timing note is the timing source.",
             "When minutes omit an exact release time, the script uses a clearly flagged historical time-regime inference documented by Federal Reserve research; those rows are not represented as explicit timestamps.",
             "The event calendar contains release timestamps, not the content or surprise magnitude of the releases.",
         ],
