@@ -72,10 +72,18 @@ Evidence:
 - Deepnote test run `df50694b-4341-454d-b5c5-71fd8b1c96e9`: 78 QA tests and 6 root timeframe tests passed.
 - GitHub Actions still cannot provide a CI result: the available run attempts failed before any job steps were created, consistent with the account's spending/billing limit. This is an execution-platform blocker, not a failing test result. The tests above were run directly in Deepnote.
 
+### Kaggle full-history execution (2026-12-11)
+
+- Notebook: `kbpl751/xauusd-full-history-corrected-backtest-2003-2026`
+- URL: https://www.kaggle.com/code/kbpl751/xauusd-full-history-corrected-backtest-2003-2026
+- Kernel ID: `151392649`; saved version: `2`.
+- Version 1 stopped before raw-file loading/simulation because the root range-loader import path was incomplete and text serialization normalized CSV line endings. Version 2 fixes the import fallback and embeds all source files as base64 bytes; the notebook now checks the event CSV SHA before invoking the runner.
+- Latest Kaggle session status observed: `RUNNING`. At the last status check, no output files or logs had been published yet; the runner captures subprocess output and emits it after completion. No performance result is available yet.
+
 ### Remaining work before completion
 
-1. Create and execute the corrected Kaggle notebook `kbpl751/xauusd-full-history-corrected-backtest` on the entire 283-month archive in one run. The separate 10-year, one-year and 21-month workflows have been removed from this branch.
-2. During that run, complete the 566-file reconciliation against both manifests before simulation; abort if any hash, size, row count or timestamp bound differs.
+1. Monitor Kaggle version 2 until it completes or returns an actionable error.
+2. Confirm the 566-file reconciliation against both the Kaggle transfer manifest and GitHub canonical archive manifest before accepting any trade result; abort if any SHA, size, row count or timestamp bound differs.
 3. Produce the primary zero-spread results plus source-Bid/Ask sensitivity, slippage cases, event-blackout sensitivities, trade ledgers and artifact hashes.
 4. Report both all-trade and gap-free metrics. The current session audit flags 11,149 expected-open minutes across 641 gaps, but the pre-2016 calendar is a generic proxy rather than a complete historical Dukascopy provider calendar. Treat those gaps as quarantined exposure, not proven missing tradable minutes; do not synthesize candles.
 5. Save the final report and trade ledgers in GitHub and retain the Kaggle notebook output. The EMA baseline is not an ICT setup and cannot establish an ICT edge.
