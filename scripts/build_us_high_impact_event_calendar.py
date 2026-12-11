@@ -264,7 +264,7 @@ def parse_fomc_statement_page(
     text = visible_text(html)
     match = FOMC_PRESS_RELEASE_TIME.search(text)
     if match:
-        clock = parse_clock(match.group(1), match.group(2))
+        clock = parse_clock(match.group(1), match.group(2) + "m")
         time_status = "EXPLICIT_FED_PRESS_RELEASE"
         time_source_url = source_url
     elif fallback_clock:
@@ -371,24 +371,15 @@ def parse_fomc_press_conference(html: str, source_url: str, calendar_page_url: s
     if not date_match:
         return None, "NO_MEETING_DATE_IN_PRESS_CONFERENCE_URL"
     meeting_date = datetime.strptime(date_match.group(1), "%Y%m%d").date()
-    text = visible_text(html)
-    explicit = FOMC_PROJECTIONS_RELEASE_TIME.search(text) if meeting_date.year <= 2012 else None
-    if explicit:
-        raw_clock = explicit.group(1).lower().replace(".", "").strip()
-        clock_match = re.search(r"(\d{1,2}:\d{2})\s*(am|pm)", raw_clock)
-        if not clock_match:
-            return None, "UNPARSEABLE_PRESS_CONFERENCE_TIME"
-        clock = parse_clock(clock_match.group(1), clock_match.group(2))
-        time_status = "INFERRED_FOMC_PRESS_CONFERENCE_2011_2012_FROM_PROJECTIONS_RELEASE"
-        time_source_url = source_url
-    else:
-        if meeting_date.year <= 2012:
-            clock = datetime.strptime("2:15 pm", "%I:%M %p").time()
-            time_status = "INFERRED_FOMC_PRESS_CONFERENCE_2011_2012"
-        else:
-            clock = datetime.strptime("2:30 pm", "%I:%M %p").time()
-            time_status = "INFERRED_FOMC_PRESS_CONFERENCE_POST_2013"
-        time_source_url = calendar_page_url
+    clock = datetime.strptime(
+        "2:15 pm" if meeting_date == date(2011, 4, 27) else "2:30 pm",
+        "%I:%M %p",
+    ).time()
+    time_status = (
+        "INFERRED_FED_FIRST_PRESS_CONFERENCE_2011"
+        if meeting_date == date(2011, 4, 27)
+        else "INFERRED_FED_PRESS_CONFERENCE_REGIME"
+    )
     local, utc = event_timestamp(meeting_date, clock)
     return {
         "event_type": "FOMC_PRESS_CONFERENCE",
@@ -396,7 +387,7 @@ def parse_fomc_press_conference(html: str, source_url: str, calendar_page_url: s
         "timestamp_et": local.isoformat(),
         "timestamp_utc": utc.isoformat(),
         "source_url": source_url,
-        "time_source_url": time_source_url,
+        "time_source_url": FOMC_TIMING_RESEARCH_URL,
         "source_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),
         "source_family": "Federal_Reserve_FOMC_press_conference",
         "time_status": time_status,
@@ -426,7 +417,7 @@ def fetch_page(session, url, attempts=4):
 def build_calendar(start_date: date, end_date: date, session=None, pause_seconds=0.15):
     session = session or requests.Session()
     session.headers.update({"User-Agent": "XAUUSD-Research-Backtest/1.0 (historical event calendar audit)"})
-    records, unresolved = [], []
+    records, unresolved, bls_records = [], [], []
 
     for year in range(start_date.year, end_date.year + 1):
         url = BLS_YEAR_URL.format(year=year)
@@ -434,7 +425,15 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
         response.raise_for_status()
         parsed = parse_bls_schedule(year, response.text, url)
         records.extend(parsed)
+        bls_records.extend(parsed)
         time.sleep(pause_seconds)
+    bls_coverage = validate_bls_month_coverage(bls_records, start_date, end_date)
+    if bls_coverage["by_type"]["status"] != "PASS":
+        unresolved.append({
+            "source_url": "https://www.bls.gov/bls/archived_sched.htm",
+            "reason": "BLS_MONTH_COVERAGE_BLOCKED",
+            "coverage": bls_coverage,
+        })
 
     fomc_pages, press_conference_pages = [], []
     for year in range(max(2003, start_date.year), min(2020, end_date.year) + 1):
@@ -450,8 +449,11 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
         fomc_pages.extend(extract_minutes_urls(response.text, FED_CURRENT_URL))
         press_conference_pages.extend(extract_press_conference_urls(response.text, FED_CURRENT_URL))
 
-    fomc_pages = sorted(set(fomc_pages))
-    for url in fomc_pages:
+    press_by_date = {}
+    for item in press_conference_pages:
+        if start_date <= item["meeting_date"] <= end_date:
+            press_by_date.setdefault(item["meeting_date"], item)
+    for url in sorted(set(fomc_pages)):
         response = fetch_page(session, url)
         if response.status_code == 404:
             unresolved.append({"source_url": url, "reason": "MINUTES_PAGE_404"})
@@ -460,28 +462,41 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
         record, reason = parse_fomc_minutes(response.text, url)
         if record:
             records.append(record)
+            date_match = FOMC_DATE.search(url)
+            meeting_date = datetime.strptime(date_match.group(1), "%Y%m%d").date()
+            press_item = press_by_date.get(meeting_date)
+            related = derive_related_fomc_events(
+                meeting_date,
+                response.text,
+                url,
+                has_press_conference=(press_item is not None),
+                press_conference_url=press_item["source_url"] if press_item else None,
+            )
+            records.extend(related)
         else:
             unresolved.append({"source_url": url, "reason": reason})
         time.sleep(pause_seconds)
 
-    seen_press = set()
-    for item in sorted(press_conference_pages, key=lambda x: (x["meeting_date"], x["source_url"])):
-        key = (item["meeting_date"], item["source_url"])
-        if key in seen_press:
+    for item in SUPPLEMENTAL_FOMC_STATEMENTS:
+        event_date = date.fromisoformat(item["date"])
+        if not start_date <= event_date <= end_date:
             continue
-        seen_press.add(key)
-        response = fetch_page(session, item["source_url"])
+        response = fetch_page(session, item["url"])
         if response.status_code == 404:
-            unresolved.append({"source_url": item["source_url"], "reason": "PRESS_CONFERENCE_PAGE_404"})
+            unresolved.append({"source_url": item["url"], "reason": "SUPPLEMENTAL_FOMC_STATEMENT_404"})
             continue
         response.raise_for_status()
-        record, reason = parse_fomc_press_conference(
-            response.text, item["source_url"], item["calendar_page_url"]
+        record, reason = parse_fomc_statement_page(
+            response.text,
+            item["url"],
+            event_date,
+            fallback_clock=item.get("fallback_clock"),
+            fallback_time_source_url=item.get("fallback_time_source_url"),
         )
         if record:
             records.append(record)
         else:
-            unresolved.append({"source_url": item["source_url"], "reason": reason})
+            unresolved.append({"source_url": item["url"], "reason": reason})
         time.sleep(pause_seconds)
 
     # Keep only events inside the archived candle range and de-duplicate by event type/time.
@@ -499,10 +514,10 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
         seen.add(key)
         kept.append(row)
     kept.sort(key=lambda x: (x["timestamp_utc"], x["event_type"]))
-    return kept, unresolved
+    return kept, unresolved, bls_coverage
 
 
-def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_date: date):
+def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_date: date, bls_coverage=None):
     output_dir.mkdir(parents=True, exist_ok=True)
     csv_path = output_dir / f"us_high_impact_events_{start_date}_{end_date}.csv"
     json_path = output_dir / f"us_high_impact_events_{start_date}_{end_date}.json"
@@ -522,6 +537,7 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
         "counts_by_type": {},
         "counts_by_time_status": {},
         "unresolved_fomc_pages": unresolved,
+        "bls_month_coverage": bls_coverage,
         "csv_file": csv_path.name,
         "csv_sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
         "sources": [
@@ -534,7 +550,7 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
         "limitations": [
             "FOMC statement times are explicit when recorded in minutes; otherwise a historically documented time-regime inference is flagged in time_status and linked to the Fed research source.",
             "Inferred FOMC timestamps should be sensitivity-tested with a wider blackout window; they are not equivalent to explicit minute-level release times.",
-            "FOMC press conferences are included as separate events when linked by the official Fed calendar; their times are explicit where available and otherwise flagged as inferred (2:15 p.m. in 2011-2012; 2:30 p.m. from 2013 onward).",
+            "FOMC press conferences are separate events: only SEP meetings from 2011-2018, then every scheduled meeting from January 2019. The first 2011 press conference began at 2:15 p.m.; subsequent 2011-2012 conferences and all conferences from 2013 onward are at 2:30 p.m. SEP release timing is separate in 2011-2012 (2:00 p.m., except the first conference day at 2:15 p.m.); from March 2013 SEP and statement are jointly released at 2:00 p.m.",
             "Unscheduled/intermeeting FOMC policy announcements are not included in this scheduled-meeting calendar and require a separate press-release archive audit.",
             "When minutes omit an exact release time, the script uses a clearly flagged historical time-regime inference documented by Federal Reserve research; those rows are not represented as explicit timestamps.",
             "The event calendar contains release timestamps, not the content or surprise magnitude of the releases.",
