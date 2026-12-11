@@ -25,7 +25,7 @@ The corrected engine now:
 - supports explicit 16:00 ET flatten and daily realized-loss cutoff;
 - documents that `risk_fraction` is compatibility-only and that the output is R-normalized, not account-sized.
 
-Regression tests were added in `tests/test_backtest_xauusd_ema_baseline_corrections.py`. Their final rerun is still pending; do not mark the engine as fully validated until all tests pass.
+Regression tests were added in `tests/test_backtest_xauusd_ema_baseline_corrections.py`. Final Deepnote regression rerun: **PASS — 7 tests, 0 failures, 0 errors** (run `d4004bf1-3690-46a6-98aa-4a7de3caef90`). Coverage includes M15 high/low ATR, incomplete M15 exclusion, long/short stop gaps, same-bar stop-first, daily loss stop, and 16:00 ET flatten.
 
 ### 2. Full-history Kaggle timeframe build
 
