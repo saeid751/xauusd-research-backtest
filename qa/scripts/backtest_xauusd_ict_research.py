@@ -27,7 +27,7 @@ if str(QA_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(QA_SCRIPTS))
 
 from scripts import backtest_xauusd_range as range_io
-from market_sessions import session_open_minute_series, last_expected_open_minute_mask
+from market_sessions import gap_report, session_open_minute_series, last_expected_open_minute_mask
 from backtest_xauusd_flat_range import (
     verify_transfer_manifest,
     verify_github_archive_manifest,
@@ -448,6 +448,7 @@ def expected_open_gap_audit(
         "missing_expected_open_minutes": int(len(missing)),
         "unexpected_observed_minutes": int(len(unexpected)),
         "missing_gap_runs": gap_runs(missing),
+        "calendar_gap_report": gap_report(observed, review_threshold_minutes=10),
     }, missing, unexpected
 
 
