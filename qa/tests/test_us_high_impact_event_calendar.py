@@ -65,6 +65,17 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertTrue(rows[2]["timestamp_et"].startswith("2003-12-05T08:30:00"))
         self.assertEqual(rows[2]["reference_period"], "2003-11")
 
+    def test_december_reference_period_rolls_legacy_release_into_next_year(self):
+        html = """
+        <html><body><pre>
+        Consumer Price Index, December 2004       Jan. 19       8:30 am
+        </pre></body></html>
+        """
+        rows = parse_bls_schedule(2004, html, "https://www.bls.gov/schedule/2004/home.htm")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["reference_period"], "2004-12")
+        self.assertTrue(rows[0]["timestamp_et"].startswith("2005-01-19T08:30:00"))
+
     def test_visible_text_keeps_bls_table_cells_on_one_row(self):
         html = "<table><tr><td>Friday, January 9, 2026</td><td>08:30 AM</td>\n<td>Employment Situation for December 2025</td></tr></table>"
         lines = [line.strip() for line in visible_text(html).splitlines() if line.strip()]
