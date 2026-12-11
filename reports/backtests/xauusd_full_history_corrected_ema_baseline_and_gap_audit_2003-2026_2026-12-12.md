@@ -1,0 +1,113 @@
+# XAUUSD full-history corrected EMA baseline and M1 gap audit
+
+**Status:** Interim research result; not strategy approval.  
+**Coverage:** 2003-05 through 2026-11 (283 complete calendar months).  
+**Kaggle kernel:** `kbpl751/xauusd-full-history-corrected-backtest-2003-2026`  
+**Report artifact SHA-256:** `5aee6a891b3bdf279a280df90341c04d11e1593b5dac84a3328bb6f7782c62de`
+
+## 1. Source integrity
+
+The full-history runner verified all 566 raw M1 BID/ASK CSV files against the canonical GitHub archive manifest using SHA-256, byte size, row count, and first/last UTC timestamps.
+
+- 283 monthly bundles, 2003-05 through 2026-11.
+- 566 raw M1 files; 1,141,732,660 bytes.
+- 8,377,771 research-session M1 rows on BID and the same count on ASK.
+- BID/ASK timestamps identical after session filtering.
+- Kaggle transfer manifest: 697 files; all 566 raw M1 files SHA-256 checked.
+- GitHub archive manifest verification: PASS.
+- December 2026 partial data is excluded from this full-month run.
+
+The event calendar contains 885 NFP/CPI/FOMC-related events, has zero unresolved source pages, and its CSV SHA-256 was verified. Status is `PASS_WITH_INFERRED_FOMC_TIMES`; inferred FOMC timestamps are explicitly tagged and require sensitivity analysis. BLS coverage has 282 observed reference months out of 283 because October 2025 NFP and CPI were documented as cancelled by BLS, not silently omitted.
+
+## 2. Expected-open M1 gap audit
+
+The current session model counted 8,388,336 expected-open M1 minutes versus 8,377,771 observed minutes: **10,565 expected-open minutes absent across 637 runs**.
+
+This is not equivalent to 10,565 confirmed missing-data minutes. The gap distribution is heavily concentrated before 2016 and includes historical holiday/early-close windows that the generic US-holiday proxy does not fully model.
+
+| Year | Expected-open minutes absent |
+|---:|---:|
+| 2003 | 2,783 |
+| 2004 | 735 |
+| 2005 | 400 |
+| 2006 | 102 |
+| 2007 | 60 |
+| 2008 | 22 |
+| 2009 | 23 |
+| 2010 | 6 |
+| 2011 | 61 |
+| 2012 | 1,437 |
+| 2013 | 1,694 |
+| 2014 | 435 |
+| 2015 | 2,611 |
+| 2016-2024 combined | 196 |
+
+Other diagnostic facts:
+- 6,540 minutes occur in full-hour gap blocks.
+- 5,839 minutes are in runs longer than 120 minutes.
+- 1,665 minutes fall on Sunday 22:00-23:59 UTC open-boundary windows.
+- Largest affected months: 2015-12 (2,489), 2013-12 (1,470), 2012-12 (1,384), and 2003-05/06/07/08.
+- The 2016-2024 portion is consistent with the previously audited approximately 195-minute 10-year gap count; the additional historical minutes are predominantly pre-2016.
+
+### Calendar correction committed; rebuild still required
+
+Official Dukascopy holiday notices document XAUUSD/XAGUSD special Christmas hours:
+- 2012: stop 18:30 GMT on 24 December; resume 23:00 GMT on 25 December.
+- 2013: stop 18:30 GMT on 24 December; resume 23:00 GMT on 25 December.
+- 2015: Gold/Silver close at 18:30 GMT on 24 December; 25 December is a closure; the same notice states all markets remain closed on 1 January 2016.
+
+Sources:
+- https://www.dukascopy.com/europe/russian/about/ournews/holiday-trading-hours-schedule/
+- https://www.dukascopy.com/europe/spanish/about/ournews/holiday-trading-hours-schedule-dbl199995
+- https://www.dukascopy.com/swiss/english/about/ournews/market-closures-on-christmas-and-new-year
+
+Four exact date-window overrides were added to `data/calendar/xauusd_documented_overrides.json` in commit `72dd2cbd8abe34e23ca470117aae7a0dc029a478`. These overrides have **not yet been validated by a rerun**. The currently running full-history MTF kernel version 1 was launched before this calendar patch and therefore uses the earlier calendar snapshot. Its outputs must not be accepted as final; after it finishes, rebuild with the patched calendar and compare gap counts, incomplete-bar counts, and derived hashes.
+
+The remaining pre-2016 Sunday-open and other gaps must be classified against raw BID/ASK rows and instrument-specific provider schedules. Do not synthesize candles, forward-fill prices, or mark unresolved gaps as scheduled closures without a dated source.
+
+## 3. Corrected full-history EMA baseline
+
+This is a diagnostic comparator, **not an ICT strategy**.
+
+- Signal: M15 EMA20/EMA50 crossover; ATR14 from actual BID M1 high/low.
+- Stop: 1.5 ATR; target: 2R.
+- Entry: next M1 open; long Ask/Bid, short Bid/Ask; stop-first same-bar rule.
+- One open position; maximum two entries per New York day.
+- Killzones: London 02:00-05:00 ET and New York AM 07:00-10:00 ET.
+- Daily realized-plus-open loss limit: -2R; flatten at 16:00 ET and at scheduled session close.
+- NFP/CPI/FOMC blackout: ±15 minutes, with explicit-only and ±30-minute sensitivities.
+- Primary spread assumption: zero-spread midpoint, matching the user's stated LiteFinance assumption; source BID/ASK is retained as a sensitivity. Commission is not modeled.
+
+### Primary zero-spread results
+
+| Slippage stress | Trades | Expectancy (R) | Profit factor | Net (R) | Max drawdown (R) |
+|---:|---:|---:|---:|---:|---:|
+| 0.00 | 3,109 | -0.02805 | 0.95704 | -87.21 | -150.79 |
+| 0.05 | 3,118 | -0.07695 | 0.88603 | -239.92 | -262.35 |
+| 0.10 | 3,122 | -0.12776 | 0.81721 | -398.88 | -420.58 |
+| 0.15 | 3,126 | -0.18040 | 0.75086 | -563.93 | -584.85 |
+| 0.20 | 3,129 | -0.21650 | 0.70876 | -677.43 | -697.67 |
+
+At zero slippage, the gap-free subset has 3,107 trades, expectancy -0.02857R, PF 0.95627, net -88.77R, and max drawdown -150.79R. Excluding gap-exposed trades does not turn the baseline profitable.
+
+### Source BID/ASK sensitivity
+
+With the source variable BID/ASK spread preserved once (no double-counting), the base scenario has 3,152 trades, expectancy -0.20960R, PF 0.70830, net -660.67R, and max drawdown -681.67R. At 0.10 price-unit slippage stress, expectancy falls to -0.29403R and PF to 0.61477.
+
+## 4. Interpretation and limitations
+
+1. The EMA baseline does not demonstrate a cost-adjusted edge, even under zero spread. Do not use it for live trading.
+2. This result does not reject ICT/price-action setups; those strategy rules have not yet been implemented and tested in this full-history run.
+3. The 10,565-minute expected-open gap count must be re-audited after the documented calendar patch. Only 1-2 baseline trades were flagged as gap-exposed, but the session calendar can also affect signal-bar eligibility.
+4. Results are R-multiples, not account-equity returns. Contract size, quantity, compounding, and broker commission were not modeled.
+5. Slippage stresses are explicit absolute-price scenarios, not broker-calibrated execution estimates.
+6. Inferred FOMC timestamps are not equivalent to explicit release times; emergency unscheduled FOMC announcements are not exhaustively listed.
+
+## 5. Current reproducibility state
+
+- Canonical raw archive remains `data/output/xauusd_all/`; raw CSVs were not changed.
+- Corrected QA runner, EMA engine, and event-blackout script were synchronized to the Deepnote execution versions and content-compared byte-for-byte.
+- Event CSV and metadata are stored under `data/calendar/`.
+- GitHub Actions has not been verified green: earlier workflow jobs had no runner assigned and no steps/logs. Do not describe CI as passing.
+- Full-history MTF build kernel version 1 was saved and started, but at the latest poll it was still RUNNING with no output files. Its result is pending.
+- No merge to `main` was performed.
