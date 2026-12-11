@@ -109,6 +109,7 @@ class FlatArchiveBacktestRunnerTests(unittest.TestCase):
             meta_path = root / "events.json"
             meta_path.write_text(json.dumps({
                 "status": "PASS_WITH_INFERRED_FOMC_TIMES",
+                "csv_sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
                 "unresolved_fomc_pages": [],
                 "bls_month_coverage": {"by_type": {
                     "NFP": {"unexplained_missing_reference_months": [], "duplicate_reference_months": [], "unexpected_reference_months": []},
@@ -118,6 +119,26 @@ class FlatArchiveBacktestRunnerTests(unittest.TestCase):
             events, meta = runner.load_event_calendar(csv_path, meta_path, ["2025-10", "2025-11", "2025-12"])
             self.assertEqual(len(events), 2)
             self.assertEqual(meta["status"], "PASS_WITH_INFERRED_FOMC_TIMES")
+            self.assertTrue(meta["csv_sha256_verified"])
+
+    def test_event_calendar_rejects_csv_hash_mismatch(self):
+        with tempfile.TemporaryDirectory(prefix="xauusd-event-hash-test-") as tmp:
+            root = Path(tmp)
+            csv_path = root / "events.csv"
+            pd.DataFrame([
+                {"event_type": "NFP", "timestamp_utc": "2025-11-20T13:30:00Z", "time_status": "EXPLICIT_BLS_TIME"},
+                {"event_type": "CPI", "timestamp_utc": "2025-12-18T13:30:00Z", "time_status": "EXPLICIT_BLS_REVISED_RELEASE_DATE"},
+            ]).to_csv(csv_path, index=False)
+            meta_path = root / "events.json"
+            meta_path.write_text(json.dumps({
+                "status": "PASS", "csv_sha256": "0" * 64, "unresolved_fomc_pages": [],
+                "bls_month_coverage": {"by_type": {
+                    "NFP": {"unexplained_missing_reference_months": [], "duplicate_reference_months": [], "unexpected_reference_months": []},
+                    "CPI": {"unexplained_missing_reference_months": [], "duplicate_reference_months": [], "unexpected_reference_months": []},
+                }},
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "CSV SHA-256"):
+                runner.load_event_calendar(csv_path, meta_path, ["2025-10", "2025-11"])
 
     def test_event_calendar_rejects_unexplained_reference_period_gap(self):
         with tempfile.TemporaryDirectory(prefix="xauusd-event-gap-test-") as tmp:
