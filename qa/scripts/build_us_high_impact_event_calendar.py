@@ -56,6 +56,24 @@ FOMC_RELEASE_TIME = re.compile(
 )
 
 
+FOR_RELEASE_AT = re.compile(
+    r"for release at\\s+(\\d{1,2}(?::\\d{2})?)\\s*(a\\.?m\\.?|p\\.?m\\.?)",
+    re.I,
+)
+UNSCHEDULED_FOMC_STATEMENTS = [
+    {
+        "date": date(2008, 1, 22),
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20080122b.htm",
+        "fallback_clock": ("8:30", "am"),
+        "time_source_url": "https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20080130.pdf",
+    },
+    {"date": date(2008, 10, 8), "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20081008a.htm"},
+    {"date": date(2020, 3, 3), "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200303a.htm"},
+    {"date": date(2020, 3, 15), "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm"},
+    {"date": date(2020, 3, 23), "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200323a.htm"},
+]
+
+
 class VisibleText(HTMLParser):
     BLOCKS = {"br", "p", "div", "pre", "tr", "li", "h1", "h2", "h3", "h4"}
 
