@@ -7,12 +7,25 @@ from scripts.build_us_high_impact_event_calendar import (
     parse_bls_schedule,
     parse_fomc_minutes,
     parse_fomc_statement_page,
+    validate_bls_month_coverage,
     visible_text,
     derive_related_fomc_events,
 )
 
 
 class EventCalendarParserTests(unittest.TestCase):
+    def test_bls_month_coverage_requires_one_nfp_and_cpi_per_month(self):
+        records = [
+            {"event_type": "NFP", "timestamp_et": "2003-05-02T08:30:00-04:00"},
+            {"event_type": "NFP", "timestamp_et": "2003-05-02T08:30:00-04:00"},
+            {"event_type": "CPI", "timestamp_et": "2003-05-14T08:30:00-04:00"},
+            {"event_type": "NFP", "timestamp_et": "2003-06-06T08:30:00-04:00"},
+        ]
+        result = validate_bls_month_coverage(records, date(2003, 5, 1), date(2003, 6, 30))
+        self.assertEqual(result["by_type"]["NFP"]["duplicate_months"], ["2003-05"])
+        self.assertEqual(result["by_type"]["CPI"]["missing_months"], ["2003-06"])
+        self.assertEqual(result["by_type"]["CPI"]["observed_months"], 1)
+
     def test_old_bls_schedule_format_and_year_rollover(self):
         html = """
         <html><body><pre>
