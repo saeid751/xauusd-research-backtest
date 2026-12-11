@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""Build a source-linked US high-impact release calendar for XAUUSD research.
+
+Sources:
+- BLS annual major-indicator schedules (NFP / Employment Situation and CPI).
+- Federal Reserve FOMC minutes, which record the statement's scheduled release time.
+
+All event times are converted from America/New_York to UTC. The script records
+unresolved FOMC pages instead of guessing a release time.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import re
+import time
+from datetime import date, datetime
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin
+from zoneinfo import ZoneInfo
+
+import requests
+
+ET = ZoneInfo("America/New_York")
+UTC = ZoneInfo("UTC")
+BLS_YEAR_URL = "https://www.bls.gov/schedule/{year}/home.htm"
+FED_YEAR_URL = "https://www.federalreserve.gov/monetarypolicy/fomchistorical{year}.htm"
+FED_CURRENT_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+MONTHS = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7,
+    "july": 7, "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12,
+    "december": 12,
+}
+MONTH_PATTERN = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?"
+OLD_DATE_TIME = re.compile(
+    rf"(?P<month>{MONTH_PATTERN})\s+(?P<day>\d{{1,2}})(?:,\s*(?P<year>20\d{{2}}))?\s+"
+    rf"(?P<hour>\d{{1,2}}:\d{{2}})\s*(?P<ampm>a\.?m\.?|p\.?m\.?)",
+    re.I,
+)
+NEW_DATE_TIME = re.compile(
+    rf"(?P<month>{MONTH_PATTERN})\s+(?P<day>\d{{1,2}}),\s*(?P<year>20\d{{2}})\s+"
+    rf"(?P<hour>\d{{1,2}}:\d{{2}})\s*(?P<ampm>a\.?m\.?|p\.?m\.?)",
+    re.I,
+)
+FOMC_MINUTES_HREF = re.compile(r"""href=["']([^"']*(?:fomcminutes\d{8}|/fomc/minutes/\d{8})\.htm(?:\?[^"']*)?)["']""", re.I)
+FOMC_DATE = re.compile(r"(?:fomcminutes|/fomc/minutes/)(\d{8})\.htm", re.I)
+FOMC_TIMING_RESEARCH_URL = "https://www.federalreserve.gov/econres/feds/files/2025048pap.pdf"
+FOMC_RELEASE_TIME = re.compile(
+    r"statement.{0,180}?to be released at\s+(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))",
+    re.I | re.S,
+)
+
+
+class VisibleText(HTMLParser):
+    BLOCKS = {"br", "p", "div", "pre", "tr", "li", "h1", "h2", "h3", "h4"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.skip_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self.skip_depth += 1
+        if not self.skip_depth and tag in self.BLOCKS:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self.skip_depth:
+            self.skip_depth -= 1
+        if not self.skip_depth and tag in ("td", "th"):
+            self.parts.append(" ")
+        if not self.skip_depth and tag in self.BLOCKS:
+            self.parts.append("\\n")
+
+    def handle_data(self, data):
+        if not self.skip_depth:
+            self.parts.append(data)
+
+    def text(self):
+        return "".join(self.parts)
+
+
+def visible_text(html: str) -> str:
+    parser = VisibleText()
+    parser.feed(html)
+    return parser.text()
+
+
+def parse_clock(hour_text: str, ampm_text: str):
+    normalized = ampm_text.lower().replace(".", "").replace(" ", "")
+    return datetime.strptime(f"{hour_text} {normalized}", "%I:%M %p").time()
+
+
+def event_timestamp(event_date: date, clock):
+    local = datetime.combine(event_date, clock).replace(tzinfo=ET)
+    return local, local.astimezone(UTC)
+
+
+def classify_bls_line(line: str):
+    lower = line.lower()
+    if "employment situation" in lower:
+        return "NFP"
+    if "consumer price index" in lower:
+        return "CPI"
+    return None
+
+
+def parse_bls_schedule(year: int, html: str, source_url: str):
+    text = visible_text(html)
+    records = []
+    current_year = year
+    previous_month = None
+    for raw_line in text.splitlines():
+        line = " ".join(raw_line.split())
+        event_type = classify_bls_line(line)
+        if not event_type:
+            continue
+        match = NEW_DATE_TIME.search(line) or OLD_DATE_TIME.search(line)
+        if not match:
+            continue
+        month_name = match.group("month").lower().rstrip(".")
+        month = MONTHS.get(month_name)
+        if month is None:
+            continue
+        day = int(match.group("day"))
+        explicit_year = match.group("year")
+        if explicit_year:
+            event_year = int(explicit_year)
+        else:
+            if previous_month is not None and previous_month >= 10 and month <= 2:
+                current_year += 1
+            event_year = current_year
+        previous_month = month
+        try:
+            event_date = date(event_year, month, day)
+            clock = parse_clock(match.group("hour"), match.group("ampm"))
+        except ValueError:
+            continue
+        local, utc = event_timestamp(event_date, clock)
+        records.append({
+            "event_type": event_type,
+            "event_name": "Employment Situation (NFP)" if event_type == "NFP" else "Consumer Price Index",
+            "timestamp_et": local.isoformat(),
+            "timestamp_utc": utc.isoformat(),
+            "source_url": source_url,
+            "time_source_url": source_url,
+            "source_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),
+            "source_family": "BLS_annual_release_schedule",
+            "time_status": "EXPLICIT_BLS_TIME",
+        })
+    return records
+
+
+def extract_minutes_urls(html: str, page_url: str):
+    return sorted({urljoin(page_url, match.group(1)) for match in FOMC_MINUTES_HREF.finditer(html)})
+
+
+def parse_fomc_minutes(html: str, source_url: str):
+    date_match = FOMC_DATE.search(source_url)
+    if not date_match:
+        return None, "NO_MEETING_DATE_IN_URL"
+    meeting_date = datetime.strptime(date_match.group(1), "%Y%m%d").date()
+    text = visible_text(html)
+    match = FOMC_RELEASE_TIME.search(text)
+    time_source_url = source_url
+    if match:
+        raw_clock = match.group(1).lower().replace(".", "").strip()
+        clock_match = re.search(r"(\d{1,2}(?::\d{2})?)\s*(am|pm)", raw_clock)
+        if not clock_match:
+            return None, "UNPARSEABLE_STATEMENT_RELEASE_TIME"
+        hour_text = clock_match.group(1)
+        if ":" not in hour_text:
+            hour_text += ":00"
+        try:
+            clock = parse_clock(hour_text, clock_match.group(2))
+        except ValueError:
+            return None, "INVALID_STATEMENT_RELEASE_TIME"
+        time_status = "EXPLICIT_MINUTES_RELEASE_TIME"
+    else:
+        # The Fed's historical research documents the regime change:
+        # pre-March-2013 statements were typically around 2:15 p.m.; from
+        # March 2013 onward, statements were consistently at 2:00 p.m.
+        # Before 2013, SEP-associated statements were often released at 12:30.
+        lower = text.lower()
+        has_sep = "summary of economic projections" in lower
+        # The statement-time regimes are date-dependent:
+        # - Before the 2011 press-briefing regime: usually 2:15 p.m.
+        # - 2011-2012 SEP/press-conference meetings: 12:30 p.m. statement.
+        # - From the March 2013 meeting: 2:00 p.m. statement.
+        # SEP meetings in 2007-2010 still used the 2:15 p.m. statement time.
+        if meeting_date >= date(2013, 3, 20):
+            clock = datetime.strptime("2:00 pm", "%I:%M %p").time()
+            time_status = "INFERRED_FED_POST_MARCH_2013_PATTERN"
+        elif date(2011, 4, 27) <= meeting_date <= date(2012, 12, 31) and has_sep:
+            clock = datetime.strptime("12:30 pm", "%I:%M %p").time()
+            time_status = "INFERRED_FED_2011_2012_SEP_STATEMENT_PATTERN"
+        else:
+            clock = datetime.strptime("2:15 pm", "%I:%M %p").time()
+            time_status = "INFERRED_FED_PRE_MARCH_2013_TYPICAL_PATTERN"
+        time_source_url = FOMC_TIMING_RESEARCH_URL
+    local, utc = event_timestamp(meeting_date, clock)
+    return {
+        "event_type": "FOMC_STATEMENT",
+        "event_name": "FOMC policy statement",
+        "timestamp_et": local.isoformat(),
+        "timestamp_utc": utc.isoformat(),
+        "source_url": source_url,
+        "time_source_url": time_source_url,
+        "source_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),
+        "source_family": "Federal_Reserve_FOMC_minutes",
+        "time_status": time_status,
+    }, None
+
+
+def derive_related_fomc_events(meeting_date: date, html: str, source_url: str):
+    """Return SEP and press-conference events not represented by the statement time.
+
+    Historical timing regimes are grounded in Federal Reserve publications:
+    2011-2012 SEP releases were separate from the statement, and press
+    conferences accompanied SEP meetings. Since March 2013, statements/SEP
+    share 14:00 ET and press conferences start at 14:30 ET. Since March 2018,
+    press conferences follow every scheduled meeting.
+    """
+    lower = visible_text(html).lower()
+    has_sep = ("summary of economic projections" in lower
+               or "projections materials" in lower
+               or meeting_date == date(2011, 4, 27))
+    timing_source = (
+        "https://www.federalreserve.gov/econres/notes/feds-notes/"
+        "questions-and-answers-the-information-content-of-the-post-fomc-meeting-press-conference-20211012.html"
+    )
+    source_hash = hashlib.sha256(html.encode("utf-8")).hexdigest()
+    rows = []
+
+    def add(event_type, event_name, clock, status):
+        local, utc = event_timestamp(meeting_date, clock)
+        rows.append({
+            "event_type": event_type,
+            "event_name": event_name,
+            "timestamp_et": local.isoformat(),
+            "timestamp_utc": utc.isoformat(),
+            "source_url": source_url,
+            "time_source_url": timing_source,
+            "source_sha256": source_hash,
+            "source_family": "Federal_Reserve_FOMC_minutes_and_timing_note",
+            "time_status": status,
+        })
+
+    if date(2011, 4, 27) <= meeting_date <= date(2012, 12, 31) and has_sep:
+        if meeting_date == date(2011, 4, 27):
+            sep_clock = datetime.strptime("2:15 pm", "%I:%M %p").time()
+            press_clock = sep_clock
+        else:
+            sep_clock = datetime.strptime("2:00 pm", "%I:%M %p").time()
+            press_clock = datetime.strptime("2:30 pm", "%I:%M %p").time()
+        add("FOMC_SEP", "Summary of Economic Projections release", sep_clock,
+            "INFERRED_FED_2011_2012_SEP_TIME")
+        add("FOMC_PRESS_CONFERENCE", "FOMC Chair press conference", press_clock,
+            "INFERRED_FED_2011_2012_PRESS_CONFERENCE_TIME")
+    elif date(2013, 3, 20) <= meeting_date < date(2018, 3, 21) and has_sep:
+        add("FOMC_PRESS_CONFERENCE", "FOMC Chair press conference",
+            datetime.strptime("2:30 pm", "%I:%M %p").time(),
+            "INFERRED_FED_POST_2013_SEP_PRESS_CONFERENCE_TIME")
+    elif meeting_date >= date(2018, 3, 21):
+        add("FOMC_PRESS_CONFERENCE", "FOMC Chair press conference",
+            datetime.strptime("2:30 pm", "%I:%M %p").time(),
+            "INFERRED_FED_POST_MARCH_2018_PRESS_CONFERENCE_TIME")
+    return rows
+
+
+def build_calendar(start_date: date, end_date: date, session=None, pause_seconds=0.05):
+    if end_date < start_date:
+        raise ValueError("end_date must be on or after start_date")
+    session = session or requests.Session()
+    session.headers.update({"User-Agent": "XAUUSD-Research-Backtest/1.0 (historical event calendar audit)"})
+    records, unresolved = [], []
+
+    for year in range(start_date.year, end_date.year + 1):
+        url = BLS_YEAR_URL.format(year=year)
+        response = session.get(url, timeout=45)
+        response.raise_for_status()
+        parsed = parse_bls_schedule(year, response.text, url)
+        records.extend(parsed)
+        time.sleep(pause_seconds)
+
+    fomc_pages = []
+    for year in range(max(2003, start_date.year), min(2020, end_date.year) + 1):
+        url = FED_YEAR_URL.format(year=year)
+        response = session.get(url, timeout=45)
+        response.raise_for_status()
+        fomc_pages.extend(extract_minutes_urls(response.text, url))
+        time.sleep(pause_seconds)
+    if end_date.year >= 2021:
+        response = session.get(FED_CURRENT_URL, timeout=45)
+        response.raise_for_status()
+        fomc_pages.extend(extract_minutes_urls(response.text, FED_CURRENT_URL))
+
+    fomc_pages = sorted(set(fomc_pages))
+    for url in fomc_pages:
+        response = session.get(url, timeout=45)
+        if response.status_code == 404:
+            unresolved.append({"source_url": url, "reason": "MINUTES_PAGE_404"})
+            continue
+        response.raise_for_status()
+        record, reason = parse_fomc_minutes(response.text, url)
+        if record:
+            records.append(record)
+            records.extend(derive_related_fomc_events(
+                datetime.fromisoformat(record["timestamp_et"]).date(), response.text, url
+            ))
+        else:
+            unresolved.append({"source_url": url, "reason": reason})
+        time.sleep(pause_seconds)
+
+    # Keep only events inside the archived candle range and de-duplicate by event type/time.
+    start_utc = datetime.combine(start_date, datetime.min.time()).replace(tzinfo=UTC)
+    end_utc = datetime.combine(end_date, datetime.max.time()).replace(tzinfo=UTC)
+    kept = []
+    seen = set()
+    for row in records:
+        ts = datetime.fromisoformat(row["timestamp_utc"])
+        if not start_utc <= ts <= end_utc:
+            continue
+        key = (row["event_type"], row["timestamp_utc"])
+        if key in seen:
+            continue
+        seen.add(key)
+        kept.append(row)
+    kept.sort(key=lambda x: (x["timestamp_utc"], x["event_type"]))
+    return kept, unresolved
+
+
+def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_date: date):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = output_dir / f"us_high_impact_events_{start_date}_{end_date}.csv"
+    json_path = output_dir / f"us_high_impact_events_{start_date}_{end_date}.json"
+    fields = ["event_type", "event_name", "timestamp_et", "timestamp_utc", "source_url",
+              "time_source_url", "source_sha256", "source_family", "time_status"]
+    with csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(records)
+    report = {
+        "status": ("BLOCKED_UNRESOLVED_FOMC_PAGES" if unresolved else
+                   "PASS_WITH_INFERRED_FOMC_TIMES" if any(x["time_status"].startswith("INFERRED_") for x in records)
+                   else "PASS"),
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
+        "total_events": len(records),
+        "counts_by_type": {},
+        "counts_by_time_status": {},
+        "unresolved_fomc_pages": unresolved,
+        "csv_file": csv_path.name,
+        "csv_sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
+        "sources": [
+            "https://www.bls.gov/bls/archived_sched.htm",
+            "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm",
+            FED_CURRENT_URL,
+            "https://www.federalreserve.gov/econres/notes/feds-notes/questions-and-answers-the-information-content-of-the-post-fomc-meeting-press-conference-20211012.html",
+        ],
+        "blackout_rule": "Exclude entries with execution/confirmation timestamp within +/-15 minutes of the event timestamp.",
+        "limitations": [
+            "FOMC statement times are explicit when recorded in minutes; otherwise a historically documented time-regime inference is flagged in time_status and linked to the Fed research source.",
+            "Inferred FOMC timestamps should be sensitivity-tested with a wider blackout window; they are not equivalent to explicit minute-level release times.",
+            "FOMC SEP releases and press-conference starts are added as separate events when their historical timing regime is documented; some timestamps are inferred and explicitly flagged.",
+            "Unscheduled emergency FOMC announcements are not exhaustively enumerated by the regular-meeting minutes crawler and require a separate exception list.",
+            "When minutes omit an exact statement release time, the script uses a clearly flagged historical time-regime inference documented by Federal Reserve research; those rows are not represented as explicit timestamps.",
+            "The event calendar contains release timestamps, not the content or surprise magnitude of the releases.",
+        ],
+    }
+    for row in records:
+        report["counts_by_type"][row["event_type"]] = report["counts_by_type"].get(row["event_type"], 0) + 1
+        report["counts_by_time_status"][row["time_status"]] = report["counts_by_time_status"].get(row["time_status"], 0) + 1
+    json_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return csv_path, json_path, report
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--start", default="2003-05-05")
+    parser.add_argument("--end", default="2026-11-30")
+    parser.add_argument("--output-dir", default="data/events")
+    args = parser.parse_args()
+    start_date = date.fromisoformat(args.start)
+    end_date = date.fromisoformat(args.end)
+    records, unresolved = build_calendar(start_date, end_date)
+    csv_path, json_path, report = write_outputs(records, unresolved, Path(args.output_dir), start_date, end_date)
+    print(json.dumps(report, indent=2))
+    print("EVENT_CALENDAR_CSV:", csv_path)
+    print("EVENT_CALENDAR_JSON:", json_path)
+    print("XAUUSD_US_HIGH_IMPACT_EVENT_CALENDAR:", report["status"])
+
+
+if __name__ == "__main__":
+    main()
