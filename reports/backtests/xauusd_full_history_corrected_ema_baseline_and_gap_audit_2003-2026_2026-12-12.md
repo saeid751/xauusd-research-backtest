@@ -111,3 +111,12 @@ With the source variable BID/ASK spread preserved once (no double-counting), the
 - GitHub Actions has not been verified green: earlier workflow jobs had no runner assigned and no steps/logs. Do not describe CI as passing.
 - Full-history MTF build kernel version 1 was saved and started, but at the latest poll it was still RUNNING with no output files. Its result is pending.
 - No merge to `main` was performed.
+
+
+## 6. Integrity-test execution notes
+
+- Added `tests/test_full_history_calendar_and_event_integrity.py` in commit `875dd977dfdf448bfc4c95ba50a69cbc2d76af7c`.
+- All three test functions in that file were executed directly in the Deepnote project using Python's `runpy` (without installing packages): archive manifest structure, event-calendar SHA/coverage, and all four documented closure windows. Result: **3/3 PASS**.
+- `pytest` itself is not installed in the Deepnote environment; no package was installed. The test functions were called directly instead.
+- GitHub Actions push and pull-request runs #820 and #821 both ended in failure. Their job records had no step details, and the log download returned BlobNotFound/404. This is not evidence that the new tests failed, but it also is not a green CI result. CI remains **UNVERIFIED**.
+- The full-history MTF kernel version 1 was last confirmed RUNNING with no output files. A subsequent status poll was rate-limited, so no later completion is claimed.
