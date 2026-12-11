@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from scripts.build_xauusd_timeframes_flat import aggregate_month, build
+from scripts.build_xauusd_timeframes_flat import aggregate_month, build, read_month
 from market_sessions import session_open_minute_series
 
 
@@ -80,6 +80,18 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             int(monthly["source_m1_count"].iloc[0]),
             int(monthly["expected_m1_count"].iloc[0]),
         )
+
+    def test_non_minute_aligned_m1_timestamp_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "XAUUSD_2025-03_M1_BID.csv"
+            ts = pd.Timestamp("2025-03-31T20:00:30Z")
+            pd.DataFrame([{
+                "timestamp": int(ts.timestamp() * 1000),
+                "open": 3000.0, "high": 3001.0, "low": 2999.0,
+                "close": 3000.5, "volume": 0.0,
+            }]).to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "minute-aligned"):
+                read_month(path, pd.Timestamp("2025-03-01T00:00:00Z"))
 
 
 if __name__ == "__main__":
