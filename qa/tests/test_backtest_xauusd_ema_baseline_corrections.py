@@ -155,8 +155,8 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
 
     def test_scheduled_early_session_close_flattens_at_last_open_bar_close(self):
         index = pd.DatetimeIndex([
-            "2015-11-27T18:43:00Z",
-            "2015-11-27T18:44:00Z",
+            "2015-11-27T14:30:00Z",
+            "2015-11-27T14:31:00Z",
             "2015-11-29T23:00:00Z",
         ])
         bid, ask = self.make_quotes(index)
