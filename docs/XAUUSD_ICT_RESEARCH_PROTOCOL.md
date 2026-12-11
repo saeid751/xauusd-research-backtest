@@ -69,7 +69,7 @@ The prepared first-pass full-history ICT kernel uses zero-spread midpoint for al
 - Keep BID and ASK separate; never add spread twice.
 - Use the dated XAUUSD session calendar, including the four documented 2012-2016 provider closure overrides.
 - No synthetic bars, forward-filled prices, or gap repairs.
-- Record expected-open missing minutes and flag trades that touch quarantined gaps. Clamp the gap-audit start to the first observed M1 timestamp in the partial first month (2003-05-05), so pre-archive minutes are not mislabeled as data loss; retain the exclusive requested end so trailing expected-open gaps remain visible.
+- Record expected-open missing minutes and flag trades that touch quarantined gaps. Clamp the gap-audit start to the first observed M1 timestamp in the partial first month (2003-05-05), so pre-archive minutes are not mislabeled as data loss; retain the exclusive requested end so trailing expected-open gaps remain visible. Also run `gap_report` on observed session rows to separate calendar-classified closures from `UNCLASSIFIED` gaps; all missing expected-open minutes remain quarantined even when a separate closure classifier identifies a possible calendar mismatch.
 - Use only complete M15/H1 bars for signals.
 - Partial December 2026 is excluded; the full-month archive ends 2026-11.
 
