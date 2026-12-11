@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from qa.scripts.backtest_xauusd_ict_research import select_cost_stress_candidates
 from qa.scripts.analyze_xauusd_ict_robustness import (
     analyze_report,
     bootstrap_expectancy_ci,
@@ -61,6 +62,26 @@ def test_wfe_is_null_when_in_sample_mean_is_not_positive():
     assert walk_forward_efficiency(pd.Series([1.0, 1.0]), pd.Series([0.5, 1.5])) == 1.0
 
 
+
+def test_cost_stress_selection_uses_dev_validation_and_excludes_lockbox():
+    def ledger(dev_r, lock_r, gap_exposed_dev=False):
+        return pd.DataFrame({
+            "entry_time": pd.to_datetime([
+                "2018-01-03T12:00:00Z",
+                "2025-01-03T12:00:00Z",
+            ], utc=True),
+            "r_multiple": [dev_r, lock_r],
+            "gap_exposed": [gap_exposed_dev, False],
+        })
+
+    selected = select_cost_stress_candidates({
+        "dev_winner": ledger(0.8, 0.1),
+        "dev_second": ledger(0.4, 0.2),
+        "lockbox_leak": ledger(50.0, 100.0, gap_exposed_dev=True),
+    })
+    assert [name for name, _ in selected] == ["dev_winner", "dev_second"]
+    assert selected[0][1] == 0.8
+
 def test_analyze_report_integration_uses_lockbox_and_keeps_cost_gate_pending():
     import json
     import tempfile
@@ -94,6 +115,12 @@ def test_analyze_report_integration_uses_lockbox_and_keeps_cost_gate_pending():
                 "candidate_a": {"trade_ledger": "candidate_a.csv"},
                 "candidate_b": {"trade_ledger": "candidate_b.csv"},
             },
+            "top_two_cost_sensitivity": {
+                "candidate_a": {
+                    "slippage_0_05": {"period_metrics": {"lockbox_2025_2026": {"gap_free": {"expectancy_r": 0.10, "profit_factor": 1.2, "trades": 322}}}},
+                    "slippage_0_10": {"period_metrics": {"lockbox_2025_2026": {"gap_free": {"expectancy_r": 0.08, "profit_factor": 1.15, "trades": 322}}}},
+                }
+            },
         }
         report_path = root / "report.json"
         report_path.write_text(json.dumps(report), encoding="utf-8")
@@ -101,4 +128,5 @@ def test_analyze_report_integration_uses_lockbox_and_keeps_cost_gate_pending():
         assert result["status"] == "COMPLETED_ROBUSTNESS_DIAGNOSTICS"
         assert result["methodology"]["pbo_splits"]["splits"] == 70
         assert result["strategies"]["candidate_a"]["lockbox_gap_free"]["trades"] == 322
-        assert result["strategies"]["candidate_a"]["cost_adjusted_lockbox_gate"].startswith("PENDING")
+        assert result["strategies"]["candidate_a"]["cost_adjusted_lockbox_gate"]["status"] == "PASS"
+        assert result["strategies"]["candidate_b"]["cost_adjusted_lockbox_gate"]["status"] == "PENDING"
