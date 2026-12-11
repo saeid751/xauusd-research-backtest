@@ -22,6 +22,12 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         )
         return frame.copy(), frame.copy()
 
+    def test_naive_m1_timestamps_are_rejected(self):
+        index = pd.date_range("2025-01-06T00:00:00", periods=30, freq="1min")
+        bid, ask = self.make_quotes(index)
+        with self.assertRaisesRegex(ValueError, "timezone-aware UTC"):
+            make_signals(bid, ask)
+
     def test_m15_atr_uses_real_m1_high_low_not_close_sequence(self):
         index = pd.date_range("2025-01-06T00:00:00Z", periods=60 * 15, freq="1min")
         bid, ask = self.make_quotes(
