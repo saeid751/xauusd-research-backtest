@@ -4,7 +4,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from scripts.build_xauusd_timeframes_flat import aggregate_month, build, read_month
+from scripts.build_xauusd_timeframes_flat import (
+    aggregate_month, build, load_complete_bars, read_month,
+)
 from market_sessions import session_open_minute_series
 
 
@@ -25,7 +27,14 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                     }]).to_csv(root / f"XAUUSD_{month}_M1_{side}.csv", index=False)
 
             result = build(root, "2025-03", "2025-05")
-            self.assertEqual(result["status"], "PASS", {"missing": result["missing_source_files"], "errors": result["errors"], "months": result["months"]})
+            self.assertEqual(result["status"], "PASS_WITH_INCOMPLETE_BARS",
+                             {"missing": result["missing_source_files"], "errors": result["errors"], "months": result["months"]})
+            self.assertGreater(result["total_incomplete_bars"], 0)
+            self.assertGreater(result["total_complete_bars"], 0)
+            self.assertAlmostEqual(
+                result["complete_bar_ratio"],
+                result["total_complete_bars"] / result["total_output_bars"],
+            )
             self.assertEqual(result["source_file_count"], 4)
             self.assertEqual(result["output_file_count"], 30)
 
@@ -42,10 +51,20 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                 self.assertEqual(int(missing_bin["source_m1_count"]), 0)
                 self.assertFalse(bool(missing_bin["is_complete"]))
                 self.assertTrue(pd.isna(missing_bin["open"]))
+                complete = load_complete_bars(root / f"XAUUSD_2025-03_M5_{side}.parquet")
+                self.assertNotIn(pd.Timestamp("2025-03-31T20:05:00Z"), complete.index)
+                self.assertTrue(complete["is_complete"].all())
 
                 mn1 = pd.read_parquet(root / f"XAUUSD_2025-03_MN1_{side}.parquet")
                 self.assertEqual(len(mn1), 1)
                 self.assertFalse(bool(mn1["is_complete"].iloc[0]))
+
+    def test_complete_loader_rejects_files_without_completeness_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "missing_metadata.parquet"
+            pd.DataFrame({"open": [1.0], "high": [1.0], "low": [1.0], "close": [1.0]}).to_parquet(path)
+            with self.assertRaisesRegex(ValueError, "missing completeness fields"):
+                load_complete_bars(path)
 
     def test_missing_month_side_blocks_manifest_and_keeps_expected_week_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
