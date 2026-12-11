@@ -172,32 +172,45 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
                 # Exit is executed on the opposite quote side. A stop gap fills
                 # at the worse opening quote; a target limit is conservatively
                 # filled at its limit, not at a more favorable gap-open.
+                if daily_loss_limit_r is not None:
+                    remaining_r = max(0.0, abs(daily_loss_limit_r) + daily_r.get(day, 0.0))
+                    position["daily_stop"] = position["entry_price"] - side * remaining_r * position["risk_per_unit"]
+                daily_stop = position.get("daily_stop")
+                daily_stop_active = daily_stop is not None and (
+                    (side == 1 and daily_stop > position["stop"]) or
+                    (side == -1 and daily_stop < position["stop"])
+                )
+                effective_stop = (
+                    max(position["stop"], daily_stop) if side == 1 and daily_stop is not None
+                    else min(position["stop"], daily_stop) if side == -1 and daily_stop is not None
+                    else position["stop"]
+                )
                 if side == 1:
                     opening = b_open[i]
-                    if opening <= position["stop"]:
-                        reason, raw_exit = "stop_gap", opening
+                    if opening <= effective_stop:
+                        reason, raw_exit = ("daily_loss_gap" if daily_stop_active else "stop_gap"), opening
                     elif opening >= position["target"]:
                         reason, raw_exit = "target", position["target"]
                     else:
-                        stop_hit = b_low[i] <= position["stop"]
+                        stop_hit = b_low[i] <= effective_stop
                         target_hit = b_high[i] >= position["target"]
                         if stop_hit or target_hit:
-                            reason = "stop" if stop_hit else "target"
-                            raw_exit = position["stop"] if stop_hit else position["target"]
+                            reason = ("daily_loss_stop" if daily_stop_active else "stop") if stop_hit else "target"
+                            raw_exit = effective_stop if stop_hit else position["target"]
                         else:
                             reason = None
                 else:
                     opening = a_open[i]
-                    if opening >= position["stop"]:
-                        reason, raw_exit = "stop_gap", opening
+                    if opening >= effective_stop:
+                        reason, raw_exit = ("daily_loss_gap" if daily_stop_active else "stop_gap"), opening
                     elif opening <= position["target"]:
                         reason, raw_exit = "target", position["target"]
                     else:
-                        stop_hit = a_high[i] >= position["stop"]
+                        stop_hit = a_high[i] >= effective_stop
                         target_hit = a_low[i] <= position["target"]
                         if stop_hit or target_hit:
-                            reason = "stop" if stop_hit else "target"
-                            raw_exit = position["stop"] if stop_hit else position["target"]
+                            reason = ("daily_loss_stop" if daily_stop_active else "stop") if stop_hit else "target"
+                            raw_exit = effective_stop if stop_hit else position["target"]
                         else:
                             reason = None
                 if reason is not None:
@@ -228,21 +241,33 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
         risk = stop_atr * atr
         stop = entry - risk * side
         target = entry + risk * target_r * side
+        daily_stop = None
+        if daily_loss_limit_r is not None:
+            remaining_r = max(0.0, abs(daily_loss_limit_r) + daily_r.get(day, 0.0))
+            daily_stop = entry - side * remaining_r * risk
         position = {
             "side": side, "entry_time": ts.isoformat(), "entry_price": entry,
             "stop": stop, "target": target, "risk_per_unit": risk,
+            "daily_stop": daily_stop,
             "signal_bar": (ts - pd.Timedelta(minutes=15)).isoformat(), "atr": atr,
         }
         day_counts[day] = day_counts.get(day, 0) + 1
 
-        # Evaluate the entry M1 candle after its open; stop-first if ambiguous.
+        # Evaluate the entry M1 candle after its open; daily stop and trade
+        # stop are combined, and stop-first applies if both stop and target hit.
+        daily_stop_active = daily_stop is not None and (
+            (side == 1 and daily_stop > stop) or (side == -1 and daily_stop < stop)
+        )
+        effective_stop = max(stop, daily_stop) if side == 1 and daily_stop is not None else (
+            min(stop, daily_stop) if side == -1 and daily_stop is not None else stop
+        )
         if side == 1:
-            stop_hit, target_hit = b_low[i] <= stop, b_high[i] >= target
+            stop_hit, target_hit = b_low[i] <= effective_stop, b_high[i] >= target
         else:
-            stop_hit, target_hit = a_high[i] >= stop, a_low[i] <= target
+            stop_hit, target_hit = a_high[i] >= effective_stop, a_low[i] <= target
         if stop_hit or target_hit:
-            reason = "stop" if stop_hit else "target"
-            raw_exit = stop if stop_hit else target
+            reason = ("daily_loss_stop" if daily_stop_active else "stop") if stop_hit else "target"
+            raw_exit = effective_stop if stop_hit else target
             finish(position, ts, float(raw_exit), reason, slippage)
             position = None
 
