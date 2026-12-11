@@ -113,3 +113,54 @@ def test_m15_builder_drops_partial_bars_without_filling() -> None:
     assert pd.Timestamp("2025-01-06T01:15:00Z") not in bars.index
     assert bars.index.is_monotonic_increasing
     assert not bars.index.has_duplicates
+
+
+def test_retest_combo_requires_prior_same_direction_mss() -> None:
+    from backtest_xauusd_ict_research import combine_retest_after_mss
+
+    bars = _bars(12)
+    close_times = bars.index + pd.Timedelta(minutes=15)
+    retest = pd.DataFrame(
+        {"signal": [1], "atr": [1.0], "stop_price": [90.0]},
+        index=pd.DatetimeIndex([close_times[9]]),
+    )
+    prior_mss = pd.DataFrame(
+        {"signal": [1], "atr": [1.0], "stop_price": [80.0]},
+        index=pd.DatetimeIndex([close_times[7]]),
+    )
+    combined = combine_retest_after_mss(retest, prior_mss, bars)
+    assert len(combined) == 1
+    assert combined.iloc[0]["signal"] == 1
+    assert combined.iloc[0]["stop_price"] == 90.0
+
+    opposite_mss = prior_mss.copy()
+    opposite_mss["signal"] = -1
+    assert combine_retest_after_mss(retest, opposite_mss, bars).empty
+
+    same_bar_mss = prior_mss.copy()
+    same_bar_mss.index = pd.DatetimeIndex([close_times[9]])
+    assert combine_retest_after_mss(retest, same_bar_mss, bars).empty
+
+
+def test_h1_bias_filter_uses_completed_hour_bars() -> None:
+    from backtest_xauusd_ict_research import h1_bias_filter
+
+    index = pd.date_range("2025-01-06T00:00:00Z", periods=80 * 60, freq="min")
+    close = np.linspace(100.0, 180.0, len(index))
+    bid = pd.DataFrame(
+        {"open": close, "high": close + 0.1, "low": close - 0.1,
+         "close": close, "volume": 1.0},
+        index=index,
+    )
+    times = pd.DatetimeIndex([
+        index[60 * 60 - 1] + pd.Timedelta(minutes=1),
+        index[70 * 60 - 1] + pd.Timedelta(minutes=1),
+    ])
+    signals = pd.DataFrame(
+        {"signal": [1, -1], "atr": [1.0, 1.0], "stop_price": [99.0, 181.0]},
+        index=times,
+    )
+    filtered = h1_bias_filter(signals, bid)
+    assert len(filtered) == 1
+    assert filtered.iloc[0]["signal"] == 1
+    assert filtered.index[0] == times[0]
