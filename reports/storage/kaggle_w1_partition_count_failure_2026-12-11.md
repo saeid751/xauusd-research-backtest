@@ -36,3 +36,12 @@ The corrected notebook source was read back from the Deepnote workspace and the 
 ## Acceptance gate
 
 Do not mark the 10Y/21M archive BACKTEST_READY until the corrected private CPU-only Kaggle run completes, all 14 flat BID/ASK timeframe outputs (M5/M15/H1/H4/D1/W1/MN1) are present and read-back/hash verified, and both 10Y and 21M baseline reports plus trade ledgers are persisted. Preserve the 195 expected-open 10Y M1 gaps as explicit exclusions; 21M must retain zero expected-open M1 gaps.
+
+
+## Latest session-cap check — 2026-12-11
+
+A fresh read-only Kaggle session-status query from the connected Deepnote workspace returned:
+- `xauusd-10y-21m-flat-archive-backtest-ready`: `RUNNING`.
+- `xauusd-full-history-research`: `COMPLETE`.
+
+A subsequent save attempt against the existing 10Y/21M kernel returned HTTP 200 with the API-level error `Maximum batch CPU session count of 1 reached.` (no new version number). Thus the 10Y/21M kernel still occupies Kaggle's single available batch CPU session; a second build cannot be started until that session releases. The earlier run output includes the W1 assertion traceback, but the latest status endpoint still reports RUNNING. Do not start duplicate sessions or stop it without first confirming its current output/status. The corrected notebook source remains saved in the Deepnote execution block; a new Kaggle version has not been confirmed.
