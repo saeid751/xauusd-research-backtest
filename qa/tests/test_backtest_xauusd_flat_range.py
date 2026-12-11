@@ -158,9 +158,16 @@ class FlatArchiveBacktestRunnerTests(unittest.TestCase):
             self.assertEqual(report["event_calendar"]["status"], "PASS")
             self.assertFalse(report["parameters"]["risk_fraction_applied"])
             self.assertTrue((out_dir / "test_2025_01_corrected_ema_baseline.json").is_file())
-            self.assertTrue((out_dir / "test_2025_01_trades_base.csv").is_file())
-            self.assertTrue((out_dir / "test_2025_01_trades_slippage_0_10.csv").is_file())
-            self.assertTrue((out_dir / "test_2025_01_trades_slippage_0_20.csv").is_file())
+            self.assertTrue(report["scenarios"]["zero_spread_all_events_15m"]["base"]["zero_spread"])
+            self.assertFalse(report["scenarios"]["source_bid_ask_all_events_15m"]["base"]["zero_spread"])
+            self.assertEqual(
+                report["execution_spread_assumption"]["primary"],
+                "zero_spread_midpoint (user-stated LiteFinance spread assumption)",
+            )
+            self.assertTrue((out_dir / "test_2025_01_trades_zero_spread_base.csv").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_zero_spread_slippage_0_10.csv").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_zero_spread_slippage_0_20.csv").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_source_bid_ask_base.csv").is_file())
 
 
 if __name__ == "__main__":
