@@ -13,7 +13,7 @@ Canonical source: private Kaggle dataset `kbpl751/xauusd-historical-archive-2026
 Evidence from the full-history Kaggle audit and `qa/kaggle_timeframe_audit/m1_gap_audit_summary_trimmed.json`:
 
 - 283 monthly source partitions, 2003-05 through 2026-11.
-- 566 raw M1 CSVs: 283 BID + 283 ASK.
+- 566 raw M1 CSVs: 283 BID + 283 ASK; canonical GitHub manifest totals 10,364,649 rows per side (20,729,298 combined) and 1,141,732,660 raw CSV bytes.
 - Kaggle transfer manifest: 697 source files, 1,254,594,690 bytes.
 - Kaggle inventory and transfer manifest matched names and sizes; the saved remote-verification record explicitly says SHA-256 content verification was not requested. Do not describe the transfer as byte-for-byte SHA verified.
 - Raw M1 rows: 10,364,649 per side.
