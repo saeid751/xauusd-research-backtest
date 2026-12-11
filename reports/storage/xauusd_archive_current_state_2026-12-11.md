@@ -41,8 +41,8 @@ Only the 112,713-byte transfer manifest was downloaded for this comparison; the 
 The 566 complete-month M1 entries in the Kaggle transfer manifest match the GitHub `manifest.csv` in filename, byte size and SHA-256: **566/566, zero mismatches**.
 
 Independent full-content verification is also recorded in draft PR #21 (`fix/kaggle-remote-verification-only`): the private Kaggle CPU notebook hashed all 697 mounted source files (1,254,594,690 bytes) against `TRANSFER_MANIFEST.json` in 41.439 seconds; 697/697 matched, zero missing/extra/size/hash mismatches. The report is:
-- `reports/storage/kaggle_full_sha256_verification_2026-12-11.json`
-- `reports/storage/kaggle_notebook_runtime_verification_2026-12-11.json`
+- [Full SHA-256 verification report](https://github.com/saeid751/xauusd-research-backtest/blob/fix/kaggle-remote-verification-only/reports/storage/kaggle_full_sha256_verification_2026-12-11.json)
+- [Kaggle runtime verification report](https://github.com/saeid751/xauusd-research-backtest/blob/fix/kaggle-remote-verification-only/reports/storage/kaggle_notebook_runtime_verification_2026-12-11.json)
 
 December 2026 partial data is separate from the complete archive. The remote verification PR records a QC FAIL for five ASK-only timestamps. Those partial files are excluded from the 120M and 21M backtest windows.
 
