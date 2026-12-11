@@ -268,7 +268,10 @@ def main() -> int:
     ap.add_argument("--stop-atr", type=float, default=1.5)
     ap.add_argument("--target-r", type=float, default=2.0)
     ap.add_argument("--max-trades-per-day", type=int, default=2)
+    ap.add_argument("--event-calendar", type=Path, default=None,
+                    help="optional official BLS/FOMC event calendar CSV")
     args = ap.parse_args()
+    events = pd.read_csv(args.event_calendar) if args.event_calendar else None
 
     start_ts = pd.Timestamp(args.start, tz="UTC")
     end_ts = pd.Timestamp(args.end, tz="UTC")
@@ -338,7 +341,8 @@ def main() -> int:
         t = simulate(bid_aligned, ask_aligned, signals, risk_fraction=args.risk_fraction,
                      stop_atr=args.stop_atr, target_r=args.target_r,
                      max_trades_per_day=args.max_trades_per_day, slippage=slip,
-                     flat_time_et="16:00", daily_loss_limit_r=2.0)
+                     flat_time_et="16:00", daily_loss_limit_r=2.0,
+                     events=events, event_blackout_minutes=15, include_inferred_events=True)
         scenarios[name] = metrics(t)
         if name == "base":
             trades_base = t
@@ -397,11 +401,16 @@ def main() -> int:
             "flat_time_et": "16:00",
             "daily_loss_limit_r": 2.0,
             "risk_fraction_used_for_sizing": False,
+            "event_calendar": str(args.event_calendar) if args.event_calendar else None,
+            "event_count": len(events) if events is not None else 0,
+            "event_blackout_minutes": 15 if events is not None else None,
+            "includes_inferred_fomc_times": True if events is not None else None,
         },
         "scenarios": scenarios,
         "limitations": [
             "Baseline comparator only, not an ICT setup.",
-            "No economic-news blackout, commissions or broker-specific slippage calibration.",
+            "No event blackout is applied when --event-calendar is omitted; inferred FOMC times require sensitivity testing.",
+            "No commissions or broker-specific slippage calibration.",
             "Results depend on input data validity; unverified months must not be presented as real.",
         ],
     }
