@@ -52,6 +52,30 @@ class FlatArchiveBacktestRunnerTests(unittest.TestCase):
              "end_utc": "2025-01-02T12:04:00+00:00", "minutes": 1},
         ])
 
+    def test_gap_exposure_flags_only_trades_crossing_missing_expected_minutes(self):
+        trades = pd.DataFrame({
+            "entry_time": [
+                "2025-01-06T09:59:00Z",
+                "2025-01-06T10:02:00Z",
+                "2025-01-06T11:59:00Z",
+            ],
+            "exit_time": [
+                "2025-01-06T10:01:00Z",
+                "2025-01-06T11:59:00Z",
+                "2025-01-06T12:00:00Z",
+            ],
+            "r_multiple": [-1.0, 2.0, -0.5],
+        })
+        missing = pd.DatetimeIndex([
+            "2025-01-06T10:00:00Z",
+            "2025-01-06T10:01:00Z",
+            "2025-01-06T12:00:00Z",
+        ])
+        out = runner.annotate_gap_exposure(trades, missing)
+        self.assertEqual(out["gap_exposed"].tolist(), [True, False, True])
+        self.assertEqual(out["gap_exposed_missing_minutes"].tolist(), [2, 0, 1])
+        self.assertEqual(int((~out["gap_exposed"]).sum()), 1)
+
     def test_flat_range_runner_end_to_end_with_certified_event_calendar(self):
         with tempfile.TemporaryDirectory(prefix="xauusd-flat-runner-test-") as tmp:
             tmp_path = Path(tmp)
