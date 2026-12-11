@@ -77,12 +77,13 @@ Added `scripts/build_xauusd_timeframes_flat.py` and `tests/test_build_xauusd_tim
 
 ### Executed validation
 
-- Deepnote full repository suite `04d95e9b-f629-46fe-8f20-f5db43e9b341`: **PASS**, compileall exit 0; **98 tests / 0 failures / 0 errors** (20.822 seconds). One test intentionally logs a no-data ASK case; suite exit is 0.
-- Real March 2025 sample run `718a1266-5984-4473-9359-c100a2d75b13`: **PASS** using the final builder version; 2 source files, 16 flat Parquet outputs, no missing files/errors. Every output SHA-256 was independently recomputed and matched the manifest; every Parquet was reopened and checked for row count, monotonicity and uniqueness. Both BID and ASK MN1 bars were marked complete.
+- Final-code Deepnote full repository suite `4eb41c6a-cc71-45f1-900d-943abfcc03ab`: **PASS**, compileall exit 0; **98 tests / 0 failures / 0 errors** (21.544 seconds). One test intentionally logs a no-data ASK case; suite exit is 0.
+- Final metadata-enabled March 2025 sample run `d8f6883b-ed91-41b6-8024-b7c4b640ef1f`: **PASS** using the final builder version; 2 source files, 16 flat Parquet outputs, no missing files/errors. Every output SHA-256 was independently recomputed and matched the manifest; every Parquet was reopened and checked for row count, monotonicity and uniqueness. Both BID and ASK MN1 bars were marked complete.
+- The sample manifest records builder SHA-256 `479760d6ec677ed13c4badaecc92d600815e07f8310f4cbfc365d27318f4a468`, source commit `48db276865797bc8a4b77ae3333ce69fd3a3b61f`, Python 3.13.18, pandas 2.2.3, NumPy 2.4.6 and PyArrow 24.0.0.
 - Source SHA-256: BID `d9c7caf94c5362af84f8964a444606d5e4c039a1af5f6099df4852f1eb74b3f5`; ASK `d13e19c1a5cb0e2d72f0bb554acba855a967f2b8f3791818f9b64821f98fc123`.
 - Sample outputs were isolated under `data/sample_month/derived_v2` in Deepnote, not added to the canonical archive or GitHub.
 - Full build command and file layout are documented in `docs/TIMEFRAME_BUILD_GUIDE.md`.
-- GitHub Actions run `48712874010` failed before any step started: both matrix jobs have no runner ID/steps and no logs. This is the same runner-startup failure seen in earlier attempts; it is not evidence of a Python test failure. Deepnote's independent full-suite run is the executed test evidence.
+- Latest GitHub Actions run `48713389815` (for builder commit `48db276865797bc8a4b77ae3333ce69fd3a3b61f`) failed before any step started; both matrix jobs had no runner ID/steps or logs. Earlier run `48712874010` had the same failure: both matrix jobs have no runner ID/steps and no logs. This is the same runner-startup failure seen in earlier attempts; it is not evidence of a Python test failure. Deepnote's independent full-suite run is the executed test evidence.
 
 ### Remaining certification gate
 
