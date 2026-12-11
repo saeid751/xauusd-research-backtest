@@ -120,3 +120,12 @@ With the source variable BID/ASK spread preserved once (no double-counting), the
 - `pytest` itself is not installed in the Deepnote environment; no package was installed. The test functions were called directly instead.
 - GitHub Actions push and pull-request runs #820 and #821 both ended in failure. Their job records had no step details, and the log download returned BlobNotFound/404. This is not evidence that the new tests failed, but it also is not a green CI result. CI remains **UNVERIFIED**.
 - The full-history MTF kernel version 1 was last confirmed RUNNING with no output files. A subsequent status poll was rate-limited, so no later completion is claimed.
+
+
+## 7. ICT research code prepared
+
+- Added `qa/scripts/backtest_xauusd_ict_research.py` with nine fixed ICT-inspired candidates and no parameter optimization in the first pass.
+- Added per-signal structural stop support to the execution engine. A valid structural stop is measured from actual next-M1 entry price and clamped to 0.5-2.0 ATR; missing or wrong-side stops use the existing ATR fallback. The EMA baseline has no `stop_price` column and therefore retains its previous 1.5 ATR behavior.
+- The ICT runner compiles successfully in Deepnote. Its five synthetic tests (FVG retest, liquidity sweep, sweep-to-MSS, OB retest, and complete-M15/no-fill behavior) all passed: **5/5 PASS**.
+- The full-history integrity test file now contains five functions, including structural-stop and simulator-integration checks. The original three archive/calendar/event checks were previously executed directly; a new run of all five after the stop-engine extension was rate-limited and remains pending.
+- No full-history ICT trades or performance claims are reported yet. The 283-month run must follow the calendar/MTF certification.
