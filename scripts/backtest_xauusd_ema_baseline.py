@@ -305,24 +305,31 @@ def metrics(trades):
             "median_r":float(r.median()),"average_hold_minutes":float(
                 (pd.to_datetime(trades["exit_time"])-pd.to_datetime(trades["entry_time"])).dt.total_seconds().mean()/60)}
 
-def run_backtest(bundle:Path, output:Path):
+def run_backtest(bundle:Path, output:Path, event_calendar:Path|None=None):
     output.parent.mkdir(parents=True,exist_ok=True)
     manifest,bid,ask=load_bundle(bundle)
     signals=make_signals(bid,ask)
+    events=pd.read_csv(event_calendar) if event_calendar else None
     scenarios={}
     for name,slip in (("base",0.0),("slippage_0_05",0.05),("slippage_0_10",0.10)):
-        trades=simulate(bid,ask,signals,slippage=slip,flat_time_et="16:00",daily_loss_limit_r=2.0)
+        trades=simulate(bid,ask,signals,slippage=slip,flat_time_et="16:00",daily_loss_limit_r=2.0,
+                        events=events,event_blackout_minutes=15,include_inferred_events=True)
         scenarios[name]=metrics(trades)
         if name=="base": trades.to_csv(output.with_suffix(".trades.csv"),index=False)
     report={"status":"COMPLETED","strategy":"M15 EMA20/EMA50 crossover, ATR14 stop 1.5x, target 2R",
             "execution":"next M1 open; long Ask/Bid, short Bid/Ask; SL-first; no synthetic bars",
-            "filters":"New York London/NY killzones; max 2 entries per NY day; one open position; flatten at 16:00 ET; stop new entries after daily realized loss reaches -2R",
-            "risk_model":"0.5% nominal risk per trade; results reported in R, no account compounding",
+            "filters":"New York London/NY killzones; max 2 entries per NY day; one open position; flatten at 16:00 ET; enforce -2R daily realized+open loss limit; event blackout +/-15m when calendar supplied",
+            "risk_model":"R-normalized results; 0.5% is a nominal research assumption only and is not used for position sizing; no account-return or compounding claim",
             "dataset":{"start":manifest.get("start"),"end_exclusive":manifest.get("end_exclusive"),
                        "bundle_status":manifest.get("status"),"bid_rows":len(bid),"ask_rows":len(ask)},
+            "event_calendar":{"path":str(event_calendar) if event_calendar else None,
+                              "event_count":len(events) if events is not None else 0,
+                              "blackout_minutes":15 if events is not None else None,
+                              "includes_inferred_fomc_times":True if events is not None else None},
             "scenarios":scenarios,
             "limitations":["One-year sample only; not sufficient to establish robust edge.",
-                           "No economic-news blackout, commissions or broker-specific slippage calibration.",
+                           "No economic-news blackout is applied when --event-calendar is omitted; inferred FOMC timestamps require sensitivity testing.",
+                           "No commissions or broker-specific slippage calibration.",
                            "EMA crossover is a baseline comparator, not an ICT setup.",
                            "risk_fraction is not used to calculate contract quantity or account returns."]}
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -332,5 +339,6 @@ def run_backtest(bundle:Path, output:Path):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--bundle",type=Path,required=True); p.add_argument("--output",type=Path,required=True)
-    a=p.parse_args(); result=run_backtest(a.bundle,a.output); print(json.dumps(result,indent=2,allow_nan=False))
+    p.add_argument("--event-calendar",type=Path,default=None)
+    a=p.parse_args(); result=run_backtest(a.bundle,a.output,a.event_calendar); print(json.dumps(result,indent=2,allow_nan=False))
 if __name__=="__main__": main()
