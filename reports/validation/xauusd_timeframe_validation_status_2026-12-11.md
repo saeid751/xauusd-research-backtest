@@ -73,18 +73,18 @@ Added `scripts/build_xauusd_timeframes_flat.py` and `tests/test_build_xauusd_tim
 - Writes M5/M15/H1/H4/D1/MN1 outputs and stitched W1 outputs as flat Parquet files in the chosen output directory; raw M1 CSVs remain untouched.
 - W1 bins are stitched across month boundaries and assigned to the month of the Monday label. The first/last archive-edge weekly bars remain incomplete.
 - Missing expected intraday bars are retained with null OHLC and `is_complete=false`, not silently dropped or filled.
-- Checks BID/ASK timestamp alignment per month, source-row conservation, OHLCV invariants, expected-vs-source counts, Parquet read-back, and SHA-256 for each output.
+- Checks minute-aligned, ordered and unique source timestamps; BID/ASK timestamp alignment per month; source-row conservation; OHLCV invariants; expected-vs-source counts; Parquet read-back; and SHA-256 for each output.
 - Out-of-range partial December 2026 source files are ignored by the specified completed-month range 2003-05 through 2026-11.
 
 ### Executed validation
 
-- Final-code Deepnote full repository suite `4eb41c6a-cc71-45f1-900d-943abfcc03ab`: **PASS**, compileall exit 0; **98 tests / 0 failures / 0 errors** (21.544 seconds). One test intentionally logs a no-data ASK case; suite exit is 0.
-- Final metadata-enabled March 2025 sample run `d8f6883b-ed91-41b6-8024-b7c4b640ef1f`: **PASS** using the final builder version; 2 source files, 16 flat Parquet outputs, no missing files/errors. Every output SHA-256 was independently recomputed and matched the manifest; every Parquet was reopened and checked for row count, monotonicity and uniqueness. Both BID and ASK MN1 bars were marked complete.
-- The sample manifest records builder SHA-256 `479760d6ec677ed13c4badaecc92d600815e07f8310f4cbfc365d27318f4a468`, source commit `48db276865797bc8a4b77ae3333ce69fd3a3b61f`, Python 3.13.18, pandas 2.2.3, NumPy 2.4.6 and PyArrow 24.0.0.
+- Final-code Deepnote full repository suite `6057cc44-624c-4f2f-8d52-5a0bdaf3f2a0`: **PASS**, compileall exit 0; **99 tests / 0 failures / 0 errors** (22.631 seconds), including rejection of non-minute-aligned M1 timestamps. One test intentionally logs a no-data ASK case; suite exit is 0.
+- Final metadata-enabled, minute-alignment-checked March 2025 sample run `7ddbe2f4-47eb-4168-9a8e-bd5d9e56b43d`: **PASS** using the final builder version; 2 source files, 16 flat Parquet outputs, no missing files/errors. Every output SHA-256 was independently recomputed and matched the manifest; every Parquet was reopened and checked for row count, monotonicity and uniqueness. Both BID and ASK MN1 bars were marked complete.
+- The sample manifest records builder SHA-256 `32bf85db488fd4f6d604bbc1e5b1b5b7c73c583deead18d7490968377280f9c6`, source commit `8db1cf7fac32208983c3ca9351316189cf1a80ee`, Python 3.13.18, pandas 2.2.3, NumPy 2.4.6 and PyArrow 24.0.0.
 - Source SHA-256: BID `d9c7caf94c5362af84f8964a444606d5e4c039a1af5f6099df4852f1eb74b3f5`; ASK `d13e19c1a5cb0e2d72f0bb554acba855a967f2b8f3791818f9b64821f98fc123`.
-- Final sample outputs were isolated under `data/sample_month/derived_v4` in Deepnote, not added to the canonical archive or GitHub.
+- Final sample outputs were isolated under `data/sample_month/derived_v5` in Deepnote, not added to the canonical archive or GitHub.
 - Full build command and file layout are documented in `docs/TIMEFRAME_BUILD_GUIDE.md`.
-- Latest GitHub Actions run `48713389815` (for builder commit `48db276865797bc8a4b77ae3333ce69fd3a3b61f`) failed before any step started; both matrix jobs had no runner ID/steps or logs. Earlier run `48712874010` had the same runner-startup failure. This is not evidence of a Python test failure. Deepnote's independent full-suite run is the executed test evidence.
+- Latest GitHub Actions run `48714087167` (for branch commit `8db1cf7fac32208983c3ca9351316189cf1a80ee`) failed before any step started; both matrix jobs had no runner ID/steps or logs. The preceding run `48714070668` and earlier runs `48713389815`/`48712874010` had the same runner-startup failure. This is not evidence of a Python test failure. Deepnote's independent full-suite run is the executed test evidence.
 
 ### Remaining certification gate
 
