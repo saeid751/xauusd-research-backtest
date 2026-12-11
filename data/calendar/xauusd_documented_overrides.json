@@ -100,13 +100,15 @@
     {
       "id": "dukascopy-thanksgiving-2015",
       "type": "close",
-      "start_utc": "2015-11-27T18:46:00Z",
+      "start_utc": "2015-11-27T18:45:00Z",
       "end_utc": "2015-11-29T23:00:00Z",
-      "source": "Dukascopy XAUUSD M1 archive: BID and ASK last observed minute 2015-11-27T18:45:00Z; no 18:46 minute row. CME 2015 Thanksgiving metals schedule is corroborating context; provider archive determines this one-minute boundary.",
+      "source": "Dukascopy XAUUSD M1 BID/ASK archive: 18:45 UTC row exists but is exactly at the CME Globex Metals early-close boundary; Dukascopy candle timestamps are bar start times, so this row is a boundary print, not a full trading minute. CME official 2015 Globex Thanksgiving schedule: https://www.cmegroup.com/tools-information/holiday-calendar/files/2015-thanksgiving-holiday-schedule.pdf",
       "evidence": {
         "last_bid_m1_utc": "2015-11-27T18:45:00Z",
         "last_ask_m1_utc": "2015-11-27T18:45:00Z",
-        "next_sunday_session_open_utc": "2015-11-29T23:00:00Z"
+        "boundary_print_utc": "2015-11-27T18:45:00Z",
+        "next_sunday_session_open_utc": "2015-11-29T23:00:00Z",
+        "cme_metals_early_close_utc": "2015-11-27T18:45:00Z"
       }
     },
     {
@@ -120,6 +122,12 @@
         "last_ask_m1_utc": "2016-11-25T18:44:00Z",
         "next_sunday_session_open_utc": "2016-11-27T23:00:00Z"
       }
+    },
+    {
+      "id": "dukascopy-thanksgiving-2015-boundary-print",
+      "type": "boundary_print",
+      "timestamp_utc": "2015-11-27T18:45:00Z",
+      "source": "Raw Dukascopy XAUUSD BID/ASK archive has a single M1 row at the exact CME Globex Metals early-close boundary. Retain the immutable raw row for audit only; exclude it from expected-open M1 bars, indicators and signals."
     }
   ]
 }
