@@ -134,7 +134,8 @@ def load_csv_paths(paths: List[Path], side: str) -> Tuple[pd.DataFrame, List[dic
         data = p.read_bytes()
         df = parse_csv_bytes(data, f"{side}:{p.name}")
         frames.append(df)
-        info.append({"path": str(p), "rows": len(df), "sha256": sha256_file(p),
+        info.append({"path": str(p), "rows": len(df), "size_bytes": len(data),
+                     "sha256": hashlib.sha256(data).hexdigest(),
                      "first_utc": df.index[0].isoformat(), "last_utc": df.index[-1].isoformat()})
     out = pd.concat(frames).sort_index()
     if out.index.has_duplicates:
