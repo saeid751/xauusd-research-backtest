@@ -84,7 +84,7 @@ def load_event_calendar(csv_path: Path, metadata_path: Path, months: list[str]):
     status = meta.get("status")
     if status not in {"PASS", "PASS_WITH_INFERRED_FOMC_TIMES"}:
         raise ValueError(f"event calendar is not certified: status={status}")
-     unresolved_pages = meta.get("unresolved_fomc_pages", meta.get("unresolved", []))
+    unresolved_pages = meta.get("unresolved_fomc_pages", meta.get("unresolved", []))
     if unresolved_pages:
         raise ValueError(f"event calendar has unresolved source pages: {len(unresolved_pages)}")
 
