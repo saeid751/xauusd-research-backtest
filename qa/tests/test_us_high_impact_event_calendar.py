@@ -65,6 +65,7 @@ class EventCalendarParserTests(unittest.TestCase):
 
     def test_supplemental_emergency_fomc_statements_use_explicit_times(self):
         cases = [
+            ("2008-10-08", "For release at 7:00 a.m. EDT", "2008-10-08T07:00:00"),
             ("2020-03-03", "For release at 10:00 a.m. EST", "2020-03-03T10:00:00"),
             ("2020-03-15", "For release at 5:00 p.m. EDT", "2020-03-15T17:00:00"),
             ("2020-03-23", "For release at 8:00 a.m. EDT", "2020-03-23T08:00:00"),
