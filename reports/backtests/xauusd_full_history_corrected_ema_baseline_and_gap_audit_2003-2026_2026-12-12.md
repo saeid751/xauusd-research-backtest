@@ -156,3 +156,11 @@ With the source variable BID/ASK spread preserved once (no double-counting), the
 - Kaggle rejected the failed kernel as a `kernelDataSources` input, so the derived outputs could not be safely reused in a post-processing kernel.
 - Corrected the pair mapping to `file.replace("_BID.parquet", "_ASK.parquet")` and restarted a clean full build from the existing raw Kaggle dataset, with the four documented calendar closures and raw boundary audit included.
 - Corrected rebuild kernel: `kbpl751/xauusd-mtf-full-history-calendar-fix-v2` (Kaggle URL: https://www.kaggle.com/code/kbpl751/xauusd-mtf-full-history-calendar-fix-v2). Latest status poll: RUNNING; no output files yet. No raw files were re-downloaded.
+
+
+## 11. BID/ASK pairing regression guard
+
+- Added `bid_to_ask_filename()` to `scripts/build_xauusd_timeframes_flat.py`; it validates the BID suffix and returns the exact ASK partner without brittle fixed-length slicing.
+- Added a regression test for M5 and MN1 filenames plus rejection of an ASK filename passed as BID input.
+- Synced the updated builder and test file into Deepnote and executed the full-history integrity test functions: **6/6 PASS**.
+- The corrected full-history MTF Kaggle kernel remains RUNNING; the latest status poll returned no output files yet.
