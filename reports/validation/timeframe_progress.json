@@ -1,0 +1,580 @@
+{
+  "task": "timeframe_build_and_validate",
+  "months_total": 283,
+  "months_completed": 283,
+  "sides": "BID+ASK",
+  "timeframes": "M5,M15,H1,H4,D1,W1",
+  "total_tf_files": 3396,
+  "passed": 3396,
+  "failed": 0,
+  "incomplete_bars_by_month": {
+    "2003-05": {
+      "BID": {
+        "M5": 6
+      },
+      "ASK": {
+        "M5": 6
+      }
+    },
+    "2003-07": {
+      "BID": {
+        "M5": 7
+      },
+      "ASK": {
+        "M5": 7
+      }
+    },
+    "2003-08": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2003-09": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2003-10": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2003-11": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2003-12": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2004-01": {
+      "BID": {
+        "M5": 4,
+        "M15": 1
+      },
+      "ASK": {
+        "M5": 4,
+        "M15": 1
+      }
+    },
+    "2004-02": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2004-04": {
+      "BID": {
+        "M5": 1,
+        "M15": 1
+      },
+      "ASK": {
+        "M5": 1,
+        "M15": 1
+      }
+    },
+    "2004-05": {
+      "BID": {
+        "M5": 2,
+        "M15": 1
+      },
+      "ASK": {
+        "M5": 2,
+        "M15": 1
+      }
+    },
+    "2004-07": {
+      "BID": {
+        "M5": 3
+      },
+      "ASK": {
+        "M5": 3
+      }
+    },
+    "2004-08": {
+      "BID": {
+        "M5": 3
+      },
+      "ASK": {
+        "M5": 3
+      }
+    },
+    "2004-10": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2004-11": {
+      "BID": {
+        "M5": 3
+      },
+      "ASK": {
+        "M5": 3
+      }
+    },
+    "2004-12": {
+      "BID": {
+        "M5": 3
+      },
+      "ASK": {
+        "M5": 3
+      }
+    },
+    "2005-01": {
+      "BID": {
+        "M5": 3
+      },
+      "ASK": {
+        "M5": 3
+      }
+    },
+    "2005-02": {
+      "BID": {
+        "M5": 4
+      },
+      "ASK": {
+        "M5": 4
+      }
+    },
+    "2005-03": {
+      "BID": {
+        "M5": 5,
+        "M15": 1
+      },
+      "ASK": {
+        "M5": 5,
+        "M15": 1
+      }
+    },
+    "2005-05": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2005-11": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2005-12": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2006-01": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2006-05": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2007-06": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2007-08": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2014-07": {
+      "BID": {
+        "M5": 1,
+        "M15": 1,
+        "H1": 1
+      },
+      "ASK": {
+        "M5": 1,
+        "M15": 1,
+        "H1": 1
+      }
+    },
+    "2015-07": {
+      "BID": {
+        "M5": 1,
+        "M15": 1,
+        "H1": 1
+      },
+      "ASK": {
+        "M5": 1,
+        "M15": 1,
+        "H1": 1
+      }
+    },
+    "2015-11": {
+      "BID": {
+        "M5": 1,
+        "M15": 1
+      },
+      "ASK": {
+        "M5": 1,
+        "M15": 1
+      }
+    },
+    "2015-12": {
+      "BID": {
+        "M5": 1,
+        "M15": 1
+      },
+      "ASK": {
+        "M5": 1,
+        "M15": 1
+      }
+    },
+    "2019-11": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    },
+    "2024-10": {
+      "BID": {
+        "M5": 1
+      },
+      "ASK": {
+        "M5": 1
+      }
+    }
+  },
+  "last_checkpoint_utc": "2026-12-11T00:43:18.248442+00:00",
+  "notes": "All 3396 timeframe files were rebuilt with corrected conventions (M5/M15/H1/H4/D1: volume = sum(vol)-first_tick_vol, input_rows = N-1, ts_first/last from tick list; W1: week_start = UTC Monday midnight, volume/sum includes first tick, input_rows includes first tick, ts_first/last from tick list) and validated against recomputed expectations. M1 validation: 566 files, 0 SHA mismatches, 0 row mismatches, 0 invalid, 0 duplicates, 0 non-monotonic. Incomplete (single-tick) bars are flagged by month/side/timeframe.",
+  "authoritative": {
+    "m1_files_checked": 566,
+    "m1_sha_mismatch": 0,
+    "m1_rows_mismatch": 0,
+    "m1_invalid_ts_total": 0,
+    "m1_duplicate_total": 0,
+    "m1_nonmonotonic_total": 0,
+    "tf_files_checked": 3396,
+    "tf_pass": 3396,
+    "tf_fail": 0,
+    "incomplete_bars_by_month": {
+      "2003-05": {
+        "BID": {
+          "M5": 6
+        },
+        "ASK": {
+          "M5": 6
+        }
+      },
+      "2003-07": {
+        "BID": {
+          "M5": 7
+        },
+        "ASK": {
+          "M5": 7
+        }
+      },
+      "2003-08": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2003-09": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2003-10": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2003-11": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2003-12": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2004-01": {
+        "BID": {
+          "M5": 4,
+          "M15": 1
+        },
+        "ASK": {
+          "M5": 4,
+          "M15": 1
+        }
+      },
+      "2004-02": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2004-04": {
+        "BID": {
+          "M5": 1,
+          "M15": 1
+        },
+        "ASK": {
+          "M5": 1,
+          "M15": 1
+        }
+      },
+      "2004-05": {
+        "BID": {
+          "M5": 2,
+          "M15": 1
+        },
+        "ASK": {
+          "M5": 2,
+          "M15": 1
+        }
+      },
+      "2004-07": {
+        "BID": {
+          "M5": 3
+        },
+        "ASK": {
+          "M5": 3
+        }
+      },
+      "2004-08": {
+        "BID": {
+          "M5": 3
+        },
+        "ASK": {
+          "M5": 3
+        }
+      },
+      "2004-10": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2004-11": {
+        "BID": {
+          "M5": 3
+        },
+        "ASK": {
+          "M5": 3
+        }
+      },
+      "2004-12": {
+        "BID": {
+          "M5": 3
+        },
+        "ASK": {
+          "M5": 3
+        }
+      },
+      "2005-01": {
+        "BID": {
+          "M5": 3
+        },
+        "ASK": {
+          "M5": 3
+        }
+      },
+      "2005-02": {
+        "BID": {
+          "M5": 4
+        },
+        "ASK": {
+          "M5": 4
+        }
+      },
+      "2005-03": {
+        "BID": {
+          "M5": 5,
+          "M15": 1
+        },
+        "ASK": {
+          "M5": 5,
+          "M15": 1
+        }
+      },
+      "2005-05": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2005-11": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2005-12": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2006-01": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2006-05": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2007-06": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2007-08": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2014-07": {
+        "BID": {
+          "M5": 1,
+          "M15": 1,
+          "H1": 1
+        },
+        "ASK": {
+          "M5": 1,
+          "M15": 1,
+          "H1": 1
+        }
+      },
+      "2015-07": {
+        "BID": {
+          "M5": 1,
+          "M15": 1,
+          "H1": 1
+        },
+        "ASK": {
+          "M5": 1,
+          "M15": 1,
+          "H1": 1
+        }
+      },
+      "2015-11": {
+        "BID": {
+          "M5": 1,
+          "M15": 1
+        },
+        "ASK": {
+          "M5": 1,
+          "M15": 1
+        }
+      },
+      "2015-12": {
+        "BID": {
+          "M5": 1,
+          "M15": 1
+        },
+        "ASK": {
+          "M5": 1,
+          "M15": 1
+        }
+      },
+      "2019-11": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      },
+      "2024-10": {
+        "BID": {
+          "M5": 1
+        },
+        "ASK": {
+          "M5": 1
+        }
+      }
+    },
+    "convention": "M5/M15/H1/H4/D1: volume = sum(vol) - first_tick_vol, input_rows = N-1, ts_first = first_tick, ts_last = last_tick, OHLC from first/last/max/min tick in bucket. W1: week_start = UTC Monday midnight, volume = sum(vol) incl first tick, input_rows = N incl first tick, ts_first/ts_last from tick list. Session/DST/holiday: not applied; UTC resampling only. Partial bars flagged where present."
+  }
+}

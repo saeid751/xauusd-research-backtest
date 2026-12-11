@@ -198,9 +198,10 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
         shutil.rmtree(workdir, ignore_errors=True)
 
 
-def download_month(side: str, a: date, b: date, retries: int, delay: float) -> tuple[str, str]:
+def download_month(side: str, a: date, b: date, retries: int, delay: float,
+                   force_download: bool = False) -> tuple[str, str]:
     target = expected_file(side, a, b)
-    if is_valid_file(target):
+    if is_valid_file(target) and not force_download:
         return STATUS_REUSED, f"existing {target.stat().st_size} bytes"
     last = (STATUS_FAILED, "not attempted")
     for attempt in range(1, retries + 1):
@@ -314,27 +315,40 @@ def monthly_coverage(data: pd.DataFrame) -> dict:
 
 
 def resample_side(data: pd.DataFrame, side: str) -> dict:
+    """Build raw M1 plus session-filtered research timeframes.
+
+    Raw M1 rows are preserved in the M1 output and tagged with is_session_open.
+    All higher timeframes are aggregated only from expected tradable-session
+    minutes, so provider/maintenance/holiday closure prints cannot affect OHLCV.
+    """
     outputs = {}
     calendar_start = data.index.min().floor("D")
     # Extend beyond the final observation so the last weekly/daily bin is not
     # incorrectly marked complete merely because the source ends at its last row.
     calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
     expected_minutes = session_open_minute_series(calendar_start, calendar_end)
+    session_mask = expected_minutes.reindex(data.index).fillna(0).astype(bool)
+    research_data = data.loc[session_mask].copy()
+    out_of_session_m1_rows = int((~session_mask).sum())
 
     for tf, rule in TIMEFRAMES.items():
         if rule is None:
+            # Keep every original M1 observation for auditability; mark which
+            # rows belong to the tradable research calendar.
             bars = data.copy()
-            bars["is_session_open"] = expected_minutes.reindex(bars.index).fillna(0).astype(bool)
-            out_of_session = int((~bars["is_session_open"]).sum())
+            bars["is_session_open"] = session_mask
             complete_count = None
             incomplete_count = None
+            research_input_rows = int(len(data))
         else:
             agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
-            if "volume" in data.columns:
+            if "volume" in research_data.columns:
                 agg["volume"] = "sum"
-            bars = data.resample(rule, label="left", closed="left", origin="start_day").agg(agg)
+            bars = research_data.resample(
+                rule, label="left", closed="left", origin="start_day"
+            ).agg(agg)
             bars = bars.dropna(subset=OHLC)
-            source_counts = data["close"].resample(
+            source_counts = research_data["close"].resample(
                 rule, label="left", closed="left", origin="start_day"
             ).count().reindex(bars.index).fillna(0).astype("int32")
             expected_counts = expected_minutes.resample(
@@ -345,7 +359,7 @@ def resample_side(data: pd.DataFrame, side: str) -> dict:
             bars["is_complete"] = (expected_counts > 0) & (source_counts == expected_counts)
             complete_count = int(bars["is_complete"].sum())
             incomplete_count = int((~bars["is_complete"]).sum())
-            out_of_session = None
+            research_input_rows = int(len(research_data))
 
         path = PROCESSED / f"xauusd_{side}_{tf.lower()}.parquet"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -353,10 +367,10 @@ def resample_side(data: pd.DataFrame, side: str) -> dict:
         outputs[tf] = {
             "rows": int(len(bars)), "file": str(path.relative_to(ROOT)),
             "complete_bars": complete_count, "incomplete_bars": incomplete_count,
-            "out_of_session_m1_rows": out_of_session,
+            "out_of_session_m1_rows": out_of_session_m1_rows,
+            "research_input_m1_rows": research_input_rows,
         }
     return outputs
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -371,6 +385,8 @@ def main() -> int:
     parser.add_argument("--retry-delay", type=float, default=5.0, help="Base backoff seconds")
     parser.add_argument("--strict", action="store_true",
                         help="Exit 2 if any month FAILED, is missing, or is explicitly NO_DATA")
+    parser.add_argument("--force-download", action="store_true",
+                        help="Re-fetch requested months even when schema-valid local CSVs exist; prior bytes are preserved in .quarantine before atomic replacement")
     parser.add_argument("--import-manifests", type=Path, default=None,
                         help="Import per-month extraction manifests from this directory during a no-download build")
     args = parser.parse_args()
@@ -379,6 +395,8 @@ def main() -> int:
         parser.error("--start must be earlier than --end")
     if args.no_download and args.download_only:
         parser.error("--no-download and --download-only cannot be used together")
+    if args.force_download and (args.no_download or not args.download_only):
+        parser.error("--force-download is permitted only with --download-only")
     setup_logging()
     RAW.mkdir(parents=True, exist_ok=True)
     REPORTS.mkdir(parents=True, exist_ok=True)
@@ -402,7 +420,8 @@ def main() -> int:
             raise SystemExit("npx not found: run in a Node.js/npm environment")
         for a, b in ranges:
             for side in args.sides:
-                status, detail = download_month(side, a, b, args.retries, args.retry_delay)
+                status, detail = download_month(side, a, b, args.retries, args.retry_delay,
+                                            force_download=args.force_download)
                 entry = {"side": side, "from": a.isoformat(), "to": b.isoformat(),
                          "status": status, "detail": detail}
                 months.append(entry)

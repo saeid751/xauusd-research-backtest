@@ -1,5 +1,5 @@
 {
-  "status": "COMPLETED",
+  "status": "INCOMPLETE_DATA_COVERAGE_NOT_CERTIFIED",
   "strategy": "fixed M15 EMA20/EMA50 crossover, ATR14 stop 1.5x, target 2R",
   "range": {
     "start_inclusive": "2016-12-01",
@@ -185,7 +185,7 @@
   "parameters": {
     "risk_fraction": 0.005,
     "stop_atr": 1.5,
-    "target_r": 2.0,
+    "target_r": 2,
     "max_trades_per_day": 2
   },
   "limitations": [
@@ -413,5 +413,23 @@
         ]
       }
     }
+  },
+  "coverage_validation": {
+    "passed": false,
+    "expected_calendar_months": 120,
+    "observed_calendar_months": 112,
+    "missing_months": [
+      "2018-02",
+      "2019-03",
+      "2019-07",
+      "2019-09",
+      "2019-11",
+      "2024-10"
+    ],
+    "qc_failed_months": [
+      "2024-07",
+      "2026-11"
+    ],
+    "note": "Metrics below are historical partial-run outputs only. They are not valid full-range 120-month/21-month results and must not be used for strategy selection or performance claims."
   }
 }

@@ -23,7 +23,8 @@ if str(ROOT) not in sys.path:
 
 from market_sessions import (
     gap_report, session_open_minute_series,
-    is_provider_break_start_timestamp, is_us_holiday_close_boundary,
+    is_provider_break_boundary_minute, is_us_holiday_close_boundary,
+    is_documented_closed_minute,
 )
 
 OHLC = ["open", "high", "low", "close"]
@@ -119,25 +120,36 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     # modeled tradable session.
     outside_flat_zero_volume_rows = 0
     outside_boundary_rows = 0
+    outside_documented_closure_rows = 0
     if outside_session_rows:
         outside_prices = prices.loc[outside_mask]
         outside_volume = volume.loc[outside_mask]
         flat_rows = outside_prices.nunique(axis=1).eq(1)
         zero_volume_rows = outside_volume.eq(0)
+        outside_timestamps = timestamp_index[outside_mask]
         boundary_rows = pd.Series(
-            [is_provider_break_start_timestamp(value) or is_us_holiday_close_boundary(value)
-             for value in timestamp_index[outside_mask]],
+            [is_provider_break_boundary_minute(value) or is_us_holiday_close_boundary(value)
+             for value in outside_timestamps],
             index=outside_prices.index,
         )
-        valid_outside = (flat_rows & zero_volume_rows) | boundary_rows
+        documented_closure_rows = pd.Series(
+            [is_documented_closed_minute(value) for value in outside_timestamps],
+            index=outside_prices.index,
+        )
+        # Raw data are immutable: preserve non-flat provider prints that fall
+        # inside an official/provider-modelled closure, but exclude them from
+        # research bars in the backtest loader. Unknown out-of-session prints
+        # still fail closed.
+        valid_outside = (flat_rows & zero_volume_rows) | boundary_rows | documented_closure_rows
         invalid_outside = int((~valid_outside).sum())
         if invalid_outside:
             raise ValueError(
                 f"{path.name}: {invalid_outside} out-of-session rows are neither "
-                "zero-volume flat candles nor exact documented close-boundary prints"
+                "zero-volume flat candles, documented closure prints, or close-boundary prints"
             )
         outside_flat_zero_volume_rows = int((flat_rows & zero_volume_rows).sum())
         outside_boundary_rows = int(boundary_rows.sum())
+        outside_documented_closure_rows = int((documented_closure_rows & ~boundary_rows).sum())
     bad = (
         (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
         | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
@@ -165,6 +177,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "out_of_session_rows": outside_session_rows,
         "out_of_session_flat_zero_volume_rows": outside_flat_zero_volume_rows,
         "out_of_session_documented_boundary_rows": outside_boundary_rows,
+        "out_of_session_documented_closure_rows": outside_documented_closure_rows,
         "gap_analysis": gap_stats,
     }
     return frame, details

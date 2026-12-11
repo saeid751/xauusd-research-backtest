@@ -259,6 +259,22 @@ def is_expected_regular_closure(start_utc: datetime, end_utc: datetime,
     return None
 
 
+def is_documented_closed_minute(value) -> bool:
+    """Whether this UTC M1 timestamp lies wholly inside a documented closure.
+
+    This is used to preserve source prints that Dukascopy returned during a
+    published break/holiday closure. Such rows remain in immutable raw bundles
+    but are excluded from research bars. A minute that only overlaps a break
+    boundary is handled separately by is_provider_break_boundary_minute().
+    """
+    ts = pd.Timestamp(value)
+    ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+    return is_expected_regular_closure(
+        ts.to_pydatetime(), (ts + pd.Timedelta(minutes=1)).to_pydatetime(),
+        tolerance_minutes=0,
+    ) is not None
+
+
 def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> dict:
     if len(index) < 2:
         return {"missing_runs": 0, "expected_closure_runs": 0, "unexpected_runs": 0,
