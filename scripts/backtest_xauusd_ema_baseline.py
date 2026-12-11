@@ -269,19 +269,20 @@ def run_backtest(bundle:Path, output:Path):
     signals=make_signals(bid,ask)
     scenarios={}
     for name,slip in (("base",0.0),("slippage_0_05",0.05),("slippage_0_10",0.10)):
-        trades=simulate(bid,ask,signals,slippage=slip)
+        trades=simulate(bid,ask,signals,slippage=slip,flat_time_et="16:00",daily_loss_limit_r=2.0)
         scenarios[name]=metrics(trades)
         if name=="base": trades.to_csv(output.with_suffix(".trades.csv"),index=False)
     report={"status":"COMPLETED","strategy":"M15 EMA20/EMA50 crossover, ATR14 stop 1.5x, target 2R",
             "execution":"next M1 open; long Ask/Bid, short Bid/Ask; SL-first; no synthetic bars",
-            "filters":"New York London/NY killzones; max 2 entries per NY day; one open position",
+            "filters":"New York London/NY killzones; max 2 entries per NY day; one open position; flatten at 16:00 ET; stop new entries after daily realized loss reaches -2R",
             "risk_model":"0.5% nominal risk per trade; results reported in R, no account compounding",
             "dataset":{"start":manifest.get("start"),"end_exclusive":manifest.get("end_exclusive"),
                        "bundle_status":manifest.get("status"),"bid_rows":len(bid),"ask_rows":len(ask)},
             "scenarios":scenarios,
             "limitations":["One-year sample only; not sufficient to establish robust edge.",
                            "No economic-news blackout, commissions or broker-specific slippage calibration.",
-                           "EMA crossover is a baseline comparator, not an ICT setup."]}
+                           "EMA crossover is a baseline comparator, not an ICT setup.",
+                           "risk_fraction is not used to calculate contract quantity or account returns."]}
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     return report
