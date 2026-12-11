@@ -157,8 +157,6 @@ def classify_bls_line(line: str):
 def parse_bls_schedule(year: int, html: str, source_url: str):
     text = visible_text(html)
     records = []
-    current_year = year
-    previous_month = None
     for raw_line in text.splitlines():
         line = " ".join(raw_line.split())
         event_type = classify_bls_line(line)
@@ -192,10 +190,10 @@ def parse_bls_schedule(year: int, html: str, source_url: str):
         if explicit_year:
             event_year = int(explicit_year)
         else:
-            if previous_month is not None and previous_month >= 10 and month <= 2:
-                current_year += 1
-            event_year = current_year
-        previous_month = month
+            # Legacy BLS schedules omit the release year. Tie it to the
+            # reference period, not table row order: December reference data
+            # is published in January of the following year.
+            event_year = reference_year + (1 if reference_month == 12 and month <= 2 else 0)
         try:
             event_date = date(event_year, month, day)
             clock = parse_clock(match.group("hour"), match.group("ampm"))
