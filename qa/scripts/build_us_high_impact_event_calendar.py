@@ -238,6 +238,35 @@ def parse_fomc_minutes(html: str, source_url: str):
     }, None
 
 
+def parse_fomc_statement_page(html: str, source_url: str, event_date: date,
+                               fallback_clock=None, fallback_time_source_url=None):
+    """Parse supplemental FOMC statement pages, including emergency announcements."""
+    text = visible_text(html)
+    match = FOR_RELEASE_AT.search(text)
+    if match:
+        clock = parse_clock(match.group(1), match.group(2))
+        time_status = "EXPLICIT_FED_PRESS_RELEASE"
+        time_source_url = source_url
+    elif fallback_clock:
+        clock = parse_clock(fallback_clock[0], fallback_clock[1])
+        time_status = "EXPLICIT_FED_MINUTES_REFERENCE"
+        time_source_url = fallback_time_source_url
+    else:
+        return None, "NO_EXPLICIT_RELEASE_TIME"
+    local, utc = event_timestamp(event_date, clock)
+    return {
+        "event_type": "FOMC_STATEMENT",
+        "event_name": "FOMC policy statement (supplemental/emergency)",
+        "timestamp_et": local.isoformat(),
+        "timestamp_utc": utc.isoformat(),
+        "source_url": source_url,
+        "time_source_url": time_source_url or source_url,
+        "source_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),
+        "source_family": "Federal_Reserve_FOMC_press_release",
+        "time_status": time_status,
+    }, None
+
+
 def derive_related_fomc_events(meeting_date: date, html: str, source_url: str):
     """Return SEP and press-conference events not represented by the statement time.
 
@@ -321,6 +350,27 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
         response.raise_for_status()
         fomc_pages.extend(extract_minutes_urls(response.text, FED_CURRENT_URL))
 
+    # Supplement the minutes crawler with major emergency/special FOMC statements
+    # that are not reliably represented as ordinary scheduled-meeting minutes.
+    for spec in UNSCHEDULED_FOMC_STATEMENTS:
+        if not start_date <= spec["date"] <= end_date:
+            continue
+        response = session.get(spec["url"], timeout=45)
+        if response.status_code == 404:
+            unresolved.append({"source_url": spec["url"], "reason": "STATEMENT_PAGE_404"})
+            continue
+        response.raise_for_status()
+        record, reason = parse_fomc_statement_page(
+            response.text, spec["url"], spec["date"],
+            fallback_clock=spec.get("fallback_clock"),
+            fallback_time_source_url=spec.get("time_source_url"),
+        )
+        if record:
+            records.append(record)
+        else:
+            unresolved.append({"source_url": spec["url"], "reason": reason})
+        time.sleep(pause_seconds)
+
     fomc_pages = sorted(set(fomc_pages))
     for url in fomc_pages:
         response = session.get(url, timeout=45)
@@ -383,6 +433,12 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
             "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm",
             FED_CURRENT_URL,
             "https://www.federalreserve.gov/econres/notes/feds-notes/questions-and-answers-the-information-content-of-the-post-fomc-meeting-press-conference-20211012.html",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20080122b.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20081008a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200303a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200323a.htm",
+            "https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20080130.pdf",
         ],
         "blackout_rule": "Exclude entries with execution/confirmation timestamp within +/-15 minutes of the event timestamp.",
         "limitations": [
