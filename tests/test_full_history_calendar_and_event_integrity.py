@@ -109,3 +109,45 @@ def test_signal_specific_structural_stop_is_clamped_to_project_atr_bounds() -> N
     assert risk == 15.0
     assert source == "atr_fallback_missing"
     assert reference is None
+
+
+def test_simulator_uses_signal_stop_price_and_preserves_atr_fallback() -> None:
+    import sys
+
+    sys.path.insert(0, str(ROOT / "qa/scripts"))
+    from backtest_xauusd_ema_baseline import simulate
+
+    index = pd.date_range("2025-01-06T12:00:00Z", periods=6, freq="min")
+    bid = pd.DataFrame(
+        {
+            "open": [2000, 2000, 2000, 2000, 2022, 2022],
+            "high": [2001, 2001, 2001, 2025, 2023, 2023],
+            "low": [1999, 1999, 1999, 2020, 2021, 2021],
+            "close": [2000, 2000, 2000, 2022, 2022, 2022],
+        },
+        index=index,
+        dtype=float,
+    )
+    ask = bid + 0.5
+    structural = pd.DataFrame(
+        {"signal": [1], "atr": [10.0], "stop_price": [1990.0]},
+        index=index[:1],
+    )
+    trade = simulate(bid, ask, structural, target_r=2.0)
+    assert len(trade) == 1
+    assert trade.iloc[0]["stop_distance_source"] == "signal_stop"
+    assert trade.iloc[0]["stop_reference_price"] == 1990.0
+    assert trade.iloc[0]["risk_per_unit"] == 10.5
+    assert trade.iloc[0]["stop"] == 1990.0
+    assert trade.iloc[0]["exit_reason"] == "target"
+    assert abs(trade.iloc[0]["r_multiple"] - 2.0) < 1e-12
+
+    fallback = pd.DataFrame(
+        {"signal": [1], "atr": [10.0]},
+        index=index[:1],
+    )
+    trade = simulate(bid, ask, fallback, target_r=2.0)
+    assert len(trade) == 1
+    assert trade.iloc[0]["stop_distance_source"] == "atr_fallback_missing"
+    assert trade.iloc[0]["risk_per_unit"] == 15.0
+    assert trade.iloc[0]["stop"] == 1985.5
