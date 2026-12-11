@@ -2,12 +2,12 @@
 
 ## Input and output layout
 
-The canonical candle input is the existing flat directory `data/output/xauusd_all/`. It contains monthly M1 BID/ASK CSVs named:
+The canonical candle input is the existing flat directory `data/output/xauusd_all/`. It contains 566 completed-month M1 BID/ASK CSVs (283 paired months, 1,141,732,660 bytes total) named:
 
 - `XAUUSD_YYYY-MM_M1_BID.csv`
 - `XAUUSD_YYYY-MM_M1_ASK.csv`
 
-For the currently audited completed archive, the build range is **2003-05 inclusive through 2026-11 inclusive** (283 calendar months, 566 source files). December 2026 partial files are outside this completed-month range and are intentionally excluded.
+For the currently audited completed archive, the build range is **2003-05 inclusive through 2026-11 inclusive** (283 calendar months, 566 source files). The separate December 2026 BID/ASK partial files and partial bundle are outside this completed-month range and are intentionally excluded.
 
 Run:
 
@@ -38,7 +38,7 @@ W1 bars are Monday-anchored. A weekly bar is assigned to the calendar month cont
 - Reindexes expected tradable bars, retaining missing intervals as rows with missing OHLC and `is_complete=false`; it does not fabricate prices.
 - Stitches W1 partial bars across calendar-month boundaries using OHLCV and source counts, and uses the full expected weekly session count.
 - Checks timestamp order/uniqueness, OHLCV validity, monthly BID/ASK timestamp alignment, source-row conservation, source counts not exceeding expected counts, and Parquet read-back.
-- Records source and output SHA-256, bytes, rows, complete/incomplete bar counts, missing source files and errors in `xauusd_timeframe_build_manifest.json`.
+- Records source and output SHA-256, bytes, rows, complete/incomplete bar counts, missing source files, errors, source Git commit, builder hash, calendar hashes and runtime versions in `xauusd_timeframe_build_manifest.json`.
 - Refuses to overwrite existing derived files unless `--overwrite` is explicitly supplied. Raw CSVs are never modified.
 
 ## Current execution evidence and remaining gate
