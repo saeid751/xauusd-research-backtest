@@ -108,7 +108,7 @@ class EventCalendarParserTests(unittest.TestCase):
             "https://www.federalreserve.gov/monetarypolicy/fomchistorical2011.htm",
         )
         self.assertIsNone(reason)
-        self.assertEqual(row["time_status"], "EXPLICIT_PRESS_CONFERENCE_MATERIALS_RELEASE_TIME")
+        self.assertEqual(row["time_status"], "INFERRED_FOMC_PRESS_CONFERENCE_2011_2012_FROM_PROJECTIONS_RELEASE")
         self.assertTrue(row["timestamp_et"].startswith("2011-04-27T14:15:00"))
         self.assertTrue(row["timestamp_utc"].startswith("2011-04-27T18:15:00"))
 
@@ -136,6 +136,21 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertEqual(len(rows), 8)
         self.assertEqual(rows[0]["meeting_date"], date(2021, 1, 27))
         self.assertEqual(rows[-1]["meeting_date"], date(2021, 12, 15))
+
+    def test_2018_projection_materials_at_200_does_not_move_press_conference_from_230(self):
+        html = """
+        <p>FOMC Meeting Statement (Released March 21, 2018 at 2:00 p.m.)</p>
+        <p>Projections Materials: PDF (Released March 21, 2018 at 2:00 p.m.)</p>
+        <p>Press Conference Transcript</p>
+        """
+        row, reason = parse_fomc_press_conference(
+            html,
+            "https://www.federalreserve.gov/monetarypolicy/fomcpresconf20180321.htm",
+            "https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm",
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(row["time_status"], "INFERRED_FOMC_PRESS_CONFERENCE_POST_2013")
+        self.assertTrue(row["timestamp_et"].startswith("2018-03-21T14:30:00"))
 
     def test_post_2013_press_conference_time_is_230(self):
         html = "<p>Press Conference transcript</p>"
