@@ -109,3 +109,10 @@ Last confirmed Kaggle session read-back for version 3 was at 2026-12-11 19:57:26
 ## Baseline simulator sizing limitation
 
 Code inspection of `scripts/backtest_xauusd_ema_baseline.py` shows that `simulate()` calculates stop distance and R-multiples but does not use its `risk_fraction` argument to size positions or calculate account-equity returns. The Kaggle orchestration passes 0.005, but this is not applied by the simulator. Therefore the baseline outputs are **R-multiple statistics only**, not realized 0.5%-risk account returns and not compounded equity results. This does not invalidate R-based expectancy/PF comparisons, but it must be stated in the reports. A separate position-sizing/equity layer is required before interpreting percentage returns.
+
+
+## Backtest engine selection correction
+
+A code review found that the root `scripts/backtest_xauusd_ema_baseline.py` embedded in Kaggle version 3 is an older engine. It derives M15 OHLC from M1 closes (so ATR high/low are understated) and does not implement the project's event blackout, daily -2R control, 16:00 ET flatten or scheduled session-close flatten. Do not treat any baseline metrics from that root engine as final.
+
+The corrected engine is `qa/scripts/backtest_xauusd_ema_baseline.py`, covered by `qa/tests/test_backtest_xauusd_ema_baseline_corrections.py`. It builds M15 ATR from actual Bid M1 high/low extremes, uses completed 15-minute buckets only, supports +/-15-minute event blackout, daily loss limit, 16:00 ET flatten and session-close flatten. Its R-multiple outputs are not position-sized account returns. The final 10Y/21M baseline must use this QA engine and a source-linked BLS/Fed event calendar. Version 3 may still provide the independent MTF Parquet build, but its embedded root-engine backtest reports are diagnostic only and must be superseded.
