@@ -106,13 +106,6 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertEqual(row["time_status"], "INFERRED_FED_POST_MARCH_2013_PATTERN")
         self.assertTrue(row["timestamp_et"].startswith("2013-03-20T14:00:00"))
 
-    def test_fomc_march_2013_time_regime_change_is_applied_on_march_20(self):
-        html = "<html><body><p>Minutes of the March 19-20, 2013 FOMC meeting.</p></body></html>"
-        row, reason = parse_fomc_minutes(html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20130320.htm")
-        self.assertIsNone(reason)
-        self.assertEqual(row["time_status"], "INFERRED_FED_POST_MARCH_2013_PATTERN")
-        self.assertTrue(row["timestamp_et"].startswith("2013-03-20T14:00:00"))
-
 
 if __name__ == "__main__":
     unittest.main()
