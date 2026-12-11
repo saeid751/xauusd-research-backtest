@@ -31,18 +31,18 @@ Regression tests were added in `tests/test_backtest_xauusd_ema_baseline_correcti
 
 Kaggle notebook: `kbpl751/xauusd-full-history-research`.
 
-The last recorded build processed all 283 months (2003-05 through 2026-11), generated 12 Bid/Ask M5/M15/H1/H4/D1/W1 files, and counted 4,840,912 output bars. It also classified 6,758 bars as incomplete.
+The corrected Kaggle notebook run completed with **COMPLETE** status and the marker `XAUUSD_FULL_HISTORY_TIMEFRAME_BUILD: PASS` (kernel version 10). It processed all 283 months (2003-05 through 2026-11), generated 12 Bid/Ask M5/M15/H1/H4/D1/W1 files, and validated 4,840,912 output rows. The build took 304.842 seconds and checked each monthly source file's timestamp range against its manifest month.
 
-However, the notebook's last recorded execution ended with **ERROR**, not PASS. The final validation attempted to unpack a two-dimensional array without transposing it (`oo,hh,ll,cc,vv=arr` rather than `arr.T`). The 12 files had been written before this error, but the final validation/manifest step was not reliably completed for that run.
+The final output manifest records the 12 files, their byte counts, SHA-256 hashes, row counts, complete/incomplete counts, and the calendar module SHA-256. The 12 output files and both audit artifacts are present in the Kaggle notebook output. The small manifest (5,838 bytes) and incomplete-bar CSV (358,314 bytes) were downloaded for independent read-back; the CSV parsed successfully as a rectangular 6,758-row, 8-column file and reconciled exactly to the manifest. No source candles were downloaded again, modified, or republished.
 
-A second defect exists in the incomplete-bar export: W1 rows include `ts_first` and `ts_last`, while intraday rows do not, so the appended CSV has inconsistent row widths. A standard CSV parser failed at line 3050. The custom reader could recover the rows, but the output schema itself must be fixed.
+The build contains 6,758 incomplete bars (3,379 per quote side): 578 M5, 611 M15, 616 H1, 621 H4, 622 D1, and 331 W1 per side. They are explicitly marked `is_complete=false`; the incomplete-bar CSV schema is now consistent for W1 and intraday rows. They remain excluded from signal generation pending the cause classification.
 
 The incomplete bars are not all source corruption. They include:
-- incomplete M5/M15/H1/H4/D1 bars caused by missing expected-session M1 minutes or calendar mismatches;
-- W1 bars affected by holiday/calendar coverage;
-- the final 2026-11-30 Monday-anchored W1 bar, which is necessarily partial because the complete week extends beyond the archive end.
+- the first archive bucket on 2003-05-05, which is partial because the archive starts at 00:01 UTC;
+- the terminal Monday-anchored W1 bucket beginning 2026-11-30, which is necessarily partial because the complete week extends beyond the archive end;
+- other incomplete M5/M15/H1/H4/D1/W1 bars caused by missing expected-session M1 minutes or calendar-model uncertainty.
 
-They must be classified by cause and excluded from signal generation where incomplete; no synthetic candles may be inserted.
+No synthetic candles have been inserted. The two known archive-boundary cases are being separated from the remaining unresolved M1-gap/calendar cases; all unresolved bars stay quarantined.
 
 ### 3. Historical session calendar and data gaps
 
@@ -57,9 +57,9 @@ The previous full-history EMA metrics are preserved as historical output, but th
 ## Required completion gates
 
 1. Correct and pass all engine regression tests, including true M15 range/ATR, signal-close timing, long and short gap stops, same-bar stop-first, daily loss stop, and 16:00 ET flatten.
-2. Patch the Kaggle timeframe notebook's final validation and make the incomplete-bar CSV schema consistent; rerun the existing mounted archive without downloading or uploading the source data.
-3. Re-read all 12 output files from disk/kernel output, verify row counts, monotonic unique timestamps, OHLC geometry, source/expected counts, SHA-256, and confirm the incomplete-bar manifest reconciles exactly to the output files.
-4. Classify all 6,758 incomplete bars by cause. Mark the final partial W1 bar as an end-of-range partial, not a corrupt candle. Do not use incomplete bars for signals.
+2. Complete the incomplete-bar classification and M1 gap ledger. The Kaggle timeframe build and CSV schema now pass; the remaining incomplete bars must stay quarantined until classified.
+3. Preserve the Kaggle output manifest and verify the 12 file hashes/row counts, monotonic unique timestamps, OHLC geometry, source/expected counts, and complete/incomplete reconciliation. The build manifest now provides these checks; a read-back of the manifest and incomplete CSV passed.
+4. Finish classifying all 6,758 incomplete bars. Mark the first archive bucket and final partial W1 bar as range-boundary partials, not corrupt candles; leave all other bars unresolved/quarantined until the M1 gap ledger is reconciled. Do not use incomplete bars for signals.
 5. Produce a complete gap ledger for the 11,149 missing expected-open M1 minutes, separating documented closures, proxy-calendar uncertainty, and unexplained source gaps.
 6. Re-run the EMA comparator with the corrected engine and clearly state that it is an in-sample comparator, not an ICT edge test.
 7. Before ICT strategy runs, implement and test the agreed event/confirmation-time rules, 16:00 ET flatten, -2R daily stop, one-position rule, and event blackout data where available. Record any unavailable historical news coverage rather than fabricating it.
