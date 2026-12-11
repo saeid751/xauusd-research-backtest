@@ -121,6 +121,15 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertEqual(is_expected_regular_closure(start, end),
                          "dukascopy-xauusd-thanksgiving-2016-friday-early-close")
 
+    def test_last_expected_open_minute_mask_marks_2015_early_close_boundary(self):
+        index = pd.DatetimeIndex([
+            "2015-11-27T18:43:00Z",
+            "2015-11-27T18:44:00Z",
+            "2015-11-29T23:00:00Z",
+        ])
+        mask = last_expected_open_minute_mask(index)
+        self.assertEqual(mask.tolist(), [False, True, False])
+
     def test_official_2017_thanksgiving_early_close_is_excluded(self):
         expected = session_open_minute_series(
             pd.Timestamp("2017-11-24T18:45:00Z"),
