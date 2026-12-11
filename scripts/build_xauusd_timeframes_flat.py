@@ -58,7 +58,8 @@ def source_inventory(source_dir: Path, months: list[pd.Timestamp]):
             raise ValueError(f"duplicate source file for {key}: {found[key]} and {path}")
         found[key] = path
     expected = {ts.strftime("%Y-%m") for ts in months}
-    return found, expected
+    extras = sorted({month for month, _side in found} - expected)
+    return found, expected, extras
 
 
 def read_month(path: Path, month_start: pd.Timestamp) -> pd.DataFrame:
@@ -103,7 +104,10 @@ def aggregate_month(frame: pd.DataFrame, month_start: pd.Timestamp):
         ).count().reindex(bars.index).fillna(0).astype("int32")
         expected_counts = expected.resample(
             rule, label="left", closed="left", origin="start_day"
-        ).sum().reindex(bars.index).fillna(0).astype("int32")
+        ).sum().astype("int32")
+        expected_counts = expected_counts[expected_counts > 0]
+        bars = bars.reindex(expected_counts.index)
+        source_counts = source_counts.reindex(expected_counts.index).fillna(0).astype("int32")
         bars["source_m1_count"] = source_counts
         bars["expected_m1_count"] = expected_counts
         bars["is_complete"] = (expected_counts > 0) & (source_counts == expected_counts)
@@ -150,43 +154,48 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
     output_dir = (output_dir or source_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     months = month_starts(start_month, end_month_exclusive)
-    inventory, expected_months = source_inventory(source_dir, months)
+    inventory, expected_months, extra_months = source_inventory(source_dir, months)
     manifest = {
         "instrument": "XAUUSD", "source_dir": str(source_dir),
         "output_dir": str(output_dir), "start_month": start_month,
         "end_month_exclusive": end_month_exclusive,
         "timeframes": list(TIMEFRAMES), "sides": ["BID", "ASK"],
         "months_expected": len(months), "months": [], "outputs": [],
-        "missing_source_files": [], "errors": [], "status": "RUNNING",
+        "missing_source_files": [], "extra_source_months": extra_months,
+        "errors": [], "status": "RUNNING",
     }
     weekly_parts = {"BID": [], "ASK": []}
     weekly_expected_parts = []
-    archive_first = None
-    archive_last_exclusive = None
+    archive_first = months[0]
+    archive_last_exclusive = months[-1] + pd.offsets.MonthBegin(1)
 
     for month_start in months:
         month = month_start.strftime("%Y-%m")
         month_end = month_start + pd.offsets.MonthBegin(1)
         month_record = {"month": month, "sides": {}}
         expected_calendar = session_open_minute_series(month_start, month_end)
-        weekly_expected_parts.append(expected_calendar.resample(
+        weekly_expected = expected_calendar.resample(
             "W-MON", label="left", closed="left", origin="start_day"
-        ).sum().astype("int32"))
+        ).sum().astype("int32")
+        weekly_expected_parts.append(weekly_expected)
         for side in ("BID", "ASK"):
             path = inventory.get((month, side))
             if path is None:
                 manifest["missing_source_files"].append(f"XAUUSD_{month}_M1_{side}.csv")
                 month_record["sides"][side] = {"status": "MISSING"}
+                empty_week = pd.DataFrame({
+                    "open": np.nan, "high": np.nan, "low": np.nan, "close": np.nan,
+                    "volume": np.nan, "source_m1_count": np.zeros(len(weekly_expected), dtype="int32"),
+                    "expected_m1_count": weekly_expected.to_numpy(dtype="int32"),
+                }, index=weekly_expected.index)
+                weekly_parts[side].append(empty_week)
                 continue
             try:
                 source_hash = sha256_file(path)
                 frame = read_month(path, month_start)
                 if frame.empty:
                     raise ValueError("source file has no rows")
-                archive_first = frame.index.min() if archive_first is None else min(archive_first, frame.index.min())
-                last_exclusive = frame.index.max() + pd.Timedelta(minutes=1)
-                archive_last_exclusive = last_exclusive if archive_last_exclusive is None else max(archive_last_exclusive, last_exclusive)
-                bars, weekly_expected, source_rows, out_of_session = aggregate_month(frame, month_start)
+                bars, _weekly_expected, source_rows, out_of_session = aggregate_month(frame, month_start)
                 month_record["sides"][side] = {
                     "status": "PASS", "source_file": path.name,
                     "source_bytes": path.stat().st_size, "source_sha256": source_hash,
@@ -209,9 +218,15 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
             except Exception as exc:
                 month_record["sides"][side] = {"status": "FAILED", "error": repr(exc)}
                 manifest["errors"].append({"month": month, "side": side, "error": repr(exc)})
+                empty_week = pd.DataFrame({
+                    "open": np.nan, "high": np.nan, "low": np.nan, "close": np.nan,
+                    "volume": np.nan, "source_m1_count": np.zeros(len(weekly_expected), dtype="int32"),
+                    "expected_m1_count": weekly_expected.to_numpy(dtype="int32"),
+                }, index=weekly_expected.index)
+                weekly_parts[side].append(empty_week)
         manifest["months"].append(month_record)
 
-    if archive_first is not None and archive_last_exclusive is not None:
+    if weekly_expected_parts:
         expected_weekly = pd.concat(weekly_expected_parts).groupby(level=0).sum()
         for side in ("BID", "ASK"):
             weekly = merge_weekly_parts(
@@ -239,6 +254,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
 
     manifest["status"] = (
         "PASS" if not manifest["missing_source_files"] and not manifest["errors"]
+        and not manifest["extra_source_months"]
         else "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD"
     )
     manifest["source_file_count"] = len([
