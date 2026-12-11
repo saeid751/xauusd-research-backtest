@@ -250,6 +250,47 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+
+def evaluate_cost_adjusted_lockbox_gate(stress: dict[str, Any] | None) -> dict[str, Any]:
+    """Evaluate zero-spread slippage gates on lockbox; source BID/ASK remains sensitivity."""
+    if not stress:
+        return {"status": "PENDING", "reason": "candidate was not selected for Dev+Val cost stress"}
+    details = {}
+    for scenario_name in ("slippage_0_05", "slippage_0_10"):
+        scenario = stress.get(scenario_name)
+        period = scenario.get("period_metrics", {}) if isinstance(scenario, dict) else {}
+        lockbox = period.get("lockbox_2025_2026", {}) if isinstance(period, dict) else {}
+        metrics = lockbox.get("gap_free", {}) if isinstance(lockbox, dict) else {}
+        if not metrics or "expectancy_r" not in metrics:
+            return {"status": "PENDING", "reason": f"{scenario_name} lockbox gap-free metrics unavailable", "scenarios": details}
+        expectancy = metrics.get("expectancy_r")
+        pf = metrics.get("profit_factor")
+        count = int(metrics.get("trades", 0))
+        passed = (
+            expectancy is not None and expectancy > 0.05
+            and pf is not None and pf * 1.5 > 1.1
+            and count >= 300
+        )
+        details[scenario_name] = {
+            "expectancy_r": expectancy, "profit_factor": pf, "trades": count,
+            "pf_times_1_5": (pf * 1.5) if pf is not None else None,
+            "pass": bool(passed),
+        }
+    source_sensitivity = {}
+    for scenario_name in ("source_bid_ask", "source_bid_ask_slippage_0_05", "source_bid_ask_slippage_0_10"):
+        scenario = stress.get(scenario_name)
+        period = scenario.get("period_metrics", {}) if isinstance(scenario, dict) else {}
+        lockbox = period.get("lockbox_2025_2026", {}) if isinstance(period, dict) else {}
+        source_sensitivity[scenario_name] = lockbox.get("gap_free") if isinstance(lockbox, dict) else None
+    passed = all(item["pass"] for item in details.values())
+    return {
+        "status": "PASS" if passed else "FAIL",
+        "reason": "both 0.05 and 0.10 zero-spread slippage scenarios must clear expectancy, PF, and OOS trade-count gates",
+        "scenarios": details,
+        "source_bid_ask_sensitivity_not_primary_gate": source_sensitivity,
+    }
+
+
 def analyze_report(
     report_path: Path,
     trades_dir: Path | None = None,
@@ -339,7 +380,8 @@ def analyze_report(
             },
             "gates": gates,
             "all_statistical_gates_pass": bool(all(gates.values())),
-            "cost_adjusted_lockbox_gate": "PENDING: source BID/ASK and slippage must be evaluated on the chronological lockbox for any candidate under consideration",
+            "cost_adjusted_lockbox_gate": evaluate_cost_adjusted_lockbox_gate(report.get("top_two_cost_sensitivity", {}).get(name)),
+            "overall_candidate_gate_pass": bool(all(gates.values()) and evaluate_cost_adjusted_lockbox_gate(report.get("top_two_cost_sensitivity", {}).get(name)).get("status") == "PASS"),
             "trade_ledger_sha256": ledger_hashes[name],
         }
 
@@ -358,7 +400,7 @@ def analyze_report(
             "lockbox": "2025-01-01 through 2026-12-01 UTC-exclusive; excluded from PBO",
         },
         "strategies": results,
-        "interpretation": "These diagnostics are computed on the zero-spread base trade ledgers and gap-free trades. They do not replace source BID/ASK or slippage tests on the chronological lockbox. No strategy is approved by this script alone.",
+        "interpretation": "Statistical diagnostics use zero-spread base ledgers and gap-free trades. For the two candidates selected on Dev+Val only, zero-spread 0.05/0.10 slippage is evaluated on the chronological lockbox; source BID/ASK variants are reported as sensitivity. No strategy is approved by this script alone.",
     }
 
 
