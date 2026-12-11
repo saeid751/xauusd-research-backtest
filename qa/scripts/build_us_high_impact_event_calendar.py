@@ -49,7 +49,7 @@ NEW_DATE_TIME = re.compile(
 )
 FOMC_MINUTES_HREF = re.compile(r"""href=["']([^"']*(?:fomcminutes\d{8}|/fomc/minutes/\d{8})\.htm(?:\?[^"']*)?)["']""", re.I)
 FOMC_DATE = re.compile(r"(?:fomcminutes|/fomc/minutes/)(\d{8})\.htm", re.I)
-FOMC_TIMING_RESEARCH_URL = "https://www.federalreserve.gov/econres/feds/files/2025048pap.pdf"
+FOMC_TIMING_RESEARCH_URL = "https://www.federalreserve.gov/econres/notes/feds-notes/questions-and-answers-the-information-content-of-the-post-fomc-meeting-press-conference-20211012.html"
 FOMC_RELEASE_TIME = re.compile(
     r"statement.{0,180}?to be released at\s+(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))",
     re.I | re.S,
