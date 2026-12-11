@@ -204,6 +204,17 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                     raise ValueError("source file has no rows")
                 month_indexes[side] = frame.index
                 bars, _weekly_expected, source_rows, out_of_session = aggregate_month(frame, month_start)
+                expected_session_rows = source_rows - out_of_session
+                for tf, result in bars.items():
+                    if int(result["source_m1_count"].sum()) != expected_session_rows:
+                        raise ValueError(f"{tf}: source-row conservation failed")
+                    if (result["source_m1_count"] > result["expected_m1_count"]).any():
+                        raise ValueError(f"{tf}: source count exceeds expected session count")
+                    present = result.dropna(subset=OHLC)
+                    if ((present["high"] < present[["open", "close", "low"]].max(axis=1))
+                            | (present["low"] > present[["open", "close", "high"]].min(axis=1))
+                            | (present["volume"] < 0)).any():
+                        raise ValueError(f"{tf}: derived OHLCV invariant failed")
                 month_record["sides"][side] = {
                     "status": "PASS", "source_file": path.name,
                     "source_bytes": path.stat().st_size, "source_sha256": source_hash,
