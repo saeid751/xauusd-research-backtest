@@ -64,7 +64,7 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 
 ## Rebuild and research
 - Restore verified monthly Releases with `scripts/restore_xauusd_release_range.py`.
-- Build M1/M5/M15/H1/H4/D1/W1 Parquet from raw M1 using `scripts/download_xauusd.py --no-download`.
+- Build M1/M5/M15/H1/H4/D1/W1/MN1 Parquet from raw M1 using `scripts/download_xauusd.py --no-download`. MN1 is UTC calendar-month anchored (`MS`, label at 00:00 UTC on the first day); partial first/last months are flagged incomplete using the full month session calendar.
 - Never forward-fill missing prices or synthesize candles.
 - Preserve Bid and Ask separately; execution-side pricing and spread are modeled later without double-counting.
 - The backtest loader filters every M1 timestamp outside the DST-aware expected tradable-session calendar. Raw bundle bytes remain unchanged; documented closure prints stay available for audit but cannot influence indicators, signals, entries or exits.
