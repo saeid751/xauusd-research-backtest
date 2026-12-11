@@ -38,7 +38,7 @@ PROCESSED = ROOT / "data" / "processed"
 REPORTS = ROOT / "reports" / "data_quality"
 LOGS = ROOT / "logs"
 TIMEFRAMES = {"M1": None, "M5": "5min", "M15": "15min", "H1": "1h",
-              "H4": "4h", "D1": "1D", "W1": "W-MON"}
+              "H4": "4h", "D1": "1D", "W1": "W-MON", "MN1": "MS"}
 OHLC = ["open", "high", "low", "close"]
 
 MIN_VALID_BYTES = 200
@@ -322,10 +322,15 @@ def resample_side(data: pd.DataFrame, side: str) -> dict:
     minutes, so provider/maintenance/holiday closure prints cannot affect OHLCV.
     """
     outputs = {}
-    calendar_start = data.index.min().floor("D")
-    # Extend beyond the final observation so the last weekly/daily bin is not
-    # incorrectly marked complete merely because the source ends at its last row.
-    calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+    # Expected-session coverage spans the full calendar months containing the
+    # first and last observations. This makes partial first/last MN1 bars
+    # explicitly incomplete instead of treating the available slice as a full month.
+    first_month_start = data.index.min().normalize().replace(day=1)
+    last_month_end = data.index.max().normalize().replace(day=1) + pd.offsets.MonthBegin(1)
+    calendar_start = first_month_start
+    # Extend beyond the final observation for W1/D1 completeness and through
+    # the end of the final calendar month for MN1 completeness accounting.
+    calendar_end = max(data.index.max().ceil("D") + pd.Timedelta(days=8), last_month_end)
     expected_minutes = session_open_minute_series(calendar_start, calendar_end)
     session_mask = expected_minutes.reindex(data.index).fillna(0).astype(bool)
     research_data = data.loc[session_mask].copy()
