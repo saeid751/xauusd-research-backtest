@@ -64,16 +64,14 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 
 ## Rebuild and research
 - The historical source for this project is the existing flat `data/output/xauusd_all/` archive. Do not re-download it or assume it is present in a different runner path.
-- Build M1/M5/M15/H1/H4/D1/W1/MN1 Parquet from raw M1 using the production resampler after staging the verified source CSVs in the configured runner input path. MN1 is UTC calendar-month anchored (`MS`, label at 00:00 UTC on the first day); partial first/last months are flagged incomplete using the full month session calendar.
+- Build M1/M5/M15/H1/H4/D1/W1/MN1 Parquet from raw M1 using `scripts/download_xauusd.py::resample_side`. MN1 is UTC calendar-month anchored (`MS`, label at 00:00 UTC on the first day); partial first/last months are flagged incomplete using the full month session calendar. The resampler's current input path is `data/raw/dukascopy/`; the flat Git archive `data/output/xauusd_all/` is not yet mounted/adapted in the available execution environment, so do not claim the 283-month derived outputs exist until that source-to-runner handoff and full build are verified.
 - Never forward-fill missing prices or synthesize candles.
 - Preserve Bid and Ask separately; execution-side pricing and spread are modeled later without double-counting.
 - The backtest loader filters every M1 timestamp outside the DST-aware expected tradable-session calendar. Raw bundle bytes remain unchanged; documented closure prints stay available for audit but cannot influence indicators, signals, entries or exits.
 - No strategy backtest is certified until data coverage, gap classification, Bid/Ask integrity and resampling have passed review.
 
 
-## Unified ten-year + recovery archive
-- Canonical research bundle path: `data/archive/xauusd/monthly/xauusd-YYYY-MM.tar.gz`.
-- The 120-month range 2016-12..2026-11 is stored as exactly 120 monthly bundles in one archive directory.
-- The recovered 21-month range 2025-03..2026-11 is nested in those 120 months; it is not maintained as a second permanent archive or separate Kaggle dataset.
-- During migration only, recovery and ten-year source directories may be staged separately. After checksum and full OHLCV overlap verification, one bundle per month is copied into the canonical archive. Backtests read only the canonical archive.
-- GitHub Releases remain the monthly durable object store. Kaggle mirrors the same 120 monthly bundles in one dataset/version. Reports record the canonical bundle hashes.
+## Combined research windows
+- The 120-month range and the 21-month recovery range are date-filtered views of the single `data/output/xauusd_all/` history.
+- Never concatenate both windows as independent inputs; their overlapping months would be double-counted.
+- The older tarball-based `scripts/backtest_xauusd_archive_union.py` workflow and retired `data/archive/xauusd/monthly/` path are not the current flat-M1 archive interface.
