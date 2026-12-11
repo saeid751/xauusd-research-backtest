@@ -6,6 +6,7 @@ from scripts.build_us_high_impact_event_calendar import (
     extract_minutes_urls,
     parse_bls_schedule,
     parse_fomc_minutes,
+    derive_related_fomc_events,
 )
 
 
@@ -54,6 +55,35 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertEqual(row["time_status"], "EXPLICIT_MINUTES_RELEASE_TIME")
         self.assertTrue(row["timestamp_et"].startswith("2003-01-29T14:15:00"))
 
+    def test_2008_sep_meeting_statement_remains_215(self):
+        html = "<html><body><p>Summary of Economic Projections. Minutes of the September 16, 2008 FOMC meeting.</p></body></html>"
+        row, reason = parse_fomc_minutes(html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20080916.htm")
+        self.assertIsNone(reason)
+        self.assertTrue(row["timestamp_et"].startswith("2008-09-16T14:15:00"))
+
+    def test_2011_sep_statement_and_press_conference_are_separate_events(self):
+        html = "<html><body><p>Summary of Economic Projections. Statement to be released at 12:30 p.m.</p></body></html>"
+        row, reason = parse_fomc_minutes(html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20111102.htm")
+        self.assertIsNone(reason)
+        self.assertTrue(row["timestamp_et"].startswith("2011-11-02T12:30:00"))
+        related = derive_related_fomc_events(date(2011, 11, 2), html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20111102.htm")
+        self.assertEqual([x["event_type"] for x in related], ["FOMC_SEP", "FOMC_PRESS_CONFERENCE"])
+        self.assertTrue(related[0]["timestamp_et"].startswith("2011-11-02T14:00:00"))
+        self.assertTrue(related[1]["timestamp_et"].startswith("2011-11-02T14:30:00"))
+
+    def test_first_2011_press_briefing_timing_is_special(self):
+        html = "<html><body><p>Summary of Economic Projections.</p></body></html>"
+        related = derive_related_fomc_events(date(2011, 4, 27), html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20110427.htm")
+        self.assertTrue(related[0]["timestamp_et"].startswith("2011-04-27T14:15:00"))
+        self.assertTrue(related[1]["timestamp_et"].startswith("2011-04-27T14:15:00"))
+
+    def test_2018_press_conferences_follow_every_meeting(self):
+        html = "<html><body><p>Minutes without SEP.</p></body></html>"
+        related = derive_related_fomc_events(date(2018, 3, 21), html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20180321.htm")
+        self.assertEqual(len(related), 1)
+        self.assertEqual(related[0]["event_type"], "FOMC_PRESS_CONFERENCE")
+        self.assertTrue(related[0]["timestamp_et"].startswith("2018-03-21T14:30:00"))
+
     def test_fomc_inferred_legacy_time_is_flagged(self):
         html = "<html><body><p>Minutes of the January 28-29, 2003 FOMC meeting.</p></body></html>"
         row, reason = parse_fomc_minutes(html, "https://www.federalreserve.gov/fomc/minutes/20030129.htm")
@@ -62,12 +92,19 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertTrue(row["timestamp_et"].startswith("2003-01-29T14:15:00"))
         self.assertIn("2025048pap.pdf", row["time_source_url"])
 
-    def test_fomc_post_2013_time_regime_is_flagged(self):
+    def test_january_2013_meeting_uses_215(self):
         html = "<html><body><p>Minutes of the January 29-30, 2013 FOMC meeting.</p></body></html>"
         row, reason = parse_fomc_minutes(html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20130130.htm")
         self.assertIsNone(reason)
-        self.assertEqual(row["time_status"], "INFERRED_FED_PRE_2013_TYPICAL_PATTERN")
+        self.assertEqual(row["time_status"], "INFERRED_FED_PRE_MARCH_2013_TYPICAL_PATTERN")
         self.assertTrue(row["timestamp_et"].startswith("2013-01-30T14:15:00"))
+
+    def test_march_2013_meeting_uses_200(self):
+        html = "<html><body><p>Minutes of the March 19-20, 2013 FOMC meeting.</p></body></html>"
+        row, reason = parse_fomc_minutes(html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20130320.htm")
+        self.assertIsNone(reason)
+        self.assertEqual(row["time_status"], "INFERRED_FED_POST_MARCH_2013_PATTERN")
+        self.assertTrue(row["timestamp_et"].startswith("2013-03-20T14:00:00"))
 
     def test_fomc_march_2013_time_regime_change_is_applied_on_march_20(self):
         html = "<html><body><p>Minutes of the March 19-20, 2013 FOMC meeting.</p></body></html>"
