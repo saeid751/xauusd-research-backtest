@@ -75,3 +75,7 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 - The 120-month range and the 21-month recovery range are date-filtered views of the single `data/output/xauusd_all/` history.
 - Never concatenate both windows as independent inputs; their overlapping months would be double-counted.
 - The older tarball-based `scripts/backtest_xauusd_archive_union.py` workflow and retired `data/archive/xauusd/monthly/` path are not the current flat-M1 archive interface.
+
+
+## Flat multi-timeframe build
+For the current flat M1 source in `data/output/xauusd_all/`, use `scripts/build_xauusd_timeframes_flat.py` rather than the older full-side in-memory resampler. It reads one monthly CSV at a time, writes M5/M15/H1/H4/D1/W1/MN1 BID and ASK Parquet outputs flat into the selected output directory, stitches W1 across month boundaries, and writes SHA-256/coverage metadata. See `docs/TIMEFRAME_BUILD_GUIDE.md`. Full archive processing requires the existing 1.25 GB source archive to be staged in an execution environment; never re-download it from Dukascopy.
