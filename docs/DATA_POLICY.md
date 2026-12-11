@@ -9,8 +9,8 @@
 - Session calendar follows Dukascopy's XAU/USD-specific Precious Metals schedule: Sunday 18:00 through Friday 17:00 `America/New_York`, with a weekday 17:00-18:00 maintenance break and an additional 13:00-17:00 closure on US national holidays. The IANA time zone database handles DST transitions automatically.
 - Dukascopy is an OTC feed; it is not guaranteed to match the user's LiteFinance feed.
 
-## One canonical working layout
-All working raw files use exactly one path convention:
+## Local extraction staging layout
+The downloader's temporary/local runner staging path is:
 
 ```text
 data/raw/dukascopy/
@@ -64,7 +64,7 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 
 ## Rebuild and research
 - The historical source for this project is the existing flat `data/output/xauusd_all/` archive. Do not re-download it or assume it is present in a different runner path.
-- Build M1/M5/M15/H1/H4/D1/W1/MN1 Parquet from raw M1 using `scripts/download_xauusd.py::resample_side`. MN1 is UTC calendar-month anchored (`MS`, label at 00:00 UTC on the first day); partial first/last months are flagged incomplete using the full month session calendar. The resampler's current input path is `data/raw/dukascopy/`; the flat Git archive `data/output/xauusd_all/` is not yet mounted/adapted in the available execution environment, so do not claim the 283-month derived outputs exist until that source-to-runner handoff and full build are verified.
+- Build the durable flat archive's derived M5/M15/H1/H4/D1/W1/MN1 outputs with `scripts/build_xauusd_timeframes_flat.py`; it reads one month at a time directly from `data/output/xauusd_all/` and writes all timeframe outputs into the same flat directory. MN1 is UTC calendar-month anchored (`MS`); W1 is Monday-anchored and stitched across month boundaries. The older `scripts/download_xauusd.py::resample_side` remains a local extraction/staging helper and is not the memory-bounded full-archive builder.
 - Never forward-fill missing prices or synthesize candles.
 - Preserve Bid and Ask separately; execution-side pricing and spread are modeled later without double-counting.
 - The backtest loader filters every M1 timestamp outside the DST-aware expected tradable-session calendar. Raw bundle bytes remain unchanged; documented closure prints stay available for audit but cannot influence indicators, signals, entries or exits.
