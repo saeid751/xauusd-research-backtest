@@ -10,7 +10,7 @@ The connected Deepnote project does not contain the reported Freebuff flat sourc
 
 ## Code inspected
 
-Branch: `research/combined-10y-21m-backtest-2026-12-10`
+Branch: `research/add-monthly-timeframe-2026-12-11`
 
 The production resampler is `scripts/download_xauusd.py::resample_side`:
 - M1 preserves source rows and tags `is_session_open`.
@@ -59,6 +59,6 @@ The follow-up branch `research/add-monthly-timeframe-2026-12-11` adds `MN1` to t
 - Deepnote run `3e50d91a-024e-4acd-9089-b8803ff9abeb`: **PASS**, MN1-inclusive matrix, 1 test / 0 failures.
 - Deepnote run `94528ff3-4b7d-4089-b657-12a9ee4549ac`: **PASS**, 94 tests / 0 failures / 0 errors.
 - Deepnote run `d3c1d644-77ed-4b6d-9059-80a7237bea21`: **PASS**, `compileall` exit 0 and 94 tests / 0 failures / 0 errors.
-- Latest full-suite evidence includes both complete and partial MN1 month cases; all 95 tests pass.
+- Deepnote run `c17c46f1-bce2-422d-910b-d9358b1e2d04`: **PASS**, `compileall` exit 0; 95 tests / 0 failures / 0 errors (16.502 seconds), including complete and partial MN1 month cases.
 
 This is code-level and synthetic validation, not a full-history build or certification. The 283-month BID/ASK output remains unrun: the flat archive is not mounted in the available execution environment, and the production resampler currently reads from `data/raw/dukascopy/`. No heavy download, re-extraction, paid compute or raw-data modification was initiated.
