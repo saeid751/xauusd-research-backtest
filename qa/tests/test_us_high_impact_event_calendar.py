@@ -63,6 +63,33 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertEqual(row["time_status"], "EXPLICIT_MINUTES_RELEASE_TIME")
         self.assertTrue(row["timestamp_et"].startswith("2003-01-29T14:15:00"))
 
+    def test_supplemental_emergency_fomc_statements_use_explicit_times(self):
+        cases = [
+            ("2020-03-03", "For release at 10:00 a.m. EST", "2020-03-03T10:00:00"),
+            ("2020-03-15", "For release at 5:00 p.m. EDT", "2020-03-15T17:00:00"),
+            ("2020-03-23", "For release at 8:00 a.m. EDT", "2020-03-23T08:00:00"),
+        ]
+        for day, text, expected in cases:
+            html = f"<html><body><p>{text}</p></body></html>"
+            row, reason = parse_fomc_statement_page(
+                html, "https://www.federalreserve.gov/newsevents/pressreleases/test.htm",
+                date.fromisoformat(day),
+            )
+            self.assertIsNone(reason)
+            self.assertEqual(row["time_status"], "EXPLICIT_FED_PRESS_RELEASE")
+            self.assertTrue(row["timestamp_et"].startswith(expected))
+
+    def test_2008_january_emergency_statement_uses_minutes_time_reference(self):
+        html = "<html><body><p>For immediate release</p></body></html>"
+        row, reason = parse_fomc_statement_page(
+            html, "https://www.federalreserve.gov/newsevents/pressreleases/monetary20080122b.htm",
+            date(2008, 1, 22), fallback_clock=("8:30", "am"),
+            fallback_time_source_url="https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20080130.pdf",
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(row["time_status"], "EXPLICIT_FED_MINUTES_REFERENCE")
+        self.assertTrue(row["timestamp_et"].startswith("2008-01-22T08:30:00"))
+
     def test_2008_sep_meeting_statement_remains_215(self):
         html = "<html><body><p>Summary of Economic Projections. Minutes of the September 16, 2008 FOMC meeting.</p></body></html>"
         row, reason = parse_fomc_minutes(html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20080916.htm")
