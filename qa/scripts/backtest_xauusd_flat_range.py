@@ -84,8 +84,9 @@ def load_event_calendar(csv_path: Path, metadata_path: Path, months: list[str]):
     status = meta.get("status")
     if status not in {"PASS", "PASS_WITH_INFERRED_FOMC_TIMES"}:
         raise ValueError(f"event calendar is not certified: status={status}")
-    if meta.get("unresolved"):
-        raise ValueError(f"event calendar has unresolved source pages: {len(meta['unresolved'])}")
+     unresolved_pages = meta.get("unresolved_fomc_pages", meta.get("unresolved", []))
+    if unresolved_pages:
+        raise ValueError(f"event calendar has unresolved source pages: {len(unresolved_pages)}")
 
     expected = set(months)
     for event_type in ("NFP", "CPI"):
@@ -220,7 +221,7 @@ def run_range(
             "status": event_meta.get("status"),
             "counts_by_type": event_meta.get("counts_by_type"),
             "counts_by_time_status": event_meta.get("counts_by_time_status"),
-            "unresolved_source_pages": len(event_meta.get("unresolved", [])),
+            "unresolved_source_pages": len(event_meta.get("unresolved_fomc_pages", event_meta.get("unresolved", []))),
             "events_in_calendar": int(len(events)),
         },
         "parameters": {
