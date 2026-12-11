@@ -11,6 +11,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 import pandas as pd
 
+try:
+    from .event_blackout import event_blackout_mask
+except ImportError:
+    from event_blackout import event_blackout_mask
+
+
 NY=ZoneInfo("America/New_York")
 OHLC=["open","high","low","close"]
 
@@ -103,7 +109,8 @@ def in_killzone(ts):
 
 def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
              max_trades_per_day=2, slippage=0.0, flat_time_et=None,
-             daily_loss_limit_r=None):
+             daily_loss_limit_r=None, events=None, event_blackout_minutes=15,
+             include_inferred_events=True):
     """Conservative Bid/Ask execution; R-normalized, not account-position sizing.
 
     risk_fraction is retained for call compatibility only. R results do not
@@ -128,6 +135,13 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
         flat_minutes = None
 
     idx = bid.index
+    if events is not None:
+        event_mask = event_blackout_mask(
+            idx, events, window_minutes=event_blackout_minutes,
+            include_inferred=include_inferred_events,
+        ).to_numpy(dtype=bool)
+    else:
+        event_mask = np.zeros(len(idx), dtype=bool)
     trades = []
     day_counts = {}
     daily_r = {}
@@ -227,6 +241,8 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
             continue
 
         signal = signal_map.get(ts)
+        if event_mask[i]:
+            continue
         if not signal or int(signal["signal"]) == 0:
             continue
         atr = float(signal["atr"])
