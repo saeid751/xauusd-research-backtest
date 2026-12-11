@@ -1,73 +1,75 @@
-# XAUUSD backtest-readiness audit — 2026-12-11
+# XAUUSD Full-History Backtest Readiness Audit
+**Audit date:** 2026-12-11  
+**Branch:** `fix/backtest-engine-qa-2026-12-11`  
+**Scope:** Existing 283-month XAUUSD M1 archive, derived timeframes, session/gap quality, event calendar, and execution-engine readiness. No raw-data re-download, no new Kaggle dataset version, no main-branch change.
 
-## Current decision
+## 1. Raw archive integrity — PASS
+- Private Kaggle dataset: `kbpl751/xauusd-historical-archive-20261210`.
+- 697 expected files; 1,254,594,690 bytes.
+- Full SHA-256 verification: 697/697 files matched; zero missing, extra, size-mismatched, or hash-mismatched files.
+- 283 complete M1 months, May 2003 through November 2026. December 2026 partial remains quarantined and is not included.
+- Raw BID/ASK files remain immutable.
 
-**Primary ICT/multi-timeframe backtest: BLOCKED pending the gates below.** The raw archive is available and the historical EMA run completed, but the currently stored research engine and the last full-history timeframe build have defects that must be corrected and revalidated first.
+## 2. Derived timeframes — build PASS, incomplete bars quarantined
+Kaggle notebook `kbpl751/xauusd-full-history-research`, kernel version 10, completed with `XAUUSD_FULL_HISTORY_TIMEFRAME_BUILD: PASS`.
+- 12 output files: Bid/Ask for M5, M15, H1, H4, D1, W1.
+- 4,840,912 output rows across both sides.
+- The output manifest records row counts, byte sizes, SHA-256 hashes, complete/incomplete counts, and calendar-module SHA-256.
+- The incomplete-bar CSV was independently downloaded and parsed: 6,758 rows, 8 consistent columns; row count reconciles exactly to the manifest.
+- No synthetic bars were inserted and no raw data was changed.
 
-This is a non-destructive audit. No source candles were edited or deleted, no archive was re-downloaded, no Kaggle dataset version was published, and no change was merged to `main`.
+Incomplete bars: 6,758 total (3,379 per side): M5 578, M15 611, H1 616, H4 621, D1 622, W1 331 per side.
+- 12 rows are first-archive boundary partials (2003-05-05).
+- 2 rows are the terminal partial W1 bar (week beginning 2026-11-30).
+- 6,744 rows remain unresolved: missing expected-session M1 coverage or calendar-model uncertainty. They remain excluded from signal generation until the calendar/gap audit is complete.
 
-## Findings confirmed by source inspection
+## 3. M1 gap audit — PASS WITH QUARANTINED GAPS
+The trimmed full-history M1 gap audit completed successfully using the actual archive range (first source timestamp through last source timestamp), avoiding the earlier pre-archive calendar-window overcount.
+- Expected open minutes: 8,388,921.
+- Observed in-session M1 minutes: 8,377,772.
+- Missing expected-open minutes: 11,149 (about 0.133%).
+- Missing runs: 641 across 130 months.
+- The gap ledger, monthly summary, and JSON audit report are committed under `reports/quality/`.
 
-### 1. EMA baseline engine defects
+Observed patterns include holiday early closes around Thanksgiving/Christmas/New Year, repeated Sunday/Friday boundary gaps in early historical years, and genuine-looking intraday gaps. These cannot all be treated as corrupt data or all be assumed to be scheduled closures. The provider-specific historical-break API request for pre-2018 dates was rate-limited (HTTP 429); no additional historical break schedule was obtained.
 
-The previous `scripts/backtest_xauusd_ema_baseline.py` implementation and the corresponding Kaggle baseline notebook had these issues:
+### Documented calendar corrections added; re-audit pending
+Added explicit Friday Thanksgiving early-close windows:
+- 2014: CME Energy/Metals schedule proxy, 13:45 ET.
+- 2015 and 2016: Dukascopy official Gold/Silver notices, 18:45 GMT = 13:45 ET; the 2015 final observed 18:45 M1 bar is preserved, so the first absent minute is the override start.
+- Existing 2017 override remains unchanged.
 
-- M15 OHLC was derived from the resampled M1 close series. Consequently, M15 high/low were extrema of M1 closes, not the actual M1 high/low extremes. ATR could therefore be materially understated or otherwise distorted.
-- Stop exits were filled at the stop price even when the executable Bid/Ask opening quote had gapped through the stop. This is optimistic execution.
-- The `risk_fraction` parameter was not used for position sizing. Results are R-normalized and cannot be interpreted as a 0.5% account return or equity curve.
-- The baseline did not enforce the project's 16:00 ET flatten or -2R daily stop.
+Unit tests were added for the three new overrides. The M1 gap audit and timeframe build must be rerun against the updated calendar before their new counts can be accepted. Christmas/New Year and early-historical session discrepancies remain unresolved and must stay quarantined; no speculative calendar changes are allowed.
 
-The corrected engine now:
-- builds M15 high/low from actual Bid M1 high/low and uses midpoint closes for EMA;
-- only emits signals from complete 15-minute buckets;
-- timestamps a signal at the completed M15 close, requiring an M1 execution row at that exact timestamp;
-- fills a stop gap at the worse executable opening quote, retains conservative stop-first treatment when both levels are touched intrabar;
-- supports explicit 16:00 ET flatten and daily realized-loss cutoff;
-- documents that `risk_fraction` is compatibility-only and that the output is R-normalized, not account-sized.
+## 4. Event calendar — implementation under validation
+The builder uses official BLS annual schedules for Employment Situation (NFP) and CPI, converts America/New_York release times to UTC with IANA timezone rules, and records source URLs/hashes.
+FOMC statements and separate press-conference events are collected from official Federal Reserve historical/current calendar pages. Timing logic:
+- Before March 2013, ordinary statement time is 14:15 ET; Jan/Feb 2013 remain 14:15 ET; March 2013 onward is 14:00 ET.
+- SEP statement timing changes to 12:30 ET only from 2011; a 2008 SEP meeting remains 14:15 ET.
+- Press conferences are separate events when linked by the Fed calendar: 14:15 ET for 2011-2012 (using explicit projection-material release timing where available), 14:30 ET from 2013 onward. Inferred times are explicitly flagged.
+- The ±15-minute blackout applies to the event timestamp; it does not invent or shift release times.
 
-Regression tests were added in `tests/test_backtest_xauusd_ema_baseline_corrections.py`. Final Deepnote regression rerun: **PASS — 7 tests, 0 failures, 0 errors** (run `d4004bf1-3690-46a6-98aa-4a7de3caef90`). Coverage includes M15 high/low ATR, incomplete M15 exclusion, long/short stop gaps, same-bar stop-first, daily loss stop, and 16:00 ET flatten.
+Regression tests now cover BLS parsing/DST, FOMC timing regimes, SEP handling, and separate press-conference events. Live calendar generation and its final source/row-count reconciliation are still pending.
 
-### 2. Full-history Kaggle timeframe build
+## 5. Execution engine — corrections implemented; full regression run pending
+The current research branch includes:
+- Bid/Ask-aware long and short fills; no spread double-counting.
+- M15 ATR computed from OHLC true range, not close-only changes.
+- Signal confirmation followed by next-available-M1-open execution.
+- Same-bar SL-first resolution and gap-through-stop fill handling.
+- Enforced timezone-aware UTC indexes for Bid, Ask, and signal timestamps.
+- One open position, maximum two entries per NY day, daily -2R loss stop including open-position risk, and forced 16:00 ET flatten.
+- Optional NFP/CPI/FOMC statement and press-conference blackout.
+- Reports explicitly disclose that the nominal 0.5% risk field is not a full equity-based position-sizing engine.
 
-Kaggle notebook: `kbpl751/xauusd-full-history-research`.
+The previous focused regression run passed 17 tests before the latest UTC, calendar-override, and FOMC press-conference additions. The expanded suite (engine, blackout, calendar parser, session calendar, and timeframe tests) is staged in the isolated QA workspace; its latest run is still pending. No new historical backtest result is certified from the revised engine yet.
 
-The corrected Kaggle notebook run completed with **COMPLETE** status and the marker `XAUUSD_FULL_HISTORY_TIMEFRAME_BUILD: PASS` (kernel version 10). It processed all 283 months (2003-05 through 2026-11), generated 12 Bid/Ask M5/M15/H1/H4/D1/W1 files, and validated 4,840,912 output rows. The build took 304.842 seconds and checked each monthly source file's timestamp range against its manifest month.
+## 6. Remaining gates before ICT backtesting
+1. Complete the expanded regression suite and resolve every failure.
+2. Generate the BLS/FOMC event calendar; verify date range, duplicate handling, source URLs, inferred-time counts, unresolved pages, and DST conversion.
+3. Re-run the M1 gap audit with the new Thanksgiving overrides; review remaining holiday and historical-session gaps and preserve unresolved intervals.
+4. Rebuild the 12 timeframe outputs with the updated calendar; verify manifest hashes/counts and keep all incomplete bars excluded.
+5. Review the revised simulator on synthetic edge cases and run a corrected full-history EMA comparator with the verified event calendar and gap exclusions. Save its JSON and trade ledger durably to the research branch.
+6. Only after these gates pass, start the pre-registered ICT setup tests. The full-history run is in-sample; it must not be described as independent OOS evidence.
 
-The final output manifest records the 12 files, their byte counts, SHA-256 hashes, row counts, complete/incomplete counts, and the calendar module SHA-256. The 12 output files and both audit artifacts are present in the Kaggle notebook output. The small manifest (5,838 bytes) and incomplete-bar CSV (358,314 bytes) were downloaded for independent read-back; the CSV parsed successfully as a rectangular 6,758-row, 8-column file and reconciled exactly to the manifest. No source candles were downloaded again, modified, or republished.
-
-The build contains 6,758 incomplete bars (3,379 per quote side): 578 M5, 611 M15, 616 H1, 621 H4, 622 D1, and 331 W1 per side. They are explicitly marked `is_complete=false`; the incomplete-bar CSV schema is now consistent for W1 and intraday rows. They remain excluded from signal generation pending the cause classification.
-
-The incomplete bars are not all source corruption. They include:
-- the first archive bucket on 2003-05-05, which is partial because the archive starts at 00:01 UTC;
-- the terminal Monday-anchored W1 bucket beginning 2026-11-30, which is necessarily partial because the complete week extends beyond the archive end;
-- other incomplete M5/M15/H1/H4/D1/W1 bars caused by missing expected-session M1 minutes or calendar-model uncertainty.
-
-No synthetic candles have been inserted. The two known archive-boundary cases are being separated from the remaining unresolved M1-gap/calendar cases; all unresolved bars stay quarantined.
-
-### 3. Historical session calendar and data gaps
-
-The full-history EMA run recorded 11,149 missing minutes relative to the modeled expected-open calendar, out of 8,388,921 expected minutes. Some may be historical provider closures not fully represented by the proxy calendar; others are genuine archive gaps. The current model must not label all of them as data corruption or silently ignore them.
-
-The calendar has provider-specific break coverage for only part of the archive and uses proxy rules outside that coverage. The remaining gap intervals need an explicit classification report. Trades that cross unclassified missing intervals must be flagged and excluded from the clean execution sample.
-
-### 4. Previous baseline results are provisional
-
-The previous full-history EMA metrics are preserved as historical output, but the engine defects above mean those metrics are **not a validated benchmark**. Re-run the baseline after the corrected engine passes regression tests. Do not compare future ICT results to the old EMA figures as if both used the same validated execution engine.
-
-## Required completion gates
-
-1. Correct and pass all engine regression tests, including true M15 range/ATR, signal-close timing, long and short gap stops, same-bar stop-first, daily loss stop, and 16:00 ET flatten.
-2. Complete the incomplete-bar classification and M1 gap ledger. The Kaggle timeframe build and CSV schema now pass; the remaining incomplete bars must stay quarantined until classified.
-3. Preserve the Kaggle output manifest and verify the 12 file hashes/row counts, monotonic unique timestamps, OHLC geometry, source/expected counts, and complete/incomplete reconciliation. The build manifest now provides these checks; a read-back of the manifest and incomplete CSV passed.
-4. Finish classifying all 6,758 incomplete bars. Mark the first archive bucket and final partial W1 bar as range-boundary partials, not corrupt candles; leave all other bars unresolved/quarantined until the M1 gap ledger is reconciled. Do not use incomplete bars for signals.
-5. Produce a complete gap ledger for the 11,149 missing expected-open M1 minutes, separating documented closures, proxy-calendar uncertainty, and unexplained source gaps.
-6. Re-run the EMA comparator with the corrected engine and clearly state that it is an in-sample comparator, not an ICT edge test.
-7. Before ICT strategy runs, implement and test the agreed event/confirmation-time rules, 16:00 ET flatten, -2R daily stop, one-position rule, and event blackout data where available. Record any unavailable historical news coverage rather than fabricating it.
-8. Verify that derived timeframe files and reports are available from the Kaggle notebook output for reuse. Do not create a new Kaggle dataset version unless explicitly authorized.
-
-## Branch and change control
-
-- Working branch: `fix/backtest-engine-qa-2026-12-11`
-- Base: `research/full-history-baseline-results`
-- `main` was not changed.
-- No merge has been performed.
+No merge to `main`, no new Kaggle dataset version, no raw-data mutation, and no paid action has been performed.
