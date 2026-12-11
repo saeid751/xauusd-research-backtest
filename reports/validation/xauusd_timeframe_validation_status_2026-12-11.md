@@ -4,7 +4,7 @@
 
 This is a code-level regression update, not a full-history archive certification.
 
-**Synthetic timeframe matrix: PASS. Full 283-month M5/M15/H1/H4/D1/W1 validation: BLOCKED / NOT RUN.**
+**Synthetic timeframe matrix before MN1 extension: PASS. MN1 implementation is added on the follow-up branch and requires a fresh test run. Full 283-month M5/M15/H1/H4/D1/W1/MN1 validation: BLOCKED / NOT RUN.**
 
 The connected Deepnote project does not contain the reported Freebuff flat source directory `data/output/xauusd_all/`, the 566 complete-month BID/ASK CSVs, or derived Parquet outputs. The live Kaggle dataset remains the previously audited six-file probe/metadata dataset, not the historical archive. The Freebuff filesystem is not exposed to this session. No market data was downloaded, altered, deleted, or re-extracted.
 
@@ -22,7 +22,7 @@ The production resampler is `scripts/download_xauusd.py::resample_side`:
 ## New regression coverage
 
 Added `tests/test_all_timeframe_matrix.py` on this branch:
-- exercises M1, M5, M15, H1, H4, D1, W1;
+- exercises M1, M5, M15, H1, H4, D1, W1; MN1 coverage is added in the follow-up implementation branch;
 - exercises both BID and ASK output paths;
 - spans the US spring DST transition and multiple UTC weeks;
 - injects an extreme maintenance-break M1 print and verifies that it remains in M1 but does not contaminate higher-timeframe OHLCV;
@@ -49,3 +49,8 @@ Once the existing Freebuff source archive is accessible to the execution environ
 7. a combined-output audit after monthly/chunked processing.
 
 Do not mark all timeframes or the archive backtest-ready based on synthetic fixtures. The existing resampler currently reads the full requested side into memory; the previously reported full-scale run died under memory pressure. A memory-bounded production build/validation path remains necessary before processing all 283 months on a constrained machine.
+
+
+## MN1 extension — 2026-12-11
+
+The follow-up branch `research/add-monthly-timeframe-2026-12-11` adds `MN1` to the production resampler using UTC calendar-month bins (`MS`). Expected-session minutes now cover the full first and last calendar months, so partial edge-month bars remain explicitly incomplete. The synthetic regression fixture is extended across March–April 2025 and asserts the two UTC month labels, source-row conservation, and incomplete edge-month status. This code change is not a full-history build or certification; the 283-month BID/ASK output remains unrun until the existing flat archive is available in an execution environment with sufficient resources.
