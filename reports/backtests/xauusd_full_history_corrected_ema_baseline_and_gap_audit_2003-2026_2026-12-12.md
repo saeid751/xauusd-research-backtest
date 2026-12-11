@@ -131,3 +131,11 @@ With the source variable BID/ASK spread preserved once (no double-counting), the
 - No full-history ICT trades or performance claims are reported yet. The 283-month run must follow the calendar/MTF certification.
 
 - The synthetic ICT suite was extended to cover same-direction MSS/retest combination logic and H1 bias alignment. The complete seven-test suite now passes directly in Deepnote: **7/7 PASS**. It validates signal timing and no-lookahead rules on synthetic data only; it is not a full-history profitability result.
+
+
+## 8. Expanded test verification
+
+- `tests/test_full_history_calendar_and_event_integrity.py`: **5/5 direct test functions PASS** in Deepnote, including canonical 283-month manifest structure, event-calendar hash/BLS coverage, the four documented holiday windows, 0.5-2 ATR structural-stop bounds, and end-to-end simulator use of signal stop prices with ATR fallback.
+- `tests/test_ict_signal_generation.py`: **7/7 direct synthetic tests PASS** in Deepnote, including FVG retest timing, liquidity sweep, post-sweep MSS, OB retest, combination timing, completed-H1 bias, and dropping partial M15 bars without filling.
+- The ICT research runner passes `py_compile`.
+- Tests were executed by directly calling their test functions with Python `runpy`; `pytest` is not installed in Deepnote and no package was installed. GitHub Actions remains unverified because jobs had no steps/logs.
