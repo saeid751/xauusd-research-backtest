@@ -26,7 +26,7 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertTrue(rows[2]["timestamp_et"].startswith("2003-12-05T08:30:00"))
 
     def test_visible_text_keeps_bls_table_cells_on_one_row(self):
-        html = "<table><tr><td>Friday, January 9, 2026</td><td>08:30 AM</td>\\n<td>Employment Situation for December 2025</td></tr></table>"
+        html = "<table><tr><td>Friday, January 9, 2026</td><td>08:30 AM</td>\n<td>Employment Situation for December 2025</td></tr></table>"
         lines = [line.strip() for line in visible_text(html).splitlines() if line.strip()]
         self.assertEqual(len(lines), 1)
         self.assertIn("January 9, 2026 08:30 AM Employment Situation", lines[0])
