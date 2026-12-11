@@ -35,6 +35,37 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertEqual(signals.index[0], index[0] + pd.Timedelta(minutes=15))
         self.assertAlmostEqual(float(signals["atr"].dropna().iloc[-1]), 10.0, places=8)
 
+    def test_short_stop_gap_fills_at_worse_ask_open(self):
+        index = pd.date_range("2025-01-06T14:59:00Z", periods=3, freq="1min")
+        bid, ask = self.make_quotes(
+            index,
+            opens=[100.0, 100.0, 100.0],
+            highs=[100.2, 100.2, 100.2],
+            lows=[99.8, 99.8, 99.8],
+            closes=[100.0, 100.0, 100.0],
+        )
+        ask.loc[index[1], ["open", "high", "low", "close"]] = [103.0, 103.2, 102.8, 103.0]
+        signals = pd.DataFrame({"signal": [-1], "atr": [1.0]}, index=[index[0]])
+        trades = simulate(bid, ask, signals, stop_atr=1.5, target_r=2.0, slippage=0.1)
+        self.assertEqual(len(trades), 1)
+        self.assertEqual(trades.iloc[0]["exit_reason"], "stop_gap")
+        self.assertAlmostEqual(float(trades.iloc[0]["exit_price"]), 103.1, places=8)
+        self.assertLess(float(trades.iloc[0]["r_multiple"]), -2.0)
+
+    def test_m15_bucket_with_missing_minute_is_excluded(self):
+        index = pd.date_range("2025-01-06T00:00:00Z", periods=60 * 15, freq="1min")
+        index = index.delete(10)
+        bid, ask = self.make_quotes(
+            index,
+            opens=[100.0] * len(index),
+            highs=[105.0] * len(index),
+            lows=[95.0] * len(index),
+            closes=[100.0] * len(index),
+        )
+        signals = make_signals(bid, ask)
+        missing_bucket_close = pd.Timestamp("2025-01-06T00:15:00Z")
+        self.assertNotIn(missing_bucket_close, signals.index)
+
     def test_long_stop_gap_fills_at_worse_bid_open(self):
         index = pd.date_range("2025-01-06T14:59:00Z", periods=3, freq="1min")
         bid, ask = self.make_quotes(
