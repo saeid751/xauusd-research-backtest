@@ -424,6 +424,38 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
     return kept, unresolved
 
 
+def expected_month_keys(start_date: date, end_date: date):
+    keys = []
+    cursor = date(start_date.year, start_date.month, 1)
+    final = date(end_date.year, end_date.month, 1)
+    while cursor <= final:
+        keys.append(f"{cursor.year:04d}-{cursor.month:02d}")
+        cursor = date(cursor.year + (cursor.month == 12),
+                      1 if cursor.month == 12 else cursor.month + 1, 1)
+    return keys
+
+
+def validate_bls_month_coverage(records, start_date: date, end_date: date):
+    """Require exactly one scheduled NFP and CPI release in every covered month."""
+    expected = expected_month_keys(start_date, end_date)
+    by_type = {}
+    for event_type in ("NFP", "CPI"):
+        counts = {}
+        for row in records:
+            if row.get("event_type") != event_type:
+                continue
+            month = row["timestamp_et"][:7]
+            counts[month] = counts.get(month, 0) + 1
+        by_type[event_type] = {
+            "expected_months": len(expected),
+            "observed_months": sum(1 for month in expected if counts.get(month, 0) > 0),
+            "missing_months": [month for month in expected if counts.get(month, 0) == 0],
+            "duplicate_months": [month for month in expected if counts.get(month, 0) > 1],
+            "events_outside_expected_months": sorted(set(counts) - set(expected)),
+        }
+    return {"expected_months": expected, "by_type": by_type}
+
+
 def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_date: date):
     output_dir.mkdir(parents=True, exist_ok=True)
     csv_path = output_dir / f"us_high_impact_events_{start_date}_{end_date}.csv"
@@ -434,8 +466,14 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(records)
+    bls_coverage = validate_bls_month_coverage(records, start_date, end_date)
+    bls_coverage_failed = any(
+        item["missing_months"] or item["duplicate_months"] or item["events_outside_expected_months"]
+        for item in bls_coverage["by_type"].values()
+    )
     report = {
         "status": ("BLOCKED_UNRESOLVED_FOMC_PAGES" if unresolved else
+                   "BLOCKED_BLS_MONTH_COVERAGE" if bls_coverage_failed else
                    "PASS_WITH_INFERRED_FOMC_TIMES" if any(x["time_status"].startswith("INFERRED_") for x in records)
                    else "PASS"),
         "start_date": start_date.isoformat(),
@@ -443,6 +481,8 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
         "total_events": len(records),
         "counts_by_type": {},
         "counts_by_time_status": {},
+        "bls_month_coverage": bls_coverage,
+        "fomc_events_by_year": {},
         "unresolved_fomc_pages": unresolved,
         "csv_file": csv_path.name,
         "csv_sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
@@ -471,13 +511,17 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
     for row in records:
         report["counts_by_type"][row["event_type"]] = report["counts_by_type"].get(row["event_type"], 0) + 1
         report["counts_by_time_status"][row["time_status"]] = report["counts_by_time_status"].get(row["time_status"], 0) + 1
+        if row["event_type"].startswith("FOMC_"):
+            year = row["timestamp_et"][:4]
+            year_counts = report["fomc_events_by_year"].setdefault(year, {})
+            year_counts[row["event_type"]] = year_counts.get(row["event_type"], 0) + 1
     json_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return csv_path, json_path, report
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--start", default="2003-05-05")
+    parser.add_argument("--start", default="2003-05-01")
     parser.add_argument("--end", default="2026-11-30")
     parser.add_argument("--output-dir", default="data/events")
     args = parser.parse_args()
