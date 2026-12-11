@@ -87,6 +87,40 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertEqual(int(columbus.sum()), 240)
         self.assertEqual(int(veterans.sum()), 180)
 
+    def test_documented_2014_thanksgiving_metals_early_close(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2014-11-28T18:44:00Z"),
+            pd.Timestamp("2014-11-28T22:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1)
+        self.assertEqual(int(expected.loc["2014-11-28T18:44:00Z"]), 1)
+        self.assertEqual(int(expected.loc["2014-11-28T18:45:00Z"]), 0)
+        start = datetime.fromisoformat("2014-11-28T18:45:00+00:00")
+        end = datetime.fromisoformat("2014-11-28T22:00:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end),
+                         "cme-metals-thanksgiving-2014-friday-early-close")
+
+    def test_documented_2015_dukascopy_thanksgiving_early_close_preserves_final_bar(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2015-11-27T18:45:00Z"),
+            pd.Timestamp("2015-11-27T22:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1)
+        self.assertEqual(int(expected.loc["2015-11-27T18:45:00Z"]), 1)
+        self.assertEqual(int(expected.loc["2015-11-27T18:46:00Z"]), 0)
+        self.assertFalse(is_documented_closed_minute(pd.Timestamp("2015-11-27T18:45:00Z")))
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2015-11-27T18:46:00Z")))
+
+    def test_documented_2016_dukascopy_thanksgiving_early_close(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2016-11-25T18:44:00Z"),
+            pd.Timestamp("2016-11-25T22:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1)
+        self.assertEqual(int(expected.loc["2016-11-25T18:44:00Z"]), 1)
+        self.assertEqual(int(expected.loc["2016-11-25T18:45:00Z"]), 0)
+        start = datetime.fromisoformat("2016-11-25T18:45:00+00:00")
+        end = datetime.fromisoformat("2016-11-25T22:00:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end),
+                         "dukascopy-xauusd-thanksgiving-2016-friday-early-close")
+
     def test_official_2017_thanksgiving_early_close_is_excluded(self):
         expected = session_open_minute_series(
             pd.Timestamp("2017-11-24T18:45:00Z"),
