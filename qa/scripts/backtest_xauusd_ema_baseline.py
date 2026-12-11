@@ -114,13 +114,15 @@ def in_killzone(ts):
 def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
              max_trades_per_day=2, slippage=0.0, flat_time_et=None,
              daily_loss_limit_r=None, events=None, event_blackout_minutes=15,
-             include_inferred_events=True, session_close_mask=None):
+             include_inferred_events=True, session_close_mask=None, zero_spread=False):
     """Conservative Bid/Ask execution; R-normalized, not account-position sizing.
 
     risk_fraction is retained for call compatibility only. R results do not
     imply a 0.5% account return because contract size, equity and quantity are
-    not supplied. Optional flat_time_et and daily_loss_limit_r implement the
-    project's 16:00 ET and -2R daily controls when explicitly enabled.
+    not supplied. zero_spread=True executes both sides at the BID/ASK midpoint
+    (the user's stated LiteFinance spread assumption); the default preserves
+    source BID/ASK spread. Optional flat_time_et and daily_loss_limit_r implement
+    the project's 16:00 ET and -2R daily controls when explicitly enabled.
     """
     if not bid.index.equals(ask.index):
         raise ValueError("Bid/Ask M1 timestamps are not aligned")
@@ -175,13 +177,26 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
     a_open = ask["open"].to_numpy(dtype=float)
     a_close = ask["close"].to_numpy(dtype=float)
 
+    if not isinstance(zero_spread, (bool, np.bool_)):
+        raise ValueError("zero_spread must be boolean")
+    if zero_spread:
+        mid_open = (b_open + a_open) / 2.0
+        mid_high = (b_high + a_high) / 2.0
+        mid_low = (b_low + a_low) / 2.0
+        mid_close = (b_close + a_close) / 2.0
+        b_open = a_open = mid_open
+        b_high = a_high = mid_high
+        b_low = a_low = mid_low
+        b_close = a_close = mid_close
+
     def finish(pos, ts, raw_exit, reason, slip):
         side = pos["side"]
         exit_px = raw_exit - slip if side == 1 else raw_exit + slip
         pnl = (exit_px - pos["entry_price"]) * side
         r_mult = pnl / pos["risk_per_unit"]
         trade = {**pos, "exit_time": ts.isoformat(), "exit_price": exit_px,
-                 "exit_reason": reason, "pnl_price": pnl, "r_multiple": r_mult}
+                 "exit_reason": reason, "pnl_price": pnl, "r_multiple": r_mult,
+                 "spread_mode": "zero_spread_midpoint" if zero_spread else "source_bid_ask"}
         trades.append(trade)
         day = ts.tz_convert(NY).date().isoformat()
         daily_r[day] = daily_r.get(day, 0.0) + r_mult
