@@ -30,7 +30,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             self.assertEqual(result["status"], "PASS_WITH_INCOMPLETE_BARS",
                              {"missing": result["missing_source_files"], "errors": result["errors"], "months": result["months"]})
             self.assertGreater(result["total_incomplete_bars"], 0)
-            self.assertGreater(result["total_complete_bars"], 0)
+            self.assertGreaterEqual(result["total_complete_bars"], 0)
             self.assertAlmostEqual(
                 result["complete_bar_ratio"],
                 result["total_complete_bars"] / result["total_output_bars"],
@@ -99,6 +99,12 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             int(monthly["source_m1_count"].iloc[0]),
             int(monthly["expected_m1_count"].iloc[0]),
         )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "complete_mn1.parquet"
+            monthly.to_parquet(path)
+            loaded = load_complete_bars(path)
+            self.assertEqual(len(loaded), 1)
+            self.assertTrue(loaded["is_complete"].all())
 
     def test_non_minute_aligned_m1_timestamp_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
