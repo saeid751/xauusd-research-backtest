@@ -341,10 +341,17 @@ def derive_related_fomc_events(meeting_date: date, html: str, source_url: str):
     return rows
 
 
-def build_calendar(start_date: date, end_date: date, session=None, pause_seconds=0.05):
+def build_calendar(start_date: date, end_date: date, session=None, pause_seconds=0.15):
     if end_date < start_date:
         raise ValueError("end_date must be on or after start_date")
-    session = session or requests.Session()
+    if session is None:
+        session = requests.Session()
+        retry = Retry(
+            total=4, connect=3, read=3, status=3, backoff_factor=0.75,
+            status_forcelist=(429, 500, 502, 503, 504),
+            allowed_methods=frozenset({"GET"}),
+        )
+        session.mount("https://", HTTPAdapter(max_retries=retry))
     session.headers.update({"User-Agent": "XAUUSD-Research-Backtest/1.0 (historical event calendar audit)"})
     records, unresolved = [], []
 
@@ -524,10 +531,11 @@ def main():
     parser.add_argument("--start", default="2003-05-01")
     parser.add_argument("--end", default="2026-11-30")
     parser.add_argument("--output-dir", default="data/events")
+    parser.add_argument("--pause-seconds", type=float, default=0.15)
     args = parser.parse_args()
     start_date = date.fromisoformat(args.start)
     end_date = date.fromisoformat(args.end)
-    records, unresolved = build_calendar(start_date, end_date)
+    records, unresolved = build_calendar(start_date, end_date, pause_seconds=args.pause_seconds)
     csv_path, json_path, report = write_outputs(records, unresolved, Path(args.output_dir), start_date, end_date)
     print(json.dumps(report, indent=2))
     print("EVENT_CALENDAR_CSV:", csv_path)
