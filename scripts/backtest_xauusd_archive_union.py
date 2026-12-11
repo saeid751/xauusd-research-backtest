@@ -196,7 +196,8 @@ def run_baseline(bid: pd.DataFrame, ask: pd.DataFrame, start: str, end: str,
     for name, slip in (("base", 0.0), ("slippage_0_05", 0.05), ("slippage_0_10", 0.10),
                        ("slippage_1_5x", 0.15), ("slippage_2x", 0.20)):
         trades = simulate(bid, ask, signals, risk_fraction=risk_fraction, stop_atr=stop_atr,
-                          target_r=target_r, max_trades_per_day=max_trades_per_day, slippage=slip)
+                          target_r=target_r, max_trades_per_day=max_trades_per_day, slippage=slip,
+                          flat_time_et="16:00", daily_loss_limit_r=2.0)
         scenarios[name] = metrics(trades)
         if name == "base":
             base_trades = trades
