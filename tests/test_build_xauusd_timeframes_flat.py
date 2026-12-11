@@ -80,6 +80,27 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             self.assertEqual(result["status"], "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD")
             self.assertIn("XAUUSD_2025-03_M1_ASK.csv", result["missing_source_files"])
 
+    def test_2015_boundary_print_is_counted_but_excluded_from_derived_bars(self):
+        index = pd.DatetimeIndex([
+            "2015-11-27T18:44:00Z",
+            "2015-11-27T18:45:00Z",
+        ])
+        frame = pd.DataFrame({
+            "open": [100.0, 100.1], "high": [100.2, 100.3],
+            "low": [99.9, 100.0], "close": [100.1, 100.2],
+            "volume": [1.0, 0.0015],
+        }, index=index)
+        bars, _weekly, source_rows, out_of_session, boundary_prints = aggregate_month(
+            frame, pd.Timestamp("2015-11-01", tz="UTC")
+        )
+        self.assertEqual(source_rows, 2)
+        self.assertEqual(out_of_session, 1)
+        self.assertEqual(boundary_prints, 1)
+        row = bars["M5"].loc[pd.Timestamp("2015-11-27T18:40:00Z")]
+        self.assertEqual(int(row["source_m1_count"]), 1)
+        self.assertEqual(int(row["expected_m1_count"]), 5)
+        self.assertFalse(bool(row["is_complete"]))
+
     def test_complete_calendar_month_produces_complete_mn1(self):
         start = pd.Timestamp("2025-03-01T00:00:00Z")
         end = pd.Timestamp("2025-04-01T00:00:00Z")
@@ -90,7 +111,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             "open": close, "high": close + 0.1, "low": close - 0.1,
             "close": close, "volume": 0.0,
         }, index=index)
-        bars, _weekly, source_rows, _out = aggregate_month(frame, start)
+        bars, _weekly, source_rows, _out, _boundary_prints = aggregate_month(frame, start)
         monthly = bars["MN1"]
         self.assertEqual(len(monthly), 1)
         self.assertTrue(bool(monthly["is_complete"].iloc[0]))
