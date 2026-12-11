@@ -57,7 +57,7 @@ FOMC_RELEASE_TIME = re.compile(
 
 
 FOR_RELEASE_AT = re.compile(
-    r"for release at\\s+(\\d{1,2}(?::\\d{2})?)\\s*(a\\.?m\\.?|p\\.?m\\.?)",
+    r"for release at\s+(\d{1,2}(?::\d{2})?)\s*(a\.?m\.?|p\.?m\.?)",
     re.I,
 )
 UNSCHEDULED_FOMC_STATEMENTS = [
