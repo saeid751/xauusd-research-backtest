@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "purpose": "Narrow, per-window calendar corrections. Each entry is limited to one documented window and must cite an exchange source. No general rule about provider break ends or a fixed 18:00 New York open is implied.",
+  "purpose": "Documented closures and provider-specific session boundaries. Each entry must cite an official exchange or data-provider source; archive-derived entries must state the exact BID/ASK last-minute evidence and must not be extrapolated to other years.",
   "instrument": "XAUUSD",
   "created_utc": "2026-12-09T22:20:00Z",
   "scope_note": "Only windows listed here change the session model. Every other minute keeps the previous behaviour (regular session, US holiday proxy, provider breaks).",
@@ -84,6 +84,42 @@
       "end_utc": "2021-11-26T21:00:00Z",
       "reason": "Day after Thanksgiving 2021: metals early close at 13:45 ET.",
       "source": "CME metals day-after-Thanksgiving early close 12:45 CT / 13:45 ET (2019 primary schedule; 2021 schedule lists 26 November as a metals early-close day)"
+    },
+    {
+      "id": "dukascopy-thanksgiving-2014",
+      "type": "close",
+      "start_utc": "2014-11-28T18:45:00Z",
+      "end_utc": "2014-11-30T23:00:00Z",
+      "source": "Dukascopy XAUUSD M1 archive: BID and ASK last observed minute 2014-11-28T18:44:00Z; no later minute rows on Friday. Files XAUUSD_2014-11_M1_BID.csv and XAUUSD_2014-11_M1_ASK.csv; both were included in the 697/697 SHA-256 archive verification.",
+      "evidence": {
+        "last_bid_m1_utc": "2014-11-28T18:44:00Z",
+        "last_ask_m1_utc": "2014-11-28T18:44:00Z",
+        "next_sunday_session_open_utc": "2014-11-30T23:00:00Z"
+      }
+    },
+    {
+      "id": "dukascopy-thanksgiving-2015",
+      "type": "close",
+      "start_utc": "2015-11-27T18:46:00Z",
+      "end_utc": "2015-11-29T23:00:00Z",
+      "source": "Dukascopy XAUUSD M1 archive: BID and ASK last observed minute 2015-11-27T18:45:00Z; no 18:46 minute row. CME 2015 Thanksgiving metals schedule is corroborating context; provider archive determines this one-minute boundary.",
+      "evidence": {
+        "last_bid_m1_utc": "2015-11-27T18:45:00Z",
+        "last_ask_m1_utc": "2015-11-27T18:45:00Z",
+        "next_sunday_session_open_utc": "2015-11-29T23:00:00Z"
+      }
+    },
+    {
+      "id": "dukascopy-thanksgiving-2016",
+      "type": "close",
+      "start_utc": "2016-11-25T18:45:00Z",
+      "end_utc": "2016-11-27T23:00:00Z",
+      "source": "Dukascopy XAUUSD M1 archive: BID and ASK last observed minute 2016-11-25T18:44:00Z; no later minute rows on Friday. Files XAUUSD_2016-11_M1_BID.csv and XAUUSD_2016-11_M1_ASK.csv; both were included in the 697/697 SHA-256 archive verification.",
+      "evidence": {
+        "last_bid_m1_utc": "2016-11-25T18:44:00Z",
+        "last_ask_m1_utc": "2016-11-25T18:44:00Z",
+        "next_sunday_session_open_utc": "2016-11-27T23:00:00Z"
+      }
     }
   ]
 }
