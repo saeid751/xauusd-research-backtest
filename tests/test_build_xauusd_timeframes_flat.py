@@ -27,7 +27,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                     }]).to_csv(root / f"XAUUSD_{month}_M1_{side}.csv", index=False)
 
             result = build(root, "2025-03", "2025-05")
-            self.assertEqual(result["status"], "PASS_WITH_INCOMPLETE_BARS",
+            self.assertEqual(result["status"], "BLOCKED_NO_COMPLETE_BARS",
                              {"missing": result["missing_source_files"], "errors": result["errors"], "months": result["months"]})
             self.assertGreater(result["total_incomplete_bars"], 0)
             self.assertGreaterEqual(result["total_complete_bars"], 0)
