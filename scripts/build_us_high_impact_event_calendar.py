@@ -571,8 +571,10 @@ def main():
     args = parser.parse_args()
     start_date = date.fromisoformat(args.start)
     end_date = date.fromisoformat(args.end)
-    records, unresolved = build_calendar(start_date, end_date)
-    csv_path, json_path, report = write_outputs(records, unresolved, Path(args.output_dir), start_date, end_date)
+    records, unresolved, bls_coverage = build_calendar(start_date, end_date)
+    csv_path, json_path, report = write_outputs(
+        records, unresolved, Path(args.output_dir), start_date, end_date, bls_coverage
+    )
     print(json.dumps(report, indent=2))
     print("EVENT_CALENDAR_CSV:", csv_path)
     print("EVENT_CALENDAR_JSON:", json_path)
