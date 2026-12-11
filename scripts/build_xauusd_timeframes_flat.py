@@ -21,7 +21,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from market_sessions import CALENDAR_DIR, session_open_minute_series
+from market_sessions import (
+    CALENDAR_DIR, is_documented_boundary_print_minute, session_open_minute_series,
+)
 
 FILE_RE = re.compile(r"^XAUUSD_(\d{4}-\d{2})_M1_(BID|ASK)\.csv$")
 OHLC = ["open", "high", "low", "close"]
@@ -123,7 +125,8 @@ def aggregate_month(frame: pd.DataFrame, month_start: pd.Timestamp):
     weekly_expected = expected.resample(
         "W-MON", label="left", closed="left", origin="start_day"
     ).sum().astype("int32")
-    return out, weekly_expected, int(len(frame)), int((~session_mask).sum())
+    boundary_print_rows = int(sum(is_documented_boundary_print_minute(ts) for ts in frame.index))
+    return out, weekly_expected, int(len(frame)), int((~session_mask).sum()), boundary_print_rows
 
 
 def merge_weekly_parts(parts: list[pd.DataFrame], archive_first: pd.Timestamp,
@@ -262,7 +265,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                 if frame.empty:
                     raise ValueError("source file has no rows")
                 month_indexes[side] = frame.index
-                bars, _weekly_expected, source_rows, out_of_session = aggregate_month(frame, month_start)
+                bars, _weekly_expected, source_rows, out_of_session, boundary_print_rows = aggregate_month(frame, month_start)
                 expected_session_rows = source_rows - out_of_session
                 for tf, result in bars.items():
                     if int(result["source_m1_count"].sum()) != expected_session_rows:
@@ -278,6 +281,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                     "status": "PASS", "source_file": path.name,
                     "source_bytes": path.stat().st_size, "source_sha256": source_hash,
                     "source_m1_rows": source_rows, "out_of_session_rows": out_of_session,
+                    "boundary_print_rows": boundary_print_rows,
                 }
                 for tf, result in bars.items():
                     if tf == "W1":
@@ -372,6 +376,12 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
         r for m in manifest["months"] for r in m["sides"].values()
         if r.get("status") == "PASS"
     ])
+    manifest["total_boundary_print_rows"] = sum(
+        side_data.get("boundary_print_rows", 0)
+        for month_data in manifest["months"]
+        for side_data in month_data["sides"].values()
+        if side_data.get("status") == "PASS"
+    )
     manifest["output_file_count"] = len(manifest["outputs"])
     manifest_path = output_dir / "xauusd_timeframe_build_manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
