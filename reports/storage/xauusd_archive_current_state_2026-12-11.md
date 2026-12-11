@@ -101,3 +101,6 @@ The EMA run is a baseline comparator only. It is not the final ICT strategy test
 ## 8. Branch placement
 
 The raw 566-file archive is present on the research branch audited above. A separate read-only recursive tree query of `main` returned 76 entries and **zero** files under `data/output/xauusd_all/`. The archive has intentionally not been merged into `main`; the audit PR #22 is a draft targeting the research branch only. This preserves the no-main-merge constraint.
+
+
+Last confirmed Kaggle session read-back for version 3 was at 2026-12-11 19:56:19 UTC and returned `RUNNING`. Subsequent status-poll executions were temporarily rate-limited by the Deepnote connector, so no later completion status or output read-back is claimed here.
