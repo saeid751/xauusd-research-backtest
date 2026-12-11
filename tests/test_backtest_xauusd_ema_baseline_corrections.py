@@ -113,6 +113,29 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertEqual(len(trades), 1)
         self.assertLessEqual(float(trades.iloc[0]["r_multiple"]), -1.0)
 
+    def test_daily_loss_limit_closes_open_trade_at_remaining_daily_risk(self):
+        index = pd.date_range("2025-01-06T14:55:00Z", periods=5, freq="1min")
+        bid, ask = self.make_quotes(
+            index,
+            opens=[100.0, 98.2, 100.0, 100.0, 100.0],
+            highs=[100.2, 98.4, 100.2, 100.2, 100.2],
+            lows=[99.8, 98.0, 99.8, 99.8, 98.5],
+            closes=[100.0, 98.2, 100.0, 100.0, 99.0],
+        )
+        signals = pd.DataFrame(
+            {"signal": [1, 1], "atr": [1.0, 1.0]},
+            index=[index[0], index[3]],
+        )
+        trades = simulate(
+            bid, ask, signals, stop_atr=1.5, target_r=10.0,
+            max_trades_per_day=2, daily_loss_limit_r=2.0,
+        )
+        self.assertEqual(len(trades), 2)
+        self.assertAlmostEqual(float(trades.iloc[0]["r_multiple"]), -1.2, places=8)
+        self.assertEqual(trades.iloc[1]["exit_reason"], "daily_loss_stop")
+        self.assertAlmostEqual(float(trades.iloc[1]["exit_price"]), 98.8, places=8)
+        self.assertAlmostEqual(float(trades["r_multiple"].sum()), -2.0, places=8)
+
     def test_end_of_day_flatten_uses_first_open_at_or_after_1600_et(self):
         index = pd.DatetimeIndex([
             "2025-01-06T14:59:00Z",  # 10:00 ET entry
