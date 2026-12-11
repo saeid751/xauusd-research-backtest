@@ -11,6 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
+from market_sessions import last_expected_open_minute_mask
 
 try:
     from .event_blackout import event_blackout_mask
@@ -113,7 +114,7 @@ def in_killzone(ts):
 def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
              max_trades_per_day=2, slippage=0.0, flat_time_et=None,
              daily_loss_limit_r=None, events=None, event_blackout_minutes=15,
-             include_inferred_events=True):
+             include_inferred_events=True, session_close_mask=None):
     """Conservative Bid/Ask execution; R-normalized, not account-position sizing.
 
     risk_fraction is retained for call compatibility only. R results do not
@@ -149,6 +150,16 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
         ).to_numpy(dtype=bool)
     else:
         event_mask = np.zeros(len(idx), dtype=bool)
+    if session_close_mask is None:
+        session_close_mask = np.zeros(len(idx), dtype=bool)
+    elif isinstance(session_close_mask, pd.Series):
+        if not session_close_mask.index.equals(idx):
+            raise ValueError("session_close_mask index must match Bid/Ask M1 index")
+        session_close_mask = session_close_mask.to_numpy(dtype=bool)
+    else:
+        session_close_mask = np.asarray(session_close_mask, dtype=bool)
+        if len(session_close_mask) != len(idx):
+            raise ValueError("session_close_mask length must match Bid/Ask M1 index")
     trades = []
     day_counts = {}
     daily_r = {}
@@ -239,8 +250,18 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
                     position = None
                     closed_this_bar = True
 
-        # Do not close and reopen on the same M1 bar.
-        if closed_this_bar or position is not None:
+        # If this is the final expected open minute before a scheduled closure,
+        # process its intrabar stop/target first, then flatten at its close.
+        if position is not None and session_close_mask[i]:
+            side = position["side"]
+            raw_exit = b_close[i] if side == 1 else a_close[i]
+            finish(position, ts, float(raw_exit), "session_close", slippage)
+            position = None
+            closed_this_bar = True
+
+        # Do not close and reopen on the same M1 bar. Never open on the final
+        # expected minute before a scheduled market closure.
+        if closed_this_bar or position is not None or session_close_mask[i]:
             continue
         if flat_minutes is not None and minute_of_day >= flat_minutes:
             continue
@@ -316,10 +337,12 @@ def run_backtest(bundle:Path, output:Path, event_calendar:Path|None=None):
     manifest,bid,ask=load_bundle(bundle)
     signals=make_signals(bid,ask)
     events=pd.read_csv(event_calendar) if event_calendar else None
+    session_close_mask=last_expected_open_minute_mask(bid.index).to_numpy(dtype=bool)
     scenarios={}
     for name,slip in (("base",0.0),("slippage_0_05",0.05),("slippage_0_10",0.10)):
         trades=simulate(bid,ask,signals,slippage=slip,flat_time_et="16:00",daily_loss_limit_r=2.0,
-                        events=events,event_blackout_minutes=15,include_inferred_events=True)
+                        events=events,event_blackout_minutes=15,include_inferred_events=True,
+                        session_close_mask=session_close_mask)
         scenarios[name]=metrics(trades)
         if name=="base": trades.to_csv(output.with_suffix(".trades.csv"),index=False)
     report={"status":"COMPLETED","strategy":"M15 EMA20/EMA50 crossover, ATR14 stop 1.5x, target 2R",
