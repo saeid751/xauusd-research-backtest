@@ -86,7 +86,7 @@
       "source": "CME metals day-after-Thanksgiving early close 12:45 CT / 13:45 ET (2019 primary schedule; 2021 schedule lists 26 November as a metals early-close day)"
     },
     {
-      "id": "cme-metals-thanksgiving-2014-friday-early-close",
+      "id": "dukascopy-xauusd-thanksgiving-2014-friday-early-close",
       "type": "close",
       "start_utc": "2014-11-28T18:45:00Z",
       "end_utc": "2014-11-30T23:00:00Z",
