@@ -71,12 +71,12 @@ class VisibleText(HTMLParser):
         if self.skip_depth:
             return
         if tag == "tr":
-            self.parts.append("\\n")
+            self.parts.append("\n")
             self.in_table_row = True
         elif self.in_table_row and tag in ("td", "th", "br", "p", "div"):
             self.parts.append(" ")
         elif not self.in_table_row and tag in self.BLOCKS:
-            self.parts.append("\\n")
+            self.parts.append("\n")
 
     def handle_endtag(self, tag):
         if tag in ("script", "style") and self.skip_depth:
@@ -84,12 +84,12 @@ class VisibleText(HTMLParser):
         if self.skip_depth:
             return
         if tag == "tr":
-            self.parts.append("\\n")
+            self.parts.append("\n")
             self.in_table_row = False
         elif self.in_table_row and tag in ("td", "th", "br", "p", "div"):
             self.parts.append(" ")
         elif not self.in_table_row and tag in self.BLOCKS:
-            self.parts.append("\\n")
+            self.parts.append("\n")
 
     def handle_data(self, data):
         if self.skip_depth:
