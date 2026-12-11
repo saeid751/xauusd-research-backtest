@@ -23,10 +23,15 @@ from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 ET = ZoneInfo("America/New_York")
 UTC = ZoneInfo("UTC")
-BLS_YEAR_URL = "https://www.bls.gov/schedule/{year}/home.htm"
+BLS_YEAR_URL = "https://blsmon1.bls.gov/schedule/{year}/home.htm"
+BLS_REVISED_RELEASES_URL = "https://blsmon1.bls.gov/bls/2025-lapse-revised-release-dates.htm"
+BLS_OFFICIAL_REVISED_RELEASES_URL = "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm"
+BLS_DOCUMENTED_CANCELLATIONS = {("NFP", "2025-10"), ("CPI", "2025-10")}
 FED_YEAR_URL = "https://www.federalreserve.gov/monetarypolicy/fomchistorical{year}.htm"
 FED_CURRENT_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
 MONTHS = {
@@ -142,7 +147,7 @@ def event_timestamp(event_date: date, clock):
 
 def classify_bls_line(line: str):
     lower = line.lower()
-    if "employment situation" in lower:
+    if "employment situation" in lower and "veteran" not in lower:
         return "NFP"
     if "consumer price index" in lower:
         return "CPI"
@@ -161,6 +166,22 @@ def parse_bls_schedule(year: int, html: str, source_url: str):
             continue
         match = NEW_DATE_TIME.search(line) or OLD_DATE_TIME.search(line)
         if not match:
+            continue
+        reference_match = re.search(
+            rf"\bfor\s+(?P<month>{MONTH_PATTERN})\s+(?P<year>20\d{{2}})\b",
+            line, re.I,
+        )
+        if not reference_match:
+            reference_match = re.search(
+                rf"^(?:the\s+)?(?:employment situation|consumer price index(?:es)?)\s*,\s*"
+                rf"(?P<month>{MONTH_PATTERN})\s+(?P<year>20\d{{2}})\b",
+                line, re.I,
+            )
+        if not reference_match:
+            continue
+        reference_month = MONTHS.get(reference_match.group("month").lower().rstrip("."))
+        reference_year = int(reference_match.group("year"))
+        if reference_month is None:
             continue
         month_name = match.group("month").lower().rstrip(".")
         month = MONTHS.get(month_name)
@@ -184,6 +205,7 @@ def parse_bls_schedule(year: int, html: str, source_url: str):
         records.append({
             "event_type": event_type,
             "event_name": "Employment Situation (NFP)" if event_type == "NFP" else "Consumer Price Index",
+            "reference_period": f"{reference_year:04d}-{reference_month:02d}",
             "timestamp_et": local.isoformat(),
             "timestamp_utc": utc.isoformat(),
             "source_url": source_url,
@@ -193,6 +215,45 @@ def parse_bls_schedule(year: int, html: str, source_url: str):
             "time_status": "EXPLICIT_BLS_TIME",
         })
     return records
+
+
+
+def apply_bls_release_overrides(records, source_sha256: str):
+    """Apply documented 2025 shutdown cancellations and revised publication times.
+
+    The annual schedule mirrors can lag official revised dates. Overrides are
+    tied to the BLS revised-release-dates page and replace the affected
+    reference-period rows rather than adding duplicate events.
+    """
+    replacements = {
+        ("CPI", "2025-11"): (date(2025, 12, 18), "8:30 am"),
+        ("NFP", "2026-01"): (date(2026, 2, 11), "8:30 am"),
+        ("CPI", "2026-01"): (date(2026, 2, 13), "8:30 am"),
+    }
+    excluded = BLS_DOCUMENTED_CANCELLATIONS | set(replacements)
+    kept = [
+        row for row in records
+        if not (
+            row.get("source_family") == "BLS_annual_release_schedule"
+            and (row.get("event_type"), row.get("reference_period")) in excluded
+        )
+    ]
+    for (event_type, reference_period), (release_date, clock_text) in replacements.items():
+        hour, ampm = clock_text.split()
+        local, utc = event_timestamp(release_date, parse_clock(hour, ampm))
+        kept.append({
+            "event_type": event_type,
+            "event_name": "Employment Situation (NFP)" if event_type == "NFP" else "Consumer Price Index",
+            "reference_period": reference_period,
+            "timestamp_et": local.isoformat(),
+            "timestamp_utc": utc.isoformat(),
+            "source_url": BLS_OFFICIAL_REVISED_RELEASES_URL,
+            "time_source_url": BLS_REVISED_RELEASES_URL,
+            "source_sha256": source_sha256,
+            "source_family": "BLS_revised_release_dates",
+            "time_status": "EXPLICIT_BLS_REVISED_RELEASE_DATE",
+        })
+    return kept
 
 
 def extract_minutes_urls(html: str, page_url: str):
@@ -363,6 +424,10 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
         records.extend(parsed)
         time.sleep(pause_seconds)
 
+    revised_response = session.get(BLS_REVISED_RELEASES_URL, timeout=45)
+    revised_response.raise_for_status()
+    revised_sha256 = hashlib.sha256(revised_response.content).hexdigest()
+
     fomc_pages = []
     for year in range(max(2003, start_date.year), min(2020, end_date.year) + 1):
         url = FED_YEAR_URL.format(year=year)
@@ -413,6 +478,8 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
             unresolved.append({"source_url": url, "reason": reason})
         time.sleep(pause_seconds)
 
+    records = apply_bls_release_overrides(records, revised_sha256)
+
     # Keep only events inside the archived candle range and de-duplicate by event type/time.
     start_utc = datetime.combine(start_date, datetime.min.time()).replace(tzinfo=UTC)
     end_utc = datetime.combine(end_date, datetime.max.time()).replace(tzinfo=UTC)
@@ -442,32 +509,54 @@ def expected_month_keys(start_date: date, end_date: date):
     return keys
 
 
-def validate_bls_month_coverage(records, start_date: date, end_date: date):
-    """Require exactly one scheduled NFP and CPI release in every covered month."""
-    expected = expected_month_keys(start_date, end_date)
+def shift_month(value: date, delta: int) -> date:
+    index = value.year * 12 + value.month - 1 + delta
+    year, month0 = divmod(index, 12)
+    return date(year, month0 + 1, 1)
+
+
+def validate_bls_month_coverage(records, start_date: date, end_date: date,
+                                documented_cancellations=None):
+    """Validate BLS reference months, not calendar months of publication.
+
+    The archive window starts/ends inside publication months. For the window
+    2003-05 through 2026-11, the expected reference periods are 2003-04 through
+    2026-10. Known shutdown cancellations are explicit exceptions.
+    """
+    expected = expected_month_keys(shift_month(start_date, -1), shift_month(end_date, -1))
+    cancellations = set(BLS_DOCUMENTED_CANCELLATIONS if documented_cancellations is None
+                        else documented_cancellations)
     by_type = {}
     for event_type in ("NFP", "CPI"):
         counts = {}
         for row in records:
             if row.get("event_type") != event_type:
                 continue
-            month = row["timestamp_et"][:7]
-            counts[month] = counts.get(month, 0) + 1
+            reference_period = row.get("reference_period")
+            if reference_period:
+                counts[reference_period] = counts.get(reference_period, 0) + 1
+        missing = sorted(set(expected) - set(counts))
+        cancelled = sorted(month for month in missing if (event_type, month) in cancellations)
+        unexplained = sorted(set(missing) - set(cancelled))
+        duplicates = sorted(month for month, count in counts.items() if count > 1)
+        unexpected = sorted(set(counts) - set(expected))
         by_type[event_type] = {
-            "expected_months": len(expected),
-            "observed_months": sum(1 for month in expected if counts.get(month, 0) > 0),
-            "missing_months": [month for month in expected if counts.get(month, 0) == 0],
-            "duplicate_months": [month for month in expected if counts.get(month, 0) > 1],
-            "events_outside_expected_months": sorted(set(counts) - set(expected)),
+            "expected_reference_months": len(expected),
+            "observed_reference_months": sum(1 for month in expected if counts.get(month, 0) > 0),
+            "missing_reference_months": missing,
+            "documented_cancelled_reference_months": cancelled,
+            "unexplained_missing_reference_months": unexplained,
+            "duplicate_reference_months": duplicates,
+            "unexpected_reference_months": unexpected,
         }
-    return {"expected_months": expected, "by_type": by_type}
+    return {"expected_reference_months": expected, "by_type": by_type}
 
 
 def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_date: date):
     output_dir.mkdir(parents=True, exist_ok=True)
     csv_path = output_dir / f"us_high_impact_events_{start_date}_{end_date}.csv"
     json_path = output_dir / f"us_high_impact_events_{start_date}_{end_date}.json"
-    fields = ["event_type", "event_name", "timestamp_et", "timestamp_utc", "source_url",
+    fields = ["event_type", "event_name", "reference_period", "timestamp_et", "timestamp_utc", "source_url",
               "time_source_url", "source_sha256", "source_family", "time_status"]
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -475,7 +564,9 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
         writer.writerows(records)
     bls_coverage = validate_bls_month_coverage(records, start_date, end_date)
     bls_coverage_failed = any(
-        item["missing_months"] or item["duplicate_months"] or item["events_outside_expected_months"]
+        item["unexplained_missing_reference_months"]
+        or item["duplicate_reference_months"]
+        or item["unexpected_reference_months"]
         for item in bls_coverage["by_type"].values()
     )
     report = {
@@ -489,12 +580,18 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
         "counts_by_type": {},
         "counts_by_time_status": {},
         "bls_month_coverage": bls_coverage,
+        "bls_documented_cancellations": [
+            {"event_type": event_type, "reference_period": reference_period,
+             "status": "CANCELLED_BY_BLS", "source_url": BLS_OFFICIAL_REVISED_RELEASES_URL}
+            for event_type, reference_period in sorted(BLS_DOCUMENTED_CANCELLATIONS)
+        ],
         "fomc_events_by_year": {},
         "unresolved_fomc_pages": unresolved,
         "csv_file": csv_path.name,
         "csv_sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
         "sources": [
             "https://www.bls.gov/bls/archived_sched.htm",
+            BLS_OFFICIAL_REVISED_RELEASES_URL,
             "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm",
             FED_CURRENT_URL,
             "https://www.federalreserve.gov/econres/notes/feds-notes/questions-and-answers-the-information-content-of-the-post-fomc-meeting-press-conference-20211012.html",
