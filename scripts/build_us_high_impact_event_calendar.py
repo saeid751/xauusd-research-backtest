@@ -272,17 +272,20 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
     csv_path = output_dir / f"us_high_impact_events_{start_date}_{end_date}.csv"
     json_path = output_dir / f"us_high_impact_events_{start_date}_{end_date}.json"
     fields = ["event_type", "event_name", "timestamp_et", "timestamp_utc", "source_url",
-              "source_sha256", "source_family", "time_status"]
+              "time_source_url", "source_sha256", "source_family", "time_status"]
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(records)
     report = {
-        "status": "PASS" if not unresolved else "PASS_WITH_UNRESOLVED_FOMC_PAGES",
+        "status": ("BLOCKED_UNRESOLVED_FOMC_PAGES" if unresolved else
+                   "PASS_WITH_INFERRED_FOMC_TIMES" if any(x["time_status"].startswith("INFERRED_") for x in records)
+                   else "PASS"),
         "start_date": start_date.isoformat(),
         "end_date": end_date.isoformat(),
         "total_events": len(records),
         "counts_by_type": {},
+        "counts_by_time_status": {},
         "unresolved_fomc_pages": unresolved,
         "csv_file": csv_path.name,
         "csv_sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
@@ -293,7 +296,8 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
         ],
         "blackout_rule": "Exclude entries with execution/confirmation timestamp within +/-15 minutes of the event timestamp.",
         "limitations": [
-            "FOMC statement times are parsed from the official minutes; pages without an explicit time remain unresolved and are not guessed.",
+            "FOMC statement times are explicit when recorded in minutes; otherwise a historically documented time-regime inference is flagged in time_status and linked to the Fed research source.",
+            "Inferred FOMC timestamps should be sensitivity-tested with a wider blackout window; they are not equivalent to explicit minute-level release times.",
             "FOMC press conferences are not included as separate events.",
             "When minutes omit an exact release time, the script uses a clearly flagged historical time-regime inference documented by Federal Reserve research; those rows are not represented as explicit timestamps.",
             "The event calendar contains release timestamps, not the content or surprise magnitude of the releases.",
@@ -301,6 +305,7 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
     }
     for row in records:
         report["counts_by_type"][row["event_type"]] = report["counts_by_type"].get(row["event_type"], 0) + 1
+        report["counts_by_time_status"][row["time_status"]] = report["counts_by_time_status"].get(row["time_status"], 0) + 1
     json_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return csv_path, json_path, report
 
