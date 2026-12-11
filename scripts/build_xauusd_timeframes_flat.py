@@ -40,6 +40,14 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def bid_to_ask_filename(filename: str) -> str:
+    """Return the exact ASK partner filename for a BID Parquet output."""
+    suffix = "_BID.parquet"
+    if not filename.endswith(suffix):
+        raise ValueError(f"expected a BID Parquet filename, got: {filename}")
+    return filename[:-len(suffix)] + "_ASK.parquet"
+
+
 def month_starts(start: str | None = None, end_exclusive: str | None = None):
     first = pd.Timestamp(start + "-01", tz="UTC") if start else None
     stop = pd.Timestamp(end_exclusive + "-01", tz="UTC") if end_exclusive else None
