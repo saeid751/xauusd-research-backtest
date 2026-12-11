@@ -98,7 +98,7 @@ class GoldSessionCalendarTests(unittest.TestCase):
         start = datetime.fromisoformat("2014-11-28T18:45:00+00:00")
         end = datetime.fromisoformat("2014-11-28T22:00:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end),
-                         "cme-metals-thanksgiving-2014-friday-early-close")
+                         "dukascopy-xauusd-thanksgiving-2014-friday-early-close")
 
     def test_documented_2015_dukascopy_thanksgiving_boundary_print_is_excluded(self):
         boundary = pd.Timestamp("2015-11-27T18:45:00Z")
