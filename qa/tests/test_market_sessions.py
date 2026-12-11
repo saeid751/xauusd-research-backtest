@@ -7,6 +7,7 @@ import pandas as pd
 from market_sessions import (
     gap_report, is_expected_regular_closure, session_open_minute_series,
     is_provider_break_boundary_minute, is_documented_closed_minute,
+    last_expected_open_minute_mask,
 )
 
 UTC = ZoneInfo("UTC")
