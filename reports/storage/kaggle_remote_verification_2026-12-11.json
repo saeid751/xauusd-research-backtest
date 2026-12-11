@@ -1,4 +1,4 @@
-<escape>{
+{
   "audit_date_utc": "2026-12-11",
   "dataset": "kbpl751/xauusd-historical-archive-20261210",
   "verification_status": "TRANSFER_SIZE_VERIFIED_ONLY",
@@ -69,4 +69,4 @@
     "Kaggle appends .bin to 121 .tar.gz names in the listing; one such file was downloaded and its bytes matched the manifest SHA-256.",
     "No upload, dataset version creation, visibility change, or source modification was performed."
   ]
-}</escape>
+}
