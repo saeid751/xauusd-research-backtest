@@ -62,7 +62,7 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertIsNone(reason)
         self.assertEqual(row["time_status"], "INFERRED_FED_PRE_MARCH_2013_TYPICAL_PATTERN")
         self.assertTrue(row["timestamp_et"].startswith("2003-01-29T14:15:00"))
-        self.assertIn("2025048pap.pdf", row["time_source_url"])
+        self.assertIn("questions-and-answers-the-information-content", row["time_source_url"])
 
     def test_2008_sep_meeting_statement_remains_215(self):
         html = "<p>Summary of Economic Projections. FOMC minutes.</p>"
@@ -70,7 +70,7 @@ class EventCalendarParserTests(unittest.TestCase):
             html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20081029.htm"
         )
         self.assertIsNone(reason)
-        self.assertEqual(row["time_status"], "INFERRED_FED_PRE_2013_TYPICAL_PATTERN")
+        self.assertEqual(row["time_status"], "INFERRED_FED_PRE_MARCH_2013_TYPICAL_PATTERN")
         self.assertTrue(row["timestamp_et"].startswith("2008-10-29T14:15:00"))
 
     def test_2011_sep_statement_and_press_conference_are_separate_events(self):
@@ -93,7 +93,7 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertEqual(statement["event_type"], "FOMC_STATEMENT")
         self.assertEqual(press["event_type"], "FOMC_PRESS_CONFERENCE")
         self.assertTrue(statement["timestamp_et"].startswith("2011-11-02T12:30:00"))
-        self.assertTrue(press["timestamp_et"].startswith("2011-11-02T14:15:00"))
+        self.assertTrue(press["timestamp_et"].startswith("2011-11-02T14:30:00"))
         self.assertNotEqual(statement["timestamp_utc"], press["timestamp_utc"])
 
     def test_first_2011_press_briefing_uses_215_materials_release_time(self):
@@ -167,7 +167,7 @@ class EventCalendarParserTests(unittest.TestCase):
         html = "<html><body><p>Minutes of the January 29-30, 2013 FOMC meeting.</p></body></html>"
         row, reason = parse_fomc_minutes(html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20130320.htm")
         self.assertIsNone(reason)
-        self.assertEqual(row["time_status"], "INFERRED_FED_POST_2013_PATTERN")
+        self.assertEqual(row["time_status"], "INFERRED_FED_POST_MARCH_2013_PATTERN")
         self.assertTrue(row["timestamp_et"].startswith("2013-03-20T14:00:00"))
 
 
