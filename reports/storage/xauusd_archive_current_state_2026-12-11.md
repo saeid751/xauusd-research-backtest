@@ -44,7 +44,7 @@ Independent full-content verification is also recorded in draft PR #21 (`fix/kag
 - [Full SHA-256 verification report](https://github.com/saeid751/xauusd-research-backtest/blob/fix/kaggle-remote-verification-only/reports/storage/kaggle_full_sha256_verification_2026-12-11.json)
 - [Kaggle runtime verification report](https://github.com/saeid751/xauusd-research-backtest/blob/fix/kaggle-remote-verification-only/reports/storage/kaggle_notebook_runtime_verification_2026-12-11.json)
 
-December 2026 partial data is separate from the complete archive. The remote verification PR records a QC FAIL for five ASK-only timestamps. Those partial files are excluded from the 120M and 21M backtest windows.
+December 2026 partial data is separate from the complete archive. The two mounted files are `XAUUSD_2026-12_M1_ASK_PARTIAL.csv` and `XAUUSD_2026-12_M1_BID_PARTIAL.csv`. The remote verification PR records a QC FAIL for five ASK-only timestamps. Those partial files are excluded from the 120M and 21M backtest windows.
 
 ## 3. M1 expected-session gap audit
 
