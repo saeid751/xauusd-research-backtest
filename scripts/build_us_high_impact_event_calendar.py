@@ -316,6 +316,7 @@ def write_outputs(records, unresolved, output_dir: Path, start_date: date, end_d
             "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm",
             FED_CURRENT_URL,
         ],
+        "time_zone_basis": "BLS release times and FOMC statement times are interpreted in America/New_York; UTC conversion uses IANA ZoneInfo and therefore applies historical DST rules.",
         "blackout_rule": "Exclude entries with execution/confirmation timestamp within +/-15 minutes of the event timestamp.",
         "limitations": [
             "FOMC statement times are explicit when recorded in minutes; otherwise a historically documented time-regime inference is flagged in time_status and linked to the Fed research source.",
