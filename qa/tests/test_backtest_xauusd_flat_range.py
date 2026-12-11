@@ -77,7 +77,7 @@ class FlatArchiveBacktestRunnerTests(unittest.TestCase):
             event_meta = tmp_path / "events.meta.json"
             event_meta.write_text(json.dumps({
                 "status": "PASS",
-                "unresolved": [],
+                "unresolved_fomc_pages": [],
                 "counts_by_type": {"NFP": 1, "CPI": 1, "FOMC_STATEMENT": 1},
                 "counts_by_time_status": {"EXPLICIT_BLS_TIME": 2, "EXPLICIT_MINUTES_RELEASE_TIME": 1},
             }), encoding="utf-8")
