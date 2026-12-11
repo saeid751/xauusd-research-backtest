@@ -1,0 +1,43 @@
+{
+  "report_date": "2026-12-11",
+  "status": "PASS",
+  "dataset": "kbpl751/xauusd-historical-archive-20261210",
+  "notebook": {
+    "ref": "kbpl751/xauusd-full-history-research",
+    "url": "https://www.kaggle.com/code/kbpl751/xauusd-full-history-research",
+    "id": 151340885,
+    "version": 4,
+    "runtime_status": "COMPLETE",
+    "is_private": true,
+    "gpu_enabled": false,
+    "internet_enabled": false
+  },
+  "manifest": {
+    "path": "/kaggle/input/datasets/kbpl751/xauusd-historical-archive-20261210/TRANSFER_MANIFEST.json",
+    "expected_data_files": 697,
+    "expected_total_bytes": 1254594690
+  },
+  "verification": {
+    "mounted_data_files": 697,
+    "hashes_checked": 697,
+    "bytes_hashed": 1254594690,
+    "chunk_size_bytes": 8388608,
+    "elapsed_seconds": 41.439,
+    "missing": [],
+    "size_mismatches": [],
+    "hash_mismatches": [],
+    "extras": [],
+    "status": "PASS"
+  },
+  "runtime_output": {
+    "report_path": "/kaggle/working/kaggle_full_sha256_verification.json",
+    "pass_marker": "KAGGLE_FULL_ARCHIVE_SHA256_VERIFICATION: PASS",
+    "output_file_present": true
+  },
+  "transfer_safety": {
+    "dataset_reuploaded": false,
+    "new_dataset_version_created": false,
+    "archive_downloaded_to_deepnote": false,
+    "original_dataset_files_modified": false
+  }
+}
