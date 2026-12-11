@@ -104,3 +104,8 @@ The raw 566-file archive is present on the research branch audited above. A sepa
 
 
 Last confirmed Kaggle session read-back for version 3 was at 2026-12-11 19:57:26 UTC and returned `RUNNING`. Subsequent status-poll executions were temporarily rate-limited by the Deepnote connector, so no later completion status or output read-back is claimed here.
+
+
+## Baseline simulator sizing limitation
+
+Code inspection of `scripts/backtest_xauusd_ema_baseline.py` shows that `simulate()` calculates stop distance and R-multiples but does not use its `risk_fraction` argument to size positions or calculate account-equity returns. The Kaggle orchestration passes 0.005, but this is not applied by the simulator. Therefore the baseline outputs are **R-multiple statistics only**, not realized 0.5%-risk account returns and not compounded equity results. This does not invalidate R-based expectancy/PF comparisons, but it must be stated in the reports. A separate position-sizing/equity layer is required before interpreting percentage returns.
