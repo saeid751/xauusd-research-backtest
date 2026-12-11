@@ -111,10 +111,42 @@ def in_killzone(ts):
     return 120 <= minutes < 300 or 420 <= minutes < 600
 
 
+def resolve_risk_distance(entry, side, atr, stop_price=None, fallback_stop_atr=1.5,
+                         min_stop_atr=0.5, max_stop_atr=2.0):
+    """Resolve a signal-specific structural stop, bounded to 0.5-2.0 ATR.
+
+    Returns (risk_per_unit, source, reference_stop_price). Invalid/missing
+    structural stops fall back to the configured ATR stop; no future data is used.
+    """
+    if side not in (-1, 1):
+        raise ValueError("side must be +1 or -1")
+    if not math.isfinite(float(atr)) or float(atr) <= 0:
+        raise ValueError("atr must be finite and positive")
+    if not (0 < min_stop_atr <= max_stop_atr):
+        raise ValueError("invalid ATR stop bounds")
+    atr = float(atr)
+    fallback = min(max(float(fallback_stop_atr), min_stop_atr), max_stop_atr) * atr
+    if stop_price is None:
+        return fallback, "atr_fallback_missing", None
+    try:
+        reference = float(stop_price)
+    except (TypeError, ValueError):
+        return fallback, "atr_fallback_invalid", None
+    if not math.isfinite(reference):
+        return fallback, "atr_fallback_invalid", None
+    raw = float(entry) - reference if side == 1 else reference - float(entry)
+    if not math.isfinite(raw) or raw <= 0:
+        return fallback, "atr_fallback_wrong_side", reference
+    bounded = min(max(raw, min_stop_atr * atr), max_stop_atr * atr)
+    source = "signal_stop" if math.isclose(bounded, raw, rel_tol=1e-12, abs_tol=1e-12) else "signal_stop_clamped"
+    return bounded, source, reference
+
+
 def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
              max_trades_per_day=2, slippage=0.0, flat_time_et=None,
              daily_loss_limit_r=None, events=None, event_blackout_minutes=15,
-             include_inferred_events=True, session_close_mask=None, zero_spread=False):
+             include_inferred_events=True, session_close_mask=None, zero_spread=False,
+             stop_atr_min=0.5, stop_atr_max=2.0):
     """Conservative Bid/Ask execution; R-normalized, not account-position sizing.
 
     risk_fraction is retained for call compatibility only. R results do not
@@ -297,7 +329,10 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
         side = int(signal["signal"])
         entry = float(a_open[i] if side == 1 else b_open[i])
         entry += slippage if side == 1 else -slippage
-        risk = stop_atr * atr
+        risk, stop_distance_source, stop_reference_price = resolve_risk_distance(
+            entry, side, atr, signal.get("stop_price"), stop_atr,
+            stop_atr_min, stop_atr_max
+        )
         stop = entry - risk * side
         target = entry + risk * target_r * side
         daily_stop = None
@@ -307,6 +342,8 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
         position = {
             "side": side, "entry_time": ts.isoformat(), "entry_price": entry,
             "stop": stop, "target": target, "risk_per_unit": risk,
+            "stop_distance_source": stop_distance_source,
+            "stop_reference_price": stop_reference_price,
             "daily_stop": daily_stop,
             "signal_bar": (ts - pd.Timedelta(minutes=15)).isoformat(), "atr": atr,
         }
