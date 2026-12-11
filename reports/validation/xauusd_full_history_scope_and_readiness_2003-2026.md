@@ -69,7 +69,7 @@ Evidence:
 - The corrected engine now supports the user's stated zero-spread execution assumption by filling both sides at the Bid/Ask midpoint. A separate source-Bid/Ask sensitivity preserves the Dukascopy variable spread exactly once. Commission is not modeled because no broker commission rate has been supplied.
 - The runner verifies the event CSV against its metadata SHA-256.
 - The runner now verifies raw BID/ASK files against the Kaggle transfer manifest (sizes and SHA where present) and against the canonical GitHub archive manifest (SHA-256, size, row count, first and last UTC timestamps) for all 566 files.
-- Deepnote test run `ded868b0-35aa-4b02-ba3e-176f56851157`: 78 QA tests and 6 root timeframe tests passed.
+- Deepnote test run `df50694b-4341-454d-b5c5-71fd8b1c96e9`: 78 QA tests and 6 root timeframe tests passed.
 - GitHub Actions still cannot provide a CI result: the available run attempts failed before any job steps were created, consistent with the account's spending/billing limit. This is an execution-platform blocker, not a failing test result. The tests above were run directly in Deepnote.
 
 ### Remaining work before completion
