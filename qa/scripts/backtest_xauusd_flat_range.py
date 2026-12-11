@@ -132,6 +132,12 @@ def verify_github_archive_manifest(manifest_path: Path, file_info: list[dict[str
             raise ValueError(f"GitHub archive size mismatch for {name}")
         if int(info.get("rows", -1)) != int(row["rows"]):
             raise ValueError(f"GitHub archive row-count mismatch for {name}")
+        if not row["first"] or not row["last"]:
+            raise ValueError(f"GitHub archive manifest lacks timestamp bounds for {name}")
+        if pd.Timestamp(info["first_utc"]) != pd.Timestamp(row["first"]):
+            raise ValueError(f"GitHub archive first-timestamp mismatch for {name}")
+        if pd.Timestamp(info["last_utc"]) != pd.Timestamp(row["last"]):
+            raise ValueError(f"GitHub archive last-timestamp mismatch for {name}")
         verified_bytes += int(row["size"])
     return {
         "status": "PASS",
@@ -141,7 +147,7 @@ def verify_github_archive_manifest(manifest_path: Path, file_info: list[dict[str
         "archive_total_months": manifest.get("total_months"),
         "verified_raw_m1_file_count": len(names),
         "verified_raw_m1_bytes": verified_bytes,
-        "verification": "actual loaded raw CSV bytes SHA-256, size and row count compared with GitHub data/output/xauusd_all/manifest.json",
+        "verification": "actual loaded raw CSV bytes SHA-256, size, row count and first/last UTC timestamps compared with GitHub data/output/xauusd_all/manifest.json",
     }
 
 
