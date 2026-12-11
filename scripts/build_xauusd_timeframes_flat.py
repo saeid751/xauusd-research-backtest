@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+"""Memory-bounded builder for all XAUUSD research timeframes from the unified flat M1 archive.
+
+Reads one monthly BID/ASK CSV at a time; raw inputs are never modified.
+Writes M5/M15/H1/H4/D1/W1/MN1 Parquet outputs into the same flat directory.
+W1 partials are stitched across month boundaries before final files are written.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from market_sessions import session_open_minute_series
+
+FILE_RE = re.compile(r"^XAUUSD_(\d{4}-\d{2})_M1_(BID|ASK)\.csv$")
+OHLC = ["open", "high", "low", "close"]
+TIMEFRAMES = {"M5": "5min", "M15": "15min", "H1": "1h",
+              "H4": "4h", "D1": "1D", "W1": "W-MON", "MN1": "MS"}
+BAR_AGG = {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def month_starts(start: str | None = None, end_exclusive: str | None = None):
+    first = pd.Timestamp(start + "-01", tz="UTC") if start else None
+    stop = pd.Timestamp(end_exclusive + "-01", tz="UTC") if end_exclusive else None
+    if first is None or stop is None:
+        raise ValueError("start and end-exclusive month are required")
+    if first >= stop:
+        raise ValueError("start month must precede end-exclusive month")
+    return list(pd.date_range(first, stop, freq="MS", inclusive="left"))
+
+
+def source_inventory(source_dir: Path, months: list[pd.Timestamp]):
+    found = {}
+    unexpected = []
+    for path in source_dir.iterdir():
+        if not path.is_file():
+            continue
+        m = FILE_RE.fullmatch(path.name)
+        if not m:
+            continue
+        month, side = m.groups()
+        key = (month, side)
+        if key in found:
+            raise ValueError(f"duplicate source file for {key}: {found[key]} and {path}")
+        found[key] = path
+    expected = {ts.strftime("%Y-%m") for ts in months}
+    return found, expected
+
+
+def read_month(path: Path, month_start: pd.Timestamp) -> pd.DataFrame:
+    raw = pd.read_csv(path)
+    required = {"timestamp", *OHLC, "volume"}
+    if raw.empty or not required.issubset(raw.columns):
+        raise ValueError(f"{path.name}: empty CSV or missing columns {sorted(required - set(raw.columns))}")
+    ts_raw = pd.to_numeric(raw["timestamp"], errors="coerce")
+    if ts_raw.isna().any():
+        raise ValueError(f"{path.name}: non-numeric timestamp")
+    ts = pd.to_datetime(ts_raw, unit="ms", utc=True, errors="coerce")
+    if ts.isna().any() or not ts.is_monotonic_increasing or ts.has_duplicates:
+        raise ValueError(f"{path.name}: invalid, unordered or duplicate timestamps")
+    month_end = month_start + pd.offsets.MonthBegin(1)
+    if (ts < month_start).any() or (ts >= month_end).any():
+        raise ValueError(f"{path.name}: timestamps outside its named calendar month")
+    frame = raw[OHLC + ["volume"]].apply(pd.to_numeric, errors="coerce")
+    if frame.isna().any().any() or not np.isfinite(frame.to_numpy(dtype="float64")).all():
+        raise ValueError(f"{path.name}: non-numeric or non-finite OHLCV")
+    if (frame[OHLC] <= 0).any().any() or (frame["volume"] < 0).any():
+        raise ValueError(f"{path.name}: non-positive OHLC or negative volume")
+    bad = ((frame["high"] < frame[["open", "close", "low"]].max(axis=1))
+           | (frame["low"] > frame[["open", "close", "high"]].min(axis=1)))
+    if bad.any():
+        raise ValueError(f"{path.name}: {int(bad.sum())} OHLC geometry violations")
+    frame.index = pd.DatetimeIndex(ts, name="timestamp")
+    return frame
+
+
+def aggregate_month(frame: pd.DataFrame, month_start: pd.Timestamp):
+    """Return timeframe bars for one calendar month plus expected weekly counts."""
+    month_end = month_start + pd.offsets.MonthBegin(1)
+    expected = session_open_minute_series(month_start, month_end)
+    session_mask = expected.reindex(frame.index).fillna(0).astype(bool)
+    research = frame.loc[session_mask]
+    out = {}
+    for tf, rule in TIMEFRAMES.items():
+        bars = research.resample(rule, label="left", closed="left", origin="start_day").agg(BAR_AGG)
+        bars = bars.dropna(subset=OHLC)
+        source_counts = research["close"].resample(
+            rule, label="left", closed="left", origin="start_day"
+        ).count().reindex(bars.index).fillna(0).astype("int32")
+        expected_counts = expected.resample(
+            rule, label="left", closed="left", origin="start_day"
+        ).sum().reindex(bars.index).fillna(0).astype("int32")
+        bars["source_m1_count"] = source_counts
+        bars["expected_m1_count"] = expected_counts
+        bars["is_complete"] = (expected_counts > 0) & (source_counts == expected_counts)
+        out[tf] = bars
+    # Keep expected weekly slots even when a month has no source file. They are
+    # needed to prevent missing months from disappearing from W1 completeness.
+    weekly_expected = expected.resample(
+        "W-MON", label="left", closed="left", origin="start_day"
+    ).sum().astype("int32")
+    return out, weekly_expected, int(len(frame)), int((~session_mask).sum())
+
+
+def merge_weekly_parts(parts: list[pd.DataFrame], archive_first: pd.Timestamp,
+                       archive_last_exclusive: pd.Timestamp) -> pd.DataFrame:
+    if not parts:
+        return pd.DataFrame()
+    joined = pd.concat(parts).sort_index()
+    joined = joined.groupby(level=0).agg({
+        "open": "first", "high": "max", "low": "min", "close": "last",
+        "volume": "sum", "source_m1_count": "sum", "expected_m1_count": "sum",
+    })
+    full_week = (joined.index >= archive_first.floor("D")) & (
+        joined.index + pd.Timedelta(days=7) <= archive_last_exclusive
+    )
+    joined["is_complete"] = (
+        (joined["expected_m1_count"] > 0)
+        & (joined["source_m1_count"] == joined["expected_m1_count"])
+        & full_week
+    )
+    return joined
+
+
+def write_parquet_atomic(frame: pd.DataFrame, path: Path, overwrite: bool):
+    if path.exists() and not overwrite:
+        raise FileExistsError(f"refusing to overwrite existing output: {path}")
+    tmp = path.with_name(path.name + ".building")
+    frame.to_parquet(tmp, index=True, compression="zstd")
+    tmp.replace(path)
+
+
+def build(source_dir: Path, start_month: str, end_month_exclusive: str,
+          output_dir: Path | None = None, overwrite: bool = False):
+    source_dir = source_dir.resolve()
+    output_dir = (output_dir or source_dir).resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    months = month_starts(start_month, end_month_exclusive)
+    inventory, expected_months = source_inventory(source_dir, months)
+    manifest = {
+        "instrument": "XAUUSD", "source_dir": str(source_dir),
+        "output_dir": str(output_dir), "start_month": start_month,
+        "end_month_exclusive": end_month_exclusive,
+        "timeframes": list(TIMEFRAMES), "sides": ["BID", "ASK"],
+        "months_expected": len(months), "months": [], "outputs": [],
+        "missing_source_files": [], "errors": [], "status": "RUNNING",
+    }
+    weekly_parts = {"BID": [], "ASK": []}
+    weekly_expected_parts = []
+    archive_first = None
+    archive_last_exclusive = None
+
+    for month_start in months:
+        month = month_start.strftime("%Y-%m")
+        month_end = month_start + pd.offsets.MonthBegin(1)
+        month_record = {"month": month, "sides": {}}
+        expected_calendar = session_open_minute_series(month_start, month_end)
+        weekly_expected_parts.append(expected_calendar.resample(
+            "W-MON", label="left", closed="left", origin="start_day"
+        ).sum().astype("int32"))
+        for side in ("BID", "ASK"):
+            path = inventory.get((month, side))
+            if path is None:
+                manifest["missing_source_files"].append(f"XAUUSD_{month}_M1_{side}.csv")
+                month_record["sides"][side] = {"status": "MISSING"}
+                continue
+            try:
+                source_hash = sha256_file(path)
+                frame = read_month(path, month_start)
+                if frame.empty:
+                    raise ValueError("source file has no rows")
+                archive_first = frame.index.min() if archive_first is None else min(archive_first, frame.index.min())
+                last_exclusive = frame.index.max() + pd.Timedelta(minutes=1)
+                archive_last_exclusive = last_exclusive if archive_last_exclusive is None else max(archive_last_exclusive, last_exclusive)
+                bars, weekly_expected, source_rows, out_of_session = aggregate_month(frame, month_start)
+                month_record["sides"][side] = {
+                    "status": "PASS", "source_file": path.name,
+                    "source_bytes": path.stat().st_size, "source_sha256": source_hash,
+                    "source_m1_rows": source_rows, "out_of_session_rows": out_of_session,
+                }
+                for tf, result in bars.items():
+                    if tf == "W1":
+                        weekly_parts[side].append(result)
+                        continue
+                    out_path = output_dir / f"XAUUSD_{month}_{tf}_{side}.parquet"
+                    write_parquet_atomic(result, out_path, overwrite)
+                    manifest["outputs"].append({
+                        "file": out_path.name, "rows": len(result),
+                        "bytes": out_path.stat().st_size, "sha256": sha256_file(out_path),
+                        "complete_bars": int(result["is_complete"].sum()),
+                        "incomplete_bars": int((~result["is_complete"]).sum()),
+                        "source_m1_count": int(result["source_m1_count"].sum()),
+                        "expected_m1_count": int(result["expected_m1_count"].sum()),
+                    })
+            except Exception as exc:
+                month_record["sides"][side] = {"status": "FAILED", "error": repr(exc)}
+                manifest["errors"].append({"month": month, "side": side, "error": repr(exc)})
+        manifest["months"].append(month_record)
+
+    if archive_first is not None and archive_last_exclusive is not None:
+        expected_weekly = pd.concat(weekly_expected_parts).groupby(level=0).sum()
+        for side in ("BID", "ASK"):
+            weekly = merge_weekly_parts(
+                weekly_parts[side], archive_first, archive_last_exclusive
+            )
+            if not weekly.empty:
+                weekly["expected_m1_count"] = expected_weekly.reindex(weekly.index).fillna(0).astype("int32")
+                weekly["is_complete"] = (
+                    (weekly["expected_m1_count"] > 0)
+                    & (weekly["source_m1_count"] == weekly["expected_m1_count"])
+                    & (weekly.index >= archive_first.floor("D"))
+                    & (weekly.index + pd.Timedelta(days=7) <= archive_last_exclusive)
+                )
+                for month_key, group in weekly.groupby(weekly.index.strftime("%Y-%m")):
+                    out_path = output_dir / f"XAUUSD_{month_key}_W1_{side}.parquet"
+                    write_parquet_atomic(group, out_path, overwrite)
+                    manifest["outputs"].append({
+                        "file": out_path.name, "rows": len(group),
+                        "bytes": out_path.stat().st_size, "sha256": sha256_file(out_path),
+                        "complete_bars": int(group["is_complete"].sum()),
+                        "incomplete_bars": int((~group["is_complete"]).sum()),
+                        "source_m1_count": int(group["source_m1_count"].sum()),
+                        "expected_m1_count": int(group["expected_m1_count"].sum()),
+                    })
+
+    manifest["status"] = (
+        "PASS" if not manifest["missing_source_files"] and not manifest["errors"]
+        else "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD"
+    )
+    manifest["source_file_count"] = len([
+        r for m in manifest["months"] for r in m["sides"].values()
+        if r.get("status") == "PASS"
+    ])
+    manifest["output_file_count"] = len(manifest["outputs"])
+    manifest_path = output_dir / "xauusd_timeframe_build_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-dir", type=Path, required=True,
+                        help="flat directory containing XAUUSD_YYYY-MM_M1_BID/ASK.csv")
+    parser.add_argument("--output-dir", type=Path, default=None,
+                        help="defaults to source-dir; all outputs remain flat")
+    parser.add_argument("--start-month", required=True, help="inclusive YYYY-MM")
+    parser.add_argument("--end-month-exclusive", required=True, help="exclusive YYYY-MM")
+    parser.add_argument("--overwrite", action="store_true",
+                        help="explicitly replace existing derived Parquet outputs")
+    args = parser.parse_args()
+    result = build(args.source_dir, args.start_month, args.end_month_exclusive,
+                   args.output_dir, args.overwrite)
+    print(json.dumps({k: result[k] for k in (
+        "status", "months_expected", "source_file_count", "output_file_count",
+        "missing_source_files", "errors"
+    )}, ensure_ascii=False, indent=2))
+    return 0 if result["status"] == "PASS" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
