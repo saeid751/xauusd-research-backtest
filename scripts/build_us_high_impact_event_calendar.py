@@ -55,7 +55,23 @@ FOMC_PROJECTIONS_RELEASE_TIME = re.compile(
     r"Projections Materials.{0,300}?Released\s+[A-Za-z]+\s+\d{1,2},\s+\d{4}\s+at\s+(\d{1,2}:\d{2}\s*[ap]\.m\.)",
     re.I | re.S,
 )
-FOMC_TIMING_RESEARCH_URL = "https://www.federalreserve.gov/econres/feds/files/2025048pap.pdf"
+FOMC_PRESS_RELEASE_TIME = re.compile(
+    r"For release at\s+(\d{1,2}:\d{2})\s*([ap])\.?m\.?\s*(?:EDT|EST|ET)?",
+    re.I,
+)
+SUPPLEMENTAL_FOMC_STATEMENTS = [
+    {"date": "2008-10-08", "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20081008a.htm"},
+    {"date": "2020-03-03", "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200303a.htm"},
+    {"date": "2020-03-15", "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm"},
+    {"date": "2020-03-23", "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200323a.htm"},
+    {
+        "date": "2008-01-22",
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20080122b.htm",
+        "fallback_clock": ("8:30", "am"),
+        "fallback_time_source_url": "https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20080130.pdf",
+    },
+]
+FOMC_TIMING_RESEARCH_URL = "https://www.federalreserve.gov/econres/notes/feds-notes/questions-and-answers-the-information-content-of-the-post-fomc-meeting-press-conference-20211012.html"
 FOMC_RELEASE_TIME = re.compile(
     r"statement.{0,180}?to be released at\s+(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))",
     re.I | re.S,
@@ -211,15 +227,15 @@ def parse_fomc_minutes(html: str, source_url: str):
         # March 2013 onward, statements were consistently at 2:00 p.m.
         # Before 2013, SEP-associated statements were often released at 12:30.
         lower = text.lower()
-        if meeting_date >= date(2013, 3, 1):
-            clock = datetime.strptime("2:00 pm", "%I:%M %p").time()
-            time_status = "INFERRED_FED_POST_2013_PATTERN"
-        elif "summary of economic projections" in lower and meeting_date.year >= 2011:
+        if date(2011, 1, 1) <= meeting_date < date(2013, 1, 1) and "summary of economic projections" in lower:
             clock = datetime.strptime("12:30 pm", "%I:%M %p").time()
-            time_status = "INFERRED_FED_PRE_2013_SEP_PATTERN"
+            time_status = "INFERRED_FED_2011_2012_SEP_STATEMENT"
+        elif meeting_date >= date(2013, 3, 1):
+            clock = datetime.strptime("2:00 pm", "%I:%M %p").time()
+            time_status = "INFERRED_FED_POST_MARCH_2013_PATTERN"
         else:
             clock = datetime.strptime("2:15 pm", "%I:%M %p").time()
-            time_status = "INFERRED_FED_PRE_2013_TYPICAL_PATTERN"
+            time_status = "INFERRED_FED_PRE_MARCH_2013_TYPICAL_PATTERN"
         time_source_url = FOMC_TIMING_RESEARCH_URL
     local, utc = event_timestamp(meeting_date, clock)
     return {
@@ -236,6 +252,118 @@ def parse_fomc_minutes(html: str, source_url: str):
 
 
 
+
+
+def parse_fomc_statement_page(
+    html: str,
+    source_url: str,
+    meeting_date: date,
+    fallback_clock=None,
+    fallback_time_source_url=None,
+):
+    text = visible_text(html)
+    match = FOMC_PRESS_RELEASE_TIME.search(text)
+    if match:
+        clock = parse_clock(match.group(1), match.group(2))
+        time_status = "EXPLICIT_FED_PRESS_RELEASE"
+        time_source_url = source_url
+    elif fallback_clock:
+        clock = parse_clock(fallback_clock[0], fallback_clock[1])
+        time_status = "EXPLICIT_FED_MINUTES_REFERENCE"
+        time_source_url = fallback_time_source_url or source_url
+    else:
+        return None, "NO_EXPLICIT_RELEASE_TIME_OR_FALLBACK"
+    local, utc = event_timestamp(meeting_date, clock)
+    return {
+        "event_type": "FOMC_STATEMENT",
+        "event_name": "FOMC policy statement (supplemental release)",
+        "timestamp_et": local.isoformat(),
+        "timestamp_utc": utc.isoformat(),
+        "source_url": source_url,
+        "time_source_url": time_source_url,
+        "source_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),
+        "source_family": "Federal_Reserve_FOMC_press_release",
+        "time_status": time_status,
+    }, None
+
+
+def validate_bls_month_coverage(records, start_date: date, end_date: date):
+    months = []
+    cursor = date(start_date.year, start_date.month, 1)
+    final = date(end_date.year, end_date.month, 1)
+    while cursor <= final:
+        months.append(cursor.strftime("%Y-%m"))
+        cursor = date(cursor.year + (cursor.month == 12), 1 if cursor.month == 12 else cursor.month + 1, 1)
+    by_type = {}
+    for event_type in ("NFP", "CPI"):
+        counts = {}
+        for record in records:
+            if record.get("event_type") != event_type:
+                continue
+            month = str(record["timestamp_et"])[:7]
+            counts[month] = counts.get(month, 0) + 1
+        by_type[event_type] = {
+            "observed_months": sum(1 for month in months if counts.get(month, 0) > 0),
+            "missing_months": [month for month in months if counts.get(month, 0) == 0],
+            "duplicate_months": [month for month in months if counts.get(month, 0) > 1],
+            "counts_by_month": {month: counts.get(month, 0) for month in months},
+        }
+    by_type["status"] = "PASS" if all(
+        not by_type[t]["missing_months"] and not by_type[t]["duplicate_months"]
+        for t in ("NFP", "CPI")
+    ) else "BLOCKED"
+    return {"start_month": months[0], "end_month": months[-1], "expected_months": len(months), "by_type": by_type}
+
+
+def derive_related_fomc_events(
+    meeting_date: date,
+    minutes_html: str,
+    source_url: str,
+    has_press_conference=None,
+    press_conference_url=None,
+):
+    lower = visible_text(minutes_html).lower()
+    has_sep = "summary of economic projections" in lower or (
+        meeting_date.year >= 2013 and meeting_date.month in (3, 6, 9, 12)
+    )
+    if has_press_conference is None:
+        if meeting_date.year >= 2019:
+            has_press_conference = True
+        elif 2011 <= meeting_date.year <= 2018:
+            has_press_conference = has_sep
+        else:
+            has_press_conference = False
+    sha = hashlib.sha256(minutes_html.encode("utf-8")).hexdigest()
+    related = []
+    if 2011 <= meeting_date.year <= 2012 and has_sep:
+        sep_clock = datetime.strptime("2:15 pm" if meeting_date == date(2011, 4, 27) else "2:00 pm", "%I:%M %p").time()
+        local, utc = event_timestamp(meeting_date, sep_clock)
+        related.append({
+            "event_type": "FOMC_SEP",
+            "event_name": "FOMC Summary of Economic Projections release",
+            "timestamp_et": local.isoformat(),
+            "timestamp_utc": utc.isoformat(),
+            "source_url": source_url,
+            "time_source_url": FOMC_TIMING_RESEARCH_URL,
+            "source_sha256": sha,
+            "source_family": "Federal_Reserve_FOMC_SEP",
+            "time_status": "INFERRED_FED_SEP_RELEASE_2011_2012",
+        })
+    if has_press_conference:
+        press_clock = datetime.strptime("2:15 pm" if meeting_date == date(2011, 4, 27) else "2:30 pm", "%I:%M %p").time()
+        local, utc = event_timestamp(meeting_date, press_clock)
+        related.append({
+            "event_type": "FOMC_PRESS_CONFERENCE",
+            "event_name": "FOMC press conference",
+            "timestamp_et": local.isoformat(),
+            "timestamp_utc": utc.isoformat(),
+            "source_url": press_conference_url or source_url,
+            "time_source_url": FOMC_TIMING_RESEARCH_URL,
+            "source_sha256": sha,
+            "source_family": "Federal_Reserve_FOMC_press_conference",
+            "time_status": "INFERRED_FED_PRESS_CONFERENCE_REGIME",
+        })
+    return related
 
 
 def parse_fomc_press_conference(html: str, source_url: str, calendar_page_url: str):
