@@ -60,3 +60,44 @@ def test_monthly_net_r_fills_months_without_trades():
 def test_wfe_is_null_when_in_sample_mean_is_not_positive():
     assert walk_forward_efficiency(pd.Series([-1.0, 0.0]), pd.Series([1.0])) is None
     assert walk_forward_efficiency(pd.Series([1.0, 1.0]), pd.Series([0.5, 1.5])) == 1.0
+
+
+def test_analyze_report_integration_uses_lockbox_and_keeps_cost_gate_pending(tmp_path):
+    import json
+    from qa.scripts.analyze_xauusd_ict_robustness import analyze_report
+
+    def make_trades(strategy, monthly_counts):
+        rows = []
+        for month, count in monthly_counts:
+            dates = pd.bdate_range(f"{month}-01", periods=count, freq="B")
+            for i, day in enumerate(dates):
+                rows.append({
+                    "entry_time": pd.Timestamp(day).tz_localize("UTC") + pd.Timedelta(hours=12),
+                    "r_multiple": (0.2 if strategy == "candidate_a" else 0.1) + (i % 3) * 0.02,
+                    "gap_exposed": False,
+                })
+        return pd.DataFrame(rows)
+
+    dev = [(str(m), 1) for m in pd.period_range("2016-01", "2022-12", freq="M")]
+    val = [(str(m), 2) for m in pd.period_range("2023-01", "2024-12", freq="M")]
+    lock = [(str(m), 14) for m in pd.period_range("2025-01", "2026-11", freq="M")]
+    monthly_counts = dev + val + lock
+    a = make_trades("candidate_a", monthly_counts)
+    b = make_trades("candidate_b", monthly_counts)
+    a.to_csv(tmp_path / "candidate_a.csv", index=False)
+    b.to_csv(tmp_path / "candidate_b.csv", index=False)
+    report = {
+        "status": "COMPLETED_ICT_INSPIRED_FULL_HISTORY_RESEARCH",
+        "range": {"months": 283},
+        "strategies": {
+            "candidate_a": {"trade_ledger": "candidate_a.csv"},
+            "candidate_b": {"trade_ledger": "candidate_b.csv"},
+        },
+    }
+    report_path = tmp_path / "report.json"
+    report_path.write_text(json.dumps(report), encoding="utf-8")
+    result = analyze_report(report_path, tmp_path, bootstrap_replicates=100, seed=19)
+    assert result["status"] == "COMPLETED_ROBUSTNESS_DIAGNOSTICS"
+    assert result["methodology"]["pbo_splits"]["splits"] == 70
+    assert result["strategies"]["candidate_a"]["lockbox_gap_free"]["trades"] == 322
+    assert result["strategies"]["candidate_a"]["cost_adjusted_lockbox_gate"].startswith("PENDING")
