@@ -47,6 +47,25 @@ Missing environment variable names: `KAGGLE_KEY` or `KAGGLE_API_TOKEN`. A legacy
 - Listing shows only the 6 older probe/metadata objects under `xauusd/`.
 - No object under `xauusd_all/` exists yet.
 
+## Flat staging folder (2026-12-11, later step)
+
+`scripts/stage_xauusd_kaggle_transfer.py` built one flat folder that holds the M1 archive and the derived timeframes together.
+
+| Item | Value |
+|---|---|
+| Staging folder | `data/output/xauusd_kaggle_stage/` |
+| M1/manifest/QC files | 697 |
+| Timeframe files | 3396 |
+| Files in folder (with `transfer_inventory.json`) | 4094 |
+| Total bytes of the 4093 data files | 1,805,282,243 |
+| Name collisions between the two groups | 0 |
+| Independent re-hash of the 4093 data files | all equal, 0 mismatch, 0 missing, 0 extra |
+| Nested folders / zero-byte files | 0 / 0 |
+
+Dry run on the staging folder reports 4094 files and 1,805,857,122 bytes (the inventory file adds 574,879 bytes). `--execute` on the staging folder stops at the same credential error below.
+
+The staging folder is a copy. The source folders were not moved, rewritten or deleted.
+
 ## What is needed to finish
 
 Set `KAGGLE_KEY` (Kaggle API token, commonly starts with `KGAT_`) or a legacy `KAGGLE_KEY` + `KAGGLE_USERNAME`, as a project secret that reaches the shell. Then run:
