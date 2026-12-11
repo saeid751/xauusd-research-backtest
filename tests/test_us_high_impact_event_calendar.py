@@ -4,8 +4,10 @@ from zoneinfo import ZoneInfo
 
 from scripts.build_us_high_impact_event_calendar import (
     extract_minutes_urls,
+    extract_press_conference_urls,
     parse_bls_schedule,
     parse_fomc_minutes,
+    parse_fomc_press_conference,
 )
 
 
@@ -61,6 +63,90 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertEqual(row["time_status"], "INFERRED_FED_PRE_2013_TYPICAL_PATTERN")
         self.assertTrue(row["timestamp_et"].startswith("2003-01-29T14:15:00"))
         self.assertIn("2025048pap.pdf", row["time_source_url"])
+
+    def test_2008_sep_meeting_statement_remains_215(self):
+        html = "<p>Summary of Economic Projections. FOMC minutes.</p>"
+        row, reason = parse_fomc_minutes(
+            html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20081029.htm"
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(row["time_status"], "INFERRED_FED_PRE_2013_TYPICAL_PATTERN")
+        self.assertTrue(row["timestamp_et"].startswith("2008-10-29T14:15:00"))
+
+    def test_2011_sep_statement_and_press_conference_are_separate_events(self):
+        minutes_html = "<p>Summary of Economic Projections. Minutes of the November 1-2, 2011 meeting.</p>"
+        statement, reason = parse_fomc_minutes(
+            minutes_html, "https://www.federalreserve.gov/monetarypolicy/fomcminutes20111102.htm"
+        )
+        self.assertIsNone(reason)
+        press_html = """
+        <p>Related Information</p>
+        <p>FOMC Meeting Statement (Released November 2, 2011 at 12:30 p.m.)</p>
+        <p>Projections Materials: PDF (Released November 2, 2011 at 2:15 p.m.)</p>
+        """
+        press, reason = parse_fomc_press_conference(
+            press_html,
+            "https://www.federalreserve.gov/monetarypolicy/fomcpresconf20111102.htm",
+            "https://www.federalreserve.gov/monetarypolicy/fomchistorical2011.htm",
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(statement["event_type"], "FOMC_STATEMENT")
+        self.assertEqual(press["event_type"], "FOMC_PRESS_CONFERENCE")
+        self.assertTrue(statement["timestamp_et"].startswith("2011-11-02T12:30:00"))
+        self.assertTrue(press["timestamp_et"].startswith("2011-11-02T14:15:00"))
+        self.assertNotEqual(statement["timestamp_utc"], press["timestamp_utc"])
+
+    def test_first_2011_press_briefing_uses_215_materials_release_time(self):
+        html = """
+        <p>FOMC: Press Conference on April 27, 2011</p>
+        <p>FOMC Meeting Statement (Released April 27, 2011 at 12:30 p.m.)</p>
+        <p>Projections Materials: PDF (Released April 27, 2011 at 2:15 p.m.)</p>
+        """
+        row, reason = parse_fomc_press_conference(
+            html,
+            "https://www.federalreserve.gov/monetarypolicy/fomcpresconf20110427.htm",
+            "https://www.federalreserve.gov/monetarypolicy/fomchistorical2011.htm",
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(row["time_status"], "EXPLICIT_PRESS_CONFERENCE_MATERIALS_RELEASE_TIME")
+        self.assertTrue(row["timestamp_et"].startswith("2011-04-27T14:15:00"))
+        self.assertTrue(row["timestamp_utc"].startswith("2011-04-27T18:15:00"))
+
+    def test_2018_press_conferences_are_extracted_as_separate_meeting_events(self):
+        html = "".join(
+            f'<a href="/monetarypolicy/fomcpresconf{d}.htm">Press Conference</a>'
+            for d in ("20180321", "20180613", "20180926", "20181219")
+        )
+        rows = extract_press_conference_urls(
+            html, "https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm"
+        )
+        self.assertEqual([x["meeting_date"].isoformat() for x in rows],
+                         ["2018-03-21", "2018-06-13", "2018-09-26", "2018-12-19"])
+
+    def test_2021_calendar_links_press_conference_for_each_regular_meeting(self):
+        dates = ("20210127", "20210317", "20210428", "20210616",
+                 "20210728", "20210922", "20211103", "20211215")
+        html = "".join(
+            f'<a href="/monetarypolicy/fomcpresconf{d}.htm">Press Conference</a>'
+            for d in dates
+        )
+        rows = extract_press_conference_urls(
+            html, "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+        )
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(rows[0]["meeting_date"], date(2021, 1, 27))
+        self.assertEqual(rows[-1]["meeting_date"], date(2021, 12, 15))
+
+    def test_post_2013_press_conference_time_is_230(self):
+        html = "<p>Press Conference transcript</p>"
+        row, reason = parse_fomc_press_conference(
+            html,
+            "https://www.federalreserve.gov/monetarypolicy/fomcpresconf20180321.htm",
+            "https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm",
+        )
+        self.assertIsNone(reason)
+        self.assertEqual(row["time_status"], "INFERRED_FOMC_PRESS_CONFERENCE_POST_2013")
+        self.assertTrue(row["timestamp_et"].startswith("2018-03-21T14:30:00"))
 
     def test_fomc_post_2013_time_regime_is_flagged(self):
         html = "<html><body><p>Minutes of the January 29-30, 2013 FOMC meeting.</p></body></html>"
