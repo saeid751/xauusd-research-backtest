@@ -102,7 +102,11 @@ class VisibleText(HTMLParser):
 
     def handle_data(self, data):
         if not self.skip_depth:
-            self.parts.append(data)
+            # Whitespace/newlines between BLS table cells are separators, not
+            # row boundaries; only structural block tags create line breaks.
+            normalized = re.sub(r"\\s+", " ", data)
+            if normalized:
+                self.parts.append(normalized)
 
     def text(self):
         return "".join(self.parts)
