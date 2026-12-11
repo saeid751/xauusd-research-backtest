@@ -4,9 +4,9 @@
 
 This is a code-level regression update, not a full-history archive certification.
 
-**Synthetic timeframe matrix including MN1: PASS. Full 283-month M5/M15/H1/H4/D1/W1/MN1 validation: BLOCKED / NOT RUN.**
+**Synthetic matrix and flat-builder tests: PASS. Real March 2025 BID/ASK end-to-end sample: PASS. Full 283-month M5/M15/H1/H4/D1/W1/MN1 build: BLOCKED pending access/approval for the existing archive transfer.**
 
-The connected Deepnote project does not contain the reported Freebuff flat source directory `data/output/xauusd_all/`, the 566 complete-month BID/ASK CSVs, or derived Parquet outputs. The live Kaggle dataset remains the previously audited six-file probe/metadata dataset, not the historical archive. The Freebuff filesystem is not exposed to this session. No market data was downloaded, altered, deleted, or re-extracted.
+The connected Deepnote project does not contain the full reported Freebuff flat source directory `data/output/xauusd_all/` or its 566 completed-month BID/ASK CSVs. The live Kaggle dataset remains the previously audited six-file probe/metadata dataset, not the historical archive. The Freebuff filesystem is not exposed to this session. A single real month (March 2025, BID and ASK only; about 4.17 MB combined) was read from the existing GitHub archive into an isolated Deepnote sample folder for an end-to-end smoke test. No Dukascopy re-download or raw-source modification occurred.
 
 ## Code inspected
 
@@ -63,3 +63,26 @@ The follow-up branch `research/add-monthly-timeframe-2026-12-11` adds `MN1` to t
 - GitHub Actions run `48710531862` and its preceding attempts failed before any step started (`runner_id=0`, empty step arrays). This is an Actions runner-startup failure, not a Python test failure; the complete compile/test run above executed successfully in Deepnote.
 
 This is code-level and synthetic validation, not a full-history build or certification. The 283-month BID/ASK output remains unrun: the flat archive is not mounted in the available execution environment, and the production resampler currently reads from `data/raw/dukascopy/`. No heavy download, re-extraction, paid compute or raw-data modification was initiated.
+
+## Memory-bounded flat archive builder — 2026-12-11
+
+Added `scripts/build_xauusd_timeframes_flat.py` and `tests/test_build_xauusd_timeframes_flat.py`.
+
+- Processes one calendar-month M1 file at a time; it does not concatenate the full M1 history in RAM.
+- Writes M5/M15/H1/H4/D1/MN1 outputs and stitched W1 outputs as flat Parquet files in the chosen output directory; raw M1 CSVs remain untouched.
+- W1 bins are stitched across month boundaries and assigned to the month of the Monday label. The first/last archive-edge weekly bars remain incomplete.
+- Missing expected intraday bars are retained with null OHLC and `is_complete=false`, not silently dropped or filled.
+- Checks BID/ASK timestamp alignment per month, source-row conservation, OHLCV invariants, expected-vs-source counts, Parquet read-back, and SHA-256 for each output.
+- Out-of-range partial December 2026 source files are ignored by the specified completed-month range 2003-05 through 2026-11.
+
+### Executed validation
+
+- Deepnote full repository suite `b09ba866-3ccf-45cd-b7db-035ab47566ab`: **PASS**, compileall exit 0; **98 tests / 0 failures / 0 errors** (20.822 seconds). One test intentionally logs a no-data ASK case; suite exit is 0.
+- Real March 2025 sample run `718a1266-5984-4473-9359-c100a2d75b13`: **PASS**; 2 source files, 16 flat Parquet outputs, no missing files/errors. Every output SHA-256 was independently recomputed and matched the manifest; every Parquet was reopened and checked for row count, monotonicity and uniqueness. Both BID and ASK MN1 bars were marked complete.
+- Source SHA-256: BID `d9c7caf94c5362af84f8964a444606d5e4c039a1af5f6099df4852f1eb74b3f5`; ASK `d13e19c1a5cb0e2d72f0bb554acba855a967f2b8f3791818f9b64821f98fc123`.
+- Sample outputs were isolated under `data/sample_month/derived_v2` in Deepnote, not added to the canonical archive or GitHub.
+- Full build command and file layout are documented in `docs/TIMEFRAME_BUILD_GUIDE.md`.
+
+### Remaining certification gate
+
+The full source archive is approximately 1.25 GB and is not mounted in Deepnote. Transferring it from the existing GitHub archive to Deepnote and running the 283-month build is a heavy transfer; it has not been started because explicit approval is required. Do not fetch candles again from Dukascopy. The full archive is not yet certified as multi-timeframe/backtest-ready.
