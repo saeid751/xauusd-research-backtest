@@ -51,3 +51,8 @@ See the [current archive storage/readiness audit](../reports/storage/xauusd_arch
 ### Baseline metric interpretation
 
 The EMA simulator reports R-multiple statistics. Its `simulate()` function accepts but does not apply the `risk_fraction` argument to position sizing or account-equity returns. Thus the 0.005 value passed by the orchestration is nominal metadata only; do not interpret the output as an applied 0.5%-risk or compounded account backtest. A separate position-sizing/equity layer is required for percentage-return reporting.
+
+
+### Corrected engine requirement
+
+The root `scripts/backtest_xauusd_range.py` / `scripts/backtest_xauusd_ema_baseline.py` path is not the final execution engine: the root EMA implementation builds M15 OHLC from M1 closes and lacks the event blackout, daily -2R and session/EOD flatten controls. Use the corrected `qa/scripts/backtest_xauusd_ema_baseline.py` engine (covered by `qa/tests/test_backtest_xauusd_ema_baseline_corrections.py`) for final simulation, with flat-archive BID/ASK loading and the source-linked BLS/Fed event calendar. Version 3's MTF build can be retained after read-back, but any root-engine trade metrics are diagnostic only. The corrected engine reports R multiples; position sizing/account-equity returns remain a separate layer.
