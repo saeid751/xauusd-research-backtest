@@ -67,9 +67,9 @@ The prepared first-pass full-history ICT kernel uses zero-spread midpoint for al
 
 - Verify all 566 raw M1 BID/ASK files against the canonical GitHub manifest before running.
 - Keep BID and ASK separate; never add spread twice.
-- Use the dated XAUUSD session calendar, including the four documented 2012-2015 provider closure overrides.
+- Use the dated XAUUSD session calendar, including the four documented 2012-2016 provider closure overrides.
 - No synthetic bars, forward-filled prices, or gap repairs.
-- Record expected-open missing minutes and flag trades that touch quarantined gaps.
+- Record expected-open missing minutes and flag trades that touch quarantined gaps. Clamp the gap-audit start to the first observed M1 timestamp in the partial first month (2003-05-05), so pre-archive minutes are not mislabeled as data loss; retain the exclusive requested end so trailing expected-open gaps remain visible.
 - Use only complete M15/H1 bars for signals.
 - Partial December 2026 is excluded; the full-month archive ends 2026-11.
 
@@ -88,7 +88,7 @@ The first pass reports full-history and segment metrics, gap-free metrics, and c
 
 - It does not yet test 1R and 3R targets; the first pass uses 2R.
 - It does not yet test H4/D1/W1 directional filters; H1 is the only higher-timeframe filter in v1.
-- It does not yet compute bootstrap confidence intervals, Deflated Sharpe Ratio, Probability of Backtest Overfitting, or Walk-Forward Efficiency. These are required for any candidate that survives the first pass.
+- The post-processing analyzer is implemented and synthetic-tested, but actual bootstrap confidence intervals, Deflated Sharpe Ratio, Probability of Backtest Overfitting, and Walk-Forward Efficiency values remain pending the full-history ICT run. These are required for any candidate that survives the first pass.
 - It does not model broker commission, account-specific contract sizing, or compounding.
 - Mechanical ICT-inspired rules are not equivalent to discretionary ICT execution.
 
