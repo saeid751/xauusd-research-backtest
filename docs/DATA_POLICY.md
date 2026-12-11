@@ -29,7 +29,7 @@ logs/
 ## Current durable historical archive
 - The current unified historical M1 source on the research branch is `data/output/xauusd_all/`.
 - It is a single flat directory containing 566 monthly M1 BID/ASK CSVs for 283 calendar months (2003-05 through 2026-11), plus archive indexes/diagnostics and retained compressed source artifacts.
-- The 120-month range and the 21-month recovery range are views into this same archive; they must not be stored or backtested as separate datasets.
+- The only active backtest target is the complete 283-month archive, 2003-05 through 2026-11. Separate 10-year, one-year and 21-month backtest/extraction targets are retired and must not be scheduled. Legacy manifest labels that describe historical subsets are provenance only, not active research scopes.
 - Do not use the retired `data/archive/xauusd/monthly/` path. It was removed because it contained placeholders, not a valid canonical archive.
 - Preserve source M1 files byte-for-byte. Derive research timeframes from this one M1 source and record source/output hashes and coverage in reports.
 - Any GitHub Release or Kaggle mirror is a secondary copy only; it must mirror the same source files and be hash-verified before it is treated as available.
