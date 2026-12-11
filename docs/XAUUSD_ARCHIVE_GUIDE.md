@@ -36,9 +36,9 @@ See `docs/TIMEFRAME_BUILD_GUIDE.md` and `docs/DATA_POLICY.md` for build and vali
 
 ## Verified cleanup decisions
 
-- The former `data/xauusd/2025/01/` Bid/Ask files were invalid 977-byte, 20-row samples with identical hashes. They are superseded by the canonical January 2025 files (38,280 rows per side, distinct SHA-256 values, QC PASS); the invalid copies must not be used.
-- The former `data/xauusd/2026-12/manifest.json` is an older Dec 1-4 snapshot. The canonical archive root has the later Dec 1-10 partial snapshot and explicitly marks it partial / not QC-passing for full-history use.
-- The former `data/xauusd/manifest.csv` covered only nine 2026 months and is superseded by the 283-month canonical manifest.
+- The former `data/xauusd/2025/01/` Bid/Ask files were invalid 977-byte, 20-row samples with identical hashes and have been deleted. Their replacements in the canonical archive contain 38,280 rows per side, distinct SHA-256 values and QC PASS.
+- The former `data/xauusd/2026-12/manifest.json` was an older Dec 1-4 snapshot and has been deleted. The canonical archive root has the later Dec 1-10 partial snapshot and explicitly marks it partial / not QC-passing for full-history use.
+- The former `data/xauusd/manifest.csv` covered only nine 2026 months and has been deleted; the 283-month canonical manifest is authoritative.
 
 ## Gap policy snapshot (2026-12-11)
 
