@@ -46,3 +46,8 @@ A private, CPU-only, internet-disabled Kaggle kernel is running the 120-month fl
 The earlier 112/120 and 20/21 backtest reports use the retired monthly-tarball layout and are superseded; do not treat their metrics as current full-archive results. Use `scripts/backtest_xauusd_range.py` with `data/output/xauusd_all/` instead of the retired archive-union runner.
 
 See the [current archive storage/readiness audit](../reports/storage/xauusd_archive_current_state_2026-12-11.md) and its [draft PR #22](https://github.com/saeid751/xauusd-research-backtest/pull/22). Raw data remains on the research branch; `main` is unchanged and no merge has occurred.
+
+
+### Baseline metric interpretation
+
+The EMA simulator reports R-multiple statistics. Its `simulate()` function accepts but does not apply the `risk_fraction` argument to position sizing or account-equity returns. Thus the 0.005 value passed by the orchestration is nominal metadata only; do not interpret the output as an applied 0.5%-risk or compounded account backtest. A separate position-sizing/equity layer is required for percentage-return reporting.
