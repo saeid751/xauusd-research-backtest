@@ -78,6 +78,7 @@ def test_gap_audit_clamps_start_to_first_observed_and_finds_internal_missing_min
     assert missing[0] == pd.Timestamp("2026-12-07T14:02:00Z")
     assert len(unexpected) == 0
     assert audit["missing_expected_open_minutes"] == 1
+    assert audit["calendar_gap_report"]["unexpected_minutes"] == 1
 
 def test_cost_stress_selection_uses_dev_validation_and_excludes_lockbox():
     def ledger(dev_r, lock_r, gap_exposed_dev=False):
