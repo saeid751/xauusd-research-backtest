@@ -141,6 +141,15 @@ def load_event_calendar(csv_path: Path, metadata_path: Path, months: list[str]):
         raise ValueError("event calendar contains duplicate event_type/timestamp_utc rows")
 
     meta = json.loads(metadata_path.read_text(encoding="utf-8"))
+    expected_csv_sha = meta.get("csv_sha256")
+    if expected_csv_sha:
+        actual_csv_sha = sha256_file(csv_path)
+        if actual_csv_sha.lower() != str(expected_csv_sha).lower():
+            raise ValueError("event calendar CSV SHA-256 does not match its metadata")
+        meta["csv_sha256_verified"] = True
+    else:
+        meta["csv_sha256_verified"] = False
+    meta["metadata_sha256"] = sha256_file(metadata_path)
     status = meta.get("status")
     if status not in {"PASS", "PASS_WITH_INFERRED_FOMC_TIMES"}:
         raise ValueError(f"event calendar is not certified: status={status}")
