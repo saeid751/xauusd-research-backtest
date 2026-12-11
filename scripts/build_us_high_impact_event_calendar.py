@@ -73,8 +73,10 @@ class VisibleText(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("script", "style") and self.skip_depth:
             self.skip_depth -= 1
+        if not self.skip_depth and tag in ("td", "th"):
+            self.parts.append(" ")
         if not self.skip_depth and tag in self.BLOCKS:
-            self.parts.append("\n")
+            self.parts.append("\\n")
 
     def handle_data(self, data):
         if not self.skip_depth:
