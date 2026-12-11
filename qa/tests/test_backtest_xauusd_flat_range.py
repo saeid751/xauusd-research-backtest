@@ -76,6 +76,43 @@ class FlatArchiveBacktestRunnerTests(unittest.TestCase):
         self.assertEqual(out["gap_exposed_missing_minutes"].tolist(), [2, 0, 1])
         self.assertEqual(int((~out["gap_exposed"]).sum()), 1)
 
+    def test_event_calendar_uses_reference_periods_and_documented_cancellations(self):
+        with tempfile.TemporaryDirectory(prefix="xauusd-event-coverage-test-") as tmp:
+            root = Path(tmp)
+            csv_path = root / "events.csv"
+            pd.DataFrame([
+                {"event_type": "NFP", "timestamp_utc": "2025-11-20T13:30:00Z", "time_status": "EXPLICIT_BLS_TIME"},
+                {"event_type": "CPI", "timestamp_utc": "2025-12-18T13:30:00Z", "time_status": "EXPLICIT_BLS_REVISED_RELEASE_DATE"},
+            ]).to_csv(csv_path, index=False)
+            meta_path = root / "events.json"
+            meta_path.write_text(json.dumps({
+                "status": "PASS_WITH_INFERRED_FOMC_TIMES",
+                "unresolved_fomc_pages": [],
+                "bls_month_coverage": {"by_type": {
+                    "NFP": {"unexplained_missing_reference_months": [], "duplicate_reference_months": [], "unexpected_reference_months": []},
+                    "CPI": {"unexplained_missing_reference_months": [], "duplicate_reference_months": [], "unexpected_reference_months": []},
+                }},
+            }), encoding="utf-8")
+            events, meta = runner.load_event_calendar(csv_path, meta_path, ["2025-10", "2025-11", "2025-12"])
+            self.assertEqual(len(events), 2)
+            self.assertEqual(meta["status"], "PASS_WITH_INFERRED_FOMC_TIMES")
+
+    def test_event_calendar_rejects_unexplained_reference_period_gap(self):
+        with tempfile.TemporaryDirectory(prefix="xauusd-event-gap-test-") as tmp:
+            root = Path(tmp)
+            csv_path = root / "events.csv"
+            pd.DataFrame([{"event_type": "NFP", "timestamp_utc": "2025-11-20T13:30:00Z", "time_status": "EXPLICIT_BLS_TIME"}]).to_csv(csv_path, index=False)
+            meta_path = root / "events.json"
+            meta_path.write_text(json.dumps({
+                "status": "PASS", "unresolved_fomc_pages": [],
+                "bls_month_coverage": {"by_type": {
+                    "NFP": {"unexplained_missing_reference_months": ["2025-10"], "duplicate_reference_months": [], "unexpected_reference_months": []},
+                    "CPI": {"unexplained_missing_reference_months": [], "duplicate_reference_months": [], "unexpected_reference_months": []},
+                }},
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "reference-period coverage invalid"):
+                runner.load_event_calendar(csv_path, meta_path, ["2025-10", "2025-11"])
+
     def test_flat_range_runner_end_to_end_with_certified_event_calendar(self):
         with tempfile.TemporaryDirectory(prefix="xauusd-flat-runner-test-") as tmp:
             tmp_path = Path(tmp)
