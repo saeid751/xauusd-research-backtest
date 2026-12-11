@@ -78,6 +78,7 @@ Evidence:
 - URL: https://www.kaggle.com/code/kbpl751/xauusd-full-history-corrected-backtest-2003-2026
 - Kernel ID: `151392649`; saved version: `2`.
 - Version 1 stopped before raw-file loading/simulation because the root range-loader import path was incomplete and text serialization normalized CSV line endings. Version 2 fixes the import fallback and embeds all source files as base64 bytes; the notebook now checks the event CSV SHA before invoking the runner.
+- No active one-year or ten-year workflow file exists on the working branch or on `main`. The old 10-year Kaggle notebook/release artifacts are preserved only as historical audit records; they are not used by this full-history run. Raw archive data has not been deleted.
 - Latest Kaggle session status observed: `RUNNING`. At the last status check, no output files or logs had been published yet; the runner captures subprocess output and emits it after completion. No performance result is available yet.
 
 ### Remaining work before completion
