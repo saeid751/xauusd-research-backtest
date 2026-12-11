@@ -1,0 +1,214 @@
+import unittest
+from datetime import datetime, date
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+
+from market_sessions import (
+    gap_report, is_expected_regular_closure, session_open_minute_series,
+    is_provider_break_boundary_minute, is_documented_closed_minute,
+    last_expected_open_minute_mask,
+)
+
+UTC = ZoneInfo("UTC")
+
+
+class GoldSessionCalendarTests(unittest.TestCase):
+    def test_winter_daily_break_is_expected(self):
+        start = datetime.fromisoformat("2025-01-06T21:59:00+00:00")
+        end = datetime.fromisoformat("2025-01-06T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "daily_break")
+
+    def test_summer_daily_break_uses_dst_automatically(self):
+        start = datetime.fromisoformat("2025-07-07T20:59:00+00:00")
+        end = datetime.fromisoformat("2025-07-07T22:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "daily_break")
+
+    def test_weekend_closure_is_expected(self):
+        start = datetime.fromisoformat("2025-01-03T21:59:00+00:00")
+        end = datetime.fromisoformat("2025-01-05T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "weekend")
+
+    def test_gap_after_holiday_window_is_not_silently_accepted(self):
+        start = datetime.fromisoformat("2025-01-20T22:00:00+00:00")
+        end = datetime.fromisoformat("2025-01-21T02:00:00+00:00")
+        self.assertIsNone(is_expected_regular_closure(start, end))
+
+    def test_federal_holiday_extended_closure_is_expected(self):
+        start = datetime.fromisoformat("2017-11-23T17:59:00+00:00")
+        end = datetime.fromisoformat("2017-11-23T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_proxy")
+
+    def test_observed_friday_holiday_extends_weekend_closure(self):
+        start = datetime.fromisoformat("2010-12-31T17:59:00+00:00")
+        end = datetime.fromisoformat("2011-01-02T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_weekend_proxy")
+
+    def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):
+        start = datetime.fromisoformat("2017-04-13T21:59:00+00:00")
+        end = datetime.fromisoformat("2017-04-16T22:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "good_friday")
+
+    def test_good_friday_and_thursday_evening_are_not_expected_session_minutes(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2017-04-13T21:00:00Z"),
+            pd.Timestamp("2017-04-14T21:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
+
+    def test_good_friday_computus_is_correct_for_2018_and_2019(self):
+        from market_sessions import _good_friday
+        self.assertEqual(_good_friday(2018), date(2018, 3, 30))
+        self.assertEqual(_good_friday(2019), date(2019, 4, 19))
+        expected = session_open_minute_series(
+            pd.Timestamp("2018-03-29T22:00:00Z"),
+            pd.Timestamp("2018-03-30T21:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
+
+    def test_official_provider_calendar_is_loaded_for_2018_through_2026(self):
+        from market_sessions import DUKASCOPY_XAUUSD_BREAKS_2026, _PROVIDER_COVERAGE
+        self.assertEqual(len(DUKASCOPY_XAUUSD_BREAKS_2026), 88)
+        self.assertEqual(_PROVIDER_COVERAGE[0][0], pd.Timestamp("2018-07-04T00:00:00Z"))
+        holiday_break = session_open_minute_series(
+            pd.Timestamp("2018-07-04T17:00:00Z"),
+            pd.Timestamp("2018-07-04T23:00:00Z"))
+        self.assertEqual(int(holiday_break.sum()), 120)
+        # Columbus Day has no XAUUSD break in the official provider calendar.
+        columbus_2018 = session_open_minute_series(
+            pd.Timestamp("2018-10-08T17:00:00Z"),
+            pd.Timestamp("2018-10-08T21:00:00Z"))
+        self.assertEqual(int(columbus_2018.sum()), 240)
+
+    def test_columbus_and_veterans_days_are_not_assumed_gold_closures(self):
+        columbus = session_open_minute_series(
+            pd.Timestamp("2017-10-09T17:00:00Z"),
+            pd.Timestamp("2017-10-09T21:00:00Z"))
+        veterans = session_open_minute_series(
+            pd.Timestamp("2017-11-10T18:00:00Z"),
+            pd.Timestamp("2017-11-10T21:00:00Z"))
+        self.assertEqual(int(columbus.sum()), 240)
+        self.assertEqual(int(veterans.sum()), 180)
+
+    def test_documented_2014_thanksgiving_metals_early_close(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2014-11-28T18:44:00Z"),
+            pd.Timestamp("2014-11-28T22:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1)
+        self.assertEqual(int(expected.loc["2014-11-28T18:44:00Z"]), 1)
+        self.assertEqual(int(expected.loc["2014-11-28T18:45:00Z"]), 0)
+        start = datetime.fromisoformat("2014-11-28T18:45:00+00:00")
+        end = datetime.fromisoformat("2014-11-28T22:00:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end),
+                         "dukascopy-xauusd-thanksgiving-2014-friday-early-close")
+
+    def test_documented_2015_dukascopy_thanksgiving_boundary_print_is_excluded(self):
+        boundary = pd.Timestamp("2015-11-27T18:45:00Z")
+        expected = session_open_minute_series(
+            boundary, pd.Timestamp("2015-11-27T22:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
+        self.assertEqual(int(expected.loc[boundary]), 0)
+        self.assertTrue(is_documented_closed_minute(boundary))
+        self.assertTrue(is_provider_break_boundary_minute(boundary))
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2015-11-27T18:46:00Z")))
+
+    def test_documented_2016_dukascopy_thanksgiving_early_close(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2016-11-25T18:44:00Z"),
+            pd.Timestamp("2016-11-25T22:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1)
+        self.assertEqual(int(expected.loc["2016-11-25T18:44:00Z"]), 1)
+        self.assertEqual(int(expected.loc["2016-11-25T18:45:00Z"]), 0)
+        start = datetime.fromisoformat("2016-11-25T18:45:00+00:00")
+        end = datetime.fromisoformat("2016-11-25T22:00:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end),
+                         "dukascopy-xauusd-thanksgiving-2016-friday-early-close")
+
+    def test_last_expected_open_minute_mask_marks_2015_early_close_boundary(self):
+        index = pd.DatetimeIndex([
+            "2015-11-27T18:43:00Z",
+            "2015-11-27T18:44:00Z",
+            "2015-11-29T23:00:00Z",
+        ])
+        mask = last_expected_open_minute_mask(index)
+        self.assertEqual(mask.tolist(), [False, True, False])
+
+    def test_official_2017_thanksgiving_early_close_is_excluded(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2017-11-24T18:45:00Z"),
+            pd.Timestamp("2017-11-26T23:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
+
+    def test_only_exact_documented_close_boundary_timestamps_are_flagged(self):
+        from market_sessions import is_provider_break_start_timestamp, is_us_holiday_close_boundary
+        self.assertTrue(is_us_holiday_close_boundary(pd.Timestamp("2017-05-29T17:00:00Z")))
+        self.assertFalse(is_us_holiday_close_boundary(pd.Timestamp("2017-05-29T17:01:00Z")))
+        self.assertTrue(is_provider_break_start_timestamp(pd.Timestamp("2017-11-24T18:45:00Z")))
+
+    def test_provider_break_boundary_minute_with_second_59_is_recognized(self):
+        self.assertTrue(is_provider_break_boundary_minute(pd.Timestamp("2026-11-26T19:29:00Z")))
+        self.assertFalse(is_provider_break_boundary_minute(pd.Timestamp("2026-11-26T19:28:00Z")))
+
+    def test_documented_holiday_closure_minutes_are_classified(self):
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2018-02-19T18:25:00Z")))
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2019-07-04T17:00:00Z")))
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2019-09-02T17:27:00Z")))
+        self.assertTrue(is_documented_closed_minute(pd.Timestamp("2019-11-29T18:45:00Z")))
+        self.assertFalse(is_documented_closed_minute(pd.Timestamp("2019-07-04T16:59:00Z")))
+
+    def test_mid_session_gap_over_threshold_is_reported(self):
+        index = pd.DatetimeIndex([
+            "2025-01-06T10:00:00Z",
+            "2025-01-06T10:20:00Z",
+        ])
+        result = gap_report(index)
+        self.assertEqual(result["unexpected_over_threshold"], 1)
+        self.assertEqual(result["unexpected_runs"], 1)
+
+    def test_daily_break_gap_is_not_counted_as_unexpected(self):
+        index = pd.DatetimeIndex([
+            "2025-01-06T21:59:00Z",
+            "2025-01-06T23:01:00Z",
+        ])
+        result = gap_report(index)
+        self.assertEqual(result["expected_closure_runs"], 1)
+        self.assertEqual(result["unexpected_over_threshold"], 0)
+
+    def test_regular_monday_has_1380_expected_trading_minutes(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-01-06T00:00:00Z"),
+            pd.Timestamp("2025-01-07T00:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1380)
+
+    def test_saturday_has_no_expected_trading_minutes(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-01-04T00:00:00Z"),
+            pd.Timestamp("2025-01-05T00:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
+
+    def test_sunday_open_matches_dukascopy_gold_winter_schedule(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-01-05T22:00:00Z"),
+            pd.Timestamp("2025-01-06T00:00:00Z"))
+        self.assertEqual(int(expected.sum()), 60)
+        self.assertEqual(int(expected.loc["2025-01-05T22:59:00Z"]), 0)
+        self.assertEqual(int(expected.loc["2025-01-05T23:00:00Z"]), 1)
+
+    def test_sunday_open_matches_dukascopy_gold_summer_schedule(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-07-06T21:00:00Z"),
+            pd.Timestamp("2025-07-06T23:00:00Z"))
+        self.assertEqual(int(expected.sum()), 60)
+        self.assertEqual(int(expected.loc["2025-07-06T21:59:00Z"]), 0)
+        self.assertEqual(int(expected.loc["2025-07-06T22:00:00Z"]), 1)
+
+    def test_provider_calendar_uses_exact_2025_mlk_break(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2025-01-20T00:00:00Z"),
+            pd.Timestamp("2025-01-21T00:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1229)
+        start = datetime.fromisoformat("2025-01-20T19:29:59+00:00")
+        end = datetime.fromisoformat("2025-01-20T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "Martin Luther King Jr. Day")
+
+
+if __name__ == "__main__":
+    unittest.main()

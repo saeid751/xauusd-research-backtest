@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "purpose": "Documented closures and provider-specific session boundaries. Each entry must cite an official exchange or data-provider source; archive-derived entries must state the exact BID/ASK last-minute evidence and must not be extrapolated to other years.",
+  "instrument": "XAUUSD",
+  "created_utc": "2026-12-09T22:20:00Z",
+  "scope_note": "Only windows listed here change the session model. Every other minute keeps the previous behaviour (regular session, US holiday proxy, provider breaks).",
+  "entries": [
+    {
+      "id": "cme-christmas-2016-observed",
+      "type": "close",
+      "start_utc": "2016-12-25T23:00:00Z",
+      "end_utc": "2016-12-26T23:00:00Z",
+      "reason": "Christmas Day 2016 fell on Sunday; the observed closure was Monday 26 December. CME metals had no session that evening or day and reopened 18:00 ET on 26 December.",
+      "source": "CME holiday calendar 2016 (archived): Christmas Day Monday 26 December 2016, reopen 18:00 ET"
+    },
+    {
+      "id": "cme-new-year-2017-observed",
+      "type": "close",
+      "start_utc": "2017-01-01T23:00:00Z",
+      "end_utc": "2017-01-02T23:00:00Z",
+      "reason": "New Year's Day 2017 fell on Sunday; the observed closure was Monday 2 January 2017, with the metals session reopening 18:00 ET that day.",
+      "source": "CME holiday calendar 2016/2017 (archived): New Year's Day Monday 2 January 2017, reopen 18:00 ET"
+    },
+    {
+      "id": "cme-christmas-2017-observed",
+      "type": "close",
+      "start_utc": "2017-12-24T23:00:00Z",
+      "end_utc": "2017-12-25T23:00:00Z",
+      "reason": "Christmas 2017: Sunday evening session did not open; Monday 25 December was a full closure and metals reopened 18:00 ET that evening.",
+      "source": "CME 2017 holiday calendar (archived): Christmas 25 December closed, reopen 25 December 18:00 ET"
+    },
+    {
+      "id": "cme-new-year-2018-observed",
+      "type": "close",
+      "start_utc": "2017-12-31T23:00:00Z",
+      "end_utc": "2018-01-01T23:00:00Z",
+      "reason": "New Year 2018: the 18:00 ET session on Sunday 31 December did not open (CME states it does not open at 18:00 ET on 31 December) and the holiday session reopened 18:00 ET on 1 January.",
+      "source": "CME ClearPort/Globex holiday tables: does not open at 18:00 ET on 31 December; reopen 1 January 18:00 ET"
+    },
+    {
+      "id": "cme-independence-reopen-2018",
+      "type": "truncate_provider_break",
+      "provider_break_start_utc": "2018-07-04T18:00:00Z",
+      "corrected_end_utc": "2018-07-04T22:00:00Z",
+      "reason": "Independence Day 2018 is a partial session: metals halted for the holiday and reopened at 18:00 ET (22:00 UTC). The provider break window ended one hour too late, which contradicted real quotes.",
+      "source": "CME metals holiday rule: halt for the holiday, reopen 17:00 CT / 18:00 ET same evening"
+    },
+    {
+      "id": "cme-christmas-reopen-2018",
+      "type": "truncate_provider_break",
+      "provider_break_start_utc": "2018-12-24T18:45:00Z",
+      "corrected_end_utc": "2018-12-25T23:00:00Z",
+      "reason": "Christmas 2018: metals closed 13:45 ET on 24 December and reopened 18:00 ET on 25 December. The provider break declared the whole of 26 December closed, but 26 December is a normal trading day.",
+      "source": "CME ClearPort 2018: Christmas Day 25 December, reopen 25 December 18:00 ET for the next trade date"
+    },
+    {
+      "id": "cme-new-year-reopen-2019",
+      "type": "truncate_provider_break",
+      "provider_break_start_utc": "2019-01-01T00:00:00Z",
+      "corrected_end_utc": "2019-01-01T23:00:00Z",
+      "reason": "New Year 2019: metals reopened 18:00 ET on 1 January. The provider break declared 2 January closed, but it is a normal trading day.",
+      "source": "CME 2019 New Year holiday schedule: 1 January closed, reopen 17:00 CT / 23:00 UTC"
+    },
+    {
+      "id": "cme-new-year-eve-2018",
+      "type": "close",
+      "start_utc": "2018-12-31T23:00:00Z",
+      "end_utc": "2019-01-01T00:00:00Z",
+      "reason": "The 18:00 ET session on Monday 31 December 2018 did not open.",
+      "source": "CME ClearPort 2018 table: does not open at 18:00 ET on Monday 31 December 2018"
+    },
+    {
+      "id": "cme-thanksgiving-reopen-2021",
+      "type": "truncate_provider_break",
+      "provider_break_start_utc": "2021-11-25T17:59:00Z",
+      "corrected_end_utc": "2021-11-25T23:00:00Z",
+      "reason": "Thanksgiving 2021 is a partial session: metals halted for the holiday and reopened 18:00 ET the same evening. The provider break declared 26 November closed, but it was an early-close trading day.",
+      "source": "CME 2021 Thanksgiving schedule (updated 2021-11-23): halt 25 November, reopen, early close for metals on 26 November"
+    },
+    {
+      "id": "cme-thanksgiving-friday-2021",
+      "type": "close",
+      "start_utc": "2021-11-26T18:45:00Z",
+      "end_utc": "2021-11-26T21:00:00Z",
+      "reason": "Day after Thanksgiving 2021: metals early close at 13:45 ET.",
+      "source": "CME metals day-after-Thanksgiving early close 12:45 CT / 13:45 ET (2019 primary schedule; 2021 schedule lists 26 November as a metals early-close day)"
+    },
+    {
+      "id": "dukascopy-xauusd-thanksgiving-2014-friday-early-close",
+      "type": "close",
+      "start_utc": "2014-11-28T18:45:00Z",
+      "end_utc": "2014-11-30T23:00:00Z",
+      "source": "Dukascopy XAUUSD M1 archive: BID and ASK last observed minute 2014-11-28T18:44:00Z; no later minute rows on Friday. Files XAUUSD_2014-11_M1_BID.csv and XAUUSD_2014-11_M1_ASK.csv; both were included in the 697/697 SHA-256 archive verification.",
+      "evidence": {
+        "last_bid_m1_utc": "2014-11-28T18:44:00Z",
+        "last_ask_m1_utc": "2014-11-28T18:44:00Z",
+        "next_sunday_session_open_utc": "2014-11-30T23:00:00Z"
+      }
+    },
+    {
+      "id": "dukascopy-thanksgiving-2015",
+      "type": "close",
+      "start_utc": "2015-11-27T18:45:00Z",
+      "end_utc": "2015-11-29T23:00:00Z",
+      "source": "Dukascopy XAUUSD M1 BID/ASK archive: 18:45 UTC row exists but is exactly at the CME Globex Metals early-close boundary; Dukascopy candle timestamps are bar start times, so this row is a boundary print, not a full trading minute. CME official 2015 Globex Thanksgiving schedule: https://www.cmegroup.com/tools-information/holiday-calendar/files/2015-thanksgiving-holiday-schedule.pdf",
+      "evidence": {
+        "last_bid_m1_utc": "2015-11-27T18:45:00Z",
+        "last_ask_m1_utc": "2015-11-27T18:45:00Z",
+        "boundary_print_utc": "2015-11-27T18:45:00Z",
+        "next_sunday_session_open_utc": "2015-11-29T23:00:00Z",
+        "cme_metals_early_close_utc": "2015-11-27T18:45:00Z"
+      }
+    },
+    {
+      "id": "dukascopy-xauusd-thanksgiving-2016-friday-early-close",
+      "type": "close",
+      "start_utc": "2016-11-25T18:45:00Z",
+      "end_utc": "2016-11-27T23:00:00Z",
+      "source": "Dukascopy XAUUSD M1 archive: BID and ASK last observed minute 2016-11-25T18:44:00Z; no later minute rows on Friday. Files XAUUSD_2016-11_M1_BID.csv and XAUUSD_2016-11_M1_ASK.csv; both were included in the 697/697 SHA-256 archive verification.",
+      "evidence": {
+        "last_bid_m1_utc": "2016-11-25T18:44:00Z",
+        "last_ask_m1_utc": "2016-11-25T18:44:00Z",
+        "next_sunday_session_open_utc": "2016-11-27T23:00:00Z"
+      }
+    },
+    {
+      "id": "dukascopy-thanksgiving-2015-boundary-print",
+      "type": "boundary_print",
+      "timestamp_utc": "2015-11-27T18:45:00Z",
+      "source": "Raw Dukascopy XAUUSD BID/ASK archive has a single M1 row at the exact CME Globex Metals early-close boundary. Retain the immutable raw row for audit only; exclude it from expected-open M1 bars, indicators and signals."
+    }
+  ]
+}
