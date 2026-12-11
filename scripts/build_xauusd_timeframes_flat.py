@@ -77,6 +77,8 @@ def read_month(path: Path, month_start: pd.Timestamp) -> pd.DataFrame:
     ts = pd.to_datetime(ts_raw, unit="ms", utc=True, errors="coerce")
     if ts.isna().any() or not ts.is_monotonic_increasing or ts.duplicated().any():
         raise ValueError(f"{path.name}: invalid, unordered or duplicate timestamps")
+    if (ts != ts.dt.floor("min")).any():
+        raise ValueError(f"{path.name}: M1 timestamps are not minute-aligned")
     month_end = month_start + pd.offsets.MonthBegin(1)
     if (ts < month_start).any() or (ts >= month_end).any():
         raise ValueError(f"{path.name}: timestamps outside its named calendar month")
