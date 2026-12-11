@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from scripts.build_xauusd_timeframes_flat import build
+from scripts.build_xauusd_timeframes_flat import aggregate_month, build
 from market_sessions import session_open_minute_series
 
 
@@ -60,6 +60,26 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             result = build(root, "2025-03", "2025-04")
             self.assertEqual(result["status"], "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD")
             self.assertIn("XAUUSD_2025-03_M1_ASK.csv", result["missing_source_files"])
+
+    def test_complete_calendar_month_produces_complete_mn1(self):
+        start = pd.Timestamp("2025-03-01T00:00:00Z")
+        end = pd.Timestamp("2025-04-01T00:00:00Z")
+        expected = session_open_minute_series(start, end)
+        index = expected.index[expected.eq(1)]
+        close = 3000.0 + pd.RangeIndex(len(index)).to_numpy(dtype="float64") * 0.0001
+        frame = pd.DataFrame({
+            "open": close, "high": close + 0.1, "low": close - 0.1,
+            "close": close, "volume": 0.0,
+        }, index=index)
+        bars, _weekly, source_rows, _out = aggregate_month(frame, start)
+        monthly = bars["MN1"]
+        self.assertEqual(len(monthly), 1)
+        self.assertTrue(bool(monthly["is_complete"].iloc[0]))
+        self.assertEqual(int(monthly["source_m1_count"].iloc[0]), source_rows)
+        self.assertEqual(
+            int(monthly["source_m1_count"].iloc[0]),
+            int(monthly["expected_m1_count"].iloc[0]),
+        )
 
 
 if __name__ == "__main__":
