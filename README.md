@@ -40,3 +40,13 @@ Workflow اصلی: `Actions → XAUUSD monthly extraction and durable archive`.
 
 ## پژوهش و بک‌تست
 ICT، ساختار بازار، پرایس اکشن، اندیکاتورها و متغیرهای بنیادی به‌صورت فرضیه‌های مستقل و سپس ترکیبی آزمایش می‌شوند. هیچ برتری معاملاتی پیش از آزمون OOS، هزینه، پایداری و کنترل بیش‌برازش تأیید نمی‌شود.
+
+## Active XAUUSD research target
+
+- **Only active backtest scope:** the complete available M1 archive, 2003-05 through 2026-11 (283 months). No separate 10-year, one-year or 21-month backtest target.
+- **Working branch:** `research/full-history-backtest-2003-2026`
+- **Readiness and execution report:** [full-history validation report](reports/validation/xauusd_full_history_scope_and_readiness_2003-2026.md)
+- **Canonical raw archive manifest:** [283-month archive manifest](data/output/xauusd_all/manifest.json)
+- **Kaggle execution notebook:** [XAUUSD Full-History Corrected Backtest 2003-2026](https://www.kaggle.com/code/kbpl751/xauusd-full-history-corrected-backtest-2003-2026)
+
+The full-history run uses zero-spread midpoint execution as the primary assumption, with a separate source BID/ASK sensitivity. Do not treat the EMA baseline as an ICT result.
