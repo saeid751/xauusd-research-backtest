@@ -112,12 +112,13 @@ def _load_documented_overrides(path: Path = OVERRIDES_PATH):
 
     `close` adds one documented closure window. `truncate_provider_break`
     shortens exactly one provider break whose declared end contradicted the
-    documented reopen. Nothing else in the calendar changes.
+    documented reopen. `boundary_print` preserves an exact raw M1 print for
+    audit while keeping it outside the expected-open minute calendar.
     """
     if not path.is_file():
-        return (), {}
+        return (), {}, ()
     data = json.loads(path.read_text(encoding="utf-8"))
-    closes, truncations = [], {}
+    closes, truncations, boundary_prints = [], {}, set()
     for entry in data.get("entries", []):
         kind = entry.get("type")
         if kind == "close":
@@ -132,9 +133,17 @@ def _load_documented_overrides(path: Path = OVERRIDES_PATH):
             if key in truncations:
                 raise ValueError(f"override {entry.get('id')}: duplicate provider break key {key}")
             truncations[key] = corrected
+        elif kind == "boundary_print":
+            ts = pd.Timestamp(entry["timestamp_utc"])
+            if ts.tzinfo is None:
+                raise ValueError(f"override {entry.get('id')}: boundary print must be timezone-aware")
+            ts = ts.tz_convert("UTC").floor("min")
+            if ts in boundary_prints:
+                raise ValueError(f"override {entry.get('id')}: duplicate boundary print {ts}")
+            boundary_prints.add(ts)
         else:
             raise ValueError(f"override {entry.get('id')}: unknown type {kind!r}")
-    return tuple(sorted(closes)), truncations
+    return tuple(sorted(closes)), truncations, tuple(sorted(boundary_prints))
 
 
 def _effective_breaks(breaks, truncations):
@@ -155,7 +164,7 @@ def _effective_breaks(breaks, truncations):
     return tuple(out)
 
 
-DOCUMENTED_CLOSURES, _BREAK_TRUNCATIONS = _load_documented_overrides()
+DOCUMENTED_CLOSURES, _BREAK_TRUNCATIONS, DOCUMENTED_BOUNDARY_PRINTS_UTC = _load_documented_overrides()
 EFFECTIVE_BREAKS = _effective_breaks(DUKASCOPY_XAUUSD_BREAKS_2026, _BREAK_TRUNCATIONS)
 
 
@@ -171,15 +180,25 @@ def is_provider_break_start_timestamp(value) -> bool:
     return any(ts == start for start, _end, _reason in DUKASCOPY_XAUUSD_BREAKS_2026)
 
 
+def is_documented_boundary_print_minute(value) -> bool:
+    """True for an exact raw M1 timestamp retained only as a boundary print."""
+    ts = pd.Timestamp(value)
+    ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+    return ts.floor("min") in DOCUMENTED_BOUNDARY_PRINTS_UTC
+
+
 def is_provider_break_boundary_minute(value) -> bool:
-    """True for the M1 bar whose minute contains a documented break start second.
+    """True for a documented final partial minute or exact boundary print.
 
     Provider break starts are not always minute-aligned (for example
-    19:29:59 UTC). The bar stamped at 19:29:00 then holds the final partial
-    minute of real trading, so it is a documented close print, not a stray row.
+    19:29:59 UTC). An explicit boundary_print override also preserves a raw
+    M1 candle stamped exactly at an early-close boundary, while the expected
+    open-minute calendar excludes it from research bars.
     """
     ts = pd.Timestamp(value)
     ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+    if is_documented_boundary_print_minute(ts):
+        return True
     minute_start = ts.floor("min")
     minute_end = minute_start + pd.Timedelta(minutes=1)
     return any(minute_start < start < minute_end
