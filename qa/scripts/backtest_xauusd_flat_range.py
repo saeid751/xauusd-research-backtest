@@ -51,6 +51,42 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def verify_transfer_manifest(manifest_path: Path, file_info: list[dict[str, Any]]) -> dict[str, Any]:
+    """Verify every loaded raw BID/ASK CSV against the Kaggle transfer manifest."""
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    rows = manifest.get("files")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("transfer manifest must contain a non-empty files list")
+    by_name = {str(row.get("name")): row for row in rows if row.get("name")}
+    if len(by_name) != len(rows):
+        raise ValueError("transfer manifest contains missing or duplicate file names")
+    names = [Path(str(info["path"])).name for info in file_info]
+    if len(names) != 566 or len(set(names)) != len(names):
+        raise ValueError(f"expected 566 unique full-history M1 source files, got {len(names)}")
+    verified_bytes = 0
+    for info, name in zip(file_info, names):
+        row = by_name.get(name)
+        if row is None:
+            raise ValueError(f"transfer manifest missing raw file {name}")
+        expected_size = row.get("size")
+        expected_sha = row.get("sha256") or row.get("sha256_hex")
+        if expected_size is None or not expected_sha:
+            raise ValueError(f"transfer manifest lacks size/SHA-256 for {name}")
+        if int(info.get("size_bytes", -1)) != int(expected_size):
+            raise ValueError(f"transfer manifest size mismatch for {name}")
+        if str(info.get("sha256", "")).lower() != str(expected_sha).lower():
+            raise ValueError(f"transfer manifest SHA-256 mismatch for {name}")
+        verified_bytes += int(expected_size)
+    return {
+        "status": "PASS",
+        "manifest_path": str(manifest_path),
+        "manifest_sha256": sha256_file(manifest_path),
+        "manifest_file_count": len(rows),
+        "verified_raw_m1_file_count": len(names),
+        "verified_raw_m1_bytes": verified_bytes,
+        "verification": "actual loaded CSV bytes SHA-256 and size compared to Kaggle TRANSFER_MANIFEST.json",
+    }
+
 def gap_runs(missing: pd.DatetimeIndex) -> list[dict[str, Any]]:
     if len(missing) == 0:
         return []
@@ -146,6 +182,7 @@ def run_range(
     event_metadata: Path,
     output_dir: Path,
     label: str,
+    transfer_manifest: Path | None = None,
 ) -> dict[str, Any]:
     start_ts = pd.Timestamp(start)
     end_ts = pd.Timestamp(end_exclusive)
@@ -169,6 +206,9 @@ def run_range(
 
     bid_all, bid_info = range_io.load_csv_paths(bid_paths, "bid")
     ask_all, ask_info = range_io.load_csv_paths(ask_paths, "ask")
+    transfer_audit = None
+    if transfer_manifest is not None:
+        transfer_audit = verify_transfer_manifest(transfer_manifest, bid_info + ask_info)
     bid = range_io.filter_research_session(range_io.filter_range(bid_all, start_ts, end_ts))
     ask = range_io.filter_research_session(range_io.filter_range(ask_all, start_ts, end_ts))
     month_coverage = range_io.validate_month_coverage(bid, ask, start_ts, end_ts)
@@ -326,9 +366,10 @@ def main() -> int:
     p.add_argument("--start", required=True)
     p.add_argument("--end-exclusive", required=True)
     p.add_argument("--label", required=True)
+    p.add_argument("--transfer-manifest", type=Path, default=None)
     a = p.parse_args()
     report = run_range(a.data_dir, a.start, a.end_exclusive, a.event_calendar,
-                       a.event_metadata, a.output_dir, a.label)
+                       a.event_metadata, a.output_dir, a.label, a.transfer_manifest)
     print(json.dumps({"status": report["status"], "range": report["range"],
                       "scenarios": report["scenarios"]}, indent=2, allow_nan=False))
     return 0
