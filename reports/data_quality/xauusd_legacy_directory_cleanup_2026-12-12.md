@@ -27,6 +27,6 @@ The old `data/xauusd/2026-12/manifest.json` described only a Dec 1–4 snapshot,
 The old `data/xauusd/manifest.csv` covered only March–November 2026. It is not the full-history manifest. The canonical root contains the 283-month `manifest.json` / `manifest.csv` and the raw-file hash index.
 
 ## Cleanup scope
-The legacy invalid January sample files, their status file, the old Dec 1–4 manifest, the nine-month manifest, the obsolete 2027 plan and the stale legacy README were identified for removal from the data tree. Historical audit notes and source notes were copied to `reports/data_quality/`; the current archive guide is `docs/XAUUSD_ARCHIVE_GUIDE.md`.
+The cleanup was executed on the research branch. The invalid January sample pair and its status file, the old Dec 1–4 manifest, the nine-month manifest, the obsolete 2027 plan and the stale legacy README were deleted. The two historical audit/source notes and the old nine-month manifest were copied to `reports/data_quality/`; the obsolete plan was preserved there as a clearly labelled legacy JSON record. The current archive guide is `docs/XAUUSD_ARCHIVE_GUIDE.md`.
 
-No source file in `data/output/xauusd_all/`, no calendar configuration in `data/calendar/`, and no code, test, or research report was removed. The only durable candle archive remains the flat canonical root.
+Post-cleanup tree verification found zero files under `data/xauusd/`. All 697 files (including all 566 completed-month M1 CSVs) in `data/output/xauusd_all/` remain present with unchanged inventory and total byte count 1,254,594,690. No calendar configuration in `data/calendar/`, code, test, or canonical candle file was deleted. The only durable candle archive remains the flat canonical root.
