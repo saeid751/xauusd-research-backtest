@@ -167,3 +167,21 @@ def test_simulator_uses_signal_stop_price_and_preserves_atr_fallback() -> None:
     assert trade.iloc[0]["stop_distance_source"] == "atr_fallback_missing"
     assert trade.iloc[0]["risk_per_unit"] == 15.0
     assert trade.iloc[0]["stop"] == 1985.5
+
+
+def test_bid_to_ask_partner_filename_uses_exact_suffix() -> None:
+    import importlib
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    import scripts.build_xauusd_timeframes_flat as builder
+
+    builder = importlib.reload(builder)
+    assert builder.bid_to_ask_filename("XAUUSD_2003-05_M5_BID.parquet") == "XAUUSD_2003-05_M5_ASK.parquet"
+    assert builder.bid_to_ask_filename("XAUUSD_2026-11_MN1_BID.parquet") == "XAUUSD_2026-11_MN1_ASK.parquet"
+    try:
+        builder.bid_to_ask_filename("XAUUSD_2003-05_M5_ASK.parquet")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("ASK filename must not be accepted as a BID input")
