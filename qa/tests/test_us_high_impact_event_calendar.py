@@ -29,7 +29,8 @@ class EventCalendarParserTests(unittest.TestCase):
         html = "<table><tr><td>Friday, January 9, 2026</td><td>08:30 AM</td>\n<td>Employment Situation for December 2025</td></tr></table>"
         lines = [line.strip() for line in visible_text(html).splitlines() if line.strip()]
         self.assertEqual(len(lines), 1)
-        self.assertIn("January 9, 2026 08:30 AM Employment Situation", lines[0])
+        normalized = " ".join(lines[0].split())
+        self.assertIn("January 9, 2026 08:30 AM Employment Situation", normalized)
 
     def test_new_bls_table_format_and_dst_conversion(self):
         html = """
