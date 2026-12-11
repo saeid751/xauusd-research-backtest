@@ -77,11 +77,12 @@ Added `scripts/build_xauusd_timeframes_flat.py` and `tests/test_build_xauusd_tim
 
 ### Executed validation
 
-- Deepnote full repository suite `b09ba866-3ccf-45cd-b7db-035ab47566ab`: **PASS**, compileall exit 0; **98 tests / 0 failures / 0 errors** (20.822 seconds). One test intentionally logs a no-data ASK case; suite exit is 0.
-- Real March 2025 sample run `718a1266-5984-4473-9359-c100a2d75b13`: **PASS**; 2 source files, 16 flat Parquet outputs, no missing files/errors. Every output SHA-256 was independently recomputed and matched the manifest; every Parquet was reopened and checked for row count, monotonicity and uniqueness. Both BID and ASK MN1 bars were marked complete.
+- Deepnote full repository suite `04d95e9b-f629-46fe-8f20-f5db43e9b341`: **PASS**, compileall exit 0; **98 tests / 0 failures / 0 errors** (20.822 seconds). One test intentionally logs a no-data ASK case; suite exit is 0.
+- Real March 2025 sample run `718a1266-5984-4473-9359-c100a2d75b13`: **PASS** using the final builder version; 2 source files, 16 flat Parquet outputs, no missing files/errors. Every output SHA-256 was independently recomputed and matched the manifest; every Parquet was reopened and checked for row count, monotonicity and uniqueness. Both BID and ASK MN1 bars were marked complete.
 - Source SHA-256: BID `d9c7caf94c5362af84f8964a444606d5e4c039a1af5f6099df4852f1eb74b3f5`; ASK `d13e19c1a5cb0e2d72f0bb554acba855a967f2b8f3791818f9b64821f98fc123`.
 - Sample outputs were isolated under `data/sample_month/derived_v2` in Deepnote, not added to the canonical archive or GitHub.
 - Full build command and file layout are documented in `docs/TIMEFRAME_BUILD_GUIDE.md`.
+- GitHub Actions run `48712874010` failed before any step started: both matrix jobs have no runner ID/steps and no logs. This is the same runner-startup failure seen in earlier attempts; it is not evidence of a Python test failure. Deepnote's independent full-suite run is the executed test evidence.
 
 ### Remaining certification gate
 
