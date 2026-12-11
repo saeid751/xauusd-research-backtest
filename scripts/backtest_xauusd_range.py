@@ -39,9 +39,20 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.backtest_xauusd_ema_baseline import (
-    make_signals, simulate, metrics, in_killzone,
-)
+try:
+    from scripts.backtest_xauusd_ema_baseline import (
+        make_signals, simulate, metrics, in_killzone,
+    )
+except ModuleNotFoundError:
+    try:
+        # The QA full-history runner places qa/scripts on sys.path while
+        # importing this root data-loader module.
+        from backtest_xauusd_ema_baseline import (
+            make_signals, simulate, metrics, in_killzone,
+        )
+    except ModuleNotFoundError:
+        # Data-loader helpers remain importable without the legacy CLI engine.
+        make_signals = simulate = metrics = in_killzone = None
 from market_sessions import session_open_minute_series
 
 try:
@@ -255,6 +266,10 @@ def validate_month_coverage(
 
 
 def main() -> int:
+    if any(fn is None for fn in (make_signals, simulate, metrics, in_killzone)):
+        raise RuntimeError(
+            "The baseline engine is not importable in this runtime; use the QA full-history runner."
+        )
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--start", required=True, help="UTC inclusive start (ISO)")
     ap.add_argument("--end", required=True, help="UTC exclusive end (ISO)")
