@@ -364,6 +364,28 @@ def _split_metrics(trades: pd.DataFrame) -> dict[str, Any]:
     return result
 
 
+
+def select_cost_stress_candidates(
+    primary_results: dict[str, pd.DataFrame], max_candidates: int = 2
+) -> list[tuple[str, float]]:
+    """Select stress candidates using gap-free Dev+Val only; never inspect lockbox."""
+    start = pd.Timestamp("2016-01-01", tz="UTC")
+    end = pd.Timestamp("2025-01-01", tz="UTC")
+    ranked: list[tuple[str, float]] = []
+    for name, trades in primary_results.items():
+        if trades.empty or "entry_time" not in trades:
+            continue
+        entry = pd.to_datetime(trades["entry_time"], utc=True)
+        mask = entry.ge(start) & entry.lt(end)
+        if "gap_exposed" in trades:
+            mask &= ~trades["gap_exposed"].astype(bool)
+        expectancy = _safe_metrics(trades.loc[mask]).get("expectancy_r")
+        if expectancy is not None and math.isfinite(float(expectancy)):
+            ranked.append((name, float(expectancy)))
+    ranked.sort(key=lambda item: (-item[1], item[0]))
+    return ranked[:max_candidates]
+
+
 def _clean(value: Any) -> Any:
     if isinstance(value, dict):
         return {str(k): _clean(v) for k, v in value.items()}
@@ -459,15 +481,15 @@ def run_research(
             "stop_distance_sources": trades["stop_distance_source"].value_counts().to_dict() if not trades.empty else {},
         }
 
-    # Cost sensitivity is reported only for the two highest-expectancy base candidates.
-    ranked = sorted(
-        [(name, data["metrics"].get("expectancy_r")) for name, data in strategies.items()
-         if data["metrics"].get("expectancy_r") is not None],
-        key=lambda x: x[1], reverse=True,
-    )[:2]
+    # Select stress candidates only on gap-free Dev+Val data; lockbox is excluded.
+    ranked = select_cost_stress_candidates(primary_results, max_candidates=2)
     stress: dict[str, Any] = {}
-    for name, _ in ranked:
-        stress[name] = {}
+    for name, selection_expectancy in ranked:
+        stress[name] = {
+            "selection_basis": "gap_free_development_plus_validation_expectancy_r",
+            "selection_period_utc": {"start": "2016-01-01", "end_exclusive": "2025-01-01"},
+            "selection_expectancy_r": selection_expectancy,
+        }
         signals = strategy_signals[name].loc[strategy_signals[name].index.isin(bid.index)]
         for cost_name, cost in (("slippage_0_05", 0.05), ("slippage_0_10", 0.10)):
             t = simulate(
@@ -478,17 +500,26 @@ def run_research(
                 zero_spread=True, stop_atr_min=0.5, stop_atr_max=2.0,
             )
             t = annotate_gap_exposure(t, missing)
-            stress[name][cost_name] = _safe_metrics(t)
+            scenario = _safe_metrics(t)
+            scenario["period_metrics"] = _split_metrics(t)
+            stress[name][cost_name] = scenario
         if include_source_spread:
-            t = simulate(
-                bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=target_r,
-                max_trades_per_day=2, slippage=0.0, flat_time_et="16:00",
-                daily_loss_limit_r=2.0, events=events, event_blackout_minutes=15,
-                include_inferred_events=True, session_close_mask=session_close_mask,
-                zero_spread=False, stop_atr_min=0.5, stop_atr_max=2.0,
-            )
-            t = annotate_gap_exposure(t, missing)
-            stress[name]["source_bid_ask"] = _safe_metrics(t)
+            for cost_name, cost in (
+                ("source_bid_ask", 0.0),
+                ("source_bid_ask_slippage_0_05", 0.05),
+                ("source_bid_ask_slippage_0_10", 0.10),
+            ):
+                t = simulate(
+                    bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=target_r,
+                    max_trades_per_day=2, slippage=cost, flat_time_et="16:00",
+                    daily_loss_limit_r=2.0, events=events, event_blackout_minutes=15,
+                    include_inferred_events=True, session_close_mask=session_close_mask,
+                    zero_spread=False, stop_atr_min=0.5, stop_atr_max=2.0,
+                )
+                t = annotate_gap_exposure(t, missing)
+                scenario = _safe_metrics(t)
+                scenario["period_metrics"] = _split_metrics(t)
+                stress[name][cost_name] = scenario
 
     report = {
         "status": "COMPLETED_ICT_INSPIRED_FULL_HISTORY_RESEARCH",
@@ -518,6 +549,13 @@ def run_research(
             "killzones_et": {"London": "02:00-05:00", "New_York_AM": "07:00-10:00"},
             "event_blackout_minutes_each_side": 15,
             "inferred_fomc_events_included": True,
+            "cost_sensitivity_selection": {
+                "basis": "gap_free_expectancy_r",
+                "period_start_utc": "2016-01-01",
+                "period_end_exclusive_utc": "2025-01-01",
+                "lockbox_excluded": True,
+                "selected": [{"strategy": name, "development_validation_expectancy_r": exp} for name, exp in ranked],
+            },
             "stop_atr_bounds": [0.5, 2.0],
             "target_r": target_r,
             "slippage": slippage,
