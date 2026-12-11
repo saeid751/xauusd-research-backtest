@@ -140,7 +140,7 @@ class EventCalendarParserTests(unittest.TestCase):
         self.assertIsNone(reason)
         self.assertEqual(row["time_status"], "INFERRED_FED_PRE_MARCH_2013_TYPICAL_PATTERN")
         self.assertTrue(row["timestamp_et"].startswith("2003-01-29T14:15:00"))
-        self.assertIn("2025048pap.pdf", row["time_source_url"])
+        self.assertIn("questions-and-answers-the-information-content", row["time_source_url"])
 
     def test_january_2013_meeting_uses_215(self):
         html = "<html><body><p>Minutes of the January 29-30, 2013 FOMC meeting.</p></body></html>"
