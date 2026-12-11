@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from qa.scripts.backtest_xauusd_ict_research import select_cost_stress_candidates
+from qa.scripts.backtest_xauusd_ict_research import expected_open_gap_audit, select_cost_stress_candidates
 from qa.scripts.analyze_xauusd_ict_robustness import (
     analyze_report,
     bootstrap_expectancy_ci,
@@ -62,6 +62,22 @@ def test_wfe_is_null_when_in_sample_mean_is_not_positive():
     assert walk_forward_efficiency(pd.Series([1.0, 1.0]), pd.Series([0.5, 1.5])) == 1.0
 
 
+
+
+def test_gap_audit_clamps_start_to_first_observed_and_finds_internal_missing_minute():
+    from market_sessions import session_open_minute_series
+
+    start = pd.Timestamp("2026-12-04T00:00:00Z")
+    end = pd.Timestamp("2026-12-07T14:05:00Z")
+    expected = session_open_minute_series(pd.Timestamp("2026-12-07T14:00:00Z"), end)
+    observed = expected.index[expected.astype(bool)].delete(2)
+    audit, missing, unexpected = expected_open_gap_audit(observed, start, end)
+    assert audit["start_clamped_to_first_observed"] is True
+    assert audit["coverage_start_utc"] == "2026-12-07T14:00:00+00:00"
+    assert len(missing) == 1
+    assert missing[0] == pd.Timestamp("2026-12-07T14:02:00Z")
+    assert len(unexpected) == 0
+    assert audit["missing_expected_open_minutes"] == 1
 
 def test_cost_stress_selection_uses_dev_validation_and_excludes_lockbox():
     def ledger(dev_r, lock_r, gap_exposed_dev=False):
