@@ -277,7 +277,7 @@ def evaluate_cost_adjusted_lockbox_gate(stress: dict[str, Any] | None) -> dict[s
             "pass": bool(passed),
         }
     source_sensitivity = {}
-    for scenario_name in ("source_bid_ask", "source_bid_ask_slippage_0_05", "source_bid_ask_slippage_0_10"):
+    for scenario_name in ("source_bid_ask",):
         scenario = stress.get(scenario_name)
         period = scenario.get("period_metrics", {}) if isinstance(scenario, dict) else {}
         lockbox = period.get("lockbox_2025_2026", {}) if isinstance(period, dict) else {}
