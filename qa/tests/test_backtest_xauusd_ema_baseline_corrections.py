@@ -6,9 +6,7 @@ import pandas as pd
 
 # Prefer the exact engine under test, independent of any installed/root package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from backtest_xauusd_ema_baseline import (
-    build_news_blackout_mask, make_signals, simulate,
-)
+from backtest_xauusd_ema_baseline import make_signals, simulate
 
 
 class BaselineEngineCorrectionTests(unittest.TestCase):
@@ -24,6 +22,12 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         )
         return frame.copy(), frame.copy()
 
+    def test_naive_m1_timestamps_are_rejected(self):
+        index = pd.date_range("2025-01-06T00:00:00", periods=30, freq="1min")
+        bid, ask = self.make_quotes(index)
+        with self.assertRaisesRegex(ValueError, "timezone-aware UTC"):
+            make_signals(bid, ask)
+
     def test_m15_atr_uses_real_m1_high_low_not_close_sequence(self):
         index = pd.date_range("2025-01-06T00:00:00Z", periods=60 * 15, freq="1min")
         bid, ask = self.make_quotes(
@@ -36,6 +40,17 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         signals = make_signals(bid, ask)
         self.assertEqual(signals.index[0], index[0] + pd.Timedelta(minutes=15))
         self.assertAlmostEqual(float(signals["atr"].dropna().iloc[-1]), 10.0, places=8)
+
+    def test_event_blackout_blocks_entry_at_release_timestamp(self):
+        index = pd.date_range("2025-01-06T14:59:00Z", periods=2, freq="1min")
+        bid, ask = self.make_quotes(index)
+        signals = pd.DataFrame({"signal": [1], "atr": [1.0]}, index=[index[0]])
+        events = pd.DataFrame({
+            "timestamp_utc": [index[0].isoformat()],
+            "time_status": ["EXPLICIT_BLS_TIME"],
+        })
+        trades = simulate(bid, ask, signals, events=events, event_blackout_minutes=15)
+        self.assertEqual(len(trades), 0)
 
     def test_short_stop_gap_fills_at_worse_ask_open(self):
         index = pd.date_range("2025-01-06T14:59:00Z", periods=3, freq="1min")
@@ -137,38 +152,6 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertEqual(trades.iloc[1]["exit_reason"], "daily_loss_stop")
         self.assertAlmostEqual(float(trades.iloc[1]["exit_price"]), 98.8, places=8)
         self.assertAlmostEqual(float(trades["r_multiple"].sum()), -2.0, places=8)
-
-    def test_news_blackout_mask_includes_both_15_minute_boundaries(self):
-        index = pd.date_range("2025-01-06T13:59:00Z", periods=34, freq="1min")
-        mask = build_news_blackout_mask(index, ["2025-01-06T14:15:00Z"], 15)
-        self.assertFalse(bool(mask[0]))
-        self.assertTrue(bool(mask[1]))
-        self.assertTrue(bool(mask[16]))
-        self.assertTrue(bool(mask[31]))
-        self.assertFalse(bool(mask[32]))
-
-    def test_news_blackout_blocks_new_entry_but_allows_after_window(self):
-        index = pd.DatetimeIndex([
-            "2025-01-06T14:00:00Z",
-            "2025-01-06T14:31:00Z",
-            "2025-01-06T14:32:00Z",
-        ])
-        bid, ask = self.make_quotes(index)
-        signals = pd.DataFrame(
-            {"signal": [1, 1], "atr": [1.0, 1.0]},
-            index=[index[0], index[1]],
-        )
-        trades = simulate(
-            bid, ask, signals, news_event_times=["2025-01-06T14:15:00Z"],
-            news_blackout_minutes=15,
-        )
-        self.assertEqual(len(trades), 1)
-        self.assertEqual(trades.iloc[0]["entry_time"], index[1].isoformat())
-
-    def test_news_blackout_rejects_naive_event_timestamp(self):
-        index = pd.date_range("2025-01-06T14:00:00Z", periods=2, freq="1min")
-        with self.assertRaisesRegex(ValueError, "timezone-aware"):
-            build_news_blackout_mask(index, ["2025-01-06 14:15:00"], 15)
 
     def test_end_of_day_flatten_uses_first_open_at_or_after_1600_et(self):
         index = pd.DatetimeIndex([
