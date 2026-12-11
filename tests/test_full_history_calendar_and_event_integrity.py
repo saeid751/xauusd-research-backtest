@@ -79,3 +79,33 @@ def test_documented_dukascopy_holiday_closures_are_excluded_from_session_calenda
         ) is not None
         expected = session_open_minute_series(start, end)
         assert int(expected.sum()) == 0
+
+
+def test_signal_specific_structural_stop_is_clamped_to_project_atr_bounds() -> None:
+    import sys
+
+    sys.path.insert(0, str(ROOT / "qa/scripts"))
+    from backtest_xauusd_ema_baseline import resolve_risk_distance
+
+    risk, source, reference = resolve_risk_distance(2000.0, 1, 10.0, 1990.0)
+    assert risk == 10.0
+    assert source == "signal_stop"
+    assert reference == 1990.0
+
+    risk, source, reference = resolve_risk_distance(2000.0, 1, 10.0, 1998.0)
+    assert risk == 5.0
+    assert source == "signal_stop_clamped"
+
+    risk, source, reference = resolve_risk_distance(2000.0, -1, 10.0, 2025.0)
+    assert risk == 20.0
+    assert source == "signal_stop_clamped"
+
+    risk, source, reference = resolve_risk_distance(2000.0, 1, 10.0, 2001.0)
+    assert risk == 15.0
+    assert source == "atr_fallback_wrong_side"
+    assert reference == 2001.0
+
+    risk, source, reference = resolve_risk_distance(2000.0, -1, 10.0, None)
+    assert risk == 15.0
+    assert source == "atr_fallback_missing"
+    assert reference is None
