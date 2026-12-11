@@ -26,13 +26,13 @@ logs/
 
 `data/raw/dukascopy/`, `data/processed/`, cache, quarantine and logs are local/runner working data and are Git-ignored. The separate `data/xauusd/` directory in the Git tree contains only small documentation, status files and indexes; it is not a second raw-data destination.
 
-## Durable remote storage
-- Each calendar month is stored as one compressed bundle attached to a GitHub Release.
-- The bundle contains exactly two raw M1 CSV files (Bid and Ask) plus `manifest.json`.
-- The manifest records file names, byte sizes, row counts, UTC bounds, SHA-256 hashes, Bid/Ask timestamp overlap and close-spread statistics.
-- Release tag convention: `xauusd-data-YYYY-MM-FROM-TO-v1`; asset: `xauusd-YYYY-MM.tar.gz`.
-- GitHub Actions artifacts are temporary hand-off/debug outputs only. They are never the canonical archive.
-- Raw CSVs are not committed to Git history. This avoids repository bloat and Git-history duplication.
+## Current durable historical archive
+- The current unified historical M1 source on the research branch is `data/output/xauusd_all/`.
+- It is a single flat directory containing 566 monthly M1 BID/ASK CSVs for 283 calendar months (2003-05 through 2026-11), plus archive indexes/diagnostics and retained compressed source artifacts.
+- The 120-month range and the 21-month recovery range are views into this same archive; they must not be stored or backtested as separate datasets.
+- Do not use the retired `data/archive/xauusd/monthly/` path. It was removed because it contained placeholders, not a valid canonical archive.
+- Preserve source M1 files byte-for-byte. Derive research timeframes from this one M1 source and record source/output hashes and coverage in reports.
+- Any GitHub Release or Kaggle mirror is a secondary copy only; it must mirror the same source files and be hash-verified before it is treated as available.
 
 ## Resume and no-redownload rules
 1. Before any network extraction, the workflow checks whether the exact month/range Release already exists.
@@ -63,8 +63,8 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 - A zero-row response is not proof of a legitimate no-data month. It is recorded and fails strict extraction until independently reviewed.
 
 ## Rebuild and research
-- Restore verified monthly Releases with `scripts/restore_xauusd_release_range.py`.
-- Build M1/M5/M15/H1/H4/D1/W1/MN1 Parquet from raw M1 using `scripts/download_xauusd.py --no-download`. MN1 is UTC calendar-month anchored (`MS`, label at 00:00 UTC on the first day); partial first/last months are flagged incomplete using the full month session calendar.
+- The historical source for this project is the existing flat `data/output/xauusd_all/` archive. Do not re-download it or assume it is present in a different runner path.
+- Build M1/M5/M15/H1/H4/D1/W1/MN1 Parquet from raw M1 using the production resampler after staging the verified source CSVs in the configured runner input path. MN1 is UTC calendar-month anchored (`MS`, label at 00:00 UTC on the first day); partial first/last months are flagged incomplete using the full month session calendar.
 - Never forward-fill missing prices or synthesize candles.
 - Preserve Bid and Ask separately; execution-side pricing and spread are modeled later without double-counting.
 - The backtest loader filters every M1 timestamp outside the DST-aware expected tradable-session calendar. Raw bundle bytes remain unchanged; documented closure prints stay available for audit but cannot influence indicators, signals, entries or exits.
