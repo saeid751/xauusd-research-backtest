@@ -44,105 +44,213 @@ def load_bundle(path: Path):
     return manifest,frames["bid"],frames["ask"]
 
 def make_signals(bid: pd.DataFrame, ask: pd.DataFrame):
-    mid=(bid["close"].astype(float)+ask["close"].astype(float))/2
-    grouped=mid.resample("15min",label="left",closed="left")
-    m15=grouped.ohlc()
-    source_counts=grouped.count()
-    # Only full 15-minute bars may generate a signal; partial session-edge bars are excluded.
-    m15=m15.loc[source_counts.eq(15)].dropna()
-    fast=m15["close"].ewm(span=20,adjust=False,min_periods=20).mean()
-    slow=m15["close"].ewm(span=50,adjust=False,min_periods=50).mean()
-    prev=(fast.shift(1)-slow.shift(1))
-    curr=(fast-slow)
-    tr=pd.concat([m15["high"]-m15["low"],(m15["high"]-m15["close"].shift()).abs(),
-                  (m15["low"]-m15["close"].shift()).abs()],axis=1).max(axis=1)
-    atr=tr.rolling(14,min_periods=14).mean()
-    sig=pd.DataFrame({"signal":0,"atr":atr},index=m15.index)
-    sig.loc[(prev<=0)&(curr>0),"signal"]=1
-    sig.loc[(prev>=0)&(curr<0),"signal"]=-1
-    # Signal becomes actionable at the close timestamp, never at the bar's opening timestamp.
-    sig.index=sig.index+pd.Timedelta(minutes=15)
-    return sig
+    """Build completed M15 signals without deriving candle ranges from M1 closes.
+
+    EMA uses the midpoint of Bid/Ask closes. ATR uses true Bid M1 high/low
+    extremes aggregated into M15 bars. A signal is timestamped at the M15
+    close and can only execute on an M1 row with that exact timestamp.
+    """
+    if not bid.index.equals(ask.index):
+        raise ValueError("Bid/Ask M1 timestamps are not aligned")
+    if not bid.index.is_monotonic_increasing or bid.index.has_duplicates:
+        raise ValueError("M1 index must be strictly increasing and unique")
+    if (bid.index != bid.index.floor("min")).any():
+        raise ValueError("M1 timestamps must be minute-aligned")
+    required = {"open", "high", "low", "close"}
+    if not required.issubset(bid.columns) or not required.issubset(ask.columns):
+        raise ValueError("Bid/Ask M1 OHLC columns are required")
+
+    mid_close = (bid["close"].astype(float) + ask["close"].astype(float)) / 2.0
+    grouped_bid = bid[["open", "high", "low", "close"]].astype(float).resample(
+        "15min", label="left", closed="left"
+    )
+    source_counts = mid_close.resample("15min", label="left", closed="left").count()
+    m15 = pd.DataFrame({
+        "open": grouped_bid["open"].first(),
+        "high": grouped_bid["high"].max(),
+        "low": grouped_bid["low"].min(),
+        "close": mid_close.resample("15min", label="left", closed="left").last(),
+    })
+    # Exactly 15 unique minute slots in a 15-minute bucket means no missing M1.
+    m15 = m15.loc[source_counts.eq(15)].dropna()
+    if m15.empty:
+        return pd.DataFrame({"signal": pd.Series(dtype="int8"),
+                             "atr": pd.Series(dtype="float64")})
+
+    fast = m15["close"].ewm(span=20, adjust=False, min_periods=20).mean()
+    slow = m15["close"].ewm(span=50, adjust=False, min_periods=50).mean()
+    previous = fast.shift(1) - slow.shift(1)
+    current = fast - slow
+    true_range = pd.concat([
+        m15["high"] - m15["low"],
+        (m15["high"] - m15["close"].shift()).abs(),
+        (m15["low"] - m15["close"].shift()).abs(),
+    ], axis=1).max(axis=1)
+    atr = true_range.rolling(14, min_periods=14).mean()
+    signals = pd.DataFrame({"signal": 0, "atr": atr}, index=m15.index)
+    signals.loc[(previous <= 0) & (current > 0), "signal"] = 1
+    signals.loc[(previous >= 0) & (current < 0), "signal"] = -1
+    # M15 label is its opening time; actionable time is its completed close.
+    signals.index = signals.index + pd.Timedelta(minutes=15)
+    return signals
+
 
 def in_killzone(ts):
-    local=ts.tz_convert(NY)
-    minutes=local.hour*60+local.minute
-    return 120<=minutes<300 or 420<=minutes<600
+    local = ts.tz_convert(NY)
+    minutes = local.hour * 60 + local.minute
+    return 120 <= minutes < 300 or 420 <= minutes < 600
 
-def simulate(bid,ask,signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
-             max_trades_per_day=2, slippage=0.0):
-    idx=bid.index
-    trades=[]; day_counts={}
-    position=None
-    signal_map=signals.to_dict("index")
-    # Pre-extract arrays for fast indexing (avoids slow .iloc per bar).
-    b_low=bid["low"].to_numpy(dtype=float); b_high=bid["high"].to_numpy(dtype=float)
-    b_open=bid["open"].to_numpy(dtype=float); b_close=bid["close"].to_numpy(dtype=float)
-    a_low=ask["low"].to_numpy(dtype=float); a_high=ask["high"].to_numpy(dtype=float)
-    a_open=ask["open"].to_numpy(dtype=float); a_close=ask["close"].to_numpy(dtype=float)
-    n=len(idx)
-    for i in range(1,n):
-        ts=idx[i]
-        bl=b_low[i]; bh=b_high[i]; bo=b_open[i]
-        al=a_low[i]; ah=a_high[i]; ao=a_open[i]
-        closed_this_bar=False
-        if position:
-            side=position["side"]
-            if side==1:
-                stop_hit=bl<=position["stop"]; target_hit=bh>=position["target"]
+
+def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
+             max_trades_per_day=2, slippage=0.0, flat_time_et=None,
+             daily_loss_limit_r=None):
+    """Conservative Bid/Ask execution; R-normalized, not account-position sizing.
+
+    risk_fraction is retained for call compatibility only. R results do not
+    imply a 0.5% account return because contract size, equity and quantity are
+    not supplied. Optional flat_time_et and daily_loss_limit_r implement the
+    project's 16:00 ET and -2R daily controls when explicitly enabled.
+    """
+    if not bid.index.equals(ask.index):
+        raise ValueError("Bid/Ask M1 timestamps are not aligned")
+    if not bid.index.is_monotonic_increasing or bid.index.has_duplicates:
+        raise ValueError("M1 index must be strictly increasing and unique")
+    if not signals.index.is_monotonic_increasing or signals.index.has_duplicates:
+        raise ValueError("Signal index must be strictly increasing and unique")
+    if stop_atr <= 0 or target_r <= 0 or slippage < 0:
+        raise ValueError("stop_atr/target_r must be positive and slippage non-negative")
+    if flat_time_et is not None:
+        hh, mm = map(int, flat_time_et.split(":"))
+        if not (0 <= hh <= 23 and 0 <= mm <= 59):
+            raise ValueError("flat_time_et must be HH:MM")
+        flat_minutes = hh * 60 + mm
+    else:
+        flat_minutes = None
+
+    idx = bid.index
+    trades = []
+    day_counts = {}
+    daily_r = {}
+    position = None
+    signal_map = signals.to_dict("index")
+
+    b_low = bid["low"].to_numpy(dtype=float)
+    b_high = bid["high"].to_numpy(dtype=float)
+    b_open = bid["open"].to_numpy(dtype=float)
+    b_close = bid["close"].to_numpy(dtype=float)
+    a_low = ask["low"].to_numpy(dtype=float)
+    a_high = ask["high"].to_numpy(dtype=float)
+    a_open = ask["open"].to_numpy(dtype=float)
+    a_close = ask["close"].to_numpy(dtype=float)
+
+    def finish(pos, ts, raw_exit, reason, slip):
+        side = pos["side"]
+        exit_px = raw_exit - slip if side == 1 else raw_exit + slip
+        pnl = (exit_px - pos["entry_price"]) * side
+        r_mult = pnl / pos["risk_per_unit"]
+        trade = {**pos, "exit_time": ts.isoformat(), "exit_price": exit_px,
+                 "exit_reason": reason, "pnl_price": pnl, "r_multiple": r_mult}
+        trades.append(trade)
+        day = ts.tz_convert(NY).date().isoformat()
+        daily_r[day] = daily_r.get(day, 0.0) + r_mult
+
+    for i, ts in enumerate(idx):
+        local = ts.tz_convert(NY)
+        day = local.date().isoformat()
+        minute_of_day = local.hour * 60 + local.minute
+        closed_this_bar = False
+
+        if position is not None:
+            side = position["side"]
+            # Flatten at the first M1 open at/after the configured ET cutoff.
+            if flat_minutes is not None and minute_of_day >= flat_minutes:
+                raw_exit = b_open[i] if side == 1 else a_open[i]
+                finish(position, ts, float(raw_exit), "end_of_day", slippage)
+                position = None
+                closed_this_bar = True
             else:
-                stop_hit=ah>=position["stop"]; target_hit=al<=position["target"]
-            if stop_hit or target_hit:
-                reason="stop" if stop_hit else "target"
-                raw_exit=position["stop"] if stop_hit else position["target"]
-                exit_px=raw_exit-(slippage if side==1 else -slippage)
-                pnl=(exit_px-position["entry_price"])*side
-                r_mult=pnl/position["risk_per_unit"]
-                trades.append({**position,"exit_time":ts.isoformat(),"exit_price":exit_px,
-                               "exit_reason":reason,"pnl_price":pnl,"r_multiple":r_mult})
-                position=None
-                closed_this_bar=True
-        if closed_this_bar:
+                # Exit is executed on the opposite quote side. A stop gap fills
+                # at the worse opening quote; a target limit is conservatively
+                # filled at its limit, not at a more favorable gap-open.
+                if side == 1:
+                    opening = b_open[i]
+                    if opening <= position["stop"]:
+                        reason, raw_exit = "stop_gap", opening
+                    elif opening >= position["target"]:
+                        reason, raw_exit = "target", position["target"]
+                    else:
+                        stop_hit = b_low[i] <= position["stop"]
+                        target_hit = b_high[i] >= position["target"]
+                        if stop_hit or target_hit:
+                            reason = "stop" if stop_hit else "target"
+                            raw_exit = position["stop"] if stop_hit else position["target"]
+                        else:
+                            reason = None
+                else:
+                    opening = a_open[i]
+                    if opening >= position["stop"]:
+                        reason, raw_exit = "stop_gap", opening
+                    elif opening <= position["target"]:
+                        reason, raw_exit = "target", position["target"]
+                    else:
+                        stop_hit = a_high[i] >= position["stop"]
+                        target_hit = a_low[i] <= position["target"]
+                        if stop_hit or target_hit:
+                            reason = "stop" if stop_hit else "target"
+                            raw_exit = position["stop"] if stop_hit else position["target"]
+                        else:
+                            reason = None
+                if reason is not None:
+                    finish(position, ts, float(raw_exit), reason, slippage)
+                    position = None
+                    closed_this_bar = True
+
+        # Do not close and reopen on the same M1 bar.
+        if closed_this_bar or position is not None:
             continue
-        if position is None:
-            sig=signal_map.get(ts)
-            if not sig or int(sig["signal"])==0 or not math.isfinite(float(sig["atr"])): continue
-            if not in_killzone(ts): continue
-            day=ts.tz_convert(NY).date().isoformat()
-            if day_counts.get(day,0)>=max_trades_per_day: continue
-            side=int(sig["signal"]); atr=float(sig["atr"])
-            entry=float(ao if side==1 else bo)
-            entry += slippage if side==1 else -slippage
-            risk=stop_atr*atr
-            if not math.isfinite(risk) or risk<=0: continue
-            stop=entry-risk*side
-            target=entry+risk*target_r*side
-            position={"side":side,"entry_time":ts.isoformat(),"entry_price":entry,
-                      "stop":stop,"target":target,"risk_per_unit":risk,
-                      "signal_bar":(ts-pd.Timedelta(minutes=15)).isoformat(),"atr":atr}
-            day_counts[day]=day_counts.get(day,0)+1
-            if side==1:
-                stop_hit=bl<=stop; target_hit=bh>=target
-            else:
-                stop_hit=ah>=stop; target_hit=al<=target
-            if stop_hit or target_hit:
-                reason="stop" if stop_hit else "target"
-                raw_exit=stop if stop_hit else target
-                exit_px=raw_exit-(slippage if side==1 else -slippage)
-                pnl=(exit_px-entry)*side
-                trades.append({**position,"exit_time":ts.isoformat(),"exit_price":exit_px,
-                               "exit_reason":reason,"pnl_price":pnl,
-                               "r_multiple":pnl/risk})
-                position=None
-    if position:
-        ts=idx[-1]; px=float(b_close[-1] if position["side"]==1 else a_close[-1])
-        px -= slippage if position["side"]==1 else -slippage
-        pnl=(px-position["entry_price"])*position["side"]
-        trades.append({**position,"exit_time":ts.isoformat(),"exit_price":px,
-                       "exit_reason":"end_of_data","pnl_price":pnl,
-                       "r_multiple":pnl/position["risk_per_unit"]})
-    return pd.DataFrame(trades)
+        if flat_minutes is not None and minute_of_day >= flat_minutes:
+            continue
+        if daily_loss_limit_r is not None and daily_r.get(day, 0.0) <= -abs(daily_loss_limit_r):
+            continue
 
+        signal = signal_map.get(ts)
+        if not signal or int(signal["signal"]) == 0:
+            continue
+        atr = float(signal["atr"])
+        if not math.isfinite(atr) or atr <= 0 or not in_killzone(ts):
+            continue
+        if day_counts.get(day, 0) >= max_trades_per_day:
+            continue
+
+        side = int(signal["signal"])
+        entry = float(a_open[i] if side == 1 else b_open[i])
+        entry += slippage if side == 1 else -slippage
+        risk = stop_atr * atr
+        stop = entry - risk * side
+        target = entry + risk * target_r * side
+        position = {
+            "side": side, "entry_time": ts.isoformat(), "entry_price": entry,
+            "stop": stop, "target": target, "risk_per_unit": risk,
+            "signal_bar": (ts - pd.Timedelta(minutes=15)).isoformat(), "atr": atr,
+        }
+        day_counts[day] = day_counts.get(day, 0) + 1
+
+        # Evaluate the entry M1 candle after its open; stop-first if ambiguous.
+        if side == 1:
+            stop_hit, target_hit = b_low[i] <= stop, b_high[i] >= target
+        else:
+            stop_hit, target_hit = a_high[i] >= stop, a_low[i] <= target
+        if stop_hit or target_hit:
+            reason = "stop" if stop_hit else "target"
+            raw_exit = stop if stop_hit else target
+            finish(position, ts, float(raw_exit), reason, slippage)
+            position = None
+
+    if position is not None and len(idx):
+        side = position["side"]
+        raw_exit = b_close[-1] if side == 1 else a_close[-1]
+        finish(position, idx[-1], float(raw_exit), "end_of_data", slippage)
+    return pd.DataFrame(trades)
 
 def metrics(trades):
     if trades.empty: return {"trades":0,"win_rate":0.0,"expectancy_r":0.0,"profit_factor":0.0,"max_drawdown_r":0.0}
