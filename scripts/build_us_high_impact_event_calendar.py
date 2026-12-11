@@ -244,14 +244,14 @@ def parse_fomc_press_conference(html: str, source_url: str, calendar_page_url: s
         return None, "NO_MEETING_DATE_IN_PRESS_CONFERENCE_URL"
     meeting_date = datetime.strptime(date_match.group(1), "%Y%m%d").date()
     text = visible_text(html)
-    explicit = FOMC_PROJECTIONS_RELEASE_TIME.search(text)
+    explicit = FOMC_PROJECTIONS_RELEASE_TIME.search(text) if meeting_date.year <= 2012 else None
     if explicit:
         raw_clock = explicit.group(1).lower().replace(".", "").strip()
         clock_match = re.search(r"(\d{1,2}:\d{2})\s*(am|pm)", raw_clock)
         if not clock_match:
             return None, "UNPARSEABLE_PRESS_CONFERENCE_TIME"
         clock = parse_clock(clock_match.group(1), clock_match.group(2))
-        time_status = "EXPLICIT_PRESS_CONFERENCE_MATERIALS_RELEASE_TIME"
+        time_status = "INFERRED_FOMC_PRESS_CONFERENCE_2011_2012_FROM_PROJECTIONS_RELEASE"
         time_source_url = source_url
     else:
         if meeting_date.year <= 2012:
