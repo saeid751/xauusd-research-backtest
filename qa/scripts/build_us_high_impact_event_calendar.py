@@ -61,29 +61,49 @@ class VisibleText(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.parts: list[str] = []
+        self.parts = []
         self.skip_depth = 0
+        self.in_table_row = False
 
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
             self.skip_depth += 1
-        if not self.skip_depth and tag in self.BLOCKS:
-            self.parts.append("\n")
+        if self.skip_depth:
+            return
+        if tag == "tr":
+            self.parts.append("\\n")
+            self.in_table_row = True
+        elif self.in_table_row and tag in ("td", "th", "br", "p", "div"):
+            self.parts.append(" ")
+        elif not self.in_table_row and tag in self.BLOCKS:
+            self.parts.append("\\n")
 
     def handle_endtag(self, tag):
         if tag in ("script", "style") and self.skip_depth:
             self.skip_depth -= 1
-        if not self.skip_depth and tag in ("td", "th"):
+        if self.skip_depth:
+            return
+        if tag == "tr":
+            self.parts.append("\\n")
+            self.in_table_row = False
+        elif self.in_table_row and tag in ("td", "th", "br", "p", "div"):
             self.parts.append(" ")
-        if not self.skip_depth and tag in self.BLOCKS:
+        elif not self.in_table_row and tag in self.BLOCKS:
             self.parts.append("\\n")
 
     def handle_data(self, data):
-        if not self.skip_depth:
+        if self.skip_depth:
+            return
+        if self.in_table_row:
+            value = " ".join(data.split())
+            if value:
+                self.parts.append(value + " ")
+        else:
             self.parts.append(data)
 
     def text(self):
         return "".join(self.parts)
+
 
 
 def visible_text(html: str) -> str:
