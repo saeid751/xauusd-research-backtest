@@ -379,9 +379,10 @@ def select_cost_stress_candidates(
         mask = entry.ge(start) & entry.lt(end)
         if "gap_exposed" in trades:
             mask &= ~trades["gap_exposed"].astype(bool)
-        expectancy = _safe_metrics(trades.loc[mask]).get("expectancy_r")
-        if expectancy is not None and math.isfinite(float(expectancy)):
-            ranked.append((name, float(expectancy)))
+        r_values = pd.to_numeric(trades.loc[mask, "r_multiple"], errors="coerce").dropna()
+        expectancy = float(r_values.mean()) if not r_values.empty else None
+        if expectancy is not None and math.isfinite(expectancy):
+            ranked.append((name, expectancy))
     ranked.sort(key=lambda item: (-item[1], item[0]))
     return ranked[:max_candidates]
 
