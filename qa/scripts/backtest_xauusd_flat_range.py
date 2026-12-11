@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Flat-archive XAUUSD backtest runner using the corrected QA execution engine.
+
+The raw BID/ASK M1 CSVs remain immutable. This runner validates monthly coverage,
+filters the modeled session, audits expected-open M1 gaps, and uses the corrected
+QA EMA engine (true Bid M1 high/low ATR, event blackout, daily loss limit,
+16:00 ET flatten, and scheduled session-close flatten). Results are R-multiples,
+not position-sized account-equity returns.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+QA_SCRIPTS = ROOT / "qa" / "scripts"
+if str(QA_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(QA_SCRIPTS))
+
+# Reuse the strict flat-CSV loader and session/month validation.
+from scripts import backtest_xauusd_range as range_io
+from market_sessions import session_open_minute_series, last_expected_open_minute_mask
+
+# This top-level import resolves to qa/scripts, not scripts/.
+from backtest_xauusd_ema_baseline import make_signals, simulate, metrics
+
+
+SLIPPAGE_CASES = (
+    ("base", 0.00),
+    ("slippage_0_05", 0.05),
+    ("slippage_0_10", 0.10),
+    ("slippage_0_15", 0.15),
+    ("slippage_0_20", 0.20),
+)
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def gap_runs(missing: pd.DatetimeIndex) -> list[dict[str, Any]]:
+    if len(missing) == 0:
+        return []
+    ordered = pd.DatetimeIndex(missing).sort_values()
+    out: list[dict[str, Any]] = []
+    first = previous = ordered[0]
+    count = 1
+    for ts in ordered[1:]:
+        if ts - previous == pd.Timedelta(minutes=1):
+            count += 1
+        else:
+            out.append({"start_utc": first.isoformat(), "end_utc": previous.isoformat(), "minutes": count})
+            first = ts
+            count = 1
+        previous = ts
+    out.append({"start_utc": first.isoformat(), "end_utc": previous.isoformat(), "minutes": count})
+    return out
+
+
+def load_event_calendar(csv_path: Path, metadata_path: Path, months: list[str]):
+    events = pd.read_csv(csv_path)
+    required = {"event_type", "timestamp_utc", "time_status"}
+    if not required.issubset(events.columns):
+        raise ValueError(f"event calendar missing columns: {sorted(required - set(events.columns))}")
+    events["timestamp_utc"] = pd.to_datetime(events["timestamp_utc"], utc=True, errors="raise")
+    if events["timestamp_utc"].isna().any():
+        raise ValueError("event calendar contains invalid UTC timestamps")
+    if events.duplicated(["event_type", "timestamp_utc"]).any():
+        raise ValueError("event calendar contains duplicate event_type/timestamp_utc rows")
+
+    meta = json.loads(metadata_path.read_text(encoding="utf-8"))
+    status = meta.get("status")
+    if status not in {"PASS", "PASS_WITH_INFERRED_FOMC_TIMES"}:
+        raise ValueError(f"event calendar is not certified: status={status}")
+    if meta.get("unresolved"):
+        raise ValueError(f"event calendar has unresolved source pages: {len(meta['unresolved'])}")
+
+    expected = set(months)
+    for event_type in ("NFP", "CPI"):
+        actual = set(events.loc[events["event_type"] == event_type, "timestamp_utc"].dt.strftime("%Y-%m"))
+        missing = sorted(expected - actual)
+        if missing:
+            raise ValueError(f"{event_type} calendar missing months: {missing}")
+    return events, meta
+
+
+def run_range(
+    data_dir: Path,
+    start: str,
+    end_exclusive: str,
+    event_calendar: Path,
+    event_metadata: Path,
+    output_dir: Path,
+    label: str,
+) -> dict[str, Any]:
+    start_ts = pd.Timestamp(start)
+    end_ts = pd.Timestamp(end_exclusive)
+    if start_ts.tzinfo is None:
+        start_ts = start_ts.tz_localize("UTC")
+    else:
+        start_ts = start_ts.tz_convert("UTC")
+    if end_ts.tzinfo is None:
+        end_ts = end_ts.tz_localize("UTC")
+    else:
+        end_ts = end_ts.tz_convert("UTC")
+    if start_ts >= end_ts:
+        raise ValueError("start must be before end_exclusive")
+
+    months = range_io.expected_month_labels(start_ts, end_ts)
+    bid_paths = [data_dir / f"XAUUSD_{m}_M1_BID.csv" for m in months]
+    ask_paths = [data_dir / f"XAUUSD_{m}_M1_ASK.csv" for m in months]
+    missing_paths = [str(p) for p in bid_paths + ask_paths if not p.is_file()]
+    if missing_paths:
+        raise FileNotFoundError(f"{label}: missing raw source files: {missing_paths[:10]}")
+
+    bid_all, bid_info = range_io.load_csv_paths(bid_paths, "bid")
+    ask_all, ask_info = range_io.load_csv_paths(ask_paths, "ask")
+    bid = range_io.filter_research_session(range_io.filter_range(bid_all, start_ts, end_ts))
+    ask = range_io.filter_research_session(range_io.filter_range(ask_all, start_ts, end_ts))
+    month_coverage = range_io.validate_month_coverage(bid, ask, start_ts, end_ts)
+    if not bid.index.equals(ask.index):
+        common = bid.index.intersection(ask.index)
+        raise ValueError(
+            f"{label}: BID/ASK research-session timestamps differ; "
+            f"bid_only={len(bid.index.difference(ask.index))}, "
+            f"ask_only={len(ask.index.difference(bid.index))}, common={len(common)}"
+        )
+    if bid.empty:
+        raise ValueError(f"{label}: no research-session M1 data")
+
+    expected = session_open_minute_series(start_ts, end_ts)
+    expected_open = expected.loc[expected.astype(bool)].index
+    missing = expected_open.difference(bid.index)
+    unexpected = bid.index.difference(expected_open)
+    coverage = {
+        "expected_open_m1_minutes": int(len(expected_open)),
+        "actual_open_m1_minutes": int(len(bid)),
+        "missing_expected_open_minutes": int(len(missing)),
+        "unexpected_minutes_after_session_filter": int(len(unexpected)),
+        "missing_gap_runs": gap_runs(missing),
+    }
+
+    events, event_meta = load_event_calendar(event_calendar, event_metadata, months)
+    signals = make_signals(bid, ask)
+    session_close_mask = last_expected_open_minute_mask(bid.index).to_numpy(dtype=bool)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    scenario_results: dict[str, Any] = {}
+    trade_files: dict[str, str] = {}
+    for case_name, blackout_minutes, include_inferred, slippage_cases in (
+        ("all_events_15m", 15, True, SLIPPAGE_CASES),
+        ("explicit_only_15m", 15, False, (("slippage_0_10", 0.10),)),
+        ("all_events_30m", 30, True, (("slippage_0_10", 0.10),)),
+    ):
+        scenario_results[case_name] = {}
+        for slip_name, slip in slippage_cases:
+            trades = simulate(
+                bid, ask, signals,
+                risk_fraction=0.005,
+                stop_atr=1.5,
+                target_r=2.0,
+                max_trades_per_day=2,
+                slippage=slip,
+                flat_time_et="16:00",
+                daily_loss_limit_r=2.0,
+                events=events,
+                event_blackout_minutes=blackout_minutes,
+                include_inferred_events=include_inferred,
+                session_close_mask=session_close_mask,
+            )
+            scenario_results[case_name][slip_name] = metrics(trades)
+            if case_name == "all_events_15m" and slip_name in {"base", "slippage_0_10", "slippage_0_20"}:
+                trade_path = output_dir / f"{label}_trades_{slip_name}.csv"
+                trades.to_csv(trade_path, index=False)
+                trade_files[slip_name] = trade_path.name
+
+    report = {
+        "status": "COMPLETED_R_MULTIPLE_BASELINE",
+        "range": {"start_utc": start_ts.isoformat(), "end_exclusive_utc": end_ts.isoformat(),
+                  "months": len(months), "first_month": months[0], "last_month": months[-1]},
+        "strategy": "M15 EMA20/EMA50 crossover; ATR14 from actual Bid M1 high/low; SL 1.5 ATR; TP 2R",
+        "execution": "next M1 open; long Ask/Bid, short Bid/Ask; SL-first; no synthetic bars",
+        "filters": {
+            "killzones": ["London 02:00-05:00 ET", "New York AM 07:00-10:00 ET"],
+            "one_open_position": True,
+            "max_entries_per_NY_day": 2,
+            "daily_realized_plus_open_loss_limit_r": -2.0,
+            "flat_time_et": "16:00",
+            "scheduled_session_close_flatten": True,
+            "event_blackout": "NFP/CPI/FOMC +/-15 minutes (primary), with explicit-only and +/-30m sensitivities",
+        },
+        "risk_model": "R-multiples only; 0.5% nominal risk is not applied to position sizing or account-equity returns",
+        "dataset": {
+            "bid_rows": int(len(bid)),
+            "ask_rows": int(len(ask)),
+            "first_utc": bid.index[0].isoformat(),
+            "last_utc": bid.index[-1].isoformat(),
+            "bid_ask_timestamps_identical": True,
+            "month_coverage": month_coverage,
+            "expected_open_m1_coverage": coverage,
+            "bid_input_files": bid_info,
+            "ask_input_files": ask_info,
+        },
+        "event_calendar": {
+            "csv": str(event_calendar),
+            "metadata": str(event_metadata),
+            "sha256": sha256_file(event_calendar),
+            "status": event_meta.get("status"),
+            "counts_by_type": event_meta.get("counts_by_type"),
+            "counts_by_time_status": event_meta.get("counts_by_time_status"),
+            "unresolved_source_pages": len(event_meta.get("unresolved", [])),
+            "events_in_calendar": int(len(events)),
+        },
+        "parameters": {
+            "stop_atr": 1.5, "target_r": 2.0, "max_trades_per_day": 2,
+            "flat_time_et": "16:00", "daily_loss_limit_r": 2.0,
+            "event_blackout_minutes_primary": 15, "risk_fraction_applied": False,
+        },
+        "scenarios": scenario_results,
+        "trade_ledgers": trade_files,
+        "limitations": [
+            "EMA crossover is a baseline comparator, not an ICT setup.",
+            "R-multiple statistics only; no contract quantity, account-equity curve or compounding.",
+            "No commissions; slippage is an explicit absolute-price stress, not broker-calibrated spread.",
+            "FOMC inferred timestamps are flagged by source metadata; compare explicit-only and wider-window sensitivities.",
+            "Unscheduled emergency FOMC announcements are not exhaustively enumerated by the regular-meeting crawler.",
+        ],
+    }
+    out_path = output_dir / f"{label}_corrected_ema_baseline.json"
+    out_path.write_text(json.dumps(report, indent=2, allow_nan=False, default=str) + "\n", encoding="utf-8")
+    return report
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--data-dir", type=Path, required=True)
+    p.add_argument("--event-calendar", type=Path, required=True)
+    p.add_argument("--event-metadata", type=Path, required=True)
+    p.add_argument("--output-dir", type=Path, required=True)
+    p.add_argument("--start", required=True)
+    p.add_argument("--end-exclusive", required=True)
+    p.add_argument("--label", required=True)
+    a = p.parse_args()
+    report = run_range(a.data_dir, a.start, a.end_exclusive, a.event_calendar,
+                       a.event_metadata, a.output_dir, a.label)
+    print(json.dumps({"status": report["status"], "range": report["range"],
+                      "scenarios": report["scenarios"]}, indent=2, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
