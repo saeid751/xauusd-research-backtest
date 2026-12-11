@@ -147,3 +147,12 @@ With the source variable BID/ASK spread preserved once (no double-counting), the
 - Updated the MTF build block to audit the raw BID/ASK timestamps around the four 2012-2015 holiday overrides, verify each closure is excluded from expected-open minutes, and record the last raw row before and first raw row after each window in the output manifest.
 - Prepared three Kaggle executions using the updated project files: MTF rebuild v2, EMA baseline rerun with corrected calendar, and the 9-candidate ICT run. All outer kernel scripts and embedded run-source strings pass AST syntax checks.
 - The currently running MTF version 1 predates the holiday patch and is not final. It remains RUNNING with no output files at the latest status poll. The prepared v2, baseline v2, and ICT kernels have not been started to avoid competing for the single available Kaggle session.
+
+
+## 10. MTF build v1 failure and corrected rebuild
+
+- The first MTF kernel verified all 566 raw M1 files and generated the full set of 3,964 Parquet outputs plus its builder manifest (283 months; seven timeframes; BID/ASK).
+- It then failed in the final pair-validation step because the validator constructed the ASK filename with incorrect string slicing (`[:-9]`). This was a validator bug; it does not indicate a raw-data or Parquet-generation failure.
+- Kaggle rejected the failed kernel as a `kernelDataSources` input, so the derived outputs could not be safely reused in a post-processing kernel.
+- Corrected the pair mapping to `file.replace("_BID.parquet", "_ASK.parquet")` and restarted a clean full build from the existing raw Kaggle dataset, with the four documented calendar closures and raw boundary audit included.
+- Corrected rebuild kernel: `kbpl751/xauusd-mtf-full-history-calendar-fix-v2` (Kaggle URL: https://www.kaggle.com/code/kbpl751/xauusd-mtf-full-history-calendar-fix-v2). Latest status poll: RUNNING; no output files yet. No raw files were re-downloaded.
