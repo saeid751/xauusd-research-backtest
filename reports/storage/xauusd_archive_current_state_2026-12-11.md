@@ -96,3 +96,7 @@ The EMA run is a baseline comparator only. It is not the final ICT strategy test
 - Do not merge any research branch or PR into `main` without explicit approval.
 - Do not create a new Kaggle dataset version or incur paid compute/storage without explicit approval.
 - Final `BACKTEST_READY` requires the new Kaggle kernel to finish successfully, 14 derived output files to pass read-back/hash checks, 21M M1 expected-open gaps to remain zero, 10Y's 195 gaps to remain explicitly quarantined, and both backtest reports/trade ledgers to be persisted.
+
+## 8. Branch placement
+
+The raw 566-file archive is present on the research branch audited above. A separate read-only recursive tree query of `main` returned 76 entries and **zero** files under `data/output/xauusd_all/`. The archive has intentionally not been merged into `main`; the audit PR #22 is a draft targeting the research branch only. This preserves the no-main-merge constraint.
