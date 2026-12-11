@@ -84,6 +84,30 @@
       "end_utc": "2021-11-26T21:00:00Z",
       "reason": "Day after Thanksgiving 2021: metals early close at 13:45 ET.",
       "source": "CME metals day-after-Thanksgiving early close 12:45 CT / 13:45 ET (2019 primary schedule; 2021 schedule lists 26 November as a metals early-close day)"
+    },
+    {
+      "id": "cme-metals-thanksgiving-2014-friday-early-close",
+      "type": "close",
+      "start_utc": "2014-11-28T18:45:00Z",
+      "end_utc": "2014-11-28T22:00:00Z",
+      "source": "CME Globex Energy/Metals/DME Thanksgiving 2014 schedule states 13:45 ET early close; M1 gap ledger begins at 18:45 UTC. CME schedule used as a documented metals-session proxy for XAUUSD.",
+      "source_url": "https://www.cannontrading.com/tools/support-resistance-levels/cme-globex-ice-exchanges-thanksgiving-holiday-schedule-2014/"
+    },
+    {
+      "id": "dukascopy-xauusd-thanksgiving-2015-friday-early-close",
+      "type": "close",
+      "start_utc": "2015-11-27T18:46:00Z",
+      "end_utc": "2015-11-27T22:00:00Z",
+      "source": "Dukascopy official Gold and Silver notice: trading stops at 18:45 GMT. The archive contains the 18:45 M1 bar; first absent minute is 18:46 UTC, which is used as the close-window start.",
+      "source_url": "https://www.dukascopy.com/swiss/it/about/ournews/us-thanksgiving-holiday-trading-hours-dbl200421"
+    },
+    {
+      "id": "dukascopy-xauusd-thanksgiving-2016-friday-early-close",
+      "type": "close",
+      "start_utc": "2016-11-25T18:45:00Z",
+      "end_utc": "2016-11-25T22:00:00Z",
+      "source": "Dukascopy official Gold and Silver notice: trading stops at 18:45 GMT. The M1 gap ledger starts at 18:45 UTC, matching the announced stop.",
+      "source_url": "https://www.dukascopy.com/swiss/english/full-news/us-thanksgiving-holiday-trading-hours-dbl200700/"
     }
   ]
 }
