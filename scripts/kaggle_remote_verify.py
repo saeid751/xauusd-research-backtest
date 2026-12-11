@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
 """Read-only verification of an already-published Kaggle dataset.
 
-This script never uploads, creates a dataset version, changes visibility, or
-modifies local source data. It reconciles Kaggle's listing representation with
-the original transfer manifest:
-- Kaggle may expose files at dataset root even when the manifest records
-  remote_prefix=xauusd_all.
-- Kaggle may append .bin to some .tar.gz names while preserving file bytes.
-
-Default mode verifies every manifest filename and byte size against the remote
-inventory. Pass --verify-hashes to download every remote file sequentially and
-verify SHA-256 (this can download the full dataset, so it is opt-in).
+Default mode reconciles every manifest filename and byte size with Kaggle's
+remote inventory. Kaggle may flatten xauusd_all/ to the dataset root and append
+.bin to .tar.gz names. --verify-hashes opts into downloading every file.
+This script never uploads, creates versions, changes visibility, or edits source data.
 """
 from __future__ import annotations
 
@@ -29,6 +23,7 @@ import requests
 
 WEB_API = "https://www.kaggle.com/api/v1"
 DEFAULT_DATASET = "kbpl751/xauusd-historical-archive-20261210"
+ZIP_MAGIC = bytes((80, 75, 3, 4))
 
 
 class VerificationError(RuntimeError):
@@ -65,11 +60,9 @@ class KaggleReadOnlyClient:
         url = f"{WEB_API}/datasets/list/{dataset}"
         found: dict[str, int] = {}
         page_token = None
-        pages = 0
         while True:
             response = self.get(url, params={"pageToken": page_token} if page_token else None)
             payload = response.json()
-            pages += 1
             for item in payload.get("datasetFiles", []):
                 name = item.get("name")
                 if name:
@@ -85,9 +78,8 @@ class KaggleReadOnlyClient:
 
     def download(self, dataset: str, filename: str) -> bytes:
         url = f"{WEB_API}/datasets/download/{dataset}"
-        response = self.get(url, params={"fileName": filename})
-        raw = response.content
-        if raw.startswith(b"PK\\x03\\x04"):
+        raw = self.get(url, params={"fileName": filename}).content
+        if raw.startswith(ZIP_MAGIC):
             with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                 members = [name for name in archive.namelist() if not name.endswith("/")]
                 if len(members) != 1:
@@ -99,7 +91,7 @@ class KaggleReadOnlyClient:
 
 
 def decode_manifest(raw: bytes) -> dict[str, Any]:
-    if raw.startswith(b"PK\\x03\\x04"):
+    if raw.startswith(ZIP_MAGIC):
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             members = [name for name in archive.namelist() if name.endswith("TRANSFER_MANIFEST.json")]
             if len(members) != 1:
@@ -128,30 +120,27 @@ def verify(dataset: str, *, verify_hashes: bool = False, delay: float = 1.0) -> 
     token = os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY") or ""
     client = KaggleReadOnlyClient(token, delay=delay)
     remote = client.list_files(dataset)
-    manifest_raw = client.download(dataset, "TRANSFER_MANIFEST.json")
-    manifest = decode_manifest(manifest_raw)
+    manifest = decode_manifest(client.download(dataset, "TRANSFER_MANIFEST.json"))
     prefix = str(manifest.get("remote_prefix", "")).strip("/")
     expected_files = manifest["files"]
     resolved: list[tuple[dict[str, Any], str]] = []
     missing: list[str] = []
     size_mismatches: list[dict[str, Any]] = []
     suffix_bin_count = 0
+
     for item in expected_files:
         name = str(item["name"])
         remote_name = resolve_remote_name(name, prefix, remote)
         if remote_name is None:
             missing.append(name)
             continue
-        if remote_name.endswith(".tar.gz.bin"):
-            suffix_bin_count += 1
+        suffix_bin_count += int(remote_name.endswith(".tar.gz.bin"))
         expected_size = int(item["size"])
         actual_size = remote[remote_name]
         if actual_size != expected_size:
             size_mismatches.append({
-                "manifest_name": name,
-                "remote_name": remote_name,
-                "expected": expected_size,
-                "actual": actual_size,
+                "manifest_name": name, "remote_name": remote_name,
+                "expected": expected_size, "actual": actual_size,
             })
         resolved.append((item, remote_name))
 
@@ -162,32 +151,30 @@ def verify(dataset: str, *, verify_hashes: bool = False, delay: float = 1.0) -> 
     )
     hashes_verified = 0
     hash_mismatches: list[dict[str, str]] = []
-    if verify_hashes and not missing and not size_mismatches and not extras:
+    inventory_ok = not missing and not size_mismatches and not extras
+
+    if verify_hashes and inventory_ok:
         for item, remote_name in resolved:
             data = client.download(dataset, remote_name)
             actual_hash = hashlib.sha256(data).hexdigest()
             if len(data) != int(item["size"]) or actual_hash != item["sha256"]:
                 hash_mismatches.append({
-                    "manifest_name": item["name"],
-                    "remote_name": remote_name,
-                    "expected_sha256": item["sha256"],
-                    "actual_sha256": actual_hash,
-                    "expected_size": str(item["size"]),
-                    "actual_size": str(len(data)),
+                    "manifest_name": item["name"], "remote_name": remote_name,
+                    "expected_sha256": item["sha256"], "actual_sha256": actual_hash,
+                    "expected_size": str(item["size"]), "actual_size": str(len(data)),
                 })
             else:
                 hashes_verified += 1
             if delay:
                 time.sleep(delay)
 
-    inventory_ok = not missing and not size_mismatches and not extras
     hashes_ok = verify_hashes and inventory_ok and not hash_mismatches and hashes_verified == len(expected_files)
     return {
         "dataset": dataset,
         "manifest_remote_prefix": prefix,
         "manifest_file_count": len(expected_files),
         "remote_file_count_including_manifest": len(remote),
-        "remote_data_file_count": len(remote) - (1 if "TRANSFER_MANIFEST.json" in remote else 0),
+        "remote_data_file_count": len(remote) - int("TRANSFER_MANIFEST.json" in remote),
         "manifest_source_total_bytes": int(manifest.get("source_total_bytes", -1)),
         "remote_data_total_bytes": sum(size for name, size in remote.items() if name != "TRANSFER_MANIFEST.json"),
         "root_level_files": sum(1 for name in remote if name != "TRANSFER_MANIFEST.json" and "/" not in name),
@@ -210,14 +197,13 @@ def main() -> int:
     parser.add_argument("--dataset", default=DEFAULT_DATASET)
     parser.add_argument("--verify-hashes", action="store_true",
                         help="download every file sequentially and compare SHA-256; can download the full archive")
-    parser.add_argument("--delay", type=float, default=1.0,
-                        help="seconds between paginated/download requests (default: 1)")
+    parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--report", type=Path,
                         default=Path("reports/storage/kaggle_remote_verification.json"))
     args = parser.parse_args()
     result = verify(args.dataset, verify_hashes=args.verify_hashes, delay=args.delay)
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result["inventory_size_verified"] and (
         not args.verify_hashes or result["status"] == "TRANSFER_VERIFIED"
