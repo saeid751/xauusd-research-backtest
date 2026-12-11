@@ -256,6 +256,27 @@ def _closure_windows(start: datetime, end: datetime):
             yield break_start.to_pydatetime(), break_end.to_pydatetime(), reason
 
 
+def last_expected_open_minute_mask(index: pd.DatetimeIndex, lookahead_days: int = 8) -> pd.Series:
+    """Mark each observed M1 row that is the final expected open minute before a scheduled closure.
+
+    The lookahead prevents the last row of an arbitrary data chunk from being
+    mistaken for a market close. A position can be flattened at that bar's
+    close; new entries on that final minute are not allowed.
+    """
+    idx = pd.DatetimeIndex(index)
+    if idx.tz is None:
+        raise ValueError("M1 index must be timezone-aware")
+    if len(idx) == 0:
+        return pd.Series(False, index=idx, dtype=bool)
+    idx = idx.tz_convert("UTC")
+    if not idx.is_monotonic_increasing or idx.has_duplicates:
+        raise ValueError("M1 index must be sorted and unique")
+    expected_end = idx[-1] + pd.Timedelta(days=int(lookahead_days))
+    expected = session_open_minute_series(idx[0], expected_end).astype(bool)
+    last_open = expected & ~expected.shift(-1, fill_value=False)
+    return last_open.reindex(idx, fill_value=False).astype(bool)
+
+
 def is_expected_regular_closure(start_utc: datetime, end_utc: datetime,
                                 tolerance_minutes: int = 2) -> str | None:
     tolerance = timedelta(minutes=tolerance_minutes)
