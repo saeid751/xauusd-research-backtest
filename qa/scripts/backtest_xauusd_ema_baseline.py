@@ -9,7 +9,14 @@ from __future__ import annotations
 import argparse, hashlib, json, math, tarfile, tempfile
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import numpy as np
 import pandas as pd
+
+try:
+    from .event_blackout import event_blackout_mask
+except ImportError:
+    from event_blackout import event_blackout_mask
+
 
 NY=ZoneInfo("America/New_York")
 OHLC=["open","high","low","close"]
@@ -52,6 +59,8 @@ def make_signals(bid: pd.DataFrame, ask: pd.DataFrame):
     """
     if not bid.index.equals(ask.index):
         raise ValueError("Bid/Ask M1 timestamps are not aligned")
+    if bid.index.tz is None or ask.index.tz is None or str(bid.index.tz) != "UTC" or str(ask.index.tz) != "UTC":
+        raise ValueError("Bid/Ask M1 indexes must be timezone-aware UTC")
     if not bid.index.is_monotonic_increasing or bid.index.has_duplicates:
         raise ValueError("M1 index must be strictly increasing and unique")
     if (bid.index != bid.index.floor("min")).any():
@@ -101,55 +110,10 @@ def in_killzone(ts):
     return 120 <= minutes < 300 or 420 <= minutes < 600
 
 
-def build_news_blackout_mask(index, event_times, blackout_minutes=15):
-    """Boolean M1 mask for inclusive +/- blackout_minutes around UTC event times."""
-    idx = pd.DatetimeIndex(index)
-    if idx.tz is None:
-        raise ValueError("M1 index must be timezone-aware")
-    if blackout_minutes < 0:
-        raise ValueError("news blackout minutes must be non-negative")
-    mask = pd.Series(False, index=idx)
-    values = list(event_times or [])
-    if not values or blackout_minutes == 0:
-        return mask.to_numpy(dtype=bool)
-    parsed = []
-    for value in values:
-        ts = pd.Timestamp(value)
-        if ts.tzinfo is None:
-            raise ValueError("news event timestamps must be timezone-aware")
-        parsed.append(ts.tz_convert("UTC"))
-    events = pd.DatetimeIndex(parsed).sort_values().unique()
-    utc_index = idx.tz_convert("UTC")
-    window = pd.Timedelta(minutes=float(blackout_minutes))
-    for event in events:
-        left = utc_index.searchsorted(event - window, side="left")
-        right = utc_index.searchsorted(event + window, side="right")
-        mask.iloc[left:right] = True
-    return mask.to_numpy(dtype=bool)
-
-
-def load_news_events(path: Path):
-    """Load only NFP, CPI and FOMC communications from the audited UTC calendar."""
-    frame = pd.read_csv(path)
-    required = {"event_type", "timestamp_utc"}
-    if not required.issubset(frame.columns):
-        raise ValueError(f"event calendar missing columns: {sorted(required - set(frame.columns))}")
-    allowed = {"NFP", "CPI", "FOMC_STATEMENT", "FOMC_SEP", "FOMC_PRESS_CONFERENCE"}
-    frame = frame.loc[frame["event_type"].isin(allowed)].copy()
-    if frame.empty:
-        raise ValueError("event calendar contains no NFP/CPI/FOMC events")
-    parsed = pd.to_datetime(frame["timestamp_utc"], utc=True, errors="coerce")
-    if parsed.isna().any():
-        raise ValueError("event calendar contains invalid UTC timestamps")
-    frame["timestamp_utc"] = parsed
-    counts = frame["event_type"].value_counts().sort_index().to_dict()
-    return frame["timestamp_utc"].drop_duplicates().tolist(), counts
-
-
 def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
              max_trades_per_day=2, slippage=0.0, flat_time_et=None,
-             daily_loss_limit_r=None, news_event_times=None,
-             news_blackout_minutes=15):
+             daily_loss_limit_r=None, events=None, event_blackout_minutes=15,
+             include_inferred_events=True):
     """Conservative Bid/Ask execution; R-normalized, not account-position sizing.
 
     risk_fraction is retained for call compatibility only. R results do not
@@ -159,6 +123,10 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
     """
     if not bid.index.equals(ask.index):
         raise ValueError("Bid/Ask M1 timestamps are not aligned")
+    if bid.index.tz is None or ask.index.tz is None or str(bid.index.tz) != "UTC" or str(ask.index.tz) != "UTC":
+        raise ValueError("Bid/Ask M1 indexes must be timezone-aware UTC")
+    if signals.index.tz is None or str(signals.index.tz) != "UTC":
+        raise ValueError("Signal index must be timezone-aware UTC")
     if not bid.index.is_monotonic_increasing or bid.index.has_duplicates:
         raise ValueError("M1 index must be strictly increasing and unique")
     if not signals.index.is_monotonic_increasing or signals.index.has_duplicates:
@@ -174,7 +142,13 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
         flat_minutes = None
 
     idx = bid.index
-    news_blocked = build_news_blackout_mask(idx, news_event_times, news_blackout_minutes)
+    if events is not None:
+        event_mask = event_blackout_mask(
+            idx, events, window_minutes=event_blackout_minutes,
+            include_inferred=include_inferred_events,
+        ).to_numpy(dtype=bool)
+    else:
+        event_mask = np.zeros(len(idx), dtype=bool)
     trades = []
     day_counts = {}
     daily_r = {}
@@ -270,14 +244,12 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
             continue
         if flat_minutes is not None and minute_of_day >= flat_minutes:
             continue
-        # The blackout blocks new entries only; existing positions still use
-        # their normal stop/target/EOD execution rules.
-        if news_blocked[i]:
-            continue
         if daily_loss_limit_r is not None and daily_r.get(day, 0.0) <= -abs(daily_loss_limit_r):
             continue
 
         signal = signal_map.get(ts)
+        if event_mask[i]:
+            continue
         if not signal or int(signal["signal"]) == 0:
             continue
         atr = float(signal["atr"])
@@ -339,33 +311,31 @@ def metrics(trades):
             "median_r":float(r.median()),"average_hold_minutes":float(
                 (pd.to_datetime(trades["exit_time"])-pd.to_datetime(trades["entry_time"])).dt.total_seconds().mean()/60)}
 
-def run_backtest(bundle:Path, output:Path, events_path:Path|None=None, news_blackout_minutes=15):
+def run_backtest(bundle:Path, output:Path, event_calendar:Path|None=None):
     output.parent.mkdir(parents=True,exist_ok=True)
     manifest,bid,ask=load_bundle(bundle)
     signals=make_signals(bid,ask)
-    news_event_times, event_counts = load_news_events(events_path) if events_path else ([], {})
+    events=pd.read_csv(event_calendar) if event_calendar else None
     scenarios={}
-    for name,slip in (("base",0.0),("slippage_0_05",0.05),("slippage_0_10",0.10),
-                      ("slippage_0_15",0.15),("slippage_0_20",0.20)):
-        trades=simulate(bid,ask,signals,slippage=slip,flat_time_et="16:00",
-                        daily_loss_limit_r=2.0,news_event_times=news_event_times,
-                        news_blackout_minutes=news_blackout_minutes)
+    for name,slip in (("base",0.0),("slippage_0_05",0.05),("slippage_0_10",0.10)):
+        trades=simulate(bid,ask,signals,slippage=slip,flat_time_et="16:00",daily_loss_limit_r=2.0,
+                        events=events,event_blackout_minutes=15,include_inferred_events=True)
         scenarios[name]=metrics(trades)
         if name=="base": trades.to_csv(output.with_suffix(".trades.csv"),index=False)
     report={"status":"COMPLETED","strategy":"M15 EMA20/EMA50 crossover, ATR14 stop 1.5x, target 2R",
             "execution":"next M1 open; long Ask/Bid, short Bid/Ask; SL-first; no synthetic bars",
-            "filters":"New York London/NY killzones; max 2 entries per NY day; one open position; flatten at 16:00 ET; stop new entries after daily realized loss reaches -2R",
-            "risk_model":"0.5% nominal risk per trade; results reported in R, no account compounding",
+            "filters":"New York London/NY killzones; max 2 entries per NY day; one open position; flatten at 16:00 ET; enforce -2R daily realized+open loss limit; event blackout +/-15m when calendar supplied",
+            "risk_model":"R-normalized results; 0.5% is a nominal research assumption only and is not used for position sizing; no account-return or compounding claim",
             "dataset":{"start":manifest.get("start"),"end_exclusive":manifest.get("end_exclusive"),
                        "bundle_status":manifest.get("status"),"bid_rows":len(bid),"ask_rows":len(ask)},
-            "news_blackout":{"applied":bool(events_path),"events_file":str(events_path) if events_path else None,
-                             "event_counts_by_type":event_counts,
-                             "minutes_each_side":news_blackout_minutes,
-                             "policy":"blocks new entries only; existing positions are not forcibly flattened"},
+            "event_calendar":{"path":str(event_calendar) if event_calendar else None,
+                              "event_count":len(events) if events is not None else 0,
+                              "blackout_minutes":15 if events is not None else None,
+                              "includes_inferred_fomc_times":True if events is not None else None},
             "scenarios":scenarios,
             "limitations":["One-year sample only; not sufficient to establish robust edge.",
-                           "Existing positions are not forcibly flattened for news events.",
-                           "Commissions and broker-specific slippage are not calibrated.",
+                           "No economic-news blackout is applied when --event-calendar is omitted; inferred FOMC timestamps require sensitivity testing.",
+                           "No commissions or broker-specific slippage calibration.",
                            "EMA crossover is a baseline comparator, not an ICT setup.",
                            "risk_fraction is not used to calculate contract quantity or account returns."]}
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -375,7 +345,6 @@ def run_backtest(bundle:Path, output:Path, events_path:Path|None=None, news_blac
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--bundle",type=Path,required=True); p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--events",type=Path,default=None)
-    p.add_argument("--news-blackout-minutes",type=float,default=15)
-    a=p.parse_args(); result=run_backtest(a.bundle,a.output,a.events,a.news_blackout_minutes); print(json.dumps(result,indent=2,allow_nan=False))
+    p.add_argument("--event-calendar",type=Path,default=None)
+    a=p.parse_args(); result=run_backtest(a.bundle,a.output,a.event_calendar); print(json.dumps(result,indent=2,allow_nan=False))
 if __name__=="__main__": main()
