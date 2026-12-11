@@ -29,3 +29,20 @@ MN1 support has been added to `scripts/download_xauusd.py::resample_side` on bra
 
 ## Safety
 Changes stay on a research branch. Do not modify raw M1 bytes, do not create a duplicate archive, do not incur paid storage/compute, and do not merge to `main` without explicit approval.
+
+
+## Live archive audit update — 2026-12-11
+
+The previous statement above that the archive was not mounted in the available execution environment is superseded for the current 10Y/21M work. The raw archive is now independently verified in GitHub and Kaggle:
+
+- GitHub research branch: 566 M1 files, 283 months (2003-05..2026-11), 1,141,732,660 bytes; 283 manifest rows, all QC=PASS, names and sizes reconcile.
+- Kaggle dataset `kbpl751/xauusd-historical-archive-20261210`: 697 source files / 1,254,594,690 bytes, plus its 112,713-byte transfer manifest. A private Kaggle CPU run previously verified all 697 source-file SHA-256 values, with zero missing/extra/size/hash mismatches. The live listing contains 698 entries including the manifest.
+- The 10Y research window (2016-12..2026-11) has 195 missing expected-open M1 minutes across 81 runs. The nested 21M window (2025-03..2026-11) has zero missing expected-open M1 minutes. Do not synthesize missing minutes; incomplete bars remain quarantined.
+- Two partial December 2026 M1 files are outside both research windows and are excluded.
+- The existing full-history Kaggle output contains M5/M15/H1/H4/D1/W1, but not MN1; its 6,758 incomplete bars are not blanket-PASS. Use completeness flags.
+
+A new private, CPU-only, internet-disabled Kaggle kernel is currently running the 120-month flat builder (including MN1) and the EMA baseline separately for 10Y and the nested 21M window. Its outputs are not certified until the run completes and the output hashes/read-back are checked. The full 283-month derived build remains a separate future step.
+
+The earlier 112/120 and 20/21 backtest reports use the retired monthly-tarball layout and are superseded; do not treat their metrics as current full-archive results. Use `scripts/backtest_xauusd_range.py` with `data/output/xauusd_all/` instead of the retired archive-union runner.
+
+See the [current archive storage/readiness audit](../reports/storage/xauusd_archive_current_state_2026-12-11.md) and its [draft PR #22](https://github.com/saeid751/xauusd-research-backtest/pull/22). Raw data remains on the research branch; `main` is unchanged and no merge has occurred.
