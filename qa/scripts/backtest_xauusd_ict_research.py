@@ -504,11 +504,7 @@ def run_research(
             scenario["period_metrics"] = _split_metrics(t)
             stress[name][cost_name] = scenario
         if include_source_spread:
-            for cost_name, cost in (
-                ("source_bid_ask", 0.0),
-                ("source_bid_ask_slippage_0_05", 0.05),
-                ("source_bid_ask_slippage_0_10", 0.10),
-            ):
+            for cost_name, cost in (("source_bid_ask", 0.0),):
                 t = simulate(
                     bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=target_r,
                     max_trades_per_day=2, slippage=cost, flat_time_et="16:00",
