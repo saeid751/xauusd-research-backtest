@@ -9,14 +9,19 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
+import os
+import platform
 import re
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from market_sessions import session_open_minute_series
+from market_sessions import CALENDAR_DIR, session_open_minute_series
 
 FILE_RE = re.compile(r"^XAUUSD_(\d{4}-\d{2})_M1_(BID|ASK)\.csv$")
 OHLC = ["open", "high", "low", "close"]
@@ -155,13 +160,34 @@ def write_parquet_atomic(frame: pd.DataFrame, path: Path, overwrite: bool):
 
 
 def build(source_dir: Path, start_month: str, end_month_exclusive: str,
-          output_dir: Path | None = None, overwrite: bool = False):
+          output_dir: Path | None = None, overwrite: bool = False,
+          source_commit: str | None = None):
     source_dir = source_dir.resolve()
     output_dir = (output_dir or source_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     months = month_starts(start_month, end_month_exclusive)
     inventory, _expected_months, extra_months = source_inventory(source_dir, months)
+    try:
+        detected_commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[1],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        detected_commit = None
+    package_versions = {}
+    for package in ("pandas", "numpy", "pyarrow"):
+        try:
+            package_versions[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            package_versions[package] = None
     manifest = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source_commit": source_commit or os.environ.get("GITHUB_SHA") or detected_commit,
+        "builder_sha256": sha256_file(Path(__file__).resolve()),
+        "calendar_sha256": {
+            path.name: sha256_file(path) for path in sorted(CALENDAR_DIR.glob("*.json"))
+        },
+        "runtime": {"python": platform.python_version(), **package_versions},
         "instrument": "XAUUSD", "source_dir": str(source_dir),
         "output_dir": str(output_dir), "start_month": start_month,
         "end_month_exclusive": end_month_exclusive,
@@ -302,9 +328,11 @@ def main():
     parser.add_argument("--end-month-exclusive", required=True, help="exclusive YYYY-MM")
     parser.add_argument("--overwrite", action="store_true",
                         help="explicitly replace existing derived Parquet outputs")
+    parser.add_argument("--source-commit", default=None,
+                        help="source Git commit SHA to record in the manifest")
     args = parser.parse_args()
     result = build(args.source_dir, args.start_month, args.end_month_exclusive,
-                   args.output_dir, args.overwrite)
+                   args.output_dir, args.overwrite, args.source_commit)
     print(json.dumps({k: result[k] for k in (
         "status", "months_expected", "source_file_count", "output_file_count",
         "missing_source_files", "errors"
