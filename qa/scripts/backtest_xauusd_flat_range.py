@@ -112,12 +112,29 @@ def load_event_calendar(csv_path: Path, metadata_path: Path, months: list[str]):
     if unresolved_pages:
         raise ValueError(f"event calendar has unresolved source pages: {len(unresolved_pages)}")
 
-    expected = set(months)
-    for event_type in ("NFP", "CPI"):
-        actual = set(events.loc[events["event_type"] == event_type, "timestamp_utc"].dt.strftime("%Y-%m"))
-        missing = sorted(expected - actual)
-        if missing:
-            raise ValueError(f"{event_type} calendar missing months: {missing}")
+    coverage = meta.get("bls_month_coverage")
+    if coverage:
+        by_type = coverage.get("by_type", {})
+        for event_type in ("NFP", "CPI"):
+            item = by_type.get(event_type)
+            if not item:
+                raise ValueError(f"event metadata missing BLS coverage for {event_type}")
+            unexplained = item.get("unexplained_missing_reference_months", [])
+            duplicates = item.get("duplicate_reference_months", [])
+            unexpected = item.get("unexpected_reference_months", [])
+            if unexplained or duplicates or unexpected:
+                raise ValueError(
+                    f"{event_type} reference-period coverage invalid: "
+                    f"unexplained_missing={unexplained}, duplicates={duplicates}, unexpected={unexpected}"
+                )
+    else:
+        # Backward-compatible validation for small synthetic test calendars.
+        expected = set(months)
+        for event_type in ("NFP", "CPI"):
+            actual = set(events.loc[events["event_type"] == event_type, "timestamp_utc"].dt.strftime("%Y-%m"))
+            missing = sorted(expected - actual)
+            if missing:
+                raise ValueError(f"{event_type} calendar missing months: {missing}")
     return events, meta
 
 
