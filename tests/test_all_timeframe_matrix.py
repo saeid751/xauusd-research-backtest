@@ -18,7 +18,7 @@ class AllTimeframeMatrixTests(unittest.TestCase):
     def _fixture(self):
         # Crosses the US spring DST transition and spans multiple UTC weeks.
         start = pd.Timestamp("2025-03-07T00:00:00Z")
-        end = pd.Timestamp("2025-03-19T00:00:00Z")
+        end = pd.Timestamp("2025-04-04T00:00:00Z")
         expected = session_open_minute_series(start, end)
         index = expected.index[expected.eq(1)]
         n = len(index)
@@ -35,9 +35,9 @@ class AllTimeframeMatrixTests(unittest.TestCase):
 
     def test_all_timeframes_for_bid_and_ask(self):
         frame, closure_ts, expected_open_rows = self._fixture()
-        required = {"M1", "M5", "M15", "H1", "H4", "D1", "W1"}
+        required = {"M1", "M5", "M15", "H1", "H4", "D1", "W1", "MN1"}
         rules = {"M5": "5min", "M15": "15min", "H1": "1h",
-                 "H4": "4h", "D1": "1D", "W1": "W-MON"}
+                 "H4": "4h", "D1": "1D", "W1": "W-MON", "MN1": "MS"}
         for side in ("bid", "ask"):
             with self.subTest(side=side), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
@@ -70,6 +70,15 @@ class AllTimeframeMatrixTests(unittest.TestCase):
                         self.assertEqual(outputs[tf]["complete_bars"] + outputs[tf]["incomplete_bars"], len(out))
     
                 self.assertGreater(len(bars["W1"]), 1)
+                monthly = bars["MN1"]
+                self.assertEqual(list(monthly.index), [
+                    pd.Timestamp("2025-03-01T00:00:00Z"),
+                    pd.Timestamp("2025-04-01T00:00:00Z"),
+                ])
+                self.assertEqual(int(monthly["source_m1_count"].sum()), expected_open_rows)
+                self.assertTrue((monthly["expected_m1_count"] > monthly["source_m1_count"]).all())
+                self.assertFalse(monthly["is_complete"].any())  # both edge months are partial in this fixture
+                self.assertEqual(outputs["MN1"]["complete_bars"] + outputs["MN1"]["incomplete_bars"], 2)
 
 
 if __name__ == "__main__":
