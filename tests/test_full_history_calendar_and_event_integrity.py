@@ -59,7 +59,15 @@ def test_full_history_event_calendar_integrity_and_bls_coverage() -> None:
 
 
 def test_documented_dukascopy_holiday_closures_are_excluded_from_session_calendar() -> None:
-    from market_sessions import is_expected_regular_closure, session_open_minute_series
+    import importlib
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    import market_sessions
+
+    market_sessions = importlib.reload(market_sessions)
+    is_expected_regular_closure = market_sessions.is_expected_regular_closure
+    session_open_minute_series = market_sessions.session_open_minute_series
 
     overrides_path = ROOT / "data/calendar/xauusd_documented_overrides.json"
     overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
@@ -85,7 +93,11 @@ def test_signal_specific_structural_stop_is_clamped_to_project_atr_bounds() -> N
     import sys
 
     sys.path.insert(0, str(ROOT / "qa/scripts"))
-    from backtest_xauusd_ema_baseline import resolve_risk_distance
+    import importlib
+    import backtest_xauusd_ema_baseline
+
+    backtest_xauusd_ema_baseline = importlib.reload(backtest_xauusd_ema_baseline)
+    resolve_risk_distance = backtest_xauusd_ema_baseline.resolve_risk_distance
 
     risk, source, reference = resolve_risk_distance(2000.0, 1, 10.0, 1990.0)
     assert risk == 10.0
@@ -115,7 +127,11 @@ def test_simulator_uses_signal_stop_price_and_preserves_atr_fallback() -> None:
     import sys
 
     sys.path.insert(0, str(ROOT / "qa/scripts"))
-    from backtest_xauusd_ema_baseline import simulate
+    import importlib
+    import backtest_xauusd_ema_baseline
+
+    backtest_xauusd_ema_baseline = importlib.reload(backtest_xauusd_ema_baseline)
+    simulate = backtest_xauusd_ema_baseline.simulate
 
     index = pd.date_range("2025-01-06T12:00:00Z", periods=6, freq="min")
     bid = pd.DataFrame(
