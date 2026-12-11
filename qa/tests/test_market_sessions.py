@@ -99,14 +99,14 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertEqual(is_expected_regular_closure(start, end),
                          "cme-metals-thanksgiving-2014-friday-early-close")
 
-    def test_documented_2015_dukascopy_thanksgiving_early_close_preserves_final_bar(self):
+    def test_documented_2015_dukascopy_thanksgiving_boundary_print_is_excluded(self):
+        boundary = pd.Timestamp("2015-11-27T18:45:00Z")
         expected = session_open_minute_series(
-            pd.Timestamp("2015-11-27T18:45:00Z"),
-            pd.Timestamp("2015-11-27T22:00:00Z"))
-        self.assertEqual(int(expected.sum()), 1)
-        self.assertEqual(int(expected.loc["2015-11-27T18:45:00Z"]), 1)
-        self.assertEqual(int(expected.loc["2015-11-27T18:46:00Z"]), 0)
-        self.assertFalse(is_documented_closed_minute(pd.Timestamp("2015-11-27T18:45:00Z")))
+            boundary, pd.Timestamp("2015-11-27T22:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
+        self.assertEqual(int(expected.loc[boundary]), 0)
+        self.assertTrue(is_documented_closed_minute(boundary))
+        self.assertTrue(is_provider_break_boundary_minute(boundary))
         self.assertTrue(is_documented_closed_minute(pd.Timestamp("2015-11-27T18:46:00Z")))
 
     def test_documented_2016_dukascopy_thanksgiving_early_close(self):
