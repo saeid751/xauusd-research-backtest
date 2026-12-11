@@ -202,10 +202,11 @@ def run_range(
     output_dir.mkdir(parents=True, exist_ok=True)
     scenario_results: dict[str, Any] = {}
     trade_files: dict[str, str] = {}
-    for case_name, blackout_minutes, include_inferred, slippage_cases in (
-        ("all_events_15m", 15, True, SLIPPAGE_CASES),
-        ("explicit_only_15m", 15, False, (("slippage_0_10", 0.10),)),
-        ("all_events_30m", 30, True, (("slippage_0_10", 0.10),)),
+    for case_name, blackout_minutes, include_inferred, slippage_cases, zero_spread in (
+        ("zero_spread_all_events_15m", 15, True, SLIPPAGE_CASES, True),
+        ("source_bid_ask_all_events_15m", 15, True, SLIPPAGE_CASES, False),
+        ("zero_spread_explicit_only_15m", 15, False, (("slippage_0_10", 0.10),), True),
+        ("zero_spread_all_events_30m", 30, True, (("slippage_0_10", 0.10),), True),
     ):
         scenario_results[case_name] = {}
         for slip_name, slip in slippage_cases:
@@ -222,20 +223,34 @@ def run_range(
                 event_blackout_minutes=blackout_minutes,
                 include_inferred_events=include_inferred,
                 session_close_mask=session_close_mask,
+                zero_spread=zero_spread,
             )
             trades = annotate_gap_exposure(trades, missing)
             full_metrics = metrics(trades)
             gap_free = trades.loc[~trades["gap_exposed"]]
             gap_exposed = trades.loc[trades["gap_exposed"]]
+            full_metrics["zero_spread"] = bool(zero_spread)
             full_metrics["gap_exposed_trades"] = int(len(gap_exposed))
             full_metrics["gap_exposed_missing_minutes"] = int(trades["gap_exposed_missing_minutes"].sum())
             full_metrics["gap_free_metrics"] = metrics(gap_free)
             full_metrics["gap_exposed_metrics"] = metrics(gap_exposed)
             scenario_results[case_name][slip_name] = full_metrics
-            if case_name == "all_events_15m" and slip_name in {"base", "slippage_0_10", "slippage_0_20"}:
-                trade_path = output_dir / f"{label}_trades_{slip_name}.csv"
+            if case_name == "zero_spread_all_events_15m" and slip_name in {"base", "slippage_0_10", "slippage_0_20"}:
+                trade_path = output_dir / f"{label}_trades_zero_spread_{slip_name}.csv"
                 trades.to_csv(trade_path, index=False)
-                trade_files[slip_name] = trade_path.name
+                trade_files[f"zero_spread_{slip_name}"] = trade_path.name
+            if case_name == "source_bid_ask_all_events_15m" and slip_name == "base":
+                trade_path = output_dir / f"{label}_trades_source_bid_ask_base.csv"
+                trades.to_csv(trade_path, index=False)
+                trade_files["source_bid_ask_base"] = trade_path.name
+
+    source_spread = (ask["close"].astype(float) - bid["close"].astype(float)).clip(lower=0)
+    source_spread_stats = {
+        "mean": float(source_spread.mean()),
+        "median": float(source_spread.median()),
+        "p95": float(source_spread.quantile(0.95)),
+        "max": float(source_spread.max()),
+    }
 
     report = {
         "status": ("COMPLETED_R_MULTIPLE_BASELINE_WITH_GAPS_QUARANTINED"
@@ -254,6 +269,12 @@ def run_range(
             "event_blackout": "NFP/CPI/FOMC +/-15 minutes (primary), with explicit-only and +/-30m sensitivities",
         },
         "risk_model": "R-multiples only; 0.5% nominal risk is not applied to position sizing or account-equity returns",
+        "execution_spread_assumption": {
+            "primary": "zero_spread_midpoint (user-stated LiteFinance spread assumption)",
+            "sensitivity": "source_bid_ask (Dukascopy variable spread preserved once)",
+            "commission": "not modeled; broker commission rate was not supplied",
+            "source_spread_stats_price_units": source_spread_stats,
+        },
         "dataset": {
             "bid_rows": int(len(bid)),
             "ask_rows": int(len(ask)),
