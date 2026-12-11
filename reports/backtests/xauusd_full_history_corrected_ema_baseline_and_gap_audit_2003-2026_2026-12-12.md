@@ -139,3 +139,11 @@ With the source variable BID/ASK spread preserved once (no double-counting), the
 - `tests/test_ict_signal_generation.py`: **7/7 direct synthetic tests PASS** in Deepnote, including FVG retest timing, liquidity sweep, post-sweep MSS, OB retest, combination timing, completed-H1 bias, and dropping partial M15 bars without filling.
 - The ICT research runner passes `py_compile`.
 - Tests were executed by directly calling their test functions with Python `runpy`; `pytest` is not installed in Deepnote and no package was installed. GitHub Actions remains unverified because jobs had no steps/logs.
+
+
+## 9. Research protocol and next-run preparation
+
+- Added `docs/XAUUSD_ICT_RESEARCH_PROTOCOL.md` to freeze the v1 signal definitions, execution assumptions, splits, and approval gates before full-history strategy execution.
+- Updated the MTF build block to audit the raw BID/ASK timestamps around the four 2012-2015 holiday overrides, verify each closure is excluded from expected-open minutes, and record the last raw row before and first raw row after each window in the output manifest.
+- Prepared three Kaggle executions using the updated project files: MTF rebuild v2, EMA baseline rerun with corrected calendar, and the 9-candidate ICT run. All outer kernel scripts and embedded run-source strings pass AST syntax checks.
+- The currently running MTF version 1 predates the holiday patch and is not final. It remains RUNNING with no output files at the latest status poll. The prepared v2, baseline v2, and ICT kernels have not been started to avoid competing for the single available Kaggle session.
