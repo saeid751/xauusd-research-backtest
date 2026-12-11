@@ -6,6 +6,7 @@ from scripts.build_us_high_impact_event_calendar import (
     extract_minutes_urls,
     parse_bls_schedule,
     parse_fomc_minutes,
+    parse_fomc_statement_page,
     visible_text,
     derive_related_fomc_events,
 )
