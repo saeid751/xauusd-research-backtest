@@ -1,28 +1,31 @@
-# One canonical XAUUSD archive (10-year + recovered 21-month data)
+# Unified XAUUSD M1 archive and multi-timeframe research
 
 ## Single source of truth
-All accepted monthly Bid/Ask bundles belong in exactly one durable archive:
-`data/archive/xauusd/monthly/xauusd-YYYY-MM.tar.gz`.
+The current research branch stores the historical source in one flat directory:
+`data/output/xauusd_all/`.
 
-The final archive contains exactly 120 calendar-month bundles for 2016-12 through 2026-11. The recovered 21-month range (2025-03 through 2026-11) is nested within those 120 months and is stored once, not as a second archive. The other 99 months come from the ten-year extraction/recovery source.
+The audited Git tree contains 566 monthly M1 CSVs (BID and ASK for 283 calendar months, 2003-05 through 2026-11), alongside manifests, diagnostics and retained compressed artifacts. Use the M1 BID/ASK CSVs as the only candle source. The 120-month and 21-month periods are date filters over this same history, not separate archives or separate backtests.
 
-Temporary staging/source directories may remain separate during verification. They are inputs only; backtests and durable downstream exports read the canonical archive only.
+The retired `data/archive/xauusd/monthly/` path is not canonical and must not be recreated. The older `scripts/backtest_xauusd_archive_union.py` bundle workflow expects a separate 120+21 tarball layout and is not the loader for this flat M1 archive; do not use it as-is for the current archive.
 
-## Build and backtest
-```bash
-python scripts/backtest_xauusd_archive_union.py \
-  --ten-year-source-bundles /path/to/verified-120-month-source \
-  --recovery-21m-source-bundles /path/to/verified-21-month-source \
-  --canonical-archive-dir data/archive/xauusd/monthly \
-  --output-dir reports/backtests
-```
+## Derived timeframe matrix
+Build both BID and ASK independently from the same raw M1 source:
 
-Before copying, every source bundle is verified. The 21 overlapping months are compared Bid and Ask timestamp-by-timestamp and OHLCV-by-OHLCV. Any mismatch aborts. Existing canonical files are never overwritten: an identical hash is idempotently accepted; a different hash is a hard failure. Exactly 120 monthly bundles must exist after assembly.
+- M1: original source bars, with session-open classification retained.
+- M5, M15, H1, H4, D1: UTC-aligned intraday/day aggregations.
+- W1: UTC Monday-anchored weekly bars.
+- MN1: UTC calendar-month bars, labeled at 00:00 UTC on the first day of each month (`MS`).
 
-All three backtests (10-year, 21-month slice, and combined full 10-year union) read the same canonical directory. The 21-month slice is a filtered view of that archive, not a second copy.
+Higher-timeframe OHLCV uses only expected tradable-session M1 rows. Raw closure prints remain in M1 for audit but do not contaminate research bars. Each derived bar must record `source_m1_count`, `expected_m1_count`, and `is_complete`. Partial first/last bars must remain explicitly incomplete; never forward-fill or invent missing candles.
 
-## Remote storage
-GitHub Releases remain the durable monthly object store (one immutable asset per month), while the repository contains scripts, manifests/indexes, reports, and provenance. Kaggle should mirror the same 120 monthly assets into one dataset/version. Do not create a separate Kaggle dataset for the 21-month subset. Verify SHA-256 after upload.
+## Backtest rules
+- Keep BID and ASK separate through signal generation and execution simulation; do not double-count spread.
+- A multi-timeframe strategy must use a higher-timeframe bar only after its close is confirmed. Never expose a forming H1, D1, W1 or MN1 candle to an earlier M5/M15 decision (look-ahead bias).
+- Run a single combined-history backtest over the unified source, with Dev/Validation/Lockbox date filters applied within that run. Do not concatenate overlapping 120-month and 21-month data twice.
+- Before strategy results are certified, validate all 283 months for both sides, including file/hash inventory, gaps, OHLCV, duplicates, session calendar, UTC month/year boundaries, Monday week stitching, and incomplete-bar accounting.
+
+## Current execution status
+MN1 support has been added to `scripts/download_xauusd.py::resample_side` on branch `research/add-monthly-timeframe-2026-12-11`. Synthetic regression covers the March–April 2025 month boundary and both BID/ASK output paths. Full 283-month derived-output generation and certification are still pending because the existing flat archive is not mounted in the available execution environment; no re-download was started.
 
 ## Safety
-This script performs no download, upload, deletion, or source modification. It creates the canonical archive folder only after source QC and overlap equality are established. Never merge into main without approval.
+Changes stay on a research branch. Do not modify raw M1 bytes, do not create a duplicate archive, do not incur paid storage/compute, and do not merge to `main` without explicit approval.
