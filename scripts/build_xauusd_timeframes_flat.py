@@ -146,6 +146,24 @@ def merge_weekly_parts(parts: list[pd.DataFrame], archive_first: pd.Timestamp,
     return joined
 
 
+def load_complete_bars(path: Path) -> pd.DataFrame:
+    """Load only fully covered bars; incomplete bins are never backtest inputs."""
+    frame = pd.read_parquet(path)
+    required = {"is_complete", *OHLC, "source_m1_count", "expected_m1_count"}
+    missing = required - set(frame.columns)
+    if missing:
+        raise ValueError(f"{path.name}: missing completeness fields {sorted(missing)}")
+    complete = frame.loc[frame["is_complete"].astype(bool)].copy()
+    if complete.empty:
+        return complete
+    values = complete[OHLC].to_numpy(dtype="float64")
+    if not np.isfinite(values).all() or complete[OHLC].isna().any().any():
+        raise ValueError(f"{path.name}: complete bars contain missing/non-finite OHLC")
+    if not (complete["source_m1_count"] == complete["expected_m1_count"]).all():
+        raise ValueError(f"{path.name}: complete bars have unequal source/expected counts")
+    return complete
+
+
 def write_parquet_atomic(frame: pd.DataFrame, path: Path, overwrite: bool):
     if path.exists() and not overwrite:
         raise FileExistsError(f"refusing to overwrite existing output: {path}")
@@ -158,6 +176,19 @@ def write_parquet_atomic(frame: pd.DataFrame, path: Path, overwrite: bool):
     if not check["source_m1_count"].equals(frame["source_m1_count"]):
         tmp.unlink(missing_ok=True)
         raise IOError(f"Parquet source-count read-back mismatch: {path.name}")
+    complete = check["is_complete"].astype(bool)
+    if (check["source_m1_count"] > check["expected_m1_count"]).any():
+        tmp.unlink(missing_ok=True)
+        raise IOError(f"Parquet source count exceeds expected count: {path.name}")
+    if complete.any():
+        values = check.loc[complete, OHLC].to_numpy(dtype="float64")
+        if not np.isfinite(values).all():
+            tmp.unlink(missing_ok=True)
+            raise IOError(f"Parquet complete bars contain non-finite OHLC: {path.name}")
+        if not (check.loc[complete, "source_m1_count"] ==
+                check.loc[complete, "expected_m1_count"]).all():
+            tmp.unlink(missing_ok=True)
+            raise IOError(f"Parquet completeness flag contradicts counts: {path.name}")
     tmp.replace(path)
 
 
@@ -306,10 +337,35 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                         "expected_m1_count": int(group["expected_m1_count"].sum()),
                     })
 
-    manifest["status"] = (
-        "PASS" if not manifest["missing_source_files"] and not manifest["errors"]
-        else "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD"
+    total_complete_bars = sum(int(item["complete_bars"]) for item in manifest["outputs"])
+    total_incomplete_bars = sum(int(item["incomplete_bars"]) for item in manifest["outputs"])
+    total_output_bars = total_complete_bars + total_incomplete_bars
+    manifest["total_complete_bars"] = total_complete_bars
+    manifest["total_incomplete_bars"] = total_incomplete_bars
+    manifest["total_output_bars"] = total_output_bars
+    manifest["complete_bar_ratio"] = (
+        total_complete_bars / total_output_bars if total_output_bars else 0.0
     )
+    manifest["bar_eligibility_policy"] = (
+        "Only rows with is_complete=true may be used for indicators, signals, "
+        "entries or exits. Incomplete rows remain diagnostic records and must "
+        "never be forward-filled or synthesized."
+    )
+    manifest["timeframe_anchors_utc"] = {
+        "M5": "UTC 5-minute boundaries",
+        "M15": "UTC 15-minute boundaries",
+        "H1": "UTC hour boundaries",
+        "H4": "UTC 00:00-anchored 4-hour boundaries",
+        "D1": "UTC calendar day",
+        "W1": "Monday 00:00 UTC; stitched across month boundaries",
+        "MN1": "UTC calendar month",
+    }
+    if manifest["missing_source_files"] or manifest["errors"]:
+        manifest["status"] = "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD"
+    elif total_incomplete_bars:
+        manifest["status"] = "PASS_WITH_INCOMPLETE_BARS"
+    else:
+        manifest["status"] = "PASS"
     manifest["source_file_count"] = len([
         r for m in manifest["months"] for r in m["sides"].values()
         if r.get("status") == "PASS"
@@ -339,7 +395,7 @@ def main():
         "status", "months_expected", "source_file_count", "output_file_count",
         "missing_source_files", "errors"
     )}, ensure_ascii=False, indent=2))
-    return 0 if result["status"] == "PASS" else 2
+    return 0 if result["status"] in ("PASS", "PASS_WITH_INCOMPLETE_BARS") else 2
 
 
 if __name__ == "__main__":
