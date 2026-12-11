@@ -70,7 +70,7 @@ Evidence:
 - The runner verifies the event CSV against its metadata SHA-256.
 - The runner now verifies raw BID/ASK files against the Kaggle transfer manifest (sizes and SHA where present) and against the canonical GitHub archive manifest (SHA-256, size, row count, first and last UTC timestamps) for all 566 files.
 - Deepnote test run `df50694b-4341-454d-b5c5-71fd8b1c96e9`: 78 QA tests and 6 root timeframe tests passed.
-- GitHub Actions still cannot provide a CI result: the available run attempts failed before any job steps were created, consistent with the account's spending/billing limit. This is an execution-platform blocker, not a failing test result. The tests above were run directly in Deepnote.
+- GitHub Actions still cannot provide a CI result: run #801 (ID `48872599584`) created two matrix jobs but both failed with empty step arrays, before any checkout/install/test step ran. This matches the account's spending/billing limit and is an execution-platform blocker, not a failing test result. The tests above were run directly in Deepnote. [Inspect GitHub Actions run](https://github.com/saeid751/xauusd-research-backtest/actions/runs/48872599584).
 
 ### Kaggle full-history execution (2026-12-11)
 
