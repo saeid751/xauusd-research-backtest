@@ -24,7 +24,7 @@ reports/data_quality/
 logs/
 ```
 
-`data/raw/dukascopy/`, `data/processed/`, cache, quarantine and logs are local/runner working data and are Git-ignored. The separate `data/xauusd/` directory in the Git tree contains only small documentation, status files and indexes; it is not a second raw-data destination.
+`data/raw/dukascopy/`, `data/processed/`, cache, quarantine and logs are transient local/runner staging only and are Git-ignored. The only committed candle-history directory is `data/output/xauusd_all/`. `data/calendar/` contains session-calendar configuration, not candles. Documentation and QA evidence belong under `docs/` and `reports/`; do not create another durable candle-data directory.
 
 ## Current durable historical archive
 - The current unified historical M1 source on the research branch is `data/output/xauusd_all/`.
@@ -33,6 +33,8 @@ logs/
 - Do not use the retired `data/archive/xauusd/monthly/` path. It was removed because it contained placeholders, not a valid canonical archive.
 - Preserve source M1 files byte-for-byte. Derive research timeframes from this one M1 source and record source/output hashes and coverage in reports.
 - Any GitHub Release or Kaggle mirror is a secondary copy only; it must mirror the same source files and be hash-verified before it is treated as available.
+- The canonical flat directory currently inventories 697 files (566 completed-month M1 BID/ASK CSVs for 283 months, two explicitly partial December 2026 M1 files, archive bundles, and manifests/QA indexes). The completed source window is 2003-05 through 2026-11; partial December data is excluded from full-month research windows.
+- Derived M5/M15/H1/H4/D1/W1/MN1 BID and ASK Parquet files must be built from the canonical M1 source and written flat into `data/output/xauusd_all/`. The 120-month and 21-month research windows are filters over the same full-history source, not separate archives.
 
 ## Resume and no-redownload rules
 1. Before any network extraction, the workflow checks whether the exact month/range Release already exists.
