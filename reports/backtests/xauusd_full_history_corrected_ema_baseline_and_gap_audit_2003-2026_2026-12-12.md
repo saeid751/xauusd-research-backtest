@@ -164,3 +164,36 @@ With the source variable BID/ASK spread preserved once (no double-counting), the
 - Added a regression test for M5 and MN1 filenames plus rejection of an ASK filename passed as BID input.
 - Synced the updated builder and test file into Deepnote and executed the full-history integrity test functions: **6/6 PASS**.
 - The corrected full-history MTF Kaggle kernel remains RUNNING; the latest status poll returned no output files yet.
+
+
+## Corrected-calendar full-history EMA rerun — 2026-12-12
+
+**Execution status:** `COMPLETED_R_MULTIPLE_BASELINE_WITH_GAPS_QUARANTINED` (Kaggle kernel session `COMPLETE`). This is a diagnostic EMA comparator only; it is not an ICT result and does not establish or reject an ICT edge.
+
+### Provenance and input verification
+- Research interval: `2003-05-05 00:01 UTC` through `2026-12-01 00:00 UTC` exclusive; 283 complete calendar months (May 2003–November 2026).
+- Raw inputs: 566 M1 BID/ASK CSVs, 1,141,736,660 bytes. Kaggle transfer-manifest verification and GitHub source-manifest verification both returned `PASS`; all 566 files were SHA-256 checked against the source manifest, including size, row count, and first/last timestamp.
+- GitHub source-manifest SHA-256: `931116e97e9efc6c051fcafdc77d02f51850ef7571fe09950d5e0fae023f430c`.
+- Event calendar: 885 events; status `PASS_WITH_INFERRED_FOMC_TIMES`. FOMC times include inferred timestamps and therefore remain a documented sensitivity/limitation. Event CSV SHA-256: `a752ae8e10e4c347eb9fee148076be90977da281c8d9464ce3038d41e53f5e12`.
+
+### Main 15-minute EMA results
+| Execution scenario | Trades | Expectancy (R/trade) | Profit factor | Net R | Max drawdown (R) | Gap-exposed trades / missing minutes |
+|---|---:|---:|---:|---:|---:|---:|
+| Zero-spread midpoint, no added slippage | 3,109 | -0.02805 | 0.95704 | -87.21 | -150.79 | 2 / 247 |
+| Source BID/ASK, no added slippage | 3,152 | -0.20960 | 0.70830 | -660.67 | -681.67 | 1 / 67 |
+
+### Cost and event-window sensitivity
+- Zero-spread midpoint slippage: expectancy declined from `-0.07695R` at 0.05 price units to `-0.12776R` at 0.10, `-0.18040R` at 0.15, and `-0.21650R` at 0.20. Corresponding profit factors were 0.88603, 0.81721, 0.75086, and 0.70876.
+- Source BID/ASK slippage: expectancy was `-0.25198R` at 0.05, `-0.29403R` at 0.10, `-0.33661R` at 0.15, and `-0.37866R` at 0.20. Corresponding profit factors were 0.65967, 0.61477, 0.57209, and 0.53174.
+- A 30-minute event blackout with 0.10 slippage produced 3,083 trades, expectancy `-0.13106R`, PF 0.81303, net -404.06R, and max drawdown -425.75R.
+- Gap-exposed trades are separately identified; no missing candles were synthesized or forward-filled. Gap-free metrics are present in the machine-readable report.
+
+### Output artifacts and integrity
+- Machine-readable report: `xauusd_full_history_2003-05_to_2026-11_corrected_ema_baseline.json` — 320,837 bytes; SHA-256 `5aee6a891b3bdf279a280df90341c04d11e1593b5dac84a3328bb6f7782c62de`.
+- Zero-spread base trade ledger: 848,923 bytes; SHA-256 `43cc0b68fe32eca9f524e2c4c785000d2254fbb374ea858bb76113d6d253027a`.
+- Source BID/ASK base trade ledger: 833,360 bytes; SHA-256 `50448d6b12cadb4fa2a08d5990df46dd1e1f8437d25b642189cee97894764d18`.
+- Zero-spread 0.10 slippage ledger: 864,375 bytes; SHA-256 `4a56a37b36d0521da791ef2a9f4433d06232c27139700a321f02af5b615cc04e`.
+- Zero-spread 0.20 slippage ledger: 863,756 bytes; SHA-256 `4caede1864c7664e35c80aa902dda3ff5929578b57db1ce261754ff937a30023`.
+
+### Interpretation and remaining gates
+The EMA baseline remains negative under the user's zero-spread assumption and is substantially worse under the source BID/ASK quote stream; added slippage worsens both. This is useful as a control and execution-cost diagnostic only. It is not evidence about the nine pre-registered ICT candidates. Bootstrap confidence intervals, DSR, PBO, WFE, 1R/3R targets, and the full ICT candidate run remain required before any strategy approval. The corrected-calendar MTF build was still `RUNNING` with no output files at the latest poll; it has not been accepted as complete.
