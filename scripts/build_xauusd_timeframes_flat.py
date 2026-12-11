@@ -161,7 +161,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
         "end_month_exclusive": end_month_exclusive,
         "timeframes": list(TIMEFRAMES), "sides": ["BID", "ASK"],
         "months_expected": len(months), "months": [], "outputs": [],
-        "missing_source_files": [], "extra_source_months": extra_months,
+        "missing_source_files": [], "out_of_range_source_months_ignored": extra_months,
         "errors": [], "status": "RUNNING",
     }
     weekly_parts = {"BID": [], "ASK": []}
@@ -254,7 +254,6 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
 
     manifest["status"] = (
         "PASS" if not manifest["missing_source_files"] and not manifest["errors"]
-        and not manifest["extra_source_months"]
         else "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD"
     )
     manifest["source_file_count"] = len([
