@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
+import unittest
 from pathlib import Path
 
 import numpy as np
@@ -18,25 +20,6 @@ import backtest_xauusd_flat_range as runner
 from market_sessions import session_open_minute_series
 
 
-def test_flat_runner_imports_corrected_qa_engine():
-    assert "qa" in str(runner.make_signals.__code__.co_filename).replace("\\", "/")
-
-
-def test_gap_runs_groups_consecutive_missing_minutes():
-    idx = pd.DatetimeIndex([
-        "2025-01-02T12:00:00Z",
-        "2025-01-02T12:01:00Z",
-        "2025-01-02T12:04:00Z",
-    ])
-    runs = runner.gap_runs(idx)
-    assert runs == [
-        {"start_utc": "2025-01-02T12:00:00+00:00",
-         "end_utc": "2025-01-02T12:01:00+00:00", "minutes": 2},
-        {"start_utc": "2025-01-02T12:04:00+00:00",
-         "end_utc": "2025-01-02T12:04:00+00:00", "minutes": 1},
-    ]
-
-
 def _write_m1(path: Path, index: pd.DatetimeIndex, offset: float = 0.0):
     n = len(index)
     base = 2000.0 + offset
@@ -51,49 +34,73 @@ def _write_m1(path: Path, index: pd.DatetimeIndex, offset: float = 0.0):
     frame.to_csv(path, index=False)
 
 
-def test_flat_range_runner_end_to_end_with_certified_event_calendar(tmp_path):
-    data_dir = tmp_path / "raw"
-    out_dir = tmp_path / "out"
-    data_dir.mkdir()
-    start = pd.Timestamp("2025-01-01T00:00:00Z")
-    end = pd.Timestamp("2025-02-01T00:00:00Z")
-    expected = session_open_minute_series(start, end)
-    idx = expected.loc[expected.astype(bool)].index
-    assert len(idx) > 10_000
+class FlatArchiveBacktestRunnerTests(unittest.TestCase):
+    def test_imports_corrected_qa_engine(self):
+        self.assertIn("qa", str(runner.make_signals.__code__.co_filename).replace("\\", "/"))
 
-    _write_m1(data_dir / "XAUUSD_2025-01_M1_BID.csv", idx, 0.0)
-    _write_m1(data_dir / "XAUUSD_2025-01_M1_ASK.csv", idx, 0.20)
+    def test_gap_runs_groups_consecutive_missing_minutes(self):
+        idx = pd.DatetimeIndex([
+            "2025-01-02T12:00:00Z",
+            "2025-01-02T12:01:00Z",
+            "2025-01-02T12:04:00Z",
+        ])
+        runs = runner.gap_runs(idx)
+        self.assertEqual(runs, [
+            {"start_utc": "2025-01-02T12:00:00+00:00",
+             "end_utc": "2025-01-02T12:01:00+00:00", "minutes": 2},
+            {"start_utc": "2025-01-02T12:04:00+00:00",
+             "end_utc": "2025-01-02T12:04:00+00:00", "minutes": 1},
+        ])
 
-    events = pd.DataFrame([
-        {"event_type": "NFP", "timestamp_utc": "2025-01-10T13:30:00Z", "time_status": "EXPLICIT_BLS_TIME"},
-        {"event_type": "CPI", "timestamp_utc": "2025-01-15T13:30:00Z", "time_status": "EXPLICIT_BLS_TIME"},
-        {"event_type": "FOMC_STATEMENT", "timestamp_utc": "2025-01-29T19:00:00Z", "time_status": "EXPLICIT_MINUTES_RELEASE_TIME"},
-    ])
-    event_csv = tmp_path / "events.csv"
-    events.to_csv(event_csv, index=False)
-    event_meta = tmp_path / "events.meta.json"
-    event_meta.write_text(json.dumps({
-        "status": "PASS",
-        "unresolved": [],
-        "counts_by_type": {"NFP": 1, "CPI": 1, "FOMC_STATEMENT": 1},
-        "counts_by_time_status": {"EXPLICIT_BLS_TIME": 2, "EXPLICIT_MINUTES_RELEASE_TIME": 1},
-    }), encoding="utf-8")
+    def test_flat_range_runner_end_to_end_with_certified_event_calendar(self):
+        with tempfile.TemporaryDirectory(prefix="xauusd-flat-runner-test-") as tmp:
+            tmp_path = Path(tmp)
+            data_dir = tmp_path / "raw"
+            out_dir = tmp_path / "out"
+            data_dir.mkdir()
+            start = pd.Timestamp("2025-01-01T00:00:00Z")
+            end = pd.Timestamp("2025-02-01T00:00:00Z")
+            expected = session_open_minute_series(start, end)
+            idx = expected.loc[expected.astype(bool)].index
+            self.assertGreater(len(idx), 10_000)
 
-    report = runner.run_range(
-        data_dir=data_dir,
-        start="2025-01-01T00:00:00Z",
-        end_exclusive="2025-02-01T00:00:00Z",
-        event_calendar=event_csv,
-        event_metadata=event_meta,
-        output_dir=out_dir,
-        label="test_2025_01",
-    )
+            _write_m1(data_dir / "XAUUSD_2025-01_M1_BID.csv", idx, 0.0)
+            _write_m1(data_dir / "XAUUSD_2025-01_M1_ASK.csv", idx, 0.20)
 
-    assert report["status"] == "COMPLETED_R_MULTIPLE_BASELINE"
-    assert report["dataset"]["expected_open_m1_coverage"]["missing_expected_open_minutes"] == 0
-    assert report["event_calendar"]["status"] == "PASS"
-    assert report["parameters"]["risk_fraction_applied"] is False
-    assert (out_dir / "test_2025_01_corrected_ema_baseline.json").is_file()
-    assert (out_dir / "test_2025_01_trades_base.csv").is_file()
-    assert (out_dir / "test_2025_01_trades_slippage_0_10.csv").is_file()
-    assert (out_dir / "test_2025_01_trades_slippage_0_20.csv").is_file()
+            events = pd.DataFrame([
+                {"event_type": "NFP", "timestamp_utc": "2025-01-10T13:30:00Z", "time_status": "EXPLICIT_BLS_TIME"},
+                {"event_type": "CPI", "timestamp_utc": "2025-01-15T13:30:00Z", "time_status": "EXPLICIT_BLS_TIME"},
+                {"event_type": "FOMC_STATEMENT", "timestamp_utc": "2025-01-29T19:00:00Z", "time_status": "EXPLICIT_MINUTES_RELEASE_TIME"},
+            ])
+            event_csv = tmp_path / "events.csv"
+            events.to_csv(event_csv, index=False)
+            event_meta = tmp_path / "events.meta.json"
+            event_meta.write_text(json.dumps({
+                "status": "PASS",
+                "unresolved": [],
+                "counts_by_type": {"NFP": 1, "CPI": 1, "FOMC_STATEMENT": 1},
+                "counts_by_time_status": {"EXPLICIT_BLS_TIME": 2, "EXPLICIT_MINUTES_RELEASE_TIME": 1},
+            }), encoding="utf-8")
+
+            report = runner.run_range(
+                data_dir=data_dir,
+                start="2025-01-01T00:00:00Z",
+                end_exclusive="2025-02-01T00:00:00Z",
+                event_calendar=event_csv,
+                event_metadata=event_meta,
+                output_dir=out_dir,
+                label="test_2025_01",
+            )
+
+            self.assertEqual(report["status"], "COMPLETED_R_MULTIPLE_BASELINE")
+            self.assertEqual(report["dataset"]["expected_open_m1_coverage"]["missing_expected_open_minutes"], 0)
+            self.assertEqual(report["event_calendar"]["status"], "PASS")
+            self.assertFalse(report["parameters"]["risk_fraction_applied"])
+            self.assertTrue((out_dir / "test_2025_01_corrected_ema_baseline.json").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_base.csv").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_slippage_0_10.csv").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_slippage_0_20.csv").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
