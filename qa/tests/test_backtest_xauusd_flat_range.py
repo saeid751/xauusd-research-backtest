@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import sys
 import tempfile
 import unittest
@@ -51,6 +52,27 @@ class FlatArchiveBacktestRunnerTests(unittest.TestCase):
             {"start_utc": "2025-01-02T12:04:00+00:00",
              "end_utc": "2025-01-02T12:04:00+00:00", "minutes": 1},
         ])
+
+    def test_transfer_manifest_verifies_all_566_raw_m1_files_by_sha256(self):
+        with tempfile.TemporaryDirectory(prefix="xauusd-transfer-manifest-test-") as tmp:
+            root = Path(tmp)
+            infos = []
+            rows = []
+            for i in range(566):
+                name = f"XAUUSD_{2003 + i // 12:04d}-{i % 12 + 1:02d}_M1_{'BID' if i % 2 == 0 else 'ASK'}.csv"
+                payload = f"raw-file-{i}".encode()
+                digest = hashlib.sha256(payload).hexdigest()
+                infos.append({"path": str(root / name), "size_bytes": len(payload), "sha256": digest})
+                rows.append({"name": name, "size": len(payload), "sha256": digest})
+            manifest_path = root / "TRANSFER_MANIFEST.json"
+            manifest_path.write_text(json.dumps({"files": rows}), encoding="utf-8")
+            result = runner.verify_transfer_manifest(manifest_path, infos)
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["verified_raw_m1_file_count"], 566)
+            self.assertEqual(result["verified_raw_m1_bytes"], sum(x["size_bytes"] for x in infos))
+            infos[0]["sha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                runner.verify_transfer_manifest(manifest_path, infos)
 
     def test_gap_exposure_flags_only_trades_crossing_missing_expected_minutes(self):
         trades = pd.DataFrame({
