@@ -337,7 +337,8 @@ def main() -> int:
                        ("slippage_1_5x", 0.15), ("slippage_2x", 0.20)):
         t = simulate(bid_aligned, ask_aligned, signals, risk_fraction=args.risk_fraction,
                      stop_atr=args.stop_atr, target_r=args.target_r,
-                     max_trades_per_day=args.max_trades_per_day, slippage=slip)
+                     max_trades_per_day=args.max_trades_per_day, slippage=slip,
+                     flat_time_et="16:00", daily_loss_limit_r=2.0)
         scenarios[name] = metrics(t)
         if name == "base":
             trades_base = t
@@ -393,6 +394,9 @@ def main() -> int:
             "stop_atr": args.stop_atr,
             "target_r": args.target_r,
             "max_trades_per_day": args.max_trades_per_day,
+            "flat_time_et": "16:00",
+            "daily_loss_limit_r": 2.0,
+            "risk_fraction_used_for_sizing": False,
         },
         "scenarios": scenarios,
         "limitations": [
