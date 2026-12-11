@@ -74,6 +74,36 @@ class FlatArchiveBacktestRunnerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
                 runner.verify_transfer_manifest(manifest_path, infos)
 
+    def test_github_archive_manifest_verifies_283_months_and_566_raw_files(self):
+        with tempfile.TemporaryDirectory(prefix="xauusd-github-manifest-test-") as tmp:
+            root = Path(tmp)
+            bundles = []
+            infos = []
+            for i in range(283):
+                month = f"{2003 + (4 + i) // 12:04d}-{(4 + i) % 12 + 1:02d}"
+                bundle = {"month": month}
+                for side in ("bid", "ask"):
+                    name = f"XAUUSD_{month}_M1_{side.upper()}.csv"
+                    payload = f"{month}-{side}".encode()
+                    digest = hashlib.sha256(payload).hexdigest()
+                    first = "2003-05-05 00:01:00+00:00"
+                    last = "2003-05-30 20:59:00+00:00"
+                    bundle.update({f"{side}_file": name, f"{side}_sha256": digest,
+                                   f"{side}_size": len(payload), f"{side}_rows": 10,
+                                   f"{side}_first": first, f"{side}_last": last})
+                    infos.append({"path": str(root / name), "size_bytes": len(payload),
+                                  "sha256": digest, "rows": 10, "first_utc": pd.Timestamp(first).isoformat(),
+                                  "last_utc": pd.Timestamp(last).isoformat()})
+                bundles.append(bundle)
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps({"total_months": 283, "bundles": bundles}), encoding="utf-8")
+            result = runner.verify_github_archive_manifest(manifest_path, infos)
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["verified_raw_m1_file_count"], 566)
+            infos[0]["sha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "GitHub archive SHA-256 mismatch"):
+                runner.verify_github_archive_manifest(manifest_path, infos)
+
     def test_gap_exposure_flags_only_trades_crossing_missing_expected_minutes(self):
         trades = pd.DataFrame({
             "entry_time": [
