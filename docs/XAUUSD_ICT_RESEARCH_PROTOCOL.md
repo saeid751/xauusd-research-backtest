@@ -61,7 +61,7 @@ This protocol defines mechanical, falsifiable approximations of ICT concepts. It
 
 The simulator calculates structural-stop distance from the actual next-M1 executable entry. It clamps valid structural stops to 0.5-2.0 ATR. Missing, non-finite, or wrong-side structural stops use the 1.5 ATR fallback. The selected stop source and reference price are stored in the trade ledger.
 
-The initial full-history ICT kernel is configured with `--no-source-spread-stress` to bound runtime. Source BID/ASK spread sensitivity must be run on any surviving candidates before approval.
+The prepared first-pass full-history ICT kernel uses zero-spread midpoint for all nine candidates and includes source BID/ASK spread sensitivity plus 0.05/0.10 price-unit slippage on the top two candidates by base expectancy. If more than two candidates survive the first pass, source BID/ASK stress must be run for each additional survivor before approval.
 
 ## 4. Data-quality controls
 
