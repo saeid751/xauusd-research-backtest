@@ -34,7 +34,8 @@ The first full-suite attempt exposed an incorrect assertion in the new test: it 
 
 - Deepnote run `acf550b4-ae93-4a54-965e-48d63e0a2e4f`: **PASS**, new all-timeframe synthetic test, 1 test / 0 failures.
 - Earlier full-suite run `c1e7a9fa-aed9-4a64-8096-b98dffcbb793`: 94 tests discovered; 92 passed, 2 failures were the incorrect new-test assertion described above. Existing test cases passed.
-- Corrected full-suite rerun `538a35f6-aa42-45aa-957d-21ac8475cd86`: **PASS**, compileall exit 0; 94 tests / 0 failures / 0 errors (26.003 seconds).
+- Earlier corrected full-suite rerun `538a35f6-aa42-45aa-957d-21ac8475cd86`: **PASS**, compileall exit 0; 94 tests / 0 failures / 0 errors (26.003 seconds).
+- Latest follow-up run `c17c46f1-bce2-422d-910b-d9358b1e2d04`: **PASS**, compileall exit 0; 95 tests / 0 failures / 0 errors (16.502 seconds), including the new full-calendar-month MN1 completeness test.
 - GitHub Actions run `48666031907`: initial attempt and retry both failed before executing any steps; the latest Python 3.11 and 3.12 job records again had empty step arrays. This is a runner/startup failure, not a test assertion result. Independent Deepnote compile + full suite is the executed test evidence.
 
 ## Full-history validation still required
@@ -42,7 +43,7 @@ The first full-suite attempt exposed an incorrect assertion in the new test: it 
 Once the existing Freebuff source archive is accessible to the execution environment, run the memory-bounded validation across all 283 complete months and both sides. Do not re-download healthy source data. The report must include:
 1. exact inventory and manifest month/side coverage;
 2. parser rejected/skipped row count and exact file/timestamp list (zero unexplained skips);
-3. M5/M15/H1/H4/D1/W1 build and validation for every month, both BID and ASK;
+3. M5/M15/H1/H4/D1/W1/MN1 build and validation for every month, both BID and ASK;
 4. OHLCV invariants, monotonicity, uniqueness, source-count conservation, expected-session counts and incomplete-bar classification;
 5. UTC month/year boundary and Monday W1 stitching checks, DST, weekends, maintenance breaks, provider holidays and partial end-of-window bars;
 6. output file names, byte sizes, SHA-256, source commit, runtime and exact commands;
@@ -58,6 +59,6 @@ The follow-up branch `research/add-monthly-timeframe-2026-12-11` adds `MN1` to t
 - Deepnote run `3e50d91a-024e-4acd-9089-b8803ff9abeb`: **PASS**, MN1-inclusive matrix, 1 test / 0 failures.
 - Deepnote run `94528ff3-4b7d-4089-b657-12a9ee4549ac`: **PASS**, 94 tests / 0 failures / 0 errors.
 - Deepnote run `d3c1d644-77ed-4b6d-9059-80a7237bea21`: **PASS**, `compileall` exit 0 and 94 tests / 0 failures / 0 errors.
-- The additional fully complete-month regression was added after those runs; its latest full-suite run is being executed separately and will be recorded once complete.
+- Latest full-suite evidence includes both complete and partial MN1 month cases; all 95 tests pass.
 
 This is code-level and synthetic validation, not a full-history build or certification. The 283-month BID/ASK output remains unrun: the flat archive is not mounted in the available execution environment, and the production resampler currently reads from `data/raw/dukascopy/`. No heavy download, re-extraction, paid compute or raw-data modification was initiated.
