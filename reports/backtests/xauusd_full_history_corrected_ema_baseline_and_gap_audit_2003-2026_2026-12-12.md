@@ -129,3 +129,5 @@ With the source variable BID/ASK spread preserved once (no double-counting), the
 - The ICT runner compiles successfully in Deepnote. Its five synthetic tests (FVG retest, liquidity sweep, sweep-to-MSS, OB retest, and complete-M15/no-fill behavior) all passed: **5/5 PASS**.
 - The full-history integrity test file now contains five functions, including structural-stop and simulator-integration checks. The original three archive/calendar/event checks were previously executed directly; a new run of all five after the stop-engine extension was rate-limited and remains pending.
 - No full-history ICT trades or performance claims are reported yet. The 283-month run must follow the calendar/MTF certification.
+
+- The synthetic ICT suite was extended to cover same-direction MSS/retest combination logic and H1 bias alignment. The complete seven-test suite now passes directly in Deepnote: **7/7 PASS**. It validates signal timing and no-lookahead rules on synthetic data only; it is not a full-history profitability result.
