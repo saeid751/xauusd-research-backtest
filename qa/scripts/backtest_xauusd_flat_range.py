@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,6 +69,29 @@ def gap_runs(missing: pd.DatetimeIndex) -> list[dict[str, Any]]:
     out.append({"start_utc": first.isoformat(), "end_utc": previous.isoformat(), "minutes": count})
     return out
 
+
+def annotate_gap_exposure(trades: pd.DataFrame, missing: pd.DatetimeIndex) -> pd.DataFrame:
+    """Flag trades whose holding interval crosses any expected-open M1 gap.
+
+    Keep exposed trades in the full ledger, but report gap-free performance
+    separately; never synthesize candles or silently treat a gap as flat.
+    """
+    out = trades.copy()
+    if out.empty:
+        out["gap_exposed_missing_minutes"] = pd.Series(dtype="int64")
+        out["gap_exposed"] = pd.Series(dtype="bool")
+        return out
+    if "entry_time" not in out or "exit_time" not in out:
+        raise ValueError("trade ledger must include entry_time and exit_time")
+    gap_ns = pd.DatetimeIndex(missing).sort_values().asi8
+    entry_ns = pd.to_datetime(out["entry_time"], utc=True, errors="raise").astype("int64").to_numpy()
+    exit_ns = pd.to_datetime(out["exit_time"], utc=True, errors="raise").astype("int64").to_numpy()
+    left = np.searchsorted(gap_ns, entry_ns, side="right")
+    right = np.searchsorted(gap_ns, exit_ns, side="right")
+    counts = right - left
+    out["gap_exposed_missing_minutes"] = counts.astype("int64")
+    out["gap_exposed"] = counts > 0
+    return out
 
 def load_event_calendar(csv_path: Path, metadata_path: Path, months: list[str]):
     events = pd.read_csv(csv_path)
@@ -151,6 +175,7 @@ def run_range(
         "missing_expected_open_minutes": int(len(missing)),
         "unexpected_minutes_after_session_filter": int(len(unexpected)),
         "missing_gap_runs": gap_runs(missing),
+            "gap_policy": "No missing M1 candles are synthesized; trades spanning any missing expected-open minute are flagged and excluded from gap-free metrics.",
     }
 
     events, event_meta = load_event_calendar(event_calendar, event_metadata, months)
@@ -181,14 +206,23 @@ def run_range(
                 include_inferred_events=include_inferred,
                 session_close_mask=session_close_mask,
             )
-            scenario_results[case_name][slip_name] = metrics(trades)
+            trades = annotate_gap_exposure(trades, missing)
+            full_metrics = metrics(trades)
+            gap_free = trades.loc[~trades["gap_exposed"]]
+            gap_exposed = trades.loc[trades["gap_exposed"]]
+            full_metrics["gap_exposed_trades"] = int(len(gap_exposed))
+            full_metrics["gap_exposed_missing_minutes"] = int(trades["gap_exposed_missing_minutes"].sum())
+            full_metrics["gap_free_metrics"] = metrics(gap_free)
+            full_metrics["gap_exposed_metrics"] = metrics(gap_exposed)
+            scenario_results[case_name][slip_name] = full_metrics
             if case_name == "all_events_15m" and slip_name in {"base", "slippage_0_10", "slippage_0_20"}:
                 trade_path = output_dir / f"{label}_trades_{slip_name}.csv"
                 trades.to_csv(trade_path, index=False)
                 trade_files[slip_name] = trade_path.name
 
     report = {
-        "status": "COMPLETED_R_MULTIPLE_BASELINE",
+        "status": ("COMPLETED_R_MULTIPLE_BASELINE_WITH_GAPS_QUARANTINED"
+                   if len(missing) else "COMPLETED_R_MULTIPLE_BASELINE"),
         "range": {"start_utc": start_ts.isoformat(), "end_exclusive_utc": end_ts.isoformat(),
                   "months": len(months), "first_month": months[0], "last_month": months[-1]},
         "strategy": "M15 EMA20/EMA50 crossover; ATR14 from actual Bid M1 high/low; SL 1.5 ATR; TP 2R",
@@ -237,6 +271,7 @@ def run_range(
             "No commissions; slippage is an explicit absolute-price stress, not broker-calibrated spread.",
             "FOMC inferred timestamps are flagged by source metadata; compare explicit-only and wider-window sensitivities.",
             "Unscheduled emergency FOMC announcements are not exhaustively enumerated by the regular-meeting crawler.",
+            "Trades spanning missing expected-open M1 minutes remain in the full ledger but are separately flagged; gap-free metrics exclude them.",
         ],
     }
     out_path = output_dir / f"{label}_corrected_ema_baseline.json"
