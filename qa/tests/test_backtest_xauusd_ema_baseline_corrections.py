@@ -153,6 +153,32 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertAlmostEqual(float(trades.iloc[1]["exit_price"]), 98.8, places=8)
         self.assertAlmostEqual(float(trades["r_multiple"].sum()), -2.0, places=8)
 
+    def test_scheduled_early_session_close_flattens_at_last_open_bar_close(self):
+        index = pd.DatetimeIndex([
+            "2015-11-27T18:43:00Z",
+            "2015-11-27T18:44:00Z",
+            "2015-11-29T23:00:00Z",
+        ])
+        bid, ask = self.make_quotes(index)
+        bid.loc[index[1], "close"] = 101.0
+        ask.loc[index[1], "close"] = 101.2
+        signals = pd.DataFrame({"signal": [1], "atr": [1.0]}, index=[index[0]])
+        trades = simulate(
+            bid, ask, signals, stop_atr=1.5, target_r=2.0,
+            session_close_mask=[False, True, False],
+        )
+        self.assertEqual(len(trades), 1)
+        self.assertEqual(trades.iloc[0]["exit_time"], index[1].isoformat())
+        self.assertEqual(trades.iloc[0]["exit_reason"], "session_close")
+        self.assertAlmostEqual(trades.iloc[0]["exit_price"], 101.0)
+
+    def test_session_close_mask_must_align_with_m1_index(self):
+        index = pd.date_range("2025-01-06T14:00:00Z", periods=2, freq="1min")
+        bid, ask = self.make_quotes(index)
+        signals = pd.DataFrame(columns=["signal", "atr"], index=pd.DatetimeIndex([], tz="UTC"))
+        with self.assertRaisesRegex(ValueError, "length must match"):
+            simulate(bid, ask, signals, session_close_mask=[True])
+
     def test_end_of_day_flatten_uses_first_open_at_or_after_1600_et(self):
         index = pd.DatetimeIndex([
             "2025-01-06T14:59:00Z",  # 10:00 ET entry
