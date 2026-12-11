@@ -36,7 +36,7 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertAlmostEqual(float(signals["atr"].dropna().iloc[-1]), 10.0, places=8)
 
     def test_long_stop_gap_fills_at_worse_bid_open(self):
-        index = pd.date_range("2025-01-06T15:00:00Z", periods=3, freq="1min")
+        index = pd.date_range("2025-01-06T14:59:00Z", periods=3, freq="1min")
         bid, ask = self.make_quotes(
             index,
             opens=[100.0, 97.0, 97.0],
@@ -52,7 +52,7 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertLess(float(trades.iloc[0]["r_multiple"]), -2.0)
 
     def test_same_bar_stop_and_target_is_stop_first(self):
-        index = pd.date_range("2025-01-06T15:00:00Z", periods=1, freq="1min")
+        index = pd.date_range("2025-01-06T14:59:00Z", periods=1, freq="1min")
         bid, ask = self.make_quotes(
             index, opens=[100.0], highs=[104.0], lows=[97.0], closes=[100.0]
         )
@@ -63,7 +63,7 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertAlmostEqual(float(trades.iloc[0]["r_multiple"]), -1.0, places=8)
 
     def test_daily_loss_limit_blocks_new_entries_after_limit_reached(self):
-        index = pd.date_range("2025-01-06T15:00:00Z", periods=5, freq="1min")
+        index = pd.date_range("2025-01-06T14:55:00Z", periods=5, freq="1min")
         bid, ask = self.make_quotes(
             index,
             opens=[100.0, 98.0, 100.0, 100.0, 100.0],
@@ -84,7 +84,7 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
 
     def test_end_of_day_flatten_uses_first_open_at_or_after_1600_et(self):
         index = pd.DatetimeIndex([
-            "2025-01-06T15:00:00Z",  # 10:00 ET entry
+            "2025-01-06T14:59:00Z",  # 10:00 ET entry
             "2025-01-06T20:59:00Z",
             "2025-01-06T21:00:00Z",  # 16:00 ET flatten
         ])
