@@ -188,7 +188,7 @@ def parse_fomc_minutes(html: str, source_url: str):
         # March 2013 onward, statements were consistently at 2:00 p.m.
         # Before 2013, SEP-associated statements were often released at 12:30.
         lower = text.lower()
-        if meeting_date.year >= 2013:
+        if meeting_date >= date(2013, 3, 1):
             clock = datetime.strptime("2:00 pm", "%I:%M %p").time()
             time_status = "INFERRED_FED_POST_2013_PATTERN"
         elif "summary of economic projections" in lower and meeting_date.year >= 2007:
