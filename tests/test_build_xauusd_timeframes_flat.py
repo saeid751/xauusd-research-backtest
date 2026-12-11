@@ -25,7 +25,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                     }]).to_csv(root / f"XAUUSD_{month}_M1_{side}.csv", index=False)
 
             result = build(root, "2025-03", "2025-05")
-            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["status"], "PASS", {"missing": result["missing_source_files"], "errors": result["errors"], "months": result["months"]})
             self.assertEqual(result["source_file_count"], 4)
             self.assertEqual(result["output_file_count"], 28)
 
