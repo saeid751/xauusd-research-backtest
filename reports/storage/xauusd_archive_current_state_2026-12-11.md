@@ -76,8 +76,9 @@ Use the unified raw source in `data/output/xauusd_all/` and the flat loader in `
 A new private, CPU-only, internet-disabled Kaggle notebook was created against the existing private dataset:
 - Notebook: [XAUUSD 10Y + 21M Flat Archive Backtest Ready](https://www.kaggle.com/code/kbpl751/xauusd-10y-21m-flat-archive-backtest-ready)
 - Version 1 stopped at preflight because the notebook's month-range helper treated the exclusive end month as inclusive. No raw files were modified.
-- Version 2 corrects the helper to use a half-open month range, validates 283 full months, 120 research months and 21 recovery months, and excludes the two partial December files.
-- Version 2 is submitted and its Kaggle session is still running at the time of this report. Final build/backtest outputs are not yet certified.
+- Version 2 corrected the half-open month range and passed the raw preflight: all 240 10Y M1 files matched both GitHub and Kaggle manifests; BID and ASK each contained 4,388,999 rows with exactly aligned timestamps. It then produced 10 combined Parquet files (M5/M15/H1/H4/D1, BID and ASK) before stopping at the W1 compaction assertion.
+- The W1 stop was an orchestration-check error, not a source-data failure: the Monday-anchored builder correctly emitted 121 monthly W1 parts, because the leading partial week is labelled 2016-11-28 and stored in the 2016-11 part in addition to the 120 research months. The leading and terminal boundary weeks must remain explicitly incomplete.
+- Version 3 has now been submitted. It allows exactly that one leading W1 boundary part, checks that the leading 2016-11-28 and terminal 2026-11-30 W1 bars are marked incomplete, and then continues to MN1 and the 10Y/21M baseline runs. Its completion and output read-back are still pending. No raw files were modified.
 
 The submitted notebook is designed to:
 1. Reconcile the 240 10Y source files against both the GitHub source manifest and Kaggle transfer manifest.
