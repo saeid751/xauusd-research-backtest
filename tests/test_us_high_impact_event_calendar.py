@@ -149,7 +149,7 @@ class EventCalendarParserTests(unittest.TestCase):
             "https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm",
         )
         self.assertIsNone(reason)
-        self.assertEqual(row["time_status"], "INFERRED_FOMC_PRESS_CONFERENCE_POST_2013")
+        self.assertEqual(row["time_status"], "INFERRED_FED_PRESS_CONFERENCE_REGIME")
         self.assertTrue(row["timestamp_et"].startswith("2018-03-21T14:30:00"))
 
     def test_post_2013_press_conference_time_is_230(self):
@@ -160,7 +160,7 @@ class EventCalendarParserTests(unittest.TestCase):
             "https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm",
         )
         self.assertIsNone(reason)
-        self.assertEqual(row["time_status"], "INFERRED_FOMC_PRESS_CONFERENCE_POST_2013")
+        self.assertEqual(row["time_status"], "INFERRED_FED_PRESS_CONFERENCE_REGIME")
         self.assertTrue(row["timestamp_et"].startswith("2018-03-21T14:30:00"))
 
     def test_fomc_post_2013_time_regime_is_flagged(self):
