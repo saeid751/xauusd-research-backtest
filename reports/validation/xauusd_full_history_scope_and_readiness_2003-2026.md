@@ -47,13 +47,38 @@ The reusable corrected runner `qa/scripts/backtest_xauusd_flat_range.py` accepts
 
 The GitHub regression workflow now includes `qa/**` and discovers both root and QA tests. Full-history execution itself must run against the Kaggle-mounted archive; GitHub Actions does not have the private Kaggle dataset mounted by default.
 
-## Remaining blockers before a final full-history result
+## Current verified readiness state (2026-12-11)
 
-1. Generate and certify the complete NFP/CPI/FOMC calendar for 2003-05 through 2026-11. The original BLS hostname returned HTTP 403 from the Deepnote machine; the official BLS mirror `blsmon1.bls.gov` was reachable. The event-calendar script was corrected to use the mirror and to import its retry classes, but its full-range build is still being verified.
-2. Run the corrected QA engine over all 283 months in one continuous window, not separate 10-year and 21-month slices.
-3. Verify source file hashes against both the GitHub source manifest and Kaggle transfer manifest before the run; the existing size-only remote verification is insufficient for a final reproducibility claim.
-4. Report full and gap-free metrics, exact gap exposure, event-calendar status, slippage sensitivity, trade ledger hashes, source/runtime versions and the exact UTC interval.
-5. Run full tests and retain the CI job logs. A previous GitHub Actions run failed with empty job-step arrays before tests executed; this is not evidence of a code-test failure or pass.
+### Event calendar: PASS with disclosed inferred FOMC times
+
+The full-range calendar is built and committed at:
+- `data/calendar/us_high_impact_events_2003-05-01_2026-11-30.csv`
+- `data/calendar/us_high_impact_events_2003-05-01_2026-11-30.json`
+- Builder: `qa/scripts/build_us_high_impact_event_calendar.py`
+
+Evidence:
+- Status: `PASS_WITH_INFERRED_FOMC_TIMES`; 885 events; zero unresolved FOMC pages.
+- BLS: 282 NFP + 282 CPI releases. Each series has one documented missing reference period, 2025-10, explicitly cancelled by BLS during the 2025 lapse. No unexplained missing, duplicate or unexpected reference periods remain.
+- FOMC: 193 statements, 116 press conferences and 12 SEP events.
+- 209 FOMC event times are inferred from documented historical release patterns; these are flagged in `time_status`, not represented as explicit timestamps.
+- Three BLS revised dates are explicitly sourced from the official revised-release schedule: November 2025 CPI and January 2026 NFP/CPI. The 2025-10 NFP/CPI cancellations are recorded as exceptions.
+- Event CSV SHA-256: `a752ae8e10e4c347eb9fee148076be90977da281c8d9464ce3038d41e53f5e12`.
+
+### Code and test validation
+
+- The corrected engine now supports the user's stated zero-spread execution assumption by filling both sides at the Bid/Ask midpoint. A separate source-Bid/Ask sensitivity preserves the Dukascopy variable spread exactly once. Commission is not modeled because no broker commission rate has been supplied.
+- The runner verifies the event CSV against its metadata SHA-256.
+- The runner now verifies raw BID/ASK files against the Kaggle transfer manifest (sizes and SHA where present) and against the canonical GitHub archive manifest (SHA-256, size, row count, first and last UTC timestamps) for all 566 files.
+- Deepnote test run `ded868b0-35aa-4b02-ba3e-176f56851157`: 78 QA tests and 6 root timeframe tests passed.
+- GitHub Actions still cannot provide a CI result: the available run attempts failed before any job steps were created, consistent with the account's spending/billing limit. This is an execution-platform blocker, not a failing test result. The tests above were run directly in Deepnote.
+
+### Remaining work before completion
+
+1. Create and execute the corrected Kaggle notebook `kbpl751/xauusd-full-history-corrected-backtest` on the entire 283-month archive in one run. The separate 10-year, one-year and 21-month workflows have been removed from this branch.
+2. During that run, complete the 566-file reconciliation against both manifests before simulation; abort if any hash, size, row count or timestamp bound differs.
+3. Produce the primary zero-spread results plus source-Bid/Ask sensitivity, slippage cases, event-blackout sensitivities, trade ledgers and artifact hashes.
+4. Report both all-trade and gap-free metrics. The current session audit flags 11,149 expected-open minutes across 641 gaps, but the pre-2016 calendar is a generic proxy rather than a complete historical Dukascopy provider calendar. Treat those gaps as quarantined exposure, not proven missing tradable minutes; do not synthesize candles.
+5. Save the final report and trade ledgers in GitHub and retain the Kaggle notebook output. The EMA baseline is not an ICT setup and cannot establish an ICT edge.
 
 ## Acceptance rule
 
