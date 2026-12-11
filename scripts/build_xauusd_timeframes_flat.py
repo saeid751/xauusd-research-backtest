@@ -45,7 +45,6 @@ def month_starts(start: str | None = None, end_exclusive: str | None = None):
 
 def source_inventory(source_dir: Path, months: list[pd.Timestamp]):
     found = {}
-    unexpected = []
     for path in source_dir.iterdir():
         if not path.is_file():
             continue
@@ -145,6 +144,13 @@ def write_parquet_atomic(frame: pd.DataFrame, path: Path, overwrite: bool):
         raise FileExistsError(f"refusing to overwrite existing output: {path}")
     tmp = path.with_name(path.name + ".building")
     frame.to_parquet(tmp, index=True, compression="zstd")
+    check = pd.read_parquet(tmp)
+    if not check.index.equals(frame.index) or list(check.columns) != list(frame.columns):
+        tmp.unlink(missing_ok=True)
+        raise IOError(f"Parquet read-back mismatch: {path.name}")
+    if not check["source_m1_count"].equals(frame["source_m1_count"]):
+        tmp.unlink(missing_ok=True)
+        raise IOError(f"Parquet source-count read-back mismatch: {path.name}")
     tmp.replace(path)
 
 
@@ -154,7 +160,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
     output_dir = (output_dir or source_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     months = month_starts(start_month, end_month_exclusive)
-    inventory, expected_months, extra_months = source_inventory(source_dir, months)
+    inventory, _expected_months, extra_months = source_inventory(source_dir, months)
     manifest = {
         "instrument": "XAUUSD", "source_dir": str(source_dir),
         "output_dir": str(output_dir), "start_month": start_month,
@@ -174,6 +180,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
         month_end = month_start + pd.offsets.MonthBegin(1)
         month_record = {"month": month, "sides": {}}
         expected_calendar = session_open_minute_series(month_start, month_end)
+        month_indexes = {}
         weekly_expected = expected_calendar.resample(
             "W-MON", label="left", closed="left", origin="start_day"
         ).sum().astype("int32")
@@ -195,6 +202,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                 frame = read_month(path, month_start)
                 if frame.empty:
                     raise ValueError("source file has no rows")
+                month_indexes[side] = frame.index
                 bars, _weekly_expected, source_rows, out_of_session = aggregate_month(frame, month_start)
                 month_record["sides"][side] = {
                     "status": "PASS", "source_file": path.name,
@@ -224,6 +232,13 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                     "expected_m1_count": weekly_expected.to_numpy(dtype="int32"),
                 }, index=weekly_expected.index)
                 weekly_parts[side].append(empty_week)
+        if "BID" in month_indexes and "ASK" in month_indexes:
+            match = month_indexes["BID"].equals(month_indexes["ASK"])
+            month_record["bid_ask_timestamps_match"] = match
+            if not match:
+                manifest["errors"].append({"month": month, "error": "BID/ASK timestamp indexes differ"})
+        else:
+            month_record["bid_ask_timestamps_match"] = False
         manifest["months"].append(month_record)
 
     if weekly_expected_parts:
