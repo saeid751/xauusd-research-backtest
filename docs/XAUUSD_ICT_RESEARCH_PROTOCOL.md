@@ -95,3 +95,14 @@ The first pass reports full-history and segment metrics, gap-free metrics, and c
 ## 7. Approval gate
 
 No candidate is approved based on this protocol alone. A candidate must show positive cost-adjusted expectancy with confidence intervals excluding zero, survive spread/slippage sensitivity, and pass the project's pre-defined robustness checks (DSR, PBO, WFE, and minimum OOS trade count). Negative and inconclusive results must be retained alongside positive results.
+
+
+## Robustness diagnostics implementation
+
+The post-processing implementation is qa/scripts/analyze_xauusd_ict_robustness.py; it consumes the machine-readable ICT report and the exact trade-ledger files named in that report.
+
+- **Bootstrap confidence interval:** 95% circular moving-block bootstrap of expectancy per trade, using five New York business-day blocks. Gap-exposed trades are excluded from inferential statistics; all-trade and gap-free metrics are both retained in the output.
+- **Deflated Sharpe Ratio:** computed on daily weekday net-R series, including zero-trade weekdays, with a nine-candidate expected-maximum Sharpe adjustment. The implementation records the iid Sharpe standard-error approximation; the block bootstrap separately addresses short-range serial dependence.
+- **Probability of Backtest Overfitting:** CSCV across eight contiguous monthly slices of the 2016-2024 development+validation period. The 2025-2026 lockbox is deliberately excluded from PBO selection/ranking.
+- **Walk-forward efficiency:** reported as mean monthly net R in the later OOS period divided by mean monthly net R in the preceding IS period, for Dev→Val and Val→Lockbox. This is the project-defined monthly-net-R transfer ratio; it is not presented as the only universal WFE definition. A non-positive IS denominator yields null, not a misleading ratio.
+- **Approval boundary:** these diagnostics use the zero-spread base ledgers. They do not constitute cost-adjusted lockbox confirmation. Source BID/ASK and slippage must be tested chronologically on the lockbox for any candidate being considered. No script output alone approves a strategy.
