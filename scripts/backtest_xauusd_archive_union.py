@@ -298,6 +298,9 @@ def main() -> int:
                 "stop_atr": args.stop_atr,
                 "target_r": args.target_r,
                 "max_trades_per_day": args.max_trades_per_day,
+                "flat_time_et": "16:00",
+                "daily_loss_limit_r": 2.0,
+                "risk_fraction_used_for_sizing": False,
             }
             report["limitations"] = [
                 "EMA baseline is a comparator, not an ICT strategy or a profitability claim.",
