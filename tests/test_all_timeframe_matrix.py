@@ -81,5 +81,33 @@ class AllTimeframeMatrixTests(unittest.TestCase):
                 self.assertEqual(outputs["MN1"]["complete_bars"] + outputs["MN1"]["incomplete_bars"], 2)
 
 
+    def test_full_calendar_month_mn1_is_marked_complete(self):
+        start = pd.Timestamp("2025-03-01T00:00:00Z")
+        end = pd.Timestamp("2025-04-01T00:00:00Z")
+        expected = session_open_minute_series(start, end)
+        index = expected.index[expected.eq(1)]
+        close = 2600.0 + np.arange(len(index), dtype="float64") * 0.001
+        frame = pd.DataFrame({
+            "open": close - 0.05, "high": close + 0.10,
+            "low": close - 0.10, "close": close,
+            "volume": np.ones(len(index), dtype="float64"),
+        }, index=index)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.object(module, "ROOT", root), patch.object(module, "PROCESSED", root / "processed"):
+                outputs = module.resample_side(frame, "bid")
+                monthly = pd.read_parquet(root / "processed" / "xauusd_bid_mn1.parquet")
+
+        self.assertEqual(len(monthly), 1)
+        self.assertEqual(monthly.index[0], start)
+        self.assertTrue(bool(monthly["is_complete"].iloc[0]))
+        self.assertEqual(
+            int(monthly["source_m1_count"].iloc[0]),
+            int(monthly["expected_m1_count"].iloc[0]),
+        )
+        self.assertEqual(outputs["MN1"]["complete_bars"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
