@@ -4,7 +4,7 @@
 
 This is a code-level regression update, not a full-history archive certification.
 
-**Synthetic timeframe matrix before MN1 extension: PASS. MN1 implementation is added on the follow-up branch and requires a fresh test run. Full 283-month M5/M15/H1/H4/D1/W1/MN1 validation: BLOCKED / NOT RUN.**
+**Synthetic timeframe matrix including MN1: PASS. Full 283-month M5/M15/H1/H4/D1/W1/MN1 validation: BLOCKED / NOT RUN.**
 
 The connected Deepnote project does not contain the reported Freebuff flat source directory `data/output/xauusd_all/`, the 566 complete-month BID/ASK CSVs, or derived Parquet outputs. The live Kaggle dataset remains the previously audited six-file probe/metadata dataset, not the historical archive. The Freebuff filesystem is not exposed to this session. No market data was downloaded, altered, deleted, or re-extracted.
 
@@ -22,7 +22,7 @@ The production resampler is `scripts/download_xauusd.py::resample_side`:
 ## New regression coverage
 
 Added `tests/test_all_timeframe_matrix.py` on this branch:
-- exercises M1, M5, M15, H1, H4, D1, W1; MN1 coverage is added in the follow-up implementation branch;
+- exercises M1, M5, M15, H1, H4, D1, W1 and MN1;
 - exercises both BID and ASK output paths;
 - spans the US spring DST transition and multiple UTC weeks;
 - injects an extreme maintenance-break M1 print and verifies that it remains in M1 but does not contaminate higher-timeframe OHLCV;
@@ -53,4 +53,11 @@ Do not mark all timeframes or the archive backtest-ready based on synthetic fixt
 
 ## MN1 extension — 2026-12-11
 
-The follow-up branch `research/add-monthly-timeframe-2026-12-11` adds `MN1` to the production resampler using UTC calendar-month bins (`MS`). Expected-session minutes now cover the full first and last calendar months, so partial edge-month bars remain explicitly incomplete. The synthetic regression fixture is extended across March–April 2025 and asserts the two UTC month labels, source-row conservation, and incomplete edge-month status. This code change is not a full-history build or certification; the 283-month BID/ASK output remains unrun until the existing flat archive is available in an execution environment with sufficient resources.
+The follow-up branch `research/add-monthly-timeframe-2026-12-11` adds `MN1` to the production resampler using UTC calendar-month bins (`MS`). Expected-session minutes now cover the full first and last calendar months, so partial edge-month bars remain explicitly incomplete. Synthetic regression now covers (a) March–April boundary labels and source-row conservation, (b) partial first/last month bars remaining incomplete, (c) a fully populated March 2025 month marked complete, and (d) both BID/ASK output paths.
+
+- Deepnote run `3e50d91a-024e-4acd-9089-b8803ff9abeb`: **PASS**, MN1-inclusive matrix, 1 test / 0 failures.
+- Deepnote run `94528ff3-4b7d-4089-b657-12a9ee4549ac`: **PASS**, 94 tests / 0 failures / 0 errors.
+- Deepnote run `d3c1d644-77ed-4b6d-9059-80a7237bea21`: **PASS**, `compileall` exit 0 and 94 tests / 0 failures / 0 errors.
+- The additional fully complete-month regression was added after those runs; its latest full-suite run is being executed separately and will be recorded once complete.
+
+This is code-level and synthetic validation, not a full-history build or certification. The 283-month BID/ASK output remains unrun: the flat archive is not mounted in the available execution environment, and the production resampler currently reads from `data/raw/dukascopy/`. No heavy download, re-extraction, paid compute or raw-data modification was initiated.
