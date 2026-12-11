@@ -1,8 +1,12 @@
 import unittest
+import sys
+from pathlib import Path
 
 import pandas as pd
 
-from scripts.backtest_xauusd_ema_baseline import make_signals, simulate
+# Prefer the exact engine under test, independent of any installed/root package.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from backtest_xauusd_ema_baseline import make_signals, simulate
 
 
 class BaselineEngineCorrectionTests(unittest.TestCase):
