@@ -35,6 +35,17 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertEqual(signals.index[0], index[0] + pd.Timedelta(minutes=15))
         self.assertAlmostEqual(float(signals["atr"].dropna().iloc[-1]), 10.0, places=8)
 
+    def test_event_blackout_blocks_entry_at_release_timestamp(self):
+        index = pd.date_range("2025-01-06T14:59:00Z", periods=2, freq="1min")
+        bid, ask = self.make_quotes(index)
+        signals = pd.DataFrame({"signal": [1], "atr": [1.0]}, index=[index[0]])
+        events = pd.DataFrame({
+            "timestamp_utc": [index[0].isoformat()],
+            "time_status": ["EXPLICIT_BLS_TIME"],
+        })
+        trades = simulate(bid, ask, signals, events=events, event_blackout_minutes=15)
+        self.assertEqual(len(trades), 0)
+
     def test_short_stop_gap_fills_at_worse_ask_open(self):
         index = pd.date_range("2025-01-06T14:59:00Z", periods=3, freq="1min")
         bid, ask = self.make_quotes(
