@@ -60,5 +60,6 @@ The follow-up branch `research/add-monthly-timeframe-2026-12-11` adds `MN1` to t
 - Deepnote run `94528ff3-4b7d-4089-b657-12a9ee4549ac`: **PASS**, 94 tests / 0 failures / 0 errors.
 - Deepnote run `d3c1d644-77ed-4b6d-9059-80a7237bea21`: **PASS**, `compileall` exit 0 and 94 tests / 0 failures / 0 errors.
 - Deepnote run `c17c46f1-bce2-422d-910b-d9358b1e2d04`: **PASS**, `compileall` exit 0; 95 tests / 0 failures / 0 errors (16.502 seconds), including complete and partial MN1 month cases.
+- GitHub Actions run `48710531862` and its preceding attempts failed before any step started (`runner_id=0`, empty step arrays). This is an Actions runner-startup failure, not a Python test failure; the complete compile/test run above executed successfully in Deepnote.
 
 This is code-level and synthetic validation, not a full-history build or certification. The 283-month BID/ASK output remains unrun: the flat archive is not mounted in the available execution environment, and the production resampler currently reads from `data/raw/dukascopy/`. No heavy download, re-extraction, paid compute or raw-data modification was initiated.
