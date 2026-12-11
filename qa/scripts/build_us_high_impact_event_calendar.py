@@ -188,17 +188,21 @@ def parse_fomc_minutes(html: str, source_url: str):
         # March 2013 onward, statements were consistently at 2:00 p.m.
         # Before 2013, SEP-associated statements were often released at 12:30.
         lower = text.lower()
-        # The statement-time regime changed in March 2013, not on 1 January.
-        # January/February 2013 meetings still used the pre-change 2:15 p.m. time.
+        has_sep = "summary of economic projections" in lower
+        # The statement-time regimes are date-dependent:
+        # - Before the 2011 press-briefing regime: usually 2:15 p.m.
+        # - 2011-2012 SEP/press-conference meetings: 12:30 p.m. statement.
+        # - From the March 2013 meeting: 2:00 p.m. statement.
+        # SEP meetings in 2007-2010 still used the 2:15 p.m. statement time.
         if meeting_date >= date(2013, 3, 20):
             clock = datetime.strptime("2:00 pm", "%I:%M %p").time()
             time_status = "INFERRED_FED_POST_MARCH_2013_PATTERN"
-        elif "summary of economic projections" in lower and meeting_date.year >= 2007:
+        elif date(2011, 4, 27) <= meeting_date <= date(2012, 12, 31) and has_sep:
             clock = datetime.strptime("12:30 pm", "%I:%M %p").time()
-            time_status = "INFERRED_FED_PRE_2013_SEP_PATTERN"
+            time_status = "INFERRED_FED_2011_2012_SEP_STATEMENT_PATTERN"
         else:
             clock = datetime.strptime("2:15 pm", "%I:%M %p").time()
-            time_status = "INFERRED_FED_PRE_2013_TYPICAL_PATTERN"
+            time_status = "INFERRED_FED_PRE_MARCH_2013_TYPICAL_PATTERN"
         time_source_url = FOMC_TIMING_RESEARCH_URL
     local, utc = event_timestamp(meeting_date, clock)
     return {
@@ -212,6 +216,62 @@ def parse_fomc_minutes(html: str, source_url: str):
         "source_family": "Federal_Reserve_FOMC_minutes",
         "time_status": time_status,
     }, None
+
+
+def derive_related_fomc_events(meeting_date: date, html: str, source_url: str):
+    """Return SEP and press-conference events not represented by the statement time.
+
+    Historical timing regimes are grounded in Federal Reserve publications:
+    2011-2012 SEP releases were separate from the statement, and press
+    conferences accompanied SEP meetings. Since March 2013, statements/SEP
+    share 14:00 ET and press conferences start at 14:30 ET. Since March 2018,
+    press conferences follow every scheduled meeting.
+    """
+    lower = visible_text(html).lower()
+    has_sep = ("summary of economic projections" in lower
+               or "projections materials" in lower
+               or meeting_date == date(2011, 4, 27))
+    timing_source = (
+        "https://www.federalreserve.gov/econres/notes/feds-notes/"
+        "questions-and-answers-the-information-content-of-the-post-fomc-meeting-press-conference-20211012.html"
+    )
+    source_hash = hashlib.sha256(html.encode("utf-8")).hexdigest()
+    rows = []
+
+    def add(event_type, event_name, clock, status):
+        local, utc = event_timestamp(meeting_date, clock)
+        rows.append({
+            "event_type": event_type,
+            "event_name": event_name,
+            "timestamp_et": local.isoformat(),
+            "timestamp_utc": utc.isoformat(),
+            "source_url": source_url,
+            "time_source_url": timing_source,
+            "source_sha256": source_hash,
+            "source_family": "Federal_Reserve_FOMC_minutes_and_timing_note",
+            "time_status": status,
+        })
+
+    if date(2011, 4, 27) <= meeting_date <= date(2012, 12, 31) and has_sep:
+        if meeting_date == date(2011, 4, 27):
+            sep_clock = datetime.strptime("2:15 pm", "%I:%M %p").time()
+            press_clock = sep_clock
+        else:
+            sep_clock = datetime.strptime("2:00 pm", "%I:%M %p").time()
+            press_clock = datetime.strptime("2:30 pm", "%I:%M %p").time()
+        add("FOMC_SEP", "Summary of Economic Projections release", sep_clock,
+            "INFERRED_FED_2011_2012_SEP_TIME")
+        add("FOMC_PRESS_CONFERENCE", "FOMC Chair press conference", press_clock,
+            "INFERRED_FED_2011_2012_PRESS_CONFERENCE_TIME")
+    elif date(2013, 3, 20) <= meeting_date < date(2018, 3, 21) and has_sep:
+        add("FOMC_PRESS_CONFERENCE", "FOMC Chair press conference",
+            datetime.strptime("2:30 pm", "%I:%M %p").time(),
+            "INFERRED_FED_POST_2013_SEP_PRESS_CONFERENCE_TIME")
+    elif meeting_date >= date(2018, 3, 21):
+        add("FOMC_PRESS_CONFERENCE", "FOMC Chair press conference",
+            datetime.strptime("2:30 pm", "%I:%M %p").time(),
+            "INFERRED_FED_POST_MARCH_2018_PRESS_CONFERENCE_TIME")
+    return rows
 
 
 def build_calendar(start_date: date, end_date: date, session=None, pause_seconds=0.05):
@@ -251,6 +311,9 @@ def build_calendar(start_date: date, end_date: date, session=None, pause_seconds
         record, reason = parse_fomc_minutes(response.text, url)
         if record:
             records.append(record)
+            records.extend(derive_related_fomc_events(
+                datetime.fromisoformat(record["timestamp_et"]).date(), response.text, url
+            ))
         else:
             unresolved.append({"source_url": url, "reason": reason})
         time.sleep(pause_seconds)
