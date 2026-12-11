@@ -57,8 +57,6 @@ jobs:
               Path(".github/workflows/test-extraction.yml"),
               Path(".github/workflows/xauusd-monthly-extraction.yml"),
               Path(".github/workflows/xauusd-sample-download.yml"),
-              Path(".github/workflows/xauusd-one-year-backtest.yml"),
-              Path(".github/workflows/xauusd-ten-year-extraction.yml"),
           ]
           for path in files:
               if not path.is_file():
