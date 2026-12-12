@@ -149,7 +149,7 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertEqual(result["expected_closure_runs"], 1)
         self.assertEqual(result["unexpected_over_threshold"], 0)
 
-    def test_session_model_known_mask_starts_at_official_live_launch(self):
+    def test_session_model_known_mask_starts_at_first_full_session_after_launch_date(self):
         index = pd.date_range("2011-04-10T21:59:00Z", periods=3, freq="min")
         known = session_model_known_mask(index)
         self.assertEqual(list(known), [False, True, True])
