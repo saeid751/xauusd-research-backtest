@@ -275,3 +275,13 @@ The calendar-year aggregation is exactly:
 - 2011-2024: 821 minutes / 99 runs.
 
 This is a calendar-year split only. It does not establish the exact pre-/post-2011-04-08 live-launch split; 2011 has not been subdivided by date. The earlier phrase "2003-05 through 2011-03" is therefore withdrawn.
+
+
+## 11. Post-2011 expected-open runs — triage priority
+
+The 821 expected-open minutes / 99 runs in calendar years 2011-2024 are not homogeneous:
+- 2011-2015: 625 minutes, concentrated in year-end/holiday windows, weekly boundaries, and two-hour gaps.
+- 2017-2019: 137 minutes, with a strong recurring pattern of one missing final Friday minute at 20:59 UTC (summer) or 21:59 UTC (winter). This may be a provider no-tick/close-boundary behavior; it is not yet verified.
+- 2024: 56 minutes, including a distinct 54-minute run on 2024-10-09 23:06-23:59 UTC, plus two isolated one-minute runs. The 54-minute interval is the highest-priority post-2011 candidate for independent verification because it is not merely a one-minute boundary observation.
+
+The missing-minute list alone cannot distinguish a true feed outage from a no-tick minute or an incorrect session boundary. Keep the source bars immutable and prioritize the 2024-10-09 interval for external price/tick comparison before any broad historical recovery.
