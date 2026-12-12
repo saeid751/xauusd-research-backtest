@@ -22,10 +22,26 @@ def sha256_file(path: Path) -> str:
             digest.update(chunk)
     return digest.hexdigest()
 
-def audit(source_dir: Path, start_month: str, end_month_exclusive: str) -> dict:
+def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest_path: Path | None = None) -> dict:
     source_dir = source_dir.resolve()
     months = month_starts(start_month, end_month_exclusive)
     inventory, _expected_months, extras = source_inventory(source_dir, months)
+    expected_manifest = {}
+    if manifest_path is not None:
+        source_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if int(source_manifest.get("total_months", -1)) != len(source_manifest.get("bundles", [])):
+            raise ValueError("source manifest month count is inconsistent")
+        for bundle in source_manifest["bundles"]:
+            month = bundle["month"]
+            for side in ("bid", "ask"):
+                expected_manifest[(month, side.upper())] = {
+                    "file": bundle[f"{side}_file"],
+                    "sha256": bundle[f"{side}_sha256"],
+                    "bytes": int(bundle[f"{side}_size"]),
+                    "rows": int(bundle[f"{side}_rows"]),
+                    "first": bundle.get(f"{side}_first"),
+                    "last": bundle.get(f"{side}_last"),
+                }
     report = {
         "instrument": "XAUUSD",
         "source_dir": str(source_dir),
@@ -34,6 +50,11 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str) -> dict:
         "months_expected": len(months),
         "extra_source_months_ignored": extras,
         "missing_source_files": [],
+        "file_integrity_failures": [],
+        "manifest_verification": {
+            "enabled": manifest_path is not None,
+            "path": str(manifest_path) if manifest_path is not None else None,
+        },
         "months": [],
         "totals_by_side": {"BID": 0, "ASK": 0},
         "bid_ask_unmatched_timestamps": 0,
@@ -55,14 +76,40 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str) -> dict:
             frame = read_month(path, month_start)
             indexes[side] = frame.index
             gap = audit_expected_open_m1_gaps(expected, frame.index)
+            digest = sha256_file(path)
+            size = path.stat().st_size
             report["totals_by_side"][side] += gap["missing_expected_open_m1_minutes"]
+            integrity = {"enabled": manifest_path is not None, "verified": None}
+            expected_file = expected_manifest.get((month, side))
+            if manifest_path is not None:
+                if expected_file is None:
+                    integrity["verified"] = False
+                    integrity["reason"] = "month/side missing from source manifest"
+                else:
+                    checks = {
+                        "file_name": path.name == expected_file["file"],
+                        "bytes": size == expected_file["bytes"],
+                        "rows": int(len(frame)) == expected_file["rows"],
+                        "sha256": digest == expected_file["sha256"],
+                        "first_timestamp": frame.index.min().isoformat() == pd.Timestamp(expected_file["first"]).isoformat(),
+                        "last_timestamp": frame.index.max().isoformat() == pd.Timestamp(expected_file["last"]).isoformat(),
+                    }
+                    integrity["checks"] = checks
+                    integrity["verified"] = all(checks.values())
+                if not integrity["verified"]:
+                    report["file_integrity_failures"].append({
+                        "month": month, "side": side, "file": path.name,
+                        "checks": integrity.get("checks"), "reason": integrity.get("reason"),
+                    })
             record["sides"][side] = {
                 "status": "PASS_STRUCTURE_WITH_GAP_AUDIT",
                 "file": path.name,
                 "rows": int(len(frame)),
+                "bytes": size,
                 "first_timestamp_utc": frame.index.min().isoformat(),
                 "last_timestamp_utc": frame.index.max().isoformat(),
-                "sha256": sha256_file(path),
+                "sha256": digest,
+                "manifest_verification": integrity,
                 "gap_audit": gap,
             }
         if "BID" in indexes and "ASK" in indexes:
@@ -84,7 +131,8 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str) -> dict:
     report["unclassified_expected_open_m1_gap_minutes_total"] = total_gaps
     report["archive_source_audit_status"] = (
         "PASS" if not report["missing_source_files"] and total_gaps == 0
-        and report["bid_ask_unmatched_timestamps"] == 0 else "BLOCKED"
+        and report["bid_ask_unmatched_timestamps"] == 0
+        and not report["file_integrity_failures"] else "BLOCKED"
     )
     return report
 
@@ -95,14 +143,18 @@ def main() -> int:
     parser.add_argument("--start-month", default="2003-05")
     parser.add_argument("--end-month-exclusive", default="2026-12")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, default=None,
+                        help="optional canonical archive manifest for SHA-256/size/row/timestamp verification")
     args = parser.parse_args()
-    result = audit(args.source_dir, args.start_month, args.end_month_exclusive)
+    result = audit(args.source_dir, args.start_month, args.end_month_exclusive, args.manifest)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "status": result["archive_source_audit_status"],
         "months": result["months_expected"],
         "missing_source_files": len(result["missing_source_files"]),
+        "file_integrity_failures": len(result["file_integrity_failures"]),
+        "manifest_verification": result["manifest_verification"],
         "missing_expected_open_m1_minutes_by_side": result["totals_by_side"],
         "missing_expected_open_m1_minutes_total": result["unclassified_expected_open_m1_gap_minutes_total"],
         "bid_ask_unmatched_timestamps": result["bid_ask_unmatched_timestamps"],
