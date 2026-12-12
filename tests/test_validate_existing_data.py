@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -63,6 +65,36 @@ class ExactBidAskCertificationTests(unittest.TestCase):
         report["sides"]["bid"]["invalid_volume_rows"] = 1
         problems = module.certification_errors(report, ("bid", "ask"))
         self.assertTrue(any("invalid, non-finite or negative volume" in item for item in problems))
+
+    def test_strict_price_only_cli_passes_with_volume_warning(self):
+        report = self.base_report()
+        report["sides"]["ask"]["zero_volume_nonflat_rows"] = 1
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "audit.json"
+            with patch.object(module, "audit", return_value=report), \
+                 patch.object(module, "OUT", output), \
+                 patch.object(sys, "argv", ["validate_existing_data.py", "--strict"]):
+                exit_code = module.main()
+            saved = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(saved["research_mode"], "price_only")
+        self.assertEqual(saved["certification"], "PASS_WITH_VOLUME_WARNINGS")
+        self.assertEqual(saved["certification_blockers"], [])
+
+    def test_volume_dependent_cli_blocks_with_volume_warning(self):
+        report = self.base_report()
+        report["sides"]["ask"]["zero_volume_nonflat_rows"] = 1
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "audit.json"
+            with patch.object(module, "audit", return_value=report), \
+                 patch.object(module, "OUT", output), \
+                 patch.object(sys, "argv", ["validate_existing_data.py", "--volume-dependent"]):
+                exit_code = module.main()
+            saved = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(exit_code, 2)
+        self.assertEqual(saved["research_mode"], "volume_dependent")
+        self.assertEqual(saved["certification"], "BLOCKED")
+        self.assertTrue(any("volume-dependent mode" in item for item in saved["certification_blockers"]))
 
     def test_load_side_reports_zero_volume_nonflat_candles(self):
         with tempfile.TemporaryDirectory() as temp:
