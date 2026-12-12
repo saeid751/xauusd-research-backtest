@@ -391,3 +391,27 @@ def session_model_known_mask(index: pd.DatetimeIndex) -> pd.Series:
         raise ValueError("session-model index must be timezone-aware")
     utc_index = idx.tz_convert("UTC")
     return pd.Series(utc_index >= GOLD_LIVE_LAUNCH_UTC, index=utc_index, dtype=bool)
+
+
+def regular_hours_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
+    """Weekly/daily XAUUSD regular hours, excluding holiday/provider exceptions.
+
+    Valid as a live-product schedule only from GOLD_LIVE_LAUNCH_UTC. Dated
+    provider closures and holiday exceptions must be assessed separately.
+    """
+    start, end = pd.Timestamp(start_utc), pd.Timestamp(end_utc)
+    if start.tzinfo is None or end.tzinfo is None:
+        raise ValueError("regular-hours calendar boundaries must be timezone-aware")
+    start, end = start.tz_convert("UTC").floor("min"), end.tz_convert("UTC").ceil("min")
+    if end <= start:
+        return pd.Series(dtype="int8")
+    index = pd.date_range(start, end, freq="1min", inclusive="left")
+    local = index.tz_convert(NEW_YORK)
+    weekday = local.dayofweek
+    minute = local.hour * 60 + local.minute
+    is_open = (
+        (((weekday <= 3) & ((minute < 17 * 60) | (minute >= 18 * 60)))
+         | ((weekday == 4) & (minute < 17 * 60))
+         | ((weekday == 6) & (minute >= 18 * 60)))
+    )
+    return pd.Series(is_open.astype("int8"), index=index)
