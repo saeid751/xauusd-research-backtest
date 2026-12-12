@@ -55,6 +55,18 @@ class MonthlyBundleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "minimum is"):
                 package.inspect_csv(path, "2025-01", "bid")
 
+    def test_bundle_rejects_even_one_bid_ask_timestamp_mismatch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = root / "raw"
+            self.write_side(raw, "bid")
+            ask = self.write_side(raw, "ask")
+            frame = pd.read_csv(ask)
+            frame = frame.drop(index=100).reset_index(drop=True)
+            frame.to_csv(ask, index=False)
+            with self.assertRaisesRegex(ValueError, "timestamps must match exactly"):
+                package.build_manifest("2025-01", raw, 10_000)
+
     def test_bundle_round_trip_and_checksum(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
