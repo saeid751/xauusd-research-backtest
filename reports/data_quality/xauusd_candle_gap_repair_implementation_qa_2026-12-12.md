@@ -504,3 +504,16 @@ The calendar has therefore been corrected again:
 
 Official source: https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link/ (Trading Hours, XAU/USD footnote).
 The refreshed regression suite and full-history audit must be rerun after this correction. No previous gap-count result is final.
+
+
+### 2026-12-13 isolated regression verification
+
+- Exact PR source copied into an isolated Deepnote QA project and verified by module paths; runtime: Python 3.13.18.
+- Combined regression run: **80 tests, 0 failures, 0 errors**, completed in 29.025 seconds.
+- Coverage: session/calendar rules (27), calendar-gap evidence (15), M1-to-timeframe builder (13), raw M1 gap/integrity audit and zero-volume diagnostics (12), monthly raw-bundle package/restore (13).
+- The same modules also passed in three separate runs (42 + 25 + 13 tests), then in the combined run.
+- The run used synthetic fixtures and temporary directories; it did not alter the mounted Kaggle raw archive.
+- Performance correction: replace row-wise `DataFrame.nunique(axis=1)` OHLC flatness checks with vectorized four-column comparisons. This removed the test-run timeout; the full 80-test suite now completes in approximately 29 seconds.
+- Pandas 3.13 compatibility correction: initialize empty UTC indexes with `pd.DatetimeIndex([], tz="UTC")`, not the unsupported no-argument constructor.
+
+**Scope limitation:** this is a passing Python 3.13.18 regression suite, not a completed full-archive data audit. GitHub Actions Python 3.11/3.12 runs previously failed without retrievable job logs (API returned 404 BlobNotFound); no claim of cross-version CI pass is made. The Kaggle v10 run completed raw BID/ASK archive audits but failed when the stale calendar-evidence script used the old empty-index constructor. The corrected current source still requires a new Kaggle audit run before final data approval.
