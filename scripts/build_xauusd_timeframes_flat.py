@@ -109,6 +109,11 @@ def read_month(path: Path, month_start: pd.Timestamp) -> pd.DataFrame:
         raise ValueError(f"{path.name}: non-numeric or non-finite OHLCV")
     if (frame[OHLC] <= 0).any().any() or (frame["volume"] < 0).any():
         raise ValueError(f"{path.name}: non-positive OHLC or negative volume")
+    zero_volume_nonflat = frame["volume"].eq(0) & frame[OHLC].nunique(axis=1).ne(1)
+    if zero_volume_nonflat.any():
+        raise ValueError(
+            f"{path.name}: {int(zero_volume_nonflat.sum())} zero-volume candles are not flat"
+        )
     bad = ((frame["high"] < frame[["open", "close", "low"]].max(axis=1))
            | (frame["low"] > frame[["open", "close", "high"]].min(axis=1)))
     if bad.any():
