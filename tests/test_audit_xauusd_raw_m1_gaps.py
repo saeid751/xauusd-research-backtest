@@ -50,7 +50,7 @@ class RawM1GapAuditTests(unittest.TestCase):
             self.assertEqual(result["bid_ask_unmatched_timestamps"], 0)
             bid = result["months"][0]["sides"]["BID"]["gap_audit"]
             self.assertEqual(bid["missing_expected_open_m1_minutes"], 1)
-            self.assertEqual(bid["missing_expected_open_m1_runs"][0]["classification"],
+            self.assertEqual(bid["missing_expected_open_runs"][0]["classification"],
                              "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP")
 
     def test_side_only_missing_minute_is_reported_as_bid_ask_mismatch(self):
