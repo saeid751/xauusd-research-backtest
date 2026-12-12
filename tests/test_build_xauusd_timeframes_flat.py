@@ -83,7 +83,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         self.assertEqual([x["missing_minutes"] for x in result["missing_expected_open_runs"]], [2, 1])
         self.assertEqual(result["missing_expected_open_runs"][0]["start_utc"], "2025-03-03T10:02:00+00:00")
         self.assertEqual(result["missing_expected_open_runs"][0]["end_exclusive_utc"], "2025-03-03T10:04:00+00:00")
-        self.assertTrue(all(x["classification"] == "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP" for x in result["missing_expected_open_runs"]))
+        self.assertTrue(all(x["classification"] == "UNCLASSIFIED_EXPECTED_OPEN_NO_M1_BAR" for x in result["missing_expected_open_runs"]))
         self.assertIn("no candle is synthesized", result["policy"])
 
     def test_expected_open_gap_audit_rejects_unsorted_or_duplicate_source_index(self):
@@ -104,7 +104,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         observed = expected.index.delete([1])
         audit = audit_expected_open_m1_gaps(expected, observed)
         self.assertEqual(audit["missing_expected_open_m1_minutes"], 1)
-        self.assertEqual(audit["missing_expected_open_runs"][0]["classification"], "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP")
+        self.assertEqual(audit["missing_expected_open_runs"][0]["classification"], "UNCLASSIFIED_EXPECTED_OPEN_NO_M1_BAR")
 
     def test_complete_loader_rejects_files_without_completeness_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
