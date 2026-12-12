@@ -128,3 +128,69 @@ Next permitted work:
 4. Only after every blocker is either independently verified as a legitimate no-tick/closure interval or recovered from a trustworthy source, issue final data approval and then begin chart/strategy backtesting.
 
 No raw data has been changed, no full re-download has been performed, and PR #23 remains draft/unmerged.
+
+
+# Current-head re-audit update — 2026-12-12 UTC
+
+## 1. Current PR and test identity
+
+- PR #23 current head before this report-only update: `ad7eede184e92ccfa2ccad895fbd4fb9301d297b`; PR is open, draft, and unmerged.
+- Compared with `b034e414bab0b04153c32b4a73c322c623ccab44`, the current head is exactly two commits ahead and the only changed path is this QA report. No application code or test file changed after the source snapshot that was byte-compared with the Deepnote candidate.
+- Therefore the isolated Deepnote regression result **38/38 PASS** (Python 3.13.18; run `6e9f2e6e-0b62-4d69-a0f3-659f245576fd`) applies to the current application code and test files. It does not replace the GitHub Python 3.11/3.12 matrix.
+- Latest GitHub Actions run on the current head: `49017904292` (#1076), completed failure. Both matrix jobs (`unit-tests (3.11)`, `unit-tests (3.12)`) returned `steps=null` and `logs_url=null`. Cause remains UNKNOWN; no code failure or pass is inferred from these records.
+
+## 2. Full-history Kaggle audit — output recovered
+
+The existing Kaggle v5 audit emitted a terminal log record `XAUUSD_RAW_M1_GAP_AUDIT_V5` after 1,559.14 seconds. This is a real full-archive run, not the synthetic Deepnote unit-test run.
+
+Summary:
+- Range: 2003-05 through 2026-11; 283 months / 566 BID+ASK files.
+- Missing source files: 0.
+- Manifest/file integrity failures: 0.
+- Read failures: 0.
+- BID/ASK unmatched timestamps: 0.
+- Zero-volume rows: 2,357,112 per side.
+- Of those, flat OHLC: 2,357,095 per side.
+- Non-flat OHLC with zero volume: 17 per side, all in July 2015.
+- Expected-open M1 minutes absent: 4,952 per side (9,904 side-minutes total).
+- Full report: 1,117,706 bytes; SHA-256 `1193ddc0444649b2fe1f49b61708c140a32d52f47ac88f062ec8f014365354cc`.
+
+The audit verdict is BLOCKED because of the zero-volume/non-flat rule and expected-open gaps. It did not modify or repair the archive. The run log ended with `END_OF_LOG`; the status endpoint still said RUNNING when last polled, so session termination is not asserted.
+
+## 3. Correct interpretation of missing-minute counts
+
+The current branch calendar-evidence report has two different metrics; they must not be conflated:
+- `expected_open_missing_minutes`: 4,952 per side in 627 runs. These are minutes that the branch's scheduled-open session model expected to exist but are absent.
+- `unverified_minutes`: 1,977,900 per side across 1,605 timestamp-gap runs. This is the total duration of timestamp gaps not fully covered by a dated closure entry; it includes closed-market time and is **not** a count of expected-open missing candles.
+
+The calendar-evidence script's `classify_gap()` only returns CLOSED_VERIFIED when a dated evidence window covers the entire gap. It does not infer routine weekly closures from weekday/length. Therefore its 1,605 UNVERIFIED runs are a strict evidence-classification result, not 1,605 confirmed data-loss events.
+
+For 2003-08-04, the continuous timestamp gap is 466 minutes (16:14 through 23:59 UTC), but the regular daily break 21:00-21:59 UTC is not scheduled open. The expected-open missing portions are 286 minutes (16:14-20:59) plus 120 minutes (22:00-23:59), totaling **406 expected-open minutes per side**. The two sides match exactly. This remains a genuine unclassified expected-open gap absent dated provider evidence.
+
+An older report `xauusd_m1_data_verification_2026-12-12.md` says 13,910 expected minutes and zero unexplained gaps, but it explicitly references a different research-branch checkout and different scripts. It is not the result for this PR branch and must not be used to certify PR #23.
+
+## 4. July 2015 zero-volume/non-flat interpretation — policy requires review
+
+The 17 rows per side are contiguous from `2015-07-20T09:16:00Z` through `09:32:00Z`. Their OHLC geometry is valid, prices are positive, timestamps align between BID and ASK, and the raw audit reports no BID/ASK timestamp mismatch. Their volume field is exactly zero.
+
+A strict rule that every zero-volume M1 candle must have flat OHLC is not established by the provider documentation reviewed:
+- Dukascopy's official FAQ says candle volume is formed by summing volumes of the Best Bid or Best Ask: https://www.dukascopy.com/swiss/english/about/faq/
+- dukascopy-node's output documentation describes volume as traded volume and says zero-volume candles are typically weekends/holidays and are skipped as flats: https://www.dukascopy-node.app/output-formats
+
+These descriptions do not establish whether a non-flat OHLC bar with zero reported volume is impossible or whether the volume field can be zero while quotes change. They are insufficient to prove the 17 OHLC sequences corrupt. The anomaly should therefore be reported as **UNRESOLVED VOLUME SEMANTICS / PROVIDER ANOMALY**, not silently repaired or treated as proof that price OHLC is invalid.
+
+Independent historical reporting confirms a major gold selloff on 2015-07-20, but the published accounts describe earlier Asian trading and do not verify these exact 09:16-09:32 UTC bars. This is context only, not source validation:
+- Reuters report: https://www.business-standard.com/article/reuters/gold-dives-to-5-year-low-in-sharp-selloff-on-strong-dollar-115072000095_1.html
+- World Gold Council commentary: https://www.gold.org/goldhub/research/market-commentary-july-2015
+
+**Required next validation:** compare these exact BID/ASK M1 OHLC records against an independently obtained provider tick/history source or obtain a written Dukascopy explanation of zero volume with changing quotes. Until then, preserve raw bytes and mark the 17 volume values as unresolved. Price-only research may be considered separately only after the missing expected-open bars and all price integrity checks are resolved; volume-dependent research must not use these bars as valid volume observations.
+
+## 5. Certification status
+
+- Raw file inventory / manifest hashes / readability / BID-ASK timestamp parity: PASS in the recovered Kaggle audit.
+- OHLC price geometry: PASS for the archive according to the audit output; the July rows are geometrically valid.
+- Volume semantics for 17 rows per side: BLOCKED / unresolved.
+- Expected-open missing M1: 4,952 minutes per side; BLOCKED pending classification/recovery.
+- Full archive calendar-gap evidence: NOT READY; the 1,605 unverified gap runs need a correct distinction between routine schedule closures and true expected-open omissions.
+- MTF rebuild and final backtest-readiness certification: NOT YET PERFORMED.
+- No raw files were modified, no missing candles synthesized, no download/re-download performed, and no merge to `main` performed.
