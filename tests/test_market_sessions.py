@@ -150,10 +150,10 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertEqual(result["unexpected_over_threshold"], 0)
 
     def test_session_model_known_mask_starts_at_official_live_launch(self):
-        index = pd.date_range("2011-04-07T23:59:00Z", periods=3, freq="min")
+        index = pd.date_range("2011-04-10T21:59:00Z", periods=3, freq="min")
         known = session_model_known_mask(index)
         self.assertEqual(list(known), [False, True, True])
-        self.assertEqual(GOLD_LIVE_LAUNCH_UTC, pd.Timestamp("2011-04-08T00:00:00Z"))
+        self.assertEqual(GOLD_LIVE_LAUNCH_UTC, pd.Timestamp("2011-04-10T22:00:00Z"))
 
     def test_regular_monday_has_1380_expected_trading_minutes(self):
         expected = session_open_minute_series(
