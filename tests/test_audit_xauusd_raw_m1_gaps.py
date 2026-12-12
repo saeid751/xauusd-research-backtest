@@ -12,7 +12,7 @@ import pandas as pd
 from scripts.audit_xauusd_raw_m1_gaps import audit
 from scripts.build_xauusd_timeframes_flat import expected_session_calendar
 from market_sessions import session_open_minute_series
-from scripts.diagnose_xauusd_zero_volume_nonflat import inspect as inspect_zero_volume, _timestamp_parity
+from scripts.diagnose_xauusd_zero_volume_nonflat import inspect as inspect_zero_volume, _timestamp_parity, assess_root_cause
 
 
 class RawM1GapAuditTests(unittest.TestCase):
@@ -264,6 +264,25 @@ class ZeroVolumeDiagnosticEvidenceTests(unittest.TestCase):
             self.assertFalse(parity["aligned"])
             self.assertEqual(parity["bid_only_count"], 1)
             self.assertEqual(parity["ask_only_count"], 0)
+            self.assertEqual(parity["matched_timestamp_rows"], 14)
+            self.assertIn("open", parity["ohlc_bid_ask_comparison"])
+            self.assertEqual(
+                parity["ohlc_bid_ask_comparison"]["open"]["matched_rows"], 14)
+
+    def test_root_cause_remains_blocked_unknown_even_with_shared_anomaly_pattern(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bid = Path(tmp) / "BID.csv"
+            ask = Path(tmp) / "ASK.csv"
+            self._write(bid)
+            self._write(ask)
+            bid_report = inspect_zero_volume(bid, "2015-07")
+            ask_report = inspect_zero_volume(ask, "2015-07")
+            parity = _timestamp_parity(bid_report, ask_report)
+            assessment = assess_root_cause([bid_report, ask_report], parity)
+            self.assertEqual(assessment["status"], "BLOCKED")
+            self.assertEqual(assessment["verdict"], "UNKNOWN_WITH_PATTERN")
+            self.assertEqual(assessment["shared_zero_volume_nonflat_timestamps"], 1)
+            self.assertIn("independent provider/source provenance", assessment["reason"])
 
 
 if __name__ == "__main__":
