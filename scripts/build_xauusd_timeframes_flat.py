@@ -32,6 +32,18 @@ TIMEFRAMES = {"M5": "5min", "M15": "15min", "H1": "1h",
 BAR_AGG = {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}
 
 
+ARCHIVE_M1_START_UTC = pd.Timestamp("2003-05-05T00:01:00Z")
+
+
+def expected_session_calendar(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
+    """Expected session minutes clipped to the documented first available archive M1 slot."""
+    start = max(pd.Timestamp(start_utc), ARCHIVE_M1_START_UTC)
+    end = pd.Timestamp(end_utc)
+    if start >= end:
+        raise ValueError(f"no XAUUSD M1 archive coverage in requested window [{start}, {end})")
+    return session_open_minute_series(start, end)
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -139,7 +151,7 @@ def audit_expected_open_m1_gaps(expected: pd.Series, observed_index: pd.Datetime
 def aggregate_month(frame: pd.DataFrame, month_start: pd.Timestamp):
     """Return timeframe bars for one calendar month plus expected weekly counts."""
     month_end = month_start + pd.offsets.MonthBegin(1)
-    expected = session_open_minute_series(month_start, month_end)
+    expected = expected_session_calendar(month_start, month_end)
     session_mask = expected.reindex(frame.index).fillna(0).astype(bool)
     research = frame.loc[session_mask]
     out = {}
@@ -280,7 +292,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
         month = month_start.strftime("%Y-%m")
         month_end = month_start + pd.offsets.MonthBegin(1)
         month_record = {"month": month, "sides": {}}
-        expected_calendar = session_open_minute_series(month_start, month_end)
+        expected_calendar = expected_session_calendar(month_start, month_end)
         month_indexes = {}
         weekly_expected = expected_calendar.resample(
             "W-MON", label="left", closed="left", origin="start_day"
