@@ -332,3 +332,11 @@ Performance commits:
 - `d63c73cfde26aaf7af9eba9bacc267e767b5ffca` — vectorize flat OHLC detection in full-history audit.
 
 Kaggle audit v5, which was saved before this optimization, remained `RUNNING` with no output files or log text at the last status check (2026-12-12 19:39:42 UTC). A v6 SaveKernel request was then submitted with the optimized current-branch sources; the API returned HTTP 200 but did not expose the expected version/session fields in the response, so v6 creation/execution is not yet verified. Do not infer that it ran or that the full archive audit passed.
+
+
+### Exact source identity check — 38/38 applies to current PR code
+A later note in this report had conservatively said the 38/38 result did not certify the current PR code head because the initial candidate directory name contained an older commit label. That boundary has now been checked directly and is superseded:
+- The Deepnote candidate's `market_sessions.py`, all five scripts (`download_xauusd.py`, `build_xauusd_timeframes_flat.py`, `audit_xauusd_raw_m1_gaps.py`, `diagnose_xauusd_zero_volume_nonflat.py`), and all three test files were read back and compared byte-for-byte with the current GitHub branch at PR head `b034e414bab0b04153c32b4a73c322c623ccab44`. All 9 files matched exactly.
+- All three calendar JSON files also matched byte-for-byte.
+- The repository's real 566-file `manifest.json` was not copied into the Deepnote unit-test directory; the unit tests exercise manifest verification with synthetic temporary manifests. The real manifest is separately embedded in the Kaggle full-archive audit payload.
+- Therefore the 38/38 Deepnote result does certify the current PR code and tests, including the three vectorized performance changes; it does not certify the actual 566-file archive, which remains the responsibility of the full-history Kaggle audit.
