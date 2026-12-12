@@ -133,7 +133,7 @@ def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
         note = "dated provider evidence covers every regular-hours minute in the gap"
     else:
         status = "UNVERIFIED_EXPECTED_OPEN_GAP"
-        note = "one or more regular-hours minutes lack dated provider closure evidence; generic holiday proxies are not treated as proof"
+        note = "one or more regular-hours minutes lack dated provider closure evidence after applying the weekly/daily schedule and official US-national-holiday fallback"
 
     return {
         "status": status,
