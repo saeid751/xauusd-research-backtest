@@ -34,10 +34,19 @@ class GoldSessionCalendarTests(unittest.TestCase):
         end = datetime.fromisoformat("2025-01-21T02:00:00+00:00")
         self.assertIsNone(is_expected_regular_closure(start, end))
 
-    def test_generic_federal_holiday_is_not_accepted_without_dated_provider_evidence(self):
+    def test_official_us_national_holiday_rule_applies_outside_provider_coverage(self):
         start = datetime.fromisoformat("2017-11-23T17:59:00+00:00")
         end = datetime.fromisoformat("2017-11-23T23:01:00+00:00")
-        self.assertIsNone(is_expected_regular_closure(start, end))
+        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_proxy")
+        expected = session_open_minute_series(
+            pd.Timestamp("2017-11-23T17:00:00Z"),
+            pd.Timestamp("2017-11-23T22:00:00Z"))
+        self.assertEqual(int(expected.sum()), 60)
+
+    def test_us_holiday_friday_extends_closure_through_weekend(self):
+        start = datetime.fromisoformat("2015-12-25T17:59:00+00:00")
+        end = datetime.fromisoformat("2015-12-27T23:01:00+00:00")
+        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_weekend_proxy")
 
     def test_prelaunch_observed_holiday_is_not_classified_by_live_schedule(self):
         start = datetime.fromisoformat("2010-12-31T17:59:00+00:00")
