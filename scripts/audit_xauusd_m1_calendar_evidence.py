@@ -120,15 +120,36 @@ def load_timestamps(archive: Path, side: str, months: list[str]) -> pd.DatetimeI
     return pd.DatetimeIndex(pd.concat(parts, ignore_index=True))
 
 
+def archive_coverage(index: pd.DatetimeIndex) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """Real coverage of one side: first and last timestamp that the archive holds."""
+    if len(index) == 0:
+        raise ValueError("archive index is empty")
+    return pd.Timestamp(index[0]), pd.Timestamp(index[-1])
+
+
+def expected_minutes_for_month(month: str, coverage_start: pd.Timestamp,
+                               coverage_end: pd.Timestamp) -> pd.DatetimeIndex:
+    """Expected-open minutes of a month, kept only inside the real coverage window.
+
+    A month that starts before the first archived minute or ends after the last
+    archived minute must not report the uncovered part as missing data.
+    """
+    start = pd.Timestamp(f"{month}-01", tz="UTC")
+    end = start + pd.offsets.MonthBegin(1)
+    slots = session_open_minute_series(start, end)
+    expected = pd.DatetimeIndex(slots.index[slots.to_numpy() == 1])
+    return expected[(expected >= coverage_start) & (expected <= coverage_end)]
+
+
 def missing_session_runs(index: pd.DatetimeIndex, months: list[str]) -> tuple[int, int, list[dict]]:
-    """Expected-open minutes that the archive does not contain, as UTC runs."""
+    """Expected-open minutes inside archive coverage that the archive does not hold."""
+    coverage_start, coverage_end = archive_coverage(index)
     total = 0
     missing_all: list[pd.Timestamp] = []
     for month in months:
         start = pd.Timestamp(f"{month}-01", tz="UTC")
         end = start + pd.offsets.MonthBegin(1)
-        slots = session_open_minute_series(start, end)
-        expected = pd.DatetimeIndex(slots.index[slots.to_numpy() == 1])
+        expected = expected_minutes_for_month(month, coverage_start, coverage_end)
         present = index[(index >= start) & (index < end)]
         missing = expected.difference(present)
         total += len(missing)
@@ -176,6 +197,8 @@ def side_report(archive: Path, side: str, months: list[str], evidence: list[dict
         "unverified_minutes": sum(g["minutes"] for g in unverified),
         "expected_open_missing_minutes": expected_missing,
         "expected_open_missing_runs": run_count,
+        "coverage_start_utc": index[0].isoformat(),
+        "coverage_end_utc": index[-1].isoformat(),
         "expected_open_missing_run_list": runs,
         "verdict": "PASS" if not unverified else "NOT_READY_UNVERIFIED_GAPS",
         "gaps": gaps,

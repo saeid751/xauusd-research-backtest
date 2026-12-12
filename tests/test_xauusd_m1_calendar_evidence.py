@@ -73,3 +73,33 @@ def test_gap_keeps_dates_times_and_neighbours() -> None:
     assert result["missing_start_utc"] == "2021-12-24T18:30:00+00:00"
     assert result["missing_end_utc"] == "2021-12-26T22:59:00+00:00"
     assert result["date_utc"] == "2021-12-24"
+
+
+from scripts.audit_xauusd_m1_calendar_evidence import expected_minutes_for_month  # noqa: E402
+
+
+def test_partial_month_start_is_clamped_to_coverage() -> None:
+    # May 2003 data starts on Monday 2003-05-05; earlier session minutes are not missing data.
+    coverage_start = pd.Timestamp("2003-05-05T00:01:00Z")
+    coverage_end = pd.Timestamp("2003-05-30T20:59:00Z")
+    expected = expected_minutes_for_month("2003-05", coverage_start, coverage_end)
+    assert len(expected) > 0
+    assert expected.min() >= coverage_start
+    assert expected.max() <= coverage_end
+
+
+def test_partial_month_end_is_clamped_to_coverage() -> None:
+    coverage_start = pd.Timestamp("2026-11-01T00:00:00Z")
+    coverage_end = pd.Timestamp("2026-11-13T12:00:00Z")
+    expected = expected_minutes_for_month("2026-11", coverage_start, coverage_end)
+    assert len(expected) > 0
+    assert expected.max() <= coverage_end
+
+
+def test_full_month_keeps_every_session_minute() -> None:
+    coverage_start = pd.Timestamp("2019-06-01T00:00:00Z")
+    coverage_end = pd.Timestamp("2019-06-30T23:59:00Z")
+    expected = expected_minutes_for_month("2019-06", coverage_start, coverage_end)
+    assert expected.min() >= coverage_start
+    assert expected.max() <= coverage_end
+    assert len(expected) > 20000
