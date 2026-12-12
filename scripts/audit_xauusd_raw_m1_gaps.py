@@ -10,9 +10,8 @@ from pathlib import Path
 import pandas as pd
 
 from scripts.build_xauusd_timeframes_flat import (
-    audit_expected_open_m1_gaps, month_starts, read_month, source_inventory,
+    audit_expected_open_m1_gaps, expected_session_calendar, month_starts, read_month, source_inventory,
 )
-from market_sessions import session_open_minute_series
 
 
 def sha256_file(path: Path) -> str:
@@ -63,7 +62,7 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
     for month_start in months:
         month = month_start.strftime("%Y-%m")
         month_end = month_start + pd.offsets.MonthBegin(1)
-        expected = session_open_minute_series(month_start, month_end)
+        expected = expected_session_calendar(month_start, month_end)
         record = {"month": month, "sides": {}}
         indexes = {}
         for side in ("BID", "ASK"):
