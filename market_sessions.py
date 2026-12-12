@@ -1,8 +1,10 @@
-"""UTC XAU/USD session calendar using Dukascopy's instrument-specific breaks.
+"""UTC XAU/USD session model with dated Dukascopy provider exceptions.
 
-Regular XAUUSD hours: Sunday 18:00 through Friday 17:00 America/New_York.
-The weekday maintenance break is 17:00-18:00 New York time. Exact Dukascopy
-provider breaks supersede the generic US-holiday proxy inside their coverage.
+The documented live-product regular hours apply from 2011-04-08 onward:
+Sunday 18:00 through Friday 17:00 America/New_York, with a weekday
+17:00-18:00 maintenance break. No generic US-holiday or Good-Friday proxy is
+applied; only dated instrument-specific provider closures are excluded.
+The pre-launch historical session regime remains unverified.
 """
 from __future__ import annotations
 
@@ -57,7 +59,7 @@ def _observed(day: date) -> date:
 
 
 def us_federal_holidays(year: int) -> set[date]:
-    """Fallback proxy dates for XAUUSD; Columbus/Veterans are not closures."""
+    """US federal-holiday dates for diagnostic boundary context only; not a session calendar."""
     actual = {
         date(year, 1, 1),
         _nth_weekday(year, 1, 0, 3),
