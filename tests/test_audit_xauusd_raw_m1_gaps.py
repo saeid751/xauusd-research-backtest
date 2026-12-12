@@ -4,6 +4,7 @@ import tempfile
 import unittest
 import hashlib
 import json
+from unittest.mock import patch
 from pathlib import Path
 
 import pandas as pd
@@ -131,6 +132,30 @@ class RawM1GapAuditTests(unittest.TestCase):
             blocked = audit(root, "2025-03", "2025-04", manifest_path)
             self.assertEqual(blocked["archive_source_audit_status"], "BLOCKED")
             self.assertEqual(len(blocked["file_integrity_failures"]), 1)
+
+    def test_read_error_is_recorded_and_audit_continues_without_stale_integrity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_month(root)
+            real_read_month = __import__(
+                "scripts.audit_xauusd_raw_m1_gaps", fromlist=["read_month"]
+            ).read_month
+            calls = {"count": 0}
+            def fail_first(path, *args, **kwargs):
+                calls["count"] += 1
+                if calls["count"] == 1:
+                    raise ValueError("synthetic malformed CSV")
+                return real_read_month(path, *args, **kwargs)
+            with patch("scripts.audit_xauusd_raw_m1_gaps.read_month", side_effect=fail_first):
+                result = audit(root, "2025-03", "2025-04")
+            self.assertEqual(len(result["read_failures"]), 1)
+            failed = result["months"][0]["sides"]["BID"]
+            self.assertEqual(failed["status"], "ERROR_READING_FILE")
+            self.assertEqual(failed["manifest_verification"]["verified"], None)
+            self.assertEqual(failed["manifest_verification"]["reason"],
+                             "not_checked_due_to_read_error")
+            self.assertEqual(result["months"][0]["sides"]["ASK"]["status"],
+                             "PASS_STRUCTURE_WITH_GAP_AUDIT")
 
     def test_side_only_missing_minute_is_reported_as_bid_ask_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
