@@ -308,3 +308,11 @@ Therefore the 99.5% / 10-minute rule is **not an enforced new-download acceptanc
 - The prior 37/37 Python 3.13 isolated test result was for an older source snapshot (`49ac9e73416f089b5ef7d82bc9d05dcb12959e7b`) and is not evidence that the current PR head passed tests.
 
 This correction changes documentation only; it does not alter raw data, downloader behavior, archive files, or the certification decision. The dataset remains NOT READY.
+
+
+## Isolated regression run update — exactness boundary
+
+- The isolated Deepnote regression suite completed **38/38 PASS** in Python 3.13.18 in 72.868 seconds, with compile exit code 0, against candidate source commit `9a6f516241af434df29d4ac475ce0945b4347fec`.
+- The current PR code head inspected afterward was `d63c73cfde26aaf7af9eba9bacc267e767b5ffca`, which is 14 commits ahead of that tested candidate. The compare shows changes to `scripts/audit_xauusd_raw_m1_gaps.py`, `scripts/build_xauusd_timeframes_flat.py`, `scripts/download_xauusd.py`, and `tests/test_extraction_logic.py`, plus documentation.
+- Those four current-head files were copied from GitHub into the isolated Deepnote candidate directory, and the test-runner block was updated to label the current head. The attempted targeted rerun was rejected by Deepnote with `Rate limit exceeded`; therefore **the 38/38 result does not certify current PR head d63c73c**.
+- No raw archive files were available to this isolated test run. It used synthetic fixtures only. The real archive remains blocked by the unresolved July 2015 zero-volume/non-flat rows and the 2003-08-04 expected-open gaps.
