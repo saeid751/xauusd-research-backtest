@@ -314,3 +314,24 @@ The pre-2011 intervals must be treated as **historical session regime UNVERIFIED
 
 ### Verification pending after policy change
 The current branch now contains the volume-semantics reclassification and tests, but the updated 39-test suite and full-history Kaggle audit v7 must complete before the revised statuses are certified. The completed v5/v6 audit results remain valid evidence of file integrity, BID/ASK parity and raw anomaly counts, but their `candle_quality_failures` label reflects the superseded strict volume rule.
+
+
+## 10. Bounded Dukascopy source cross-check — authorized, not yet verified
+
+The user explicitly authorized a narrowly scoped independent source comparison for:
+- 2003-08-04 (the two calendar-evidence intervals 16:14-20:59 UTC and 22:00-23:59 UTC),
+- 2015-07-20 (the 09:16-09:32 UTC zero-volume/non-flat rows),
+- 2024-10-09 (the 23:06-23:59 UTC gap).
+
+Actions and evidence:
+- A direct HTTPS GET from the Deepnote runtime to the Dukascopy daily M1 BID endpoint for 2015-07-20 timed out before returning a response body.
+- The same host could not be resolved from the isolated container runtime.
+- A Firecrawl direct fetch of that binary endpoint failed; no source bytes were returned.
+- A private Kaggle notebook was successfully created via the Kaggle SaveKernel API: `kbpl751/xauusd-dukascopy-source-crosscheck-20261212`, version 1, with the existing private archive dataset attached and `enableInternet=true`. Its requested execution mode was `SAVE_AND_RUN_ALL`.
+- Subsequent Kaggle `GetKernelSessionStatus`, `ListKernelSessionOutput`, and `GetKernelSessionLogsStream` calls for this new notebook returned HTTP 403 `PERMISSION_DENIED: kernels.get`. Thus its execution state and output could not be read back. Do not treat notebook creation/submission as proof that the six daily BID/ASK source files were downloaded or compared.
+
+Private notebook URL: https://www.kaggle.com/code/kbpl751/xauusd-dukascopy-source-crosscheck-2026-12-12
+
+Result: **NO INDEPENDENT SOURCE DATA RECOVERED OR VERIFIED YET.** No raw archive file was modified, overwritten, deleted, or synthesized. No public notebook or dataset was created. The three approved date windows remain the only authorized source-comparison scope; do not broaden the download.
+
+Next technical requirement: restore read access to this private Kaggle kernel (or use an already-authorized execution path with both network access to Dukascopy and readable run outputs), then verify HTTP status, raw-file SHA-256, BI5 decoding, timestamp convention, and exact BID/ASK OHLC parity for the approved windows.
