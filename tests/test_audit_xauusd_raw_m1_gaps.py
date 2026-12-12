@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from scripts.audit_xauusd_raw_m1_gaps import audit
-from scripts.build_xauusd_timeframes_flat import expected_session_calendar
+from scripts.build_xauusd_timeframes_flat import expected_session_calendar, read_month
 from market_sessions import session_open_minute_series
 from scripts.diagnose_xauusd_zero_volume_nonflat import inspect as inspect_zero_volume, _timestamp_parity, assess_root_cause
 
