@@ -190,7 +190,7 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
         frame = pd.DataFrame({
             "timestamp": index.asi8 // 1_000_000,
             "open": price, "high": price + 0.1,
-            "low": price - 0.1, "close": price, "volume": 0.0,
+            "low": price - 0.1, "close": price, "volume": 1.0,
         })
         frame.to_csv(path, index=False)
 
@@ -201,6 +201,18 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
             valid, detail = module.validate_new_download(path)
             self.assertFalse(valid)
             self.assertIn("longest expected-open gap 11 minutes", detail)
+
+    def test_validate_new_download_rejects_zero_volume_nonflat_candle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "xauusd-m1-bid-2025-03-01-2025-04-01.csv"
+            self._write_valid_march_csv(path)
+            frame = pd.read_csv(path)
+            frame.loc[100, "volume"] = 0.0
+            frame.loc[100, "high"] += 0.1
+            frame.to_csv(path, index=False)
+            valid, detail = module.validate_csv_file(path)
+            self.assertFalse(valid)
+            self.assertIn("zero-volume candles are not flat", detail)
 
     def test_existing_structurally_valid_file_is_reused_without_new_download_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
