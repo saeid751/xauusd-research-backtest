@@ -165,6 +165,19 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         self.assertEqual(int(row["expected_m1_count"]), 5)
         self.assertFalse(bool(row["is_complete"]))
 
+    def test_prelaunch_mtf_bars_are_never_marked_complete(self):
+        month_start = pd.Timestamp("2003-05-01T00:00:00Z")
+        index = pd.date_range("2003-05-05T00:01:00Z", periods=4, freq="min")
+        close = pd.Series([2000.0, 2000.1, 2000.2, 2000.3], index=index)
+        frame = pd.DataFrame({
+            "open": close, "high": close + 0.1, "low": close - 0.1,
+            "close": close, "volume": 1.0,
+        }, index=index)
+        bars, _weekly_expected, _rows, _out_of_session, _boundary = aggregate_month(frame, month_start)
+        first_m5 = bars["M5"].loc[pd.Timestamp("2003-05-05T00:00:00Z")]
+        self.assertEqual(first_m5["session_model_status"], "UNVERIFIED_PRE_LAUNCH")
+        self.assertFalse(bool(first_m5["is_complete"]))
+
     def test_complete_calendar_month_produces_complete_mn1(self):
         start = pd.Timestamp("2025-03-01T00:00:00Z")
         end = pd.Timestamp("2025-04-01T00:00:00Z")
