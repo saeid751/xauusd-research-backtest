@@ -160,6 +160,32 @@
       "end_utc": "2016-01-01T23:00:00Z",
       "reason": "Dukascopy's 2015 holiday notice states that all markets remained closed on 1 January 2016. The exact expected-open gap from 23:00 UTC on 31 December through 17:59 UTC on 1 January is present in the M1 audit; the regular holiday proxy already excludes 13:00-18:00 ET on 1 January.",
       "source": "https://www.dukascopy.com/swiss/english/about/ournews/market-closures-on-christmas-and-new-year"
+    },
+    {
+      "id": "dukascopy-xauusd-thanksgiving-2013-friday-early-close",
+      "type": "close",
+      "start_utc": "2013-11-29T18:43:00Z",
+      "end_utc": "2013-12-01T23:00:00Z",
+      "reason": "Archive-derived XAUUSD early close on the Friday after US Thanksgiving. BID and ASK both end at 18:42 UTC on 29 November; the next active session begins 23:00 UTC on Sunday 1 December. This exact year/date is recorded only; no extrapolation.",
+      "source": "Dukascopy XAUUSD M1 archive: XAUUSD_2013-11_M1_BID.csv and XAUUSD_2013-11_M1_ASK.csv both have last observed M1 timestamp 2013-11-29T18:42:00Z; XAUUSD_2013-12_M1_BID.csv and XAUUSD_2013-12_M1_ASK.csv resume at the 2013-12-01 23:00 UTC session open.",
+      "evidence": {
+        "last_bid_m1_utc": "2013-11-29T18:42:00Z",
+        "last_ask_m1_utc": "2013-11-29T18:42:00Z",
+        "next_sunday_session_open_utc": "2013-12-01T23:00:00Z"
+      }
+    },
+    {
+      "id": "dukascopy-xauusd-christmas-eve-2014",
+      "type": "close",
+      "start_utc": "2014-12-24T18:45:00Z",
+      "end_utc": "2014-12-25T23:00:00Z",
+      "reason": "Archive-derived XAUUSD Christmas Eve early close. BID and ASK both end at 18:44 UTC on 24 December; the next session resumes at 23:00 UTC on Christmas Day. This exact year/date is recorded only; no extrapolation.",
+      "source": "Dukascopy XAUUSD M1 archive: XAUUSD_2014-12_M1_BID.csv and XAUUSD_2014-12_M1_ASK.csv both have last observed M1 timestamp 2014-12-24T18:44:00Z; both show the next session reopening at 2014-12-25 23:00 UTC.",
+      "evidence": {
+        "last_bid_m1_utc": "2014-12-24T18:44:00Z",
+        "last_ask_m1_utc": "2014-12-24T18:44:00Z",
+        "next_session_open_utc": "2014-12-25T23:00:00Z"
+      }
     }
   ]
 }
