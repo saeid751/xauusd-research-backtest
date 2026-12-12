@@ -85,6 +85,13 @@ class DownloadClassificationTests(unittest.TestCase):
             self.assertEqual(status, module.STATUS_FAILED)
             self.assertIn("partial CSV", detail)
             self.assertFalse(module.expected_file("bid", date(2025, 1, 1), date(2025, 2, 1)).exists())
+            rejected = list((raw / ".quarantine" / "bid").glob("*.rejected"))
+            metadata = list((raw / ".quarantine" / "bid").glob("*.meta.json"))
+            self.assertEqual(len(rejected), 1)
+            self.assertEqual(len(metadata), 1)
+            record = json.loads(metadata[0].read_text(encoding="utf-8"))
+            self.assertEqual(record["sha256"], module.sha256_file(rejected[0]))
+            self.assertEqual(list((raw / ".tmp").glob("bid-2025-01-01-*")), [])
 
 
 class ForceDownloadTests(unittest.TestCase):
