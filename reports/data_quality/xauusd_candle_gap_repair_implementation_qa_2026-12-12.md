@@ -255,3 +255,18 @@ Commits:
 - These source-data blockers remain unresolved. No raw candle was synthesized or changed. The archive is not certified for backtesting.
 
 No merge to `main` was performed. PR #23 remains a draft.
+
+
+### Additional execution evidence
+- Exact-tag source check: `dukascopy-node@v1.52.0/src/cli/config.ts` defines `-fl, --flats` as `Include flats (0 volumes)`; the option is mapped to `ignoreFlats: !options.flats`. This confirms the narrower semantics used by the corrected policy; it does not promise one row per scheduled-open minute.
+- Deepnote run `be249d4b-32bb-473e-a899-283d2c077e5b`: Python compilation passed and all 24 tests in `tests/test_extraction_logic.py` passed, including the two new regression tests. The fault-injection test confirms a published canonical file remains successful when staging unlink raises; the staging workdir is intentionally retained for cleanup.
+- A broader exact-branch suite including the archive audit and zero-volume diagnostic tests was submitted as Deepnote run `fce2f25c-9b97-4782-9616-4ece81d5d2fb`; it was still running at the time of this report update. Its result must be recorded separately when available.
+- Kaggle audit v4 was COMPLETE as a kernel session but its execution status was ERROR. The downloaded error report shows it stopped at `XAUUSD_2015-07_M1_BID.csv: 17 zero-volume candles are not flat`. Inspection of the embedded v4 code showed it called `read_month(path, month_start)` with strict validation, unlike the current PR audit script, which calls `read_month(..., strict=False)` and records the anomalies while continuing. Therefore v4 is a stale-code run and is not a full-history audit result.
+- A new Kaggle version 5 was saved as `kbpl751/xauusd-raw-m1-expected-open-gap-audit-2003-2026` (version 5, kernel ID `151429902`) with the exact current-branch audit, reader, calendar and manifest files embedded. It uses the already-mounted archive dataset, has internet disabled, and performs no candle downloads or raw writes. Its last observed session status was RUNNING; final output is pending.
+
+Additional commits after the first follow-up section:
+- `c5a646373d614664f93ce198883ebde66bef00b5` — fixed the syntax in the new cleanup regression test.
+- `e17bbbfa5f72699548990eb21908bd6830bcf908` — fixed the regression test to assert against the isolated temporary target.
+- `a47541d73c1d7a82fcf21a6e941934a3e6dee12a` — corrected the Freebuff handoff's stale coverage and raw-file replacement guidance.
+
+GitHub Actions remains non-diagnostic: repeated runs, including `49015389219` on the latest documented branch head at report time, concluded FAILURE with no job steps or accessible logs (`404 BlobNotFound`). This cannot be attributed to the changed Python code without runner logs.
