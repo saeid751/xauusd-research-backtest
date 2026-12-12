@@ -257,8 +257,8 @@ class MonthlyBundleTests(unittest.TestCase):
             manifest["volume_dependent_research_eligible"] = False
             manifest["research_eligible"] = False
             bid_frame = pd.read_csv(io.BytesIO(members[f"bid/{manifest['files']['bid']['file']}"]))
-            bid_index = pd.to_datetime(bid_frame["timestamp"], unit="ms", utc=True)
-            ask_index = pd.to_datetime(ask_frame["timestamp"], unit="ms", utc=True)
+            bid_index = pd.DatetimeIndex(pd.to_datetime(bid_frame["timestamp"], unit="ms", utc=True))
+            ask_index = pd.DatetimeIndex(pd.to_datetime(ask_frame["timestamp"], unit="ms", utc=True))
             common = bid_index.intersection(ask_index)
             manifest["bid_ask"]["common_timestamps"] = len(common)
             manifest["bid_ask"]["timestamp_match_ratio"] = len(common) / len(bid_index.union(ask_index))
