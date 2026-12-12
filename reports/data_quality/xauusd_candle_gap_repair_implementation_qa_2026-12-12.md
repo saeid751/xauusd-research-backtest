@@ -482,3 +482,10 @@ The earlier calendar code applied the current live schedule to the pre-launch 20
 6. Rebuild derived MTF outputs to a new, separate destination only after the archive audit passes. Do not overwrite raw or existing derived outputs.
 
 **Current decision: NOT APPROVED for backtesting.** The code has been corrected to fail closed rather than silently apply unsupported historical assumptions; the archive has not yet been re-certified.
+
+
+### Additional official evidence found during 2026-12-13 review
+
+- Dukascopy's January 2011 e-FOREX article announced spot-gold trading starting January 2011 and described Sunday-Friday 24-hour availability. The later company-news notice dated 2011-04-08 states that Gold (XAU/USD) was launched for live trading accounts and gives the summer schedule. These are distinct announcement/live-account milestones.
+- Dukascopy's Q2 2015 Quarterly Report includes an XAU/USD weekly chart spanning approximately 2008-2015 (PDF page 29). This is evidence that Dukascopy published pre-live-launch historical prices at least back to 2008.
+- Neither document establishes the minute-level source provenance, trading calendar, maintenance windows, or session schedule for the project's 2003-2011 M1 archive. Therefore, the 2011-04-10 22:00 UTC boundary is the conservative start of the documented live-product session model, **not** a claim that no earlier XAU/USD history exists. Pre-live M1 bars remain unverified pending historical feed/session evidence.
