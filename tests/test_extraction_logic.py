@@ -160,11 +160,46 @@ class ForceDownloadTests(unittest.TestCase):
                  patch.object(Path, "mkdir", new=fail_quarantine_mkdir):
                 status, detail = module.attempt_download(
                     "bid", date(2025, 1, 1), date(2025, 2, 1))
-            staging = raw / ".tmp" / "bid-2025-01-01"
+            staging_dirs = list((raw / ".tmp").glob("bid-2025-01-01-*"))
             self.assertEqual(status, module.STATUS_FAILED)
             self.assertIn("quarantine incomplete", detail)
-            self.assertTrue(staging.exists())
-            self.assertEqual(len(list(staging.glob("*.csv"))), 2)
+            self.assertEqual(len(staging_dirs), 1)
+            self.assertEqual(len(list(staging_dirs[0].glob("*.csv"))), 2)
+
+    def test_retry_does_not_delete_staging_retained_by_prior_quarantine_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            real_mkdir = Path.mkdir
+            def fail_quarantine_mkdir(path, *args, **kwargs):
+                if ".quarantine" in path.parts:
+                    raise PermissionError("synthetic quarantine permission failure")
+                return real_mkdir(path, *args, **kwargs)
+            def cli_with_two_outputs(side, a, b, workdir):
+                workdir.mkdir(parents=True, exist_ok=True)
+                (workdir / "one.csv").write_text("candidate one", encoding="utf-8")
+                (workdir / "two.csv").write_text("candidate two", encoding="utf-8")
+                return subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=0, stdout="ok", stderr="")
+            args = ("bid", date(2025, 1, 1), date(2025, 2, 1))
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", side_effect=cli_with_two_outputs), \
+                 patch.object(module, "validate_new_download", return_value=(True, "valid")), \
+                 patch.object(Path, "mkdir", new=fail_quarantine_mkdir):
+                first_status, _ = module.attempt_download(*args)
+            retained = list((raw / ".tmp").glob("bid-2025-01-01-*"))
+            self.assertEqual(first_status, module.STATUS_FAILED)
+            self.assertEqual(len(retained), 1)
+            before = {p.name: p.read_bytes() for p in retained[0].glob("*.csv")}
+
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", side_effect=cli_with_two_outputs), \
+                 patch.object(module, "validate_new_download", return_value=(True, "valid")):
+                second_status, detail = module.attempt_download(*args)
+            self.assertEqual(second_status, module.STATUS_FAILED)
+            self.assertIn("all outputs quarantined", detail)
+            self.assertTrue(retained[0].exists())
+            self.assertEqual(before, {p.name: p.read_bytes() for p in retained[0].glob("*.csv")})
+            self.assertEqual(len(list((raw / ".tmp").glob("bid-2025-01-01-*"))), 1)
 
     def test_cli_error_without_csv_records_failure_without_claiming_no_data(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -203,7 +238,7 @@ class ForceDownloadTests(unittest.TestCase):
             metadata = list((raw / ".quarantine" / "bid").glob("*.meta.json"))
             self.assertEqual(len(quarantined), 2)
             self.assertEqual(len(metadata), 2)
-            self.assertFalse((raw / ".tmp" / "bid-2025-01-01").exists())
+            self.assertEqual(list((raw / ".tmp").glob("bid-2025-01-01-*")), [])
 
 
 class ImportedManifestTests(unittest.TestCase):
