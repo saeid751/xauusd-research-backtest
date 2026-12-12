@@ -16,9 +16,10 @@ Fix the unresolved expected-open M1 gaps in the existing XAUUSD archive and make
 
 - Canonical raw history: 283 completed months, 2003-05 through 2026-11; 566 M1 BID/ASK files.
 - The first available raw M1 timestamp is `2003-05-05T00:01:00Z`; expected-session audits/builds must exclude earlier dates, not report them as missing candles.
+- Dukascopy's current published JForex session table lists XAU (Gold) at 18:00–17:00 America/New_York; its candle-formation guide says M1 is not shifted by session alignment. This does not establish historical 2003–2015 hours or prove that every open minute must contain a bar. See the official [Trading Sessions](https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions), [Candle Formation](https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions-logic), and [History ticks](https://wiki.dukascopy.com/en/development/strategy-api/historical-data/history-ticks) documentation.
 - Existing raw archive SHA-256 verification was PASS for all 566 files.
 - Existing MTF build: 3,964 Parquet outputs; 4,845,506 bars; 10,998 incomplete bars; status `PASS_WITH_INCOMPLETE_BARS` (not certified).
-- Corrected Kaggle version 3 audit (same existing mounted dataset; read-only): 283/283 months; 0 missing BID/ASK files; 0 manifest integrity failures; 0 BID/ASK unmatched timestamps; 5,404 expected-open missing M1 minutes per side (10,808 side-minutes total), in 630 runs per side. Audit status `BLOCKED`.
+- Corrected Kaggle version 3 audit (same existing mounted dataset; read-only): 283/283 months; 0 missing BID/ASK files; 0 manifest integrity failures; 0 BID/ASK unmatched timestamps; 5,404 scheduled-open minutes without an M1 row per side (10,808 side-minutes total), in 630 runs per side. These are candidate empty-minute intervals, not proven source loss. Audit status `BLOCKED` pending tick/session evidence.
 - Preserve existing raw files byte-for-byte; any recovered file must be staged separately and compared before replacement.
 - These expected-open gaps are not yet proven provider omissions: the pre-2016 schedule is partly a generic proxy and an empty M1 minute may represent no tick. Keep them unclassified until instrument-specific historical evidence or a tick-level check resolves them.
 
