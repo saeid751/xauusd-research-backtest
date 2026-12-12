@@ -185,12 +185,21 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
         report["months"].append(record)
     total_gaps = sum(report["totals_by_side"].values())
     report["unclassified_expected_open_m1_gap_minutes_total"] = total_gaps
+    report["volume_semantics_status"] = (
+        "UNRESOLVED" if report["volume_semantics_warnings"]
+        else "NO_NONFLAT_ZERO_VOLUME_ROWS"
+    )
     report["archive_source_audit_status"] = (
         "PASS" if not report["missing_source_files"] and total_gaps == 0
         and report["bid_ask_unmatched_timestamps"] == 0
         and not report["file_integrity_failures"]
         and not report.get("candle_quality_failures")
         and not report.get("read_failures") else "BLOCKED"
+    )
+    report["price_only_research_status"] = report["archive_source_audit_status"]
+    report["volume_dependent_research_status"] = (
+        "BLOCKED" if report["archive_source_audit_status"] != "PASS"
+        or report["volume_semantics_status"] == "UNRESOLVED" else "PASS"
     )
     return report
 
