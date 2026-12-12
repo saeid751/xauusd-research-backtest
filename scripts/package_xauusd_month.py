@@ -345,6 +345,7 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
     if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("month") != month:
         raise ValueError("manifest schema/month mismatch")
     verified_frames = {}
+    verified_details = {}
     for side in ("bid", "ask"):
         name = manifest.get("files", {}).get(side, {}).get("file")
         if not isinstance(name, str) or Path(name).name != name:
@@ -358,9 +359,26 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
             temp_path.write_bytes(payload)
             actual_frame, actual = inspect_csv(temp_path, month, side, min_rows)
         verified_frames[side] = actual_frame.set_index("timestamp")
-        for key in ("rows", "first_utc", "last_utc"):
-            if recorded.get(key) != actual.get(key):
+        verified_details[side] = actual
+        exact_fields = (
+            "rows", "first_utc", "last_utc", "zero_volume_rows",
+            "zero_volume_flat_rows", "zero_volume_nonflat_rows",
+            "volume_semantics_status", "session_model_status",
+            "prelaunch_rows_unverified", "expected_open_minutes",
+            "missing_expected_open_minutes", "max_missing_expected_run_minutes",
+            "price_only_research_eligible", "volume_dependent_research_eligible",
+            "out_of_session_rows", "out_of_session_flat_zero_volume_rows",
+            "out_of_session_documented_boundary_rows",
+            "out_of_session_documented_closure_rows",
+        )
+        for key in exact_fields:
+            if key in recorded and recorded.get(key) != actual.get(key):
                 raise ValueError(f"{side} manifest field mismatch: {key}")
+        if "session_coverage_ratio" in recorded and not math.isclose(
+            float(recorded["session_coverage_ratio"]),
+            float(actual["session_coverage_ratio"]), rel_tol=0.0, abs_tol=1e-12
+        ):
+            raise ValueError(f"{side} manifest field mismatch: session_coverage_ratio")
     bid, ask = verified_frames["bid"], verified_frames["ask"]
     common = bid[["close"]].join(ask[["close"]], lsuffix="_bid", rsuffix="_ask", how="inner")
     spread = common["close_ask"] - common["close_bid"]
@@ -383,6 +401,22 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         raise ValueError("Bid/Ask negative spread count does not match manifest")
     if manifest.get("bundle_integrity_status", "PASS") != "PASS":
         raise ValueError("bundle integrity status is not PASS")
+    expected_eligibility = {
+        "price_only_research_eligible": all(
+            detail["price_only_research_eligible"] for detail in verified_details.values()
+        ),
+        "volume_dependent_research_eligible": all(
+            detail["volume_dependent_research_eligible"] for detail in verified_details.values()
+        ),
+        "research_eligible": all(
+            detail["price_only_research_eligible"]
+            and detail["volume_dependent_research_eligible"]
+            for detail in verified_details.values()
+        ),
+    }
+    for key, value in expected_eligibility.items():
+        if key in manifest and manifest[key] != value:
+            raise ValueError(f"manifest research eligibility mismatch: {key}")
     if manifest.get("status") != "QC_PASSED":
         raise ValueError("bundle is not marked QC_PASSED")
     # Raw bundle integrity is independent from research eligibility. A valid
