@@ -5,7 +5,7 @@
 - Primary source: Dukascopy via pinned `dukascopy-node@1.52.0`.
 - Base timeframe: M1; Bid and Ask are requested separately.
 - Time standard: UTC; source timestamps are Unix epoch milliseconds.
-- `-fl` is enabled so flat/zero-volume M1 candles are not silently omitted. Every scheduled-open minute is expected to have a row; if a row is absent, treat it as a candidate source gap or session-calendar error, not a presumed no-tick minute.
+- `-fl` is enabled to include zero-volume flat candles. It does not guarantee one output row for every scheduled-open minute. A missing expected-session timestamp is therefore an unclassified observation, not proof of provider data loss or a harmless no-tick minute. Record it in the gap audit; do not synthesize or forward-fill it.
 - Session calendar follows Dukascopy's XAU/USD-specific Precious Metals schedule: Sunday 18:00 through Friday 17:00 `America/New_York`, with a weekday 17:00-18:00 maintenance break and an additional 13:00-17:00 closure on US national holidays. The IANA time zone database handles DST transitions automatically.
 - Dukascopy is an OTC feed; it is not guaranteed to match the user's LiteFinance feed.
 
@@ -42,12 +42,12 @@ logs/
 3. If the Release exists but the asset is absent, malformed or fails verification, the workflow stops. It does not silently overwrite or re-download.
 4. Only when the exact Release does not exist does the workflow request that month from Dukascopy.
 5. A new archive is published only after both sides pass full-file validation and packaging checks.
-6. If an invalid local raw file already exists, the downloader preserves a byte-identical copy in `.quarantine/` before atomically replacing the working path with a validated file.
+6. If an invalid canonical raw file already exists, the downloader preserves it in place and returns a no-clobber conflict. It never moves, deletes, or replaces canonical raw bytes; recovery must use a separately reviewed candidate and an explicit archival procedure.
 
 ## Validation gates
 A monthly CSV is not accepted merely because it has a header and one row. Validation checks:
 - minimum row floor scaled to the requested fraction of the month (10,000 rows for a full month);
-- at least 99.5% coverage of the DST-aware expected XAUUSD tradable-session minutes and no missing expected-session run longer than 10 minutes;
+- expected-session coverage and contiguous missing runs are measured and recorded as diagnostics. They are not by themselves a download-rejection rule because `-fl` does not guarantee a row for every scheduled-open minute. The independent full-archive audit must classify every gap using instrument-specific calendar evidence or independent source/tick evidence; unclassified gaps block backtest certification;
 - every zero-volume candle, both inside and outside the modeled tradable session, must have identical Open/High/Low/Close values; a zero-volume non-flat candle is malformed and blocks acceptance. Zero-volume flat candles outside the modeled tradable session are retained because `-fl` explicitly requests Dukascopy flat candles. Non-flat/positive-volume prints outside the session are preserved in raw bundles only when their full M1 interval is inside a documented Dukascopy/provider or modeled holiday closure, or they are an exact documented close-boundary minute. These rows are counted in the manifest and excluded from research bars. Any out-of-session print not covered by a documented closure/boundary blocks the monthly Release;
 - parseable, strictly increasing, unique UTC timestamps within the requested date range;
 - numeric, finite, positive OHLC values, valid high/low geometry, and numeric finite non-negative volume;
