@@ -222,3 +222,10 @@ Accordingly, the 4,952 figure must be labelled **missing under the current sessi
 2. Recompute expected-open gaps using the verified historical schedule. Keep both the original fixed-calendar result and revised result for auditability.
 3. For the 17 July 2015 rows, obtain provider confirmation or independent tick/source comparison before changing the zero-volume rule. Until then, retain the rows and flag volume semantics as unresolved.
 4. Only then decide whether any small targeted source recovery is justified. Any recovered candidate must be stored separately, hash-recorded, compared against BID/ASK and neighboring M1/M5/H1 bars, and never overwrite raw source files.
+
+
+## 8. Official current Dukascopy trading-hours reference
+
+Dukascopy's published general trading-hours page currently states that most instruments open Sunday at 21:00 GMT in summer / 22:00 GMT in winter, close Friday at the same times, and lists XAU/USD's daily break as 21:00-22:00 in summer / 22:00-23:00 in winter. It also notes special US-national-holiday hours for precious metals. Source: https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link/
+
+This supports the current regular weekly/daily session structure, but the page does **not** establish that the exact same schedule applied throughout 2003-2005. Therefore it cannot by itself explain or certify the early-archive Sunday/Friday gaps. Obtain dated historical schedules or provider confirmation before revising the 2003-2005 expected-open calendar.
