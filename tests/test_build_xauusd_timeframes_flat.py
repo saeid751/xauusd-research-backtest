@@ -86,7 +86,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sorted and unique"):
             audit_expected_open_m1_gaps(expected, expected.index.append(expected.index[-1:]))
 
-    def test_builder_blocks_unclassified_expected_open_source_gaps(self):
+    def test_gap_audit_marks_missing_minute_as_unclassified(self):
         from scripts.build_xauusd_timeframes_flat import audit_expected_open_m1_gaps
 
         start = pd.Timestamp("2025-03-03T10:00:00Z")
@@ -94,7 +94,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         observed = expected.index.delete([1])
         audit = audit_expected_open_m1_gaps(expected, observed)
         self.assertEqual(audit["missing_expected_open_m1_minutes"], 1)
-        self.assertEqual(audit["missing_expected_open_m1_runs"][0]["classification"], "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP")
+        self.assertEqual(audit["missing_expected_open_runs"][0]["classification"], "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP")
 
     def test_complete_loader_rejects_files_without_completeness_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
