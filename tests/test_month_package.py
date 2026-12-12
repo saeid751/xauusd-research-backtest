@@ -127,7 +127,12 @@ class MonthlyBundleTests(unittest.TestCase):
                 with patch.object(package, "is_documented_closed_minute", return_value=False), \
                      patch.object(package, "is_provider_break_boundary_minute", return_value=False), \
                      patch.object(package, "is_us_holiday_close_boundary", return_value=False):
-                    with self.assertRaisesRegex(ValueError, "neither zero-volume flat candles"):
+                    expected_error = (
+                        "zero-volume candles are not flat"
+                        if mutation == "nonflat"
+                        else "neither zero-volume flat candles"
+                    )
+                    with self.assertRaisesRegex(ValueError, expected_error):
                         package.inspect_csv(path, "2025-01", "bid")
 
     def test_nonflat_rows_inside_documented_holiday_closure_are_preserved_and_flagged(self):
