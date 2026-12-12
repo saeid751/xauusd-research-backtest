@@ -44,6 +44,12 @@ class GoldSessionCalendarTests(unittest.TestCase):
         end = datetime.fromisoformat("2011-01-02T23:01:00+00:00")
         self.assertIsNone(is_expected_regular_closure(start, end))
 
+    def test_prelaunch_weekend_is_not_accepted_as_verified_closure(self):
+        start = datetime.fromisoformat("2005-05-07T00:00:00+00:00")
+        end = datetime.fromisoformat("2005-05-08T23:00:00+00:00")
+        self.assertIsNone(is_expected_regular_closure(start, end))
+        self.assertFalse(is_documented_closed_minute(pd.Timestamp("2005-05-07T12:00:00Z")))
+
     def test_good_friday_without_dated_provider_entry_is_not_assumed_closed(self):
         start = datetime.fromisoformat("2017-04-13T21:59:00+00:00")
         end = datetime.fromisoformat("2017-04-16T22:01:00+00:00")
