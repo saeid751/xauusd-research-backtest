@@ -79,7 +79,7 @@ Audit runtime: 1,559.14 seconds.
 Full JSON report: 1,117,706 bytes.  
 Report SHA-256: `1193ddc0444649b2fe1f49b61708c140a32d52f47ac88f062ec8f014365354cc`.
 
-The audit found no missing monthly files, no file hash/size/read errors, and no BID/ASK timestamp mismatch. The BLOCKED status is caused by the 34 zero-volume/non-flat records across both sides and the 9,904 expected-open missing minutes.
+The audit found no missing monthly files, no file hash/size/read errors, and no BID/ASK timestamp mismatch. The v5/v6 BLOCKED status used the superseded strict volume rule plus 9,904 expected-open missing minutes. Under the current policy, the 34 zero-volume/non-flat rows are volume-semantics warnings, not proven OHLC failures. The remaining price-only archive gate is the 9,904-minute calendar classification: 4,131 minutes are pre-2011 with an unverified historical session regime, and 821 minutes are post-launch.
 
 ## 5. Exact raw-data blockers
 
