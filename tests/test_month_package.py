@@ -98,6 +98,17 @@ class MonthlyBundleTests(unittest.TestCase):
             self.assertEqual(detail["out_of_session_rows"], 1)
             self.assertEqual(detail["out_of_session_flat_zero_volume_rows"], 1)
 
+    def test_zero_volume_nonflat_candle_inside_session_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = self.write_side(root, "bid")
+            frame = pd.read_csv(path)
+            frame.loc[100, "volume"] = 0.0
+            frame.loc[100, "high"] += 0.1
+            frame.to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "zero-volume candles are not flat"):
+                package.inspect_csv(path, "2025-01", "bid")
+
     def test_nonflat_or_positive_volume_out_of_session_rows_are_rejected(self):
         for mutation in ("nonflat", "positive_volume"):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temp:
