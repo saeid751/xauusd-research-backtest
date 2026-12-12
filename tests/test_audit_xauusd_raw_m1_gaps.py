@@ -80,7 +80,7 @@ class RawM1GapAuditTests(unittest.TestCase):
             self.assertEqual(result["zero_volume_rows_by_side"], {"BID": 1, "ASK": 1})
             self.assertEqual(result["zero_volume_flat_rows_by_side"], {"BID": 1, "ASK": 1})
 
-    def test_zero_volume_nonflat_candle_blocks_raw_audit(self):
+    def test_zero_volume_nonflat_candle_is_volume_warning_not_price_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_month(root)
@@ -89,9 +89,25 @@ class RawM1GapAuditTests(unittest.TestCase):
             frame.loc[100, "volume"] = 0.0
             frame.to_csv(path, index=False)
             result = audit(root, "2025-03", "2025-04")
-            self.assertEqual(result["archive_source_audit_status"], "BLOCKED")
+            self.assertEqual(result["archive_source_audit_status"], "PASS")
+            self.assertEqual(result["price_only_research_status"], "PASS")
+            self.assertEqual(result["volume_dependent_research_status"], "BLOCKED")
+            self.assertEqual(result["volume_semantics_status"], "UNRESOLVED")
             self.assertEqual(result["zero_volume_nonflat_rows_by_side"]["BID"], 1)
-            self.assertTrue(result["candle_quality_failures"])
+            self.assertEqual(len(result["volume_semantics_warnings"]), 1)
+            self.assertEqual(result["candle_quality_failures"], [])
+
+    def test_strict_month_reader_accepts_zero_volume_nonflat_with_valid_ohlc(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_month(root)
+            path = root / "XAUUSD_2025-03_M1_BID.csv"
+            raw = pd.read_csv(path)
+            raw.loc[100, "volume"] = 0.0
+            raw.to_csv(path, index=False)
+            frame = read_month(path, pd.Timestamp("2025-03-01T00:00:00Z"), strict=True)
+            self.assertEqual(float(frame.iloc[100]["volume"]), 0.0)
+            self.assertGreater(float(frame.iloc[100]["high"]), float(frame.iloc[100]["low"]))
 
     def test_common_missing_expected_minute_is_reported_for_both_sides(self):
         with tempfile.TemporaryDirectory() as tmp:
