@@ -115,7 +115,8 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
             indexes[side] = frame.index
             gap = audit_expected_open_m1_gaps(expected, frame.index)
             zero_volume = frame["volume"].eq(0)
-            zero_volume_flat = zero_volume & frame[["open", "high", "low", "close"]].nunique(axis=1).eq(1)
+            flat_ohlc = (frame["open"].eq(frame["high"]) & frame["open"].eq(frame["low"]) & frame["open"].eq(frame["close"]))
+            zero_volume_flat = zero_volume & flat_ohlc
             zero_volume_nonflat = zero_volume & ~zero_volume_flat
             report["zero_volume_rows_by_side"][side] += int(zero_volume.sum())
             report["zero_volume_flat_rows_by_side"][side] += int(zero_volume_flat.sum())
