@@ -211,9 +211,15 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
     if common.empty:
         raise ValueError("Bid and Ask have no common timestamps")
     spread = common["close_ask"] - common["close_bid"]
+    bid_only = bid.index.difference(ask.index)
+    ask_only = ask.index.difference(bid.index)
     match_ratio = len(common) / max(len(bid.index.union(ask.index)), 1)
-    if match_ratio < 0.9999:
-        raise ValueError(f"Bid/Ask timestamp overlap is below 99.99% ({match_ratio:.6%})")
+    if len(bid_only) or len(ask_only):
+        raise ValueError(
+            "Bid/Ask timestamps must match exactly; "
+            f"bid_only={len(bid_only)}, ask_only={len(ask_only)}. "
+            "Do not fill or silently intersect unmatched source rows."
+        )
     negative = int((spread < 0).sum())
     if negative:
         raise ValueError(f"Ask below Bid at {negative} common timestamps")
@@ -234,8 +240,8 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
         "bid_ask": {
             "common_timestamps": int(len(common)),
             "timestamp_match_ratio": float(match_ratio),
-            "bid_only_timestamps": int(len(bid.index.difference(ask.index))),
-            "ask_only_timestamps": int(len(ask.index.difference(bid.index))),
+            "bid_only_timestamps": int(len(bid_only)),
+            "ask_only_timestamps": int(len(ask_only)),
             "negative_spread_rows": negative,
             "spread_close_min": float(spread.min()),
             "spread_close_median": float(spread.median()),
