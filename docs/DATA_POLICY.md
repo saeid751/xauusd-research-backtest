@@ -81,3 +81,12 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 
 ## Flat multi-timeframe build
 For the current flat M1 source in `data/output/xauusd_all/`, use `scripts/build_xauusd_timeframes_flat.py` rather than the older full-side in-memory resampler. It reads one monthly CSV at a time, writes M5/M15/H1/H4/D1/W1/MN1 BID and ASK Parquet outputs flat into the selected output directory, stitches W1 across month boundaries, and writes SHA-256/coverage metadata. See `docs/TIMEFRAME_BUILD_GUIDE.md`. Full archive processing requires the existing 566 completed-month M1 BID/ASK CSVs (1,141,732,660 bytes) to be staged in an execution environment; never re-download them from Dukascopy.
+
+
+## Volume semantics and validator modes
+
+- A zero-volume candle with non-flat but geometrically valid OHLC is retained unchanged and reported as a **volume-semantics warning**, not a price-integrity failure.
+- Price-only research may use its OHLC only after the relevant session-gap and Bid/Ask gates pass. Volume-dependent research must exclude these rows.
+- `scripts/validate_existing_data.py --strict` applies the price-only default: these rows produce `PASS_WITH_VOLUME_WARNINGS` when no other blockers exist.
+- Add `--volume-dependent` to make zero-volume non-flat candles certification blockers. Invalid/non-finite/negative volume, invalid OHLC geometry, duplicate timestamps, Bid/Ask mismatches and unclassified in-session gaps remain blockers in either mode.
+- No volume is synthesized, forward-filled or edited.
