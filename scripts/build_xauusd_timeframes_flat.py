@@ -88,7 +88,7 @@ def source_inventory(source_dir: Path, months: list[pd.Timestamp]):
     return found, expected, extras
 
 
-def read_month(path: Path, month_start: pd.Timestamp) -> pd.DataFrame:
+def read_month(path: Path, month_start: pd.Timestamp, strict: bool = True) -> pd.DataFrame:
     raw = pd.read_csv(path)
     required = {"timestamp", *OHLC, "volume"}
     if raw.empty or not required.issubset(raw.columns):
@@ -110,7 +110,7 @@ def read_month(path: Path, month_start: pd.Timestamp) -> pd.DataFrame:
     if (frame[OHLC] <= 0).any().any() or (frame["volume"] < 0).any():
         raise ValueError(f"{path.name}: non-positive OHLC or negative volume")
     zero_volume_nonflat = frame["volume"].eq(0) & frame[OHLC].nunique(axis=1).ne(1)
-    if zero_volume_nonflat.any():
+    if strict and zero_volume_nonflat.any():
         raise ValueError(
             f"{path.name}: {int(zero_volume_nonflat.sum())} zero-volume candles are not flat"
         )

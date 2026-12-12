@@ -60,6 +60,9 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
         "totals_by_side": {"BID": 0, "ASK": 0},
         "zero_volume_rows_by_side": {"BID": 0, "ASK": 0},
         "zero_volume_flat_rows_by_side": {"BID": 0, "ASK": 0},
+        "zero_volume_nonflat_rows_by_side": {"BID": 0, "ASK": 0},
+        "candle_quality_failures": [],
+        "read_failures": [],
         "bid_ask_unmatched_timestamps": 0,
         "policy": "Read-only. No candle is synthesized, forward-filled, overwritten, or downloaded.",
     }
@@ -76,18 +79,46 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
                 report["missing_source_files"].append(name)
                 record["sides"][side] = {"status": "MISSING", "file": name}
                 continue
-            frame = read_month(path, month_start)
+            # Hash, size and file inventory are computed first and independently
+            # of candle validation, so a bad candle cannot stop the hash audit.
+            digest = sha256_file(path)
+            size = path.stat().st_size
+            # Tolerant/diagnostic semantic validation: record anomalies, do not crash.
+            frame = None
+            read_error = None
+            try:
+                frame = read_month(path, month_start, strict=False)
+            except Exception as exc:  # noqa: BLE001 - record and continue
+                read_error = f"{type(exc).__name__}: {exc}"
+            if read_error is not None:
+                report.setdefault("read_failures", []).append(
+                    {"month": month, "side": side, "file": path.name, "error": read_error,
+                     "sha256": digest, "bytes": size}
+                )
+                record["sides"][side] = {
+                    "status": "ERROR_READING_FILE",
+                    "file": path.name,
+                    "bytes": size,
+                    "sha256": digest,
+                    "error": read_error,
+                    "manifest_verification": integrity,
+                    "gap_audit": None,
+                }
+                continue
             indexes[side] = frame.index
             gap = audit_expected_open_m1_gaps(expected, frame.index)
             zero_volume = frame["volume"].eq(0)
             zero_volume_flat = zero_volume & frame[["open", "high", "low", "close"]].nunique(axis=1).eq(1)
             zero_volume_nonflat = zero_volume & ~zero_volume_flat
-            if zero_volume_nonflat.any():
-                raise ValueError(f"{path.name}: {int(zero_volume_nonflat.sum())} zero-volume candles are not flat")
             report["zero_volume_rows_by_side"][side] += int(zero_volume.sum())
             report["zero_volume_flat_rows_by_side"][side] += int(zero_volume_flat.sum())
-            digest = sha256_file(path)
-            size = path.stat().st_size
+            report["zero_volume_nonflat_rows_by_side"][side] += int(zero_volume_nonflat.sum())
+            if int(zero_volume_nonflat.sum()) > 0:
+                report.setdefault("candle_quality_failures", []).append({
+                    "month": month, "side": side, "file": path.name,
+                    "zero_volume_nonflat_rows": int(zero_volume_nonflat.sum()),
+                    "sha256": digest, "bytes": size,
+                })
             report["totals_by_side"][side] += gap["missing_expected_open_m1_minutes"]
             integrity = {"enabled": manifest_path is not None, "verified": None}
             expected_file = expected_manifest.get((month, side))
@@ -145,7 +176,9 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
     report["archive_source_audit_status"] = (
         "PASS" if not report["missing_source_files"] and total_gaps == 0
         and report["bid_ask_unmatched_timestamps"] == 0
-        and not report["file_integrity_failures"] else "BLOCKED"
+        and not report["file_integrity_failures"]
+        and not report.get("candle_quality_failures")
+        and not report.get("read_failures") else "BLOCKED"
     )
     return report
 
