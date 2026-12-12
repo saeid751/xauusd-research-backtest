@@ -105,6 +105,37 @@ def read_month(path: Path, month_start: pd.Timestamp) -> pd.DataFrame:
     return frame
 
 
+def audit_expected_open_m1_gaps(expected: pd.Series, observed_index: pd.DatetimeIndex) -> dict:
+    """List expected-open M1 slots absent from one raw side; never infer or fill prices."""
+    if expected.index.tz is None:
+        raise ValueError("expected M1 calendar must be timezone-aware")
+    expected_index = expected.index[expected.astype(bool)]
+    observed = pd.DatetimeIndex(observed_index)
+    if observed.tz is None:
+        raise ValueError("observed M1 index must be timezone-aware")
+    observed = observed.tz_convert("UTC")
+    if not observed.is_monotonic_increasing or observed.has_duplicates:
+        raise ValueError("observed M1 index must be sorted and unique")
+    missing = expected_index.difference(observed)
+    runs = []
+    if len(missing):
+        groups = missing.to_series().diff().ne(pd.Timedelta(minutes=1)).cumsum()
+        for _group, values in missing.to_series().groupby(groups):
+            run = values.index
+            runs.append({
+                "start_utc": run[0].isoformat(),
+                "end_exclusive_utc": (run[-1] + pd.Timedelta(minutes=1)).isoformat(),
+                "missing_minutes": int(len(run)),
+                "classification": "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP",
+            })
+    return {
+        "expected_open_m1_minutes": int(len(expected_index)),
+        "observed_expected_open_m1_minutes": int(len(expected_index) - len(missing)),
+        "missing_expected_open_m1_minutes": int(len(missing)),
+        "missing_expected_open_runs": runs,
+        "policy": "Unclassified gaps block archive certification; no candle is synthesized or forward-filled.",
+    }
+
 def aggregate_month(frame: pd.DataFrame, month_start: pd.Timestamp):
     """Return timeframe bars for one calendar month plus expected weekly counts."""
     month_end = month_start + pd.offsets.MonthBegin(1)
@@ -285,11 +316,13 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                             | (present["low"] > present[["open", "close", "high"]].min(axis=1))
                             | (present["volume"] < 0)).any():
                         raise ValueError(f"{tf}: derived OHLCV invariant failed")
+                source_gap_audit = audit_expected_open_m1_gaps(expected_calendar, frame.index)
                 month_record["sides"][side] = {
                     "status": "PASS", "source_file": path.name,
                     "source_bytes": path.stat().st_size, "source_sha256": source_hash,
                     "source_m1_rows": source_rows, "out_of_session_rows": out_of_session,
                     "boundary_print_rows": boundary_print_rows,
+                    "source_gap_audit": source_gap_audit,
                 }
                 for tf, result in bars.items():
                     if tf == "W1":
@@ -372,8 +405,26 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
         "W1": "Monday 00:00 UTC; stitched across month boundaries",
         "MN1": "UTC calendar month",
     }
+    source_gap_minutes_by_side = {
+        side: sum(
+            int(side_data.get("source_gap_audit", {}).get("missing_expected_open_m1_minutes", 0))
+            for month_data in manifest["months"]
+            for side_name, side_data in month_data["sides"].items()
+            if side_name == side and side_data.get("status") == "PASS"
+        )
+        for side in ("BID", "ASK")
+    }
+    manifest["unclassified_expected_open_m1_gap_minutes_by_side"] = source_gap_minutes_by_side
+    manifest["unclassified_expected_open_m1_gap_minutes_total"] = sum(source_gap_minutes_by_side.values())
+    manifest["archive_certified"] = (
+        not manifest["missing_source_files"] and not manifest["errors"]
+        and manifest["unclassified_expected_open_m1_gap_minutes_total"] == 0
+        and total_incomplete_bars == 0
+    )
     if manifest["missing_source_files"] or manifest["errors"]:
         manifest["status"] = "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD"
+    elif manifest["unclassified_expected_open_m1_gap_minutes_total"] > 0:
+        manifest["status"] = "BLOCKED_UNCLASSIFIED_SOURCE_GAPS"
     elif total_complete_bars == 0:
         manifest["status"] = "BLOCKED_NO_COMPLETE_BARS"
     elif total_incomplete_bars:
