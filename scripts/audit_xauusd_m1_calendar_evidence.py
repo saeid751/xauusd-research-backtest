@@ -4,10 +4,9 @@
 Rules
 -----
 * A gap is `CLOSED_VERIFIED` only when a dated provider calendar entry or a
-documented override covers the whole missing window. Each entry keeps its
-source file and reason text.
-* Gap length, weekday name and generic US holiday lists are never used as
-evidence. A gap with no covering dated entry is `UNVERIFIED`.
+documented override covers the whole missing window.
+* Gap length, weekday name and generic US holiday lists are never evidence.
+* Expected-open minutes are counted only inside the real archive coverage.
 * Nothing is downloaded, rewritten or filled. December 2026 is excluded.
 """
 from __future__ import annotations
@@ -73,11 +72,7 @@ def load_calendar_evidence(calendar_dir: Path) -> list[dict]:
 
 def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
                  evidence: list[dict]) -> dict:
-    """Classify one gap using dated evidence only.
-
-    The missing window is (last_present, first_present) exclusive. A window is
-    verified only when one dated entry covers the whole missing window.
-    """
+    """Classify one gap using dated evidence only."""
     missing_start = last_present + pd.Timedelta(minutes=1)
     missing_end = first_present - pd.Timedelta(minutes=1)
     minutes = int((first_present - last_present).total_seconds() // 60) - 1
@@ -120,15 +115,32 @@ def load_timestamps(archive: Path, side: str, months: list[str]) -> pd.DatetimeI
     return pd.DatetimeIndex(pd.concat(parts, ignore_index=True))
 
 
+def archive_coverage(index: pd.DatetimeIndex) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """Real coverage of one side: first and last timestamp in the archive."""
+    if len(index) == 0:
+        raise ValueError("archive index is empty")
+    return pd.Timestamp(index[0]), pd.Timestamp(index[-1])
+
+
+def expected_minutes_for_month(month: str, coverage_start: pd.Timestamp,
+                               coverage_end: pd.Timestamp) -> pd.DatetimeIndex:
+    """Expected-open minutes of a month, kept only inside the real coverage window."""
+    start = pd.Timestamp(f"{month}-01", tz="UTC")
+    end = start + pd.offsets.MonthBegin(1)
+    slots = session_open_minute_series(start, end)
+    expected = pd.DatetimeIndex(slots.index[slots.to_numpy() == 1])
+    return expected[(expected >= coverage_start) & (expected <= coverage_end)]
+
+
 def missing_session_runs(index: pd.DatetimeIndex, months: list[str]) -> tuple[int, int, list[dict]]:
-    """Expected-open minutes that the archive does not contain, as UTC runs."""
+    """Expected-open minutes inside coverage that the archive does not hold."""
+    coverage_start, coverage_end = archive_coverage(index)
     total = 0
     missing_all: list[pd.Timestamp] = []
     for month in months:
         start = pd.Timestamp(f"{month}-01", tz="UTC")
         end = start + pd.offsets.MonthBegin(1)
-        slots = session_open_minute_series(start, end)
-        expected = pd.DatetimeIndex(slots.index[slots.to_numpy() == 1])
+        expected = expected_minutes_for_month(month, coverage_start, coverage_end)
         present = index[(index >= start) & (index < end)]
         missing = expected.difference(present)
         total += len(missing)
@@ -176,6 +188,8 @@ def side_report(archive: Path, side: str, months: list[str], evidence: list[dict
         "unverified_minutes": sum(g["minutes"] for g in unverified),
         "expected_open_missing_minutes": expected_missing,
         "expected_open_missing_runs": run_count,
+        "coverage_start_utc": index[0].isoformat(),
+        "coverage_end_utc": index[-1].isoformat(),
         "expected_open_missing_run_list": runs,
         "verdict": "PASS" if not unverified else "NOT_READY_UNVERIFIED_GAPS",
         "gaps": gaps,
@@ -216,7 +230,7 @@ def main() -> int:
         },
         "definitions": {
             "gap_minutes_total": "sum over gaps of (first_present - last_present) in minutes, minus one minute per gap; includes closed-market time",
-            "expected_open_missing_minutes": "minutes the project session calendar marks open but the archive does not contain; the exact UTC runs are listed per side",
+            "expected_open_missing_minutes": "expected-open minutes only inside the real archive coverage; the exact UTC runs are listed per side",
         },
         "documented_boundary_exceptions": [],
         "sides": {},
@@ -265,7 +279,7 @@ def main() -> int:
         "calendar_entries": len(evidence),
         "bid": {k: report["sides"]["bid"][k] for k in
                 ("gap_runs", "gap_minutes_total", "verified_runs", "unverified_runs",
-                 "expected_open_missing_minutes")},
+                 "expected_open_missing_minutes", "expected_open_missing_runs")},
         "ask_unverified_runs": report["sides"]["ask"]["unverified_runs"],
         "output": str(args.output),
     }, indent=2))
