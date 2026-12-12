@@ -17,7 +17,7 @@ from scripts.audit_xauusd_m1_calendar_evidence import (  # noqa: E402
     expected_minutes_for_month,
     missing_session_runs,
 )
-from market_sessions import session_open_minute_series  # noqa: E402
+from market_sessions import GOLD_LIVE_LAUNCH_UTC, session_open_minute_series  # noqa: E402
 
 
 def entry(start: str, end: str, source_id: str = "cal-1") -> dict:
@@ -35,7 +35,8 @@ def _expected_month(month: str) -> pd.DatetimeIndex:
     start = pd.Timestamp(f"{month}-01", tz="UTC")
     end = start + pd.offsets.MonthBegin(1)
     slots = session_open_minute_series(start, end)
-    return pd.DatetimeIndex(slots.index[slots.to_numpy() == 1])
+    known = slots.index >= GOLD_LIVE_LAUNCH_UTC
+    return pd.DatetimeIndex(slots.index[(slots.to_numpy() == 1) & known])
 
 
 class CalendarEvidenceTests(unittest.TestCase):
@@ -45,18 +46,30 @@ class CalendarEvidenceTests(unittest.TestCase):
                 start = pd.Timestamp("2020-01-03T21:00:00Z")
                 end = start + pd.Timedelta(minutes=minutes + 1)
                 result = classify_gap(start, end, [])
-                self.assertEqual(result["status"], "UNVERIFIED")
+                self.assertEqual(result["status"], "UNVERIFIED_EXPECTED_OPEN_GAP")
                 self.assertEqual(result["minutes"], minutes)
                 self.assertEqual(result["evidence"], [])
 
-    def test_weekend_length_gap_without_evidence_is_unverified(self) -> None:
+    def test_weekend_gap_without_expected_open_minutes_is_regular_schedule_closed(self) -> None:
         start = pd.Timestamp("2015-06-05T21:00:00Z")
-        end = pd.Timestamp("2015-06-07T23:00:00Z")
-        result = classify_gap(start, end, [
-            entry("2015-06-01T00:00:00Z", "2015-06-02T00:00:00Z")
-        ])
-        self.assertEqual(result["status"], "UNVERIFIED")
+        end = pd.Timestamp("2015-06-07T22:00:00Z")
+        result = classify_gap(start, end, [])
+        self.assertEqual(result["status"], "REGULAR_SCHEDULE_CLOSED")
         self.assertGreater(result["minutes"], 2000)
+
+    def test_prelaunch_gap_is_not_classified_by_live_product_hours(self) -> None:
+        start = pd.Timestamp("2005-05-06T21:00:00Z")
+        end = pd.Timestamp("2005-05-08T22:00:00Z")
+        result = classify_gap(start, end, [])
+        self.assertEqual(result["status"], "UNVERIFIED_PRE_LAUNCH_SESSION_REGIME")
+        self.assertGreater(result["prelaunch_unverified_minutes"], 2000)
+
+    def test_live_launch_month_expected_minutes_are_clipped_to_launch(self) -> None:
+        start = pd.Timestamp("2011-04-01T00:00:00Z")
+        end = pd.Timestamp("2011-05-01T00:00:00Z")
+        expected = expected_minutes_for_month("2011-04", start, end)
+        self.assertGreater(len(expected), 0)
+        self.assertGreaterEqual(expected.min(), GOLD_LIVE_LAUNCH_UTC)
 
     def test_dated_entry_covering_whole_window_verifies_gap(self) -> None:
         start = pd.Timestamp("2026-01-01T00:00:00Z")
@@ -74,7 +87,7 @@ class CalendarEvidenceTests(unittest.TestCase):
         result = classify_gap(start, end, [
             entry("2026-01-01T00:00:00Z", "2026-01-01T12:00:00Z")
         ])
-        self.assertEqual(result["status"], "UNVERIFIED")
+        self.assertEqual(result["status"], "UNVERIFIED_EXPECTED_OPEN_GAP")
 
     def test_gap_keeps_dates_times_and_neighbours(self) -> None:
         start = pd.Timestamp("2021-12-24T18:29:00Z")
@@ -86,13 +99,11 @@ class CalendarEvidenceTests(unittest.TestCase):
         self.assertEqual(result["missing_end_utc"], "2021-12-26T22:59:00+00:00")
         self.assertEqual(result["date_utc"], "2021-12-24")
 
-    def test_partial_month_start_is_clamped_to_coverage(self) -> None:
+    def test_prelaunch_month_has_no_verified_expected_session_minutes(self) -> None:
         coverage_start = pd.Timestamp("2003-05-05T00:01:00Z")
         coverage_end = pd.Timestamp("2003-05-30T20:59:00Z")
         expected = expected_minutes_for_month("2003-05", coverage_start, coverage_end)
-        self.assertGreater(len(expected), 0)
-        self.assertGreaterEqual(expected.min(), coverage_start)
-        self.assertLessEqual(expected.max(), coverage_end)
+        self.assertEqual(len(expected), 0)
 
     def test_partial_month_end_is_clamped_to_coverage(self) -> None:
         coverage_start = pd.Timestamp("2026-11-01T00:00:00Z")
