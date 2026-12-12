@@ -124,10 +124,12 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
             report["zero_volume_flat_rows_by_side"][side] += int(zero_volume_flat.sum())
             report["zero_volume_nonflat_rows_by_side"][side] += int(zero_volume_nonflat.sum())
             if int(zero_volume_nonflat.sum()) > 0:
-                report.setdefault("candle_quality_failures", []).append({
+                report["volume_semantics_warnings"].append({
                     "month": month, "side": side, "file": path.name,
                     "zero_volume_nonflat_rows": int(zero_volume_nonflat.sum()),
                     "sha256": digest, "bytes": size,
+                    "classification": "UNRESOLVED_VOLUME_SEMANTICS",
+                    "price_ohlc_geometry": "VALIDATED",
                 })
             report["totals_by_side"][side] += gap["missing_expected_open_m1_minutes"]
             integrity = {"enabled": manifest_path is not None, "verified": None}
