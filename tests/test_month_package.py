@@ -243,6 +243,19 @@ class MonthlyBundleTests(unittest.TestCase):
             manifest["files"]["ask"]["sha256"] = hashlib.sha256(ask_payload).hexdigest()
             manifest["files"]["ask"]["bytes"] = len(ask_payload)
             manifest["files"]["ask"]["rows"] = len(ask_frame)
+            manifest["files"]["ask"]["missing_expected_open_minutes"] += 1
+            manifest["files"]["ask"]["max_missing_expected_run_minutes"] = max(
+                1, manifest["files"]["ask"]["max_missing_expected_run_minutes"]
+            )
+            manifest["files"]["ask"]["session_coverage_ratio"] = (
+                manifest["files"]["ask"]["expected_open_minutes"]
+                - manifest["files"]["ask"]["missing_expected_open_minutes"]
+            ) / manifest["files"]["ask"]["expected_open_minutes"]
+            manifest["files"]["ask"]["price_only_research_eligible"] = False
+            manifest["files"]["ask"]["volume_dependent_research_eligible"] = False
+            manifest["price_only_research_eligible"] = False
+            manifest["volume_dependent_research_eligible"] = False
+            manifest["research_eligible"] = False
             bid_frame = pd.read_csv(io.BytesIO(members[f"bid/{manifest['files']['bid']['file']}"]))
             bid_index = pd.to_datetime(bid_frame["timestamp"], unit="ms", utc=True)
             ask_index = pd.to_datetime(ask_frame["timestamp"], unit="ms", utc=True)
