@@ -109,12 +109,11 @@ def read_month(path: Path, month_start: pd.Timestamp, strict: bool = True) -> pd
         raise ValueError(f"{path.name}: non-numeric or non-finite OHLCV")
     if (frame[OHLC] <= 0).any().any() or (frame["volume"] < 0).any():
         raise ValueError(f"{path.name}: non-positive OHLC or negative volume")
-    flat_ohlc = (frame["open"].eq(frame["high"]) & frame["open"].eq(frame["low"]) & frame["open"].eq(frame["close"]))
-    zero_volume_nonflat = frame["volume"].eq(0) & ~flat_ohlc
-    if strict and zero_volume_nonflat.any():
-        raise ValueError(
-            f"{path.name}: {int(zero_volume_nonflat.sum())} zero-volume candles are not flat"
-        )
+    # Zero reported Best Bid/Ask volume does not prove that quote OHLC is invalid.
+    # Keep the provider's volume value unchanged; the archive audit records this
+    # as unresolved volume semantics, while OHLC geometry remains a hard gate.
+    # The strict parameter is retained for caller compatibility; it no longer
+    # rejects this volume-only condition.
     bad = ((frame["high"] < frame[["open", "close", "low"]].max(axis=1))
            | (frame["low"] > frame[["open", "close", "high"]].min(axis=1)))
     if bad.any():
