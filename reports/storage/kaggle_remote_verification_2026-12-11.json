@@ -1,0 +1,72 @@
+{
+  "audit_date_utc": "2026-12-11",
+  "dataset": "kbpl751/xauusd-historical-archive-20261210",
+  "verification_status": "TRANSFER_SIZE_VERIFIED_ONLY",
+  "manifest_remote_prefix": "xauusd_all",
+  "manifest_file_count": 697,
+  "remote_file_count_including_manifest": 698,
+  "remote_data_file_count": 697,
+  "manifest_source_total_bytes": 1254594690,
+  "remote_data_total_bytes": 1254594690,
+  "root_level_files": 697,
+  "tar_gz_names_exposed_with_bin_suffix": 121,
+  "missing": [],
+  "extras": [],
+  "size_mismatches": [],
+  "inventory_size_verified": true,
+  "sha256_verification_requested": false,
+  "sha256_verified_count": 0,
+  "sha256_mismatches": [],
+  "sha256_spot_checks": [
+    {
+      "manifest_name": "xauusd-2016-12.tar.gz",
+      "remote_name": "xauusd-2016-12.tar.gz.bin",
+      "size_bytes": 894191,
+      "sha256_match": true
+    },
+    {
+      "manifest_name": "XAUUSD_2003-05_M1_ASK.csv",
+      "remote_name": "XAUUSD_2003-05_M1_ASK.csv",
+      "size_bytes": 1373516,
+      "sha256_match": true
+    },
+    {
+      "manifest_name": "XAUUSD_2003-05_M1_BID.csv",
+      "remote_name": "XAUUSD_2003-05_M1_BID.csv",
+      "size_bytes": 1373911,
+      "sha256_match": true
+    }
+  ],
+  "archive_coverage": {
+    "complete_m1_months": 283,
+    "full_range": "2003-05..2026-11",
+    "historical_months": 163,
+    "main_months": 120,
+    "twenty_one_month_range": "2025-03..2026-11",
+    "twenty_one_month_is_subset_of_main": true,
+    "december_2026": "partial; separate; do not treat as complete"
+  },
+  "december_2026_partial_qc": {
+    "status": "FAIL",
+    "bid_rows": 12581,
+    "ask_rows": 12586,
+    "bid_last_utc": "2026-12-10 19:45:00+00:00",
+    "ask_last_utc": "2026-12-10 19:46:00+00:00",
+    "bid_only_timestamps": 0,
+    "ask_only_timestamps": 5,
+    "policy": "quarantine unless explicitly inner-joined on timestamps and five ask-only rows are recorded as excluded"
+  },
+  "derived_timeframes": {
+    "present_in_transfer_manifest": false,
+    "required_action": "build M5/M15/H1/H4/D1/W1 from the verified M1 source before multi-timeframe backtesting"
+  },
+  "full_archive_sha256": {
+    "status": "pending",
+    "reason": "would download approximately 1.25 GB; not started without explicit approval"
+  },
+  "notes": [
+    "Kaggle API listing exposes files flat at dataset root, not under xauusd_all/.",
+    "Kaggle appends .bin to 121 .tar.gz names in the listing; one such file was downloaded and its bytes matched the manifest SHA-256.",
+    "No upload, dataset version creation, visibility change, or source modification was performed."
+  ]
+}

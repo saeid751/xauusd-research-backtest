@@ -1,0 +1,58 @@
+{
+  "report_date": "2026-12-11",
+  "status": "PASS",
+  "dataset": {
+    "ref": "kbpl751/xauusd-historical-archive-20261210",
+    "changed_or_reuploaded": false,
+    "manifest_data_files": 697,
+    "manifest_total_bytes": 1254594690
+  },
+  "notebook": {
+    "ref": "kbpl751/xauusd-full-history-research",
+    "url": "https://www.kaggle.com/code/kbpl751/xauusd-full-history-research",
+    "id": 151340885,
+    "verified_version": 4,
+    "is_private": true,
+    "gpu_enabled": false,
+    "internet_enabled": false,
+    "data_sources": [
+      "kbpl751/xauusd-historical-archive-20261210"
+    ]
+  },
+  "runtime": {
+    "status": "COMPLETE",
+    "mount_path": "/kaggle/input/datasets/kbpl751/xauusd-historical-archive-20261210",
+    "mounted_data_files": 697,
+    "mounted_total_bytes": 1254594690,
+    "missing": [],
+    "size_mismatches": [],
+    "extras": [],
+    "size_verification": "PASS",
+    "full_sha256_verification": "PASS",
+    "full_sha256_hashes_checked": 697,
+    "full_sha256_bytes_hashed": 1254594690,
+    "full_sha256_elapsed_seconds": 41.439,
+    "full_sha256_hash_mismatches": [],
+    "full_sha256_report_output": "/kaggle/working/kaggle_full_sha256_verification.json"
+  },
+  "connection": {
+    "kaggle_mcp_initialize": "PASS",
+    "kaggle_mcp_tools_list": "PASS",
+    "kaggle_mcp_save_notebook": "UNAUTHENTICATED",
+    "direct_official_sdk_save_kernel": "PASS",
+    "direct_official_sdk_get_kernel_readback": "PASS",
+    "direct_official_sdk_status_and_output_readback": "PASS",
+    "note": "Direct Kaggle SDK service API with existing KGAT bearer token was used; token value was not logged or committed."
+  },
+  "history": [
+    "Version 1 QuickSave created the private notebook and attached the existing dataset; metadata read-back verified privacy, CPU-only settings, internet disabled, and data source.",
+    "Version 2 run failed because the assumed mount path omitted the datasets/<owner>/ prefix.",
+    "Version 3 recursively located TRANSFER_MANIFEST.json under /kaggle/input and passed all 697 file-name/size checks.",
+    "Version 4 hashed all 697 mounted data files in 8 MiB streaming chunks; all SHA-256 digests matched the transfer manifest and the Kaggle run completed."
+  ],
+  "repository": {
+    "branch": "fix/kaggle-remote-verification-only",
+    "main_modified": false,
+    "pull_request_merged": false
+  }
+}
