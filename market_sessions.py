@@ -16,6 +16,7 @@ import pandas as pd
 NEW_YORK = ZoneInfo("America/New_York")
 UTC = ZoneInfo("UTC")
 CALENDAR_DIR = Path(__file__).resolve().parent / "data" / "calendar"
+GOLD_LIVE_LAUNCH_UTC = pd.Timestamp("2011-04-08T00:00:00Z")
 
 
 def _nth_weekday(year: int, month: int, weekday: int, occurrence: int) -> date:
