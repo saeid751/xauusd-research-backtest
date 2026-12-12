@@ -9,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 from scripts.audit_xauusd_raw_m1_gaps import audit
+from scripts.build_xauusd_timeframes_flat import expected_session_calendar
 from market_sessions import session_open_minute_series
 
 
@@ -30,6 +31,26 @@ class RawM1GapAuditTests(unittest.TestCase):
                 "volume": 0.0,
             })
             frame.to_csv(root / f"XAUUSD_2025-03_M1_{side}.csv", index=False)
+
+    def test_first_archive_month_does_not_count_pre_source_dates_as_gaps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            start = pd.Timestamp("2003-05-01T00:00:00Z")
+            end = pd.Timestamp("2003-06-01T00:00:00Z")
+            expected = expected_session_calendar(start, end)
+            index = expected.index[expected.eq(1)]
+            for side in ("BID", "ASK"):
+                price = 2000.0
+                frame = pd.DataFrame({
+                    "timestamp": index.asi8 // 1_000_000,
+                    "open": price, "high": price + 0.1,
+                    "low": price - 0.1, "close": price, "volume": 0.0,
+                })
+                frame.to_csv(root / f"XAUUSD_2003-05_M1_{side}.csv", index=False)
+            result = audit(root, "2003-05", "2003-06")
+            self.assertEqual(result["totals_by_side"], {"BID": 0, "ASK": 0})
+            self.assertEqual(result["archive_source_audit_status"], "PASS")
+            self.assertEqual(result["archive_m1_start_utc"], "2003-05-05T00:01:00+00:00")
 
     def test_complete_month_bid_ask_audit_passes_without_modifying_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
