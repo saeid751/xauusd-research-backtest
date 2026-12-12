@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 from pathlib import Path
 
 import pandas as pd
@@ -14,10 +15,17 @@ from scripts.build_xauusd_timeframes_flat import (
 from market_sessions import session_open_minute_series
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
 def audit(source_dir: Path, start_month: str, end_month_exclusive: str) -> dict:
     source_dir = source_dir.resolve()
     months = month_starts(start_month, end_month_exclusive)
-    inventory, expected_months, extras = source_inventory(source_dir, months)
+    inventory, _expected_months, extras = source_inventory(source_dir, months)
     report = {
         "instrument": "XAUUSD",
         "source_dir": str(source_dir),
@@ -54,7 +62,7 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str) -> dict:
                 "rows": int(len(frame)),
                 "first_timestamp_utc": frame.index.min().isoformat(),
                 "last_timestamp_utc": frame.index.max().isoformat(),
-                "sha256": __import__("hashlib").sha256(path.read_bytes()).hexdigest(),
+                "sha256": sha256_file(path),
                 "gap_audit": gap,
             }
         if "BID" in indexes and "ASK" in indexes:
@@ -90,7 +98,7 @@ def main() -> int:
     args = parser.parse_args()
     result = audit(args.source_dir, args.start_month, args.end_month_exclusive)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "status": result["archive_source_audit_status"],
         "months": result["months_expected"],
