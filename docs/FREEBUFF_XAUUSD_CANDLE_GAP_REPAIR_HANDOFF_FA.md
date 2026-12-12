@@ -1,0 +1,87 @@
+# Freebuff handoff — XAUUSD candle-gap repair (2026-12-12)
+
+## Mission and hard constraints
+
+Fix the unresolved expected-open M1 gaps in the existing XAUUSD archive and make the extraction pipeline reject the same class of defect in future downloads.
+
+- Work only on branch `fix/xauusd-candle-gap-root-cause-2026-12-12` and preserve the existing PR/research branch history.
+- Do not modify `main` or merge any branch.
+- Do not delete, overwrite, or re-download the immutable 283-month raw archive as a whole.
+- Do not synthesize candles, forward-fill prices, interpolate OHLC, or silently mark gaps as holidays.
+- Keep BID and ASK separate. Verify exact timestamp parity.
+- Do not run ICT/setup backtests. Data certification is the only current gate.
+- First use the existing Kaggle dataset mount `kbpl751/xauusd-historical-archive-20261210`; do not download another copy.
+
+## Known state to reproduce
+
+- Canonical raw history: 283 completed months, 2003-05 through 2026-11; 566 M1 BID/ASK files.
+- Existing raw archive SHA-256 verification was PASS for all 566 files.
+- Existing MTF build: 3,964 Parquet outputs; 4,845,506 bars; 10,998 incomplete bars; status `PASS_WITH_INCOMPLETE_BARS` (not certified).
+- Current month-level M5 reconciliation: 9,444 expected-open M1 count deficits across BID+ASK (4,722 per side). These are not yet proven to be missing provider data rather than unmodeled closures.
+- Preserve existing raw files byte-for-byte; any recovered file must be staged separately and compared before replacement.
+
+## Step 1 — run preflight tests
+
+From repository root, on this branch:
+
+```bash
+python -m unittest tests.test_build_xauusd_timeframes_flat tests.test_audit_xauusd_raw_m1_gaps -v
+```
+
+Also run the existing extraction tests:
+
+```bash
+python -m unittest tests.test_extraction_logic tests.test_market_sessions -v
+```
+
+Do not continue if a test fails; fix the code and add a regression test.
+
+## Step 2 — read-only full-history raw M1 audit
+
+Use the already-mounted archive path. Example:
+
+```bash
+python scripts/audit_xauusd_raw_m1_gaps.py \
+  --source-dir /kaggle/input/datasets/kbpl751/xauusd-historical-archive-20261210 \
+  --start-month 2003-05 \
+  --end-month-exclusive 2026-12 \
+  --output reports/data_quality/xauusd_raw_m1_gap_audit_2003-05_2026-11.json
+```
+
+The script is read-only. It lists every expected-open missing M1 run by month and side, checks BID/ASK timestamp parity, and records raw-file SHA-256. It must not be used to auto-create prices.
+
+## Step 3 — classify every gap using evidence
+
+For each missing interval:
+
+1. If an authoritative, instrument-specific provider/exchange schedule proves a closure, add only that exact UTC interval to `data/calendar/xauusd_documented_overrides.json`, with source URL, reason, and test. Do not extrapolate a single year to other years.
+2. If the interval is inside the expected tradable session and no authoritative closure evidence exists, keep it `UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP`. Do not change the calendar to hide it.
+3. For a confirmed provider-data omission, prepare a narrowly scoped recovery request for only the affected month/side or exact provider-supported range. Never start a full-history re-download. Preserve original bytes and record old/new hashes, row counts, timestamps, and source provenance.
+4. A recovery is accepted only if BID/ASK timestamp parity, OHLCV invariants, timestamp order/uniqueness, monthly coverage, and hash/manifest checks pass. Keep the prior file in quarantine; never silently replace it.
+
+## Step 4 — rebuild and certify
+
+After all gaps are either supported closures or recovered source rows:
+
+```bash
+python scripts/audit_xauusd_raw_m1_gaps.py --source-dir /path/to/existing/archive --start-month 2003-05 --end-month-exclusive 2026-12 --output reports/data_quality/xauusd_raw_m1_gap_audit_2003-05_2026-11.json
+python scripts/build_xauusd_timeframes_flat.py --source-dir /path/to/existing/archive --start-month 2003-05 --end-month-exclusive 2026-12 --output-dir /path/to/derived --overwrite
+```
+
+Review `xauusd_timeframe_build_manifest.json`. Required final conditions:
+
+- `unclassified_expected_open_m1_gap_minutes_total == 0`;
+- `unclassified_expected_open_m1_gap_minutes_by_side.BID == 0` and ASK == 0;
+- `missing_source_files == []`, `errors == []`, and all 283 BID/ASK month pairs pass;
+- all seven timeframes exist for both sides, BID/ASK indexes match, all Parquet files read back and hashes match;
+- no complete bar has unequal source/expected M1 counts or invalid OHLCV;
+- incomplete archive-edge bins remain flagged and are excluded by `load_complete_bars`; no internal expected-open source gap remains;
+- manifest `archive_certified == true` and status is PASS or PASS_WITH_INCOMPLETE_BARS only for documented archive-edge partial bins.
+
+## Step 5 — future extraction guard
+
+The canonical downloader must run a DST-aware expected-session coverage check on every newly downloaded CSV before accepting or publishing it: at least 99.5% expected-open M1 coverage and no missing expected-open run longer than 10 minutes. This strict gate applies to new downloads only; schema-valid existing raw files must be reused without network access and separately audited. If the new file fails, mark the month FAILED and do not publish it.
+
+## Reporting
+
+Commit code/tests/docs on this branch. Report exact test counts, audit output path and SHA-256, missing minutes by side, top gap runs, calendar evidence added (with source), recovered months (if any), MTF counts and hashes, and unresolved blockers. Do not report PASS while any expected-open gap is unclassified.
