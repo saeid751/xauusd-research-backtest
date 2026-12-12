@@ -174,12 +174,13 @@ def audit_expected_session_coverage(observed_index: pd.DatetimeIndex, start_utc,
 
 
 def validate_new_download(path: Path, min_rows: int | None = None) -> tuple[bool, str]:
-    """Validate a new provider CSV, including the flat-candle expected-session contract.
+    """Validate provider CSV structure and report session coverage diagnostically.
 
-    The canonical downloader uses Dukascopy's -fl option. Flat/zero-volume
-    candles are therefore expected for quiet minutes; a missing scheduled-open
-    M1 row is not silently treated as a no-tick minute. It must pass the
-    conservative coverage and longest-gap gates before publication.
+    Dukascopy's -fl flag includes zero-volume flat candles; it does not document
+    a guarantee of one row for every scheduled-open minute. Therefore missing
+    expected-session timestamps are recorded for later archive-level review,
+    but are not alone grounds to reject an otherwise structurally valid file.
+    The read-only archive auditor remains the certification gate for gaps.
     """
     valid, detail = validate_csv_file(path, min_rows=min_rows)
     if not valid:
@@ -191,18 +192,15 @@ def validate_new_download(path: Path, min_rows: int | None = None) -> tuple[bool
     raw = pd.read_csv(path, usecols=["timestamp"])
     timestamps = pd.to_datetime(pd.to_numeric(raw["timestamp"], errors="raise"), unit="ms", utc=True)
     coverage = audit_expected_session_coverage(timestamps, start, end)
-    if coverage["coverage_ratio"] < MIN_NEW_DOWNLOAD_SESSION_COVERAGE:
-        detail = "expected-session coverage {:.6%} below {:.2%}; {} missing minutes".format(
-            coverage["coverage_ratio"], MIN_NEW_DOWNLOAD_SESSION_COVERAGE,
-            coverage["missing_expected_open_m1_minutes"])
-        return False, detail
-    if coverage["longest_missing_run_minutes"] > MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES:
-        detail = "longest expected-open gap {} minutes exceeds {}; gaps={}".format(
-            coverage["longest_missing_run_minutes"], MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES,
-            coverage["missing_runs"][:5])
-        return False, detail
-    return True, "{}; session_coverage={:.6%}; missing_expected_open_minutes={}".format(
-        detail, coverage["coverage_ratio"], coverage["missing_expected_open_m1_minutes"])
+    return True, (
+        "{}; session_coverage_diagnostic={:.6%}; "
+        "missing_expected_open_minutes={}; longest_missing_run_minutes={}; "
+        "gap_gate=DEFERRED_TO_READ_ONLY_ARCHIVE_AUDIT"
+    ).format(
+        detail, coverage["coverage_ratio"],
+        coverage["missing_expected_open_m1_minutes"],
+        coverage["longest_missing_run_minutes"],
+    )
 
 def is_valid_file(path: Path) -> bool:
     return validate_csv_file(path)[0]
@@ -308,7 +306,6 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
             try:
                 import os
                 os.link(produced[0], target)
-                produced[0].unlink()
             except FileExistsError:
                 records = _quarantine_rejected(
                     side, [produced[0]], "canonical target already exists; no-clobber conflict",
@@ -324,7 +321,18 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
                 if any("error" in item for item in records):
                     keep_workdir = True
                 return STATUS_FAILED, f"no-clobber publication failed: {exc!r}; quarantine={records}"
-            return STATUS_OK, f"{target.stat().st_size} bytes; published with atomic no-clobber link"
+            # Publication is committed once the hard link exists. Staging cleanup
+            # is best-effort and must never turn a successful publish into failure.
+            try:
+                produced[0].unlink()
+            except OSError as cleanup_exc:
+                logging.warning("Published %s but could not remove staging file %s: %r",
+                                target, produced[0], cleanup_exc)
+                keep_workdir = True
+            return STATUS_OK, (
+                f"{target.stat().st_size} bytes; published with atomic no-clobber link; "
+                f"staging_cleanup_pending={produced[0].exists()}"
+            )
 
         combined = f"{result.stdout}\n{result.stderr}".lower()
         empty_markers = ("empty dataset", "no data", "empty response")
@@ -561,7 +569,7 @@ def main() -> int:
     parser.add_argument("--strict", action="store_true",
                         help="Exit 2 if any month FAILED, is missing, or is explicitly NO_DATA")
     parser.add_argument("--force-download", action="store_true",
-                        help="Re-fetch requested months even when schema-valid local CSVs exist; prior bytes are preserved in .quarantine before atomic replacement")
+                        help="Deprecated safety flag: existing canonical raw files are always preserved and never replaced")
     parser.add_argument("--import-manifests", type=Path, default=None,
                         help="Import per-month extraction manifests from this directory during a no-download build")
     args = parser.parse_args()
