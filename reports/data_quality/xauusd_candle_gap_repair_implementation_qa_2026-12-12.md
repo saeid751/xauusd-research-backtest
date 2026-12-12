@@ -85,7 +85,7 @@ A read-only Kaggle scan inspected source-month files and the surrounding session
 | 2014-12 | 37,965 | 7,871 | 0 |
 | 2013-12 | 36,510 | — | 0 |
 
-- 2003-08-04: both sides have rows through 16:13 UTC, followed by a 286-minute expected-open gap through the 21:00 UTC session close. Flat zero-volume bars exist immediately before the gap. This is the strongest suspected source interruption; it is not a holiday-calendar override.
+- 2003-08-04: both sides have rows through 16:13 UTC, then two separate unclassified expected-open gaps: 16:14–20:59 UTC (286 minutes) and 22:00–23:59 UTC (120 minutes). Total: 406 expected-open missing minutes per side. The 21:00–21:59 UTC interval is outside the modeled session. The first gap has flat zero-volume bars immediately before it; neither gap has verified closure evidence. These are not holiday-calendar overrides.
   - BID source SHA-256: `7f07aa7a947c9fd5a586ecfb0d50ba3a735a09e90647372f98bd8c6f9ec1982a`
   - ASK source SHA-256: `32c57b438867470f5670dbed11e357e8dd82ad35a330027d57c11a47b260355c`
 - 2013-11-29: both sides' last row is 18:42 UTC; the December file resumes at the Sunday 23:00 UTC session open. The exact archive-derived early-close override is now recorded with BID/ASK SHA-256 hashes.
@@ -106,7 +106,7 @@ A targeted HEAD probe to Dukascopy's historical tick endpoint from a Kaggle kern
 
 ## Current decision
 
-**Raw archive is not certified for backtesting.** The 2013 and 2014 calendar misclassifications are corrected, but the full-history v4 audit is still pending and the 2003-08-04 286-minute gap remains unresolved. No candles have been fabricated, no raw file has been changed, and no ICT/strategy backtest has started.
+**Raw archive is not certified for backtesting.** The 2013 and 2014 calendar misclassifications are corrected, but the 2003-08-04 two-gap sequence (406 expected-open minutes per side) remains unresolved. No candles have been fabricated, no raw file has been changed, and no ICT/strategy backtest has started.
 
 ## Next steps
 
@@ -251,7 +251,7 @@ Commits:
 
 ### Data blockers remain independent of these code fixes
 - July 2015 BID and ASK each contain 17 zero-volume, non-flat candles at the same timestamps (09:16–09:32 UTC). The diagnostic assessment explicitly leaves root cause UNKNOWN; shared timestamps alone do not establish whether this is a provider defect, export defect, or source transformation.
-- The dated calendar audit still reports 4,952 expected-open missing minutes per side in 627 runs. The separate sample investigation identifies a 286-minute gap on 2003-08-04 (both sides), from 16:14 through 20:59 UTC, with no verified closure evidence.
+- The dated calendar audit still reports 4,952 expected-open missing minutes per side in 627 runs. On 2003-08-04, the calendar report identifies two unclassified gaps on both sides: 286 minutes from 16:14–20:59 UTC and 120 minutes from 22:00–23:59 UTC (406 total per side), with no verified closure evidence.
 - These source-data blockers remain unresolved. No raw candle was synthesized or changed. The archive is not certified for backtesting.
 
 No merge to `main` was performed. PR #23 remains a draft.
