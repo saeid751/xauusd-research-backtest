@@ -268,10 +268,12 @@ class ForceDownloadTests(unittest.TestCase):
                     raise PermissionError("synthetic staging cleanup failure")
                 return real_unlink(path, *args, **kwargs)
 
-            with patch.object(module, "RAW", raw), \\
-                 patch.object(module, "_run_cli", side_effect=cli_one_valid_output), \\
-                 patch.object(module, "validate_new_download", return_value=(True, "valid")), \\
-                 patch.object(Path, "unlink", new=fail_candidate_unlink):
+            with (
+                patch.object(module, "RAW", raw),
+                patch.object(module, "_run_cli", side_effect=cli_one_valid_output),
+                patch.object(module, "validate_new_download", return_value=(True, "valid")),
+                patch.object(Path, "unlink", new=fail_candidate_unlink),
+            ):
                 status, detail = module.attempt_download(
                     "bid", date(2025, 1, 1), date(2025, 2, 1)
                 )
