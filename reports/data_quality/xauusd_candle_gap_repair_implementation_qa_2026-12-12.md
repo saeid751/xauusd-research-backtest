@@ -285,3 +285,26 @@ The four existing monthly BID/ASK CSVs were read directly from the repository fo
 - Both zero-volume diagnostic tests passed: a zero-volume non-flat candle is detected, while a flat zero-volume candle is not counted.
 - The full combined suite was first run with a 300-second cap and timed out because the audit tests are computationally slow; it was restarted with a 600-second cap as run `c8b34144-8c7f-4a55-a000-1b2917f07342`. That combined run was still in progress at report time. Do not describe the full suite as passed until it completes.
 - Latest GitHub Actions run `49016507458` on commit `aab6619adb0b3f68a583c1107d6f6a97891e3acd` failed in both Python 3.11 and 3.12 jobs with `steps: null` and `logs_url: null`; the run provides no executable test evidence.
+
+
+## Correction — new-download session-coverage behavior (verified against current PR head d63c73cfde26)
+
+An earlier statement in this report said that `scripts/download_xauusd.py` enforces a minimum 99.5% expected-open M1 coverage and rejects any missing run longer than 10 minutes. That statement is **incorrect for the current PR head** and is superseded here.
+
+Direct source inspection of `validate_new_download()` shows:
+- It performs structural CSV validation (including timestamp, OHLCV, and zero-volume-flatness checks).
+- It computes expected-session coverage and the longest missing run for diagnostics.
+- It returns `True` for a structurally valid CSV even when coverage is below 99.5% or a missing run exceeds 10 minutes.
+- Its returned detail explicitly states `gap_gate=DEFERRED_TO_READ_ONLY_ARCHIVE_AUDIT`.
+
+Therefore the 99.5% / 10-minute rule is **not an enforced new-download acceptance gate** at this head. Session gaps are deferred to the read-only archive auditor. The PR description must not claim otherwise. This behavior avoids treating every scheduled-open minute as a guaranteed provider candle, but it also means the archive audit remains mandatory before certification.
+
+## Latest independent GitHub status — 2026-12-12
+
+- PR #23 head inspected: `d63c73cfde26aaf7af9eba9bacc267e767b5ffca`; PR remains open, draft, and unmerged.
+- Latest workflow run found for that head: `49017196821` (run #1071), conclusion `failure`.
+- Jobs `unit-tests (3.11)` and `unit-tests (3.12)` both report failure, but GitHub returned `steps=null` and `logs_url=null`; direct log retrieval returned `404 BlobNotFound` for both jobs.
+- Consequently the current CI cause remains **UNKNOWN / BLOCKED**. No failure is attributed to application code without logs.
+- The prior 37/37 Python 3.13 isolated test result was for an older source snapshot (`49ac9e73416f089b5ef7d82bc9d05dcb12959e7b`) and is not evidence that the current PR head passed tests.
+
+This correction changes documentation only; it does not alter raw data, downloader behavior, archive files, or the certification decision. The dataset remains NOT READY.
