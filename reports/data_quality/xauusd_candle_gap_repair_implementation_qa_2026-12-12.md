@@ -316,3 +316,19 @@ This correction changes documentation only; it does not alter raw data, download
 - The current PR code head inspected afterward was `d63c73cfde26aaf7af9eba9bacc267e767b5ffca`, which is 14 commits ahead of that tested candidate. The compare shows changes to `scripts/audit_xauusd_raw_m1_gaps.py`, `scripts/build_xauusd_timeframes_flat.py`, `scripts/download_xauusd.py`, and `tests/test_extraction_logic.py`, plus documentation.
 - Those four current-head files were copied from GitHub into the isolated Deepnote candidate directory, and the test-runner block was updated to label the current head. The attempted targeted rerun was rejected by Deepnote with `Rate limit exceeded`; therefore **the 38/38 result does not certify current PR head d63c73c**.
 - No raw archive files were available to this isolated test run. It used synthetic fixtures only. The real archive remains blocked by the unresolved July 2015 zero-volume/non-flat rows and the 2003-08-04 expected-open gaps.
+
+
+### Archive-scale performance correction and final regression suite
+The full 38-test suite passed again after the performance change:
+- Deepnote run: `6e9f2e6e-0b62-4d69-a0f3-659f245576fd`
+- Python compilation: PASS
+- Tests: **38/38 PASS**
+- Runtime: 72.868 seconds, down from 331.700 seconds before vectorization on the same test set.
+- The reduction is from replacing row-wise `DataFrame.nunique(axis=1)` with equivalent vectorized OHLC equality checks in the downloader, monthly reader and full-history audit. All existing behavior tests passed, including flat-zero-volume counting and non-flat-zero-volume rejection/blocking.
+
+Performance commits:
+- `974bdad129c7a7ef4358768f4bbb475cc6b3335f` — vectorize flat OHLC detection in monthly reader.
+- `ee9eae3e009ad71a5e618da4e6dae9485821d794` — vectorize flat OHLC detection in new-download validation.
+- `d63c73cfde26aaf7af9eba9bacc267e767b5ffca` — vectorize flat OHLC detection in full-history audit.
+
+Kaggle audit v5, which was saved before this optimization, remained `RUNNING` with no output files or log text at the last status check (2026-12-12 19:39:42 UTC). A v6 SaveKernel request was then submitted with the optimized current-branch sources; the API returned HTTP 200 but did not expose the expected version/session fields in the response, so v6 creation/execution is not yet verified. Do not infer that it ran or that the full archive audit passed.
