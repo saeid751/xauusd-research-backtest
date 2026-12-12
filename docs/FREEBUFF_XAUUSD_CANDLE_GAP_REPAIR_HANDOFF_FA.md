@@ -94,3 +94,13 @@ Commit code/tests/docs on this branch. Report exact test counts, audit output pa
 
 - Archive-derived exact-date closure overrides now cover the 2013-11-29 Thanksgiving Friday early close (BID/ASK last M1 at 18:42 UTC; next session 2013-12-01 23:00 UTC) and 2014-12-24 Christmas Eve early close (BID/ASK last M1 at 18:44 UTC; next session 2014-12-25 23:00 UTC). They are documented in `data/calendar/xauusd_documented_overrides.json` and are not extrapolated to other years.
 - The 2003-08-04 archive has two separate unclassified expected-open gaps on both BID and ASK: 16:14–20:59 UTC (286 minutes) and 22:00–23:59 UTC (120 minutes), totaling 406 expected-open minutes per side. The first ends at the 21:00 UTC session close; the second is a separate missing interval after the modeled reopen. No closure evidence is verified for either interval. A small Dukascopy tick endpoint probe failed DNS resolution in Kaggle; no source recovery was attempted and no raw data was changed.
+
+
+## 2026-12-13 — session-regime and packaging corrections
+
+- Dukascopy's company-news archive dates the live Gold (XAU/USD) launch to 2011-04-08. The 2003-2011 historical series must not inherit the live-product weekly/daily session calendar without dated historical provenance.
+- Generic US federal-holiday and Good-Friday proxies have been removed from the expected-session calendar. Only the weekly/daily live schedule, exact provider-calendar breaks, and dated instrument-specific overrides are used. A missing expected-open minute remains unclassified; it is not proof of provider loss.
+- Pre-launch MTF bars now carry `session_model_status=UNVERIFIED_PRE_LAUNCH` and cannot be marked complete. `load_complete_bars` rejects legacy Parquet files without the new status field, requiring a rebuild before research use.
+- Monthly packaging now preserves geometrically valid zero-volume/non-flat OHLC and records unresolved volume semantics. Expected-open coverage and longest-gap values are diagnostics, not raw-bundle rejection gates. Bundle integrity is independent from price-only and volume-dependent research eligibility.
+- Bundle verification now requires exact BID/ASK timestamp parity; no 99.99% tolerance. Bundle creation and raw restore use no-clobber publication.
+- Do not run full-history Kaggle audit or MTF rebuild against existing data until the exact current source files are staged in a read-only execution. Never overwrite the canonical raw archive.
