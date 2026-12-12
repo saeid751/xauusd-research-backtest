@@ -31,7 +31,7 @@ Implementation and regression verification only. The 283-month live raw archive 
 
 ## GitHub Actions
 
-- Latest extraction workflow run `48908218989` failed with both Python jobs showing `steps: null` and `logs_url: null`; artifact inventory is empty.
+- Latest extraction workflow run `48913522515` failed with both Python jobs showing `steps: null` and `logs_url: null`; the job-log endpoint returns `404 BlobNotFound`, and the artifact inventory is empty. No GitHub Actions test assertion or runner output is available; CI is unverified, not green.
 - No test assertion, runner log, job steps, or diagnostic artifact was provided by GitHub Actions. CI is therefore UNVERIFIED; the failure cannot be attributed to a code assertion. Do not report CI as green.
 
 ## Live archive audit status
