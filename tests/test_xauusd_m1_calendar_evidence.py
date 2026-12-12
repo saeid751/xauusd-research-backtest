@@ -101,3 +101,55 @@ def test_full_month_keeps_every_session_minute() -> None:
     assert expected.min() >= coverage_start
     assert expected.max() <= coverage_end
     assert len(expected) > 20000
+
+
+from scripts.audit_xauusd_m1_calendar_evidence import (  # noqa: E402
+    archive_coverage, missing_session_runs,
+)
+from market_sessions import session_open_minute_series  # noqa: E402
+
+
+def _expected_month(month: str) -> pd.DatetimeIndex:
+    start = pd.Timestamp(f"{month}-01", tz="UTC")
+    end = start + pd.offsets.MonthBegin(1)
+    slots = session_open_minute_series(start, end)
+    return pd.DatetimeIndex(slots.index[slots.to_numpy() == 1])
+
+
+def test_missing_runs_full_month_with_all_minutes_is_zero() -> None:
+    expected = _expected_month("2019-06")
+    total, runs, run_list = missing_session_runs(expected, ["2019-06"])
+    assert total == 0
+    assert runs == 0
+    assert run_list == []
+
+
+def test_missing_runs_ignores_partial_start_of_first_month() -> None:
+    expected = _expected_month("2019-06")
+    late_start = expected[500:]
+    total, runs, run_list = missing_session_runs(late_start, ["2019-06"])
+    assert archive_coverage(late_start)[0] == expected[500]
+    assert total == 0, "minutes before the first archived minute are not missing data"
+    assert runs == 0
+    assert run_list == []
+
+
+def test_missing_runs_ignores_partial_end_of_last_month() -> None:
+    expected = _expected_month("2019-06")
+    early_end = expected[:500]
+    total, runs, run_list = missing_session_runs(early_end, ["2019-06"])
+    archive_bound_end = archive_coverage(early_end)[1]
+    assert archive_bound_end == expected[499]
+    assert total == 0, "minutes after the last archived minute are not missing data"
+    assert runs == 0
+
+
+def test_missing_runs_counts_only_holes_inside_coverage() -> None:
+    expected = _expected_month("2019-06")
+    hole = expected[700:760]
+    present = expected.drop(hole)
+    total, runs, run_list = missing_session_runs(present, ["2019-06"])
+    assert total == len(hole)
+    assert runs == 1
+    assert run_list[0]["start_utc"] == hole[0].isoformat()
+    assert run_list[0]["end_utc"] == hole[-1].isoformat()
