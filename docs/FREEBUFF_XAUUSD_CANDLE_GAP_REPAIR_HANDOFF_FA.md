@@ -45,10 +45,11 @@ python scripts/audit_xauusd_raw_m1_gaps.py \
   --source-dir /kaggle/input/datasets/kbpl751/xauusd-historical-archive-20261210 \
   --start-month 2003-05 \
   --end-month-exclusive 2026-12 \
+  --manifest data/output/xauusd_all/manifest.json \
   --output reports/data_quality/xauusd_raw_m1_gap_audit_2003-05_2026-11.json
 ```
 
-The script is read-only. It lists every expected-open missing M1 run by month and side, checks BID/ASK timestamp parity, and records raw-file SHA-256. It must not be used to auto-create prices.
+The script is read-only. With `--manifest`, it also verifies each raw file's SHA-256, byte size, row count and first/last timestamp against the canonical 283-month manifest. It lists every expected-open missing M1 run by month and side and checks BID/ASK timestamp parity. It must not be used to auto-create prices.
 
 ## Step 3 — classify every gap using evidence
 
