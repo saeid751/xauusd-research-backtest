@@ -223,7 +223,7 @@ PR #23 remains open, draft, and unmerged.
 - This supplements, but does not change, the full **37/37 PASS** run on code head `49ac9e73416f089b5ef7d82bc9d05dcb12959e7b`. The source code was unchanged by the test-only commit.
 
 
-## Follow-up review and corrections — 2026-12-12 19:xx UTC
+## Follow-up review and corrections — 2026-12-12 19:10 UTC
 
 ### Verified provider semantics
 The pinned provider is `dukascopy-node@1.52.0`. Its official CLI reference defines `-fl/--flats` as including candles with zero volume (flats), typically weekends and market holidays. The output-format documentation says zero-volume candles are skipped by default and included when flats are enabled. Neither source promises one row for every scheduled-open minute:
