@@ -14,7 +14,7 @@ Implementation and regression verification only. The 283-month live raw archive 
 ## Code changes
 
 - `scripts/build_xauusd_timeframes_flat.py`: adds `audit_expected_open_m1_gaps`; stores every missing expected-open M1 run by month and side in the MTF manifest; reports total missing expected-open minutes per side; returns `BLOCKED_UNCLASSIFIED_SOURCE_GAPS` if any remain. Incomplete archive-edge bins remain flagged and excluded; no candles are fabricated.
-- `scripts/audit_xauusd_raw_m1_gaps.py`: read-only 283-month BID/ASK auditor; checks missing expected-open M1 minutes, BID/ASK timestamp parity, and (when `--manifest` is supplied) raw-file SHA-256, byte size, row count and first/last timestamp against the canonical archive manifest.
+- `scripts/audit_xauusd_raw_m1_gaps.py`: read-only 283-month BID/ASK auditor; checks missing expected-open M1 minutes, BID/ASK timestamp parity, and (when `--manifest` is supplied) raw-file SHA-256, byte size, row count and first/last timestamp against the canonical archive manifest. It uses the same 2003-05-05 00:01 UTC archive boundary.
 - `scripts/download_xauusd.py`: applies a DST-aware session-coverage gate to new provider responses only: >=99.5% expected-open M1 coverage and no missing run longer than 10 minutes. Existing structurally valid raw files continue to be reused without network access.
 - `scripts/package_xauusd_month.py` and `scripts/validate_existing_data.py`: now require exact BID/ASK timestamp parity; even one unmatched timestamp blocks monthly publishing/strict certification.
 - `tests/`: adds regression coverage for source-gap grouping, side-only mismatches, manifest integrity checks, new-download coverage and fail-closed MTF status.
@@ -23,9 +23,9 @@ Implementation and regression verification only. The 283-month live raw archive 
 ## Local execution evidence
 
 - Deepnote project: `XAUUSD Research & Backtest`, notebook `0c781546d1af4f098456f3ef6db2af61`.
-- Final run: `62f0e37b-6c6b-4de6-aa2b-3189b92a4765`; block: `7061ff655f4046ffa9672bfc03be4f27`.
+- Final run: `5f037861-05d1-4ed6-b43f-229747eead57`; block: `7061ff655f4046ffa9672bfc03be4f27`.
 - Python compile: all three modified/new scripts PASS.
-- Unit tests: 9 MTF builder + 4 raw-gap auditor + 17 extraction + 22 session-calendar + 8 monthly-package + 3 strict-validator = **63/63 PASS**.
+- Unit tests: 10 MTF builder + 4 raw-gap auditor + 17 extraction + 22 session-calendar + 8 monthly-package + 3 strict-validator = **64/64 PASS**.
 - Tests were run against source files fetched from this exact branch; temporary test fixtures only; no real market files were modified.
 
 ## GitHub Actions
@@ -38,9 +38,9 @@ Implementation and regression verification only. The 283-month live raw archive 
 - The existing Kaggle raw archive dataset was selected as the sole input; no new dataset version or archive download was created.
 - A read-only audit kernel was saved as `kbpl751/xauusd-raw-m1-expected-open-gap-audit-2003-2026` (version 1).
 - Version 1 initially reached `ERROR` and produced no output files. The bootstrap cell generator was corrected after inspection; it had emitted literal backslash-n sequences instead of actual line breaks in the notebook cell source.
-- Version 2 was saved at 2026-12-12 00:37:48 UTC as the same private Kaggle notebook, with the corrected bootstrap and existing archive dataset attached.
-- Kaggle `GetKernelSessionStatus` returned `COMPLETE` at 2026-12-12 00:42:18 UTC.
-- The version 2 session log/output inventory and JSON audit report have not yet been retrieved because the Deepnote tool is temporarily rate-limited. Until the report and its manifest-verification counts are read back, the raw M1 audit result remains UNVERIFIED. No exact missing-minute classification, recovery, calendar patch, or MTF rebuild is claimed.
+- Kaggle version 2 completed and its report was retrieved. It verified all 283 months, zero missing source files, zero manifest-integrity failures, and exact BID/ASK parity, but its first-month expected calendar incorrectly included dates before the known archive start. That inflated its gap count to 8,165 per side. The implementation was corrected to clip the first month at 2003-05-05 00:01 UTC.
+- Kaggle version 3 was saved at 2026-12-12 00:45:33 UTC with the corrected archive-boundary logic and the same existing dataset attached. Its last observed status at 00:45:45 UTC was `RUNNING`.
+- Version 3 report/log has not yet been retrieved. The corrected full-history raw M1 audit is still in progress. No gap classification, recovery, calendar patch, or MTF rebuild is claimed.
 
 ## Next required action
 
