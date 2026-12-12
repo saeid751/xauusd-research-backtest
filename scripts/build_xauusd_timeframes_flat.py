@@ -465,7 +465,9 @@ def main():
     result = build(args.source_dir, args.start_month, args.end_month_exclusive,
                    args.output_dir, args.overwrite, args.source_commit)
     print(json.dumps({k: result[k] for k in (
-        "status", "months_expected", "source_file_count", "output_file_count",
+        "status", "archive_certified", "months_expected", "source_file_count", "output_file_count",
+        "unclassified_expected_open_m1_gap_minutes_by_side",
+        "unclassified_expected_open_m1_gap_minutes_total",
         "missing_source_files", "errors"
     )}, ensure_ascii=False, indent=2))
     return 0 if result["status"] in ("PASS", "PASS_WITH_INCOMPLETE_BARS") else 2
