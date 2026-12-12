@@ -124,7 +124,7 @@ def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
 
     if len(prelaunch):
         status = "UNVERIFIED_PRE_LAUNCH_SESSION_REGIME"
-        note = "the gap overlaps the pre-2011-04-08 historical regime; the live-product schedule is not evidence for this period"
+        note = "the gap overlaps the pre-2011-04-10T22:00:00Z first-full-session boundary; the live-product schedule is not evidence for this period"
     elif not len(regular_open):
         status = "REGULAR_SCHEDULE_CLOSED"
         note = "all missing minutes fall outside the documented live-product weekly/daily regular hours"
