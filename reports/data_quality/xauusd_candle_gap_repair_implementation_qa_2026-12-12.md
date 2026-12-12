@@ -416,3 +416,24 @@ An official Dukascopy homepage scrape initialized a Firecrawl scrape context. A 
 - Firecrawl browser-interaction requests using both Python urllib and curl failed with connection reset / browser-session errors.
 
 No bytes from this lossy rendering were used. This path did not recover a valid source file and does not change the source-verification status.
+
+
+## 16. July 2015 row-level zero-volume diagnostic — version 2 COMPLETE
+
+A private Kaggle diagnostic kernel was run against the already-attached archive dataset with internet disabled. Version 1 used an incorrect subdirectory assumption and failed with `FileNotFoundError`; no data was changed. Version 2 used the verified dataset root and completed successfully:
+
+- Kernel: [XAUUSD July 2015 Zero-Volume Diagnostic](https://www.kaggle.com/code/kbpl751/xauusd-july-2015-zero-volume-diagnostic-2026-12-12), version 2, status **COMPLETE**.
+- Scope: read-only inspection of only the existing July 2015 BID and ASK CSVs. No download, overwrite, synthesis, or raw-data modification.
+- BID and ASK each contain 37,741 rows; each has 6,426 zero-volume rows, of which 6,409 are flat and 17 are non-flat.
+- The 17 non-flat zero-volume timestamps are exactly shared by BID and ASK: 2015-07-20 09:16 through 09:32 UTC.
+- Timestamp parity: 37,741 common timestamps; zero BID-only and zero ASK-only rows.
+- All 17 ASK-minus-BID close spreads are positive, from 0.222 to 0.332.
+- The raw file SHA-256 values exactly match the full-history v6 report:
+  - BID: `5d2cea18f88ec7ec3a334728f09b168f46e3994c02b3823e1d011fb8351c9aa9`
+  - ASK: `efb51e10d93974440401475710a6a78ed295228b002e9833df2ae9263012d3db`
+
+Machine-readable row-level evidence is preserved in `reports/data_quality/xauusd_july2015_zero_volume_diagnostic_2026-12-12.json`.
+
+**Interpretation:** this is a shared BID/ASK volume-semantics anomaly, not a timestamp-parity failure. The non-flat OHLC values are preserved as observed, but zero volume remains unexplained. The diagnostic verdict is `UNKNOWN_WITH_PATTERN`; it does not establish whether the provider emitted invalid volume or whether the archive has another upstream issue. Do not rewrite these candles or fabricate volume. Independent provider-source verification remains blocked by the previously recorded Kaggle DNS/egress failure.
+
+**Remaining archive gate:** the full-history v7 audit using the current PR code has not yet been run. The older v5/v6 audit still reports 4,952 expected-open missing minutes per side and is not final current-policy certification. The archive is **NOT APPROVED for backtesting**.
