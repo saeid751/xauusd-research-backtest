@@ -331,7 +331,7 @@ Performance commits:
 - `ee9eae3e009ad71a5e618da4e6dae9485821d794` — vectorize flat OHLC detection in new-download validation.
 - `d63c73cfde26aaf7af9eba9bacc267e767b5ffca` — vectorize flat OHLC detection in full-history audit.
 
-Kaggle audit v5, which was saved before this optimization, remained `RUNNING` with no output files or log text at the last status check (2026-12-12 19:39:42 UTC). A v6 SaveKernel request was then submitted with the optimized current-branch sources; the API returned HTTP 200 but did not expose the expected version/session fields in the response, so v6 creation/execution is not yet verified. Do not infer that it ran or that the full archive audit passed.
+Kaggle audit v5, which was saved before this optimization, remained `RUNNING` with no output files or log text at the last status check (2026-12-12 19:39:42 UTC). A v6 SaveKernel request was then submitted with the optimized current-branch sources, but Kaggle returned an error payload `code: 400, message: Maximum batch CPU session count of 1 reached`; no v6 version was created. The v5 session still occupies the single batch CPU slot. No output files or log text were available at the last status check. Do not infer that the full archive audit passed.
 
 
 ### Exact source identity check — 38/38 applies to current PR code
