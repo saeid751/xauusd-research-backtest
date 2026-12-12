@@ -16,6 +16,7 @@ Fix the unresolved expected-open M1 gaps in the existing XAUUSD archive and make
 
 - Canonical raw history: 283 completed months, 2003-05 through 2026-11; 566 M1 BID/ASK files.
 - The first available raw M1 timestamp is `2003-05-05T00:01:00Z`; expected-session audits/builds must exclude earlier dates, not report them as missing candles.
+- Because `-fl` requests flat candles, every zero-volume M1 row must have exactly equal Open/High/Low/Close values. The downloader, M1 reader/MTF builder, monthly packager, raw auditor, and strict existing-data validator now reject zero-volume non-flat candles. The manifest records zero-volume flat row counts.
 - Dukascopy's current published JForex session table lists XAU (Gold) at 18:00–17:00 America/New_York; its candle-formation guide says M1 is not shifted by session alignment. This does not establish historical 2003–2015 hours or prove that every open minute must contain a bar. See the official [Trading Sessions](https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions), [Candle Formation](https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions-logic), and [History ticks](https://wiki.dukascopy.com/en/development/strategy-api/historical-data/history-ticks) documentation.
 - Existing raw archive SHA-256 verification was PASS for all 566 files.
 - Existing MTF build: 3,964 Parquet outputs; 4,845,506 bars; 10,998 incomplete bars; status `PASS_WITH_INCOMPLETE_BARS` (not certified).
@@ -90,3 +91,6 @@ The canonical downloader must structurally validate every newly downloaded CSV (
 ## Reporting
 
 Commit code/tests/docs on this branch. Report exact test counts, audit output path and SHA-256, missing minutes by side, top gap runs, calendar evidence added (with source), recovered months (if any), MTF counts and hashes, and unresolved blockers. Do not report PASS while any expected-open gap is unclassified.
+
+- Archive-derived exact-date closure overrides now cover the 2013-11-29 Thanksgiving Friday early close (BID/ASK last M1 at 18:42 UTC; next session 2013-12-01 23:00 UTC) and 2014-12-24 Christmas Eve early close (BID/ASK last M1 at 18:44 UTC; next session 2014-12-25 23:00 UTC). They are documented in `data/calendar/xauusd_documented_overrides.json` and are not extrapolated to other years.
+- The 2003-08-04 16:14–21:00 UTC gap remains a likely source-data interruption: flat zero-volume M1 candles exist immediately before the gap, but no BID/ASK rows occur through the expected-open interval. A small Dukascopy tick endpoint probe failed DNS resolution in Kaggle; no source recovery was attempted and no raw data was changed.
