@@ -15,9 +15,10 @@ Fix the unresolved expected-open M1 gaps in the existing XAUUSD archive and make
 ## Known state to reproduce
 
 - Canonical raw history: 283 completed months, 2003-05 through 2026-11; 566 M1 BID/ASK files.
+- The first available raw M1 timestamp is `2003-05-05T00:01:00Z`; expected-session audits/builds must exclude earlier dates, not report them as missing candles.
 - Existing raw archive SHA-256 verification was PASS for all 566 files.
 - Existing MTF build: 3,964 Parquet outputs; 4,845,506 bars; 10,998 incomplete bars; status `PASS_WITH_INCOMPLETE_BARS` (not certified).
-- Current month-level M5 reconciliation: 9,444 expected-open M1 count deficits across BID+ASK (4,722 per side). These are not yet proven to be missing provider data rather than unmodeled closures.
+- An initial raw audit against a calendar starting on May 1 (instead of the actual May 5 source boundary) reported 8,165 missing expected-open minutes per side. That count is invalid for final classification; the code now clips the first month at `2003-05-05T00:01:00Z`. Use the latest version 3 audit only.
 - Preserve existing raw files byte-for-byte; any recovered file must be staged separately and compared before replacement.
 
 ## Step 1 — run preflight tests
