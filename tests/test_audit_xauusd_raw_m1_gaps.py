@@ -158,6 +158,62 @@ class RawM1GapAuditTests(unittest.TestCase):
             self.assertEqual(result["months"][0]["sides"]["ASK"]["status"],
                              "PASS_STRUCTURE_WITH_GAP_AUDIT")
 
+    def test_read_error_in_second_month_does_not_reuse_prior_manifest_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundles = []
+            for month in ("2025-03", "2025-04"):
+                start = pd.Timestamp(f"{month}-01T00:00:00Z")
+                end = start + pd.offsets.MonthBegin(1)
+                calendar = expected_session_calendar(start, end)
+                index = calendar.index[calendar.eq(1)]
+                bundle = {"month": month}
+                for side in ("BID", "ASK"):
+                    price = 3000.0
+                    frame = pd.DataFrame({
+                        "timestamp": index.asi8 // 1_000_000,
+                        "open": price, "high": price + 0.1,
+                        "low": price - 0.1, "close": price, "volume": 1.0,
+                    })
+                    path = root / f"XAUUSD_{month}_M1_{side}.csv"
+                    frame.to_csv(path, index=False)
+                    key = side.lower()
+                    bundle[f"{key}_file"] = path.name
+                    bundle[f"{key}_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+                    bundle[f"{key}_size"] = path.stat().st_size
+                    bundle[f"{key}_rows"] = len(frame)
+                    timestamps = pd.to_datetime(frame["timestamp"], unit="ms", utc=True)
+                    bundle[f"{key}_first"] = timestamps.min().isoformat()
+                    bundle[f"{key}_last"] = timestamps.max().isoformat()
+                bundles.append(bundle)
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({
+                "total_months": len(bundles), "bundles": bundles
+            }), encoding="utf-8")
+
+            real_read_month = __import__(
+                "scripts.audit_xauusd_raw_m1_gaps", fromlist=["read_month"]
+            ).read_month
+            calls = {"count": 0}
+            def fail_on_second_month_bid(path, *args, **kwargs):
+                calls["count"] += 1
+                if Path(path).name == "XAUUSD_2025-04_M1_BID.csv":
+                    raise ValueError("synthetic second-month read failure")
+                return real_read_month(path, *args, **kwargs)
+
+            with patch("scripts.audit_xauusd_raw_m1_gaps.read_month",
+                       side_effect=fail_on_second_month_bid):
+                result = audit(root, "2025-03", "2025-05", manifest)
+
+            march_bid = result["months"][0]["sides"]["BID"]["manifest_verification"]
+            april_bid = result["months"][1]["sides"]["BID"]["manifest_verification"]
+            april_ask = result["months"][1]["sides"]["ASK"]["manifest_verification"]
+            self.assertTrue(march_bid["verified"])
+            self.assertEqual(april_bid["verified"], None)
+            self.assertEqual(april_bid["reason"], "not_checked_due_to_read_error")
+            self.assertTrue(april_ask["verified"])
+            self.assertEqual(len(result["read_failures"]), 1)
+
     def test_side_only_missing_minute_is_reported_as_bid_ask_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
