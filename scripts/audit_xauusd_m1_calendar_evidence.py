@@ -127,7 +127,7 @@ def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
         note = "the gap overlaps the pre-2011-04-10T22:00:00Z first-full-session boundary; the live-product schedule is not evidence for this period"
     elif not len(regular_open):
         status = "REGULAR_SCHEDULE_CLOSED"
-        note = "all missing minutes fall outside the documented live-product weekly/daily regular hours"
+        note = "all missing minutes fall within weekly/daily closures or Dukascopy's US-national-holiday fallback outside exact provider-calendar coverage"
     elif not len(uncovered_expected):
         status = "CLOSED_VERIFIED"
         note = "dated provider evidence covers every regular-hours minute in the gap"
@@ -293,7 +293,7 @@ def main() -> int:
         "definitions": {
             "gap_minutes_total": "sum over gaps of (first_present - last_present) in minutes, minus one minute per gap; includes closed-market time",
             "expected_open_missing_minutes": "expected-open minutes only from the documented live-product regime, clipped to real archive coverage",
-            "regular_schedule_closed": "all missing minutes are outside documented live-product weekly/daily hours; holiday exceptions require dated evidence",
+            "regular_schedule_closed": "all missing minutes fall within weekly/daily closures or the official US-national-holiday fallback outside exact provider-calendar coverage",
         },
         "documented_boundary_exceptions": [],
         "sides": {},
