@@ -226,6 +226,7 @@ def _closure_windows(start: datetime, end: datetime):
     Generic US federal-holiday and Good-Friday proxies are deliberately omitted:
     they are not evidence of an XAUUSD closure for a particular date.
     """
+    launch = GOLD_LIVE_LAUNCH_UTC.to_pydatetime()
     local_start = start.astimezone(NEW_YORK).date() - timedelta(days=1)
     local_end = end.astimezone(NEW_YORK).date() + timedelta(days=1)
     day = local_start
@@ -233,18 +234,21 @@ def _closure_windows(start: datetime, end: datetime):
         if day.weekday() in (0, 1, 2, 3):
             close_start = datetime.combine(day, time(17, 0), NEW_YORK)
             close_end = datetime.combine(day, time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "daily_break"
+            if close_end > launch:
+                yield max(close_start, launch).astimezone(UTC), close_end.astimezone(UTC), "daily_break"
         elif day.weekday() == 4:
             close_start = datetime.combine(day, time(17, 0), NEW_YORK)
             close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "weekend"
+            if close_end > launch:
+                yield max(close_start, launch).astimezone(UTC), close_end.astimezone(UTC), "weekend"
         day += timedelta(days=1)
     for close_start, close_end, reason in DOCUMENTED_CLOSURES:
-        if close_start.to_pydatetime() < end and close_end.to_pydatetime() > start:
-            yield close_start.to_pydatetime(), close_end.to_pydatetime(), reason
+        close_start_dt, close_end_dt = close_start.to_pydatetime(), close_end.to_pydatetime()
+        if close_end_dt > launch and close_start_dt < end and close_end_dt > start:
+            yield max(close_start_dt, launch), close_end_dt, reason
     for break_start, break_end, reason in EFFECTIVE_BREAKS:
-        if break_start < end and break_end > start:
-            yield break_start.to_pydatetime(), break_end.to_pydatetime(), reason
+        if break_end.to_pydatetime() > launch and break_start < end and break_end > start:
+            yield max(break_start.to_pydatetime(), launch), break_end.to_pydatetime(), reason
 
 
 def last_expected_open_minute_mask(index: pd.DatetimeIndex, lookahead_days: int = 8) -> pd.Series:
