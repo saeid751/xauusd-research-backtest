@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from market_sessions import (
-    CALENDAR_DIR, is_documented_boundary_print_minute, session_open_minute_series,
+    CALENDAR_DIR, GOLD_LIVE_LAUNCH_UTC, is_documented_boundary_print_minute, session_open_minute_series,
 )
 
 FILE_RE = re.compile(r"^XAUUSD_(\d{4}-\d{2})_M1_(BID|ASK)\.csv$")
@@ -174,7 +174,13 @@ def aggregate_month(frame: pd.DataFrame, month_start: pd.Timestamp):
         source_counts = source_counts.reindex(expected_counts.index).fillna(0).astype("int32")
         bars["source_m1_count"] = source_counts
         bars["expected_m1_count"] = expected_counts
-        bars["is_complete"] = (expected_counts > 0) & (source_counts == expected_counts)
+        session_model_known = expected_counts.index >= GOLD_LIVE_LAUNCH_UTC
+        bars["session_model_status"] = np.where(
+            session_model_known, "KNOWN_LIVE_PRODUCT", "UNVERIFIED_PRE_LAUNCH"
+        )
+        bars["is_complete"] = (
+            session_model_known & (expected_counts > 0) & (source_counts == expected_counts)
+        )
         out[tf] = bars
     # Keep expected weekly slots even when a month has no source file. They are
     # needed to prevent missing months from disappearing from W1 completeness.
@@ -197,8 +203,13 @@ def merge_weekly_parts(parts: list[pd.DataFrame], archive_first: pd.Timestamp,
     full_week = (joined.index >= archive_first.floor("D")) & (
         joined.index + pd.Timedelta(days=7) <= archive_last_exclusive
     )
+    session_model_known = joined.index >= GOLD_LIVE_LAUNCH_UTC
+    joined["session_model_status"] = np.where(
+        session_model_known, "KNOWN_LIVE_PRODUCT", "UNVERIFIED_PRE_LAUNCH"
+    )
     joined["is_complete"] = (
-        (joined["expected_m1_count"] > 0)
+        session_model_known
+        & (joined["expected_m1_count"] > 0)
         & (joined["source_m1_count"] == joined["expected_m1_count"])
         & full_week
     )
@@ -208,11 +219,15 @@ def merge_weekly_parts(parts: list[pd.DataFrame], archive_first: pd.Timestamp,
 def load_complete_bars(path: Path) -> pd.DataFrame:
     """Load only fully covered bars; incomplete bins are never backtest inputs."""
     frame = pd.read_parquet(path)
-    required = {"is_complete", *OHLC, "source_m1_count", "expected_m1_count"}
+    required = {"is_complete", "session_model_status", *OHLC, "source_m1_count", "expected_m1_count"}
     missing = required - set(frame.columns)
     if missing:
         raise ValueError(f"{path.name}: missing completeness fields {sorted(missing)}")
-    complete = frame.loc[frame["is_complete"].astype(bool)].copy()
+    complete_flag = frame["is_complete"].astype(bool)
+    known_session = frame["session_model_status"].eq("KNOWN_LIVE_PRODUCT")
+    if (complete_flag & ~known_session).any():
+        raise ValueError(f"{path.name}: pre-launch session-model bars cannot be marked complete")
+    complete = frame.loc[complete_flag & known_session].copy()
     if complete.empty:
         return complete
     values = complete[OHLC].to_numpy(dtype="float64")
@@ -283,6 +298,10 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
         "instrument": "XAUUSD", "source_dir": str(source_dir),
         "archive_m1_start_utc": ARCHIVE_M1_START_UTC.isoformat(),
         "expected_session_calendar_clipped_before_archive_start": True,
+        "session_model_known_from_utc": GOLD_LIVE_LAUNCH_UTC.isoformat(),
+        "pre_launch_session_regime_status": (
+            "UNVERIFIED" if months[0] < GOLD_LIVE_LAUNCH_UTC else "NOT_IN_BUILD_RANGE"
+        ),
         "output_dir": str(output_dir), "start_month": start_month,
         "end_month_exclusive": end_month_exclusive,
         "timeframes": list(TIMEFRAMES), "sides": ["BID", "ASK"],
@@ -335,7 +354,10 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                             | (present["low"] > present[["open", "close", "high"]].min(axis=1))
                             | (present["volume"] < 0)).any():
                         raise ValueError(f"{tf}: derived OHLCV invariant failed")
-                source_gap_audit = audit_expected_open_m1_gaps(expected_calendar, frame.index)
+                verified_expected = expected_calendar.loc[
+                    expected_calendar.index >= GOLD_LIVE_LAUNCH_UTC
+                ]
+                source_gap_audit = audit_expected_open_m1_gaps(verified_expected, frame.index)
                 month_record["sides"][side] = {
                     "status": "PASS", "source_file": path.name,
                     "source_bytes": path.stat().st_size, "source_sha256": source_hash,
@@ -383,8 +405,13 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
             )
             if not weekly.empty:
                 weekly["expected_m1_count"] = expected_weekly.reindex(weekly.index).fillna(0).astype("int32")
+                weekly_session_known = weekly.index >= GOLD_LIVE_LAUNCH_UTC
+                weekly["session_model_status"] = np.where(
+                    weekly_session_known, "KNOWN_LIVE_PRODUCT", "UNVERIFIED_PRE_LAUNCH"
+                )
                 weekly["is_complete"] = (
-                    (weekly["expected_m1_count"] > 0)
+                    weekly_session_known
+                    & (weekly["expected_m1_count"] > 0)
                     & (weekly["source_m1_count"] == weekly["expected_m1_count"])
                     & (weekly.index >= archive_first.floor("D"))
                     & (weekly.index + pd.Timedelta(days=7) <= archive_last_exclusive)
@@ -438,12 +465,16 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
     # Partial first/last timeframe bins at archive boundaries are expected and
     # remain excluded by is_complete. Internal expected-open source gaps,
     # missing files, or build errors still block certification.
+    prelaunch_session_unverified = months[0] < GOLD_LIVE_LAUNCH_UTC
     manifest["archive_certified"] = (
         not manifest["missing_source_files"] and not manifest["errors"]
+        and not prelaunch_session_unverified
         and manifest["unclassified_expected_open_m1_gap_minutes_total"] == 0
     )
     if manifest["missing_source_files"] or manifest["errors"]:
         manifest["status"] = "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD"
+    elif prelaunch_session_unverified:
+        manifest["status"] = "BLOCKED_UNVERIFIED_PRE_LAUNCH_SESSION_REGIME"
     elif manifest["unclassified_expected_open_m1_gap_minutes_total"] > 0:
         manifest["status"] = "BLOCKED_UNCLASSIFIED_SOURCE_GAPS"
     elif total_complete_bars == 0:
