@@ -2,7 +2,7 @@
 Date: 2026-12-12  
 PR: https://github.com/saeid751/xauusd-research-backtest/pull/23  
 Branch: `fix/xauusd-candle-gap-root-cause-2026-12-12`  
-Inspected branch HEAD: `ad7eede184e92ccfa2ccad895fbd4fb9301d297b`  
+Latest branch HEAD (report-only changes after tested source snapshot): `0e28b26b32686b3c52d3cc0c55e8eb887462a141`  
 PR state: OPEN / DRAFT / UNMERGED
 
 ## 1. Scope and safety
