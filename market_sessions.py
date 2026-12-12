@@ -207,7 +207,11 @@ def is_provider_break_boundary_minute(value) -> bool:
 
 
 def is_us_holiday_close_boundary(value) -> bool:
-    """One M1 print stamped exactly at the 13:00 New York proxy-close boundary."""
+    """Diagnostic-only 13:00 New York US-holiday proxy boundary.
+
+    This helper is not provider-specific closure evidence and must not be used
+    to certify an XAUUSD holiday closure or suppress expected-open gaps.
+    """
     ts = pd.Timestamp(value)
     ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
     local = ts.tz_convert(NEW_YORK)
@@ -217,29 +221,15 @@ def is_us_holiday_close_boundary(value) -> bool:
 
 
 def _closure_windows(start: datetime, end: datetime):
+    """Return regular weekly/daily closures plus dated provider-specific breaks.
+
+    Generic US federal-holiday and Good-Friday proxies are deliberately omitted:
+    they are not evidence of an XAUUSD closure for a particular date.
+    """
     local_start = start.astimezone(NEW_YORK).date() - timedelta(days=1)
     local_end = end.astimezone(NEW_YORK).date() + timedelta(days=1)
-    holidays = set()
-    for year in range(local_start.year - 1, local_end.year + 2):
-        holidays.update(us_federal_holidays(year))
     day = local_start
     while day <= local_end:
-        provider_covered = _provider_covers_day(day)
-        if not provider_covered:
-            good_friday = _good_friday(day.year)
-            if day == good_friday - timedelta(days=1):
-                close_start = datetime.combine(day, time(18, 0), NEW_YORK)
-                close_end = datetime.combine(good_friday + timedelta(days=2), time(18, 0), NEW_YORK)
-                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "good_friday"
-            elif day in holidays and day.weekday() in (0, 1, 2, 3):
-                close_start = datetime.combine(day, time(13, 0), NEW_YORK)
-                close_end = datetime.combine(day, time(18, 0), NEW_YORK)
-                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_holiday_proxy"
-            elif day in holidays and day.weekday() == 4:
-                close_start = datetime.combine(day, time(13, 0), NEW_YORK)
-                close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
-                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_holiday_weekend_proxy"
-        # Regular maintenance/weekend closures apply regardless of provider-calendar coverage.
         if day.weekday() in (0, 1, 2, 3):
             close_start = datetime.combine(day, time(17, 0), NEW_YORK)
             close_end = datetime.combine(day, time(18, 0), NEW_YORK)
@@ -362,25 +352,15 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
     is_open = (((weekday <= 3) & ((minute < 17 * 60) | (minute >= 18 * 60)))
                | ((weekday == 4) & (minute < 17 * 60))
                | ((weekday == 6) & (minute >= 18 * 60)))
-    holidays = set()
-    for year in range(local[0].year - 1, local[-1].year + 2):
-        holidays.update(us_federal_holidays(year))
-    dates = pd.Index(local.date)
-    holiday_mask = dates.isin(holidays)
-    provider_coverage = pd.Series(False, index=index)
-    for a, b in _PROVIDER_COVERAGE:
-        provider_coverage |= (index >= a) & (index < b)
-    holiday_proxy = holiday_mask & (~provider_coverage.to_numpy()) & (minute >= 13 * 60) & (minute < 18 * 60)
-    good_fridays = {_good_friday(y) for y in range(local[0].year - 1, local[-1].year + 2)}
-    good_friday_eves = {d - timedelta(days=1) for d in good_fridays}
-    good_friday_mask = dates.isin(good_fridays) | (dates.isin(good_friday_eves) & (minute >= 18 * 60))
     provider_break_mask = pd.Series(False, index=index)
     minute_end = index + pd.Timedelta(minutes=1)
     for a, b, _reason in EFFECTIVE_BREAKS:
         provider_break_mask |= (index < b) & (minute_end > a)
     for a, b, _reason in DOCUMENTED_CLOSURES:
         provider_break_mask |= (index < b) & (minute_end > a)
-    is_open &= ~holiday_proxy & ~good_friday_mask & ~provider_break_mask.to_numpy()
+    # Do not apply generic US-holiday or Good-Friday proxies. Only dated
+    # instrument-specific provider closures can remove otherwise-open minutes.
+    is_open &= ~provider_break_mask.to_numpy()
     return pd.Series(is_open.astype("int8"), index=index)
 
 
