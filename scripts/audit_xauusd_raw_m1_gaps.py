@@ -226,6 +226,11 @@ def main() -> int:
         "missing_expected_open_m1_minutes_total": result["unclassified_expected_open_m1_gap_minutes_total"],
         "zero_volume_rows_by_side": result["zero_volume_rows_by_side"],
         "zero_volume_flat_rows_by_side": result["zero_volume_flat_rows_by_side"],
+        "zero_volume_nonflat_rows_by_side": result["zero_volume_nonflat_rows_by_side"],
+        "volume_semantics_status": result["volume_semantics_status"],
+        "volume_semantics_warnings": len(result["volume_semantics_warnings"]),
+        "price_only_research_status": result["price_only_research_status"],
+        "volume_dependent_research_status": result["volume_dependent_research_status"],
         "bid_ask_unmatched_timestamps": result["bid_ask_unmatched_timestamps"],
         "report": str(args.output),
     }, ensure_ascii=False, indent=2))
