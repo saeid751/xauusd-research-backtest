@@ -343,7 +343,12 @@ def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> d
 
 
 def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
-    """Expected regular-session M1 slots over [start_utc, end_utc)."""
+    """Modeled live-product session M1 slots over [start_utc, end_utc).
+
+    The current XAU/USD live-product session regime is documented from
+    GOLD_LIVE_LAUNCH_UTC onward only. Call session_model_known_mask() before
+    treating pre-launch slots as verified trading-session expectations.
+    """
     start, end = pd.Timestamp(start_utc), pd.Timestamp(end_utc)
     if start.tzinfo is None or end.tzinfo is None:
         raise ValueError("session calendar boundaries must be timezone-aware")
@@ -377,3 +382,12 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
         provider_break_mask |= (index < b) & (minute_end > a)
     is_open &= ~holiday_proxy & ~good_friday_mask & ~provider_break_mask.to_numpy()
     return pd.Series(is_open.astype("int8"), index=index)
+
+
+def session_model_known_mask(index: pd.DatetimeIndex) -> pd.Series:
+    """Return whether the live-product session model is documented at each UTC timestamp."""
+    idx = pd.DatetimeIndex(index)
+    if idx.tz is None:
+        raise ValueError("session-model index must be timezone-aware")
+    utc_index = idx.tz_convert("UTC")
+    return pd.Series(utc_index >= GOLD_LIVE_LAUNCH_UTC, index=utc_index, dtype=bool)
