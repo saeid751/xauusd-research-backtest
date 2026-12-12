@@ -359,10 +359,16 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
                | ((weekday == 4) & (minute < 17 * 60))
                | ((weekday == 6) & (minute >= 18 * 60)))
     provider_break_mask = pd.Series(False, index=index)
+    window_start = index[0]
+    window_end = index[-1] + pd.Timedelta(minutes=1)
     minute_end = index + pd.Timedelta(minutes=1)
     for a, b, _reason in EFFECTIVE_BREAKS:
+        if a >= window_end or b <= window_start:
+            continue
         provider_break_mask |= (index < b) & (minute_end > a)
     for a, b, _reason in DOCUMENTED_CLOSURES:
+        if a >= window_end or b <= window_start:
+            continue
         provider_break_mask |= (index < b) & (minute_end > a)
     # Do not apply generic US-holiday or Good-Friday proxies. Only dated
     # instrument-specific provider closures can remove otherwise-open minutes.
