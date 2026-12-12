@@ -44,7 +44,7 @@ class RawM1GapAuditTests(unittest.TestCase):
                 frame = pd.DataFrame({
                     "timestamp": index.asi8 // 1_000_000,
                     "open": price, "high": price + 0.1,
-                    "low": price - 0.1, "close": price, "volume": 0.0,
+                    "low": price - 0.1, "close": price, "volume": 1.0,
                 })
                 frame.to_csv(root / f"XAUUSD_2003-05_M1_{side}.csv", index=False)
             result = audit(root, "2003-05", "2003-06")
