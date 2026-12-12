@@ -152,7 +152,7 @@ def main() -> int:
             "evaluated": False, "reason": "single-file mode; opposite side not supplied"}
         if args.output is not None:
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\\n",
+            args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
                                    encoding="utf-8")
         print(json.dumps({"file": result["file"], "bytes": result["bytes"],
                           "sha256": result["sha256"],
@@ -198,7 +198,7 @@ def main() -> int:
     }
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\\n",
+        args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
                                encoding="utf-8")
     print(json.dumps({
         "month": args.month,
