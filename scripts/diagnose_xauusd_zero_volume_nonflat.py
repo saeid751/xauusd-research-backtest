@@ -58,7 +58,11 @@ def inspect(path: Path, month: str | None = None) -> dict:
     prices = frame[OHLC].apply(pd.to_numeric, errors="coerce")
     volume = pd.to_numeric(frame["volume"], errors="coerce")
     zero_volume = volume.eq(0)
-    flat = prices.nunique(axis=1).eq(1)
+    flat = (
+        prices["open"].eq(prices["high"])
+        & prices["open"].eq(prices["low"])
+        & prices["open"].eq(prices["close"])
+    )
     nonflat_mask = zero_volume & ~flat
 
     records = []
