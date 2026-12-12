@@ -74,7 +74,7 @@ class RawM1GapAuditTests(unittest.TestCase):
             bid = result["months"][0]["sides"]["BID"]["gap_audit"]
             self.assertEqual(bid["missing_expected_open_m1_minutes"], 1)
             self.assertEqual(bid["missing_expected_open_runs"][0]["classification"],
-                             "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP")
+                             "UNCLASSIFIED_EXPECTED_OPEN_NO_M1_BAR")
 
     def test_optional_manifest_verification_checks_hash_size_rows_and_bounds(self):
         with tempfile.TemporaryDirectory() as tmp:
