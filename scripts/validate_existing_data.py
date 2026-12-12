@@ -275,8 +275,8 @@ def main() -> int:
         "status": "BLOCKED_FOR_VOLUME_DEPENDENT" if args.volume_dependent and volume_warning_count
                   else ("WARNING_ZERO_VOLUME_NONFLAT" if volume_warning_count else "PASS"),
         "zero_volume_nonflat_rows_total": volume_warning_count,
-        "price_only_eligibility": "WARNING_ONLY" if volume_warning_count else "NO_VOLUME_WARNING",
-        "volume_dependent_eligibility": "BLOCKED" if volume_warning_count else "NO_VOLUME_WARNING",
+        "price_only_volume_treatment": "WARNING_ONLY" if volume_warning_count else "NO_VOLUME_WARNING",
+        "volume_dependent_volume_treatment": "BLOCKING" if volume_warning_count else "NO_VOLUME_WARNING",
     }
     report["certification"] = ("BLOCKED" if problems else
                                ("PASS_WITH_VOLUME_WARNINGS" if volume_warning_count else "PASS"))
