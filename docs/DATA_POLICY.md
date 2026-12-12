@@ -6,7 +6,7 @@
 - Base timeframe: M1; Bid and Ask are requested separately.
 - Time standard: UTC; source timestamps are Unix epoch milliseconds.
 - `-fl` is enabled to include zero-volume flat candles. It does not guarantee one output row for every scheduled-open minute. A missing expected-session timestamp is therefore an unclassified observation, not proof of provider data loss or a harmless no-tick minute. Record it in the gap audit; do not synthesize or forward-fill it.
-- Session calendar follows Dukascopy's XAU/USD-specific Precious Metals schedule: Sunday 18:00 through Friday 17:00 `America/New_York`, with a weekday 17:00-18:00 maintenance break and an additional 13:00-17:00 closure on US national holidays. The IANA time zone database handles DST transitions automatically.
+- For the live-product regime, the working session calendar follows Dukascopy's XAU/USD-specific Precious Metals schedule: Sunday 18:00 through Friday 17:00 `America/New_York`, with a weekday 17:00-18:00 maintenance break and an additional 13:00-17:00 closure on US national holidays. The IANA time zone database handles DST transitions automatically. Dukascopy's company-news archive dates the Gold live-account launch to 2011-04-08; do not assume this live schedule applies to the pre-2011 historical archive without dated instrument-specific evidence. Pre-2011 session regime is UNVERIFIED.
 - Dukascopy is an OTC feed; it is not guaranteed to match the user's LiteFinance feed.
 
 ## Local extraction staging layout
