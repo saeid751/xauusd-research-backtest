@@ -80,7 +80,7 @@ def inspect(path: Path, month: str | None = None) -> dict:
         })
 
     result = {
-        "schema_version": 2,
+        "schema_version": 3,
         "file": path.name,
         "path": str(path),
         "bytes": path.stat().st_size,
@@ -127,12 +127,65 @@ def _timestamp_parity(bid: dict, ask: dict) -> dict:
     bid_frame, ask_frame = _load_frame(bid_path), _load_frame(ask_path)
     bid_index, ask_index = pd.DatetimeIndex(bid_frame["_ts"]), pd.DatetimeIndex(ask_frame["_ts"])
     bid_only, ask_only = bid_index.difference(ask_index), ask_index.difference(bid_index)
+    matched = bid_frame.merge(ask_frame, on="_ts", how="inner", suffixes=("_bid", "_ask"))
+    ohlc = {}
+    for field in OHLC:
+        bid_values = pd.to_numeric(matched[f"{field}_bid"], errors="coerce")
+        ask_values = pd.to_numeric(matched[f"{field}_ask"], errors="coerce")
+        spread = ask_values - bid_values
+        ohlc[field] = {
+            "matched_rows": int(spread.notna().sum()),
+            "ask_below_bid_count": int((spread < 0).sum()),
+            "ask_equals_bid_count": int((spread == 0).sum()),
+            "ask_above_bid_count": int((spread > 0).sum()),
+            "spread_min": float(spread.min()) if spread.notna().any() else None,
+            "spread_median": float(spread.median()) if spread.notna().any() else None,
+            "spread_max": float(spread.max()) if spread.notna().any() else None,
+        }
     return {
+        "evaluated": True,
         "aligned": len(bid_only) == 0 and len(ask_only) == 0,
+        "bid_rows": int(len(bid_index)),
+        "ask_rows": int(len(ask_index)),
+        "matched_timestamp_rows": int(len(matched)),
         "bid_only_count": int(len(bid_only)),
         "ask_only_count": int(len(ask_only)),
         "bid_only_examples": [x.isoformat() for x in bid_only[:50]],
         "ask_only_examples": [x.isoformat() for x in ask_only[:50]],
+        "ohlc_bid_ask_comparison": ohlc,
+    }
+
+
+def assess_root_cause(sides: list[dict], parity: dict, errors: list[dict] | None = None) -> dict:
+    """Keep cause unresolved unless independent source/provenance evidence exists."""
+    errors = errors or []
+    anomaly_sets = []
+    for side in sides:
+        anomaly_sets.append({
+            row["timestamp_utc"]
+            for row in side.get("zero_volume_nonflat_records", [])
+        })
+    shared_anomaly_times = sorted(set.intersection(*anomaly_sets)) if len(anomaly_sets) == 2 else []
+    any_anomaly = any(side.get("zero_volume_nonflat_rows", 0) > 0 for side in sides)
+    if shared_anomaly_times:
+        verdict = "UNKNOWN_WITH_PATTERN"
+        pattern = "zero-volume non-flat anomalies occur at shared BID/ASK timestamps"
+    elif any_anomaly or not parity.get("aligned", False) or errors:
+        verdict = "UNKNOWN"
+        pattern = "anomalies, timestamp mismatch, or read errors exist but do not establish origin"
+    else:
+        verdict = "UNKNOWN"
+        pattern = "no anomaly pattern establishes a root cause"
+    return {
+        "status": "BLOCKED",
+        "verdict": verdict,
+        "observed_pattern": pattern,
+        "shared_zero_volume_nonflat_timestamps": len(shared_anomaly_times),
+        "shared_timestamp_examples": shared_anomaly_times[:50],
+        "reason": (
+            "Root cause cannot be established from BID/ASK candle files alone; "
+            "independent provider/source provenance or upstream tick evidence is required."
+        ),
     }
 
 
@@ -150,6 +203,9 @@ def main() -> int:
         result = inspect(args.input, args.month)
         result["bid_ask_timestamp_parity"] = {
             "evaluated": False, "reason": "single-file mode; opposite side not supplied"}
+        result["root_cause_assessment"] = assess_root_cause(
+            [result], result["bid_ask_timestamp_parity"],
+            [{"error": "opposite BID/ASK file not supplied"}])
         if args.output is not None:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
@@ -185,13 +241,15 @@ def main() -> int:
     blocked = bool(errors) or not sides or any(
         item.get("zero_volume_nonflat_rows", 0) > 0 for item in sides
     ) or not parity.get("aligned", False)
+    root_cause = assess_root_cause(sides, parity, errors)
     result = {
-        "schema_version": 2,
+        "schema_version": 3,
         "instrument": "XAUUSD",
         "month": args.month,
         "purpose": "read-only diagnostic; does not modify or certify raw data",
         "sides": sides,
         "bid_ask_timestamp_parity": parity,
+        "root_cause_assessment": root_cause,
         "errors": errors,
         "final_status": "BLOCKED" if blocked else "NO_ANOMALY_FOUND_DIAGNOSTIC_ONLY",
         "certification": "NOT_CERTIFIED_DIAGNOSTIC_ONLY",
@@ -207,6 +265,7 @@ def main() -> int:
                    "zero_volume_nonflat_rows": r.get("zero_volume_nonflat_rows")}
                   for r in sides],
         "bid_ask_timestamp_parity": parity,
+        "root_cause_assessment": root_cause,
         "errors": errors,
         "final_status": result["final_status"],
     }, indent=2))
