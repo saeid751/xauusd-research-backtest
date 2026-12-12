@@ -113,6 +113,11 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         raise ValueError(f"{path.name}: non-numeric or non-finite volume")
     if (volume < 0).any():
         raise ValueError(f"{path.name}: negative volume")
+    zero_volume_nonflat = volume.eq(0) & prices.nunique(axis=1).ne(1)
+    if zero_volume_nonflat.any():
+        raise ValueError(
+            f"{path.name}: {int(zero_volume_nonflat.sum())} zero-volume candles are not flat"
+        )
 
     # The downloader deliberately uses -fl/--flats: Dukascopy documents these
     # zero-volume candles as occurring typically on weekends and market holidays.
