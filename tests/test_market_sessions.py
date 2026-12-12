@@ -5,7 +5,8 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from market_sessions import (
-    gap_report, is_expected_regular_closure, session_open_minute_series,
+    GOLD_LIVE_LAUNCH_UTC, gap_report, is_expected_regular_closure,
+    session_model_known_mask, session_open_minute_series,
     is_provider_break_boundary_minute, is_documented_closed_minute,
 )
 
@@ -141,6 +142,12 @@ class GoldSessionCalendarTests(unittest.TestCase):
         result = gap_report(index)
         self.assertEqual(result["expected_closure_runs"], 1)
         self.assertEqual(result["unexpected_over_threshold"], 0)
+
+    def test_session_model_known_mask_starts_at_official_live_launch(self):
+        index = pd.date_range("2011-04-07T23:59:00Z", periods=3, freq="min")
+        known = session_model_known_mask(index)
+        self.assertEqual(list(known), [False, True, True])
+        self.assertEqual(GOLD_LIVE_LAUNCH_UTC, pd.Timestamp("2011-04-08T00:00:00Z"))
 
     def test_regular_monday_has_1380_expected_trading_minutes(self):
         expected = session_open_minute_series(
