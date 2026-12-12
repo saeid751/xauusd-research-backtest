@@ -44,11 +44,19 @@ class ExactBidAskCertificationTests(unittest.TestCase):
         problems = module.certification_errors(report, ("bid", "ask"))
         self.assertTrue(any("do not match exactly" in item for item in problems))
 
-    def test_zero_volume_nonflat_rows_block_certification(self):
+    def test_zero_volume_nonflat_rows_are_warning_not_price_only_blocker(self):
         report = self.base_report()
         report["sides"]["ask"]["zero_volume_nonflat_rows"] = 1
         problems = module.certification_errors(report, ("bid", "ask"))
-        self.assertTrue(any("zero-volume candles are not flat" in item for item in problems))
+        self.assertEqual(problems, [])
+
+    def test_volume_dependent_mode_blocks_zero_volume_nonflat_rows(self):
+        report = self.base_report()
+        report["sides"]["ask"]["zero_volume_nonflat_rows"] = 1
+        problems = module.certification_errors(
+            report, ("bid", "ask"), require_volume_integrity=True
+        )
+        self.assertTrue(any("volume-dependent mode" in item for item in problems))
 
     def test_invalid_volume_rows_block_certification(self):
         report = self.base_report()
@@ -75,6 +83,12 @@ class ExactBidAskCertificationTests(unittest.TestCase):
             self.assertEqual(stats["zero_volume_flat_rows"], 1)
             self.assertEqual(stats["zero_volume_nonflat_rows"], 1)
             self.assertEqual(stats["invalid_volume_rows"], 0)
+            self.assertEqual(stats["errors"], [])
+            self.assertEqual(stats["volume_semantics_status"], "WARNING_ZERO_VOLUME_NONFLAT")
+            self.assertEqual(stats["volume_semantics_warnings"], [
+                {"file": path.name, "zero_volume_nonflat_rows": 1}
+            ])
+            self.assertEqual(stats["files"][0]["status"], "OK_WITH_VOLUME_WARNINGS")
 
 
 if __name__ == "__main__":
