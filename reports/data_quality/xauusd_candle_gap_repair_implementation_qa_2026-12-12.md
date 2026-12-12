@@ -15,15 +15,16 @@ Implementation and regression verification only. The 283-month live raw archive 
 
 - `scripts/build_xauusd_timeframes_flat.py`: adds `audit_expected_open_m1_gaps`; stores every missing expected-open M1 run by month and side in the MTF manifest; reports total missing expected-open minutes per side; returns `BLOCKED_UNCLASSIFIED_SOURCE_GAPS` if any remain. Incomplete archive-edge bins remain flagged and excluded; no candles are fabricated.
 - `scripts/audit_xauusd_raw_m1_gaps.py`: read-only 283-month BID/ASK auditor; checks missing expected-open M1 minutes, BID/ASK timestamp parity, and (when `--manifest` is supplied) raw-file SHA-256, byte size, row count and first/last timestamp against the canonical archive manifest. It uses the same 2003-05-05 00:01 UTC archive boundary.
-- `scripts/download_xauusd.py`: applies a DST-aware session-coverage gate to new provider responses only: >=99.5% expected-open M1 coverage and no missing run longer than 10 minutes. Existing structurally valid raw files continue to be reused without network access.
+- `scripts/download_xauusd.py`: structurally validates new provider CSVs and reports scheduled-open minutes without an M1 row as diagnostics. It no longer rejects a file solely because an expected-open minute has no M1 row; absence of a bar is not proof of provider loss without tick-level evidence. Existing structurally valid raw files continue to be reused without network access.
 - `scripts/package_xauusd_month.py` and `scripts/validate_existing_data.py`: now require exact BID/ASK timestamp parity; even one unmatched timestamp blocks monthly publishing/strict certification.
-- `tests/`: adds regression coverage for source-gap grouping, side-only mismatches, manifest integrity checks, new-download coverage and fail-closed MTF status.
+- `scripts/build_xauusd_timeframes_flat.py` and the raw auditor label absent M1 rows as `UNCLASSIFIED_EXPECTED_OPEN_NO_M1_BAR`, not proven source gaps. MTF completeness remains conservative; no candles are synthesized.
+- `tests/`: adds regression coverage for source-gap grouping, side-only mismatches, manifest integrity checks, permissive handling of unproven empty minutes on new downloads, and fail-closed MTF status.
 - `docs/FREEBUFF_XAUUSD_CANDLE_GAP_REPAIR_HANDOFF_FA.md`: exact Freebuff execution steps and evidence requirements.
 
 ## Local execution evidence
 
 - Deepnote project: `XAUUSD Research & Backtest`, notebook `0c781546d1af4f098456f3ef6db2af61`.
-- Latest exact-branch rerun: `06ca8527-9468-490d-ab72-d672a3090f80`; block: `7061ff655f4046ffa9672bfc03be4f27`.
+- Latest exact-branch rerun after sparse-minute gate correction: `0c5e1db9-b62a-4f65-a7dd-69dc869d25b4`; block: `7061ff655f4046ffa9672bfc03be4f27`.
 - Python compile: all five affected scripts PASS.
 - Unit tests: 10 MTF builder + 5 raw-gap auditor + 17 extraction + 22 session-calendar + 8 monthly-package + 3 strict-validator = **65/65 PASS**.
 - Tests were run against source files fetched from this exact branch; temporary test fixtures only; no real market files were modified.
@@ -44,6 +45,9 @@ Implementation and regression verification only. The 283-month live raw archive 
 - Expected-open M1 gaps remain: **5,404 minutes BID + 5,404 minutes ASK = 10,808 side-minutes**, in **630 runs per side**. BID and ASK missing timestamps are identical. Audit status is `BLOCKED`, not certified.
 - Concentration: 2003=2,783 minutes/side; 2004=735; 2005=400 (3,918, or 72.5%, in 2003-2005). Further years: 2006=102; 2007=60; 2008=22; 2009=23; 2010=6; 2011=61; 2012=115; 2013=344; 2014=435; 2015=122; 2016=1; 2017=20; 2018=33; 2019=84; 2020=1; 2023=1; 2024=56.
 - Largest unclassified runs per side: 2003-08-04 16:14-21:00 UTC (286m); 2013-11-29 18:43-22:00 UTC (197m); 2014-12-24 18:45-22:00 UTC (195m); multiple 120m Sunday-open intervals. These are currently `UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP`, not proven provider omissions: the pre-2016 schedule is partly a generic proxy and an empty M1 minute may mean no tick rather than a missing source response.
+- Review of Dukascopy's official JForex documentation: Gold (XAU) is currently listed with an 18:00–17:00 America/New_York session; its candle-formation guide says M1 is not shifted by session alignment. The API documentation exposes tick retrieval over exact time intervals. These pages do not establish that the same hours applied in 2003-2015, nor do they prove that every scheduled-open minute must have a candle: [Trading Sessions](https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions), [Candle Formation](https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions-logic), [History ticks](https://wiki.dukascopy.com/en/development/strategy-api/historical-data/history-ticks).
+- Future extraction logic was corrected so the 99.5% / 10-minute calendar gap threshold is no longer a hard rejection. A missing M1 row is now reported as an unclassified empty minute; structural OHLCV validation and exact BID/ASK parity remain hard gates.
+- A small read-only Kaggle sample diagnostic was saved as `kbpl751/xauusd-m1-gap-sample-diagnostics-2003-2014` version 2, using the existing archive dataset. It inspects only the three largest example gap windows and their source-month CSVs; output retrieval is pending.
 - No candle was synthesized, no raw source file changed, and no calendar override was added. Historical gap classification/recovery and MTF rebuild remain pending evidence.
 
 ## Next required action
