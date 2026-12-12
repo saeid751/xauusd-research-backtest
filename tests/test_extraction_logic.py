@@ -100,18 +100,63 @@ class ForceDownloadTests(unittest.TestCase):
             self.assertIn(str(len("existing raw bytes")), detail)
             attempt.assert_not_called()
 
-    def test_force_download_bypasses_valid_file_reuse(self):
-        target = Path("existing.csv")
-        with patch.object(module, "expected_file", return_value=target), \
-             patch.object(module, "is_valid_file", return_value=True), \
-             patch.object(module, "attempt_download", return_value=(module.STATUS_OK, "fresh")) as attempt:
-            status, detail = module.download_month(
-                "bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0,
-                force_download=True,
-            )
-        self.assertEqual(status, module.STATUS_OK)
-        self.assertEqual(detail, "fresh")
-        attempt.assert_called_once()
+    def test_force_download_preserves_valid_existing_file_without_network(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "existing.csv"
+            target.write_bytes(b"immutable valid raw bytes")
+            before = (target.read_bytes(), module.sha256_file(target), target.stat().st_mtime_ns)
+            with patch.object(module, "expected_file", return_value=target), \
+                 patch.object(module, "is_valid_file", return_value=True), \
+                 patch.object(module, "attempt_download") as attempt:
+                status, detail = module.download_month(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0,
+                    force_download=True,
+                )
+            self.assertEqual(status, module.STATUS_REUSED)
+            self.assertIn("force_download_ignored=True", detail)
+            self.assertEqual((target.read_bytes(), module.sha256_file(target),
+                              target.stat().st_mtime_ns), before)
+            attempt.assert_not_called()
+
+    def test_force_download_does_not_replace_invalid_existing_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "existing.csv"
+            target.write_bytes(b"invalid existing bytes")
+            before = (target.read_bytes(), module.sha256_file(target), target.stat().st_mtime_ns)
+            with patch.object(module, "expected_file", return_value=target), \
+                 patch.object(module, "is_valid_file", return_value=False), \
+                 patch.object(module, "attempt_download") as attempt:
+                status, detail = module.download_month(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0,
+                    force_download=True,
+                )
+            self.assertEqual(status, module.STATUS_CONFLICT)
+            self.assertIn("NO_CLOBBER_CONFLICT", detail)
+            self.assertEqual((target.read_bytes(), module.sha256_file(target),
+                              target.stat().st_mtime_ns), before)
+            attempt.assert_not_called()
+
+    def test_multiple_valid_outputs_are_quarantined_before_staging_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            def cli_with_two_outputs(side, a, b, workdir):
+                workdir.mkdir(parents=True, exist_ok=True)
+                (workdir / "one.csv").write_text("candidate one", encoding="utf-8")
+                (workdir / "two.csv").write_text("candidate two", encoding="utf-8")
+                return subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=0, stdout="ok", stderr="")
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", side_effect=cli_with_two_outputs), \
+                 patch.object(module, "validate_new_download", return_value=(True, "valid")):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1))
+            self.assertEqual(status, module.STATUS_FAILED)
+            self.assertIn("all outputs quarantined", detail)
+            quarantined = list((raw / ".quarantine" / "bid").glob("*.rejected"))
+            metadata = list((raw / ".quarantine" / "bid").glob("*.meta.json"))
+            self.assertEqual(len(quarantined), 2)
+            self.assertEqual(len(metadata), 2)
+            self.assertFalse((raw / ".tmp" / "bid-2025-01-01").exists())
 
 
 class ImportedManifestTests(unittest.TestCase):
