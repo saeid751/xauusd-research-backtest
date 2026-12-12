@@ -604,7 +604,7 @@ The canonical M1 manifest and the separate Kaggle transfer-manifest verification
 
 ### 19.9 Remaining data-certification gate
 
-The existing MTF report is still PASS_WITH_INCOMPLETE_BARS: 3,964 Parquet files, 4,845,506 bars, 10,998 incomplete bars (99.773% complete). It also reports 9,444 expected-open M1 minute differences (4,722 per side) not yet classified as provider closures versus true source gaps. The MTF archive hash/size is recorded in a kernel summary but the 155 MB archive itself was not downloaded and independently rehashed.
+The existing MTF report is still PASS_WITH_INCOMPLETE_BARS: 3,964 Parquet files, 4,845,506 bars, 10,998 incomplete bars (99.773% complete). It also reports 9,444 expected-open M1 minute differences (4,722 per side) not yet classified as provider closures versus true source gaps. The earlier raw-M1 v10 audit reports a different provisional total (10,565 minutes across 637 runs); these are not yet reconciled and must not be treated as the same metric until the v11 exact-PR-head audit is run. The MTF archive hash/size is recorded in a kernel summary but the 155 MB archive itself was not downloaded and independently rehashed.
 
 The exact PR-head raw/calendar audit v11 is prepared against the existing Kaggle-mounted dataset and includes the pre-launch regime handling, three planned research windows, current source provenance and July diagnostic. It has **not been executed**: saving/running it creates a new private Kaggle notebook version. No new Kaggle version, upload, download, MTF rebuild or strategy backtest was performed.
 
