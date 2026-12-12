@@ -285,3 +285,32 @@ The 821 expected-open minutes / 99 runs in calendar years 2011-2024 are not homo
 - 2024: 56 minutes, including a distinct 54-minute run on 2024-10-09 23:06-23:59 UTC, plus two isolated one-minute runs. The 54-minute interval is the highest-priority post-2011 candidate for independent verification because it is not merely a one-minute boundary observation.
 
 The missing-minute list alone cannot distinguish a true feed outage from a no-tick minute or an incorrect session boundary. Keep the source bars immutable and prioritize the 2024-10-09 interval for external price/tick comparison before any broad historical recovery.
+
+
+## 9. Latest policy correction — volume semantics and historical session regime
+
+This section supersedes the earlier v5/v6 interpretation that counted zero-volume/non-flat rows as hard candle-quality failures.
+
+### Zero-volume/non-flat rows
+Dukascopy's official FAQ defines candle volume as the sum of Best Bid or Best Ask volumes in the period: https://www.dukascopy.com/swiss/english/about/faq/. The reviewed provider documentation does not establish that a zero reported volume makes changing quote OHLC invalid. The 17+17 July 2015 rows have valid OHLC geometry, aligned BID/ASK timestamps and positive ASK-minus-BID close spreads. Their correct current classification is therefore **UNRESOLVED_VOLUME_SEMANTICS**, not confirmed OHLC corruption.
+
+The PR code now:
+- allows geometrically valid zero-volume/non-flat rows through strict M1 reading and new-download structural validation;
+- preserves the original zero volume and OHLC without mutation;
+- records the count and file provenance under `volume_semantics_warnings`;
+- separates `price_only_research_status` from `volume_dependent_research_status`;
+- keeps volume-dependent research BLOCKED while these observations remain unresolved.
+
+This does not approve the archive: the price-only status remains BLOCKED by the historical expected-open gap classification.
+
+### Pre-live-launch session regime
+Dukascopy's company-news archive dates the launch of Gold for live accounts to 2011-04-08: https://www.dukascopy.com/swiss/english/about/ournews/. The current live XAUUSD weekly/daily schedule cannot be assumed to describe the pre-launch historical archive without evidence.
+
+The calendar re-audit separates:
+- 4,131 expected-open missing minutes in the pre-2011 period (before the live Gold launch date);
+- 821 expected-open missing minutes in the post-launch period, across 99 runs.
+
+The pre-2011 intervals must be treated as **historical session regime UNVERIFIED**, not automatically as missing provider candles. The post-launch 821 minutes still require classification against dated instrument-specific closures and provider/tick evidence. The 2003-08-04 286-minute mid-session interval remains a high-priority candidate interruption; the separate 120-minute 22:00–23:59 interval may reflect a historical reopen/session rule and is not yet proven to be data loss.
+
+### Verification pending after policy change
+The current branch now contains the volume-semantics reclassification and tests, but the updated 40-test suite and full-history Kaggle audit v7 must complete before the revised statuses are certified. The completed v5/v6 audit results remain valid evidence of file integrity, BID/ASK parity and raw anomaly counts, but their `candle_quality_failures` label reflects the superseded strict volume rule.
