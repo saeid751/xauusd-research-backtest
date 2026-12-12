@@ -12,6 +12,7 @@ from datetime import date, timezone
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -66,7 +67,7 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
             if entry["bytes"] == 0:
                 raise ValueError("zero-byte file")
             df = pd.read_csv(path)
-            required = {"timestamp", *OHLC}
+            required = {"timestamp", *OHLC, "volume"}
             if not required.issubset(df.columns):
                 raise ValueError(f"missing columns: {sorted(required - set(df.columns))}")
             if df.empty:
@@ -77,16 +78,25 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
             for col in OHLC:
                 df[col] = pd.to_numeric(df[col], errors="coerce")
             bad_ohlc = int(df[OHLC].isna().any(axis=1).sum())
+            volume = pd.to_numeric(df["volume"], errors="coerce")
+            bad_volume_mask = volume.isna() | ~np.isfinite(volume.to_numpy(dtype="float64"))
+            bad_volume_mask |= volume.lt(0)
+            zero_volume_nonflat_mask = volume.eq(0) & df[OHLC].nunique(axis=1).ne(1)
+            bad_volume = int(bad_volume_mask.sum())
+            zero_volume_nonflat = int(zero_volume_nonflat_mask.sum())
+            df["volume"] = volume
             df["ts"] = ts
             df = df.dropna(subset=["ts"] + OHLC)
-            entry.update({"status": "OK" if not (bad_ts or bad_ohlc) else "INVALID_ROWS",
+            entry.update({"status": "OK" if not (bad_ts or bad_ohlc or bad_volume or zero_volume_nonflat) else "INVALID_ROWS",
                           "rows": int(len(df)), "invalid_timestamps": bad_ts,
-                          "invalid_ohlc_rows": bad_ohlc})
-            if bad_ts or bad_ohlc:
+                          "invalid_ohlc_rows": bad_ohlc, "invalid_volume_rows": bad_volume,
+                          "zero_volume_nonflat_rows": zero_volume_nonflat})
+            if bad_ts or bad_ohlc or bad_volume or zero_volume_nonflat:
                 errors.append({"file": entry["file"], "invalid_timestamps": bad_ts,
-                               "invalid_ohlc_rows": bad_ohlc})
+                               "invalid_ohlc_rows": bad_ohlc, "invalid_volume_rows": bad_volume,
+                               "zero_volume_nonflat_rows": zero_volume_nonflat})
             if not df.empty:
-                frames.append(df[["ts"] + OHLC])
+                frames.append(df[["ts"] + OHLC + ["volume"]])
         except Exception as exc:
             entry["status"] = "ERROR"
             entry["error"] = str(exc)
@@ -95,7 +105,8 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
 
     if not frames:
         return None, {"files": files, "rows": 0, "errors": errors,
-                      "duplicates": 0, "invalid_ohlc_rows": 0, "months_present": []}
+                      "duplicates": 0, "invalid_ohlc_rows": 0, "invalid_volume_rows": 0,
+                      "zero_volume_rows": 0, "zero_volume_nonflat_rows": 0, "months_present": []}
 
     raw = pd.concat(frames, ignore_index=True).sort_values("ts")
     if start is not None and end is not None:
@@ -104,7 +115,8 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
         raw = raw[(raw["ts"] >= lower) & (raw["ts"] < upper)]
     if raw.empty:
         return None, {"files": files, "rows": 0, "errors": errors,
-                      "duplicates": 0, "invalid_ohlc_rows": 0, "months_present": [],
+                      "duplicates": 0, "invalid_ohlc_rows": 0, "invalid_volume_rows": 0,
+                      "zero_volume_rows": 0, "zero_volume_nonflat_rows": 0, "months_present": [],
                       "monthly_coverage": {}}
     duplicates = int(raw.duplicated("ts").sum())
     data = raw.drop_duplicates("ts", keep="last").set_index("ts").sort_index()
@@ -115,6 +127,16 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
     invalid_count = int(invalid.sum())
     if invalid_count:
         errors.append({"invalid_ohlc_geometry_rows": invalid_count})
+    volume = pd.to_numeric(data["volume"], errors="coerce")
+    invalid_volume = volume.isna() | ~np.isfinite(volume.to_numpy(dtype="float64")) | volume.lt(0)
+    zero_volume = volume.eq(0)
+    zero_volume_nonflat = zero_volume & data[OHLC].nunique(axis=1).ne(1)
+    invalid_volume_count = int(invalid_volume.sum())
+    zero_volume_nonflat_count = int(zero_volume_nonflat.sum())
+    if invalid_volume_count:
+        errors.append({"invalid_volume_rows": invalid_volume_count})
+    if zero_volume_nonflat_count:
+        errors.append({"zero_volume_nonflat_rows": zero_volume_nonflat_count})
     months = sorted({f"{x.year}-{x.month:02d}" for x in data.index})
     month_coverage = {}
     grouped = data.groupby([data.index.year, data.index.month], sort=True)
@@ -126,6 +148,10 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
         }
     stats = {"files": files, "rows": int(len(data)), "errors": errors,
              "duplicates": duplicates, "invalid_ohlc_rows": invalid_count,
+             "invalid_volume_rows": invalid_volume_count,
+             "zero_volume_rows": int(zero_volume.sum()),
+             "zero_volume_flat_rows": int((zero_volume & ~zero_volume_nonflat).sum()),
+             "zero_volume_nonflat_rows": zero_volume_nonflat_count,
              "first_utc": data.index.min().isoformat(),
              "last_utc": data.index.max().isoformat(), "months_present": months,
              "monthly_coverage": month_coverage,
@@ -186,6 +212,10 @@ def certification_errors(report: dict, sides: tuple[str, ...]) -> list[str]:
             problems.append(f"{side}: duplicate timestamps")
         if stats.get("invalid_ohlc_rows", 0):
             problems.append(f"{side}: invalid OHLC geometry")
+        if stats.get("invalid_volume_rows", 0):
+            problems.append(f"{side}: invalid, non-finite or negative volume values")
+        if stats.get("zero_volume_nonflat_rows", 0):
+            problems.append(f"{side}: zero-volume candles are not flat")
         gap = stats.get("gap_analysis") or {}
         if gap.get("unexpected_over_threshold", 0):
             problems.append(f"{side}: unclassified in-session gaps exceed {gap.get('review_threshold_minutes', 10)} missing minutes")
