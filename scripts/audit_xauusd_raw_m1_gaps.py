@@ -86,6 +86,13 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
             # Tolerant/diagnostic semantic validation: record anomalies, do not crash.
             frame = None
             read_error = None
+            # Initialize per-file state before parsing: read failures must not
+            # reuse an earlier side/month's manifest result.
+            integrity = {
+                "enabled": manifest_path is not None,
+                "verified": None,
+                "reason": "not_checked_due_to_read_error",
+            }
             try:
                 frame = read_month(path, month_start, strict=False)
             except Exception as exc:  # noqa: BLE001 - record and continue
