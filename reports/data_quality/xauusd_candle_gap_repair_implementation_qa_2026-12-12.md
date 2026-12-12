@@ -24,7 +24,7 @@ Implementation and regression verification only. The 283-month live raw archive 
 ## Local execution evidence
 
 - Deepnote project: `XAUUSD Research & Backtest`, notebook `0c781546d1af4f098456f3ef6db2af61`.
-- Latest exact-branch rerun after restoring the `-fl` coverage gate: `35ba35b7-72c0-4829-abf1-44ff66508899`; block: `7061ff655f4046ffa9672bfc03be4f27`.
+- Latest exact-branch rerun: `16f10a7a-56c1-4ae8-b138-e2d71d8f9b49`; block: `7061ff655f4046ffa9672bfc03be4f27`.
 - Python compile: all five affected scripts PASS.
 - Unit tests: 10 MTF builder + 5 raw-gap auditor + 17 extraction + 22 session-calendar + 8 monthly-package + 3 strict-validator = **65/65 PASS**.
 - Tests were run against source files fetched from this exact branch; temporary test fixtures only; no real market files were modified.
@@ -53,6 +53,7 @@ Implementation and regression verification only. The 283-month live raw archive 
 - 2014-12-24: both sides' last observed row is 18:44 UTC; the candidate gap begins 18:45 UTC and runs to 22:00 UTC. This aligns with a 13:45 ET Christmas-Eve cutoff, but the archive scan has not yet verified the subsequent reopen and no dated Dukascopy source was located; keep it unclassified pending that check.
 - Kaggle diagnostic kernel `kbpl751/xauusd-m1-gap-sample-diagnostics-2003-2014` version 2 completed; output `diagnostic_summary.json` was retrieved and inspected. Version 3, which also inspects the reopen windows, has been saved and its session is still running.
 - Two archive-derived exact-year closure overrides were added after checking both raw sides and the following session: 2013-11-29 last BID/ASK minute 18:42 UTC, next session 2013-12-01 23:00 UTC; 2014-12-24 last BID/ASK minute 18:44 UTC, next session 2014-12-25 23:00 UTC. These exact dates are documented in `data/calendar/xauusd_documented_overrides.json`; they are not extrapolated to other years.
+- A new full-history Kaggle raw M1 audit v4 is running against the same mounted dataset, with the updated 2013/2014 overrides and zero-volume integrity checks. It does not re-download or rewrite raw files. The previous v3 audit remains the last complete manifest-hash verification (283/283 months, 0 file-integrity failures, 0 BID/ASK timestamp mismatches).
 - Dukascopy tick endpoint probe from Kaggle (`enableInternet=true`) failed DNS resolution for `datafeed.dukascopy.com`; no re-download/recovery of the suspected 2003-08-04 286-minute gap was possible. No raw file was modified.
 - No candle was synthesized and no raw source file changed. Historical recovery and MTF rebuild remain pending.
 
