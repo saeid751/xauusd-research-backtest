@@ -168,6 +168,29 @@ class ImportedManifestTests(unittest.TestCase):
             self.assertEqual(len(final_manifest["no_data_months"]), 1)
 
 
+class NewDownloadSessionCoverageTests(unittest.TestCase):
+    def test_complete_expected_session_window_has_full_coverage(self):
+        start = pd.Timestamp("2025-03-01T00:00:00Z")
+        end = pd.Timestamp("2025-04-01T00:00:00Z")
+        expected = module.session_open_minute_series(start, end)
+        observed = expected.index[expected.eq(1)]
+        result = module.audit_expected_session_coverage(observed, start, end)
+        self.assertEqual(result["missing_expected_open_m1_minutes"], 0)
+        self.assertEqual(result["coverage_ratio"], 1.0)
+        self.assertEqual(result["longest_missing_run_minutes"], 0)
+
+    def test_new_download_coverage_flags_long_expected_open_gap(self):
+        start = pd.Timestamp("2025-03-01T00:00:00Z")
+        end = pd.Timestamp("2025-04-01T00:00:00Z")
+        expected = module.session_open_minute_series(start, end)
+        observed = expected.index[expected.eq(1)]
+        # Remove an 11-minute contiguous section without altering the expected calendar.
+        result = module.audit_expected_session_coverage(observed.delete(range(100, 111)), start, end)
+        self.assertEqual(result["missing_expected_open_m1_minutes"], 11)
+        self.assertEqual(result["longest_missing_run_minutes"], 11)
+        self.assertGreaterEqual(result["coverage_ratio"], module.MIN_NEW_DOWNLOAD_SESSION_COVERAGE)
+        self.assertGreater(result["longest_missing_run_minutes"], module.MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES)
+
 class GapReportTests(unittest.TestCase):
     def report(self, start, end):
         index = pd.DatetimeIndex([pd.Timestamp(start), pd.Timestamp(end)])
