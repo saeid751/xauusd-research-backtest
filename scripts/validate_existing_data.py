@@ -106,7 +106,8 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
     if not frames:
         return None, {"files": files, "rows": 0, "errors": errors,
                       "duplicates": 0, "invalid_ohlc_rows": 0, "invalid_volume_rows": 0,
-                      "zero_volume_rows": 0, "zero_volume_nonflat_rows": 0, "months_present": []}
+                      "zero_volume_rows": 0, "zero_volume_flat_rows": 0,
+                      "zero_volume_nonflat_rows": 0, "months_present": []}
 
     raw = pd.concat(frames, ignore_index=True).sort_values("ts")
     if start is not None and end is not None:
@@ -116,7 +117,8 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
     if raw.empty:
         return None, {"files": files, "rows": 0, "errors": errors,
                       "duplicates": 0, "invalid_ohlc_rows": 0, "invalid_volume_rows": 0,
-                      "zero_volume_rows": 0, "zero_volume_nonflat_rows": 0, "months_present": [],
+                      "zero_volume_rows": 0, "zero_volume_flat_rows": 0,
+                      "zero_volume_nonflat_rows": 0, "months_present": [],
                       "monthly_coverage": {}}
     duplicates = int(raw.duplicated("ts").sum())
     data = raw.drop_duplicates("ts", keep="last").set_index("ts").sort_index()
