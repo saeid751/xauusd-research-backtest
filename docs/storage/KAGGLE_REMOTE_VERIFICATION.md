@@ -40,7 +40,7 @@ These remote downloads matched both the manifest byte size and SHA-256:
 - `XAUUSD_2003-05_M1_ASK.csv`: 1,373,516 bytes; SHA-256 matched.
 - `XAUUSD_2003-05_M1_BID.csv`: 1,373,911 bytes; SHA-256 matched.
 
-This is a spot check only. All 697 files have not yet had their contents downloaded and hashed.
+These were the initial spot checks. A later private Kaggle CPU notebook run (version 4, 2026-12-11) streamed and SHA-256 hashed all 697 mounted data files in 8 MiB chunks. It processed 1,254,594,690 bytes in 41.439 seconds; all 697 hashes matched the transfer manifest. No bulk archive download to Deepnote was performed. See `reports/storage/kaggle_full_sha256_verification_2026-12-11.json` for the machine-readable result.
 
 ## Safe verification command
 
@@ -58,13 +58,13 @@ Full SHA-256 verification downloads the full archive sequentially and is opt-in:
 python scripts/kaggle_remote_verify.py --verify-hashes
 ```
 
-The latter may download approximately 1.25 GB and should not be run without explicit approval. A Kaggle HTTP 429 stops the run; the script does not hammer the API with automatic retries.
+The local `--verify-hashes` mode still downloads approximately 1.25 GB and must not be run without explicit approval. The full verification already completed in the private Kaggle notebook against the mounted dataset, so rerunning the local download-based mode is unnecessary. A Kaggle HTTP 429 stops the verifier; it does not hammer the API with automatic retries.
 
 ## Current status
 
 - Remote inventory and byte-size reconciliation: verified.
-- SHA-256 for the three listed samples: verified.
-- SHA-256 for every file: pending.
+- SHA-256 for the three initial samples: verified.
+- Full SHA-256: **PASS — 697/697 files, 1,254,594,690 bytes, zero mismatches** (Kaggle notebook version 4, 2026-12-11).
 - Physical folder prefix `xauusd_all/`: not present in the remote listing; files are exposed flat at dataset root.
 - Full backtest readiness: not yet established. The manifest contains monthly M1 Bid/Ask files, tar archives, and auxiliary reports; the archive contents and required derived-timeframe availability still need to be inspected before declaring the dataset loader/backtest-ready.
 
