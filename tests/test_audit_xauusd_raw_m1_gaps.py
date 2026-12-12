@@ -86,8 +86,10 @@ class RawM1GapAuditTests(unittest.TestCase):
             frame = pd.read_csv(path)
             frame.loc[100, "volume"] = 0.0
             frame.to_csv(path, index=False)
-            with self.assertRaisesRegex(ValueError, "zero-volume candles are not flat"):
-                audit(root, "2025-03", "2025-04")
+            result = audit(root, "2025-03", "2025-04")
+            self.assertEqual(result["archive_source_audit_status"], "BLOCKED")
+            self.assertEqual(result["zero_volume_nonflat_rows_by_side"]["BID"], 1)
+            self.assertTrue(result["candle_quality_failures"])
 
     def test_common_missing_expected_minute_is_reported_for_both_sides(self):
         with tempfile.TemporaryDirectory() as tmp:

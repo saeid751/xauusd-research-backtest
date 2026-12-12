@@ -26,10 +26,19 @@ API_BASE = "https://api.kaggle.com/v1"
 WEB_API_BASE = "https://www.kaggle.com/api/v1"
 DEFAULT_DATASET = "kbpl751/xauusd-historical-archive-20261210"
 DEFAULT_PREFIX = "xauusd_all"
+# Kaggle unpacks archive files during a dataset version build. Appending this
+# suffix keeps the exact archive bytes as one flat file.
+ARCHIVE_SUFFIXES = (".tar.gz", ".tgz", ".zip", ".tar")
+GUARD_SUFFIX = ".bin"
 
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def guarded_remote_name(name: str) -> str:
+    """Keep archive bytes intact on Kaggle by hiding the archive extension."""
+    return f"{name}{GUARD_SUFFIX}" if name.lower().endswith(ARCHIVE_SUFFIXES) else name
 
 
 def sha256_file(path: Path) -> str:
@@ -226,13 +235,26 @@ class KaggleRestClient:
             },
         )
 
+    def _get_retry(self, url: str, params=None, attempts: int = 7):
+        """GET with backoff for Kaggle rate limits and transient errors."""
+        delay = 10
+        response = None
+        for attempt in range(attempts):
+            response = self.session.get(url, params=params, timeout=self.timeout)
+            if response.status_code in (429, 500, 502, 503, 504) and attempt < attempts - 1:
+                time.sleep(delay)
+                delay = min(delay * 2, 120)
+                continue
+            return response
+        return response
+
     def list_dataset_files(self, dataset_ref: str) -> dict[str, int]:
         url = f"{self.web_api_base}/datasets/list/{dataset_ref}"
         found: dict[str, int] = {}
         page_token = None
         while True:
             params = {"pageToken": page_token} if page_token else None
-            response = self.session.get(url, params=params, timeout=self.timeout)
+            response = self._get_retry(url, params)
             response.raise_for_status()
             payload = response.json()
             for item in payload.get("datasetFiles", []):
@@ -248,9 +270,7 @@ class KaggleRestClient:
 
     def download_file_bytes(self, dataset_ref: str, remote_name: str) -> bytes:
         url = f"{self.web_api_base}/datasets/download/{dataset_ref}"
-        response = self.session.get(
-            url, params={"fileName": remote_name}, timeout=self.timeout
-        )
+        response = self._get_retry(url, {"fileName": remote_name})
         response.raise_for_status()
         raw = response.content
         # Kaggle may return small files directly and large file downloads as ZIPs.
@@ -291,63 +311,60 @@ def transfer_directory(
     remote_prefix: str = DEFAULT_PREFIX,
     version_notes: str = "XAUUSD flat archive transfer: verified M1 and derived timeframes",
     verify_remote_hashes: bool = True,
+    upload: bool = True,
     client: KaggleRestClient | None = None,
+    wait_timeout: int = 1800,
+    poll_interval: int = 20,
 ) -> dict:
     inventory = inventory_flat_directory(source_dir)
     client = client or KaggleRestClient.from_environment()
     prefix = remote_prefix.strip("/")
-    expected = {
-        f"{prefix}/{item['name']}": item["size"]
-        for item in inventory
-    }
-    manifest_name = f"{prefix}/TRANSFER_MANIFEST.json"
+
+    # Two Kaggle behaviours shape the remote layout:
+    # 1. A single top-level folder is removed, so files land at the dataset root.
+    # 2. Archive files are unpacked, so their names get a guard suffix.
+    remote_names = {item["name"]: guarded_remote_name(item["name"]) for item in inventory}
+    guarded = {item["name"]: remote_names[item["name"]] for item in inventory if remote_names[item["name"]] != item["name"]}
+    expected = {remote_names[item["name"]]: item["size"] for item in inventory}
+    manifest_name = "TRANSFER_MANIFEST.json"
     manifest_bytes = build_transfer_manifest(inventory, dataset_ref, prefix)
     expected[manifest_name] = len(manifest_bytes)
+    manifest_hash = sha256_bytes(manifest_bytes)
 
-    remote = client.list_dataset_files(dataset_ref)
+    # A dataset version is an exact snapshot. Every file needs a token in this
+    # run, because files that are not listed are dropped from the new version.
     tokens: list[str] = []
     uploaded: list[str] = []
-    skipped_identical: list[str] = []
-
-    for item in inventory:
-        remote_name = f"{prefix}/{item['name']}"
-        local_path = Path(item["path"])
-        remote_size = remote.get(remote_name)
-        if remote_size == item["size"]:
-            remote_hash = client.remote_sha256(dataset_ref, remote_name)
-            if remote_hash == item["sha256"]:
-                skipped_identical.append(remote_name)
-                continue
-        token = client.upload_path(local_path, remote_name)
-        tokens.append(token)
-        uploaded.append(remote_name)
-
-    manifest_hash = sha256_bytes(manifest_bytes)
-    if remote.get(manifest_name) == len(manifest_bytes):
-        if client.remote_sha256(dataset_ref, manifest_name) == manifest_hash:
-            skipped_identical.append(manifest_name)
-        else:
-            token = client.upload_bytes(manifest_bytes, manifest_name)
+    if upload:
+        for item in inventory:
+            remote_name = remote_names[item["name"]]
+            upload_name = f"{prefix}/{remote_name}" if prefix else remote_name
+            token = client.upload_path(Path(item["path"]), upload_name)
             tokens.append(token)
-            uploaded.append(manifest_name)
-    else:
-        token = client.upload_bytes(manifest_bytes, manifest_name)
+            uploaded.append(remote_name)
+
+        manifest_upload_name = f"{prefix}/{manifest_name}" if prefix else manifest_name
+        token = client.upload_bytes(manifest_bytes, manifest_upload_name)
         tokens.append(token)
         uploaded.append(manifest_name)
 
-    version_response = None
-    if tokens:
-        version_response = client.create_dataset_version(dataset_ref, version_notes, tokens)
+    version_response = client.create_dataset_version(dataset_ref, version_notes, tokens) if upload else None
 
-    final_remote = client.list_dataset_files(dataset_ref)
-    missing = sorted(name for name, size in expected.items() if final_remote.get(name) != size)
+    # Version processing is asynchronous; the file listing fills in over time.
+    deadline = time.time() + wait_timeout
+    while True:
+        final_remote = client.list_dataset_files(dataset_ref)
+        missing = sorted(name for name, size in expected.items() if final_remote.get(name) != size)
+        if not missing or time.time() >= deadline:
+            break
+        time.sleep(poll_interval)
     if missing:
         raise RuntimeError(f"remote Kaggle inventory/size verification failed; missing or mismatched: {missing[:30]}")
 
     hashes_verified = 0
     if verify_remote_hashes:
         for item in inventory:
-            remote_name = f"{prefix}/{item['name']}"
+            remote_name = remote_names[item["name"]]
             actual = client.remote_sha256(dataset_ref, remote_name)
             if actual != item["sha256"]:
                 raise RuntimeError(f"remote SHA-256 mismatch: {remote_name}")
@@ -359,13 +376,18 @@ def transfer_directory(
 
     return {
         "status": "TRANSFER_VERIFIED" if verify_remote_hashes else "TRANSFER_SIZE_VERIFIED_ONLY",
+        "mode": "UPLOAD_AND_VERIFY" if upload else "VERIFY_ONLY",
         "dataset": dataset_ref,
-        "remote_prefix": prefix,
+        "requested_prefix": prefix,
+        "remote_prefix": "",
+        "prefix_note": "Kaggle removes a single top-level folder, so remote files are flat at the dataset root.",
+        "archive_guard_note": "Archive file names get a .bin suffix so Kaggle does not unpack them; bytes are unchanged.",
+        "archive_renamed_count": len(guarded),
+        "archive_renamed_map": guarded,
         "source_file_count": len(inventory),
         "source_total_bytes": sum(item["size"] for item in inventory),
         "uploaded_count": len(uploaded),
         "uploaded_names": uploaded,
-        "skipped_identical_count": len(skipped_identical),
         "hashes_verified_count": hashes_verified,
         "remote_expected_file_count": len(expected),
         "remote_file_count": len(final_remote),
@@ -382,6 +404,7 @@ def main() -> int:
     parser.add_argument("--version-notes", default="XAUUSD flat archive: M1 plus verified derived timeframes")
     parser.add_argument("--skip-remote-hash", action="store_true")
     parser.add_argument("--execute", action="store_true", help="actually upload and publish a Kaggle dataset version")
+    parser.add_argument("--verify-only", action="store_true", help="verify existing remote files; no upload or new version")
     parser.add_argument("--report", type=Path, default=Path("reports/storage/xauusd_kaggle_transfer_report.json"))
     args = parser.parse_args()
 
@@ -394,7 +417,7 @@ def main() -> int:
         "execute": args.execute,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    if not args.execute:
+    if not args.execute and not args.verify_only:
         print("DRY_RUN_ONLY: no Kaggle upload or dataset version was created.")
         return 0
 
@@ -404,6 +427,7 @@ def main() -> int:
         remote_prefix=args.remote_prefix,
         version_notes=args.version_notes,
         verify_remote_hashes=not args.skip_remote_hash,
+        upload=not args.verify_only,
     )
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
