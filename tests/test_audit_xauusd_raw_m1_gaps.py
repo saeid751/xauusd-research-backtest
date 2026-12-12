@@ -52,6 +52,7 @@ class RawM1GapAuditTests(unittest.TestCase):
             result = audit(root, "2003-05", "2003-06")
             self.assertEqual(result["totals_by_side"], {"BID": 0, "ASK": 0})
             self.assertEqual(result["archive_source_audit_status"], "PASS")
+            self.assertEqual(result["price_only_research_status"], "BLOCKED_UNVERIFIED_PRE_LAUNCH_SESSION_REGIME")
             self.assertEqual(result["archive_m1_start_utc"], "2003-05-05T00:01:00+00:00")
 
     def test_complete_month_bid_ask_audit_passes_without_modifying_sources(self):
