@@ -328,13 +328,14 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
         })
         frame.to_csv(path, index=False)
 
-    def test_validate_new_download_rejects_eleven_minute_expected_open_gap(self):
+    def test_validate_new_download_reports_but_does_not_assume_expected_open_gap_is_data_loss(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "xauusd-m1-bid-2025-03-01-2025-04-01.csv"
             self._write_valid_march_csv(path, range(100, 111))
             valid, detail = module.validate_new_download(path)
-            self.assertFalse(valid)
-            self.assertIn("longest expected-open gap 11 minutes", detail)
+            self.assertTrue(valid)
+            self.assertIn("missing_expected_open_minutes=11", detail)
+            self.assertIn("gap_gate=DEFERRED_TO_READ_ONLY_ARCHIVE_AUDIT", detail)
 
     def test_validate_new_download_rejects_zero_volume_nonflat_candle(self):
         with tempfile.TemporaryDirectory() as tmp:
