@@ -127,7 +127,13 @@ def inspect_csv(
         raise ValueError(f"{path.name}: non-numeric or non-finite volume")
     if (volume < 0).any():
         raise ValueError(f"{path.name}: negative volume")
-    zero_volume_nonflat = volume.eq(0) & prices.nunique(axis=1).ne(1)
+    flat_ohlc = (
+        prices["open"].eq(prices["high"])
+        & prices["open"].eq(prices["low"])
+        & prices["open"].eq(prices["close"])
+    )
+    zero_volume_flat = volume.eq(0) & flat_ohlc
+    zero_volume_nonflat = volume.eq(0) & ~flat_ohlc
 
     # Preserve zero-volume/non-flat OHLC when its geometry is valid. Volume
     # semantics remain unresolved; this blocks volume-dependent research but
@@ -138,7 +144,7 @@ def inspect_csv(
     if outside_session_rows:
         outside_prices = prices.loc[outside_mask]
         outside_volume = volume.loc[outside_mask]
-        flat_rows = outside_prices.nunique(axis=1).eq(1)
+        flat_rows = flat_ohlc.loc[outside_mask]
         zero_volume_rows = outside_volume.eq(0)
         outside_timestamps = timestamp_index[outside_mask]
         boundary_rows = pd.Series(
@@ -184,7 +190,7 @@ def inspect_csv(
         "duplicates": 0,
         "bad_ohlc": 0,
         "zero_volume_rows": int(volume.eq(0).sum()),
-        "zero_volume_flat_rows": int((volume.eq(0) & prices.nunique(axis=1).eq(1)).sum()),
+        "zero_volume_flat_rows": int(zero_volume_flat.sum()),
         "zero_volume_nonflat_rows": int(zero_volume_nonflat.sum()),
         "volume_semantics_status": "UNRESOLVED" if zero_volume_nonflat.any() else "NO_NONFLAT_ZERO_VOLUME_ROWS",
         "session_model_status": (
