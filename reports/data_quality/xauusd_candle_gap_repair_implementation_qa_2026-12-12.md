@@ -270,3 +270,10 @@ Additional commits after the first follow-up section:
 - `a47541d73c1d7a82fcf21a6e941934a3e6dee12a` — corrected the Freebuff handoff's stale coverage and raw-file replacement guidance.
 
 GitHub Actions remains non-diagnostic: repeated runs, including `49015389219` on the latest documented branch head at report time, concluded FAILURE with no job steps or accessible logs (`404 BlobNotFound`). This cannot be attributed to the changed Python code without runner logs.
+
+
+### Targeted raw CSV spot-check and corrected 2003 gap accounting
+The four existing monthly BID/ASK CSVs were read directly from the repository for spot-checking; no raw files were changed or re-downloaded.
+- July 2015 BID and ASK each contain 37,741 rows and 6,426 zero-volume rows. Each side has 17 zero-volume, non-flat candles. The 17 anomaly timestamps align exactly between BID and ASK (09:16–09:32 UTC on 2015-07-20); all 17 ASK-minus-BID close spreads are positive, ranging from 0.222 to 0.332. This supports a shared source/export anomaly pattern but does not prove the OHLC values are correct. Root cause remains UNKNOWN.
+- August 2003 BID and ASK each contain 35,920 rows and no zero-volume, non-flat candles. Their timestamps align. The calendar evidence identifies two separate unclassified expected-open gaps on 2003-08-04 for each side: 16:14–20:59 UTC (286 minutes) and 22:00–23:59 UTC (120 minutes), totaling 406 expected-open missing minutes per side. The 21:00–21:59 UTC interval is outside the modeled session. Neither gap has verified closure evidence.
+- This corrects earlier shorthand that referred only to the 286-minute interval; the two intervals must remain separate in any recovery or exception record.
