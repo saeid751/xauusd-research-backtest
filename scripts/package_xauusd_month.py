@@ -22,9 +22,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from market_sessions import (
-    gap_report, session_open_minute_series,
-    is_provider_break_boundary_minute, is_us_holiday_close_boundary,
-    is_documented_closed_minute,
+    GOLD_LIVE_LAUNCH_UTC, gap_report, session_open_minute_series,
+    is_provider_break_boundary_minute, is_documented_closed_minute,
 )
 
 OHLC = ["open", "high", "low", "close"]
@@ -78,6 +77,8 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     ts = pd.to_datetime(ts_raw, unit="ms", utc=True, errors="coerce")
     if ts.isna().any():
         raise ValueError(f"{path.name}: timestamp conversion failed")
+    if (ts != ts.dt.floor("min")).any():
+        raise ValueError(f"{path.name}: timestamps are not minute-aligned")
     if not ts.is_monotonic_increasing:
         raise ValueError(f"{path.name}: timestamps are not ordered")
     if ts.duplicated().any():
@@ -86,20 +87,22 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     if (ts < lower).any() or (ts >= upper).any():
         raise ValueError(f"{path.name}: timestamp outside [{start}, {end}) UTC")
     expected_slots = session_open_minute_series(lower, upper)
-    expected_open = expected_slots.index[expected_slots.astype(bool)]
+    expected_open = expected_slots.index[
+        expected_slots.astype(bool) & (expected_slots.index >= GOLD_LIVE_LAUNCH_UTC)
+    ]
     missing_open = expected_open.difference(pd.DatetimeIndex(ts))
     timestamp_index = pd.DatetimeIndex(ts)
-    outside_mask = ~timestamp_index.isin(expected_open)
+    prelaunch_mask = timestamp_index < GOLD_LIVE_LAUNCH_UTC
+    outside_mask = (timestamp_index >= GOLD_LIVE_LAUNCH_UTC) & ~timestamp_index.isin(expected_open)
     outside_session_rows = int(outside_mask.sum())
+    prelaunch_rows_unverified = int(prelaunch_mask.sum())
     missing_steps = missing_open.to_series().diff().dt.total_seconds()
     run_ids = missing_steps.ne(60).cumsum()
     max_missing_run = int(run_ids.groupby(run_ids).size().max()) if len(run_ids) else 0
     coverage = (len(expected_open) - len(missing_open)) / max(len(expected_open), 1)
     gap_stats = gap_report(pd.DatetimeIndex(ts))
-    if coverage < 0.995:
-        raise ValueError(f"{path.name}: expected-session coverage only {coverage:.4%}")
-    if max_missing_run > 10:
-        raise ValueError(f"{path.name}: longest missing expected-session run is {max_missing_run} minutes")
+    # Coverage and longest missing runs are diagnostics only. A scheduled-open
+    # minute without a row is not proof of provider loss or a guaranteed no-tick bar.
     prices = frame[OHLC].apply(pd.to_numeric, errors="coerce")
     if prices.isna().any().any():
         raise ValueError(f"{path.name}: non-numeric or missing OHLC")
@@ -114,15 +117,10 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     if (volume < 0).any():
         raise ValueError(f"{path.name}: negative volume")
     zero_volume_nonflat = volume.eq(0) & prices.nunique(axis=1).ne(1)
-    if zero_volume_nonflat.any():
-        raise ValueError(
-            f"{path.name}: {int(zero_volume_nonflat.sum())} zero-volume candles are not flat"
-        )
 
-    # The downloader deliberately uses -fl/--flats: Dukascopy documents these
-    # zero-volume candles as occurring typically on weekends and market holidays.
-    # Preserve them, but never let non-flat or positive-volume bars extend the
-    # modeled tradable session.
+    # Preserve zero-volume/non-flat OHLC when its geometry is valid. Volume
+    # semantics remain unresolved; this blocks volume-dependent research but
+    # must not corrupt or discard valid price observations.
     outside_flat_zero_volume_rows = 0
     outside_boundary_rows = 0
     outside_documented_closure_rows = 0
@@ -133,8 +131,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         zero_volume_rows = outside_volume.eq(0)
         outside_timestamps = timestamp_index[outside_mask]
         boundary_rows = pd.Series(
-            [is_provider_break_boundary_minute(value) or is_us_holiday_close_boundary(value)
-             for value in outside_timestamps],
+            [is_provider_break_boundary_minute(value) for value in outside_timestamps],
             index=outside_prices.index,
         )
         documented_closure_rows = pd.Series(
@@ -177,6 +174,21 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "bad_ohlc": 0,
         "zero_volume_rows": int(volume.eq(0).sum()),
         "zero_volume_flat_rows": int((volume.eq(0) & prices.nunique(axis=1).eq(1)).sum()),
+        "zero_volume_nonflat_rows": int(zero_volume_nonflat.sum()),
+        "volume_semantics_status": "UNRESOLVED" if zero_volume_nonflat.any() else "NO_NONFLAT_ZERO_VOLUME_ROWS",
+        "session_model_status": (
+            "UNVERIFIED_PRE_LAUNCH" if month_end <= date(2011, 4, 8)
+            else "PARTIALLY_UNVERIFIED_PRE_LAUNCH" if month_start < date(2011, 4, 8)
+            else "KNOWN_LIVE_PRODUCT"
+        ),
+        "prelaunch_rows_unverified": prelaunch_rows_unverified,
+        "price_only_research_eligible": (
+            month_start >= date(2011, 4, 8) and len(missing_open) == 0
+        ),
+        "volume_dependent_research_eligible": (
+            month_start >= date(2011, 4, 8) and len(missing_open) == 0
+            and not zero_volume_nonflat.any()
+        ),
         "expected_open_minutes": int(len(expected_open)),
         "missing_expected_open_minutes": int(len(missing_open)),
         "max_missing_expected_run_minutes": max_missing_run,
@@ -255,8 +267,29 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
             "spread_close_mean": float(spread.mean()),
             "spread_close_max": float(spread.max()),
         },
+        "bundle_integrity_status": "PASS",
         "status": "QC_PASSED",
-        "research_eligible": True,
+        "price_only_research_eligible": all(
+            detail["price_only_research_eligible"] for detail in details.values()
+        ),
+        "volume_dependent_research_eligible": all(
+            detail["volume_dependent_research_eligible"] for detail in details.values()
+        ),
+        "research_eligible": all(
+            detail["price_only_research_eligible"]
+            and detail["volume_dependent_research_eligible"]
+            for detail in details.values()
+        ),
+        "research_eligibility_blockers": [
+            f"{side}: {key}"
+            for side, detail in details.items()
+            for key, blocked in (
+                ("unverified_session_regime", detail["session_model_status"] != "KNOWN_LIVE_PRODUCT"),
+                ("unclassified_expected_open_gaps", detail["missing_expected_open_minutes"] > 0),
+                ("unresolved_volume_semantics", detail["volume_semantics_status"] == "UNRESOLVED"),
+            )
+            if blocked
+        ],
     }
     return manifest, files
 
@@ -264,6 +297,8 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
 def write_bundle(month: str, raw_root: Path, output: Path, min_rows: int) -> dict:
     manifest, files = build_manifest(month, raw_root, min_rows)
     output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists():
+        raise FileExistsError(f"refusing to overwrite existing bundle: {output}")
     with tempfile.NamedTemporaryFile(prefix=output.name + ".", suffix=".tmp", dir=output.parent, delete=False) as tmp:
         temp_path = Path(tmp.name)
     try:
@@ -276,7 +311,7 @@ def write_bundle(month: str, raw_root: Path, output: Path, min_rows: int) -> dic
             info.mtime = 0
             info.mode = 0o644
             archive.addfile(info, io.BytesIO(payload))
-        os.replace(temp_path, output)
+        os.link(temp_path, output)
     finally:
         temp_path.unlink(missing_ok=True)
     manifest["bundle"] = {"file": output.name, "bytes": output.stat().st_size,
@@ -329,18 +364,29 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
     bid, ask = verified_frames["bid"], verified_frames["ask"]
     common = bid[["close"]].join(ask[["close"]], lsuffix="_bid", rsuffix="_ask", how="inner")
     spread = common["close_ask"] - common["close_bid"]
+    bid_only = bid.index.difference(ask.index)
+    ask_only = ask.index.difference(bid.index)
     ratio = len(common) / max(len(bid.index.union(ask.index)), 1)
-    if ratio < 0.9999 or (spread < 0).any():
-        raise ValueError("Bid/Ask alignment or spread verification failed")
+    if len(bid_only) or len(ask_only) or (spread < 0).any():
+        raise ValueError(
+            "Bid/Ask timestamps must match exactly and Ask must not be below Bid; "
+            f"bid_only={len(bid_only)}, ask_only={len(ask_only)}"
+        )
     recorded_pair = manifest.get("bid_ask", {})
     if recorded_pair.get("common_timestamps") != len(common):
         raise ValueError("Bid/Ask common timestamp count does not match manifest")
+    if recorded_pair.get("bid_only_timestamps", 0) != len(bid_only):
+        raise ValueError("Bid-only timestamp count does not match manifest")
+    if recorded_pair.get("ask_only_timestamps", 0) != len(ask_only):
+        raise ValueError("Ask-only timestamp count does not match manifest")
     if recorded_pair.get("negative_spread_rows") != int((spread < 0).sum()):
         raise ValueError("Bid/Ask negative spread count does not match manifest")
+    if manifest.get("bundle_integrity_status", "PASS") != "PASS":
+        raise ValueError("bundle integrity status is not PASS")
     if manifest.get("status") != "QC_PASSED":
         raise ValueError("bundle is not marked QC_PASSED")
-    if manifest.get("research_eligible") is not True:
-        raise ValueError("bundle is not research_eligible")
+    # Raw bundle integrity is independent from research eligibility. A valid
+    # immutable bundle may intentionally carry unresolved session/volume flags.
     return manifest, members
 
 
@@ -359,12 +405,21 @@ def restore_bundle(bundle: Path, month: str, raw_root: Path, min_rows: int) -> d
             if sha256_bytes(destination.read_bytes()) != digest:
                 raise ValueError(f"refusing to overwrite different existing raw file: {destination}")
             continue
-        temp = destination.with_suffix(destination.suffix + ".tmp")
-        temp.write_bytes(payload)
-        if sha256_bytes(temp.read_bytes()) != digest:
+        with tempfile.NamedTemporaryFile(
+            prefix=destination.name + ".", suffix=".tmp", dir=destination.parent, delete=False
+        ) as stream:
+            temp = Path(stream.name)
+            stream.write(payload)
+        try:
+            if sha256_bytes(temp.read_bytes()) != digest:
+                raise ValueError(f"restored file checksum mismatch: {destination}")
+            try:
+                os.link(temp, destination)
+            except FileExistsError:
+                if not destination.exists() or sha256_bytes(destination.read_bytes()) != digest:
+                    raise ValueError(f"refusing to overwrite different existing raw file: {destination}")
+        finally:
             temp.unlink(missing_ok=True)
-            raise ValueError(f"restored file checksum mismatch: {destination}")
-        os.replace(temp, destination)
     return manifest
 
 
