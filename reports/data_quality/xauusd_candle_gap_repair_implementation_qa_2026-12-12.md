@@ -517,3 +517,95 @@ The refreshed regression suite and full-history audit must be rerun after this c
 - Pandas 3.13 compatibility correction: initialize empty UTC indexes with `pd.DatetimeIndex([], tz="UTC")`, not the unsupported no-argument constructor.
 
 **Scope limitation:** this is a passing Python 3.13.18 regression suite, not a completed full-archive data audit. GitHub Actions Python 3.11/3.12 runs previously failed without retrievable job logs (API returned 404 BlobNotFound); no claim of cross-version CI pass is made. The Kaggle v10 run completed raw BID/ASK archive audits but failed when the stale calendar-evidence script used the old empty-index constructor. The corrected current source still requires a new Kaggle audit run before final data approval.
+
+## 19. Independent GitHub/archive audit and validator-policy correction — 2026-12-13
+
+This section supersedes earlier statements in this report where later branch/tree evidence below differs. No raw CSV, Kaggle dataset version, main branch, or existing release was modified.
+
+### 19.1 Canonical archive inventory and manifest cross-check
+
+- Exact PR branch head at this audit: 597871bcc615e08256e8e1c78d8d89af200d2212.
+- Canonical directory: data/output/xauusd_all/.
+- Git tree inventory: **697 files / 1,254,594,690 bytes**:
+  - 566 raw M1 BID/ASK CSVs across 283 complete months;
+  - 121 monthly tar.gz bundles;
+  - 10 auxiliary files.
+- The 697-file count and total byte size exactly match the Kaggle full-verification report's transfer-manifest totals.
+- Raw M1 row total: **10,364,649 BID rows and 10,364,649 ASK rows**.
+- All 283 full-month manifest records are QC PASS. All 566 raw files exist in the tree and their tree byte sizes match the canonical manifest.
+- manifest.csv and manifest.json: **283/283 month records agree** on filenames, SHA-256, byte sizes, row counts and QC status.
+- qc_report.csv and qc_report.json: **568/568 file records agree** on status, rows, SHA-256, first/last timestamps and partial flag.
+- All 283 complete-month BID/ASK pairs have matching row counts and first/last UTC timestamps.
+- The previously questioned 2025-03 through 2025-11 range is present: all 18 BID/ASK files are in the canonical tree and manifest. January 2025 canonical files contain 38,280 rows per side.
+
+### 19.2 Kaggle mirror verification
+
+The newer report reports/storage/kaggle_full_sha256_verification_2026-12-11.json on PR #21 records a completed private Kaggle notebook version-4 verification:
+
+- 697/697 mounted dataset files SHA-256 verified;
+- 1,254,594,690 bytes processed in 41.439 seconds;
+- zero missing, extra, size-mismatched or hash-mismatched files;
+- no dataset re-upload/version creation and no bulk download to Deepnote.
+
+The earlier docs/storage/KAGGLE_REMOTE_VERIFICATION.md incorrectly said full hashing was pending. It was corrected on PR #21 branch fix/kaggle-remote-verification-only; that documentation commit is separate from this PR. This verification is a report-backed Kaggle result, not a fresh Kaggle execution in this audit.
+
+### 19.3 Partial December 2026 — excluded
+
+The separate December 2026 partial bundle is not part of the 283 complete-month research manifest. Its report records 12,581 BID rows versus 12,586 ASK rows and **five ASK-only timestamps**. It remains quarantined/excluded; it must not be used to extend the lockbox beyond November 2026.
+
+### 19.4 July 2015 volume anomaly — root cause unresolved
+
+The diagnostic records 17 consecutive minutes on 2015-07-20, 09:16–09:32 UTC, on both BID and ASK:
+
+- zero volume with non-flat OHLC;
+- BID/ASK timestamps aligned;
+- close spread range 0.22–0.33;
+- the diagnostic file SHA-256 and byte sizes agree with the canonical raw manifest.
+
+The source cause is still **UNKNOWN_WITH_PATTERN**. Preserve all raw values. These rows are a volume-semantics warning for price-only research and an exclusion/blocker for volume-dependent research. This anomaly is outside the planned 2016–2026 Dev/Validation/Lockbox windows, but remains documented for the full archive.
+
+### 19.5 Validator inconsistency fixed on this PR branch
+
+A source review found that scripts/validate_existing_data.py treated zero-volume/non-flat candles as unconditional price-integrity errors, contradicting docs/DATA_POLICY.md and the raw-audit policy.
+
+Changes on this PR branch:
+- scripts/validate_existing_data.py now separates price/time/BID-ASK integrity from volume semantics.
+- Default --strict mode is price-only: zero-volume/non-flat rows are retained and reported as PASS_WITH_VOLUME_WARNINGS when no other blockers exist.
+- New --volume-dependent mode makes those rows certification blockers and returns exit code 2.
+- Invalid OHLC geometry, invalid/non-finite/negative volume, duplicates, BID/ASK mismatches and unclassified session gaps remain blockers in either mode.
+- tests/test_validate_existing_data.py now covers the default price-only behavior, volume-dependent blocking, and both CLI modes.
+- The policy clarification was added to docs/DATA_POLICY.md.
+
+Relevant commits: validator source 5e5064cd220f9b9a15aa8272d338f4a8ea02634d; validator tests ab9085fa187b733ed006c7bb2cba855ddb16b9d2; policy clarification 597871bcc615e08256e8e1c78d8d89af200d2212.
+
+### 19.6 Test coverage and CI status — do not overstate
+
+- An isolated Deepnote run of the then-current tests/ directory completed **120/120 PASS** on Python 3.13.18 (run 78fe0660-11f2-4555-ae40-a483bc6740a9, 200.831 seconds of test execution). It compiled 10 source modules and discovered 9 test modules.
+- This is **not the complete GitHub workflow suite**. Inspection of .github/workflows/test-extraction.yml shows it runs both tests/ and qa/tests/. The latter contains five additional modules and 19 tests. The validator correction also adds three tests to tests/; the current expected total is therefore 123 + 19 = **142 tests**.
+- A Python 3.11 Deepnote run was started before the validator correction; it had not returned a result at the time of this report. The available Python 3.11 data-science environment reports pandas 2.1.4, below the repository requirement pandas>=2.2,<3; it is not an exact dependency-matrix substitute.
+- A Python 3.12 environment version probe was still pending. No claim is made that the complete 142-test workflow has passed.
+- GitHub Actions runs on PR #21, #22 and #23 continue to fail before test steps. Job records have no runner/step details and log retrieval returns 404/BlobNotFound. This is not evidence of a test assertion failure; the exact account/repository runner-allocation cause remains **UNKNOWN/BLOCKED**.
+
+### 19.7 Stale auxiliary hash metadata
+
+The 566 raw M1 SHA-256 entries in file_hashes.json agree with the canonical 283-month manifest. However, two auxiliary size entries in file_hashes.json are stale:
+
+- its self-entry records 96,832 bytes while the current file is 97,089 bytes (a self-hash entry is not a stable manifest design);
+- final_report.md is recorded as 69,508 bytes while the current file is 5,774 bytes.
+
+The canonical M1 manifest and the separate Kaggle transfer-manifest verification remain consistent; this is an auxiliary metadata defect. The uploader's transfer_directory creates an exact snapshot and files omitted from a new version are dropped. Therefore no partial Kaggle version update is safe. Do not regenerate/re-upload the 697-file dataset without explicit approval for a complete exact-snapshot update. The old final_report.md is a historical archive report and must not be interpreted as current backtest-readiness certification.
+
+### 19.8 Main-branch and storage-policy conflicts
+
+- main still contains data/xauusd/2025/01/ with identical 20-row BID and ASK samples (977 bytes each); its STATUS.json explicitly says INVALID_SAMPLE_DO_NOT_USE.
+- The corrected PR branch removes that legacy path and holds the canonical 38,280-row-per-side January 2025 data under data/output/xauusd_all/.
+- main has no data/output/xauusd_all/ archive. Its docs/DATA_POLICY.md says raw CSVs are Git-ignored and GitHub Releases are canonical; this PR branch's policy instead treats the flat raw archive committed in Git as canonical. The PR branch also contains 566 raw CSVs plus 121 tarballs.
+- PR #23 remains Draft and is stacked on PR #22's research branch, not directly on main. PR #22 and the underlying storage PR chain remain unmerged. No merge or main modification was performed. Resolve the canonical-storage-policy conflict before merging.
+
+### 19.9 Remaining data-certification gate
+
+The existing MTF report is still PASS_WITH_INCOMPLETE_BARS: 3,964 Parquet files, 4,845,506 bars, 10,998 incomplete bars (99.773% complete). It also reports 9,444 expected-open M1 minute differences (4,722 per side) not yet classified as provider closures versus true source gaps. The MTF archive hash/size is recorded in a kernel summary but the 155 MB archive itself was not downloaded and independently rehashed.
+
+The exact PR-head raw/calendar audit v11 is prepared against the existing Kaggle-mounted dataset and includes the pre-launch regime handling, three planned research windows, current source provenance and July diagnostic. It has **not been executed**: saving/running it creates a new private Kaggle notebook version. No new Kaggle version, upload, download, MTF rebuild or strategy backtest was performed.
+
+**Current decision: NOT READY for final backtest data certification.** The transfer and full-month archive inventory are supported; the remaining blockers are the unclassified research-window gaps, final MTF rebuild/reconciliation, complete 142-test verification in a dependency-compliant environment, GitHub Actions runner allocation, and the explicit approval needed before creating the next Kaggle notebook version.
