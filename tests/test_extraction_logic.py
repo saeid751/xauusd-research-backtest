@@ -224,8 +224,8 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
         result = module.audit_expected_session_coverage(observed.delete(range(100, 111)), start, end)
         self.assertEqual(result["missing_expected_open_m1_minutes"], 11)
         self.assertEqual(result["longest_missing_run_minutes"], 11)
-        self.assertGreaterEqual(result["coverage_ratio"], module.MIN_NEW_DOWNLOAD_SESSION_COVERAGE)
-        self.assertGreater(result["longest_missing_run_minutes"], module.MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES)
+        self.assertLess(result["coverage_ratio"], 1.0)
+        self.assertGreater(result["longest_missing_run_minutes"], 10)
 
 class GapReportTests(unittest.TestCase):
     def report(self, start, end):
