@@ -127,6 +127,9 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
             return False, "volume contains non-numeric or non-finite values"
         if (volume < 0).any():
             return False, "volume contains negative values"
+        zero_volume_nonflat = volume.eq(0) & prices.nunique(axis=1).ne(1)
+        if zero_volume_nonflat.any():
+            return False, f"zero-volume candles are not flat ({int(zero_volume_nonflat.sum())})"
         invalid = (
             (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
             | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
