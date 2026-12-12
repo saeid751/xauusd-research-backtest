@@ -242,3 +242,12 @@ The archive must be segmented into at least two provenance regimes for QA:
 - 2011-04 onward: live XAU/USD product era; apply the dated trading-hours evidence appropriate to each period, including later changes and holidays.
 
 Do not infer that the pre-2011 rows are invalid, nor that their gaps are provider omissions, from current live trading hours alone.
+
+
+### Pre-/post-live-launch gap totals
+
+A year-group aggregation of the same 627 expected-open runs gives:
+- Pre-live-launch archive period (2003-05 through 2011-03, year-bucket approximation): **4,131 minutes / 528 runs** (83.4% of the current-model total).
+- 2011 onward: **821 minutes / 99 runs** (16.6%).
+
+The pre-launch figure is a year-bucket approximation because 2011's annual total is not split at the exact April 8 launch date in this summary. It is still sufficient to show that most expected-open gaps are concentrated before Dukascopy's documented live XAU/USD launch. A proper rerun should split 2011 at 2011-04-08.
