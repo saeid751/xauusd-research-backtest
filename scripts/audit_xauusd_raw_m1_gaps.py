@@ -58,6 +58,8 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
         },
         "months": [],
         "totals_by_side": {"BID": 0, "ASK": 0},
+        "zero_volume_rows_by_side": {"BID": 0, "ASK": 0},
+        "zero_volume_flat_rows_by_side": {"BID": 0, "ASK": 0},
         "bid_ask_unmatched_timestamps": 0,
         "policy": "Read-only. No candle is synthesized, forward-filled, overwritten, or downloaded.",
     }
@@ -77,6 +79,13 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
             frame = read_month(path, month_start)
             indexes[side] = frame.index
             gap = audit_expected_open_m1_gaps(expected, frame.index)
+            zero_volume = frame["volume"].eq(0)
+            zero_volume_flat = zero_volume & frame[["open", "high", "low", "close"]].nunique(axis=1).eq(1)
+            zero_volume_nonflat = zero_volume & ~zero_volume_flat
+            if zero_volume_nonflat.any():
+                raise ValueError(f"{path.name}: {int(zero_volume_nonflat.sum())} zero-volume candles are not flat")
+            report["zero_volume_rows_by_side"][side] += int(zero_volume.sum())
+            report["zero_volume_flat_rows_by_side"][side] += int(zero_volume_flat.sum())
             digest = sha256_file(path)
             size = path.stat().st_size
             report["totals_by_side"][side] += gap["missing_expected_open_m1_minutes"]
@@ -106,6 +115,9 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
                 "status": "PASS_STRUCTURE_WITH_GAP_AUDIT",
                 "file": path.name,
                 "rows": int(len(frame)),
+                "zero_volume_rows": int(zero_volume.sum()),
+                "zero_volume_flat_rows": int(zero_volume_flat.sum()),
+                "zero_volume_nonflat_rows": int(zero_volume_nonflat.sum()),
                 "bytes": size,
                 "first_timestamp_utc": frame.index.min().isoformat(),
                 "last_timestamp_utc": frame.index.max().isoformat(),
@@ -158,6 +170,8 @@ def main() -> int:
         "manifest_verification": result["manifest_verification"],
         "missing_expected_open_m1_minutes_by_side": result["totals_by_side"],
         "missing_expected_open_m1_minutes_total": result["unclassified_expected_open_m1_gap_minutes_total"],
+        "zero_volume_rows_by_side": result["zero_volume_rows_by_side"],
+        "zero_volume_flat_rows_by_side": result["zero_volume_flat_rows_by_side"],
         "bid_ask_unmatched_timestamps": result["bid_ask_unmatched_timestamps"],
         "report": str(args.output),
     }, ensure_ascii=False, indent=2))
