@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from scripts.build_xauusd_timeframes_flat import (
-    audit_expected_open_m1_gaps, expected_session_calendar, month_starts, read_month, source_inventory,
+    ARCHIVE_M1_START_UTC, audit_expected_open_m1_gaps, expected_session_calendar, month_starts, read_month, source_inventory,
 )
 
 
@@ -46,6 +46,8 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
         "source_dir": str(source_dir),
         "start_month_inclusive": start_month,
         "end_month_exclusive": end_month_exclusive,
+        "archive_m1_start_utc": ARCHIVE_M1_START_UTC.isoformat(),
+        "expected_session_calendar_clipped_before_archive_start": True,
         "months_expected": len(months),
         "extra_source_months_ignored": extras,
         "missing_source_files": [],
