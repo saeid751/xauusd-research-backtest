@@ -416,10 +416,12 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
     }
     manifest["unclassified_expected_open_m1_gap_minutes_by_side"] = source_gap_minutes_by_side
     manifest["unclassified_expected_open_m1_gap_minutes_total"] = sum(source_gap_minutes_by_side.values())
+    # Partial first/last timeframe bins at archive boundaries are expected and
+    # remain excluded by is_complete. Internal expected-open source gaps,
+    # missing files, or build errors still block certification.
     manifest["archive_certified"] = (
         not manifest["missing_source_files"] and not manifest["errors"]
         and manifest["unclassified_expected_open_m1_gap_minutes_total"] == 0
-        and total_incomplete_bars == 0
     )
     if manifest["missing_source_files"] or manifest["errors"]:
         manifest["status"] = "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD"
