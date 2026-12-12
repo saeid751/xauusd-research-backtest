@@ -120,10 +120,13 @@ class ForceDownloadTests(unittest.TestCase):
 
     def test_force_download_does_not_replace_invalid_existing_file(self):
         with tempfile.TemporaryDirectory() as temp:
-            target = Path(temp) / "existing.csv"
+            raw = Path(temp) / "raw"
+            target = raw / "bid" / "existing.csv"
+            target.parent.mkdir(parents=True)
             target.write_bytes(b"invalid existing bytes")
             before = (target.read_bytes(), module.sha256_file(target), target.stat().st_mtime_ns)
-            with patch.object(module, "expected_file", return_value=target), \
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "expected_file", return_value=target), \
                  patch.object(module, "is_valid_file", return_value=False), \
                  patch.object(module, "attempt_download") as attempt:
                 status, detail = module.download_month(
@@ -134,7 +137,51 @@ class ForceDownloadTests(unittest.TestCase):
             self.assertIn("NO_CLOBBER_CONFLICT", detail)
             self.assertEqual((target.read_bytes(), module.sha256_file(target),
                               target.stat().st_mtime_ns), before)
+            self.assertFalse((raw / ".quarantine").exists())
             attempt.assert_not_called()
+
+    def test_quarantine_directory_creation_failure_retains_staging(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            real_mkdir = Path.mkdir
+            def fail_quarantine_mkdir(path, *args, **kwargs):
+                if ".quarantine" in path.parts:
+                    raise PermissionError("synthetic quarantine permission failure")
+                return real_mkdir(path, *args, **kwargs)
+            def cli_with_two_outputs(side, a, b, workdir):
+                workdir.mkdir(parents=True, exist_ok=True)
+                (workdir / "one.csv").write_text("candidate one", encoding="utf-8")
+                (workdir / "two.csv").write_text("candidate two", encoding="utf-8")
+                return subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=0, stdout="ok", stderr="")
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", side_effect=cli_with_two_outputs), \
+                 patch.object(module, "validate_new_download", return_value=(True, "valid")), \
+                 patch.object(Path, "mkdir", new=fail_quarantine_mkdir):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1))
+            staging = raw / ".tmp" / "bid-2025-01-01"
+            self.assertEqual(status, module.STATUS_FAILED)
+            self.assertIn("quarantine incomplete", detail)
+            self.assertTrue(staging.exists())
+            self.assertEqual(len(list(staging.glob("*.csv"))), 2)
+
+    def test_cli_error_without_csv_records_failure_without_claiming_no_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            completed = subprocess.CompletedProcess(
+                args=["dukascopy-node"], returncode=1, stdout="",
+                stderr="synthetic provider failure")
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", return_value=completed):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1))
+            self.assertEqual(status, module.STATUS_FAILED)
+            self.assertNotEqual(status, module.STATUS_NO_DATA)
+            records = list((raw / ".quarantine" / "bid").glob("cli_error_*.meta.json"))
+            self.assertEqual(len(records), 1)
+            metadata = json.loads(records[0].read_text(encoding="utf-8"))
+            self.assertEqual(metadata["reason"], "synthetic provider failure")
 
     def test_multiple_valid_outputs_are_quarantined_before_staging_cleanup(self):
         with tempfile.TemporaryDirectory() as temp:
