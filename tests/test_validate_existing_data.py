@@ -11,7 +11,8 @@ SPEC.loader.exec_module(module)
 class ExactBidAskCertificationTests(unittest.TestCase):
     def base_report(self):
         side = {"rows": 100, "errors": [], "duplicates": 0, "invalid_ohlc_rows": 0,
-                "gap_analysis": {"unexpected_over_threshold": 0}}
+                "gap_analysis": {"unexpected_over_threshold": 0}, "invalid_volume_rows": 0,
+                "zero_volume_nonflat_rows": 0}
         return {
             "sides": {"bid": dict(side), "ask": dict(side)},
             "missing_months_by_side": {"bid": [], "ask": []},
@@ -38,6 +39,18 @@ class ExactBidAskCertificationTests(unittest.TestCase):
         report["bid_ask_alignment"]["bid_only_timestamps"] = 1
         problems = module.certification_errors(report, ("bid", "ask"))
         self.assertTrue(any("do not match exactly" in item for item in problems))
+
+    def test_zero_volume_nonflat_rows_block_certification(self):
+        report = self.base_report()
+        report["sides"]["ask"]["zero_volume_nonflat_rows"] = 1
+        problems = module.certification_errors(report, ("bid", "ask"))
+        self.assertTrue(any("zero-volume candles are not flat" in item for item in problems))
+
+    def test_invalid_volume_rows_block_certification(self):
+        report = self.base_report()
+        report["sides"]["bid"]["invalid_volume_rows"] = 1
+        problems = module.certification_errors(report, ("bid", "ask"))
+        self.assertTrue(any("invalid, non-finite or negative volume" in item for item in problems))
 
 
 if __name__ == "__main__":
