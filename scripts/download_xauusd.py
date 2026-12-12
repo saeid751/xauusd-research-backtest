@@ -278,9 +278,10 @@ def _quarantine_rejected(side: str, paths: list[Path], reason: str,
 
 def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
     """One attempt. Existing canonical targets are never overwritten."""
-    workdir = RAW / ".tmp" / f"{side}-{a.isoformat()}"
-    shutil.rmtree(workdir, ignore_errors=True)
-    workdir.mkdir(parents=True, exist_ok=True)
+    # Each attempt gets its own staging directory. Never delete a retained
+    # directory from an earlier failed quarantine attempt.
+    workdir = RAW / ".tmp" / f"{side}-{a.isoformat()}-{uuid.uuid4().hex}"
+    workdir.mkdir(parents=True, exist_ok=False)
     keep_workdir = False
     try:
         result = _run_cli(side, a, b, workdir)
