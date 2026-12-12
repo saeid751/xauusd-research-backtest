@@ -25,7 +25,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from market_sessions import (  # noqa: E402
-    GOLD_LIVE_LAUNCH_UTC, session_model_known_mask, session_open_minute_series,
+    GOLD_LIVE_LAUNCH_UTC, regular_hours_open_minute_series,
+    session_model_known_mask, session_open_minute_series,
 )
 
 SIDES = ("bid", "ask")
@@ -85,13 +86,16 @@ def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
     prelaunch = missing_index[missing_index < GOLD_LIVE_LAUNCH_UTC]
     known_index = missing_index[missing_index >= GOLD_LIVE_LAUNCH_UTC]
     expected_open = pd.DatetimeIndex()
+    regular_open = pd.DatetimeIndex()
     if len(known_index):
+        regular_slots = regular_hours_open_minute_series(known_index[0], first_present)
+        regular_open = pd.DatetimeIndex(regular_slots.index[regular_slots.to_numpy() == 1])
         slots = session_open_minute_series(known_index[0], first_present)
         expected_open = pd.DatetimeIndex(slots.index[slots.to_numpy() == 1])
 
     covered_expected = []
     uncovered_expected = []
-    for stamp in expected_open:
+    for stamp in regular_open:
         matches = [
             item for item in evidence
             if item["start_utc"] <= stamp
@@ -121,15 +125,15 @@ def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
     if len(prelaunch):
         status = "UNVERIFIED_PRE_LAUNCH_SESSION_REGIME"
         note = "the gap overlaps the pre-2011-04-08 historical regime; the live-product schedule is not evidence for this period"
-    elif not len(expected_open):
+    elif not len(regular_open):
         status = "REGULAR_SCHEDULE_CLOSED"
-        note = "all missing minutes fall outside the documented live-product regular session"
+        note = "all missing minutes fall outside the documented live-product weekly/daily regular hours"
     elif not len(uncovered_expected):
         status = "CLOSED_VERIFIED"
-        note = "dated provider evidence covers every expected-open minute in the gap"
+        note = "dated provider evidence covers every regular-hours minute in the gap"
     else:
         status = "UNVERIFIED_EXPECTED_OPEN_GAP"
-        note = "one or more expected-open minutes lack dated closure evidence; absence of an M1 row is not proof of provider loss"
+        note = "one or more regular-hours minutes lack dated provider closure evidence; generic holiday proxies are not treated as proof"
 
     return {
         "status": status,
@@ -141,7 +145,8 @@ def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
         "first_present_utc": first_present.isoformat(),
         "prelaunch_unverified_minutes": int(len(prelaunch)),
         "known_regime_expected_open_minutes": int(len(expected_open)),
-        "uncovered_expected_open_minutes": int(len(uncovered_expected)),
+        "regular_hours_minutes": int(len(regular_open)),
+        "uncovered_regular_hours_minutes": int(len(uncovered_expected)),
         "evidence": relevant_items,
         "evidence_note": note,
     }
@@ -288,7 +293,7 @@ def main() -> int:
         "definitions": {
             "gap_minutes_total": "sum over gaps of (first_present - last_present) in minutes, minus one minute per gap; includes closed-market time",
             "expected_open_missing_minutes": "expected-open minutes only from the documented live-product regime, clipped to real archive coverage",
-            "regular_schedule_closed": "all missing minutes are outside the documented live-product regular session; not a provider-specific holiday claim",
+            "regular_schedule_closed": "all missing minutes are outside documented live-product weekly/daily hours; holiday exceptions require dated evidence",
         },
         "documented_boundary_exceptions": [],
         "sides": {},
