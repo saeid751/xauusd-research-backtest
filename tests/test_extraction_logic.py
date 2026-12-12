@@ -194,14 +194,13 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
         })
         frame.to_csv(path, index=False)
 
-    def test_validate_new_download_does_not_reject_unproven_no_bar_minutes(self):
+    def test_validate_new_download_rejects_eleven_minute_expected_open_gap(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "xauusd-m1-bid-2025-03-01-2025-04-01.csv"
             self._write_valid_march_csv(path, range(100, 111))
             valid, detail = module.validate_new_download(path)
-            self.assertTrue(valid, detail)
-            self.assertIn("candidate_unobserved_open_minutes=11", detail)
-            self.assertIn("candidate gaps remain unclassified", detail)
+            self.assertFalse(valid)
+            self.assertIn("longest expected-open gap 11 minutes", detail)
 
     def test_existing_structurally_valid_file_is_reused_without_new_download_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -224,8 +223,8 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
         result = module.audit_expected_session_coverage(observed.delete(range(100, 111)), start, end)
         self.assertEqual(result["missing_expected_open_m1_minutes"], 11)
         self.assertEqual(result["longest_missing_run_minutes"], 11)
-        self.assertLess(result["coverage_ratio"], 1.0)
-        self.assertGreater(result["longest_missing_run_minutes"], 10)
+        self.assertGreaterEqual(result["coverage_ratio"], module.MIN_NEW_DOWNLOAD_SESSION_COVERAGE)
+        self.assertGreater(result["longest_missing_run_minutes"], module.MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES)
 
 class GapReportTests(unittest.TestCase):
     def report(self, start, end):
