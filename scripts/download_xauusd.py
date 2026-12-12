@@ -337,7 +337,7 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
 
         detail = result.stderr or result.stdout or f"CLI exited {result.returncode} without a valid CSV"
         if csv_outputs and result.returncode != 0:
-            detail = f"CLI exited {result.returncode} after producing partial/invalid CSV output. {detail}"
+            detail = f"CLI exited {result.returncode} after producing partial CSV or invalid CSV output. {detail}"
         elif csv_outputs and not produced:
             failures = [validate_new_download(p)[1] for p in csv_outputs]
             detail = f"CSV failed full-file/session-coverage validation: {failures[:3]}. {detail}"
