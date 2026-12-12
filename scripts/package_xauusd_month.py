@@ -175,6 +175,8 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "ordered": True,
         "duplicates": 0,
         "bad_ohlc": 0,
+        "zero_volume_rows": int(volume.eq(0).sum()),
+        "zero_volume_flat_rows": int((volume.eq(0) & prices.nunique(axis=1).eq(1)).sum()),
         "expected_open_minutes": int(len(expected_open)),
         "missing_expected_open_minutes": int(len(missing_open)),
         "max_missing_expected_run_minutes": max_missing_run,
