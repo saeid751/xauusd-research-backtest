@@ -68,7 +68,7 @@ Run the read-only raw-history/calendar audit inside a Kaggle Notebook with the e
 - Existing kernel version 12 was inspected read-only and was stale relative to PR head `b7979399...`.
 - Version 13 was accepted by Kaggle but failed at the bootstrap Git-blob check because the NUL-byte escape in the generated source was over-escaped. This was an orchestration-script defect, not an archive/data failure.
 - The escape was corrected and Kaggle accepted version 14 (HTTP 200; no invalid Dataset sources). The request explicitly set `isPrivate=true`, `enableGpu=false`, and `enableInternet=false`, and attached the existing Dataset.
-- Last confirmed status check for version 14: `RUNNING` at 2026-12-12 23:56:30 UTC. At that check, Kaggle had not yet published logs or output files. Therefore **no raw-audit or MTF result is claimed in this checkpoint**.
+- Last confirmed status check for version 14: `RUNNING` at 2026-12-12 23:56:42 UTC. At that check, Kaggle had not yet published logs or output files. Therefore **no raw-audit or MTF result is claimed in this checkpoint**.
 - Subsequent status polling through the Deepnote connector returned a rate-limit error. No further Deepnote run was started after that error. The Kaggle job was last observed running; its final state remains unverified until polling can resume.
 
 ### GitHub Actions runner allocation
