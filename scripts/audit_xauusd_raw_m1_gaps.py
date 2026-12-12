@@ -61,6 +61,8 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
         "zero_volume_rows_by_side": {"BID": 0, "ASK": 0},
         "zero_volume_flat_rows_by_side": {"BID": 0, "ASK": 0},
         "zero_volume_nonflat_rows_by_side": {"BID": 0, "ASK": 0},
+        "volume_semantics_warnings": [],
+        "volume_semantics_status": "NO_NONFLAT_ZERO_VOLUME_ROWS",
         "candle_quality_failures": [],
         "read_failures": [],
         "bid_ask_unmatched_timestamps": 0,
