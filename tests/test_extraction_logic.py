@@ -179,6 +179,41 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
         self.assertEqual(result["coverage_ratio"], 1.0)
         self.assertEqual(result["longest_missing_run_minutes"], 0)
 
+    def _write_valid_march_csv(self, path, drop_positions=()):
+        start = pd.Timestamp("2025-03-01T00:00:00Z")
+        end = pd.Timestamp("2025-04-01T00:00:00Z")
+        expected = module.session_open_minute_series(start, end)
+        index = expected.index[expected.eq(1)]
+        if drop_positions:
+            index = index.delete(list(drop_positions))
+        price = 3000.0
+        frame = pd.DataFrame({
+            "timestamp": index.asi8 // 1_000_000,
+            "open": price, "high": price + 0.1,
+            "low": price - 0.1, "close": price, "volume": 0.0,
+        })
+        frame.to_csv(path, index=False)
+
+    def test_validate_new_download_rejects_eleven_minute_expected_open_gap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "xauusd-m1-bid-2025-03-01-2025-04-01.csv"
+            self._write_valid_march_csv(path, range(100, 111))
+            valid, detail = module.validate_new_download(path)
+            self.assertFalse(valid)
+            self.assertIn("longest expected-open gap 11 minutes", detail)
+
+    def test_existing_structurally_valid_file_is_reused_without_new_download_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "xauusd-m1-bid-2025-03-01-2025-04-01.csv"
+            self._write_valid_march_csv(path, range(100, 111))
+            self.assertTrue(module.is_valid_file(path))
+            with patch.object(module, "expected_file", return_value=path), \
+                 patch.object(module, "attempt_download") as attempt:
+                status, _detail = module.download_month(
+                    "bid", date(2025, 3, 1), date(2025, 4, 1), 1, 0)
+            self.assertEqual(status, module.STATUS_REUSED)
+            attempt.assert_not_called()
+
     def test_new_download_coverage_flags_long_expected_open_gap(self):
         start = pd.Timestamp("2025-03-01T00:00:00Z")
         end = pd.Timestamp("2025-04-01T00:00:00Z")
