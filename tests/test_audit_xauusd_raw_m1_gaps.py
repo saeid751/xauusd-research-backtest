@@ -28,7 +28,7 @@ class RawM1GapAuditTests(unittest.TestCase):
                 "high": close.to_numpy() + 0.1,
                 "low": close.to_numpy() - 0.1,
                 "close": close.to_numpy(),
-                "volume": 0.0,
+                "volume": 1.0,
             })
             frame.to_csv(root / f"XAUUSD_2025-03_M1_{side}.csv", index=False)
 
