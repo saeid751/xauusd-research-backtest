@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from market_sessions import GOLD_LIVE_LAUNCH_UTC
 from scripts.build_xauusd_timeframes_flat import (
     ARCHIVE_M1_START_UTC, audit_expected_open_m1_gaps, expected_session_calendar, month_starts, read_month, source_inventory,
 )
@@ -48,6 +49,10 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
         "end_month_exclusive": end_month_exclusive,
         "archive_m1_start_utc": ARCHIVE_M1_START_UTC.isoformat(),
         "expected_session_calendar_clipped_before_archive_start": True,
+        "session_model_known_from_utc": GOLD_LIVE_LAUNCH_UTC.isoformat(),
+        "pre_launch_session_regime_status": (
+            "UNVERIFIED" if months[0] < GOLD_LIVE_LAUNCH_UTC else "NOT_IN_AUDIT_RANGE"
+        ),
         "months_expected": len(months),
         "extra_source_months_ignored": extras,
         "missing_source_files": [],
@@ -72,6 +77,7 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
         month = month_start.strftime("%Y-%m")
         month_end = month_start + pd.offsets.MonthBegin(1)
         expected = expected_session_calendar(month_start, month_end)
+        expected = expected.loc[expected.index >= GOLD_LIVE_LAUNCH_UTC]
         record = {"month": month, "sides": {}}
         indexes = {}
         for side in ("BID", "ASK"):
