@@ -406,3 +406,13 @@ The existing private Kaggle full-archive audit notebook `xauusd-raw-m1-expected-
 - Both expected-open missing minutes: BID 4,952; ASK 4,952.
 
 Important boundary: the embedded source snapshot used by audit v6 predates the current zero-volume/non-flat policy change; it does not contain the current `volume_semantics_status` classification. The v5/v6 equality confirms the raw archive/gap findings, but does not constitute a full rerun of the current code against all 566 files. The current code policy is covered by the 101 isolated tests only. A new full-archive v7 audit has not been run.
+
+
+## 16. Firecrawl fallback attempt — binary bytes not recoverable
+
+An official Dukascopy homepage scrape initialized a Firecrawl scrape context. A subsequent scrape of the approved 2015-07-20 BID `.bi5` URL confirmed the endpoint responds as `application/octet-stream`, but:
+- Firecrawl `formats=["file"]` rejected the response because it is not a supported PDF/Office document.
+- Firecrawl Markdown conversion produced a lossy text rendering with replacement characters; it is not byte-preserving and cannot be decoded or hashed as the original BI5 file.
+- Firecrawl browser-interaction requests using both Python urllib and curl failed with connection reset / browser-session errors.
+
+No bytes from this lossy rendering were used. This path did not recover a valid source file and does not change the source-verification status.
