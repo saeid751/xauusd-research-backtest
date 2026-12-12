@@ -448,3 +448,37 @@ Machine-readable row-level evidence is preserved in `reports/data_quality/xauusd
 - The workflow's path filter is evaluated against the PR's changed-file set; because PR #23 includes code/test paths, a report-only commit can still cause the PR workflow to run.
 - A current-code full-history Kaggle v7 audit has **not** been submitted. The Deepnote workspace API rate-limited the attempt to assemble the current-source bootstrap blocks before any Kaggle SaveKernel request was sent. No v7 run or output is claimed.
 - PR #23 remains OPEN / DRAFT / UNMERGED. No changes were made to `main` or to the raw archive.
+
+
+## 18. PR-branch fixes applied on 2026-12-13 — validation pending
+
+### Root cause corrected: session-model regime leakage
+
+Dukascopy's official company-news archive states that Gold (XAU/USD) was launched for live trading accounts on **2011-04-08** and gives the live schedule at that time (summer Sunday 22:00 GMT to Friday 21:00 GMT, with a daily 21:00-22:00 GMT settlement interruption): https://www.dukascopy.com/swiss/english/about/ournews/-dbl194921
+
+The earlier calendar code applied the current live schedule to the pre-launch 2003-2011 historical series. That was not supported by the provider evidence. The following code changes are now on the PR branch:
+
+1. `market_sessions.py`: exposes the live-session model coverage boundary and separate regular-hours calendar; generic US-federal-holiday and Good-Friday proxies no longer remove expected-open minutes or classify closures. Pre-launch weekly/daily closures are not treated as verified.
+2. `scripts/audit_xauusd_m1_calendar_evidence.py`: clips expected-open gap calculations to the documented live-product regime, classifies routine weekly/daily closures separately, requires dated provider evidence for holiday/early-close intervals, and reports pre-launch gaps as `UNVERIFIED_PRE_LAUNCH_SESSION_REGIME`.
+3. `scripts/audit_xauusd_raw_m1_gaps.py`: reports pre-launch session status separately and does not apply the live-product expected-open calendar before 2011-04-08.
+4. `scripts/build_xauusd_timeframes_flat.py`: marks pre-launch bars `UNVERIFIED_PRE_LAUNCH`, never marks them complete, blocks full-history archive certification while the pre-launch session regime remains unresolved, and requires the session-status field in the complete-bar loader.
+5. `scripts/package_xauusd_month.py`: removes the old 99.5% / 10-minute hard rejection gate; preserves valid zero-volume/non-flat OHLC with unresolved volume flags; treats pre-launch rows as unverified rather than out-of-session; separates raw-bundle integrity from research eligibility; verifies exact BID/ASK timestamp parity; and uses no-clobber bundle/restore publication.
+6. Regression tests were updated/added for the launch boundary, pre-launch gaps and bars, holiday-proxy removal, package preservation, diagnostic-only gap thresholds, ineligible-but-integrity-valid bundles, and single-timestamp BID/ASK mismatch.
+
+### Validation state
+
+- GitHub Actions run `49023925459` for the preceding code head failed immediately on both Python 3.11 and 3.12. The GitHub job API returned no steps or log URLs; direct log retrieval remains unavailable. This is **not** evidence of a test assertion failure, but it is also not a CI pass.
+- The exact current source and regression tests have been staged into an isolated Deepnote QA folder. The attempt to create a detached test notebook was rate-limited before execution. **No test pass is claimed yet.**
+- The existing Kaggle raw archive was not read or modified in this stage. No re-download, recovery, MTF rebuild, or strategy backtest was run.
+- A fresh full-history audit must be run against the existing Kaggle dataset mount using this exact PR head. Its result is not yet available.
+
+### Remaining blockers — backtest approval is still withheld
+
+1. Run the five targeted test modules and full unit suite on the exact PR head.
+2. Run the read-only full-history audit on the existing Kaggle archive; compare manifest hashes and exact BID/ASK parity.
+3. Classify every post-2011 regular-hours gap using dated provider evidence or independent tick/source evidence. No generic holiday proxy may be used.
+4. Obtain source/provenance and historical session evidence for the 2003-2011 archive regime. Until then, those bars remain excluded from complete-bar backtests.
+5. Independently resolve the 17 July 2015 zero-volume/non-flat rows before volume-dependent research; price-only eligibility remains conditional on time-gap certification.
+6. Rebuild derived MTF outputs to a new, separate destination only after the archive audit passes. Do not overwrite raw or existing derived outputs.
+
+**Current decision: NOT APPROVED for backtesting.** The code has been corrected to fail closed rather than silently apply unsupported historical assumptions; the archive has not yet been re-certified.
