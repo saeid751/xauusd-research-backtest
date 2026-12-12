@@ -43,6 +43,8 @@ OHLC = ["open", "high", "low", "close"]
 
 MIN_VALID_BYTES = 200
 MIN_FULL_MONTH_ROWS = 10_000  # Reject short test samples masquerading as a full month
+MIN_NEW_DOWNLOAD_SESSION_COVERAGE = 0.995
+MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES = 10
 STATUS_OK = "DOWNLOADED"
 STATUS_REUSED = "REUSED_EXISTING"
 STATUS_NO_DATA = "NO_DATA"
@@ -167,29 +169,35 @@ def audit_expected_session_coverage(observed_index: pd.DatetimeIndex, start_utc,
 
 
 def validate_new_download(path: Path, min_rows: int | None = None) -> tuple[bool, str]:
-    """Validate a new provider CSV structurally; report sparse minutes without treating them as data loss.
+    """Validate a new provider CSV, including the flat-candle expected-session contract.
 
-    A scheduled-open minute with no M1 row is not, by itself, proof that the
-    provider omitted a candle: the minute may contain no quote tick. Keep the
-    calendar-gap audit as an unclassified diagnostic and never synthesize bars.
-    Exact BID/ASK timestamp parity is enforced after both sides are available.
+    The canonical downloader uses Dukascopy's -fl option. Flat/zero-volume
+    candles are therefore expected for quiet minutes; a missing scheduled-open
+    M1 row is not silently treated as a no-tick minute. It must pass the
+    conservative coverage and longest-gap gates before publication.
     """
     valid, detail = validate_csv_file(path, min_rows=min_rows)
     if not valid:
         return False, detail
     match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", path.name)
     if not match:
-        return False, "cannot derive exact [from,to) window for session diagnostic"
+        return False, "cannot derive exact [from,to) window for session coverage check"
     start, end = (pd.Timestamp(date.fromisoformat(x), tz="UTC") for x in match.groups())
     raw = pd.read_csv(path, usecols=["timestamp"])
     timestamps = pd.to_datetime(pd.to_numeric(raw["timestamp"], errors="raise"), unit="ms", utc=True)
     coverage = audit_expected_session_coverage(timestamps, start, end)
-    return True, (
-        f"{detail}; candidate_unobserved_open_minutes="
-        f"{coverage['missing_expected_open_m1_minutes']}; "
-        f"longest_candidate_run_minutes={coverage['longest_missing_run_minutes']}; "
-        "candidate gaps remain unclassified pending tick/session evidence"
-    )
+    if coverage["coverage_ratio"] < MIN_NEW_DOWNLOAD_SESSION_COVERAGE:
+        detail = "expected-session coverage {:.6%} below {:.2%}; {} missing minutes".format(
+            coverage["coverage_ratio"], MIN_NEW_DOWNLOAD_SESSION_COVERAGE,
+            coverage["missing_expected_open_m1_minutes"])
+        return False, detail
+    if coverage["longest_missing_run_minutes"] > MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES:
+        detail = "longest expected-open gap {} minutes exceeds {}; gaps={}".format(
+            coverage["longest_missing_run_minutes"], MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES,
+            coverage["missing_runs"][:5])
+        return False, detail
+    return True, "{}; session_coverage={:.6%}; missing_expected_open_minutes={}".format(
+        detail, coverage["coverage_ratio"], coverage["missing_expected_open_m1_minutes"])
 
 def is_valid_file(path: Path) -> bool:
     return validate_csv_file(path)[0]
