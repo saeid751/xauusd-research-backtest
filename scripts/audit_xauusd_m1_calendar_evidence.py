@@ -24,7 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from market_sessions import session_open_minute_series  # noqa: E402
+from market_sessions import (  # noqa: E402
+    GOLD_LIVE_LAUNCH_UTC, session_model_known_mask, session_open_minute_series,
+)
 
 SIDES = ("bid", "ask")
 FIRST_MONTH = "2003-05"
@@ -72,37 +74,76 @@ def load_calendar_evidence(calendar_dir: Path) -> list[dict]:
 
 def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
                  evidence: list[dict]) -> dict:
-    """Classify one gap using dated evidence only."""
+    """Classify a timestamp gap without applying the live schedule before product launch."""
     missing_start = last_present + pd.Timedelta(minutes=1)
     missing_end = first_present - pd.Timedelta(minutes=1)
     minutes = int((first_present - last_present).total_seconds() // 60) - 1
     if minutes < 1:
         return {"status": "NOT_A_GAP", "minutes": 0}
-    covering = [
-        {
-            "source_file": item["source_file"],
-            "source_id": item["source_id"],
-            "kind": item["kind"],
-            "reason": item["reason"],
-            "start_utc": item["start_utc"].isoformat(),
-            "end_utc": item["end_utc"].isoformat(),
-        }
-        for item in evidence
-        if item["start_utc"] <= missing_start and item["end_utc"] >= missing_end
-    ]
+
+    missing_index = pd.date_range(missing_start, first_present, freq="1min", inclusive="left")
+    prelaunch = missing_index[missing_index < GOLD_LIVE_LAUNCH_UTC]
+    known_index = missing_index[missing_index >= GOLD_LIVE_LAUNCH_UTC]
+    expected_open = pd.DatetimeIndex()
+    if len(known_index):
+        slots = session_open_minute_series(known_index[0], first_present)
+        expected_open = pd.DatetimeIndex(slots.index[slots.to_numpy() == 1])
+
+    covered_expected = []
+    uncovered_expected = []
+    for stamp in expected_open:
+        matches = [
+            item for item in evidence
+            if item["start_utc"] <= stamp
+            and item["end_utc"] >= stamp + pd.Timedelta(minutes=1)
+        ]
+        if matches:
+            covered_expected.append((stamp, matches))
+        else:
+            uncovered_expected.append(stamp)
+
+    relevant_items = []
+    seen = set()
+    for _stamp, matches in covered_expected:
+        for item in matches:
+            key = (item["source_file"], item["source_id"])
+            if key not in seen:
+                seen.add(key)
+                relevant_items.append({
+                    "source_file": item["source_file"],
+                    "source_id": item["source_id"],
+                    "kind": item["kind"],
+                    "reason": item["reason"],
+                    "start_utc": item["start_utc"].isoformat(),
+                    "end_utc": item["end_utc"].isoformat(),
+                })
+
+    if len(prelaunch):
+        status = "UNVERIFIED_PRE_LAUNCH_SESSION_REGIME"
+        note = "the gap overlaps the pre-2011-04-08 historical regime; the live-product schedule is not evidence for this period"
+    elif not len(expected_open):
+        status = "REGULAR_SCHEDULE_CLOSED"
+        note = "all missing minutes fall outside the documented live-product regular session"
+    elif not len(uncovered_expected):
+        status = "CLOSED_VERIFIED"
+        note = "dated provider evidence covers every expected-open minute in the gap"
+    else:
+        status = "UNVERIFIED_EXPECTED_OPEN_GAP"
+        note = "one or more expected-open minutes lack dated closure evidence; absence of an M1 row is not proof of provider loss"
+
     return {
-        "status": "CLOSED_VERIFIED" if covering else "UNVERIFIED",
+        "status": status,
         "minutes": minutes,
         "date_utc": missing_start.date().isoformat(),
         "missing_start_utc": missing_start.isoformat(),
         "missing_end_utc": missing_end.isoformat(),
         "last_present_utc": last_present.isoformat(),
         "first_present_utc": first_present.isoformat(),
-        "evidence": covering,
-        "evidence_note": (
-            "covered by dated provider calendar entry" if covering
-            else "no dated calendar entry covers this window; length and weekday are not evidence"
-        ),
+        "prelaunch_unverified_minutes": int(len(prelaunch)),
+        "known_regime_expected_open_minutes": int(len(expected_open)),
+        "uncovered_expected_open_minutes": int(len(uncovered_expected)),
+        "evidence": relevant_items,
+        "evidence_note": note,
     }
 
 
@@ -128,7 +169,9 @@ def expected_minutes_for_month(month: str, coverage_start: pd.Timestamp,
     start = pd.Timestamp(f"{month}-01", tz="UTC")
     end = start + pd.offsets.MonthBegin(1)
     slots = session_open_minute_series(start, end)
-    expected = pd.DatetimeIndex(slots.index[slots.to_numpy() == 1])
+    known = session_model_known_mask(slots.index)
+    expected_mask = (slots.to_numpy() == 1) & known.to_numpy()
+    expected = pd.DatetimeIndex(slots.index[expected_mask])
     return expected[(expected >= coverage_start) & (expected <= coverage_end)]
 
 
@@ -171,8 +214,12 @@ def side_report(archive: Path, side: str, months: list[str], evidence: list[dict
             gaps.append(classify_gap(previous, stamp, evidence))
         previous = stamp
     verified = [g for g in gaps if g["status"] == "CLOSED_VERIFIED"]
-    unverified = [g for g in gaps if g["status"] == "UNVERIFIED"]
+    schedule_closed = [g for g in gaps if g["status"] == "REGULAR_SCHEDULE_CLOSED"]
+    unverified = [g for g in gaps if g["status"].startswith("UNVERIFIED")]
+    prelaunch_unverified = [g for g in gaps if g["status"] == "UNVERIFIED_PRE_LAUNCH_SESSION_REGIME"]
+    expected_open_unverified = [g for g in gaps if g["status"] == "UNVERIFIED_EXPECTED_OPEN_GAP"]
     expected_missing, run_count, runs = missing_session_runs(index, months)
+    prelaunch_coverage = bool(index[0] < GOLD_LIVE_LAUNCH_UTC)
     return {
         "side": side,
         "rows": int(len(index)),
@@ -184,14 +231,19 @@ def side_report(archive: Path, side: str, months: list[str], evidence: list[dict
         "gap_minutes_total": sum(g["minutes"] for g in gaps),
         "verified_runs": len(verified),
         "verified_minutes": sum(g["minutes"] for g in verified),
+        "regular_schedule_closed_runs": len(schedule_closed),
+        "regular_schedule_closed_minutes": sum(g["minutes"] for g in schedule_closed),
         "unverified_runs": len(unverified),
         "unverified_minutes": sum(g["minutes"] for g in unverified),
+        "unverified_prelaunch_session_runs": len(prelaunch_unverified),
+        "unverified_expected_open_runs": len(expected_open_unverified),
+        "prelaunch_session_regime_status": "UNVERIFIED" if prelaunch_coverage else "NOT_IN_ARCHIVE_RANGE",
         "expected_open_missing_minutes": expected_missing,
         "expected_open_missing_runs": run_count,
         "coverage_start_utc": index[0].isoformat(),
         "coverage_end_utc": index[-1].isoformat(),
         "expected_open_missing_run_list": runs,
-        "verdict": "PASS" if not unverified else "NOT_READY_UNVERIFIED_GAPS",
+        "verdict": "PASS" if not unverified and not prelaunch_coverage else "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
         "gaps": gaps,
     }
 
@@ -228,9 +280,15 @@ def main() -> int:
                 for p in sorted(args.calendar_dir.glob("*.json"))
             },
         },
+        "session_model": {
+            "known_from_utc": GOLD_LIVE_LAUNCH_UTC.isoformat(),
+            "pre_launch_regime": "UNVERIFIED; the live-product session model is not applied as historical evidence",
+            "regular_schedule_closed_classification": "gaps wholly outside the documented live-product expected-open calendar after launch",
+        },
         "definitions": {
             "gap_minutes_total": "sum over gaps of (first_present - last_present) in minutes, minus one minute per gap; includes closed-market time",
-            "expected_open_missing_minutes": "expected-open minutes only inside the real archive coverage; the exact UTC runs are listed per side",
+            "expected_open_missing_minutes": "expected-open minutes only from the documented live-product regime, clipped to real archive coverage",
+            "regular_schedule_closed": "all missing minutes are outside the documented live-product regular session; not a provider-specific holiday claim",
         },
         "documented_boundary_exceptions": [],
         "sides": {},
@@ -264,13 +322,16 @@ def main() -> int:
         "identical": all(
             report["sides"]["bid"][k] == report["sides"]["ask"][k]
             for k in ("rows", "gap_runs", "gap_minutes_total", "verified_runs",
-                      "unverified_runs", "expected_open_missing_minutes")
+                      "regular_schedule_closed_runs", "unverified_runs",
+                      "unverified_prelaunch_session_runs", "unverified_expected_open_runs",
+                      "expected_open_missing_minutes")
         ),
     }
     report["verdict"] = (
         "PASS" if report["bid_ask_identical"]["identical"]
-        and not report["sides"]["bid"]["unverified_runs"] else
-        "NOT_READY_UNVERIFIED_GAPS"
+        and not report["sides"]["bid"]["unverified_runs"]
+        and report["sides"]["bid"]["prelaunch_session_regime_status"] != "UNVERIFIED"
+        else "NOT_READY_UNVERIFIED_SESSION_OR_GAPS"
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -278,8 +339,9 @@ def main() -> int:
         "verdict": report["verdict"],
         "calendar_entries": len(evidence),
         "bid": {k: report["sides"]["bid"][k] for k in
-                ("gap_runs", "gap_minutes_total", "verified_runs", "unverified_runs",
-                 "expected_open_missing_minutes", "expected_open_missing_runs")},
+                ("gap_runs", "gap_minutes_total", "verified_runs", "regular_schedule_closed_runs",
+                 "unverified_runs", "unverified_prelaunch_session_runs",
+                 "unverified_expected_open_runs", "expected_open_missing_minutes", "expected_open_missing_runs")},
         "ask_unverified_runs": report["sides"]["ask"]["unverified_runs"],
         "output": str(args.output),
     }, indent=2))
