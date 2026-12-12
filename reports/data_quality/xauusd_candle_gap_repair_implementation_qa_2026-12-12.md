@@ -251,3 +251,16 @@ A year-group aggregation of the same 627 expected-open runs gives:
 - 2011 onward: **821 minutes / 99 runs** (16.6%).
 
 The pre-launch figure is a year-bucket approximation because 2011's annual total is not split at the exact April 8 launch date in this summary. It is still sufficient to show that most expected-open gaps are concentrated before Dukascopy's documented live XAU/USD launch. A proper rerun should split 2011 at 2011-04-08.
+
+
+## 8. Expected-open gap distribution — interpretation caution
+
+The 4,952 missing expected-open minutes per side are not all evidence of lost provider data. The 627 runs are concentrated around session boundaries:
+- Sunday: 90 runs / 1,665 minutes.
+- Friday: 227 runs / 1,688 minutes.
+- Monday: 78 runs / 559 minutes.
+- Tuesday: 76 runs / 433 minutes.
+- Wednesday: 80 runs / 393 minutes.
+- Thursday: 76 runs / 214 minutes.
+
+The largest recurring pattern is a 120-minute gap beginning Sunday 22:00 UTC in early history (10 runs), plus one 120-minute Monday 22:00 UTC run on 2003-08-04. Friday gaps cluster near the modeled 21:00 UTC summer close. These distributions are consistent with possible low-liquidity/no-tick intervals or historical session-boundary differences, but they do not prove either explanation. They remain UNCLASSIFIED until supported by provider/tick evidence or a dated instrument-specific calendar source. The 286-minute 2003-08-04 mid-session gap is separately prioritized because it is not merely a weekly-open/close boundary.
