@@ -373,7 +373,7 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
             self.assertIn("missing_expected_open_minutes=11", detail)
             self.assertIn("gap_gate=DEFERRED_TO_READ_ONLY_ARCHIVE_AUDIT", detail)
 
-    def test_validate_new_download_rejects_zero_volume_nonflat_candle(self):
+    def test_validate_new_download_accepts_zero_volume_nonflat_as_volume_warning(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "xauusd-m1-bid-2025-03-01-2025-04-01.csv"
             self._write_valid_march_csv(path)
@@ -382,8 +382,9 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
             frame.loc[100, "high"] += 0.1
             frame.to_csv(path, index=False)
             valid, detail = module.validate_csv_file(path)
-            self.assertFalse(valid)
-            self.assertIn("zero-volume candles are not flat", detail)
+            self.assertTrue(valid)
+            self.assertIn("zero_volume_nonflat_rows=1", detail)
+            self.assertIn("volume_semantics=UNRESOLVED", detail)
 
     def test_existing_structurally_valid_file_is_reused_without_new_download_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
