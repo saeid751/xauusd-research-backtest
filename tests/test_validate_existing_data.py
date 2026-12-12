@@ -1,0 +1,44 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "validate_existing_data.py"
+SPEC = importlib.util.spec_from_file_location("validate_existing_data", MODULE_PATH)
+module = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(module)
+
+
+class ExactBidAskCertificationTests(unittest.TestCase):
+    def base_report(self):
+        side = {"rows": 100, "errors": [], "duplicates": 0, "invalid_ohlc_rows": 0,
+                "gap_analysis": {"unexpected_over_threshold": 0}}
+        return {
+            "sides": {"bid": dict(side), "ask": dict(side)},
+            "missing_months_by_side": {"bid": [], "ask": []},
+            "bid_ask_alignment": {
+                "timestamp_match_ratio": 1.0,
+                "bid_only_timestamps": 0,
+                "ask_only_timestamps": 0,
+                "negative_spread_rows": 0,
+            },
+        }
+
+    def test_exact_timestamp_parity_has_no_blocker(self):
+        report = self.base_report()
+        self.assertEqual(module.certification_errors(report, ("bid", "ask")), [])
+
+    def test_one_unmatched_timestamp_blocks_certification(self):
+        report = self.base_report()
+        report["bid_ask_alignment"]["ask_only_timestamps"] = 1
+        problems = module.certification_errors(report, ("bid", "ask"))
+        self.assertTrue(any("do not match exactly" in item for item in problems))
+
+    def test_one_bid_only_timestamp_blocks_certification(self):
+        report = self.base_report()
+        report["bid_ask_alignment"]["bid_only_timestamps"] = 1
+        problems = module.certification_errors(report, ("bid", "ask"))
+        self.assertTrue(any("do not match exactly" in item for item in problems))
+
+
+if __name__ == "__main__":
+    unittest.main()
