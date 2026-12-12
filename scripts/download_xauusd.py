@@ -43,6 +43,8 @@ OHLC = ["open", "high", "low", "close"]
 
 MIN_VALID_BYTES = 200
 MIN_FULL_MONTH_ROWS = 10_000  # Reject short test samples masquerading as a full month
+MIN_NEW_DOWNLOAD_SESSION_COVERAGE = 0.995
+MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES = 10
 STATUS_OK = "DOWNLOADED"
 STATUS_REUSED = "REUSED_EXISTING"
 STATUS_NO_DATA = "NO_DATA"
@@ -137,6 +139,60 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
         return False, f"cannot parse CSV: {exc}"
 
 
+def audit_expected_session_coverage(observed_index: pd.DatetimeIndex, start_utc, end_utc) -> dict:
+    """Measure expected-open M1 coverage for a newly downloaded UTC date window."""
+    expected = session_open_minute_series(pd.Timestamp(start_utc), pd.Timestamp(end_utc))
+    expected_index = expected.index[expected.astype(bool)]
+    observed = pd.DatetimeIndex(observed_index)
+    if observed.tz is None:
+        raise ValueError("observed timestamps must be timezone-aware")
+    observed = observed.tz_convert("UTC")
+    missing = expected_index.difference(observed)
+    runs = []
+    if len(missing):
+        groups = missing.to_series().diff().ne(pd.Timedelta(minutes=1)).cumsum()
+        for _group, values in missing.to_series().groupby(groups):
+            run = values.index
+            runs.append({"start_utc": run[0].isoformat(),
+                         "end_exclusive_utc": (run[-1] + pd.Timedelta(minutes=1)).isoformat(),
+                         "missing_minutes": int(len(run))})
+    expected_count = int(len(expected_index))
+    missing_count = int(len(missing))
+    return {
+        "expected_open_m1_minutes": expected_count,
+        "observed_expected_open_m1_minutes": expected_count - missing_count,
+        "missing_expected_open_m1_minutes": missing_count,
+        "coverage_ratio": (expected_count - missing_count) / expected_count if expected_count else 0.0,
+        "longest_missing_run_minutes": max((x["missing_minutes"] for x in runs), default=0),
+        "missing_runs": runs,
+    }
+
+
+def validate_new_download(path: Path, min_rows: int | None = None) -> tuple[bool, str]:
+    """Apply structural checks plus session coverage before accepting a new provider response."""
+    valid, detail = validate_csv_file(path, min_rows=min_rows)
+    if not valid:
+        return False, detail
+    match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", path.name)
+    if not match:
+        return False, "cannot derive exact [from,to) window for session coverage check"
+    start, end = (pd.Timestamp(date.fromisoformat(x), tz="UTC") for x in match.groups())
+    raw = pd.read_csv(path, usecols=["timestamp"])
+    timestamps = pd.to_datetime(pd.to_numeric(raw["timestamp"], errors="raise"), unit="ms", utc=True)
+    coverage = audit_expected_session_coverage(timestamps, start, end)
+    if coverage["coverage_ratio"] < MIN_NEW_DOWNLOAD_SESSION_COVERAGE:
+        detail = "expected-session coverage {:.6%} below {:.2%}; {} missing minutes".format(
+            coverage["coverage_ratio"], MIN_NEW_DOWNLOAD_SESSION_COVERAGE,
+            coverage["missing_expected_open_m1_minutes"])
+        return False, detail
+    if coverage["longest_missing_run_minutes"] > MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES:
+        detail = "longest expected-open gap {} minutes exceeds {}; gaps={}".format(
+            coverage["longest_missing_run_minutes"], MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES,
+            coverage["missing_runs"][:5])
+        return False, detail
+    return True, "{}; session_coverage={:.6%}; missing_expected_open_minutes={}".format(
+        detail, coverage["coverage_ratio"], coverage["missing_expected_open_m1_minutes"])
+
 def is_valid_file(path: Path) -> bool:
     return validate_csv_file(path)[0]
 
@@ -161,7 +217,7 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
         if result.stdout:
             logging.info(result.stdout[-2000:])
         csv_outputs = sorted(workdir.glob("*.csv"))
-        produced = [p for p in csv_outputs if is_valid_file(p)]
+        produced = [p for p in csv_outputs if validate_new_download(p)[0]]
         # Never accept a partial or malformed CSV from a failed CLI process.
         if produced and result.returncode == 0:
             if len(produced) != 1 or len(csv_outputs) != 1:
@@ -192,7 +248,8 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
         if csv_outputs and result.returncode != 0:
             detail = f"CLI exited {result.returncode} after producing a partial CSV or invalid CSV; discarded. {detail}"
         elif csv_outputs and not produced:
-            detail = f"CLI produced a CSV that failed full-file validation; discarded. {detail}"
+            failures = [validate_new_download(p)[1] for p in csv_outputs]
+            detail = f"CLI produced a CSV that failed full-file/session-coverage validation; discarded. {failures[:3]}. {detail}"
         return STATUS_FAILED, detail[-500:]
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
