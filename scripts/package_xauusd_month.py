@@ -177,16 +177,16 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "zero_volume_nonflat_rows": int(zero_volume_nonflat.sum()),
         "volume_semantics_status": "UNRESOLVED" if zero_volume_nonflat.any() else "NO_NONFLAT_ZERO_VOLUME_ROWS",
         "session_model_status": (
-            "UNVERIFIED_PRE_LAUNCH" if month_end <= date(2011, 4, 8)
-            else "PARTIALLY_UNVERIFIED_PRE_LAUNCH" if month_start < date(2011, 4, 8)
+            "UNVERIFIED_PRE_LAUNCH" if month_end <= GOLD_LIVE_LAUNCH_UTC.date()
+            else "PARTIALLY_UNVERIFIED_PRE_LAUNCH" if month_start < GOLD_LIVE_LAUNCH_UTC.date()
             else "KNOWN_LIVE_PRODUCT"
         ),
         "prelaunch_rows_unverified": prelaunch_rows_unverified,
         "price_only_research_eligible": (
-            month_start >= date(2011, 4, 8) and len(missing_open) == 0
+            month_start >= GOLD_LIVE_LAUNCH_UTC.date() and len(missing_open) == 0
         ),
         "volume_dependent_research_eligible": (
-            month_start >= date(2011, 4, 8) and len(missing_open) == 0
+            month_start >= GOLD_LIVE_LAUNCH_UTC.date() and len(missing_open) == 0
             and not zero_volume_nonflat.any()
         ),
         "expected_open_minutes": int(len(expected_open)),
