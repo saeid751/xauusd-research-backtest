@@ -74,6 +74,7 @@ Review `xauusd_timeframe_build_manifest.json`. Required final conditions:
 - `unclassified_expected_open_m1_gap_minutes_total == 0`;
 - `unclassified_expected_open_m1_gap_minutes_by_side.BID == 0` and ASK == 0;
 - `missing_source_files == []`, `errors == []`, and all 283 BID/ASK month pairs pass;
+- BID and ASK timestamp indexes match exactly (zero BID-only and zero ASK-only rows); one unmatched timestamp blocks monthly publishing and strict archive certification;
 - all seven timeframes exist for both sides, BID/ASK indexes match, all Parquet files read back and hashes match;
 - no complete bar has unequal source/expected M1 counts or invalid OHLCV;
 - incomplete archive-edge bins remain flagged and are excluded by `load_complete_bars`; no internal expected-open source gap remains;
@@ -81,7 +82,7 @@ Review `xauusd_timeframe_build_manifest.json`. Required final conditions:
 
 ## Step 5 — future extraction guard
 
-The canonical downloader must run a DST-aware expected-session coverage check on every newly downloaded CSV before accepting or publishing it: at least 99.5% expected-open M1 coverage and no missing expected-open run longer than 10 minutes. This strict gate applies to new downloads only; schema-valid existing raw files must be reused without network access and separately audited. If the new file fails, mark the month FAILED and do not publish it.
+The canonical downloader must run a DST-aware expected-session coverage check on every newly downloaded CSV before accepting or publishing it: at least 99.5% expected-open M1 coverage and no missing expected-open run longer than 10 minutes. The monthly packager and strict existing-data validator must require exact BID/ASK timestamp parity. These checks apply to new downloads/publishing; schema-valid existing raw files must be reused without network access and separately audited. If a new file fails, mark the month FAILED and do not publish it.
 
 ## Reporting
 
