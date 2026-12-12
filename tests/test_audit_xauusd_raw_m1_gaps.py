@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import hashlib
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -52,6 +54,34 @@ class RawM1GapAuditTests(unittest.TestCase):
             self.assertEqual(bid["missing_expected_open_m1_minutes"], 1)
             self.assertEqual(bid["missing_expected_open_runs"][0]["classification"],
                              "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP")
+
+    def test_optional_manifest_verification_checks_hash_size_rows_and_bounds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_month(root)
+            bundle = {"month": "2025-03"}
+            for side in ("BID", "ASK"):
+                path = root / f"XAUUSD_2025-03_M1_{side}.csv"
+                frame = pd.read_csv(path)
+                timestamps = pd.to_datetime(frame["timestamp"], unit="ms", utc=True)
+                key = side.lower()
+                bundle[f"{key}_file"] = path.name
+                bundle[f"{key}_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+                bundle[f"{key}_size"] = path.stat().st_size
+                bundle[f"{key}_rows"] = len(frame)
+                bundle[f"{key}_first"] = timestamps.min().isoformat()
+                bundle[f"{key}_last"] = timestamps.max().isoformat()
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps({"total_months": 1, "bundles": [bundle]}), encoding="utf-8")
+            result = audit(root, "2025-03", "2025-04", manifest_path)
+            self.assertEqual(result["manifest_verification"]["enabled"], True)
+            self.assertEqual(result["file_integrity_failures"], [])
+            self.assertEqual(result["months"][0]["sides"]["BID"]["manifest_verification"]["verified"], True)
+            bundle["bid_sha256"] = "0" * 64
+            manifest_path.write_text(json.dumps({"total_months": 1, "bundles": [bundle]}), encoding="utf-8")
+            blocked = audit(root, "2025-03", "2025-04", manifest_path)
+            self.assertEqual(blocked["archive_source_audit_status"], "BLOCKED")
+            self.assertEqual(len(blocked["file_integrity_failures"]), 1)
 
     def test_side_only_missing_minute_is_reported_as_bid_ask_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
