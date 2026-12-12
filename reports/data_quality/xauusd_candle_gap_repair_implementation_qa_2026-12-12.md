@@ -335,3 +335,41 @@ Private notebook URL: https://www.kaggle.com/code/kbpl751/xauusd-dukascopy-sourc
 Result: **NO INDEPENDENT SOURCE DATA RECOVERED OR VERIFIED YET.** No raw archive file was modified, overwritten, deleted, or synthesized. No public notebook or dataset was created. The three approved date windows remain the only authorized source-comparison scope; do not broaden the download.
 
 Next technical requirement: restore read access to this private Kaggle kernel (or use an already-authorized execution path with both network access to Dukascopy and readable run outputs), then verify HTTP status, raw-file SHA-256, BI5 decoding, timestamp convention, and exact BID/ASK OHLC parity for the approved windows.
+
+
+## 11. Correction: Kaggle 403 was a non-canonical slug, not a permission denial
+
+The SaveKernel response had normalized the requested slug to:
+`kbpl751/xauusd-dukascopy-source-crosscheck-2026-12-12`
+(the hyphenated date). Earlier status/output requests incorrectly used the unnormalized slug without date hyphens, which produced the 403. The canonical slug was queried afterward and succeeded:
+- `GetKernelSessionStatus`: HTTP 200, status `COMPLETE`.
+- `ListKernelSessionOutput`: HTTP 200.
+- Report artifact downloaded and parsed successfully (3,738 bytes).
+
+The completed report confirms:
+- All six bounded BID/ASK daily M1 requests (three dates × two sides) failed before HTTP response because Kaggle could not resolve `datafeed.dukascopy.com`.
+- `raw_files=[]`; zero provider bytes were downloaded.
+- No source OHLC comparison was possible.
+
+Therefore the previous statement that Kaggle denied `kernels.get` permission is withdrawn. The actual blocker is DNS/network resolution from the Kaggle kernel, not Kaggle read permission. The private kernel is complete and its report is retrievable.
+
+## 12. Current-head isolated regression evidence
+
+Application code at PR head `e81dca180e5df9a9617baed7bf72f50d82c8f6ce` was synchronized into the isolated Deepnote candidate; subsequent changes before current PR head `edabc5db1d931fb71b4dc5bc7996ebf13b777a0e` were test/requirements/report-only. The candidate also synchronized the updated tests:
+- The stale timeframe-reader test was changed to assert preservation of a valid zero-volume/non-flat OHLC row.
+- The calendar-evidence tests were converted from pytest-style functions to stdlib `unittest`, matching the repository workflow's `python -m unittest discover` runner and avoiding an undeclared pytest dependency.
+- `requests>=2.31,<3` was added to `requirements.txt` because the Kaggle REST uploader imports `requests`.
+
+Compile check passed. Current candidate test results:
+- `test_audit_xauusd_raw_m1_gaps.py`: 13/13 PASS.
+- `test_build_xauusd_timeframes_flat.py`: 11/11 PASS.
+- `test_extraction_logic.py`: 24/24 PASS.
+- `test_diagnose_xauusd_zero_volume_nonflat.py`: 2/2 PASS.
+- `test_market_sessions.py`: 24/24 PASS.
+- `test_validate_existing_data.py`: 6/6 PASS.
+- `test_xauusd_m1_calendar_evidence.py`: 12/12 PASS.
+- Subtotal: **92 tests PASS** across these seven modules.
+
+The `test_month_package.py` module did not finish within a 120-second per-file limit in the first isolated batch. A separate rerun with a 300-second limit was submitted and is pending at the time of this update; no pass/fail result is claimed for that module yet.
+
+GitHub Actions on commit `edabc5db1d931fb71b4dc5bc7996ebf13b777a0e` still reports failure. The connector returns no job steps or logs, so the remaining CI failure cause is not established. Do not claim CI green or final PR approval.
