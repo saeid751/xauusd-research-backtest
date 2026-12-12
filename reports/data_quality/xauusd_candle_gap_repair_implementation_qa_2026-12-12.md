@@ -229,3 +229,16 @@ Accordingly, the 4,952 figure must be labelled **missing under the current sessi
 Dukascopy's published general trading-hours page currently states that most instruments open Sunday at 21:00 GMT in summer / 22:00 GMT in winter, close Friday at the same times, and lists XAU/USD's daily break as 21:00-22:00 in summer / 22:00-23:00 in winter. It also notes special US-national-holiday hours for precious metals. Source: https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link/
 
 This supports the current regular weekly/daily session structure, but the page does **not** establish that the exact same schedule applied throughout 2003-2005. Therefore it cannot by itself explain or certify the early-archive Sunday/Friday gaps. Obtain dated historical schedules or provider confirmation before revising the 2003-2005 expected-open calendar.
+
+
+## 9. Provider history-regime caveat (important)
+
+Dukascopy's own company-news archive states that it launched Gold (XAU/USD) for live trading accounts on **2011-04-08**, with summer trading hours 22:00 GMT Sunday to 21:00 GMT Friday and a daily 21:00-22:00 GMT settlement interruption. Source: https://www.dukascopy.com/swiss/english/about/ournews/-dbl194921
+
+The historical M1 archive begins on 2003-05-05, almost eight years before that live-trading launch. Therefore current/live Dukascopy XAUUSD trading-hours documentation cannot be assumed to describe the 2003-2010 historical series. The 3,918 expected-open gaps found by the current session model in 2003-2005 (79.1% of the 4,952 total) may reflect a historical source/session regime mismatch rather than missing candles; this remains a hypothesis until Dukascopy confirms the provenance and historical session hours for pre-launch data.
+
+The archive must be segmented into at least two provenance regimes for QA:
+- 2003-05 through 2011-04: pre-live-launch historical series; require explicit source/provenance and historical session evidence.
+- 2011-04 onward: live XAU/USD product era; apply the dated trading-hours evidence appropriate to each period, including later changes and holidays.
+
+Do not infer that the pre-2011 rows are invalid, nor that their gaps are provider omissions, from current live trading hours alone.
