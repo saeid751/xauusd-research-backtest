@@ -1,6 +1,7 @@
 """UTC XAU/USD session model with dated Dukascopy provider exceptions.
 
-The documented live-product regular hours apply from 2011-04-08 onward:
+The documented live-product regular hours are applied from the first full
+scheduled session after the 2011-04-08 launch date (2011-04-10 22:00 UTC):
 Sunday 18:00 through Friday 17:00 America/New_York, with a weekday
 17:00-18:00 maintenance break. No generic US-holiday or Good-Friday proxy is
 applied; only dated instrument-specific provider closures are excluded.
@@ -18,7 +19,8 @@ import pandas as pd
 NEW_YORK = ZoneInfo("America/New_York")
 UTC = ZoneInfo("UTC")
 CALENDAR_DIR = Path(__file__).resolve().parent / "data" / "calendar"
-GOLD_LIVE_LAUNCH_UTC = pd.Timestamp("2011-04-08T00:00:00Z")
+# Conservative first full scheduled session after Dukascopy's 2011-04-08 live launch date.
+GOLD_LIVE_LAUNCH_UTC = pd.Timestamp("2011-04-10T22:00:00Z")
 
 
 def _nth_weekday(year: int, month: int, weekday: int, occurrence: int) -> date:
@@ -342,7 +344,7 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
     """Modeled live-product session M1 slots over [start_utc, end_utc).
 
     The current XAU/USD live-product session regime is documented from
-    GOLD_LIVE_LAUNCH_UTC onward only. Call session_model_known_mask() before
+    the first full session after the 2011-04-08 live launch date onward only. Call session_model_known_mask() before
     treating pre-launch slots as verified trading-session expectations.
     """
     start, end = pd.Timestamp(start_utc), pd.Timestamp(end_utc)
