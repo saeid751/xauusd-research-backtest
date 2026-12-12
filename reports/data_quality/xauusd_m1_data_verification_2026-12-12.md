@@ -1,3 +1,8 @@
+> **SUPERSEDED — NOT A CURRENT BACKTEST-CERTIFICATION RESULT (2026-12-12).**  
+> This report reflects an earlier session-calendar and gap-classification model. Its “13/13 PASS” and “0 unexplained gaps” verdict must not be used as current archive approval. The later PR #23 full-history Kaggle audit (v5/v6) found **4,952 expected-open missing M1 minutes per side** across 283 months and retained the archive status **BLOCKED**; v6 also predates the current volume-semantics policy, so a current-policy full-history v7 audit is still required. Use [the current PR #23 QA report](xauusd_candle_gap_repair_implementation_qa_2026-12-12.md) as the controlling status record. Raw data was not changed by this documentation correction.
+
+---
+
 # XAUUSD M1 archive - data verification report
 
 Date: 2026-12-12 (UTC)
