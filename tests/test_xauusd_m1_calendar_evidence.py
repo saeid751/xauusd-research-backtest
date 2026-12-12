@@ -57,7 +57,7 @@ class CalendarEvidenceTests(unittest.TestCase):
             evidence=[],
         )
         self.assertEqual(gap["status"], "REGULAR_SCHEDULE_CLOSED")
-        self.assertIn("US-national-holiday fallback", gap["note"])
+        self.assertIn("US-national-holiday fallback", gap["evidence_note"])
 
     def test_weekend_gap_without_expected_open_minutes_is_regular_schedule_closed(self) -> None:
         start = pd.Timestamp("2015-06-05T21:00:00Z")
