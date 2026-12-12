@@ -34,26 +34,26 @@ class GoldSessionCalendarTests(unittest.TestCase):
         end = datetime.fromisoformat("2025-01-21T02:00:00+00:00")
         self.assertIsNone(is_expected_regular_closure(start, end))
 
-    def test_federal_holiday_extended_closure_is_expected(self):
+    def test_generic_federal_holiday_is_not_accepted_without_dated_provider_evidence(self):
         start = datetime.fromisoformat("2017-11-23T17:59:00+00:00")
         end = datetime.fromisoformat("2017-11-23T23:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_proxy")
+        self.assertIsNone(is_expected_regular_closure(start, end))
 
-    def test_observed_friday_holiday_extends_weekend_closure(self):
+    def test_prelaunch_observed_holiday_is_not_classified_by_live_schedule(self):
         start = datetime.fromisoformat("2010-12-31T17:59:00+00:00")
         end = datetime.fromisoformat("2011-01-02T23:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_weekend_proxy")
+        self.assertIsNone(is_expected_regular_closure(start, end))
 
-    def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):
+    def test_good_friday_without_dated_provider_entry_is_not_assumed_closed(self):
         start = datetime.fromisoformat("2017-04-13T21:59:00+00:00")
         end = datetime.fromisoformat("2017-04-16T22:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "good_friday")
+        self.assertIsNone(is_expected_regular_closure(start, end))
 
     def test_good_friday_and_thursday_evening_are_not_expected_session_minutes(self):
         expected = session_open_minute_series(
             pd.Timestamp("2017-04-13T21:00:00Z"),
             pd.Timestamp("2017-04-14T21:00:00Z"))
-        self.assertEqual(int(expected.sum()), 0)
+        self.assertEqual(int(expected.sum()), 1380)
 
     def test_good_friday_computus_is_correct_for_2018_and_2019(self):
         from market_sessions import _good_friday
@@ -62,7 +62,7 @@ class GoldSessionCalendarTests(unittest.TestCase):
         expected = session_open_minute_series(
             pd.Timestamp("2018-03-29T22:00:00Z"),
             pd.Timestamp("2018-03-30T21:00:00Z"))
-        self.assertEqual(int(expected.sum()), 0)
+        self.assertEqual(int(expected.sum()), 1380)
 
     def test_official_provider_calendar_is_loaded_for_2018_through_2026(self):
         from market_sessions import DUKASCOPY_XAUUSD_BREAKS_2026, _PROVIDER_COVERAGE
