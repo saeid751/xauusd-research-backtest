@@ -52,3 +52,39 @@ For commit `04abb0f...`, the Python 3.11 and 3.12 jobs both show failure within 
 
 ## Next required step
 Run the read-only raw-history/calendar audit inside a Kaggle Notebook with the existing private dataset attached, then reconcile every research-window post-launch gap and verify the resulting reports. Until that is complete, PR #23 remains NOT APPROVED for backtesting.
+
+
+## Execution checkpoint addendum (2026-12-13, UTC)
+
+### Exact source revision staged for Kaggle
+- The source revision used for the fresh Kaggle audit is PR code head `b7979399dd2d75d886fb7454faba4f23ea43323f`.
+- Seven required Python/calendar source files were compared byte-for-byte between the isolated Deepnote project and the PR branch before packaging.
+- Their Git blob SHA-1 values were embedded in the Kaggle notebook bootstrap so the mounted execution can reject any source mismatch before reading the archive.
+- No raw archive files were copied out of Kaggle or modified.
+
+### Kaggle execution
+- Existing private kernel: [XAUUSD Raw M1 Expected-Open Gap Audit 2003-2026](https://www.kaggle.com/code/kbpl751/xauusd-raw-m1-expected-open-gap-audit-2003-2026).
+- Existing private Dataset source: `kbpl751/xauusd-historical-archive-20261210`.
+- Existing kernel version 12 was inspected read-only and was stale relative to PR head `b7979399...`.
+- Version 13 was accepted by Kaggle but failed at the bootstrap Git-blob check because the NUL-byte escape in the generated source was over-escaped. This was an orchestration-script defect, not an archive/data failure.
+- The escape was corrected and Kaggle accepted version 14 (HTTP 200; no invalid Dataset sources). The request explicitly set `isPrivate=true`, `enableGpu=false`, and `enableInternet=false`, and attached the existing Dataset.
+- Last confirmed status check for version 14: `RUNNING` at 2026-12-12 23:56:30 UTC. At that check, Kaggle had not yet published logs or output files. Therefore **no raw-audit or MTF result is claimed in this checkpoint**.
+- Subsequent status polling through the Deepnote connector returned a rate-limit error. No further Deepnote run was started after that error. The Kaggle job was last observed running; its final state remains unverified until polling can resume.
+
+### GitHub Actions runner allocation
+- Workflow run: `49041463110`, current source head `b7979399...`.
+- The first attempt failed in approximately two seconds. Both matrix jobs had `runner_id=0`, empty `runner_name`, and `steps=[]`; log retrieval returned `404 BlobNotFound`.
+- One retry of the failed jobs was performed. Attempt 2 failed with the same pre-runner pattern: job IDs `150852766707` and `150852767007`, both with `runner_id=0`, empty runner names, and no steps.
+- Workflow source uses the standard `ubuntu-latest` hosted runner. These observations do not establish a Python test failure; no test step ran.
+- GitHub's official billing documentation states that private-repository hosted-runner usage draws from the account's included compute usage and that usage is blocked after the included amount is exhausted if there is no valid payment method. Account usage and billing restrictions are not exposed through the connected GitHub tools, so this is a possible cause, not a confirmed diagnosis:
+  - https://docs.github.com/en/actions/concepts/billing-and-usage
+  - https://docs.github.com/en/billing/concepts/product-billing/github-actions
+- The public GitHub Status history did not show an Actions incident matching the 2026-12-12 23:40-23:55 UTC run window. This does not rule out an account- or repository-specific restriction.
+
+### Current gate
+- Kaggle version 14: running at last verified check; final audit output not yet available.
+- Full raw M1 audit: pending.
+- Dated calendar evidence audit: pending.
+- New isolated MTF rebuild and Parquet hash verification: conditional on the raw/calendar research-window gates passing; not yet confirmed.
+- Backtest data certification: **NOT APPROVED**.
+- PR #23 remains open and draft. No merge to `main` was performed.
