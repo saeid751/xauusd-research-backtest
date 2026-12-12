@@ -458,8 +458,8 @@ Dukascopy's official company-news archive states that Gold (XAU/USD) was launche
 
 The earlier calendar code applied the current live schedule to the pre-launch 2003-2011 historical series. That was not supported by the provider evidence. The following code changes are now on the PR branch:
 
-1. `market_sessions.py`: exposes the live-session model coverage boundary and separate regular-hours calendar; generic US-federal-holiday and Good-Friday proxies no longer remove expected-open minutes or classify closures. Pre-launch weekly/daily closures are not treated as verified.
-2. `scripts/audit_xauusd_m1_calendar_evidence.py`: clips expected-open gap calculations to the documented live-product regime, classifies routine weekly/daily closures separately, requires dated provider evidence for holiday/early-close intervals, and reports pre-launch gaps as `UNVERIFIED_PRE_LAUNCH_SESSION_REGIME`.
+1. `market_sessions.py`: exposes the live-session model coverage boundary and separate regular-hours calendar; the official XAU/USD US-national-holiday closure is applied as a fallback only outside exact provider-calendar coverage, while exact provider entries supersede it. The unsupported generic Good-Friday proxy remains removed. Pre-launch weekly/daily closures are not treated as verified.
+2. `scripts/audit_xauusd_m1_calendar_evidence.py`: clips expected-open gap calculations to the documented live-product regime, classifies routine weekly/daily and official US-national-holiday closures separately, requires dated provider evidence for other early-close intervals, and reports pre-launch gaps as `UNVERIFIED_PRE_LAUNCH_SESSION_REGIME`.
 3. `scripts/audit_xauusd_raw_m1_gaps.py`: reports pre-launch session status separately and does not apply the live-product expected-open calendar before 2011-04-08.
 4. `scripts/build_xauusd_timeframes_flat.py`: marks pre-launch bars `UNVERIFIED_PRE_LAUNCH`, never marks them complete, blocks full-history archive certification while the pre-launch session regime remains unresolved, and requires the session-status field in the complete-bar loader.
 5. `scripts/package_xauusd_month.py`: removes the old 99.5% / 10-minute hard rejection gate; preserves valid zero-volume/non-flat OHLC with unresolved volume flags; treats pre-launch rows as unverified rather than out-of-session; separates raw-bundle integrity from research eligibility; verifies exact BID/ASK timestamp parity; and uses no-clobber bundle/restore publication.
@@ -476,7 +476,7 @@ The earlier calendar code applied the current live schedule to the pre-launch 20
 
 1. Run the five targeted test modules and full unit suite on the exact PR head.
 2. Run the read-only full-history audit on the existing Kaggle archive; compare manifest hashes and exact BID/ASK parity.
-3. Classify every post-2011 regular-hours gap using dated provider evidence or independent tick/source evidence. No generic holiday proxy may be used.
+3. Classify every post-2011 regular-hours gap using the documented weekly/daily schedule, the official US-national-holiday rule outside exact provider-calendar coverage, or dated provider/tick evidence. Do not infer Good-Friday or other special closures without dated evidence.
 4. Obtain source/provenance and historical session evidence for the 2003-2011 archive regime. Until then, those bars remain excluded from complete-bar backtests.
 5. Independently resolve the 17 July 2015 zero-volume/non-flat rows before volume-dependent research; price-only eligibility remains conditional on time-gap certification.
 6. Rebuild derived MTF outputs to a new, separate destination only after the archive audit passes. Do not overwrite raw or existing derived outputs.
@@ -489,3 +489,18 @@ The earlier calendar code applied the current live schedule to the pre-launch 20
 - Dukascopy's January 2011 e-FOREX article announced spot-gold trading starting January 2011 and described Sunday-Friday 24-hour availability. The later company-news notice dated 2011-04-08 states that Gold (XAU/USD) was launched for live trading accounts and gives the summer schedule. These are distinct announcement/live-account milestones.
 - Dukascopy's Q2 2015 Quarterly Report includes an XAU/USD weekly chart spanning approximately 2008-2015 (PDF page 29). This is evidence that Dukascopy published pre-live-launch historical prices at least back to 2008.
 - Neither document establishes the minute-level source provenance, trading calendar, maintenance windows, or session schedule for the project's 2003-2011 M1 archive. Therefore, the 2011-04-10 22:00 UTC boundary is the conservative start of the documented live-product session model, **not** a claim that no earlier XAU/USD history exists. Pre-live M1 bars remain unverified pending historical feed/session evidence.
+
+
+### Correction to the 2026-12-13 holiday-calendar change
+
+A further check of Dukascopy's official Trading Hours page found an explicit XAU/USD footnote: on US national holidays, the instrument is not tradable from 17:00-21:00 GMT during summer time and 18:00-22:00 GMT during winter time. This is provider-published schedule evidence, so the earlier blanket removal of the US-national-holiday fallback was too strict.
+
+The calendar has therefore been corrected again:
+- Restore the 13:00-17:00 New York US-national-holiday closure fallback only outside exact provider-calendar coverage.
+- Keep exact provider-calendar entries authoritative within their coverage windows.
+- Keep Columbus Day and Veterans Day excluded from the major-market holiday set, consistent with the existing regression tests.
+- Keep the generic Good-Friday closure removed; Good Friday requires a dated provider entry.
+- Apply the same holiday rule in the expected-open calendar, gap classification, and out-of-session validation.
+
+Official source: https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link/ (Trading Hours, XAU/USD footnote).
+The refreshed regression suite and full-history audit must be rerun after this correction. No previous gap-count result is final.
