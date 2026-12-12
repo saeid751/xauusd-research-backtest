@@ -104,3 +104,8 @@ Commit code/tests/docs on this branch. Report exact test counts, audit output pa
 - Monthly packaging now preserves geometrically valid zero-volume/non-flat OHLC and records unresolved volume semantics. Expected-open coverage and longest-gap values are diagnostics, not raw-bundle rejection gates. Bundle integrity is independent from price-only and volume-dependent research eligibility.
 - Bundle verification now requires exact BID/ASK timestamp parity; no 99.99% tolerance. Bundle creation and raw restore use no-clobber publication.
 - Do not run full-history Kaggle audit or MTF rebuild against existing data until the exact current source files are staged in a read-only execution. Never overwrite the canonical raw archive.
+
+
+### Historical-price evidence nuance
+
+Dukascopy's Q2 2015 quarterly report contains an XAU/USD weekly chart spanning approximately 2008-2015. This proves that Dukascopy published pre-live-launch historical gold prices by 2015; it does **not** prove the provenance or session calendar of this project's pre-2011 M1 rows. Therefore, 2011-04-10 22:00 UTC is only the conservative start of the documented live-product session model, not the beginning of all usable XAU/USD price history. Keep pre-launch M1 bars unverified until their source and historical session rules are established.
