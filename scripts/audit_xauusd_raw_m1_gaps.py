@@ -202,9 +202,13 @@ def audit(source_dir: Path, start_month: str, end_month_exclusive: str, manifest
         and not report.get("candle_quality_failures")
         and not report.get("read_failures") else "BLOCKED"
     )
-    report["price_only_research_status"] = report["archive_source_audit_status"]
+    report["price_only_research_status"] = (
+        "BLOCKED_UNVERIFIED_PRE_LAUNCH_SESSION_REGIME"
+        if report["pre_launch_session_regime_status"] == "UNVERIFIED"
+        else report["archive_source_audit_status"]
+    )
     report["volume_dependent_research_status"] = (
-        "BLOCKED" if report["archive_source_audit_status"] != "PASS"
+        "BLOCKED" if report["price_only_research_status"] != "PASS"
         or report["volume_semantics_status"] == "UNRESOLVED" else "PASS"
     )
     return report
