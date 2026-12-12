@@ -93,6 +93,20 @@ class GoldSessionCalendarTests(unittest.TestCase):
             pd.Timestamp("2017-11-26T23:00:00Z"))
         self.assertEqual(int(expected.sum()), 0)
 
+    def test_archive_derived_2013_thanksgiving_friday_early_close(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2013-11-29T18:43:00Z"),
+            pd.Timestamp("2013-12-01T23:01:00Z"))
+        self.assertEqual(int(expected.loc["2013-11-29T18:43:00Z":"2013-12-01T22:59:00Z"].sum()), 0)
+        self.assertEqual(int(expected.loc["2013-12-01T23:00:00Z"]), 1)
+
+    def test_archive_derived_2014_christmas_eve_early_close(self):
+        expected = session_open_minute_series(
+            pd.Timestamp("2014-12-24T18:45:00Z"),
+            pd.Timestamp("2014-12-25T23:01:00Z"))
+        self.assertEqual(int(expected.loc["2014-12-24T18:45:00Z":"2014-12-25T22:59:00Z"].sum()), 0)
+        self.assertEqual(int(expected.loc["2014-12-25T23:00:00Z"]), 1)
+
     def test_only_exact_documented_close_boundary_timestamps_are_flagged(self):
         from market_sessions import is_provider_break_start_timestamp, is_us_holiday_close_boundary
         self.assertTrue(is_us_holiday_close_boundary(pd.Timestamp("2017-05-29T17:00:00Z")))
