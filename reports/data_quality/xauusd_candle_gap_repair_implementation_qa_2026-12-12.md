@@ -395,3 +395,14 @@ This establishes that the Kaggle execution environment currently has no usable o
 After aligning the stale M1-reader test, converting the calendar-evidence tests to stdlib `unittest`, and declaring the `requests` dependency, the PR workflow was rerun. The latest rerun still concluded failure after approximately four seconds. GitHub returned no runner name, job steps, or logs (`steps=null`, `logs_url=null`). This is insufficient to attribute the failure to application code or tests; CI remains **RED / cause unverified**, not green.
 
 The current PR head after these report updates is report-only beyond application/test/dependency commit `edabc5db1d931fb71b4dc5bc7996ebf13b777a0e`. No application-code changes were made after the 101-test candidate snapshot. PR #23 remains open, Draft, and unmerged.
+
+
+## 15. Existing full-archive audit v6 reconciliation
+
+The existing private Kaggle full-archive audit notebook `xauusd-raw-m1-expected-open-gap-audit-2003-2026` has both v5 and v6 output reports available. A normalized JSON comparison (excluding only version-specific working-directory strings) returned **zero differences**:
+- Both reports: 1,117,706 bytes.
+- Both cover 283 months / 566 raw M1 BID+ASK files.
+- Both status: BLOCKED.
+- Both expected-open missing minutes: BID 4,952; ASK 4,952.
+
+Important boundary: the embedded source snapshot used by audit v6 predates the current zero-volume/non-flat policy change; it does not contain the current `volume_semantics_status` classification. The v5/v6 equality confirms the raw archive/gap findings, but does not constitute a full rerun of the current code against all 566 files. The current code policy is covered by the 101 isolated tests only. A new full-archive v7 audit has not been run.
