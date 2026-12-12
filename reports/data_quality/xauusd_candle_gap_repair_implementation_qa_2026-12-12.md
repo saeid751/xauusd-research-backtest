@@ -153,3 +153,63 @@ This section records changes made after the original QA report. It does not repl
 - The diagnostic output writer was re-read after the first commit and corrected to emit an actual newline terminator in JSON files (rather than a literal backslash-n sequence).
 - The latest PR head is `5b2db58d0b58a68a91c4ff70ed66fb35923857e5`. No workflow run or combined status is currently visible for this exact head. The failed/retried run above was on the preceding code head `56431b24add7d05b51b68c181fde314ee77b0d35`; its logs remain unavailable.
 - Therefore all code changes remain **NOT TEST-VERIFIED**. The GitHub Actions failure is not diagnosed. A clean local/hosted test run with accessible output is still required before the PR can be approved.
+
+
+## Second follow-up — review corrections, retry preservation, and isolated test evidence (2026-12-12)
+
+This addendum supersedes the earlier statement that all code changes were not test-verified. It records exactly which source snapshot was exercised and which checks remain blocked.
+
+### Additional source findings and changes
+
+- The quarantine helper previously did not catch failure to create the quarantine directory itself. It now returns an explicit quarantine error; the caller retains that attempt's staging directory.
+- A more serious retry issue was found: the next attempt previously deleted the deterministic staging directory, which could erase evidence intentionally retained after a quarantine failure. Every download attempt now uses a unique staging directory. A later retry cannot delete a prior attempt's retained staging evidence.
+- The diagnostic implementation was narrower than an earlier review claimed. Before this follow-up it compared BID/ASK timestamps only; it did not calculate per-field OHLC quote-side comparisons or provide a root-cause assessment. It now:
+  - compares timestamp parity and matched-row counts;
+  - reports per-field ASK-minus-BID OHLC spread counts and min/median/max;
+  - reports root-cause status as `BLOCKED`, with verdict `UNKNOWN` or `UNKNOWN_WITH_PATTERN`;
+  - explicitly states that BID/ASK candle files alone cannot establish source root cause and independent provider/provenance or upstream tick evidence is required.
+- The current diagnostic remains read-only and explicitly non-certifying. The historical July 2015 JSON in this PR has **not** been regenerated from the real archive; it remains an older schema-1 report. No claim is made that the new report has been run against the real July 2015 CSVs.
+
+### Additional regression coverage
+
+The tracked PR test files now cover:
+- read failure in the second month with manifest verification, proving no stale state leaks from a prior month;
+- existing invalid canonical file with `force_download=True`, proving bytes/hash/mtime are unchanged and no quarantine directory is created;
+- CLI failure with no CSV output, recorded as `FAILED` (the current downloader does not define an `ERROR_NO_OUTPUT` status);
+- quarantine-directory creation failure, proving staging remains;
+- a later retry after quarantine failure, proving prior staging evidence survives;
+- BID/ASK OHLC comparison and an explicitly unresolved root-cause verdict.
+
+`tests/test_patches.py`, `tests/test_download_xauusd_preservation.py`, and `tests/test_download_xauusd_resume.py` are not present on the PR branch. The local-workspace claim that they exist elsewhere was not independently verified. Equivalent targeted coverage for the changes above is now in the tracked PR test modules; there is no need to add a duplicate `test_patches.py` solely to reproduce a local-only filename.
+
+### Isolated test execution
+
+- Exact tested code head: `49ac9e73416f089b5ef7d82bc9d05dcb12959e7b`.
+- Environment: existing Deepnote project runtime, Python `3.13.18`.
+- Command: `python -m unittest discover -s qa/pr23_candidate/tests -p 'test_*.py' -v`.
+- Result: **37 tests run, 37 passed, 0 failures, 0 errors** (97.944 seconds).
+- Scope: isolated copies of PR source/tests and temporary test fixtures only. No Kaggle API/data download, no raw archive access, and no real archive mutation.
+- Python 3.11 and 3.12 executables are not installed in this Deepnote project. This test result therefore does not replace the GitHub Actions matrix.
+
+### GitHub Actions status
+
+- Run `48996764967` for PR head `49ac9e73416f089b5ef7d82bc9d05dcb12959e7b` completed with failure for both Python 3.11 and 3.12.
+- The job API again returned `steps=null` and `logs_url=null`; direct log retrieval returned `404 BlobNotFound` for both jobs.
+- CI root cause remains **UNKNOWN / BLOCKED**. The successful Python 3.13 isolated run does not justify marking the 3.11/3.12 GitHub jobs green.
+
+### Commit trail for this follow-up
+
+- `7c17440a8389e1516b169c081bf3a91083283d56` — handle quarantine directory creation failure.
+- `47613a0b7ad7f2a97342bdb6ab228d5e657c66be` — test quarantine failure, no-output CLI failure, and no-quarantine conflict behavior.
+- `a613ab4a8fb707c9432c91a54aa660cd3194a98b` — second-month read-error regression test.
+- `853e810a0e391802511788cda857c5eec7bd53f2` — BID/ASK OHLC comparison and blocked root-cause assessment.
+- `67d3a0aa67b668dd60442ea4e5d4412ebfa0a9b0` — diagnostic OHLC/root-cause regression tests.
+- `0fbe39f264dca70449d73f75b3b012e73f0ace17` — retain partial-CSV wording expected by regression test.
+- `139157c3d2055d7d4c8f1cddfece75844565641e` — unique staging directory per download attempt.
+- `49ac9e73416f089b5ef7d82bc9d05dcb12959e7b` — regression test proving retries preserve prior retained staging.
+
+### Current gate
+
+The targeted source-level regression suite is **PASS in Python 3.13 only**. GitHub Actions Python 3.11/3.12 remains **FAILURE / UNKNOWN CAUSE** because logs are unavailable. The real July 2015 diagnostic report remains unrefreshed pending access to the already-existing CSVs. The archive's previously documented full-history data gaps remain unresolved; no MTF rebuild or strategy backtest is authorized by these code tests.
+
+PR #23 remains open, draft, and unmerged.
