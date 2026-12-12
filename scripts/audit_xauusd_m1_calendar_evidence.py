@@ -96,10 +96,14 @@ def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
     covered_expected = []
     uncovered_expected = []
     for stamp in regular_open:
+        minute_end = stamp + pd.Timedelta(minutes=1)
+        # Match the session calendar's half-open interval-overlap rule. Dukascopy
+        # publishes exact break boundaries at second 59; the M1 bar intersecting
+        # that boundary is treated as closed, not as an unexplained missing bar.
         matches = [
             item for item in evidence
-            if item["start_utc"] <= stamp
-            and item["end_utc"] >= stamp + pd.Timedelta(minutes=1)
+            if item["start_utc"] < minute_end
+            and item["end_utc"] > stamp
         ]
         if matches:
             covered_expected.append((stamp, matches))
