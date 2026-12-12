@@ -213,3 +213,11 @@ The tracked PR test files now cover:
 The targeted source-level regression suite is **PASS in Python 3.13 only**. GitHub Actions Python 3.11/3.12 remains **FAILURE / UNKNOWN CAUSE** because logs are unavailable. The real July 2015 diagnostic report remains unrefreshed pending access to the already-existing CSVs. The archive's previously documented full-history data gaps remain unresolved; no MTF rebuild or strategy backtest is authorized by these code tests.
 
 PR #23 remains open, draft, and unmerged.
+
+
+### Final targeted quarantine assertion — 2026-12-12
+
+- Added an additional assertion that a partial CSV from a nonzero CLI exit is actually retained in quarantine, that its metadata SHA-256 matches the preserved file, and that successful quarantine permits staging cleanup.
+- Test-only commit: `7647353e738d37c035852df1f28e6c570d4085b8`.
+- Isolated Deepnote execution on that exact test change: `test_partial_csv_from_nonzero_cli_exit_is_rejected` — **1/1 PASS** (Python 3.13.18).
+- This supplements, but does not change, the full **37/37 PASS** run on code head `49ac9e73416f089b5ef7d82bc9d05dcb12959e7b`. The source code was unchanged by the test-only commit.
