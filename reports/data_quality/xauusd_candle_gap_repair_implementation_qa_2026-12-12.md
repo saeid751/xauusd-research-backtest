@@ -22,9 +22,9 @@ Implementation and regression verification only. The 283-month live raw archive 
 ## Local execution evidence
 
 - Deepnote project: `XAUUSD Research & Backtest`, notebook `0c781546d1af4f098456f3ef6db2af61`.
-- Run: `7a2010d9-1d66-4506-914f-a463d0c3b473`; block: `7061ff655f4046ffa9672bfc03be4f27`.
+- Final run: `cb691e06-e3d0-41a7-860f-6faa83e6b8ad`; block: `7061ff655f4046ffa9672bfc03be4f27`.
 - Python compile: all three modified/new scripts PASS.
-- Unit tests: 9 MTF builder + 4 raw-gap auditor + 15 extraction + 22 session-calendar = **50/50 PASS**.
+- Unit tests: 9 MTF builder + 4 raw-gap auditor + 17 extraction + 22 session-calendar = **52/52 PASS**.
 - Tests were run against source files fetched from this exact branch; temporary test fixtures only; no real market files were modified.
 
 ## GitHub Actions
@@ -36,8 +36,9 @@ Implementation and regression verification only. The 283-month live raw archive 
 
 - The existing Kaggle raw archive dataset was selected as the sole input; no new dataset version or archive download was created.
 - A read-only audit kernel was saved as `kbpl751/xauusd-raw-m1-expected-open-gap-audit-2003-2026` (version 1).
-- Its latest session status was `ERROR`; the session output inventory returned zero files. The session log/failure message has not yet been retrieved because the Deepnote tool returned rate-limit errors.
-- Consequently, the full-history raw M1 audit has NOT completed. No exact missing-minute classification, recovery, calendar patch, or MTF rebuild is claimed.
+- Version 1 initially reached `ERROR` and produced no output files. The bootstrap cell generator was corrected after inspection; it had emitted literal backslash-n sequences instead of actual line breaks in the notebook cell source.
+- Version 2 was saved at 2026-12-12 00:37:48 UTC as the same private Kaggle notebook, with the corrected bootstrap and existing archive dataset attached. Its last observed status at 00:39:57 UTC was `RUNNING`.
+- The version 2 session log/output has not yet been retrieved. The full-history raw M1 audit therefore remains in progress and has NOT completed. No exact missing-minute classification, recovery, calendar patch, or MTF rebuild is claimed.
 
 ## Next required action
 
