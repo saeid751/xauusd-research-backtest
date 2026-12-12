@@ -11,6 +11,7 @@ import os
 import re
 import tarfile
 import tempfile
+from functools import lru_cache
 from datetime import date, datetime, timezone
 from pathlib import Path
 import sys
@@ -58,7 +59,20 @@ def parse_file_range(path: Path, side: str, month: str) -> tuple[date, date]:
     return start, end
 
 
-def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONTH_ROWS) -> tuple[pd.DataFrame, dict]:
+@lru_cache(maxsize=48)
+def _expected_open_minutes(month_start_utc: str, month_end_utc: str) -> pd.DatetimeIndex:
+    lower = pd.Timestamp(month_start_utc)
+    upper = pd.Timestamp(month_end_utc)
+    slots = session_open_minute_series(lower, upper)
+    return pd.DatetimeIndex(
+        slots.index[slots.astype(bool) & (slots.index >= GOLD_LIVE_LAUNCH_UTC)]
+    )
+
+
+def inspect_csv(
+    path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONTH_ROWS,
+    include_gap_report: bool = True,
+) -> tuple[pd.DataFrame, dict]:
     start, end = parse_file_range(path, side, month)
     month_start, month_end = month_bounds(month)
     row_floor = max(100, math.ceil(min_rows * (end - start).days / (month_end - month_start).days))
@@ -86,10 +100,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     lower, upper = pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
     if (ts < lower).any() or (ts >= upper).any():
         raise ValueError(f"{path.name}: timestamp outside [{start}, {end}) UTC")
-    expected_slots = session_open_minute_series(lower, upper)
-    expected_open = expected_slots.index[
-        expected_slots.astype(bool) & (expected_slots.index >= GOLD_LIVE_LAUNCH_UTC)
-    ]
+    expected_open = _expected_open_minutes(lower.isoformat(), upper.isoformat())
     missing_open = expected_open.difference(pd.DatetimeIndex(ts))
     timestamp_index = pd.DatetimeIndex(ts)
     prelaunch_mask = timestamp_index < GOLD_LIVE_LAUNCH_UTC
@@ -100,7 +111,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     run_ids = missing_steps.ne(60).cumsum()
     max_missing_run = int(run_ids.groupby(run_ids).size().max()) if len(run_ids) else 0
     coverage = (len(expected_open) - len(missing_open)) / max(len(expected_open), 1)
-    gap_stats = gap_report(pd.DatetimeIndex(ts))
+    gap_stats = gap_report(pd.DatetimeIndex(ts)) if include_gap_report else None
     # Coverage and longest missing runs are diagnostics only. A scheduled-open
     # minute without a row is not proof of provider loss or a guaranteed no-tick bar.
     prices = frame[OHLC].apply(pd.to_numeric, errors="coerce")
@@ -357,7 +368,9 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir) / name
             temp_path.write_bytes(payload)
-            actual_frame, actual = inspect_csv(temp_path, month, side, min_rows)
+            actual_frame, actual = inspect_csv(
+                temp_path, month, side, min_rows, include_gap_report=False
+            )
         verified_frames[side] = actual_frame.set_index("timestamp")
         verified_details[side] = actual
         exact_fields = (
