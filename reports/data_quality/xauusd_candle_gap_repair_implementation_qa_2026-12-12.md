@@ -137,7 +137,8 @@ This section records changes made after the original QA report. It does not repl
 - `5246c19cfed7c5f69d6cde8d5675d02f26e4367e` — no-clobber and quarantine regression tests.
 - `aef0b21189a571a2df9e0776e916cebff578a16a` — read-error regression test.
 - `56431b24add7d05b51b68c181fde314ee77b0d35` — diagnostic evidence regression tests.
-- `091f514eb171a497d9d0ba7a90a805c8b14da315` — this QA evidence addendum; current PR head.
+- `091f514eb171a497d9d0ba7a90a805c8b14da315` — QA evidence addendum.
+- `5b2db58d0b58a68a91c4ff70ed66fb35923857e5` — corrected diagnostic JSON newline serialization; current PR head at this update.
 
 ### Validation status
 
@@ -145,3 +146,10 @@ This section records changes made after the original QA report. It does not repl
 - The failed jobs were re-queued; the rerun completed and failed again for both Python 3.11 and 3.12. The second log retrieval again returned `404 BlobNotFound`. The failure cause remains **UNKNOWN / BLOCKED**; no pass is claimed.
 - The revised July 2015 JSON report has **not** been regenerated because the existing Kaggle archive is not mounted in this GitHub-only execution context. No raw archive file was accessed or changed.
 - No MTF rebuild, backtest, raw-data download, raw-data overwrite, or merge to `main` was performed. PR #23 remains open and draft.
+
+
+### Final follow-up verification note
+
+- The diagnostic output writer was re-read after the first commit and corrected to emit an actual newline terminator in JSON files (rather than a literal backslash-n sequence).
+- The latest PR head is `5b2db58d0b58a68a91c4ff70ed66fb35923857e5`. No workflow run or combined status is currently visible for this exact head. The failed/retried run above was on the preceding code head `56431b24add7d05b51b68c181fde314ee77b0d35`; its logs remain unavailable.
+- Therefore all code changes remain **NOT TEST-VERIFIED**. The GitHub Actions failure is not diagnosed. A clean local/hosted test run with accessible output is still required before the PR can be approved.
