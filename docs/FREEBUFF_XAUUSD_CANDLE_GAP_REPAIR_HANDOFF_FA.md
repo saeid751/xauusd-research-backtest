@@ -58,7 +58,7 @@ The script is read-only. With `--manifest`, it also verifies each raw file's SHA
 For each missing interval:
 
 1. If an authoritative, instrument-specific provider/exchange schedule proves a closure, add only that exact UTC interval to `data/calendar/xauusd_documented_overrides.json`, with source URL, reason, and test. Do not extrapolate a single year to other years.
-2. If the interval is inside the expected tradable session and no authoritative closure evidence exists, keep it `UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP`. Do not change the calendar to hide it.
+2. If the interval is inside the expected tradable session and no authoritative closure evidence exists, keep it `UNCLASSIFIED_EXPECTED_OPEN_NO_M1_BAR`. This means only that no M1 row exists at that minute; it does not prove that Dukascopy omitted a candle, because there may have been no quote tick. Do not change the calendar to hide it.
 3. For a confirmed provider-data omission, prepare a narrowly scoped recovery request for only the affected month/side or exact provider-supported range. Never start a full-history re-download. Preserve original bytes and record old/new hashes, row counts, timestamps, and source provenance.
 4. A recovery is accepted only if BID/ASK timestamp parity, OHLCV invariants, timestamp order/uniqueness, monthly coverage, and hash/manifest checks pass. Keep the prior file in quarantine; never silently replace it.
 
@@ -84,7 +84,7 @@ Review `xauusd_timeframe_build_manifest.json`. Required final conditions:
 
 ## Step 5 — future extraction guard
 
-The canonical downloader must run a DST-aware expected-session coverage check on every newly downloaded CSV before accepting or publishing it: at least 99.5% expected-open M1 coverage and no missing expected-open run longer than 10 minutes. The monthly packager and strict existing-data validator must require exact BID/ASK timestamp parity. These checks apply to new downloads/publishing; schema-valid existing raw files must be reused without network access and separately audited. If a new file fails, mark the month FAILED and do not publish it.
+The canonical downloader must structurally validate every newly downloaded CSV (schema, minimum plausible month row count, timestamp ordering/uniqueness/range, numeric finite OHLCV, OHLC geometry, and file size). It must report scheduled-open minutes without an M1 row as unclassified diagnostics, but must not reject a file solely because those minutes are absent: absence of an M1 row is not proof of provider loss without tick-level evidence. The monthly packager and strict existing-data validator must require exact BID/ASK timestamp parity. These checks apply to new downloads/publishing; schema-valid existing raw files must be reused without network access and separately audited. If a structural or BID/ASK integrity check fails, mark the month FAILED and do not publish it.
 
 ## Reporting
 
