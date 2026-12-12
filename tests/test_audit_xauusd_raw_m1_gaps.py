@@ -63,6 +63,32 @@ class RawM1GapAuditTests(unittest.TestCase):
             self.assertEqual(result["bid_ask_unmatched_timestamps"], 0)
             self.assertEqual(before, {p.name: p.read_bytes() for p in root.glob("*.csv")})
 
+    def test_zero_volume_flat_candles_are_counted_in_full_archive_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_month(root)
+            for side in ("BID", "ASK"):
+                path = root / f"XAUUSD_2025-03_M1_{side}.csv"
+                frame = pd.read_csv(path)
+                price = float(frame.loc[100, "close"])
+                frame.loc[100, ["open", "high", "low", "close"]] = price
+                frame.loc[100, "volume"] = 0.0
+                frame.to_csv(path, index=False)
+            result = audit(root, "2025-03", "2025-04")
+            self.assertEqual(result["zero_volume_rows_by_side"], {"BID": 1, "ASK": 1})
+            self.assertEqual(result["zero_volume_flat_rows_by_side"], {"BID": 1, "ASK": 1})
+
+    def test_zero_volume_nonflat_candle_blocks_raw_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_month(root)
+            path = root / "XAUUSD_2025-03_M1_BID.csv"
+            frame = pd.read_csv(path)
+            frame.loc[100, "volume"] = 0.0
+            frame.to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "zero-volume candles are not flat"):
+                audit(root, "2025-03", "2025-04")
+
     def test_common_missing_expected_minute_is_reported_for_both_sides(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
