@@ -248,6 +248,40 @@ class ForceDownloadTests(unittest.TestCase):
             self.assertEqual(list((raw / ".tmp").glob("bid-2025-01-01-*")), [])
 
 
+    def test_publish_remains_successful_when_staging_unlink_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            candidate_bytes = b"timestamp,open,high,low,close,volume\\n"
+            candidate_bytes += b"1735689600000,2600,2601,2599,2600,1\\n" * 12000
+
+            def cli_one_valid_output(side, a, b, workdir):
+                workdir.mkdir(parents=True, exist_ok=True)
+                candidate = workdir / "candidate.csv"
+                candidate.write_bytes(candidate_bytes)
+                return subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=0, stdout="ok", stderr=""
+                )
+
+            real_unlink = Path.unlink
+            def fail_candidate_unlink(path, *args, **kwargs):
+                if path.name == "candidate.csv":
+                    raise PermissionError("synthetic staging cleanup failure")
+                return real_unlink(path, *args, **kwargs)
+
+            with patch.object(module, "RAW", raw), \\
+                 patch.object(module, "_run_cli", side_effect=cli_one_valid_output), \\
+                 patch.object(module, "validate_new_download", return_value=(True, "valid")), \\
+                 patch.object(Path, "unlink", new=fail_candidate_unlink):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1)
+                )
+
+            target = module.expected_file("bid", date(2025, 1, 1), date(2025, 2, 1))
+            self.assertEqual(status, module.STATUS_OK)
+            self.assertTrue(target.is_file())
+            self.assertIn("staging_cleanup_pending=True", detail)
+
+
 class ImportedManifestTests(unittest.TestCase):
     def test_no_data_month_is_preserved_in_no_download_build(self):
         with tempfile.TemporaryDirectory() as tmp:
