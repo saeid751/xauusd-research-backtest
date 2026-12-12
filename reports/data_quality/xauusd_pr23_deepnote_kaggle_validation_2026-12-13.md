@@ -35,7 +35,7 @@ Runtime: Python 3.12.16, pandas 2.2.3, NumPy 1.26.4, requests 2.34.2, PyArrow 24
 
 ## Auxiliary Deepnote QA folder — excluded from PR test result
 The extra `qa/tests` folder in the isolated Deepnote project is not part of PR #23's changed-file list. Its 41-test run produced 34 passes, 4 failures, and 3 import errors:
-- Three import errors arise because the copied QA tests/imports refer to root `scripts.*` modules that are not present at those paths in this PR snapshot; corresponding helper modules exist under `qa/scripts` or are absent from this PR.
+- Three import errors arise from an incomplete/misaligned Deepnote copy: `scripts/backtest_xauusd_ema_baseline.py` exists on the PR branch but was omitted from the Deepnote project; `scripts.event_blackout` and `scripts.build_us_high_impact_event_calendar` are not present at those root paths (their QA copies are under `qa/scripts`).
 - Four Good Friday/session-calendar expectations conflict with the current PR policy in `market_sessions.py`, which explicitly does not assume Good Friday is closed without a dated provider entry.
 - These auxiliary failures are not counted as failures of the tracked PR `tests` suite and were not “fixed” by weakening the documented calendar policy.
 
