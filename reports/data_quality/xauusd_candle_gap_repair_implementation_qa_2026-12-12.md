@@ -264,3 +264,14 @@ The 4,952 missing expected-open minutes per side are not all evidence of lost pr
 - Thursday: 76 runs / 214 minutes.
 
 The largest recurring pattern is a 120-minute gap beginning Sunday 22:00 UTC in early history (10 runs), plus one 120-minute Monday 22:00 UTC run on 2003-08-04. Friday gaps cluster near the modeled 21:00 UTC summer close. These distributions are consistent with possible low-liquidity/no-tick intervals or historical session-boundary differences, but they do not prove either explanation. They remain UNCLASSIFIED until supported by provider/tick evidence or a dated instrument-specific calendar source. The 286-minute 2003-08-04 mid-session gap is separately prioritized because it is not merely a weekly-open/close boundary.
+
+
+## 10. Corrections to grouping labels in sections 6 and 9
+
+The start-time grouping at 22:00 UTC contains 12 runs / 1,440 minutes, but only 10 of those runs begin on Sunday. The other two begin on Monday 2003-08-04 and Tuesday 2015-06-30. The six runs beginning at 23:00 UTC are on mixed weekdays/holiday dates; they are not all Sunday opens. Interpret the weekday totals in section 8 as the authoritative grouping.
+
+The calendar-year aggregation is exactly:
+- 2003-2010: 4,131 minutes / 528 runs.
+- 2011-2024: 821 minutes / 99 runs.
+
+This is a calendar-year split only. It does not establish the exact pre-/post-2011-04-08 live-launch split; 2011 has not been subdivided by date. The earlier phrase "2003-05 through 2011-03" is therefore withdrawn.
