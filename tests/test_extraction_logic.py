@@ -268,6 +268,7 @@ class ForceDownloadTests(unittest.TestCase):
                     raise PermissionError("synthetic staging cleanup failure")
                 return real_unlink(path, *args, **kwargs)
 
+            target = raw / "bid" / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
             with (
                 patch.object(module, "RAW", raw),
                 patch.object(module, "_run_cli", side_effect=cli_one_valid_output),
@@ -278,7 +279,6 @@ class ForceDownloadTests(unittest.TestCase):
                     "bid", date(2025, 1, 1), date(2025, 2, 1)
                 )
 
-            target = module.expected_file("bid", date(2025, 1, 1), date(2025, 2, 1))
             self.assertEqual(status, module.STATUS_OK)
             self.assertTrue(target.is_file())
             self.assertIn("staging_cleanup_pending=True", detail)
