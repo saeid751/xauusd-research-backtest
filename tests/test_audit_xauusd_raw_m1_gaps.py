@@ -12,6 +12,7 @@ import pandas as pd
 from scripts.audit_xauusd_raw_m1_gaps import audit
 from scripts.build_xauusd_timeframes_flat import expected_session_calendar
 from market_sessions import session_open_minute_series
+from scripts.diagnose_xauusd_zero_volume_nonflat import inspect as inspect_zero_volume, _timestamp_parity
 
 
 class RawM1GapAuditTests(unittest.TestCase):
@@ -165,6 +166,48 @@ class RawM1GapAuditTests(unittest.TestCase):
             self.assertEqual(result["archive_source_audit_status"], "BLOCKED")
             self.assertEqual(result["totals_by_side"], {"BID": 0, "ASK": 1})
             self.assertEqual(result["bid_ask_unmatched_timestamps"], 1)
+
+
+class ZeroVolumeDiagnosticEvidenceTests(unittest.TestCase):
+    def _write(self, path: Path, drop=()):
+        stamps = pd.date_range("2015-07-20T09:10:00Z", periods=15, freq="min")
+        stamps = stamps.delete(list(drop)) if drop else stamps
+        rows = []
+        for i, stamp in enumerate(stamps):
+            price = 3300.0 + i
+            rows.append({"timestamp": stamp.value // 1_000_000,
+                         "open": price, "high": price + 0.1,
+                         "low": price - 0.1, "close": price, "volume": 1.0})
+        rows[5]["volume"] = 0.0
+        rows[5]["high"] += 0.5
+        pd.DataFrame(rows).to_csv(path, index=False)
+
+    def test_diagnostic_reports_hash_size_and_five_minute_context_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "BID.csv"
+            self._write(path)
+            before = path.read_bytes()
+            result = inspect_zero_volume(path, "2015-07")
+            self.assertEqual(result["bytes"], len(before))
+            self.assertEqual(result["sha256"], hashlib.sha256(before).hexdigest())
+            self.assertEqual(result["zero_volume_nonflat_rows"], 1)
+            self.assertTrue(result["zero_volume_nonflat_records"][0]
+                            ["context_minus_plus_5_minutes"])
+            self.assertEqual(result["certification"], "NOT_CERTIFIED_DIAGNOSTIC_ONLY")
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_diagnostic_reports_bid_ask_timestamp_parity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bid = Path(tmp) / "BID.csv"
+            ask = Path(tmp) / "ASK.csv"
+            self._write(bid)
+            self._write(ask, drop=(3,))
+            parity = _timestamp_parity(
+                inspect_zero_volume(bid, "2015-07"),
+                inspect_zero_volume(ask, "2015-07"))
+            self.assertFalse(parity["aligned"])
+            self.assertEqual(parity["bid_only_count"], 1)
+            self.assertEqual(parity["ask_only_count"], 0)
 
 
 if __name__ == "__main__":
