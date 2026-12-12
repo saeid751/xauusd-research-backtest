@@ -23,7 +23,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                         "timestamp": int(ts.timestamp() * 1000),
                         "open": 3000.0 + shift, "high": 3001.0 + shift,
                         "low": 2999.0 + shift, "close": 3000.5 + shift,
-                        "volume": 0.0,
+                        "volume": 1.0,
                     }]).to_csv(root / f"XAUUSD_{month}_M1_{side}.csv", index=False)
 
             result = build(root, "2025-03", "2025-05")
@@ -58,6 +58,19 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                 mn1 = pd.read_parquet(root / f"XAUUSD_2025-03_MN1_{side}.parquet")
                 self.assertEqual(len(mn1), 1)
                 self.assertFalse(bool(mn1["is_complete"].iloc[0]))
+
+    def test_read_month_rejects_zero_volume_nonflat_candle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ts = pd.Timestamp("2025-03-03T10:00:00Z")
+            path = root / "XAUUSD_2025-03_M1_BID.csv"
+            pd.DataFrame([{
+                "timestamp": int(ts.timestamp() * 1000),
+                "open": 3000.0, "high": 3001.0, "low": 2999.0,
+                "close": 3000.5, "volume": 0.0,
+            }]).to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "zero-volume candles are not flat"):
+                read_month(path, pd.Timestamp("2025-03-01T00:00:00Z"))
 
     def test_first_archive_month_is_clipped_to_first_available_m1_timestamp(self):
         from scripts.build_xauusd_timeframes_flat import expected_session_calendar
@@ -121,7 +134,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                 pd.DataFrame([{
                     "timestamp": int(ts.timestamp() * 1000),
                     "open": 3000.0, "high": 3001.0, "low": 2999.0,
-                    "close": 3000.5, "volume": 0.0,
+                    "close": 3000.5, "volume": 1.0,
                 }]).to_csv(root / f"XAUUSD_2025-03_M1_{side}.csv", index=False)
             result = build(root, "2025-03", "2025-04")
             self.assertEqual(result["status"], "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD")
@@ -156,7 +169,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         close = 3000.0 + pd.RangeIndex(len(index)).to_numpy(dtype="float64") * 0.0001
         frame = pd.DataFrame({
             "open": close, "high": close + 0.1, "low": close - 0.1,
-            "close": close, "volume": 0.0,
+            "close": close, "volume": 1.0,
         }, index=index)
         bars, _weekly, source_rows, _out, _boundary_prints = aggregate_month(frame, start)
         monthly = bars["MN1"]
@@ -181,7 +194,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             pd.DataFrame([{
                 "timestamp": int(ts.timestamp() * 1000),
                 "open": 3000.0, "high": 3001.0, "low": 2999.0,
-                "close": 3000.5, "volume": 0.0,
+                "close": 3000.5, "volume": 1.0,
             }]).to_csv(path, index=False)
             with self.assertRaisesRegex(ValueError, "minute-aligned"):
                 read_month(path, pd.Timestamp("2025-03-01T00:00:00Z"))
