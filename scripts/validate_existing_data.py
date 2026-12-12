@@ -160,8 +160,7 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
              "zero_volume_rows": int(zero_volume.sum()),
              "zero_volume_flat_rows": int((zero_volume & ~zero_volume_nonflat).sum()),
              "zero_volume_nonflat_rows": zero_volume_nonflat_count,
-             "volume_semantics_warnings": ([{"zero_volume_nonflat_rows": zero_volume_nonflat_count}]
-                                          if zero_volume_nonflat_count else volume_warnings),
+             "volume_semantics_warnings": volume_warnings,
              "volume_semantics_status": ("WARNING_ZERO_VOLUME_NONFLAT"
                                          if zero_volume_nonflat_count or volume_warnings else "PASS"),
              "first_utc": data.index.min().isoformat(),
