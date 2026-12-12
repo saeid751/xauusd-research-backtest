@@ -5,7 +5,7 @@
 - Primary source: Dukascopy via pinned `dukascopy-node@1.52.0`.
 - Base timeframe: M1; Bid and Ask are requested separately.
 - Time standard: UTC; source timestamps are Unix epoch milliseconds.
-- `-fl` is enabled so flat/zero-volume M1 candles are not silently omitted.
+- `-fl` is enabled so flat/zero-volume M1 candles are not silently omitted. Every scheduled-open minute is expected to have a row; if a row is absent, treat it as a candidate source gap or session-calendar error, not a presumed no-tick minute.
 - Session calendar follows Dukascopy's XAU/USD-specific Precious Metals schedule: Sunday 18:00 through Friday 17:00 `America/New_York`, with a weekday 17:00-18:00 maintenance break and an additional 13:00-17:00 closure on US national holidays. The IANA time zone database handles DST transitions automatically.
 - Dukascopy is an OTC feed; it is not guaranteed to match the user's LiteFinance feed.
 
@@ -51,7 +51,7 @@ A monthly CSV is not accepted merely because it has a header and one row. Valida
 - zero-volume flat candles outside the modeled tradable session are retained because `-fl` explicitly requests Dukascopy flat candles; every such row must have exactly zero volume and identical Open/High/Low/Close values. Non-flat/positive-volume prints outside the session are preserved in raw bundles only when their full M1 interval is inside a documented Dukascopy/provider or modeled holiday closure, or they are an exact documented close-boundary minute. These rows are counted in the manifest and excluded from research bars. Any out-of-session print not covered by a documented closure/boundary blocks the monthly Release;
 - parseable, strictly increasing, unique UTC timestamps within the requested date range;
 - numeric, finite, positive OHLC values, valid high/low geometry, and numeric finite non-negative volume;
-- Bid/Ask timestamp overlap of at least 99.99% (small unmatched rows are reported and never filled) and no negative Ask-minus-Bid close spread;
+- exact Bid/Ask timestamp parity for every accepted monthly bundle and strict archive certification (zero BID-only and zero ASK-only timestamps); no timestamps are inserted or forward-filled; no negative Ask-minus-Bid close spread;
 - file size, row count and SHA-256 recorded in the manifest.
 
 The independent archive audit additionally checks duplicates, malformed rows, Bid/Ask alignment and DST-aware XAUUSD session gaps. Unclassified in-session gaps remain blockers for certification; they are not filled or invented.
