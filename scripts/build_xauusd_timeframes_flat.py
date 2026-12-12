@@ -138,14 +138,14 @@ def audit_expected_open_m1_gaps(expected: pd.Series, observed_index: pd.Datetime
                 "start_utc": run[0].isoformat(),
                 "end_exclusive_utc": (run[-1] + pd.Timedelta(minutes=1)).isoformat(),
                 "missing_minutes": int(len(run)),
-                "classification": "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP",
+                "classification": "UNCLASSIFIED_EXPECTED_OPEN_NO_M1_BAR",
             })
     return {
         "expected_open_m1_minutes": int(len(expected_index)),
         "observed_expected_open_m1_minutes": int(len(expected_index) - len(missing)),
         "missing_expected_open_m1_minutes": int(len(missing)),
         "missing_expected_open_runs": runs,
-        "policy": "Unclassified gaps block archive certification; no candle is synthesized or forward-filled.",
+        "policy": "A scheduled-open minute without an M1 row is unclassified, not proof of provider loss; no candle is synthesized or forward-filled.",
     }
 
 def aggregate_month(frame: pd.DataFrame, month_start: pd.Timestamp):
