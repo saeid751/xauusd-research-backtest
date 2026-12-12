@@ -59,6 +59,16 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                 self.assertEqual(len(mn1), 1)
                 self.assertFalse(bool(mn1["is_complete"].iloc[0]))
 
+    def test_first_archive_month_is_clipped_to_first_available_m1_timestamp(self):
+        from scripts.build_xauusd_timeframes_flat import expected_session_calendar
+
+        start = pd.Timestamp("2003-05-01T00:00:00Z")
+        end = pd.Timestamp("2003-06-01T00:00:00Z")
+        expected = expected_session_calendar(start, end)
+        archive_start = pd.Timestamp("2003-05-05T00:01:00Z")
+        self.assertEqual(expected.index.min(), archive_start)
+        self.assertTrue((expected.index >= archive_start).all())
+
     def test_expected_open_gap_audit_lists_missing_minutes_without_filling(self):
         from scripts.build_xauusd_timeframes_flat import audit_expected_open_m1_gaps
 
