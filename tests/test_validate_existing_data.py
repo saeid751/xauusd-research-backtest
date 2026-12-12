@@ -1,5 +1,9 @@
 import importlib.util
+import tempfile
 import unittest
+from unittest.mock import patch
+
+import pandas as pd
 from pathlib import Path
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "validate_existing_data.py"
