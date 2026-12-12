@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -219,10 +220,7 @@ def _run_cli(side: str, a: date, b: date, workdir: Path) -> subprocess.Completed
 
 def _quarantine_rejected(side: str, paths: list[Path], reason: str,
                           exit_code: int, stdout: str = "", stderr: str = "") -> list[dict]:
-    """Preserve invalid/incomplete/CLI-error output before cleanup.
-
-    Returns a list of metadata records (sha256, size, exit_code, reason).
-    """
+    """Preserve rejected outputs under unique, non-overwriting quarantine names."""
     records = []
     quarantine = RAW / ".quarantine" / side
     quarantine.mkdir(parents=True, exist_ok=True)
@@ -230,106 +228,119 @@ def _quarantine_rejected(side: str, paths: list[Path], reason: str,
         try:
             size = path.stat().st_size
             digest = sha256_file(path)
+            token = f"{time.time_ns()}-{uuid.uuid4().hex}"
+            preserved = quarantine / f"{path.name}.{token}.{digest[:12]}.rejected"
+            # Exclusive destination creation prevents overwriting prior evidence.
+            with path.open("rb") as src, preserved.open("xb") as dst:
+                shutil.copyfileobj(src, dst)
+            meta = quarantine / f"{preserved.name}.meta.json"
+            metadata = {
+                "original_name": path.name,
+                "quarantined_path": str(preserved),
+                "size": size,
+                "sha256": digest,
+                "exit_code": exit_code,
+                "reason": reason,
+                "stdout_tail": (stdout or "")[-1000:],
+                "stderr_tail": (stderr or "")[-1000:],
+            }
+            with meta.open("x", encoding="utf-8") as stream:
+                json.dump(metadata, stream, ensure_ascii=False, indent=2)
+            records.append({"file": path.name, "quarantined_path": str(preserved),
+                            "size": size, "sha256": digest, "exit_code": exit_code,
+                            "reason": reason, "metadata": str(meta)})
         except OSError as exc:
-            records.append({"file": path.name, "error": repr(exc), "exit_code": exit_code,
-                            "reason": reason})
-            continue
-        preserved = quarantine / f"{path.name}.{digest[:12]}.rejected"
-        if not preserved.exists():
-            try:
-                shutil.copy2(path, preserved)
-            except OSError as exc:
-                records.append({"file": path.name, "error": repr(exc), "exit_code": exit_code,
-                                "reason": reason})
-                continue
-        meta = quarantine / f"{preserved.name}.meta.json"
-        meta.write_text(json.dumps({
-            "original_name": path.name,
-            "quarantined_path": str(preserved),
-            "size": size,
-            "sha256": digest,
-            "exit_code": exit_code,
-            "reason": reason,
-            "stdout_tail": (stdout or "")[-1000:],
-            "stderr_tail": (stderr or "")[-1000:],
-        }, ensure_ascii=False, indent=2), encoding="utf-8")
-        records.append({"file": path.name, "quarantined_path": str(preserved),
-                        "size": size, "sha256": digest, "exit_code": exit_code,
-                        "reason": reason, "metadata": str(meta)})
-    # If no CSV was produced, still record the CLI failure.
+            records.append({"file": path.name, "error": repr(exc),
+                            "exit_code": exit_code, "reason": reason})
     if not paths:
-        meta = quarantine / f"cli_error_{int(time.time())}.meta.json"
-        meta.write_text(json.dumps({
-            "original_name": None,
-            "size": 0,
-            "sha256": None,
-            "exit_code": exit_code,
-            "reason": reason,
-            "stdout_tail": (stdout or "")[-1000:],
-            "stderr_tail": (stderr or "")[-1000:],
-        }, ensure_ascii=False, indent=2), encoding="utf-8")
-        records.append({"file": None, "size": 0, "sha256": None, "exit_code": exit_code,
-                        "reason": reason, "metadata": str(meta)})
+        token = f"{time.time_ns()}-{uuid.uuid4().hex}"
+        meta = quarantine / f"cli_error_{token}.meta.json"
+        with meta.open("x", encoding="utf-8") as stream:
+            json.dump({
+                "original_name": None, "size": 0, "sha256": None,
+                "exit_code": exit_code, "reason": reason,
+                "stdout_tail": (stdout or "")[-1000:],
+                "stderr_tail": (stderr or "")[-1000:],
+            }, stream, ensure_ascii=False, indent=2)
+        records.append({"file": None, "size": 0, "sha256": None,
+                        "exit_code": exit_code, "reason": reason,
+                        "metadata": str(meta)})
     return records
 
-
 def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
-    """One attempt. Returns (status, detail) with status in DOWNLOADED / NO_DATA / FAILED."""
+    """One attempt. Existing canonical targets are never overwritten."""
     workdir = RAW / ".tmp" / f"{side}-{a.isoformat()}"
     shutil.rmtree(workdir, ignore_errors=True)
     workdir.mkdir(parents=True, exist_ok=True)
+    keep_workdir = False
     try:
         result = _run_cli(side, a, b, workdir)
         if result.stdout:
             logging.info(result.stdout[-2000:])
         csv_outputs = sorted(workdir.glob("*.csv"))
         produced = [p for p in csv_outputs if validate_new_download(p)[0]]
-        # Never accept a partial or malformed CSV from a failed CLI process.
+
         if produced and result.returncode == 0:
             if len(produced) != 1 or len(csv_outputs) != 1:
-                return STATUS_FAILED, f"expected exactly one CSV output, found {len(csv_outputs)} ({len(produced)} valid)"
+                reason = (f"ambiguous/multiple CSV outputs: {len(csv_outputs)} total, "
+                          f"{len(produced)} valid")
+                records = _quarantine_rejected(side, csv_outputs, reason,
+                                               result.returncode, result.stdout, result.stderr)
+                if any("error" in item for item in records):
+                    keep_workdir = True
+                    return STATUS_FAILED, f"quarantine incomplete; staging retained at {workdir}; {records}"
+                return STATUS_FAILED, f"{reason}; all outputs quarantined: {records}"
+
             target = expected_file(side, a, b)
             target.parent.mkdir(parents=True, exist_ok=True)
-            if target.exists():
-                quarantine = RAW / ".quarantine" / side
-                quarantine.mkdir(parents=True, exist_ok=True)
-                old_hash = sha256_file(target) if "sha256_file" in globals() else hashlib.sha256(target.read_bytes()).hexdigest()
-                preserved = quarantine / f"{target.name}.{old_hash[:12]}.invalid"
-                if not preserved.exists():
-                    shutil.copy2(target, preserved)
-                    copied_hash = hashlib.sha256(preserved.read_bytes()).hexdigest()
-                    if copied_hash != old_hash:
-                        preserved.unlink(missing_ok=True)
-                        return STATUS_FAILED, "could not preserve invalid existing file byte-for-byte"
-                logging.warning("Preserved invalid prior file at %s", preserved)
-            # Atomic replacement only after the new CSV passed full validation.
-            import os
-            os.replace(produced[0], target)
-            return STATUS_OK, f"{target.stat().st_size} bytes"
+            # Atomic no-clobber publication: link creation fails if target exists,
+            # including a target created concurrently after an earlier check.
+            try:
+                import os
+                os.link(produced[0], target)
+                produced[0].unlink()
+            except FileExistsError:
+                records = _quarantine_rejected(
+                    side, [produced[0]], "canonical target already exists; no-clobber conflict",
+                    result.returncode, result.stdout, result.stderr)
+                if any("error" in item for item in records):
+                    keep_workdir = True
+                    return STATUS_FAILED, f"target exists and quarantine incomplete; staging retained at {workdir}"
+                return STATUS_CONFLICT, f"canonical target already exists and was preserved; candidate quarantined: {records}"
+            except OSError as exc:
+                records = _quarantine_rejected(
+                    side, [produced[0]], f"no-clobber publication failed: {exc!r}",
+                    result.returncode, result.stdout, result.stderr)
+                if any("error" in item for item in records):
+                    keep_workdir = True
+                return STATUS_FAILED, f"no-clobber publication failed: {exc!r}; quarantine={records}"
+            return STATUS_OK, f"{target.stat().st_size} bytes; published with atomic no-clobber link"
+
         combined = f"{result.stdout}\n{result.stderr}".lower()
         empty_markers = ("empty dataset", "no data", "empty response")
         if result.returncode == 0 and any(m in combined for m in empty_markers):
-            # Preserve any partial output just in case.
-            if csv_outputs:
-                _quarantine_rejected(side, csv_outputs, "provider reported empty data window",
-                                      result.returncode, result.stdout, result.stderr)
+            records = _quarantine_rejected(side, csv_outputs, "provider reported empty data window",
+                                           result.returncode, result.stdout, result.stderr)
+            if any("error" in item for item in records):
+                keep_workdir = True
+                return STATUS_FAILED, f"quarantine incomplete; staging retained at {workdir}; {records}"
             return STATUS_NO_DATA, "provider explicitly reported an empty data window"
+
         detail = result.stderr or result.stdout or f"CLI exited {result.returncode} without a valid CSV"
         if csv_outputs and result.returncode != 0:
-            detail = f"CLI exited {result.returncode} after producing a partial CSV or invalid CSV; discarded. {detail}"
-            _quarantine_rejected(side, csv_outputs, detail, result.returncode,
-                                  result.stdout, result.stderr)
+            detail = f"CLI exited {result.returncode} after producing partial/invalid CSV output. {detail}"
         elif csv_outputs and not produced:
             failures = [validate_new_download(p)[1] for p in csv_outputs]
-            detail = f"CLI produced a CSV that failed full-file/session-coverage validation; discarded. {failures[:3]}. {detail}"
-            _quarantine_rejected(side, csv_outputs, detail, result.returncode,
-                                  result.stdout, result.stderr)
-        else:
-            _quarantine_rejected(side, csv_outputs, detail, result.returncode,
-                                  result.stdout, result.stderr)
+            detail = f"CSV failed full-file/session-coverage validation: {failures[:3]}. {detail}"
+        records = _quarantine_rejected(side, csv_outputs, detail, result.returncode,
+                                       result.stdout, result.stderr)
+        if any("error" in item for item in records):
+            keep_workdir = True
+            return STATUS_FAILED, f"quarantine incomplete; staging retained at {workdir}; {records}"
         return STATUS_FAILED, detail[-500:]
     finally:
-        shutil.rmtree(workdir, ignore_errors=True)
+        if not keep_workdir:
+            shutil.rmtree(workdir, ignore_errors=True)
 
 
 def download_month(side: str, a: date, b: date, retries: int, delay: float,
@@ -341,28 +352,17 @@ def download_month(side: str, a: date, b: date, retries: int, delay: float,
             existing_hash = sha256_file(target)
         except OSError:
             existing_hash = None
-        if is_valid_file(target) and not force_download:
-            # Audit time coverage separately; never auto re-download.
-            try:
-                raw = pd.read_csv(target, usecols=["timestamp"])
-                timestamps = pd.to_datetime(pd.to_numeric(raw["timestamp"], errors="raise"), unit="ms", utc=True)
-                match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", target.name)
-                if match:
-                    start, end = (pd.Timestamp(date.fromisoformat(x), tz="UTC") for x in match.groups())
-                    coverage = audit_expected_session_coverage(timestamps, start, end)
-                else:
-                    coverage = {"error": "cannot derive window"}
-            except Exception as exc:  # noqa: BLE001
-                coverage = {"error": repr(exc)}
+        if is_valid_file(target):
+            # force_download is intentionally not allowed to replace canonical raw data.
             return STATUS_REUSED, (
                 f"existing {size} bytes; sha256={existing_hash}; "
-                f"structural_validation=PASS; time_coverage={coverage}"
+                "preserved_without_download=True; force_download_ignored=True"
             )
-        if not force_download:
-            return STATUS_CONFLICT, (
-                f"destination exists: {target}; bytes={size}; sha256={existing_hash}; "
-                f"no clobber without authorization"
-            )
+        return STATUS_CONFLICT, (
+            f"NO_CLOBBER_CONFLICT: existing target is invalid but will not be "
+            f"overwritten, moved, or quarantined; path={target}; "
+            f"bytes={size}; sha256={existing_hash}"
+        )
     last = (STATUS_FAILED, "not attempted")
     for attempt in range(1, retries + 1):
         logging.info("Downloading %s %s to %s (attempt %d/%d)", side, a, b, attempt, retries)
