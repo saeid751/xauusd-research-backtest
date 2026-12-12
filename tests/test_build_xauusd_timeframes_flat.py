@@ -59,7 +59,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                 self.assertEqual(len(mn1), 1)
                 self.assertFalse(bool(mn1["is_complete"].iloc[0]))
 
-    def test_read_month_rejects_zero_volume_nonflat_candle(self):
+    def test_read_month_preserves_zero_volume_nonflat_candle_with_valid_ohlc(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             ts = pd.Timestamp("2025-03-03T10:00:00Z")
@@ -69,8 +69,12 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                 "open": 3000.0, "high": 3001.0, "low": 2999.0,
                 "close": 3000.5, "volume": 0.0,
             }]).to_csv(path, index=False)
-            with self.assertRaisesRegex(ValueError, "zero-volume candles are not flat"):
-                read_month(path, pd.Timestamp("2025-03-01T00:00:00Z"))
+            frame = read_month(path, pd.Timestamp("2025-03-01T00:00:00Z"), strict=True)
+            self.assertEqual(float(frame.iloc[0]["volume"]), 0.0)
+            self.assertEqual(float(frame.iloc[0]["open"]), 3000.0)
+            self.assertEqual(float(frame.iloc[0]["high"]), 3001.0)
+            self.assertEqual(float(frame.iloc[0]["low"]), 2999.0)
+            self.assertEqual(float(frame.iloc[0]["close"]), 3000.5)
 
     def test_first_archive_month_is_clipped_to_first_available_m1_timestamp(self):
         from scripts.build_xauusd_timeframes_flat import expected_session_calendar
