@@ -27,7 +27,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                     }]).to_csv(root / f"XAUUSD_{month}_M1_{side}.csv", index=False)
 
             result = build(root, "2025-03", "2025-05")
-            self.assertEqual(result["status"], "BLOCKED_NO_COMPLETE_BARS",
+            self.assertEqual(result["status"], "BLOCKED_UNCLASSIFIED_SOURCE_GAPS",
                              {"missing": result["missing_source_files"], "errors": result["errors"], "months": result["months"]})
             self.assertGreater(result["total_incomplete_bars"], 0)
             self.assertGreaterEqual(result["total_complete_bars"], 0)
@@ -58,6 +58,43 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                 mn1 = pd.read_parquet(root / f"XAUUSD_2025-03_MN1_{side}.parquet")
                 self.assertEqual(len(mn1), 1)
                 self.assertFalse(bool(mn1["is_complete"].iloc[0]))
+
+    def test_expected_open_gap_audit_lists_missing_minutes_without_filling(self):
+        from scripts.build_xauusd_timeframes_flat import audit_expected_open_m1_gaps
+
+        start = pd.Timestamp("2025-03-03T10:00:00Z")
+        expected_index = pd.date_range(start, periods=8, freq="min")
+        expected = pd.Series(1, index=expected_index, dtype="int8")
+        observed = expected_index.delete([2, 3, 6])
+        result = audit_expected_open_m1_gaps(expected, observed)
+        self.assertEqual(result["expected_open_m1_minutes"], 8)
+        self.assertEqual(result["observed_expected_open_m1_minutes"], 5)
+        self.assertEqual(result["missing_expected_open_m1_minutes"], 3)
+        self.assertEqual([x["missing_minutes"] for x in result["missing_expected_open_runs"]], [2, 1])
+        self.assertEqual(result["missing_expected_open_runs"][0]["start_utc"], "2025-03-03T10:02:00+00:00")
+        self.assertEqual(result["missing_expected_open_runs"][0]["end_exclusive_utc"], "2025-03-03T10:04:00+00:00")
+        self.assertTrue(all(x["classification"] == "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP" for x in result["missing_expected_open_runs"]))
+        self.assertIn("no candle is synthesized", result["policy"])
+
+    def test_expected_open_gap_audit_rejects_unsorted_or_duplicate_source_index(self):
+        from scripts.build_xauusd_timeframes_flat import audit_expected_open_m1_gaps
+
+        start = pd.Timestamp("2025-03-03T10:00:00Z")
+        expected = pd.Series(1, index=pd.date_range(start, periods=3, freq="min"), dtype="int8")
+        with self.assertRaisesRegex(ValueError, "sorted and unique"):
+            audit_expected_open_m1_gaps(expected, expected.index[[1, 0, 2]])
+        with self.assertRaisesRegex(ValueError, "sorted and unique"):
+            audit_expected_open_m1_gaps(expected, expected.index.append(expected.index[-1:]))
+
+    def test_builder_blocks_unclassified_expected_open_source_gaps(self):
+        from scripts.build_xauusd_timeframes_flat import audit_expected_open_m1_gaps
+
+        start = pd.Timestamp("2025-03-03T10:00:00Z")
+        expected = pd.Series(1, index=pd.date_range(start, periods=5, freq="min"), dtype="int8")
+        observed = expected.index.delete([1])
+        audit = audit_expected_open_m1_gaps(expected, observed)
+        self.assertEqual(audit["missing_expected_open_m1_minutes"], 1)
+        self.assertEqual(audit["missing_expected_open_m1_runs"][0]["classification"], "UNCLASSIFIED_EXPECTED_OPEN_SOURCE_GAP")
 
     def test_complete_loader_rejects_files_without_completeness_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
