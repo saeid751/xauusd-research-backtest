@@ -104,6 +104,60 @@ def _load_provider_breaks():
 
 DUKASCOPY_XAUUSD_BREAKS_2026, _PROVIDER_COVERAGE = _load_provider_breaks()
 
+OVERRIDES_PATH = CALENDAR_DIR / "xauusd_documented_overrides.json"
+
+
+def _load_documented_overrides(path: Path = OVERRIDES_PATH):
+    """Narrow, per-window corrections with an exchange source.
+
+    `close` adds one documented closure window. `truncate_provider_break`
+    shortens exactly one provider break whose declared end contradicted the
+    documented reopen. Nothing else in the calendar changes.
+    """
+    if not path.is_file():
+        return (), {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    closes, truncations = [], {}
+    for entry in data.get("entries", []):
+        kind = entry.get("type")
+        if kind == "close":
+            start = pd.Timestamp(entry["start_utc"]).tz_convert("UTC")
+            end = pd.Timestamp(entry["end_utc"]).tz_convert("UTC")
+            if end <= start:
+                raise ValueError(f"override {entry.get('id')}: close window is empty")
+            closes.append((start, end, str(entry.get("id"))))
+        elif kind == "truncate_provider_break":
+            key = pd.Timestamp(entry["provider_break_start_utc"]).tz_convert("UTC")
+            corrected = pd.Timestamp(entry["corrected_end_utc"]).tz_convert("UTC")
+            if key in truncations:
+                raise ValueError(f"override {entry.get('id')}: duplicate provider break key {key}")
+            truncations[key] = corrected
+        else:
+            raise ValueError(f"override {entry.get('id')}: unknown type {kind!r}")
+    return tuple(sorted(closes)), truncations
+
+
+def _effective_breaks(breaks, truncations):
+    if not truncations:
+        return tuple(breaks)
+    known = {start for start, _end, _reason in breaks}
+    unknown = set(truncations) - known
+    if unknown:
+        raise ValueError(f"overrides reference unknown provider breaks: {sorted(unknown)}")
+    out = []
+    for start, end, reason in breaks:
+        corrected = truncations.get(start)
+        if corrected is not None:
+            if not start < corrected < end:
+                raise ValueError(f"override for {start} must shorten the break, not lengthen it")
+            end = corrected
+        out.append((start, end, reason))
+    return tuple(out)
+
+
+DOCUMENTED_CLOSURES, _BREAK_TRUNCATIONS = _load_documented_overrides()
+EFFECTIVE_BREAKS = _effective_breaks(DUKASCOPY_XAUUSD_BREAKS_2026, _BREAK_TRUNCATIONS)
+
 
 def _provider_covers_day(day: date) -> bool:
     start = datetime.combine(day, time.min, NEW_YORK).astimezone(UTC)
@@ -115,6 +169,21 @@ def is_provider_break_start_timestamp(value) -> bool:
     ts = pd.Timestamp(value)
     ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
     return any(ts == start for start, _end, _reason in DUKASCOPY_XAUUSD_BREAKS_2026)
+
+
+def is_provider_break_boundary_minute(value) -> bool:
+    """True for the M1 bar whose minute contains a documented break start second.
+
+    Provider break starts are not always minute-aligned (for example
+    19:29:59 UTC). The bar stamped at 19:29:00 then holds the final partial
+    minute of real trading, so it is a documented close print, not a stray row.
+    """
+    ts = pd.Timestamp(value)
+    ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+    minute_start = ts.floor("min")
+    minute_end = minute_start + pd.Timedelta(minutes=1)
+    return any(minute_start < start < minute_end
+               for start, _end, _reason in DUKASCOPY_XAUUSD_BREAKS_2026)
 
 
 def is_us_holiday_close_boundary(value) -> bool:
@@ -160,7 +229,10 @@ def _closure_windows(start: datetime, end: datetime):
             close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
             yield close_start.astimezone(UTC), close_end.astimezone(UTC), "weekend"
         day += timedelta(days=1)
-    for break_start, break_end, reason in DUKASCOPY_XAUUSD_BREAKS_2026:
+    for close_start, close_end, reason in DOCUMENTED_CLOSURES:
+        if close_start.to_pydatetime() < end and close_end.to_pydatetime() > start:
+            yield close_start.to_pydatetime(), close_end.to_pydatetime(), reason
+    for break_start, break_end, reason in EFFECTIVE_BREAKS:
         if break_start < end and break_end > start:
             yield break_start.to_pydatetime(), break_end.to_pydatetime(), reason
 
@@ -168,10 +240,39 @@ def _closure_windows(start: datetime, end: datetime):
 def is_expected_regular_closure(start_utc: datetime, end_utc: datetime,
                                 tolerance_minutes: int = 2) -> str | None:
     tolerance = timedelta(minutes=tolerance_minutes)
-    for close_start, close_end, kind in _closure_windows(start_utc, end_utc):
-        if close_start - tolerance <= start_utc and end_utc <= close_end + tolerance:
-            return kind
+    # A gap may be covered by one closure window or by contiguous windows
+    # (for example a weekend that runs into a documented holiday closure).
+    expanded = sorted(
+        (close_start - tolerance, close_end + tolerance, kind)
+        for close_start, close_end, kind in _closure_windows(start_utc, end_utc)
+        if close_end + tolerance > start_utc and close_start - tolerance < end_utc
+    )
+    cursor = start_utc
+    kind_used = None
+    for close_start, close_end, kind in expanded:
+        if close_start > cursor:
+            return None
+        cursor = max(cursor, close_end)
+        kind_used = kind
+        if cursor >= end_utc:
+            return kind_used
     return None
+
+
+def is_documented_closed_minute(value) -> bool:
+    """Whether this UTC M1 timestamp lies wholly inside a documented closure.
+
+    This is used to preserve source prints that Dukascopy returned during a
+    published break/holiday closure. Such rows remain in immutable raw bundles
+    but are excluded from research bars. A minute that only overlaps a break
+    boundary is handled separately by is_provider_break_boundary_minute().
+    """
+    ts = pd.Timestamp(value)
+    ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+    return is_expected_regular_closure(
+        ts.to_pydatetime(), (ts + pd.Timedelta(minutes=1)).to_pydatetime(),
+        tolerance_minutes=0,
+    ) is not None
 
 
 def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> dict:
@@ -229,7 +330,9 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
     good_friday_mask = dates.isin(good_fridays) | (dates.isin(good_friday_eves) & (minute >= 18 * 60))
     provider_break_mask = pd.Series(False, index=index)
     minute_end = index + pd.Timedelta(minutes=1)
-    for a, b, _reason in DUKASCOPY_XAUUSD_BREAKS_2026:
+    for a, b, _reason in EFFECTIVE_BREAKS:
+        provider_break_mask |= (index < b) & (minute_end > a)
+    for a, b, _reason in DOCUMENTED_CLOSURES:
         provider_break_mask |= (index < b) & (minute_end > a)
     is_open &= ~holiday_proxy & ~good_friday_mask & ~provider_break_mask.to_numpy()
     return pd.Series(is_open.astype("int8"), index=index)

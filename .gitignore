@@ -13,3 +13,7 @@ node_modules/
 
 # Temporary release bundles created by CI
 dist/
+
+# Recovery bundles and canonical archive (large; published to GitHub Releases/Kaggle)
+data/recovery/
+data/archive/

@@ -75,17 +75,25 @@ def simulate(bid,ask,signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
     trades=[]; day_counts={}
     position=None
     signal_map=signals.to_dict("index")
-    for i in range(1,len(idx)):
-        ts=idx[i]; prev_ts=idx[i-1]
-        b=bid.iloc[i]; a=ask.iloc[i]
+    # Pre-extract arrays for fast indexing (avoids slow .iloc per bar).
+    b_low=bid["low"].to_numpy(dtype=float); b_high=bid["high"].to_numpy(dtype=float)
+    b_open=bid["open"].to_numpy(dtype=float); b_close=bid["close"].to_numpy(dtype=float)
+    a_low=ask["low"].to_numpy(dtype=float); a_high=ask["high"].to_numpy(dtype=float)
+    a_open=ask["open"].to_numpy(dtype=float); a_close=ask["close"].to_numpy(dtype=float)
+    n=len(idx)
+    for i in range(1,n):
+        ts=idx[i]
+        bl=b_low[i]; bh=b_high[i]; bo=b_open[i]
+        al=a_low[i]; ah=a_high[i]; ao=a_open[i]
         closed_this_bar=False
         if position:
             side=position["side"]
-            stop_hit=(float(b["low"])<=position["stop"]) if side==1 else (float(a["high"])>=position["stop"])
-            target_hit=(float(b["high"])>=position["target"]) if side==1 else (float(a["low"])<=position["target"])
+            if side==1:
+                stop_hit=bl<=position["stop"]; target_hit=bh>=position["target"]
+            else:
+                stop_hit=ah>=position["stop"]; target_hit=al<=position["target"]
             if stop_hit or target_hit:
                 reason="stop" if stop_hit else "target"
-                # conservative stop-first when both levels are touched in one M1 bar
                 raw_exit=position["stop"] if stop_hit else position["target"]
                 exit_px=raw_exit-(slippage if side==1 else -slippage)
                 pnl=(exit_px-position["entry_price"])*side
@@ -97,14 +105,13 @@ def simulate(bid,ask,signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
         if closed_this_bar:
             continue
         if position is None:
-            # Signal index is the completed M15 close; execution is only at that exact next M1 open.
             sig=signal_map.get(ts)
             if not sig or int(sig["signal"])==0 or not math.isfinite(float(sig["atr"])): continue
             if not in_killzone(ts): continue
             day=ts.tz_convert(NY).date().isoformat()
             if day_counts.get(day,0)>=max_trades_per_day: continue
             side=int(sig["signal"]); atr=float(sig["atr"])
-            entry=float(a["open"] if side==1 else b["open"])
+            entry=float(ao if side==1 else bo)
             entry += slippage if side==1 else -slippage
             risk=stop_atr*atr
             if not math.isfinite(risk) or risk<=0: continue
@@ -114,9 +121,10 @@ def simulate(bid,ask,signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
                       "stop":stop,"target":target,"risk_per_unit":risk,
                       "signal_bar":(ts-pd.Timedelta(minutes=15)).isoformat(),"atr":atr}
             day_counts[day]=day_counts.get(day,0)+1
-            # The entry M1 bar itself can hit the stop or target; apply the same stop-first rule.
-            stop_hit=(float(b["low"])<=stop) if side==1 else (float(a["high"])>=stop)
-            target_hit=(float(b["high"])>=target) if side==1 else (float(a["low"])<=target)
+            if side==1:
+                stop_hit=bl<=stop; target_hit=bh>=target
+            else:
+                stop_hit=ah>=stop; target_hit=al<=target
             if stop_hit or target_hit:
                 reason="stop" if stop_hit else "target"
                 raw_exit=stop if stop_hit else target
@@ -127,13 +135,14 @@ def simulate(bid,ask,signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
                                "r_multiple":pnl/risk})
                 position=None
     if position:
-        ts=idx[-1]; px=float(bid.iloc[-1]["close"] if position["side"]==1 else ask.iloc[-1]["close"])
+        ts=idx[-1]; px=float(b_close[-1] if position["side"]==1 else a_close[-1])
         px -= slippage if position["side"]==1 else -slippage
         pnl=(px-position["entry_price"])*position["side"]
         trades.append({**position,"exit_time":ts.isoformat(),"exit_price":px,
                        "exit_reason":"end_of_data","pnl_price":pnl,
                        "r_multiple":pnl/position["risk_per_unit"]})
     return pd.DataFrame(trades)
+
 
 def metrics(trades):
     if trades.empty: return {"trades":0,"win_rate":0.0,"expectancy_r":0.0,"profit_factor":0.0,"max_drawdown_r":0.0}

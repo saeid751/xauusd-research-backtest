@@ -42,6 +42,7 @@ if str(ROOT) not in sys.path:
 from scripts.backtest_xauusd_ema_baseline import (
     make_signals, simulate, metrics, in_killzone,
 )
+from market_sessions import session_open_minute_series
 
 try:
     from scripts.package_xauusd_month import verify_bundle as _verify_bundle
@@ -106,6 +107,22 @@ def parse_csv_bytes(data: bytes, label: str) -> pd.DataFrame:
     if not df.index.is_monotonic_increasing:
         raise ValueError(f"{label}: timestamps not ordered")
     return df
+
+
+def filter_research_session(frame: pd.DataFrame) -> pd.DataFrame:
+    """Exclude all source prints outside the modeled tradable XAUUSD session.
+
+    Raw bundle bytes remain unchanged and auditable. This view is used only by
+    research/backtest calculations, so holiday/weekend/maintenance prints and
+    documented close-boundary bars cannot contaminate indicators or execution.
+    """
+    if frame.empty:
+        return frame.copy()
+    start = frame.index.min().floor("min")
+    end = (frame.index.max() + pd.Timedelta(minutes=1)).ceil("min")
+    expected = session_open_minute_series(start, end)
+    mask = expected.reindex(frame.index).fillna(0).astype(bool)
+    return frame.loc[mask].copy()
 
 
 def load_csv_paths(paths: List[Path], side: str) -> Tuple[pd.DataFrame, List[dict]]:
@@ -271,8 +288,8 @@ def main() -> int:
         raise SystemExit("provide --bid/--ask, --bundle-dir, or --raw-root")
 
     # Filter range and fail closed if an entire requested calendar month is absent.
-    bid = filter_range(bid, start_ts, end_ts)
-    ask = filter_range(ask, start_ts, end_ts)
+    bid = filter_research_session(filter_range(bid, start_ts, end_ts))
+    ask = filter_research_session(filter_range(ask, start_ts, end_ts))
     month_coverage = validate_month_coverage(bid, ask, start_ts, end_ts)
 
     if bid.empty or ask.empty:

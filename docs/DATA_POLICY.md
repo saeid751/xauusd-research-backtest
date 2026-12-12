@@ -46,7 +46,7 @@ logs/
 A monthly CSV is not accepted merely because it has a header and one row. Validation checks:
 - minimum row floor scaled to the requested fraction of the month (10,000 rows for a full month);
 - at least 99.5% coverage of the DST-aware expected XAUUSD tradable-session minutes and no missing expected-session run longer than 10 minutes;
-- zero-volume flat candles outside the modeled tradable session are retained because `-fl` explicitly requests Dukascopy flat candles; every such row must have exactly zero volume and identical Open/High/Low/Close values. Any non-flat or positive-volume out-of-session row blocks the monthly Release;
+- zero-volume flat candles outside the modeled tradable session are retained because `-fl` explicitly requests Dukascopy flat candles; every such row must have exactly zero volume and identical Open/High/Low/Close values. Non-flat/positive-volume prints outside the session are preserved in raw bundles only when their full M1 interval is inside a documented Dukascopy/provider or modeled holiday closure, or they are an exact documented close-boundary minute. These rows are counted in the manifest and excluded from research bars. Any out-of-session print not covered by a documented closure/boundary blocks the monthly Release;
 - parseable, strictly increasing, unique UTC timestamps within the requested date range;
 - numeric, finite, positive OHLC values, valid high/low geometry, and numeric finite non-negative volume;
 - Bid/Ask timestamp overlap of at least 99.99% (small unmatched rows are reported and never filled) and no negative Ask-minus-Bid close spread;
@@ -67,4 +67,13 @@ The independent archive audit additionally checks duplicates, malformed rows, Bi
 - Build M1/M5/M15/H1/H4/D1/W1 Parquet from raw M1 using `scripts/download_xauusd.py --no-download`.
 - Never forward-fill missing prices or synthesize candles.
 - Preserve Bid and Ask separately; execution-side pricing and spread are modeled later without double-counting.
+- The backtest loader filters every M1 timestamp outside the DST-aware expected tradable-session calendar. Raw bundle bytes remain unchanged; documented closure prints stay available for audit but cannot influence indicators, signals, entries or exits.
 - No strategy backtest is certified until data coverage, gap classification, Bid/Ask integrity and resampling have passed review.
+
+
+## Unified ten-year + recovery archive
+- Canonical research bundle path: `data/archive/xauusd/monthly/xauusd-YYYY-MM.tar.gz`.
+- The 120-month range 2016-12..2026-11 is stored as exactly 120 monthly bundles in one archive directory.
+- The recovered 21-month range 2025-03..2026-11 is nested in those 120 months; it is not maintained as a second permanent archive or separate Kaggle dataset.
+- During migration only, recovery and ten-year source directories may be staged separately. After checksum and full OHLCV overlap verification, one bundle per month is copied into the canonical archive. Backtests read only the canonical archive.
+- GitHub Releases remain the monthly durable object store. Kaggle mirrors the same 120 monthly bundles in one dataset/version. Reports record the canonical bundle hashes.
