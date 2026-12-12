@@ -437,3 +437,14 @@ Machine-readable row-level evidence is preserved in `reports/data_quality/xauusd
 **Interpretation:** this is a shared BID/ASK volume-semantics anomaly, not a timestamp-parity failure. The non-flat OHLC values are preserved as observed, but zero volume remains unexplained. The diagnostic verdict is `UNKNOWN_WITH_PATTERN`; it does not establish whether the provider emitted invalid volume or whether the archive has another upstream issue. Do not rewrite these candles or fabricate volume. Independent provider-source verification remains blocked by the previously recorded Kaggle DNS/egress failure.
 
 **Remaining archive gate:** the full-history v7 audit using the current PR code has not yet been run. The older v5/v6 audit still reports 4,952 expected-open missing minutes per side and is not final current-policy certification. The archive is **NOT APPROVED for backtesting**.
+
+
+## 17. Latest PR-head CI and v7 execution status
+
+- Current PR head before this report-only update: `e9c5d46b7fe4272fb80c9e77038625a7a06a4e70`.
+- Latest GitHub Actions run: `49022835477` (run #1127), workflow `Extraction regression tests`, event `pull_request`, same head SHA.
+- Both matrix jobs (`unit-tests (3.11)` and `unit-tests (3.12)`) concluded FAILURE.
+- Direct job-step retrieval returned empty arrays for both jobs; direct log retrieval returned `404 BlobNotFound` for both. The CI cause remains **UNKNOWN / UNVERIFIED**. No test failure or pass is inferred from absent logs.
+- The workflow's path filter is evaluated against the PR's changed-file set; because PR #23 includes code/test paths, a report-only commit can still cause the PR workflow to run.
+- A current-code full-history Kaggle v7 audit has **not** been submitted. The Deepnote workspace API rate-limited the attempt to assemble the current-source bootstrap blocks before any Kaggle SaveKernel request was sent. No v7 run or output is claimed.
+- PR #23 remains OPEN / DRAFT / UNMERGED. No changes were made to `main` or to the raw archive.
