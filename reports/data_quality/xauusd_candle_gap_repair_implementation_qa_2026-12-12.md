@@ -194,3 +194,31 @@ Independent historical reporting confirms a major gold selloff on 2015-07-20, bu
 - Full archive calendar-gap evidence: NOT READY; the 1,605 unverified gap runs need a correct distinction between routine schedule closures and true expected-open omissions.
 - MTF rebuild and final backtest-readiness certification: NOT YET PERFORMED.
 - No raw files were modified, no missing candles synthesized, no download/re-download performed, and no merge to `main` performed.
+
+
+## 6. Expected-open gap distribution — session-model mismatch is a material hypothesis
+
+A read-only aggregation of the exact 627 `expected_open_missing_run_list` entries in the branch's calendar-evidence JSON gives:
+
+- 2003: 2,783 minutes / 125 runs.
+- 2004: 735 minutes / 144 runs.
+- 2005: 400 minutes / 120 runs.
+- 2003-2005 combined: **3,918 of 4,952 minutes (79.1%)** and 389 of 627 runs.
+- 2006-2024 combined: 1,034 minutes / 238 runs.
+
+The largest repeated patterns include Sunday 22:00-23:59 UTC (12 runs / 1,440 minutes), Sunday 23:00-23:59 UTC (6 runs / 360 minutes), and many Friday/session-boundary runs. This clustering is consistent with a possible historical Dukascopy XAUUSD weekly-session schedule differing from the current fixed 18:00-17:00 New York schedule in `market_sessions.py`. It is **not proof** that these bars were never expected or that the provider omitted them.
+
+The 2003-08-04 gap is more specific: 406 minutes fall inside the current expected-open model (286 minutes 16:14-20:59 UTC and 120 minutes 22:00-23:59 UTC); the intervening 21:00-21:59 UTC daily break is not expected open. No dated provider evidence currently explains the 406 expected-open minutes.
+
+Accordingly, the 4,952 figure must be labelled **missing under the current session model**, not 4,952 confirmed provider data-loss minutes. Before attempting candle recovery, establish historical XAUUSD session hours by year/provider from dated primary evidence or direct provider confirmation. Do not fill or download replacement candles based only on the current calendar's expected-open flag.
+
+## 7. Revised blockers and next technical action
+
+1. Build a historical session-calendar validation table by year and weekday boundary, especially 2003-2005. Separate:
+   - routine weekly open/close schedule differences,
+   - daily maintenance breaks,
+   - documented holiday/early-close windows,
+   - genuinely unexpected gaps inside provider-confirmed open hours.
+2. Recompute expected-open gaps using the verified historical schedule. Keep both the original fixed-calendar result and revised result for auditability.
+3. For the 17 July 2015 rows, obtain provider confirmation or independent tick/source comparison before changing the zero-volume rule. Until then, retain the rows and flag volume semantics as unresolved.
+4. Only then decide whether any small targeted source recovery is justified. Any recovered candidate must be stored separately, hash-recorded, compared against BID/ASK and neighboring M1/M5/H1 bars, and never overwrite raw source files.
