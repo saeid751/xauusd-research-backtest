@@ -221,3 +221,37 @@ PR #23 remains open, draft, and unmerged.
 - Test-only commit: `7647353e738d37c035852df1f28e6c570d4085b8`.
 - Isolated Deepnote execution on that exact test change: `test_partial_csv_from_nonzero_cli_exit_is_rejected` — **1/1 PASS** (Python 3.13.18).
 - This supplements, but does not change, the full **37/37 PASS** run on code head `49ac9e73416f089b5ef7d82bc9d05dcb12959e7b`. The source code was unchanged by the test-only commit.
+
+
+## Follow-up review and corrections — 2026-12-12 19:xx UTC
+
+### Verified provider semantics
+The pinned provider is `dukascopy-node@1.52.0`. Its official CLI reference defines `-fl/--flats` as including candles with zero volume (flats), typically weekends and market holidays. The output-format documentation says zero-volume candles are skipped by default and included when flats are enabled. Neither source promises one row for every scheduled-open minute:
+- https://www.dukascopy-node.app/config/cli
+- https://www.dukascopy-node.app/output-formats
+- Version history: https://github.com/Leo4815162342/dukascopy-node/blob/master/CHANGELOG.md
+
+### Corrections committed after the original implementation
+1. `scripts/download_xauusd.py`: expected-open M1 coverage and missing-run measurements remain recorded, but the 99.5% / 10-minute thresholds no longer reject a structurally valid new provider CSV. Those thresholds were not supported by the documented `-fl` contract. The full-history read-only gap audit remains the certification gate; missing candles are not created or forward-filled.
+2. `scripts/download_xauusd.py`: atomic hard-link publication is now treated as committed once the target exists. Failure to unlink the staging candidate is logged as cleanup-pending and cannot incorrectly turn a successful publication into a failed download.
+3. `scripts/download_xauusd.py`: `--force-download` help now accurately describes the no-clobber safety behavior; it no longer claims that existing raw files are replaced.
+4. `tests/test_extraction_logic.py`: changed the 11-minute expected-open-gap test to verify diagnostic reporting without falsely inferring data loss; added fault-injection coverage for staging unlink failure after publication.
+5. `docs/DATA_POLICY.md`: aligned the `-fl` semantics, gap-certification rule, and immutable raw-file policy with the implementation.
+
+Commits:
+- `a261bacb413444bbb9cc3bca29a999aaaa82aa7a` — downloader semantics and publication cleanup.
+- `99770b8182bb027510d42a7ca95217d6a52b8645` — expected-open gap regression test.
+- `9a6f516241af434df29d4ac475ce0945b4347fec` — post-publication cleanup fault-injection test.
+- `e05338cf785bfea1708d5d5f68f6d74a9a348651` — data policy corrections.
+
+### Validation status
+- GitHub Actions run `49014292490` was re-run, but both matrix jobs failed before exposing any steps or logs (`steps: []`, log endpoint `404 BlobNotFound`). This is an infrastructure/diagnostic limitation; it does not establish a Python test failure or a pass.
+- Exact-branch regression tests are being staged in an isolated Deepnote QA directory `qa/pr23_candidate_head_9a6f516/`. The run has been submitted but had not completed at report time. Do not report it as passed until its run output is available.
+- No Kaggle archive file was edited, overwritten, deleted, re-downloaded, or replaced. No strategy backtest or MTF rebuild was run.
+
+### Data blockers remain independent of these code fixes
+- July 2015 BID and ASK each contain 17 zero-volume, non-flat candles at the same timestamps (09:16–09:32 UTC). The diagnostic assessment explicitly leaves root cause UNKNOWN; shared timestamps alone do not establish whether this is a provider defect, export defect, or source transformation.
+- The dated calendar audit still reports 4,952 expected-open missing minutes per side in 627 runs. The separate sample investigation identifies a 286-minute gap on 2003-08-04 (both sides), from 16:14 through 20:59 UTC, with no verified closure evidence.
+- These source-data blockers remain unresolved. No raw candle was synthesized or changed. The archive is not certified for backtesting.
+
+No merge to `main` was performed. PR #23 remains a draft.
