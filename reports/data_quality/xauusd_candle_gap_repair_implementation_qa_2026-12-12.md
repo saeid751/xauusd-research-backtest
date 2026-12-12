@@ -123,8 +123,7 @@ Both Python 3.11 and 3.12 jobs concluded FAILURE, but GitHub returned `steps: nu
 **Do not approve the archive for backtesting yet.** Code regression tests pass and the 566-file archive passes file-integrity and BID/ASK timestamp checks, but source-data quality and expected-open continuity remain BLOCKED.
 
 Next permitted work:
-1. Re-run the full-history audit with the optimized vectorized code (the first v6 SaveKernel attempt was rejected while v5 occupied Kaggle's single batch CPU session slot; v5 is now complete).
-2. Compare the optimized audit's counts and report hash with v5 to verify semantic equivalence.
+1. Complete the optimized full-history audit in Kaggle version 6. Version 6 was successfully saved after v5 completed (kernel ID 151429902); its session was RUNNING at 2026-12-12 19:46:24 UTC. Compare its counts and report hash with v5.
 3. Investigate the July 2015 17+17 anomaly and classify all 4,952 expected-open gaps per side, prioritizing the two August 2003 intervals.
 4. Only after every blocker is either independently verified as a legitimate no-tick/closure interval or recovered from a trustworthy source, issue final data approval and then begin chart/strategy backtesting.
 
