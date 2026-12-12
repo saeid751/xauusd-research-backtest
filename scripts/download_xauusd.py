@@ -138,7 +138,13 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
         )
         if invalid.any():
             return False, f"OHLC invariant violations ({int(invalid.sum())})"
-        return True, f"{len(frame)} rows, {size} bytes"
+        volume_note = (
+            f"zero_volume_nonflat_rows={zero_volume_nonflat_count}; "
+            "volume_semantics=UNRESOLVED"
+            if zero_volume_nonflat_count else
+            "zero_volume_nonflat_rows=0; volume_semantics=NO_ANOMALY_DETECTED"
+        )
+        return True, f"{len(frame)} rows, {size} bytes; {volume_note}"
     except (OSError, ValueError, pd.errors.ParserError) as exc:
         return False, f"cannot parse CSV: {exc}"
 
