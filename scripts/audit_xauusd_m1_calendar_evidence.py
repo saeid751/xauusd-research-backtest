@@ -85,8 +85,8 @@ def classify_gap(last_present: pd.Timestamp, first_present: pd.Timestamp,
     missing_index = pd.date_range(missing_start, first_present, freq="1min", inclusive="left")
     prelaunch = missing_index[missing_index < GOLD_LIVE_LAUNCH_UTC]
     known_index = missing_index[missing_index >= GOLD_LIVE_LAUNCH_UTC]
-    expected_open = pd.DatetimeIndex()
-    regular_open = pd.DatetimeIndex()
+    expected_open = pd.DatetimeIndex([], tz='UTC')
+    regular_open = pd.DatetimeIndex([], tz='UTC')
     if len(known_index):
         regular_slots = regular_hours_open_minute_series(known_index[0], first_present)
         regular_open = pd.DatetimeIndex(regular_slots.index[regular_slots.to_numpy() == 1])
