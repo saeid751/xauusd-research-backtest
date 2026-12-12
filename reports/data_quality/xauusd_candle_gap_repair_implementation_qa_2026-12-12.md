@@ -370,6 +370,28 @@ Compile check passed. Current candidate test results:
 - `test_xauusd_m1_calendar_evidence.py`: 12/12 PASS.
 - Subtotal: **92 tests PASS** across these seven modules.
 
-The `test_month_package.py` module did not finish within a 120-second per-file limit in the first isolated batch. A separate rerun with a 300-second limit was submitted and is pending at the time of this update; no pass/fail result is claimed for that module yet.
+The `test_month_package.py` module passed **9/9** in a separate rerun with a 300-second timeout (actual elapsed 266 seconds). The earlier 120-second limit was insufficient, not a test failure. Total: **101 tests PASS across eight modules**.
 
 GitHub Actions on commit `edabc5db1d931fb71b4dc5bc7996ebf13b777a0e` still reports failure. The connector returns no job steps or logs, so the remaining CI failure cause is not established. Do not claim CI green or final PR approval.
+
+
+## 13. Final bounded network probe and current CI status
+
+A second private Kaggle kernel version (`v2`) completed successfully. It tested general HTTPS, the Dukascopy website host, and two DNS-over-HTTPS resolvers, then attempted only the approved 2015-07-20 BID file if an address was available.
+
+Observed:
+- `api.github.com`: DNS resolution failed.
+- `www.dukascopy.com`: DNS resolution failed.
+- Cloudflare DNS at fixed IP `1.1.1.1:443`: connection timed out.
+- Google DNS at fixed IP `8.8.8.8:443`: connection timed out.
+- `curl` is installed, but no IP address could be resolved, so no `--resolve` download could be attempted.
+- Kaggle kernel v2 status: `COMPLETE`; probe report downloaded successfully (1,571 bytes).
+- No provider file was downloaded. The v1 six-file attempt and v2 one-file probe both returned **zero source bytes**.
+
+This establishes that the Kaggle execution environment currently has no usable outbound DNS/HTTPS egress even with `enableInternet=true`. The blocker is not limited to Dukascopy's hostname. No further retries from the same environment are likely to help until outbound network access is enabled or a different network-enabled runtime is used.
+
+## 14. CI rerun evidence
+
+After aligning the stale M1-reader test, converting the calendar-evidence tests to stdlib `unittest`, and declaring the `requests` dependency, the PR workflow was rerun. The latest rerun still concluded failure after approximately four seconds. GitHub returned no runner name, job steps, or logs (`steps=null`, `logs_url=null`). This is insufficient to attribute the failure to application code or tests; CI remains **RED / cause unverified**, not green.
+
+The current PR head after these report updates is report-only beyond application/test/dependency commit `edabc5db1d931fb71b4dc5bc7996ebf13b777a0e`. No application-code changes were made after the 101-test candidate snapshot. PR #23 remains open, Draft, and unmerged.
