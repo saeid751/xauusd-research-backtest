@@ -56,7 +56,7 @@ Session status: COMPLETE.
 Audit range: 2003-05 through 2026-11, 283 months, 566 BID/ASK monthly files.  
 Dataset: existing mounted archive; no candle download.
 
-<badge color="danger">ARCHIVE STATUS: BLOCKED</badge>
+**Archive status: BLOCKED**
 
 | Check | Result |
 |---|---:|
