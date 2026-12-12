@@ -223,7 +223,16 @@ def _quarantine_rejected(side: str, paths: list[Path], reason: str,
     """Preserve rejected outputs under unique, non-overwriting quarantine names."""
     records = []
     quarantine = RAW / ".quarantine" / side
-    quarantine.mkdir(parents=True, exist_ok=True)
+    try:
+        quarantine.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        # Caller must retain staging when quarantine itself is unavailable.
+        failed = [{"file": str(path), "error": f"cannot create quarantine directory: {exc!r}",
+                   "exit_code": exit_code, "reason": reason} for path in paths]
+        if not failed:
+            failed.append({"file": None, "error": f"cannot create quarantine directory: {exc!r}",
+                           "exit_code": exit_code, "reason": reason})
+        return failed
     for path in paths:
         try:
             size = path.stat().st_size
