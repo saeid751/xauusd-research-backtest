@@ -177,7 +177,7 @@ def validate_new_download(path: Path, min_rows: int | None = None) -> tuple[bool
     valid, detail = validate_csv_file(path, min_rows=min_rows)
     if not valid:
         return False, detail
-    match = re.search(r"-(\\d{4}-\\d{2}-\\d{2})-(\\d{4}-\\d{2}-\\d{2})\\.csv$", path.name)
+    match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", path.name)
     if not match:
         return False, "cannot derive exact [from,to) window for session diagnostic"
     start, end = (pd.Timestamp(date.fromisoformat(x), tz="UTC") for x in match.groups())
