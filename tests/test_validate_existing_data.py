@@ -52,6 +52,26 @@ class ExactBidAskCertificationTests(unittest.TestCase):
         problems = module.certification_errors(report, ("bid", "ask"))
         self.assertTrue(any("invalid, non-finite or negative volume" in item for item in problems))
 
+    def test_load_side_reports_zero_volume_nonflat_candles(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            side_dir = root / "bid"
+            side_dir.mkdir()
+            path = side_dir / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
+            stamps = pd.date_range("2025-01-06T00:00:00Z", periods=2, freq="min")
+            pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [2600.0, 2600.0], "high": [2600.1, 2600.0],
+                "low": [2599.9, 2600.0], "close": [2600.0, 2600.0],
+                "volume": [0.0, 0.0],
+            }).to_csv(path, index=False)
+            with patch.object(module, "RAW", root):
+                _frame, stats = module.load_side("bid")
+            self.assertEqual(stats["zero_volume_rows"], 2)
+            self.assertEqual(stats["zero_volume_flat_rows"], 1)
+            self.assertEqual(stats["zero_volume_nonflat_rows"], 1)
+            self.assertEqual(stats["invalid_volume_rows"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
