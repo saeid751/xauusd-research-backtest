@@ -37,7 +37,7 @@ Official dated sources:
 
 These are not ordinary missing-minute gaps. They are **observed candles during published closure windows**. The raw archive must remain immutable while the source/feed discrepancy is investigated.
 
-The derived timeframe builder was inspected: `scripts/build_xauusd_timeframes_flat.py::aggregate_month` applies the `expected_session_calendar` mask to raw rows before resampling. Therefore rows inside these documented closure windows are excluded from derived M5/M15/H1/H4/D1/W1/MN1 bars; the original raw rows remain unchanged and retained with conflict metadata.
+The derived timeframe builder was inspected: `scripts/build_xauusd_timeframes_flat.py::aggregate_month` applies the `expected_session_calendar` mask to raw rows before resampling. Therefore rows inside these documented closure windows are excluded from derived M5/M15/H1/H4/D1/W1/MN1 bars; the original raw rows remain unchanged and retained with conflict metadata. A real-data smoke test on the verified 2012-04, 2012-12, and 2013-01 BID/ASK files passed: no derived D1/M5 bars were emitted inside the 2012 Good Friday or 2012–2013 New Year closure windows (`DERIVED_BUILDER_CLOSURE_FILTER_PASS`).
 
 ## Remaining coverage issues
 
