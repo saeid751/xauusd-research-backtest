@@ -1,8 +1,15 @@
+import sys
 import unittest
 from datetime import date
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from scripts.build_us_high_impact_event_calendar import (
+ROOT = Path(__file__).resolve().parents[2]
+QA_SCRIPTS = ROOT / "qa" / "scripts"
+if str(QA_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(QA_SCRIPTS))
+
+from build_us_high_impact_event_calendar import (
     extract_minutes_urls,
     parse_bls_schedule,
     parse_fomc_minutes,
