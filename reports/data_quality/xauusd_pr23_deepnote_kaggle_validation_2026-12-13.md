@@ -201,3 +201,21 @@ Each dated override removes exactly 1,380 expected-open minutes per side. The 20
 3. Preserve the unresolved 2003-2011 session/provenance regime and 2015 volume-semantics issue separately.
 4. After the remaining evidence changes are complete, package the corrected 2016 source URL metadata in the next Kaggle version and verify the resulting report hashes.
 5. Keep MTF rebuild and all strategy backtests blocked until the research-window data gates pass.
+
+
+
+## Residual gap inspection and independent tick probe (2026-12-13)
+
+The v15 calendar output was downloaded from the authenticated Kaggle output endpoint into the Deepnote project at `reports/kaggle_v15/`. The residual gap list is now explicit:
+
+- Dev: 78 unverified runs, 139 expected-open minutes per side. Most are one-minute Friday/week-end boundary gaps; one is the 60-minute Sunday-session gap on 2019-03-10 (23:00-23:59 UTC). The 2018 Good-Friday session closure leaves its 20:59 UTC minute unresolved; the 2019 Good-Friday provider closure likewise leaves 20:59 UTC unresolved.
+- Validation: 4 unverified runs, 57 expected-open minutes per side: one minute each on 2023-08-10, 2024-03-11 and 2024-12-11, plus 54 minutes on 2024-10-09 (23:06-23:59 UTC).
+- Lockbox: zero residual unverified runs/minutes.
+
+The remaining Friday-end one-minute gaps are not automatically treated as scheduled closures. Dukascopy-node's published output specification says candle timestamps mark the start of each period and its `-fl/--flats` option includes zero-volume flat candles; therefore the 16:59 ET M1 slot is not removed by shifting timestamps or by assuming the market closed early. Tick/quote evidence is still required before classifying a missing minute as no-trade or a source omission:
+- https://www.dukascopy-node.app/output-formats
+- https://www.dukascopy-node.app/config/cli
+
+A targeted, read-only HTTP HEAD probe was attempted for six one-hour Dukascopy tick files covering representative Friday-end gaps, the 2019-03-10 gap, the 2024-10-09 gap and the 2024-12-11 boundary gap. Five endpoints returned HTTP 429 and one timed out. No tick payload was downloaded and no gap was reclassified from this attempt. Further retries are paused to avoid worsening the provider rate limit.
+
+No additional raw data was downloaded, no raw archive file was modified, and no MTF rebuild/backtest was run. The current research data gates remain NOT PASS.
