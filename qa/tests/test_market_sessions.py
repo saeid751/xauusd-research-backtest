@@ -48,23 +48,25 @@ class GoldSessionCalendarTests(unittest.TestCase):
     def test_good_friday_is_not_assumed_closed_without_dated_provider_evidence(self):
         # The weekly schedule has an open interval after Thursday's daily break.
         # A Good-Friday label alone is not evidence that XAUUSD was closed.
-        start = datetime.fromisoformat("2017-04-13T21:59:00+00:00")
-        end = datetime.fromisoformat("2017-04-16T22:01:00+00:00")
+        start = datetime.fromisoformat("2014-04-17T21:59:00+00:00")
+        end = datetime.fromisoformat("2014-04-20T22:01:00+00:00")
         self.assertIsNone(is_expected_regular_closure(start, end))
 
     def test_good_friday_regular_hours_remain_expected_without_dated_evidence(self):
         expected = session_open_minute_series(
-            pd.Timestamp("2017-04-13T21:00:00Z"),
-            pd.Timestamp("2017-04-14T21:00:00Z"))
+            pd.Timestamp("2014-04-17T21:00:00Z"),
+            pd.Timestamp("2014-04-18T21:00:00Z"))
         self.assertEqual(int(expected.sum()), 1380)
 
-    def test_good_friday_date_calculation_does_not_create_a_closure_rule(self):
+    def test_good_friday_date_calculation_does_not_create_a_generic_closure_rule(self):
         from market_sessions import _good_friday
+        self.assertEqual(_good_friday(2014), date(2014, 4, 18))
         self.assertEqual(_good_friday(2018), date(2018, 3, 30))
-        self.assertEqual(_good_friday(2019), date(2019, 4, 19))
+        # 2014 has no dated Dukascopy Good-Friday closure record, so the date
+        # calculation alone must not remove the ordinary Thursday evening session.
         expected = session_open_minute_series(
-            pd.Timestamp("2018-03-29T22:00:00Z"),
-            pd.Timestamp("2018-03-30T21:00:00Z"))
+            pd.Timestamp("2014-04-17T21:00:00Z"),
+            pd.Timestamp("2014-04-18T21:00:00Z"))
         self.assertEqual(int(expected.sum()), 1380)
 
     def test_official_provider_calendar_is_loaded_for_2018_through_2026(self):
