@@ -65,8 +65,8 @@ class GoldSessionCalendarTests(unittest.TestCase):
         # 2027 lies beyond the current provider-calendar coverage and has no dated closure record, so the date
         # calculation alone must not remove the ordinary Thursday evening session.
         expected = session_open_minute_series(
-            pd.Timestamp("2019-04-18T21:00:00Z"),
-            pd.Timestamp("2019-04-19T21:00:00Z"))
+            pd.Timestamp("2027-03-25T21:00:00Z"),
+            pd.Timestamp("2027-03-26T21:00:00Z"))
         self.assertEqual(int(expected.sum()), 1380)
 
     def test_official_provider_calendar_is_loaded_for_2018_through_2026(self):
