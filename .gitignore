@@ -17,3 +17,6 @@ dist/
 # Recovery bundles and canonical archive (large; published to GitHub Releases/Kaggle)
 data/recovery/
 data/archive/
+
+# Corrected working copies (large; rebuilt from data/output/xauusd_all)
+data/corrected/

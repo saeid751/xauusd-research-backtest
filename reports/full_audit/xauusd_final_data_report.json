@@ -1,0 +1,293 @@
+{
+  "report_type": "XAUUSD full data audit, correction and timeframe build",
+  "generated_utc": "2026-12-13T17:38:13.985292+00:00",
+  "scope": "data and candles only; no Kaggle or GitHub transfer; no full re-download; raw archive unchanged",
+  "m1": {
+    "months": 284,
+    "first_month": "2003-05",
+    "last_month": "2026-12",
+    "bid": {
+      "rows": 10377230,
+      "first_utc": "2003-05-05T00:01:00+00:00",
+      "last_utc": "2026-12-10T19:45:00+00:00",
+      "expected_session_minutes": 8415875,
+      "missing_expected_minutes": 28372,
+      "missing_expected_interior": 4484,
+      "missing_expected_head": 2881,
+      "missing_expected_tail": 21007,
+      "gap_runs_total": 1638,
+      "gap_by_kind": {
+        "intraday_break": {
+          "runs": 396,
+          "minutes": 1739
+        },
+        "weekend_closure": {
+          "runs": 1212,
+          "minutes": 1970787
+        },
+        "session_edge": {
+          "runs": 9,
+          "minutes": 2465
+        },
+        "holiday_closure": {
+          "runs": 21,
+          "minutes": 61764
+        }
+      },
+      "unresolved_gap_runs": 389,
+      "unresolved_gap_minutes": 2127,
+      "duplicate_ts": 0,
+      "ohlc_violations": 0,
+      "zero_volume_nonflat_rows": 17
+    },
+    "ask": {
+      "rows": 10377230,
+      "first_utc": "2003-05-05T00:01:00+00:00",
+      "last_utc": "2026-12-10T19:45:00+00:00",
+      "expected_session_minutes": 8415875,
+      "missing_expected_minutes": 28372,
+      "missing_expected_interior": 4484,
+      "missing_expected_head": 2881,
+      "missing_expected_tail": 21007,
+      "gap_runs_total": 1638,
+      "gap_by_kind": {
+        "intraday_break": {
+          "runs": 396,
+          "minutes": 1739
+        },
+        "weekend_closure": {
+          "runs": 1212,
+          "minutes": 1970787
+        },
+        "session_edge": {
+          "runs": 9,
+          "minutes": 2465
+        },
+        "holiday_closure": {
+          "runs": 21,
+          "minutes": 61764
+        }
+      },
+      "unresolved_gap_runs": 389,
+      "unresolved_gap_minutes": 2127,
+      "duplicate_ts": 0,
+      "ohlc_violations": 0,
+      "zero_volume_nonflat_rows": 17
+    },
+    "bid_ask": {
+      "identical_months": 284,
+      "bid_only": 0,
+      "ask_only": 0,
+      "negative_spread_rows": 0
+    },
+    "month_file_variants": [
+      {
+        "partial_file": "XAUUSD_2026-12_M1_ASK_PARTIAL.csv",
+        "plain_file": "XAUUSD_2026-12_M1_ASK.csv",
+        "partial_rows": 12586,
+        "plain_rows": 12581,
+        "rows_only_in_partial": 5,
+        "rows_only_in_plain": 0,
+        "canonical_file": "XAUUSD_2026-12_M1_ASK_PARTIAL.csv",
+        "note": "the superset file keeps every real candle; the smaller file must not be treated as an edit"
+      },
+      {
+        "partial_file": "XAUUSD_2026-12_M1_BID_PARTIAL.csv",
+        "plain_file": "XAUUSD_2026-12_M1_BID.csv",
+        "partial_rows": 12581,
+        "plain_rows": 12581,
+        "rows_only_in_partial": 0,
+        "rows_only_in_plain": 0,
+        "canonical_file": "XAUUSD_2026-12_M1_BID_PARTIAL.csv",
+        "note": "the superset file keeps every real candle; the smaller file must not be treated as an edit"
+      }
+    ]
+  },
+  "december_2026": {
+    "bid_rows": 12581,
+    "bid_last_utc": "2026-12-10T19:45:00+00:00",
+    "ask_rows_plain_raw_file": 12581,
+    "ask_rows_corrected": 12586,
+    "ask_last_utc": "2026-12-10T19:45:00+00:00",
+    "label": "PARTIAL",
+    "one_sided_ask_minutes": 5,
+    "missing_expected_tail": 20654,
+    "extension_status": "BLOCKED_SOURCE_UNREACHABLE",
+    "extension_detail": "Targeted Dukascopy tick probes for 2026-12-13 returned HTTP 429 and then timed out; no data after 2026-12-10T19:45Z could be fetched. No full-history download was attempted.",
+    "mn1_files": [
+      {
+        "file": "XAUUSD_2026-12_MN1_BID.parquet",
+        "rows": 1,
+        "complete_bars": 0,
+        "incomplete_bars": 1
+      },
+      {
+        "file": "XAUUSD_2026-12_MN1_ASK.parquet",
+        "rows": 1,
+        "complete_bars": 0,
+        "incomplete_bars": 1
+      }
+    ]
+  },
+  "corrections": {
+    "corrected_m1_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/data/corrected/xauusd_m1",
+    "files": 568,
+    "actions": {
+      "copy_unchanged": 567,
+      "restore_full_month_file": 1
+    },
+    "restored": [
+      {
+        "month": "2026-12",
+        "side": "ASK",
+        "source_file": "XAUUSD_2026-12_M1_ASK_PARTIAL.csv",
+        "source_sha256": "c56cd6705d1a4fa531b0933246925470cc42efb72968e4bf11f7d35a5b68beef",
+        "corrected_file": "XAUUSD_2026-12_M1_ASK.csv",
+        "corrected_sha256": "c56cd6705d1a4fa531b0933246925470cc42efb72968e4bf11f7d35a5b68beef",
+        "action": "restore_full_month_file"
+      }
+    ],
+    "raw_archive_modified": false,
+    "artifacts_recorded": 34
+  },
+  "timeframes": {
+    "output_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/data/corrected/xauusd_timeframes",
+    "files": 3976,
+    "status": "PASS_WITH_INCOMPLETE_BARS",
+    "per_timeframe": {
+      "M5": {
+        "files": 568,
+        "rows": 4151310,
+        "complete": 3354254,
+        "incomplete": 1156,
+        "out_of_session": 795900
+      },
+      "M15": {
+        "files": 568,
+        "rows": 1383878,
+        "complete": 1117346,
+        "incomplete": 1222,
+        "out_of_session": 265310
+      },
+      "H1": {
+        "files": 568,
+        "rows": 346006,
+        "complete": 278482,
+        "incomplete": 1224,
+        "out_of_session": 66300
+      },
+      "H4": {
+        "files": 568,
+        "rows": 88116,
+        "complete": 74470,
+        "incomplete": 1232,
+        "out_of_session": 12414
+      },
+      "D1": {
+        "files": 568,
+        "rows": 14700,
+        "complete": 13448,
+        "incomplete": 1234,
+        "out_of_session": 18
+      },
+      "MN1": {
+        "files": 568,
+        "rows": 568,
+        "complete": 318,
+        "incomplete": 250,
+        "out_of_session": 0
+      },
+      "W1": {
+        "files": 568,
+        "rows": 2464,
+        "complete": 1815,
+        "incomplete": 649,
+        "out_of_session": 0
+      }
+    },
+    "partial_months": [
+      "2003-05",
+      "2026-12"
+    ],
+    "errors": []
+  },
+  "validation": {
+    "verdict": {
+      "ohlcv_verification": "PASS",
+      "row_count_verification": "PASS",
+      "ordering": "PASS",
+      "boundaries": "PASS",
+      "coverage": "PASS",
+      "weekly": "PASS",
+      "overall": "PASS"
+    },
+    "controls": {
+      "ohlcv_matches_m1": {
+        "checked": 3410,
+        "failed": 0
+      },
+      "row_count_matches_m1": {
+        "checked": 3408,
+        "failed": 0
+      },
+      "monotonic_unique_index": {
+        "checked": 3408,
+        "failed": 0
+      },
+      "utc_boundary_alignment": {
+        "checked": 2842,
+        "failed": 0
+      },
+      "month_partition_coverage": {
+        "checked": 3976,
+        "failed": 0
+      }
+    },
+    "bid_ask_bars": {
+      "M5": {
+        "bid_bars": 2075655,
+        "ask_bars": 2075655,
+        "equal": true
+      },
+      "M15": {
+        "bid_bars": 691939,
+        "ask_bars": 691939,
+        "equal": true
+      },
+      "H1": {
+        "bid_bars": 173003,
+        "ask_bars": 173003,
+        "equal": true
+      },
+      "H4": {
+        "bid_bars": 44058,
+        "ask_bars": 44058,
+        "equal": true
+      },
+      "D1": {
+        "bid_bars": 7350,
+        "ask_bars": 7350,
+        "equal": true
+      },
+      "W1": {
+        "bid_bars": 1232,
+        "ask_bars": 1232,
+        "equal": true
+      },
+      "MN1": {
+        "bid_bars": 284,
+        "ask_bars": 284,
+        "equal": true
+      }
+    },
+    "issue_count": 0,
+    "issues": []
+  },
+  "remaining_defects": [
+    "2026-12-11 onward is absent: the provider endpoint returned HTTP 429 and then timed out.",
+    "Five one-sided ASK minutes exist in 2026-12 (2026-12-03/06/07/09 23:59Z and 2026-12-10 19:46Z); BID has no print there. They are kept and reported, not filled.",
+    "17 zero-volume non-flat minutes per side on 2015-07-20 09:16-09:32Z stay in the source with prices intact; their volume is unreliable and flagged in every derived bar.",
+    "389 gap runs (2127 minutes) have no closure-calendar evidence; the largest is 2013-12-31 21:59Z -> 2014-01-01 00:00Z (120 min) and similar New-Year edges.",
+    "4484 expected session minutes inside the observed range are absent on each side; 2127 of them are in gaps with no closure evidence."
+  ]
+}
