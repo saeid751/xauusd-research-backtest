@@ -199,7 +199,7 @@
       "start_utc": "2016-03-24T21:00:00Z",
       "end_utc": "2016-03-25T21:00:00Z",
       "reason": "Dukascopy's dated 2016 Easter schedule explicitly marks Gold & Silver closed on Friday 25 March 2016. The Friday trade-date session begins at 18:00 ET on Thursday; this exact window removes only that documented Good Friday session and does not generalize to other years.",
-      "source": "https://www.dukascopy.com/swiss/english/about/ournews/dst-and-easter-weekend/"
+      "source": "https://www.dukascopy.com/swiss/cz/about/ournews/dst-and-easter-weekend/"
     },
     {
       "id": "dukascopy-xauusd-good-friday-2017",
