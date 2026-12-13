@@ -258,3 +258,6 @@ Dukascopy Europe's published trading-hours page lists the XAU/USD daily break as
 https://www.dukascopy.com/europe/english/forex/forex-trading-accounts/link/?id=%2540%25403I4Xf
 
 Under this schedule, the remaining 2019-03-10 23:00-23:59 UTC interval, the 2024-10-09 23:06-23:59 UTC interval, and the residual 16:59 ET Friday-end minutes are within regular XAU/USD trading hours on their respective dates. The three 23:59 UTC one-minute validation gaps also fall within regular hours; those dates are not US national holidays. No additional closure override is justified by the published schedule.
+
+
+A later PR-head check after restoring the test logging import and adding the residual-gap regression produced workflow run #1263 (`49049070201`) for head `22a176e6e42c8682be6ca96d5bc77b74dfa5be49`. Both matrix jobs (Python 3.12 and 3.11) again completed before runner allocation with `runner_id=0`, blank runner names and no steps. This is a repeat of the same infrastructure failure; no CI test step executed.
