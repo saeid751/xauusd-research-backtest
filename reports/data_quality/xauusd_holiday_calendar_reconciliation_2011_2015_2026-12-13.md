@@ -13,7 +13,7 @@ A targeted subset of **23 months / 46 M1 CSV files** (BID and ASK) was retrieved
 | 2011-12-26 00:00–22:00 | 1,320 rows per side are flat and zero-volume; active quotes resume at the 22:00 boundary. | Added exact dated close window. |
 | 2012-01-02 00:00–22:00 | 1,320 rows per side are flat and zero-volume; active quotes resume at the 22:00 boundary. | Added exact dated close window. |
 | Good Friday 2013 | 1,320 rows per side inside the dated provider closure are flat and zero-volume; no active price movement. | Added exact dated closure 2013-03-28 21:00 to 2013-03-31 22:00. |
-| Good Friday 2014 | Same: 1,320 flat, zero-volume rows per side. | Added exact dated closure 2014-04-17 21:00 to 2014-04-20 22:00. |
+| Good Friday 2014 | 1,320 rows per side are flat OHLC; 1,319 are zero-volume and one is flat with non-zero volume. No active price movement. | Added exact dated closure 2014-04-17 21:00 to 2014-04-20 22:00. |
 | Good Friday 2015 | Same: 1,320 flat, zero-volume rows per side. | Added exact dated closure 2015-04-02 21:00 to 2015-04-05 22:00. |
 | New Year 2013–2014 | 1,380 rows per side during the closure are flat and zero-volume; Dukascopy's dated schedule specifies stop 22:00 UTC on Dec 31 and resume 23:00 UTC on Jan 1. | Added exact dated closure 2013-12-31 22:00 to 2014-01-01 23:00. |
 | New Year 2014–2015 | 1,380 rows per side from 2015-01-01 00:00 through 22:59 are flat and zero-volume; first active BID row is at 23:00 UTC. | Added one archive-derived, year-specific closure 2014-12-31 22:00 to 2015-01-01 23:00. No general rule inferred. |
