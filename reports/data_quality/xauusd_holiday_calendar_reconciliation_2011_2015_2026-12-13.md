@@ -40,7 +40,7 @@ These are not ordinary missing-minute gaps. They are **observed candles during p
 
 The prior full-archive calendar audit reported 4,966 unclassified expected-open missing M1 minutes per side. An exact overlap reclassification of that complete v16 gap-run inventory against the five closure overrides relevant to missing-minute runs removes 4,260 minutes per side (4,140 from Good Friday 2013–2015 and 120 from New Year 2013–2015), leaving **706 expected-open missing minutes per side**. The separately added 2012 Good Friday closure does not overlap missing-minute runs; it addresses observed raw candles inside an official closure. This is an exact reclassification of the existing gap inventory, not a fresh raw timestamp scan. The machine-readable calculation is recorded in `reports/data_quality/xauusd_calendar_gap_reclassification_v18_2026-12-13.json`.
 
-The 2016–2024 research windows remain unchanged by these pre-2016 closures: 196 minutes per side still require source-level resolution (Dev: 139; Validation: 57). The 2025–2026 lockbox window had zero unclassified expected-open gaps in the prior audit. The 2011–2015 residual also includes short source gaps and 120-minute interruptions; no synthetic candles were created. A fresh full-archive calendar audit using the updated source files is now running separately.
+The 2016–2024 research windows remain unchanged by these pre-2016 closures: 196 minutes per side still require source-level resolution (Dev: 139; Validation: 57). The 2025–2026 lockbox window had zero unclassified expected-open gaps in the prior audit. The 2011–2015 residual also includes short source gaps and 120-minute interruptions; no synthetic candles were created. A fresh full-archive calendar audit is in progress; the final run must use the updated source commit containing the exact 2012 Good Friday closure override. Any run using the prior source snapshot is baseline-only.
 
 A special 2011 holiday Sunday opening-time statement remains ambiguous for XAUUSD specifically. No additional opening-hour assumption was added; the reported 706-minute residual is provisional under the existing session model.
 
@@ -82,7 +82,7 @@ The older `xauusd_raw_archive_integrity.json` report marked the archive `BLOCKED
 
 The 22-month targeted sample (805,723 rows per side) separately passed vectorized checks: zero timestamp-pair mismatches, unsorted/duplicate timestamps, OHLC geometry failures, invalid numeric rows, negative spreads, negative volumes, or zero-volume/non-flat rows in those 22 months. The 2015-07 and 2020-03/2025-11 files were inspected separately; all 50 downloaded subset files matched their SHA-256 manifest entries.
 
-The 31 focused market-session regression tests passed in Deepnote after the calendar changes. GitHub Actions did not execute the latest branch tests: the hosted runner was not allocated (runner ID 0, no steps/logs). This is an infrastructure block, not a test assertion failure.
+The 31 focused market-session regression tests and 9 data-validator regression tests passed in Deepnote (40/40 total) after the 2012 Good Friday override update. GitHub Actions did not execute the latest branch tests: the hosted runner was not allocated (runner ID 0, no steps/logs). This is an infrastructure block, not a test assertion failure.
 
 ## Status
 
@@ -92,7 +92,7 @@ The 31 focused market-session regression tests passed in Deepnote after the cale
 - Full-archive price candle integrity: **PASS** (283 months; 10,364,649 rows per side; no timestamp, numeric, OHLC, or spread-sign failures).
 - Spread quality: **PASS for sign/zero integrity; high-spread clusters flagged for second-source verification**.
 - Volume semantics: **UNRESOLVED** (17 zero-volume/non-flat candles per side in July 2015).
-- Calendar regression tests: **PASS** (31/31 in Deepnote); GitHub Actions: **BLOCKED** before job start because no hosted runner was allocated.
+- Calendar and data-validator regression tests: **PASS** (40/40 in Deepnote: 31 market-session + 9 validator); GitHub Actions: **BLOCKED** before job start because no hosted runner was allocated.
 - Calendar reconciliation: **PARTIAL** (dated closures added; three 2012 schedule/feed conflicts remain, including 2012 Good Friday active raw rows inside the official full-day closure).
 - Full candle-data certification: **BLOCKED**.
 - Backtest: **NOT RUN**, as requested.
