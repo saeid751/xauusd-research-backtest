@@ -167,7 +167,7 @@
     "tests_passed": 32,
     "tests_failed": 0,
     "projected_remaining_expected_open_gap_minutes_per_side": 702,
-    "fresh_full_archive_calendar_audit_after_new_overrides": "BASELINE_V1_COMPLETE; FINAL_V2_RUNNING",
+    "fresh_full_archive_calendar_audit_after_new_overrides": "FINAL_V2_COMPLETE",
     "unresolved_2012_conflicts": [
       "Good Friday",
       "Christmas Eve",
@@ -282,7 +282,51 @@
         "unverified_runs_per_side": 0,
         "unverified_minutes_per_side": 0
       }
-    }
+    },
+    "confirmed_expected_open_missing_minutes_per_side": 702,
+    "final_v2": {
+      "source_commit": "7759a6fee6acd9d1eb2eb9ca18611ce466f2d5d9",
+      "calendar_evidence_sources": 115,
+      "elapsed_seconds": 503.8,
+      "data_gate_status": "BLOCKED",
+      "bid_ask_gap_lists_identical_in_all_windows": true,
+      "full_archive_2003_05_to_2026_11": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs_per_side": 1632,
+        "unverified_runs_per_side": 889,
+        "unverified_minutes_per_side": 826937,
+        "expected_open_missing_minutes_per_side": 702,
+        "expected_open_missing_runs_per_side": 98
+      },
+      "dev_2016_2022": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs_per_side": 371,
+        "unverified_runs_per_side": 78,
+        "unverified_minutes_per_side": 126799,
+        "expected_open_missing_minutes_per_side": 139,
+        "expected_open_missing_runs_per_side": 78
+      },
+      "validation_2023_2024": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs_per_side": 109,
+        "unverified_runs_per_side": 4,
+        "unverified_minutes_per_side": 57,
+        "expected_open_missing_minutes_per_side": 57,
+        "expected_open_missing_runs_per_side": 4
+      },
+      "lockbox_2025_2026": {
+        "verdict": "PASS",
+        "gap_runs_per_side": 102,
+        "unverified_runs_per_side": 0,
+        "unverified_minutes_per_side": 0,
+        "expected_open_missing_minutes_per_side": 0,
+        "expected_open_missing_runs_per_side": 0
+      },
+      "report_summary_path": "reports/data_quality/xauusd_calendar_evidence_v18_final_summary_2026-12-13.json",
+      "full_report_deepnote_path": "reports/kaggle_v18/xauusd_calendar_evidence_v18.json",
+      "full_report_sha256": "ee21b50398c9926fbc3944ce9e5e609c7f90659811cf21d9bf282c303f89af0f"
+    },
+    "interpretation": "unverified_minutes includes session-regime minutes not classifiable by current evidence; expected_open_missing_minutes is the specific count of absent M1 bars in expected-open minutes."
   },
   "backtest": "NOT RUN",
   "notes": [
