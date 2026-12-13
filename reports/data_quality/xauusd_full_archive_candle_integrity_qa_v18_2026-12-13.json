@@ -167,7 +167,7 @@
     "tests_passed": 32,
     "tests_failed": 0,
     "projected_remaining_expected_open_gap_minutes_per_side": 702,
-    "fresh_full_archive_calendar_audit_after_new_overrides": "BASELINE_V1_RUNNING; FINAL_V2_REQUIRED",
+    "fresh_full_archive_calendar_audit_after_new_overrides": "BASELINE_V1_COMPLETE; FINAL_V2_RUNNING",
     "unresolved_2012_conflicts": [
       "Good Friday",
       "Christmas Eve",
@@ -254,7 +254,35 @@
     ],
     "note": "The three 2012 schedule/feed conflicts are observed candles inside official closure windows. The dated closures are encoded for derived research classification, but raw source rows remain immutable and untrusted until provenance is reconciled.",
     "exact_reclassification_removed_minutes_per_side": 4264,
-    "reclassification_source": "reports/data_quality/xauusd_calendar_gap_reclassification_v18_2026-12-13.json"
+    "reclassification_source": "reports/data_quality/xauusd_calendar_gap_reclassification_v18_2026-12-13.json",
+    "baseline_v1": {
+      "source_commit": "11eaf9a548efbc5bdfa729a42b28b787bd8c88c0",
+      "bid_ask_gap_lists_identical": true,
+      "full_archive": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "expected_open_missing_minutes_per_side": 706,
+        "unverified_runs_per_side": 891,
+        "unverified_minutes_per_side": 828561
+      },
+      "dev_2016_2022": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "expected_open_missing_minutes_per_side": 139,
+        "unverified_runs_per_side": 78,
+        "unverified_minutes_per_side": 126799
+      },
+      "validation_2023_2024": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "expected_open_missing_minutes_per_side": 57,
+        "unverified_runs_per_side": 4,
+        "unverified_minutes_per_side": 57
+      },
+      "lockbox_2025_2026": {
+        "verdict": "PASS",
+        "expected_open_missing_minutes_per_side": 0,
+        "unverified_runs_per_side": 0,
+        "unverified_minutes_per_side": 0
+      }
+    }
   },
   "backtest": "NOT RUN",
   "notes": [
