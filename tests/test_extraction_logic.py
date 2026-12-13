@@ -46,6 +46,14 @@ class MonthlyFileRangeSelectionTests(unittest.TestCase):
 
 
 class DownloadClassificationTests(unittest.TestCase):
+    def setUp(self):
+        # A previous test may have left a FileHandler pointing at a deleted temp directory.
+        logging.basicConfig(
+            level=logging.CRITICAL,
+            handlers=[logging.NullHandler()],
+            force=True,
+        )
+
     def run_mock_download(self, stdout, stderr="", returncode=0):
         with tempfile.TemporaryDirectory() as tmp:
             with patch.object(module, "RAW", Path(tmp)):
@@ -95,6 +103,14 @@ class DownloadClassificationTests(unittest.TestCase):
 
 
 class ForceDownloadTests(unittest.TestCase):
+    def setUp(self):
+        # Keep file logging isolated from TemporaryDirectory cleanup between tests.
+        logging.basicConfig(
+            level=logging.CRITICAL,
+            handlers=[logging.NullHandler()],
+            force=True,
+        )
+
     def test_existing_valid_file_is_reused_by_default(self):
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "existing.csv"
