@@ -289,5 +289,11 @@
     "This audit separates price OHLC integrity from volume-field semantics.",
     "No raw source file was changed, overwritten, synthesized, or re-downloaded in full.",
     "Full data certification remains blocked by volume semantics and unresolved historical calendar coverage/conflicts."
-  ]
+  ],
+  "derived_research_filter": {
+    "source": "scripts/build_xauusd_timeframes_flat.py::aggregate_month",
+    "behavior": "Applies expected_session_calendar mask to the raw frame before resampling. Rows inside documented closure windows are excluded from derived M5/M15/H1/H4/D1/W1/MN1 bars.",
+    "verified_against_source_commit": "cabbddd435063c974256c1153e611cf7a2bb82a0",
+    "raw_rows_preserved": true
+  }
 }
