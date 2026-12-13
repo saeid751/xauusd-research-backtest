@@ -106,3 +106,16 @@ While Kaggle/Deepnote execution was unavailable, the repository itself was revie
 - The primary PR suite's previously verified result remains 125/125 on Python 3.12.16 at code head `b7979399...`; the auxiliary QA suite requires a fresh run after these changes.
 
 The PR remains draft and unmerged. `main` was not changed. The GitHub-side corrections do not certify the raw archive or authorize backtesting.
+
+
+### Kaggle v14 source alignment re-check
+After the GitHub-side QA test changes, all seven source/calendar inputs packaged into Kaggle v14 were fetched again from the current PR branch. Every Git blob SHA-1 still matches the exact expected value embedded in the v14 bootstrap:
+- `market_sessions.py`: `4ed3ea89272b769f873301513bb63c73dc099f7e`
+- `scripts/build_xauusd_timeframes_flat.py`: `b1c2e29568b8a7dd739aee53beabe77f9ab5de77`
+- `scripts/audit_xauusd_raw_m1_gaps.py`: `ac7b73f7d8f057a589d9048bef9ccb7d57248995`
+- `scripts/audit_xauusd_m1_calendar_evidence.py`: `1fbb377d96ef7614da73d55e6c53cba3ced9b80f`
+- `data/calendar/dukascopy_xauusd_breaks_2016-12_2026-11.json`: `e1fcf57b896a996ecb0fb03fec60a4df56c1f319`
+- `data/calendar/dukascopy_xauusd_breaks_2017_manual.json`: `d590ac4c1047e5421d7ea02d368910a5b015510f`
+- `data/calendar/xauusd_documented_overrides.json`: `2b87f50e4531dce9364a815483fb09466831ad04`
+
+All 7/7 match. The intervening GitHub commits changed auxiliary QA tests and reports, not the seven audit inputs. Therefore Kaggle v14 remains source-aligned for its raw/calendar audit; no new Kaggle version is needed merely to mirror the QA-test-only changes.
