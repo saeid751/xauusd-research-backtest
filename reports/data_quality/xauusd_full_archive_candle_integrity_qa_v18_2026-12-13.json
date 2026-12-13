@@ -338,6 +338,24 @@
     "source": "scripts/build_xauusd_timeframes_flat.py::aggregate_month",
     "behavior": "Applies expected_session_calendar mask to the raw frame before resampling. Rows inside documented closure windows are excluded from derived M5/M15/H1/H4/D1/W1/MN1 bars.",
     "verified_against_source_commit": "cabbddd435063c974256c1153e611cf7a2bb82a0",
-    "raw_rows_preserved": true
+    "raw_rows_preserved": true,
+    "real_data_smoke_test": {
+      "status": "PASS",
+      "sides": [
+        "BID",
+        "ASK"
+      ],
+      "source_months": [
+        "2012-04",
+        "2012-12",
+        "2013-01"
+      ],
+      "checks": [
+        "No 2012-04-06 D1/M5 bars emitted",
+        "No M5 bars inside 2012-12-31 22:00 to 2013-01-01 00:00 closure",
+        "No M5 bars inside 2013-01-01 00:00 to 23:00 closure"
+      ],
+      "output_marker": "DERIVED_BUILDER_CLOSURE_FILTER_PASS"
+    }
   }
 }
