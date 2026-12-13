@@ -4,7 +4,7 @@
 
 This is a data-calendar QA task only. No backtest was run. No raw M1 file was edited, overwritten, or synthesized.
 
-A targeted subset of **19 months / 38 M1 CSV files** (BID and ASK) was retrieved from the existing private Kaggle archive to inspect 2011–2015 calendar anomalies. All 38 downloaded files matched the SHA-256 values in `TRANSFER_MANIFEST.json`. The subset was stored under `qa/kaggle_subset_2011_2015/`; it is a disposable QA copy, not a replacement for the canonical raw archive.
+A targeted subset of **22 months / 44 M1 CSV files** (BID and ASK) was retrieved from the existing private Kaggle archive to inspect 2011–2015 calendar anomalies. All 44 downloaded files matched the SHA-256 values in `TRANSFER_MANIFEST.json`. The subset was stored under `qa/kaggle_subset_2011_2015/`; it is a disposable QA copy, not a replacement for the canonical raw archive.
 
 ## Confirmed closure corrections
 
@@ -50,7 +50,7 @@ The July 2015 diagnostic found 17 zero-volume, non-flat M1 rows per side. Their 
 ## Status
 
 - Transfer byte integrity: **PASS** (user-provided transfer report; 698/698 hashes matched).
-- Targeted subset integrity: **PASS** (38/38 SHA-256 checks matched).
+- Targeted subset integrity: **PASS** (44/44 SHA-256 checks matched).
 - Prior raw archive file/read/timestamp-pair audit: **PASS** (566 M1 side files, no file-integrity/read failures, BID/ASK timestamp mismatch count 0).
 - Calendar reconciliation: **PARTIAL** (dated closures added; three 2012 schedule/feed conflicts remain).
 - Full candle-data certification: **BLOCKED**.
