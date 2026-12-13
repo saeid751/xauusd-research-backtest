@@ -1,7 +1,6 @@
 from datetime import date
 import importlib.util
 import json
-import logging
 import unittest
 from unittest.mock import patch
 import subprocess
@@ -333,7 +332,7 @@ class ImportedManifestTests(unittest.TestCase):
             with patch.multiple(
                 module, ROOT=root, RAW=raw, REPORTS=reports,
                 PROCESSED=processed, LOGS=logs
-            ):
+            ), patch.object(module, "setup_logging"):
                 with patch("sys.argv", [
                     "download_xauusd.py", "--no-download",
                     "--start", "2025-01-01", "--end", "2025-02-01",
@@ -341,7 +340,6 @@ class ImportedManifestTests(unittest.TestCase):
                     "--import-manifests", str(root / "monthly"), "--strict",
                 ]):
                     exit_code = module.main()
-                    logging.shutdown()
 
             self.assertEqual(exit_code, 2)
             final_manifest = json.loads(
