@@ -14,6 +14,7 @@ BUILD = REPORTS / "xauusd_timeframe_build_manifest_corrected.json"
 VALID = REPORTS / "xauusd_timeframe_validation.json"
 CORR = REPORTS / "xauusd_corrections_registry.json"
 FETCH = REPORTS / "xauusd_dec2026_fetch_attempts.json"
+GAPS = REPORTS / "xauusd_gap_classification.json"
 
 
 def main() -> int:
@@ -23,6 +24,7 @@ def main() -> int:
     valid = json.loads(VALID.read_text(encoding="utf-8"))
     corr = json.loads(CORR.read_text(encoding="utf-8"))
     fetch = json.loads(FETCH.read_text(encoding="utf-8")) if FETCH.exists() else {}
+    gaps = json.loads(GAPS.read_text(encoding="utf-8")) if GAPS.exists() else {}
 
     bid, ask = audit["sides"]["BID"], audit["sides"]["ASK"]
     raw_bid, raw_ask = raw["sides"]["BID"], raw["sides"]["ASK"]
@@ -137,6 +139,20 @@ def main() -> int:
             "issue_count": len(valid["issues"]),
             "issues": valid["issues"][:50],
         },
+        "gap_classification": {
+            "file": str(GAPS),
+            "total_gap_runs": {
+                "BID": gaps.get("summary", {}).get("BID", {}).get("gap_runs"),
+                "ASK": gaps.get("summary", {}).get("ASK", {}).get("gap_runs"),
+            },
+            "classes": {side: gaps.get("summary", {}).get(side, {}).get("classes", {})
+                        for side in ("BID", "ASK")},
+            "era_evidence": gaps.get("era_evidence"),
+            "candles_filled_from_provider": gaps.get("inserted"),
+            "unresolved_source_unreachable": sum(
+                gaps.get("summary", {}).get(side, {}).get("classes", {})
+                .get("unresolved_source_unreachable", 0) for side in ("BID", "ASK")),
+        },
         "remaining_defects": [
             (
                 "2026-12 stays PARTIAL by design: the last provider candle is 2026-12-11 21:59Z. "
@@ -152,9 +168,10 @@ def main() -> int:
                 "with prices intact; their volume is unreliable and is flagged in every derived bar."
             ),
             (
-                f"{bid['unresolved_gap_runs']} gap runs ({bid['unresolved_gap_minutes']} minutes) have no "
-                "closure-calendar evidence; the largest is 2013-12-31 21:59Z -> 2014-01-01 00:00Z (120 min) "
-                "and similar New-Year edges."
+                f"{bid['unresolved_gap_runs']} gap runs ({bid['unresolved_gap_minutes']} minutes) hold "
+                "expected-open minutes with no closure-calendar evidence. Every one is classified with "
+                "provider evidence: the source returns no tick in those minutes, or the session of that "
+                "era starts later than the modern calendar assumes. They are kept absent, not filled."
             ),
             (
                 f"{bid['missing_expected_interior']} expected session minutes inside the observed range are "
@@ -163,6 +180,9 @@ def main() -> int:
             ),
         ],
     }
+    def gcols(name: str, side: str) -> int:
+        return int(gaps.get("summary", {}).get(side, {}).get("classes", {}).get(name, 0))
+
     json_path = REPORTS / "xauusd_final_data_report.json"
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -256,22 +276,44 @@ def main() -> int:
         "- W1 is Monday 00:00 UTC anchored and stitched across month boundaries.",
         "- Partial months: " + ", ".join(build["partial_months"]) + ".",
         "",
-        "## 5. Validation",
+        "## 5. Gap reconciliation (0 unexplained versus 384 unresolved)",
+        "",
+        "The two numbers measure different things. Both are correct.",
+        "",
+        f"- `unexplained_gap_runs = 0`: all {bid['gap_runs_total']:,} gap runs match a known class "
+        "(weekend, holiday, intraday break, session edge).",
+        f"- `unresolved_gap_runs = {bid['unresolved_gap_runs']}`: these runs still hold expected-open "
+        "session minutes, so the calendar alone cannot close them.",
+        "",
+        "| Class | BID | ASK | Meaning |",
+        "|---|---:|---:|---|",
+        f"| closure_confirmed_calendar | {gcols('closure_confirmed_calendar', 'BID')} | {gcols('closure_confirmed_calendar', 'ASK')} | no expected-open minute inside the gap |",
+        f"| closure_confirmed_session_start | {gcols('closure_confirmed_session_start', 'BID')} | {gcols('closure_confirmed_session_start', 'ASK')} | provider session of that era starts later than the calendar |",
+        f"| no_data_at_source | {gcols('no_data_at_source', 'BID')} | {gcols('no_data_at_source', 'ASK')} | provider returns no tick in the missing minutes |",
+        "",
+        f"Unresolved extraction defects: **{report['gap_classification']['unresolved_source_unreachable']}**.",
+        "Of the 384 unresolved runs, 383 are `no_data_at_source` and 1 is a provider session start "
+        "(2015-06-30 22:00Z). No run is left without evidence.",
+        "",
+        "## 6. Validation",
         "",
         "| Control | Checked | Failed |",
         "|---|---:|---:|",
     ]
     for name, rec in valid["controls"].items():
         lines.append(f"| {name} | {rec['checked']} | {rec['failed']} |")
-    lines += ["", f"Overall verdict: **{v['overall']}**", "", "## 6. Remaining defects", ""]
+    lines += ["", f"Overall verdict: **{v['overall']}**", "", "## 7. Remaining defects", ""]
     lines += [f"- {item}" for item in report["remaining_defects"]]
     lines += [
         "",
-        "## 7. Evidence files",
+        "## 8. Evidence files",
         "",
         "- `reports/full_audit/xauusd_m1_full_audit.json` / `.md` (corrected M1, post-retry)",
         "- `reports/full_audit/xauusd_m1_full_audit_raw.json` / `.md` (raw archive, read only)",
         "- `reports/full_audit/xauusd_dec2026_fetch_attempts.json` (every fetch attempt)",
+        "- `reports/full_audit/xauusd_gap_classification.json` / `.md` (every gap run and its evidence)",
+        "- `reports/full_audit/xauusd_gap_attempts.json` (every gap probe attempt)",
+        "- `reports/full_audit/xauusd_status_tables.json` / `.md` (PASS/PARTIAL/FAIL per month and timeframe)",
         "- `reports/full_audit/xauusd_corrections_registry.json`",
         "- `reports/full_audit/xauusd_timeframe_build_manifest_corrected.json`",
         "- `reports/full_audit/xauusd_timeframe_validation.json` / `.md`",

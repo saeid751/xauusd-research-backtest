@@ -5191,5 +5191,46 @@
     "evidence": "reports/full_audit/xauusd_dec2026_fetch_attempts.json",
     "raw_archive_modified": false,
     "month_status": "PARTIAL"
+  },
+  "gap_reconciliation": {
+    "generated_utc": "2026-12-13T23:30:45.891842+00:00",
+    "audit_metric_meaning": {
+      "unexplained_gap_runs": "gap runs that match no known class (weekend, holiday, break, edge); the audit reports 0",
+      "unresolved_gap_runs": "gap runs that still hold expected-open session minutes after classification; the audit reports 384"
+    },
+    "audit_counts": {
+      "gap_runs_total": 1634,
+      "unexplained_gap_runs": 0,
+      "unresolved_gap_runs": 384
+    },
+    "classification": {
+      "BID": {
+        "closure_confirmed_calendar": 1016,
+        "closure_confirmed_session_start": 228,
+        "no_data_at_source": 390
+      },
+      "ASK": {
+        "closure_confirmed_calendar": 1016,
+        "closure_confirmed_session_start": 228,
+        "no_data_at_source": 390
+      }
+    },
+    "candles_filled_from_provider": {
+      "BID": {
+        "inserted": 0,
+        "months": []
+      },
+      "ASK": {
+        "inserted": 0,
+        "months": []
+      }
+    },
+    "era_evidence": {
+      "checked_hours": 124,
+      "hours_without_2359_ticks": 90,
+      "empty_hours": 27
+    },
+    "evidence_file": "reports/full_audit/xauusd_gap_classification.json",
+    "unresolved_extraction_defects": 0
   }
 }

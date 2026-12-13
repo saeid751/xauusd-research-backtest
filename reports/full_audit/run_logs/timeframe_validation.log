@@ -32,28 +32,28 @@
   },
   "bid_ask": {
     "M5": {
-      "bid_bars": 2075957,
-      "ask_bars": 2075957,
+      "bid_bars": 2075980,
+      "ask_bars": 2075980,
       "equal": true
     },
     "M15": {
-      "bid_bars": 692039,
-      "ask_bars": 692039,
+      "bid_bars": 692047,
+      "ask_bars": 692047,
       "equal": true
     },
     "H1": {
-      "bid_bars": 173028,
-      "ask_bars": 173028,
+      "bid_bars": 173030,
+      "ask_bars": 173030,
       "equal": true
     },
     "H4": {
-      "bid_bars": 44065,
-      "ask_bars": 44065,
+      "bid_bars": 44066,
+      "ask_bars": 44066,
       "equal": true
     },
     "D1": {
-      "bid_bars": 7351,
-      "ask_bars": 7351,
+      "bid_bars": 7352,
+      "ask_bars": 7352,
       "equal": true
     },
     "W1": {

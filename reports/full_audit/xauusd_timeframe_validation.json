@@ -1,6 +1,6 @@
 {
   "report_type": "XAUUSD corrected timeframe validation",
-  "generated_utc": "2026-12-13T19:55:24.991793+00:00",
+  "generated_utc": "2026-12-13T23:30:46.254851+00:00",
   "timeframe_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/data/corrected/xauusd_timeframes",
   "months": {
     "first": "2003-05",
@@ -11072,41 +11072,41 @@
     },
     {
       "file": "XAUUSD_2012-12_M5_BID.parquet",
-      "rows": 7044,
-      "complete_bars": 5477,
-      "incomplete_bars": 1,
+      "rows": 7055,
+      "complete_bars": 5486,
+      "incomplete_bars": 3,
       "out_of_session_bars": 1566,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2012-12_M15_BID.parquet",
-      "rows": 2348,
-      "complete_bars": 1825,
-      "incomplete_bars": 1,
+      "rows": 2352,
+      "complete_bars": 1827,
+      "incomplete_bars": 3,
       "out_of_session_bars": 522,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2012-12_H1_BID.parquet",
-      "rows": 587,
+      "rows": 588,
       "complete_bars": 456,
-      "incomplete_bars": 1,
+      "incomplete_bars": 2,
       "out_of_session_bars": 130,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2012-12_H4_BID.parquet",
-      "rows": 149,
+      "rows": 150,
       "complete_bars": 123,
-      "incomplete_bars": 1,
+      "incomplete_bars": 2,
       "out_of_session_bars": 25,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2012-12_D1_BID.parquet",
-      "rows": 25,
+      "rows": 26,
       "complete_bars": 24,
-      "incomplete_bars": 1,
+      "incomplete_bars": 2,
       "out_of_session_bars": 0,
       "matches_m1": true
     },
@@ -11120,41 +11120,41 @@
     },
     {
       "file": "XAUUSD_2012-12_M5_ASK.parquet",
-      "rows": 7044,
-      "complete_bars": 5477,
-      "incomplete_bars": 1,
+      "rows": 7055,
+      "complete_bars": 5486,
+      "incomplete_bars": 3,
       "out_of_session_bars": 1566,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2012-12_M15_ASK.parquet",
-      "rows": 2348,
-      "complete_bars": 1825,
-      "incomplete_bars": 1,
+      "rows": 2352,
+      "complete_bars": 1827,
+      "incomplete_bars": 3,
       "out_of_session_bars": 522,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2012-12_H1_ASK.parquet",
-      "rows": 587,
+      "rows": 588,
       "complete_bars": 456,
-      "incomplete_bars": 1,
+      "incomplete_bars": 2,
       "out_of_session_bars": 130,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2012-12_H4_ASK.parquet",
-      "rows": 149,
+      "rows": 150,
       "complete_bars": 123,
-      "incomplete_bars": 1,
+      "incomplete_bars": 2,
       "out_of_session_bars": 25,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2012-12_D1_ASK.parquet",
-      "rows": 25,
+      "rows": 26,
       "complete_bars": 24,
-      "incomplete_bars": 1,
+      "incomplete_bars": 2,
       "out_of_session_bars": 0,
       "matches_m1": true
     },
@@ -18272,24 +18272,24 @@
     },
     {
       "file": "XAUUSD_2019-03_M5_BID.parquet",
-      "rows": 7320,
-      "complete_bars": 5793,
+      "rows": 7332,
+      "complete_bars": 5805,
       "incomplete_bars": 3,
       "out_of_session_bars": 1524,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2019-03_M15_BID.parquet",
-      "rows": 2440,
-      "complete_bars": 1929,
+      "rows": 2444,
+      "complete_bars": 1933,
       "incomplete_bars": 3,
       "out_of_session_bars": 508,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2019-03_H1_BID.parquet",
-      "rows": 610,
-      "complete_bars": 480,
+      "rows": 611,
+      "complete_bars": 481,
       "incomplete_bars": 3,
       "out_of_session_bars": 127,
       "matches_m1": true
@@ -18297,16 +18297,16 @@
     {
       "file": "XAUUSD_2019-03_H4_BID.parquet",
       "rows": 156,
-      "complete_bars": 127,
-      "incomplete_bars": 4,
+      "complete_bars": 128,
+      "incomplete_bars": 3,
       "out_of_session_bars": 25,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2019-03_D1_BID.parquet",
       "rows": 26,
-      "complete_bars": 22,
-      "incomplete_bars": 4,
+      "complete_bars": 23,
+      "incomplete_bars": 3,
       "out_of_session_bars": 0,
       "matches_m1": true
     },
@@ -18320,24 +18320,24 @@
     },
     {
       "file": "XAUUSD_2019-03_M5_ASK.parquet",
-      "rows": 7320,
-      "complete_bars": 5793,
+      "rows": 7332,
+      "complete_bars": 5805,
       "incomplete_bars": 3,
       "out_of_session_bars": 1524,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2019-03_M15_ASK.parquet",
-      "rows": 2440,
-      "complete_bars": 1929,
+      "rows": 2444,
+      "complete_bars": 1933,
       "incomplete_bars": 3,
       "out_of_session_bars": 508,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2019-03_H1_ASK.parquet",
-      "rows": 610,
-      "complete_bars": 480,
+      "rows": 611,
+      "complete_bars": 481,
       "incomplete_bars": 3,
       "out_of_session_bars": 127,
       "matches_m1": true
@@ -18345,16 +18345,16 @@
     {
       "file": "XAUUSD_2019-03_H4_ASK.parquet",
       "rows": 156,
-      "complete_bars": 127,
-      "incomplete_bars": 4,
+      "complete_bars": 128,
+      "incomplete_bars": 3,
       "out_of_session_bars": 25,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2019-03_D1_ASK.parquet",
       "rows": 26,
-      "complete_bars": 22,
-      "incomplete_bars": 4,
+      "complete_bars": 23,
+      "incomplete_bars": 3,
       "out_of_session_bars": 0,
       "matches_m1": true
     },
@@ -27201,40 +27201,40 @@
     {
       "file": "XAUUSD_2026-12_M5_BID.parquet",
       "rows": 2820,
-      "complete_bars": 2467,
-      "incomplete_bars": 5,
+      "complete_bars": 2472,
+      "incomplete_bars": 0,
       "out_of_session_bars": 348,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2026-12_M15_BID.parquet",
       "rows": 940,
-      "complete_bars": 819,
-      "incomplete_bars": 5,
+      "complete_bars": 824,
+      "incomplete_bars": 0,
       "out_of_session_bars": 116,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2026-12_H1_BID.parquet",
       "rows": 235,
-      "complete_bars": 201,
-      "incomplete_bars": 5,
+      "complete_bars": 206,
+      "incomplete_bars": 0,
       "out_of_session_bars": 29,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2026-12_H4_BID.parquet",
       "rows": 60,
-      "complete_bars": 50,
-      "incomplete_bars": 5,
+      "complete_bars": 55,
+      "incomplete_bars": 0,
       "out_of_session_bars": 5,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2026-12_D1_BID.parquet",
       "rows": 10,
-      "complete_bars": 5,
-      "incomplete_bars": 5,
+      "complete_bars": 10,
+      "incomplete_bars": 0,
       "out_of_session_bars": 0,
       "matches_m1": true
     },
@@ -27249,40 +27249,40 @@
     {
       "file": "XAUUSD_2026-12_M5_ASK.parquet",
       "rows": 2820,
-      "complete_bars": 2471,
-      "incomplete_bars": 1,
+      "complete_bars": 2472,
+      "incomplete_bars": 0,
       "out_of_session_bars": 348,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2026-12_M15_ASK.parquet",
       "rows": 940,
-      "complete_bars": 823,
-      "incomplete_bars": 1,
+      "complete_bars": 824,
+      "incomplete_bars": 0,
       "out_of_session_bars": 116,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2026-12_H1_ASK.parquet",
       "rows": 235,
-      "complete_bars": 205,
-      "incomplete_bars": 1,
+      "complete_bars": 206,
+      "incomplete_bars": 0,
       "out_of_session_bars": 29,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2026-12_H4_ASK.parquet",
       "rows": 60,
-      "complete_bars": 54,
-      "incomplete_bars": 1,
+      "complete_bars": 55,
+      "incomplete_bars": 0,
       "out_of_session_bars": 5,
       "matches_m1": true
     },
     {
       "file": "XAUUSD_2026-12_D1_ASK.parquet",
       "rows": 10,
-      "complete_bars": 9,
-      "incomplete_bars": 1,
+      "complete_bars": 10,
+      "incomplete_bars": 0,
       "out_of_session_bars": 0,
       "matches_m1": true
     },
@@ -27298,28 +27298,28 @@
   "issues": [],
   "bid_ask": {
     "M5": {
-      "bid_bars": 2075957,
-      "ask_bars": 2075957,
+      "bid_bars": 2075980,
+      "ask_bars": 2075980,
       "equal": true
     },
     "M15": {
-      "bid_bars": 692039,
-      "ask_bars": 692039,
+      "bid_bars": 692047,
+      "ask_bars": 692047,
       "equal": true
     },
     "H1": {
-      "bid_bars": 173028,
-      "ask_bars": 173028,
+      "bid_bars": 173030,
+      "ask_bars": 173030,
       "equal": true
     },
     "H4": {
-      "bid_bars": 44065,
-      "ask_bars": 44065,
+      "bid_bars": 44066,
+      "ask_bars": 44066,
       "equal": true
     },
     "D1": {
-      "bid_bars": 7351,
-      "ask_bars": 7351,
+      "bid_bars": 7352,
+      "ask_bars": 7352,
       "equal": true
     },
     "W1": {
