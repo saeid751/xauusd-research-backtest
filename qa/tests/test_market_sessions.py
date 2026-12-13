@@ -268,6 +268,49 @@ class GoldSessionCalendarTests(unittest.TestCase):
                 self.assertEqual(int(actual.sum()), expected_minutes)
 
 
+    def test_dated_2011_2012_holiday_closures_end_at_archive_reopen(self):
+        cases = (
+            ("2011-12-26T00:00:00Z", "2011-12-26T22:00:00Z",
+             "dukascopy-xauusd-christmas-2011"),
+            ("2012-01-02T00:00:00Z", "2012-01-02T22:00:00Z",
+             "dukascopy-xauusd-new-year-2012"),
+        )
+        for start_text, end_text, reason in cases:
+            start, end = pd.Timestamp(start_text), pd.Timestamp(end_text)
+            self.assertEqual(int(session_open_minute_series(start, end).sum()), 0)
+            self.assertEqual(
+                is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime(),
+                                            tolerance_minutes=0),
+                reason,
+            )
+
+    def test_dated_2013_2014_new_year_closures(self):
+        cases = (
+            ("2013-12-31T22:00:00Z", "2014-01-01T23:00:00Z",
+             "dukascopy-xauusd-new-year-2013-2014"),
+            ("2014-12-31T22:00:00Z", "2015-01-01T23:00:00Z",
+             "dukascopy-xauusd-new-year-2014-2015-archive-derived"),
+        )
+        for start_text, end_text, reason in cases:
+            start, end = pd.Timestamp(start_text), pd.Timestamp(end_text)
+            self.assertEqual(int(session_open_minute_series(start, end).sum()), 0)
+            self.assertEqual(
+                is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime(),
+                                            tolerance_minutes=0),
+                reason,
+            )
+
+    def test_2012_good_friday_is_not_generically_closed(self):
+        # The 2012 official notice conflicts with active M1 rows in the archive;
+        # do not apply a generic Good-Friday rule to this year.
+        expected = session_open_minute_series(
+            pd.Timestamp("2012-04-05T21:00:00Z"),
+            pd.Timestamp("2012-04-06T21:00:00Z"),
+        )
+        self.assertEqual(int(expected.sum()), 1380)
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
