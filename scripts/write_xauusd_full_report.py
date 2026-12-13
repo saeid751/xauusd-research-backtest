@@ -148,7 +148,11 @@ def main() -> int:
             "classes": {side: gaps.get("summary", {}).get(side, {}).get("classes", {})
                         for side in ("BID", "ASK")},
             "era_evidence": gaps.get("era_evidence"),
-            "candles_filled_from_provider": gaps.get("inserted"),
+            "candles_filled_from_provider": {
+                "BID": int(bid["rows"]) - int(raw_bid["rows"]),
+                "ASK": int(ask["rows"]) - int(raw_ask["rows"]),
+                "note": "corrected rows minus raw rows: 2026-12 extension plus the gap repairs",
+            },
             "unresolved_source_unreachable": sum(
                 gaps.get("summary", {}).get(side, {}).get("classes", {})
                 .get("unresolved_source_unreachable", 0) for side in ("BID", "ASK")),

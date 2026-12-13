@@ -1,6 +1,6 @@
 {
   "report_type": "XAUUSD full data audit, correction and timeframe build",
-  "generated_utc": "2026-12-13T23:36:26.245835+00:00",
+  "generated_utc": "2026-12-13T23:37:23.504713+00:00",
   "scope": "data and candles only; no Kaggle or GitHub transfer; no full re-download; raw archive unchanged",
   "m1": {
     "months": 284,
@@ -408,14 +408,9 @@
       "empty_hours": 27
     },
     "candles_filled_from_provider": {
-      "BID": {
-        "inserted": 0,
-        "months": []
-      },
-      "ASK": {
-        "inserted": 0,
-        "months": []
-      }
+      "BID": 1632,
+      "ASK": 1632,
+      "note": "corrected rows minus raw rows: 2026-12 extension plus the gap repairs"
     },
     "unresolved_source_unreachable": 0
   },

@@ -1,6 +1,6 @@
 # XAUUSD data and candle mission report
 
-- Generated (UTC): 2026-12-13T23:36:26.245835+00:00
+- Generated (UTC): 2026-12-13T23:37:23.504713+00:00
 - Scope: data and candles only. No Kaggle or GitHub transfer, no full re-download, no raw-file change.
 
 ## 1. M1 archive status (corrected working copy)
