@@ -213,5 +213,34 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertEqual(is_expected_regular_closure(start, end), "Martin Luther King Jr. Day")
 
 
+    def test_dated_dukascopy_good_friday_closures_2016_2018(self):
+        cases = (
+            ("2016-03-24T21:00:00Z", "2016-03-25T21:00:00Z",
+             "dukascopy-xauusd-good-friday-2016"),
+            ("2017-04-13T21:00:00Z", "2017-04-14T21:00:00Z",
+             "dukascopy-xauusd-good-friday-2017"),
+            ("2018-03-29T21:00:00Z", "2018-03-30T21:00:00Z",
+             "dukascopy-xauusd-good-friday-2018"),
+        )
+        for start_text, end_text, reason in cases:
+            start = pd.Timestamp(start_text)
+            end = pd.Timestamp(end_text)
+            expected = session_open_minute_series(start, end)
+            self.assertEqual(int(expected.sum()), 0)
+            self.assertEqual(
+                is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime()),
+                reason,
+            )
+
+        # The 2018 archive still lacks the final minute before the documented
+        # 17:00 ET close; do not extend the Good-Friday closure backward to hide it.
+        final_minute = session_open_minute_series(
+            pd.Timestamp("2018-03-29T20:59:00Z"),
+            pd.Timestamp("2018-03-29T21:00:00Z"),
+        )
+        self.assertEqual(int(final_minute.sum()), 1)
+
+
+
 if __name__ == "__main__":
     unittest.main()
