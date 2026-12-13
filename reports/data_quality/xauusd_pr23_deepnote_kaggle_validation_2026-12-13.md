@@ -239,3 +239,14 @@ The five workflows referenced by the regression workflow's YAML validation step 
 - `.github/workflows/xauusd-ten-year-extraction.yml`
 
 Result: **5/5 YAML syntax OK**. This verifies syntax only; it does not replace GitHub Actions execution, which remains blocked before runner allocation.
+
+
+## GitHub-to-Deepnote source synchronization audit
+
+Before treating the local test results as branch evidence, the source copies were compared:
+- All **7/7 Kaggle audit input files** matched their current PR-branch Git blob hashes.
+- The five critical runtime modules (`market_sessions.py`, downloader, range runner, and the two QA backtest engines) matched byte-for-byte.
+- The primary and auxiliary test modules checked in two batches matched byte-for-byte after synchronization.
+- `requirements.txt` was absent from the Deepnote project copy; the exact PR-branch file was copied into the project. The already-running environment had its dependencies installed, so this did not require installation.
+- One discrepancy was found in `tests/test_extraction_logic.py`: the Deepnote copy used for the 125/125 primary run already contained `import logging`, while the GitHub branch file did not. The missing import was restored on the PR branch and the exact GitHub file was synchronized back to Deepnote. Thus the 125/125 run used the same test-file content now committed on the branch; no production or audit-input logic changed in this correction.
+- The PR contains no raw BID/ASK archive or rebuilt MTF data files. Calendar JSON changes are documented evidence metadata only.
