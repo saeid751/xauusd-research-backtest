@@ -227,3 +227,15 @@ The final auxiliary run used a deterministic direct-module loader over every `qa
 ## Latest GitHub Actions runner allocation check
 
 For current PR head `bf1555cbe97ba955dd3876333478264c44b413b1`, workflow run #1257 (`49048165923`) created both `unit-tests (3.12)` and `unit-tests (3.11)` jobs, but both completed in approximately one second with `runner_id=0`, blank `runner_name`, and `steps=[]`. No test step ran. This confirms the Actions failure remains pre-runner infrastructure allocation; Python 3.11 CI verification is still pending and must not be reported as passed.
+
+
+## Workflow YAML syntax verification (2026-12-13)
+
+The five workflows referenced by the regression workflow's YAML validation step were fetched from the current PR branch and parsed locally in Deepnote Python 3.12.16 using the same `yaml.BaseLoader` approach:
+- `.github/workflows/test-extraction.yml`
+- `.github/workflows/xauusd-monthly-extraction.yml`
+- `.github/workflows/xauusd-sample-download.yml`
+- `.github/workflows/xauusd-one-year-backtest.yml`
+- `.github/workflows/xauusd-ten-year-extraction.yml`
+
+Result: **5/5 YAML syntax OK**. This verifies syntax only; it does not replace GitHub Actions execution, which remains blocked before runner allocation.
