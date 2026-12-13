@@ -162,3 +162,42 @@ The three corrected auxiliary test modules were synchronized byte-for-byte from 
 - This is targeted verification of the three changed modules, not a claim that the entire `qa/tests/` tree or GitHub Actions workflow passed. The primary `tests/` suite remains separately recorded as 125/125 PASS on Python 3.12.16; GitHub Actions runner allocation is still an independent issue.
 
 The full auxiliary suite should still be run once the remaining non-targeted modules and their dependencies are checked. No source production code was changed during this targeted test run.
+
+
+
+## Kaggle v15 calendar re-audit and expanded regression results (2026-12-13)
+
+### Dated Good Friday evidence and exact override windows
+
+The v14 gap records showed three 1,380-minute expected-open sessions coinciding with Dukascopy's dated Good Friday closures. These were added as year-specific overrides only; no generic Good-Friday rule was introduced.
+
+- 2016: `2016-03-24T21:00:00Z` to `2016-03-25T21:00:00Z`; Dukascopy notice dated 2016-03-22 marks Gold & Silver closed on Friday 25 March: https://www.dukascopy.com/swiss/cz/about/ournews/dst-and-easter-weekend/
+- 2017: `2017-04-13T21:00:00Z` to `2017-04-14T21:00:00Z`; Dukascopy notice dated 2017-04-07 marks Gold & Silver closed on Friday 14 April: https://www.dukascopy.com/europe/english/about/ournews/easter-weekend-market-closures-dbl200763
+- 2018: `2018-03-29T21:00:00Z` to `2018-03-30T21:00:00Z`; Dukascopy notice dated 2018-03-27 marks Gold & Silver closed on Friday 30 March: https://www.dukascopy.com/swiss/sk/about/ournews/easter-weekend-market-closures-dbl200983/
+
+Each dated override removes exactly 1,380 expected-open minutes per side. The 2018 minute at 20:59 UTC immediately before the documented 21:00 UTC closure remains unresolved and was intentionally not hidden by widening the closure window.
+
+### Kaggle v15 result
+
+- Kernel version **15** completed successfully using the already attached private Dataset `kbpl751/xauusd-historical-archive-20261210`; no raw data was re-downloaded or modified. GPU and internet remained disabled.
+- Audit source commit packaged in v15: `0e323d8dca1a96add04d7850181ce6572d228a3`. The 2016 source URL metadata was corrected in a later documentation-only commit; the three interval boundaries and audit logic used by v15 are unchanged. A future version should package the corrected metadata hash before final certification.
+- Raw archive integrity remains 566/566 M1 files, zero missing files, zero integrity/read failures, and zero unmatched BID/ASK timestamps.
+- Full-archive unclassified expected-open missing minutes fell from 18,212 to **9,932 total** (4,966 per side), a reduction of 8,280 across BID+ASK.
+- Dev 2016-2022 fell from 4,279 to **139 unclassified expected-open minutes per side**, with 78 residual unverified runs (three Good Friday runs removed).
+- Validation 2023-2024 remains **57 unclassified expected-open minutes per side across 4 runs**.
+- Lockbox 2025-01 through 2026-11 remains **PASS**, with zero unclassified expected-open missing minutes/runs.
+- The combined research-window raw/calendar gate remains **NOT PASS**. Price-only and volume-dependent final data gates remain **NOT PASS**. MTF rebuild was correctly skipped; no backtest was run.
+
+### Regression tests
+
+- Primary suite `tests/`: **125/125 PASS** on Python 3.12.16 after updating the three Good-Friday expectations to match dated evidence and isolating temporary logging handlers in the extraction tests.
+- Full auxiliary suite `qa/tests/`: **61/61 PASS** on Python 3.12.16. This includes the corrected import path for the flat-range baseline engine and updated assertions for the current trade-ledger filenames.
+- The GitHub Actions runs for the current PR head still failed before runner allocation (runner_id 0, no steps); this is an infrastructure/runner issue, not a Python test failure.
+
+### Remaining blockers
+
+1. Inspect and classify the 78 residual Dev runs and 4 Validation runs only where dated provider or independent tick/quote evidence exists. Do not treat recurring one-minute Friday-end gaps as scheduled closures without source evidence.
+2. Investigate the 60-minute 2019-03-10 Sunday-session gap and the 54-minute 2024-10-09 mid-session gap; neither is covered by the Good-Friday evidence.
+3. Preserve the unresolved 2003-2011 session/provenance regime and 2015 volume-semantics issue separately.
+4. After the remaining evidence changes are complete, package the corrected 2016 source URL metadata in the next Kaggle version and verify the resulting report hashes.
+5. Keep MTF rebuild and all strategy backtests blocked until the research-window data gates pass.
