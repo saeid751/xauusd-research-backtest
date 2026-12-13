@@ -44,25 +44,27 @@ class GoldSessionCalendarTests(unittest.TestCase):
         end = datetime.fromisoformat("2011-01-02T23:01:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_weekend_proxy")
 
-    def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):
+    def test_good_friday_is_not_assumed_closed_without_dated_provider_evidence(self):
+        # The weekly schedule has an open interval after Thursday's daily break.
+        # A Good-Friday label alone is not evidence that XAUUSD was closed.
         start = datetime.fromisoformat("2017-04-13T21:59:00+00:00")
         end = datetime.fromisoformat("2017-04-16T22:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "good_friday")
+        self.assertIsNone(is_expected_regular_closure(start, end))
 
-    def test_good_friday_and_thursday_evening_are_not_expected_session_minutes(self):
+    def test_good_friday_regular_hours_remain_expected_without_dated_evidence(self):
         expected = session_open_minute_series(
             pd.Timestamp("2017-04-13T21:00:00Z"),
             pd.Timestamp("2017-04-14T21:00:00Z"))
-        self.assertEqual(int(expected.sum()), 0)
+        self.assertEqual(int(expected.sum()), 1380)
 
-    def test_good_friday_computus_is_correct_for_2018_and_2019(self):
+    def test_good_friday_date_calculation_does_not_create_a_closure_rule(self):
         from market_sessions import _good_friday
         self.assertEqual(_good_friday(2018), date(2018, 3, 30))
         self.assertEqual(_good_friday(2019), date(2019, 4, 19))
         expected = session_open_minute_series(
             pd.Timestamp("2018-03-29T22:00:00Z"),
             pd.Timestamp("2018-03-30T21:00:00Z"))
-        self.assertEqual(int(expected.sum()), 0)
+        self.assertEqual(int(expected.sum()), 1380)
 
     def test_official_provider_calendar_is_loaded_for_2018_through_2026(self):
         from market_sessions import DUKASCOPY_XAUUSD_BREAKS_2026, _PROVIDER_COVERAGE
