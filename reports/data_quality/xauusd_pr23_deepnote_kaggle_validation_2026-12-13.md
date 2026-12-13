@@ -119,3 +119,10 @@ After the GitHub-side QA test changes, all seven source/calendar inputs packaged
 - `data/calendar/xauusd_documented_overrides.json`: `2b87f50e4531dce9364a815483fb09466831ad04`
 
 All 7/7 match. The intervening GitHub commits changed auxiliary QA tests and reports, not the seven audit inputs. Therefore Kaggle v14 remains source-aligned for its raw/calendar audit; no new Kaggle version is needed merely to mirror the QA-test-only changes.
+
+
+### CI diagnostic workflow improvement
+- Updated `.github/workflows/test-extraction.yml` so the primary `tests/` suite and auxiliary `qa/tests/` suite run independently. A primary-suite failure no longer suppresses the auxiliary suite.
+- CI now writes separate `tests-unittest.log` and `qa-unittest.log` files and uploads both diagnostics even when tests fail.
+- Workflow file read-back SHA: `147196114b6eec223a447b421710b01a740312f1`.
+- GitHub automatically created PR run `49043837903` and push run `49043835303` for this change. The latest PR run again failed before runner allocation: both matrix jobs had `runner_id=0`, blank runner names and empty steps. Therefore the updated YAML/test workflow has not yet been executed by a runner. The workflow's actual YAML parse and test execution remain pending.
