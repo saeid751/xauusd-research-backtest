@@ -135,7 +135,18 @@
       "start_utc": "2012-12-24T18:30:00Z",
       "end_utc": "2012-12-25T23:00:00Z",
       "reason": "Dukascopy's 2012 holiday schedule states that XAU/XAG trading stopped at 18:30 GMT on 24 December and resumed at 23:00 GMT on 25 December. This overrides the generic US-holiday proxy for the exact published window.",
-      "source": "https://www.dukascopy.com/europe/russian/about/ournews/holiday-trading-hours-schedule/"
+      "source": "https://www.dukascopy.com/europe/russian/about/ournews/holiday-trading-hours-schedule/",
+      "archive_conflict": {
+        "status": "BLOCKED_CONFLICT",
+        "rows_inside_official_closure": 28,
+        "nonflat_ohlc_rows": 20,
+        "nonzero_volume_rows": 28,
+        "window_observed_utc": [
+          "2012-12-24T18:30:00Z",
+          "2012-12-24T18:58:00Z"
+        ],
+        "note": "Raw archive contains active candles after the official 18:30 GMT close. Keep the documented closure conservative, but do not certify these source rows until feed provenance is reconciled."
+      }
     },
     {
       "id": "dukascopy-xauusd-christmas-2013",
@@ -240,6 +251,38 @@
       "end_utc": "2015-04-05T22:00:00Z",
       "reason": "Dukascopy's dated 2015 Easter schedule states Gold and Silver stop at 21:00 GMT on Thursday 2 April, remain closed on Friday 3 April, and resume at 22:00 GMT on Sunday 5 April. This exact year-specific window is not generalized to other Good Fridays.",
       "source": "https://www.dukascopy.com/europe/deutsch/about/ournews/easter-holiday-news"
+    },
+    {
+      "id": "dukascopy-xauusd-christmas-2011",
+      "type": "close",
+      "start_utc": "2011-12-26T00:00:00Z",
+      "end_utc": "2011-12-26T22:00:00Z",
+      "reason": "Dated 2011 Dukascopy notice identifies Monday 26 December as a Gold/Silver holiday. Archive subset confirms the entire 00:00-21:59 UTC interval consists of flat zero-volume M1 rows; the first active quotes appear at the 22:00 boundary, which remains outside this closure window.",
+      "source": "https://www.dukascopy.com/swiss/english/about/ournews/-dbl199170"
+    },
+    {
+      "id": "dukascopy-xauusd-new-year-2012",
+      "type": "close",
+      "start_utc": "2012-01-02T00:00:00Z",
+      "end_utc": "2012-01-02T22:00:00Z",
+      "reason": "Dated 2011 Dukascopy notice identifies Monday 2 January 2012 as a Gold/Silver holiday. Archive subset confirms the entire 00:00-21:59 UTC interval consists of flat zero-volume M1 rows; the first active quotes appear at the 22:00 boundary, which remains outside this closure window.",
+      "source": "https://www.dukascopy.com/swiss/english/about/ournews/-dbl199170"
+    },
+    {
+      "id": "dukascopy-xauusd-new-year-2013-2014",
+      "type": "close",
+      "start_utc": "2013-12-31T22:00:00Z",
+      "end_utc": "2014-01-01T23:00:00Z",
+      "reason": "Dukascopy's dated 2013 holiday schedule states trading stops at 22:00 GMT on 31 December and resumes at 23:00 GMT on 1 January. Archive subset contains 1,380 flat zero-volume rows during the Jan 1 closed interval and no active price movement.",
+      "source": "https://www.dukascopy.com/swiss/cz/about/ournews/holiday-trading-hours-schedule-dbl199995?p=DFT"
+    },
+    {
+      "id": "dukascopy-xauusd-new-year-2014-2015-archive-derived",
+      "type": "close",
+      "start_utc": "2014-12-31T22:00:00Z",
+      "end_utc": "2015-01-01T23:00:00Z",
+      "reason": "Archive-derived exact New Year closure: verified Dec 2014 and Jan 2015 BID/ASK M1 files contain 1,380 flat zero-volume rows from 00:00 through 22:59 UTC on 1 January, with no active price movement. This single interval is documented from the archive and is not generalized to other years.",
+      "source": "XAUUSD_2014-12_M1_BID/ASK.csv and XAUUSD_2015-01_M1_BID/ASK.csv in the SHA-256-verified Kaggle archive."
     }
   ]
 }
