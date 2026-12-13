@@ -37,6 +37,8 @@ Official dated sources:
 
 These are not ordinary missing-minute gaps. They are **observed candles during published closure windows**. The raw archive must remain immutable while the source/feed discrepancy is investigated.
 
+The derived timeframe builder was inspected: `scripts/build_xauusd_timeframes_flat.py::aggregate_month` applies the `expected_session_calendar` mask to raw rows before resampling. Therefore rows inside these documented closure windows are excluded from derived M5/M15/H1/H4/D1/W1/MN1 bars; the original raw rows remain unchanged and retained with conflict metadata.
+
 ## Remaining coverage issues
 
 The prior full-archive calendar audit reported 4,966 unclassified expected-open missing M1 minutes per side. An exact overlap reclassification of that complete v16 gap-run inventory against the seven dated closure overrides that intersect expected-open gaps removes **4,264 minutes per side**, leaving **702 expected-open missing minutes per side**. This comprises 4,140 minutes from Good Friday 2013–2015, 120 minutes from New Year 2013–2015, plus two missing expected-open minutes inside the 2012 Good Friday closure and two inside the 2012–2013 New Year closure. The 2012 closure overrides also address observed raw candles inside official closure windows; those observed rows remain separate provenance conflicts. This is an exact reclassification of the existing gap inventory, not a fresh raw timestamp scan. The machine-readable calculation is recorded in `reports/data_quality/xauusd_calendar_gap_reclassification_v18_2026-12-13.json`.
