@@ -244,5 +244,24 @@ class GoldSessionCalendarTests(unittest.TestCase):
 
 
 
+    def test_v15_residual_gap_minutes_remain_expected_open(self):
+        cases = (
+            ("2019-03-10T23:00:00Z", "2019-03-11T00:00:00Z", 60),
+            ("2024-10-09T23:06:00Z", "2024-10-10T00:00:00Z", 54),
+            ("2023-08-10T23:59:00Z", "2023-08-11T00:00:00Z", 1),
+            ("2024-03-11T23:59:00Z", "2024-03-12T00:00:00Z", 1),
+            ("2024-12-11T23:59:00Z", "2024-12-12T00:00:00Z", 1),
+            ("2018-03-29T20:59:00Z", "2018-03-29T21:00:00Z", 1),
+            ("2019-04-18T20:59:00Z", "2019-04-18T21:00:00Z", 1),
+        )
+        for start_text, end_text, expected_minutes in cases:
+            with self.subTest(start=start_text):
+                actual = session_open_minute_series(
+                    pd.Timestamp(start_text), pd.Timestamp(end_text)
+                )
+                self.assertEqual(int(actual.sum()), expected_minutes)
+
+
+
 if __name__ == "__main__":
     unittest.main()
