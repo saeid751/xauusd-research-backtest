@@ -25,6 +25,7 @@ Official dated sources:
 - 2014 Easter schedule: https://www.dukascopy.com/europe/english/about/ournews/easter-weekend-trading-hours-dbl200038/
 - 2015 Easter schedule: https://www.dukascopy.com/europe/deutsch/about/ournews/easter-holiday-news
 - 2012 Easter schedule (XAU/XAG closed all day Friday 6 April): https://www.dukascopy.com/swiss/pt/about/ournews/trading-hours-during-easter-2012/
+- 2012 Christmas/New Year schedule (Gold/Silver close 18:30/22:00 and resume 23:00): https://www.dukascopy.com/europe/english/about/ournews/holiday-trading-hours-schedule-dbl199690/
 
 ## Unresolved source/calendar conflicts — do not silently classify
 
@@ -32,7 +33,7 @@ Official dated sources:
 |---|---|---|
 | 2012 Good Friday, official XAU/XAG closure 2012-04-06 00:00–2012-04-07 00:00 UTC | 1,258 BID and 1,258 ASK rows inside the official full-day closure; 582 BID / 514 ASK rows have non-flat OHLC, and 589 BID / 518 ASK rows have non-zero volume. Active rows span 00:01–20:57 UTC. | Added the exact one-day official closure override, marked `BLOCKED_CONFLICT`; preserve raw rows and exclude them from derived research bars pending feed-provenance resolution. Do not extend the closure into Thursday or Sunday. |
 | 2012 Christmas Eve, 2012-12-24 18:30 onward | 28 rows per side from 18:30–18:57 UTC; 20 have non-flat OHLC and all 28 have non-zero volume, despite the published 18:30 close. | Existing official closure remains conservatively applied to research bars, but the override is marked `BLOCKED_CONFLICT`. These source rows are not certified. |
-| 2012 New Year Eve, 2012-12-31 22:00 to 2013-01-01 23:00 | 1,498 rows per side; 26 rows have non-flat OHLC and non-zero volume inside the published closure window. | No closure override added. Source/feed provenance must be reconciled first. |
+| 2012 New Year Eve, 2012-12-31 22:00 to 2013-01-01 23:00 UTC | 1,498 rows per side; 26 rows per side have non-flat OHLC and non-zero volume, with active observations from 22:00 to 23:57 UTC on 31 December. | Added the exact official Gold/Silver closure override, marked `BLOCKED_CONFLICT`; preserve raw rows and exclude them from derived research bars pending feed-provenance resolution. |
 
 These are not ordinary missing-minute gaps. They are **observed candles during published closure windows**. The raw archive must remain immutable while the source/feed discrepancy is investigated.
 
@@ -82,7 +83,7 @@ The older `xauusd_raw_archive_integrity.json` report marked the archive `BLOCKED
 
 The 22-month targeted sample (805,723 rows per side) separately passed vectorized checks: zero timestamp-pair mismatches, unsorted/duplicate timestamps, OHLC geometry failures, invalid numeric rows, negative spreads, negative volumes, or zero-volume/non-flat rows in those 22 months. The 2015-07 and 2020-03/2025-11 files were inspected separately; all 50 downloaded subset files matched their SHA-256 manifest entries.
 
-The 31 focused market-session regression tests and 9 data-validator regression tests passed in Deepnote (40/40 total) after the 2012 Good Friday override update. GitHub Actions did not execute the latest branch tests: the hosted runner was not allocated (runner ID 0, no steps/logs). This is an infrastructure block, not a test assertion failure.
+The 32 focused market-session regression tests and 9 data-validator regression tests passed in Deepnote (41/41 total) after the 2012 Good Friday and New Year closure overrides. GitHub Actions did not execute the latest branch tests: the hosted runner was not allocated (runner ID 0, no steps/logs). This is an infrastructure block, not a test assertion failure.
 
 ## Status
 
@@ -92,7 +93,7 @@ The 31 focused market-session regression tests and 9 data-validator regression t
 - Full-archive price candle integrity: **PASS** (283 months; 10,364,649 rows per side; no timestamp, numeric, OHLC, or spread-sign failures).
 - Spread quality: **PASS for sign/zero integrity; high-spread clusters flagged for second-source verification**.
 - Volume semantics: **UNRESOLVED** (17 zero-volume/non-flat candles per side in July 2015).
-- Calendar and data-validator regression tests: **PASS** (40/40 in Deepnote: 31 market-session + 9 validator); GitHub Actions: **BLOCKED** before job start because no hosted runner was allocated.
+- Calendar and data-validator regression tests: **PASS** (41/41 in Deepnote: 32 market-session + 9 validator); GitHub Actions: **BLOCKED** before job start because no hosted runner was allocated.
 - Calendar reconciliation: **PARTIAL** (dated closures added; three 2012 schedule/feed conflicts remain, including 2012 Good Friday active raw rows inside the official full-day closure).
 - Full candle-data certification: **BLOCKED**.
 - Backtest: **NOT RUN**, as requested.
