@@ -4,7 +4,7 @@
 
 This is a data-calendar QA task only. No backtest was run. No raw M1 file was edited, overwritten, or synthesized.
 
-A targeted subset of **23 months / 46 M1 CSV files** (BID and ASK) was retrieved from the existing private Kaggle archive to inspect 2011–2015 calendar anomalies. All 46 downloaded files matched the SHA-256 values in `TRANSFER_MANIFEST.json`. The subset was stored under `qa/kaggle_subset_2011_2015/`; it is a disposable QA copy, not a replacement for the canonical raw archive.
+A targeted subset of **25 months / 50 M1 CSV files** (BID and ASK) was retrieved from the existing private Kaggle archive to inspect 2011–2015 calendar anomalies. All 50 downloaded files matched the SHA-256 values in `TRANSFER_MANIFEST.json`. The subset was stored under `qa/kaggle_subset_2011_2015/`; it is a disposable QA copy, not a replacement for the canonical raw archive.
 
 ## Confirmed closure corrections
 
@@ -47,20 +47,53 @@ A special 2011 holiday Sunday opening-time statement remains ambiguous for XAUUS
 
 The July 2015 diagnostic was repeated directly on the two SHA-256-verified monthly files. It found **17 consecutive zero-volume, non-flat M1 rows per side** from 2015-07-20 09:16 through 09:32 UTC. BID/ASK timestamps match exactly; all 17 rows have valid OHLC geometry; both sides have changing prices; the close spread is positive (0.222–0.333). This is a volume-field anomaly, not an OHLC geometry failure. Preserve raw volume=0, flag volume as unknown/unreliable for these rows, and block volume-dependent analysis until the source semantics are resolved.
 
-## Additional targeted candle checks
+## Full-archive candle and spread audit
 
-The 22-month sample (805,723 rows per side) passed vectorized checks: zero timestamp-pair mismatches, zero unsorted/duplicate timestamps, zero OHLC geometry failures, zero invalid numeric rows, zero negative Bid/Ask spread values across open/high/low/close, zero negative volumes, and zero zero-volume/non-flat rows in those 22 months. Close-spread statistics for this sample: minimum 0.002, median 0.363, mean 0.4233, maximum 2.954; zero zero-spread rows.
+A separate read-only audit ran against the existing Kaggle archive (no full re-download and no raw writes): **283 months, 566 M1 side files, 10,364,649 BID rows and 10,364,649 ASK rows**, May 2003 through November 2026.
+
+**Price-candle integrity: PASS**
+- BID/ASK timestamp-pair mismatch months: 0.
+- Unsorted or duplicate monthly files: 0 on both sides.
+- Off-minute timestamps: 0.
+- Invalid numeric rows: 0.
+- OHLC geometry failures: 0.
+- Non-positive OHLC prices: 0.
+- Negative volume rows: 0.
+- Negative or zero Bid/Ask spread observations: 0 across open/high/low/close.
+- Raw archive modified: false.
+
+**Volume semantics: UNRESOLVED**
+- Exactly 17 zero-volume, non-flat OHLC rows per side, all in July 2015 (details above). No other such rows were found in the full 283-month scan.
+
+**Close-spread distribution across all M1 rows**
+- Minimum 0.001; median 0.404; mean 0.4644.
+- P95 0.824; P99 1.867; P99.9 4.034; maximum 14.740.
+- Active-price rows (7,995,809 timestamps where at least one side has non-flat OHLC): median 0.374; mean 0.4078; P95 0.660; P99 0.910; P99.9 2.057; maximum 14.740.
+- No zero or negative spread observations.
+
+**High-spread clusters flagged, not deleted**
+- 2025-11-28 08:40–08:58 UTC: close spread reached 14.740 (maximum at 08:55).
+- 2020-03-24: several high-spread clusters; maximum 14.424 in the inspected 08:15–12:20 window.
+- 2020-03-29 22:01–22:03 UTC: close spread reached 14.527 around the Sunday reopen.
+The inspected BID/ASK rows have valid OHLC geometry and positive spread. These are recorded high-spread observations, not proven data corruption; no independent second-source verification has yet been performed. Preserve them and account for them explicitly in any future cost model.
+
+The older `xauusd_raw_archive_integrity.json` report marked the archive `BLOCKED` because its `read_month` validator aborts on the 17 zero-volume/non-flat rows. The new full scan separates the concerns correctly: **price OHLC integrity passes; volume semantics remain unresolved**. It also independently confirms full BID/ASK timestamp alignment, which the older report left null because it aborted.
+
+The 22-month targeted sample (805,723 rows per side) separately passed vectorized checks: zero timestamp-pair mismatches, unsorted/duplicate timestamps, OHLC geometry failures, invalid numeric rows, negative spreads, negative volumes, or zero-volume/non-flat rows in those 22 months. The 2015-07 and 2020-03/2025-11 files were inspected separately; all 50 downloaded subset files matched their SHA-256 manifest entries.
 
 The 31 focused market-session regression tests passed in Deepnote after the calendar changes. GitHub Actions did not execute the latest branch tests: the hosted runner was not allocated (runner ID 0, no steps/logs). This is an infrastructure block, not a test assertion failure.
 
 ## Status
 
 - Transfer byte integrity: **PASS** (user-provided transfer report; 698/698 hashes matched).
-- Targeted subset integrity: **PASS** (46/46 SHA-256 checks matched).
-- Prior raw archive file/read/timestamp-pair audit: **PASS** (566 M1 side files, no file-integrity/read failures, BID/ASK timestamp mismatch count 0).
+- Targeted subset integrity: **PASS** (50/50 SHA-256 checks matched).
+- Prior raw archive file/read audit: **PASS** for file inventory and file hashes (566 M1 side files; no manifest integrity mismatches). The new full scan independently confirms BID/ASK timestamp alignment and OHLC geometry.
+- Full-archive price candle integrity: **PASS** (283 months; 10,364,649 rows per side; no timestamp, numeric, OHLC, or spread-sign failures).
+- Spread quality: **PASS for sign/zero integrity; high-spread clusters flagged for second-source verification**.
+- Volume semantics: **UNRESOLVED** (17 zero-volume/non-flat candles per side in July 2015).
 - Calendar regression tests: **PASS** (31/31 in Deepnote); GitHub Actions: **BLOCKED** before job start because no hosted runner was allocated.
 - Calendar reconciliation: **PARTIAL** (dated closures added; three 2012 schedule/feed conflicts remain).
 - Full candle-data certification: **BLOCKED**.
 - Backtest: **NOT RUN**, as requested.
 
-Next permitted work: run the full calendar audit against the updated overrides, complete the all-month OHLC/spread checks, then attempt only targeted provider re-fetches for confirmed missing intervals. Do not re-download the full archive, overwrite raw data, or merge this branch into `main`.
+Next permitted work: rerun the full calendar audit against the updated overrides and reconcile the three 2012 schedule/feed conflicts. Only then attempt targeted provider re-fetches for confirmed missing intervals. The all-month OHLC/spread-sign audit is complete; do not re-download the full archive. Do not re-download the full archive, overwrite raw data, or merge this branch into `main`.
