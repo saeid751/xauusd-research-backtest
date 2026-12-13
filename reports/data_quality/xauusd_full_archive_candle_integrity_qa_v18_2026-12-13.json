@@ -166,8 +166,8 @@
     "regression_tests": "PASS",
     "tests_passed": 32,
     "tests_failed": 0,
-    "projected_remaining_expected_open_gap_minutes_per_side": 706,
-    "fresh_full_archive_calendar_audit_after_new_overrides": "RUNNING_BASELINE_V1_THEN_FINAL_V2",
+    "projected_remaining_expected_open_gap_minutes_per_side": 702,
+    "fresh_full_archive_calendar_audit_after_new_overrides": "BASELINE_V1_RUNNING; FINAL_V2_REQUIRED",
     "unresolved_2012_conflicts": [
       "Good Friday",
       "Christmas Eve",
@@ -252,7 +252,9 @@
         "status": "BLOCKED_CONFLICT"
       }
     ],
-    "note": "The three 2012 schedule/feed conflicts are observed candles inside official closure windows. The dated closures are encoded for derived research classification, but raw source rows remain immutable and untrusted until provenance is reconciled."
+    "note": "The three 2012 schedule/feed conflicts are observed candles inside official closure windows. The dated closures are encoded for derived research classification, but raw source rows remain immutable and untrusted until provenance is reconciled.",
+    "exact_reclassification_removed_minutes_per_side": 4264,
+    "reclassification_source": "reports/data_quality/xauusd_calendar_gap_reclassification_v18_2026-12-13.json"
   },
   "backtest": "NOT RUN",
   "notes": [
