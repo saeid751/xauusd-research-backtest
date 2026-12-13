@@ -164,15 +164,95 @@
   "calendar": {
     "status": "PARTIAL",
     "regression_tests": "PASS",
-    "tests_passed": 31,
+    "tests_passed": 32,
     "tests_failed": 0,
     "projected_remaining_expected_open_gap_minutes_per_side": 706,
-    "fresh_full_archive_calendar_audit_after_new_overrides": "NOT RUN",
+    "fresh_full_archive_calendar_audit_after_new_overrides": "RUNNING_BASELINE_V1_THEN_FINAL_V2",
     "unresolved_2012_conflicts": [
       "Good Friday",
       "Christmas Eve",
       "New Year Eve"
-    ]
+    ],
+    "data_validator_tests_passed": 9,
+    "total_targeted_tests_passed": 41,
+    "observed_closure_conflicts": [
+      {
+        "id": "dukascopy-xauusd-good-friday-2012",
+        "window_utc": [
+          "2012-04-06T00:00:00Z",
+          "2012-04-07T00:00:00Z"
+        ],
+        "source": "https://www.dukascopy.com/swiss/pt/about/ournews/trading-hours-during-easter-2012/",
+        "rows": {
+          "bid": 1258,
+          "ask": 1258
+        },
+        "nonflat_ohlc": {
+          "bid": 582,
+          "ask": 514
+        },
+        "nonzero_volume": {
+          "bid": 589,
+          "ask": 518
+        },
+        "active_window_utc": [
+          "2012-04-06T00:01:00Z",
+          "2012-04-06T20:57:00Z"
+        ],
+        "status": "BLOCKED_CONFLICT"
+      },
+      {
+        "id": "dukascopy-xauusd-christmas-2012",
+        "window_utc": [
+          "2012-12-24T18:30:00Z",
+          "2012-12-25T23:00:00Z"
+        ],
+        "source": "https://www.dukascopy.com/europe/english/about/ournews/holiday-trading-hours-schedule-dbl199690/",
+        "rows": {
+          "bid": 28,
+          "ask": 28
+        },
+        "nonflat_ohlc": {
+          "bid": 20,
+          "ask": 20
+        },
+        "nonzero_volume": {
+          "bid": 28,
+          "ask": 28
+        },
+        "active_window_utc": [
+          "2012-12-24T18:30:00Z",
+          "2012-12-24T18:57:00Z"
+        ],
+        "status": "BLOCKED_CONFLICT"
+      },
+      {
+        "id": "dukascopy-xauusd-new-year-2013",
+        "window_utc": [
+          "2012-12-31T22:00:00Z",
+          "2013-01-01T23:00:00Z"
+        ],
+        "source": "https://www.dukascopy.com/europe/english/about/ournews/holiday-trading-hours-schedule-dbl199690/",
+        "rows": {
+          "bid": 1498,
+          "ask": 1498
+        },
+        "nonflat_ohlc": {
+          "bid": 26,
+          "ask": 26
+        },
+        "nonzero_volume": {
+          "bid": 26,
+          "ask": 26
+        },
+        "active_window_utc": [
+          "2012-12-31T22:00:00Z",
+          "2012-12-31T23:57:00Z"
+        ],
+        "status": "BLOCKED_CONFLICT"
+      }
+    ],
+    "note": "The three 2012 schedule/feed conflicts are observed candles inside official closure windows. The dated closures are encoded for derived research classification, but raw source rows remain immutable and untrusted until provenance is reconciled."
   },
   "backtest": "NOT RUN",
   "notes": [
