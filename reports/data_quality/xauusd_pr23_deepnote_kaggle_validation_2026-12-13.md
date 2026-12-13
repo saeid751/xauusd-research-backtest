@@ -88,3 +88,21 @@ Run the read-only raw-history/calendar audit inside a Kaggle Notebook with the e
 - New isolated MTF rebuild and Parquet hash verification: conditional on the raw/calendar research-window gates passing; not yet confirmed.
 - Backtest data certification: **NOT APPROVED**.
 - PR #23 remains open and draft. No merge to `main` was performed.
+
+
+## GitHub-side auxiliary QA corrections (2026-12-13)
+
+While Kaggle/Deepnote execution was unavailable, the repository itself was reviewed and the auxiliary QA test suite was corrected on the PR branch:
+
+- `qa/tests/test_event_blackout.py` now adds the repository's `qa/scripts` directory to `sys.path` and imports the actual QA module `event_blackout.py`. The previous import incorrectly targeted `scripts.event_blackout`, which is not the module's repository path.
+- `qa/tests/test_us_high_impact_event_calendar.py` now resolves `qa/scripts/build_us_high_impact_event_calendar.py` explicitly rather than importing a nonexistent root `scripts` module.
+- `qa/tests/test_market_sessions.py` no longer expects a generic Good Friday closure. It now tests that the model leaves regular-hours minutes open unless dated provider evidence supports a closure.
+- The same test suite no longer applies the live-product US-holiday fallback to 2010 dates, which predate the documented 2011 live-product launch; such a gap must remain unclassified by this model.
+- The updated three files were read back from GitHub and their new blob SHAs verified:
+  - `qa/tests/test_event_blackout.py`: `4b13591855b1c91fac494762dfcae6856366dede`
+  - `qa/tests/test_us_high_impact_event_calendar.py`: `4d176673e5925e3f9b42639dc89eb0332496c351`
+  - `qa/tests/test_market_sessions.py`: `a1e288276d097826659127d6ec8e320d79af3c9e`
+- These QA corrections have **not yet been executed**. GitHub Actions automatically created runs for the commits, but the latest run `49043684368` again failed before runner allocation: both Python matrix jobs had `runner_id=0`, blank runner names, and empty step arrays. Therefore no new test result is claimed.
+- The primary PR suite's previously verified result remains 125/125 on Python 3.12.16 at code head `b7979399...`; the auxiliary QA suite requires a fresh run after these changes.
+
+The PR remains draft and unmerged. `main` was not changed. The GitHub-side corrections do not certify the raw archive or authorize backtesting.
