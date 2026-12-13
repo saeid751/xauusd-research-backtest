@@ -24,12 +24,13 @@ Official dated sources:
 - 2013 Easter schedule: https://www.dukascopy.com/swiss/pt/about/ournews/easter-weekend-trading-hours-dbl199755/
 - 2014 Easter schedule: https://www.dukascopy.com/europe/english/about/ournews/easter-weekend-trading-hours-dbl200038/
 - 2015 Easter schedule: https://www.dukascopy.com/europe/deutsch/about/ournews/easter-holiday-news
+- 2012 Easter schedule (XAU/XAG closed all day Friday 6 April): https://www.dukascopy.com/swiss/pt/about/ournews/trading-hours-during-easter-2012/
 
 ## Unresolved source/calendar conflicts — do not silently classify
 
 | Window | Raw BID/ASK evidence inside the cited official closure | Decision |
 |---|---|---|
-| 2012 Good Friday, 2012-04-05 21:00 to 2012-04-08 22:00 | 2,756 rows per side; 582 non-flat OHLC rows and 589 rows with non-zero volume. | Conflict between the dated notice and the archived feed. No closure override added. |
+| 2012 Good Friday, official XAU/XAG closure 2012-04-06 00:00–2012-04-07 00:00 UTC | 1,258 BID and 1,258 ASK rows inside the official full-day closure; 582 BID / 514 ASK rows have non-flat OHLC, and 589 BID / 518 ASK rows have non-zero volume. Active rows span 00:01–20:57 UTC. | Added the exact one-day official closure override, marked `BLOCKED_CONFLICT`; preserve raw rows and exclude them from derived research bars pending feed-provenance resolution. Do not extend the closure into Thursday or Sunday. |
 | 2012 Christmas Eve, 2012-12-24 18:30 onward | 28 rows per side from 18:30–18:57 UTC; 20 have non-flat OHLC and all 28 have non-zero volume, despite the published 18:30 close. | Existing official closure remains conservatively applied to research bars, but the override is marked `BLOCKED_CONFLICT`. These source rows are not certified. |
 | 2012 New Year Eve, 2012-12-31 22:00 to 2013-01-01 23:00 | 1,498 rows per side; 26 rows have non-flat OHLC and non-zero volume inside the published closure window. | No closure override added. Source/feed provenance must be reconciled first. |
 
@@ -37,7 +38,7 @@ These are not ordinary missing-minute gaps. They are **observed candles during p
 
 ## Remaining coverage issues
 
-The prior full-archive calendar audit reported 4,966 unclassified expected-open missing M1 minutes per side. An exact overlap reclassification of that complete v16 gap-run inventory against the five new dated closure overrides removes 4,260 minutes per side (4,140 from Good Friday 2013–2015 and 120 from New Year 2013–2015), leaving **706 expected-open missing minutes per side**. This is an exact reclassification of the existing gap inventory, not a fresh raw timestamp scan. The machine-readable calculation is recorded in `reports/data_quality/xauusd_calendar_gap_reclassification_v18_2026-12-13.json`.
+The prior full-archive calendar audit reported 4,966 unclassified expected-open missing M1 minutes per side. An exact overlap reclassification of that complete v16 gap-run inventory against the five closure overrides relevant to missing-minute runs removes 4,260 minutes per side (4,140 from Good Friday 2013–2015 and 120 from New Year 2013–2015), leaving **706 expected-open missing minutes per side**. The separately added 2012 Good Friday closure does not overlap missing-minute runs; it addresses observed raw candles inside an official closure. This is an exact reclassification of the existing gap inventory, not a fresh raw timestamp scan. The machine-readable calculation is recorded in `reports/data_quality/xauusd_calendar_gap_reclassification_v18_2026-12-13.json`.
 
 The 2016–2024 research windows remain unchanged by these pre-2016 closures: 196 minutes per side still require source-level resolution (Dev: 139; Validation: 57). The 2025–2026 lockbox window had zero unclassified expected-open gaps in the prior audit. The 2011–2015 residual also includes short source gaps and 120-minute interruptions; no synthetic candles were created. A fresh full-archive calendar audit using the updated source files is now running separately.
 
@@ -92,8 +93,8 @@ The 31 focused market-session regression tests passed in Deepnote after the cale
 - Spread quality: **PASS for sign/zero integrity; high-spread clusters flagged for second-source verification**.
 - Volume semantics: **UNRESOLVED** (17 zero-volume/non-flat candles per side in July 2015).
 - Calendar regression tests: **PASS** (31/31 in Deepnote); GitHub Actions: **BLOCKED** before job start because no hosted runner was allocated.
-- Calendar reconciliation: **PARTIAL** (dated closures added; three 2012 schedule/feed conflicts remain).
+- Calendar reconciliation: **PARTIAL** (dated closures added; three 2012 schedule/feed conflicts remain, including 2012 Good Friday active raw rows inside the official full-day closure).
 - Full candle-data certification: **BLOCKED**.
 - Backtest: **NOT RUN**, as requested.
 
-Next permitted work: rerun the full calendar audit against the updated overrides and reconcile the three 2012 schedule/feed conflicts. Only then attempt targeted provider re-fetches for confirmed missing intervals. The all-month OHLC/spread-sign audit is complete; do not re-download the full archive. Do not re-download the full archive, overwrite raw data, or merge this branch into `main`.
+Next permitted work: rerun the full calendar audit against the updated overrides (including the exact 2012 Good Friday full-day closure) and reconcile the three 2012 schedule/feed conflicts. Only then attempt targeted provider re-fetches for confirmed missing intervals. The all-month OHLC/spread-sign audit is complete; do not re-download the full archive. Do not re-download the full archive, overwrite raw data, or merge this branch into `main`.
