@@ -63,6 +63,10 @@ class GoldSessionCalendarTests(unittest.TestCase):
         start = datetime.fromisoformat("2014-04-17T21:59:00+00:00")
         end = datetime.fromisoformat("2014-04-20T22:01:00+00:00")
         self.assertIsNone(is_expected_regular_closure(start, end))
+        expected = session_open_minute_series(
+            pd.Timestamp("2014-04-17T21:00:00Z"),
+            pd.Timestamp("2014-04-18T21:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1380)
 
     def test_dated_good_friday_2017_session_is_closed(self):
         expected = session_open_minute_series(
