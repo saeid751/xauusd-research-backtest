@@ -1,0 +1,125 @@
+{
+  "report_id": "xauusd_calendar_evidence_v18_final_2026-12-13",
+  "audit_version": "v18-final-v2",
+  "source_dataset": "kbpl751/xauusd-historical-archive-20261210",
+  "source_commit": "7759a6fee6acd9d1eb2eb9ca18611ce466f2d5d9",
+  "archive_months": 283,
+  "calendar_evidence_sources": 115,
+  "elapsed_seconds": 503.8,
+  "raw_archive_modified": false,
+  "data_gate_status": "BLOCKED",
+  "windows": {
+    "full_archive_2003_05_to_2026_11": {
+      "bid_ask_gap_lists_identical": true,
+      "BID": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs": 1632,
+        "unverified_runs": 889,
+        "unverified_minutes": 826937,
+        "expected_open_missing_minutes": 702,
+        "expected_open_missing_runs": 98,
+        "duplicates": 0,
+        "ordered": true
+      },
+      "ASK": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs": 1632,
+        "unverified_runs": 889,
+        "unverified_minutes": 826937,
+        "expected_open_missing_minutes": 702,
+        "expected_open_missing_runs": 98,
+        "duplicates": 0,
+        "ordered": true
+      }
+    },
+    "dev_2016_2022": {
+      "bid_ask_gap_lists_identical": true,
+      "BID": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs": 371,
+        "unverified_runs": 78,
+        "unverified_minutes": 126799,
+        "expected_open_missing_minutes": 139,
+        "expected_open_missing_runs": 78,
+        "duplicates": 0,
+        "ordered": true
+      },
+      "ASK": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs": 371,
+        "unverified_runs": 78,
+        "unverified_minutes": 126799,
+        "expected_open_missing_minutes": 139,
+        "expected_open_missing_runs": 78,
+        "duplicates": 0,
+        "ordered": true
+      }
+    },
+    "validation_2023_2024": {
+      "bid_ask_gap_lists_identical": true,
+      "BID": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs": 109,
+        "unverified_runs": 4,
+        "unverified_minutes": 57,
+        "expected_open_missing_minutes": 57,
+        "expected_open_missing_runs": 4,
+        "duplicates": 0,
+        "ordered": true
+      },
+      "ASK": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs": 109,
+        "unverified_runs": 4,
+        "unverified_minutes": 57,
+        "expected_open_missing_minutes": 57,
+        "expected_open_missing_runs": 4,
+        "duplicates": 0,
+        "ordered": true
+      }
+    },
+    "lockbox_2025_2026": {
+      "bid_ask_gap_lists_identical": true,
+      "BID": {
+        "verdict": "PASS",
+        "gap_runs": 102,
+        "unverified_runs": 0,
+        "unverified_minutes": 0,
+        "expected_open_missing_minutes": 0,
+        "expected_open_missing_runs": 0,
+        "duplicates": 0,
+        "ordered": true
+      },
+      "ASK": {
+        "verdict": "PASS",
+        "gap_runs": 102,
+        "unverified_runs": 0,
+        "unverified_minutes": 0,
+        "expected_open_missing_minutes": 0,
+        "expected_open_missing_runs": 0,
+        "duplicates": 0,
+        "ordered": true
+      }
+    }
+  },
+  "observed_closure_conflicts": [
+    {
+      "id": "dukascopy-xauusd-good-friday-2012",
+      "status": "BLOCKED_CONFLICT"
+    },
+    {
+      "id": "dukascopy-xauusd-christmas-2012",
+      "status": "BLOCKED_CONFLICT"
+    },
+    {
+      "id": "dukascopy-xauusd-new-year-2013",
+      "status": "BLOCKED_CONFLICT"
+    }
+  ],
+  "interpretation": "unverified_minutes includes session-regime minutes not classifiable by current evidence; expected_open_missing_minutes is the specific count of absent M1 bars in expected-open minutes.",
+  "full_report": {
+    "path": "reports/kaggle_v18/xauusd_calendar_evidence_v18.json",
+    "bytes": 3591491,
+    "sha256": "ee21b50398c9926fbc3944ce9e5e609c7f90659811cf21d9bf282c303f89af0f"
+  }
+}
