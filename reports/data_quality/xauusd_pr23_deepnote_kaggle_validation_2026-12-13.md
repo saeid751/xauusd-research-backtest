@@ -222,3 +222,8 @@ No additional raw data was downloaded, no raw archive file was modified, and no 
 
 
 The final auxiliary run used a deterministic direct-module loader over every `qa/tests/test_*.py` file (avoiding reliance on the notebook runtime's cached namespace-package state): 12 baseline-engine tests, 3 flat-range runner tests, 4 event-blackout tests, 28 market-session tests, and 15 high-impact-event-calendar tests; **62/62 PASS**, zero failures/errors. The 28 market-session tests include explicit assertions that the remaining v15 gaps (2019-03-10, 2024-10-09 and the one-minute boundary cases) remain expected-open until independent evidence is available.
+
+
+## Latest GitHub Actions runner allocation check
+
+For current PR head `bf1555cbe97ba955dd3876333478264c44b413b1`, workflow run #1257 (`49048165923`) created both `unit-tests (3.12)` and `unit-tests (3.11)` jobs, but both completed in approximately one second with `runner_id=0`, blank `runner_name`, and `steps=[]`. No test step ran. This confirms the Actions failure remains pre-runner infrastructure allocation; Python 3.11 CI verification is still pending and must not be reported as passed.
