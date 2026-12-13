@@ -37,9 +37,9 @@ These are not ordinary missing-minute gaps. They are **observed candles during p
 
 ## Remaining coverage issues
 
-The prior full-archive calendar audit reported 4,966 unclassified expected-open missing M1 minutes per side. The confirmed 2013–2015 Good Friday windows account for 4,140 of those minutes; the 2013–2014 New Year windows account for another 120. Under the existing session model, the projected residual is therefore **706 minutes per side**, pending a fresh full-archive audit against the updated overrides.
+The prior full-archive calendar audit reported 4,966 unclassified expected-open missing M1 minutes per side. An exact overlap reclassification of that complete v16 gap-run inventory against the five new dated closure overrides removes 4,260 minutes per side (4,140 from Good Friday 2013–2015 and 120 from New Year 2013–2015), leaving **706 expected-open missing minutes per side**. This is an exact reclassification of the existing gap inventory, not a fresh raw timestamp scan. The machine-readable calculation is recorded in `reports/data_quality/xauusd_calendar_gap_reclassification_v18_2026-12-13.json`.
 
-The 2016–2024 research windows still have 196 minutes per side requiring source-level resolution (Dev: 139; Validation: 57). The 2025–2026 lockbox window had zero unclassified expected-open gaps in the prior audit. The 2011–2015 residual also includes short source gaps and 120-minute interruptions; no synthetic candles were created.
+The 2016–2024 research windows remain unchanged by these pre-2016 closures: 196 minutes per side still require source-level resolution (Dev: 139; Validation: 57). The 2025–2026 lockbox window had zero unclassified expected-open gaps in the prior audit. The 2011–2015 residual also includes short source gaps and 120-minute interruptions; no synthetic candles were created. A fresh full-archive calendar audit using the updated source files is now running separately.
 
 A special 2011 holiday Sunday opening-time statement remains ambiguous for XAUUSD specifically. No additional opening-hour assumption was added; the reported 706-minute residual is provisional under the existing session model.
 
