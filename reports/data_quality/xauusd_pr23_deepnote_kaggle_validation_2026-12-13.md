@@ -250,3 +250,11 @@ Before treating the local test results as branch evidence, the source copies wer
 - `requirements.txt` was absent from the Deepnote project copy; the exact PR-branch file was copied into the project. The already-running environment had its dependencies installed, so this did not require installation.
 - One discrepancy was found in `tests/test_extraction_logic.py`: the Deepnote copy used for the 125/125 primary run already contained `import logging`, while the GitHub branch file did not. The missing import was restored on the PR branch and the exact GitHub file was synchronized back to Deepnote. Thus the 125/125 run used the same test-file content now committed on the branch; no production or audit-input logic changed in this correction.
 - The PR contains no raw BID/ASK archive or rebuilt MTF data files. Calendar JSON changes are documented evidence metadata only.
+
+
+## Official XAU/USD session-hours cross-check
+
+Dukascopy Europe's published trading-hours page lists the XAU/USD daily break as 21:00-22:00 GMT in summer and 22:00-23:00 GMT in winter; on US national holidays it lists XAU/USD as not tradable from 17:00-21:00 ET in summer and 18:00-22:00 ET in winter:
+https://www.dukascopy.com/europe/english/forex/forex-trading-accounts/link/?id=%2540%25403I4Xf
+
+Under this schedule, the remaining 2019-03-10 23:00-23:59 UTC interval, the 2024-10-09 23:06-23:59 UTC interval, and the residual 16:59 ET Friday-end minutes are within regular XAU/USD trading hours on their respective dates. The three 23:59 UTC one-minute validation gaps also fall within regular hours; those dates are not US national holidays. No additional closure override is justified by the published schedule.
