@@ -192,6 +192,30 @@
         "bid_file_sha256": "3f47692cd44904f181cb521541caf8565cd853a2872739ed7efa49e8e2e9dade",
         "ask_file_sha256": "6f012427c11d9e8ffe00d9d026409c1b3e33b502482e5c1f9fd72296730e0105"
       }
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2016",
+      "type": "close",
+      "start_utc": "2016-03-24T21:00:00Z",
+      "end_utc": "2016-03-25T21:00:00Z",
+      "reason": "Dukascopy's dated 2016 Easter schedule explicitly marks Gold & Silver closed on Friday 25 March 2016. The Friday trade-date session begins at 18:00 ET on Thursday; this exact window removes only that documented Good Friday session and does not generalize to other years.",
+      "source": "https://www.dukascopy.com/swiss/english/about/ournews/dst-and-easter-weekend/"
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2017",
+      "type": "close",
+      "start_utc": "2017-04-13T21:00:00Z",
+      "end_utc": "2017-04-14T21:00:00Z",
+      "reason": "Dukascopy's dated 2017 Easter schedule explicitly marks Gold & Silver closed on Friday 14 April 2017. The Friday trade-date session begins at 18:00 ET on Thursday; this exact window removes only that documented Good Friday session and does not generalize to other years.",
+      "source": "https://www.dukascopy.com/europe/english/about/ournews/easter-weekend-market-closures-dbl200763"
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2018",
+      "type": "close",
+      "start_utc": "2018-03-29T21:00:00Z",
+      "end_utc": "2018-03-30T21:00:00Z",
+      "reason": "Dukascopy's dated 2018 Easter schedule explicitly marks Gold & Silver closed on Friday 30 March 2018. The Friday trade-date session begins at 18:00 ET on Thursday; this exact window removes only that documented Good Friday session and does not generalize to other years.",
+      "source": "https://www.dukascopy.com/swiss/sk/about/ournews/easter-weekend-market-closures-dbl200983/"
     }
   ]
 }
