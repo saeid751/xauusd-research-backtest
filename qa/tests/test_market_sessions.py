@@ -300,14 +300,28 @@ class GoldSessionCalendarTests(unittest.TestCase):
                 reason,
             )
 
-    def test_2012_good_friday_is_not_generically_closed(self):
-        # The 2012 official notice conflicts with active M1 rows in the archive;
-        # do not apply a generic Good-Friday rule to this year.
-        expected = session_open_minute_series(
-            pd.Timestamp("2012-04-05T21:00:00Z"),
-            pd.Timestamp("2012-04-06T21:00:00Z"),
+    def test_dated_2012_good_friday_closure_is_limited_to_friday(self):
+        # Dukascopy's dated 2012 notice closes XAU/XAG for Friday 6 April only.
+        # The raw archive has active bars inside this closure; those remain a
+        # provenance conflict and must not widen the documented closure window.
+        start = pd.Timestamp("2012-04-06T00:00:00Z")
+        end = pd.Timestamp("2012-04-07T00:00:00Z")
+        self.assertEqual(int(session_open_minute_series(start, end).sum()), 0)
+        self.assertEqual(
+            is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime(),
+                                         tolerance_minutes=0),
+            "dukascopy-xauusd-good-friday-2012",
         )
-        self.assertEqual(int(expected.sum()), 1380)
+        thursday = session_open_minute_series(
+            pd.Timestamp("2012-04-05T22:00:00Z"),
+            pd.Timestamp("2012-04-06T00:00:00Z"),
+        )
+        sunday = session_open_minute_series(
+            pd.Timestamp("2012-04-08T22:00:00Z"),
+            pd.Timestamp("2012-04-09T00:00:00Z"),
+        )
+        self.assertEqual(int(thursday.sum()), 120)
+        self.assertEqual(int(sunday.sum()), 120)
 
 
 
