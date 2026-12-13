@@ -1,8 +1,15 @@
+import sys
 import unittest
+from pathlib import Path
 
 import pandas as pd
 
-from scripts.event_blackout import event_blackout_mask, apply_event_blackout
+ROOT = Path(__file__).resolve().parents[2]
+QA_SCRIPTS = ROOT / "qa" / "scripts"
+if str(QA_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(QA_SCRIPTS))
+
+from event_blackout import event_blackout_mask, apply_event_blackout
 
 
 class EventBlackoutTests(unittest.TestCase):
