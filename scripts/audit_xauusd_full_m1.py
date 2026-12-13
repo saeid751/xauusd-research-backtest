@@ -15,6 +15,7 @@ The raw archive is opened read-only. Nothing is written outside reports/.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -163,8 +164,11 @@ def read_month(path: Path, month: str) -> tuple[pd.DataFrame, list[str]]:
 
 
 def month_list() -> list[str]:
-    manifest = json.loads((SRC / "manifest.json").read_text(encoding="utf-8"))
-    months = sorted({b["month"] for b in manifest["bundles"]})
+    manifest_path = SRC / "manifest.json"
+    months = []
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        months = sorted({b["month"] for b in manifest["bundles"]})
     for path in SRC.iterdir():
         m = FILE_RE.match(path.name)
         if m and m.group(1) not in months:
@@ -185,6 +189,13 @@ def empty_side_record() -> dict:
 
 
 def main() -> int:
+    global SRC, REPORT_NAME
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-dir", default=str(SRC), help="M1 directory to audit (read only)")
+    parser.add_argument("--report-name", default="xauusd_m1_full_audit", help="output file base name")
+    args = parser.parse_args()
+    SRC = Path(args.source_dir).resolve()
+    REPORT_NAME = args.report_name
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     months = month_list()
     holidays = holiday_labels(int(months[0][:4]) - 1, int(months[-1][:4]) + 1)
@@ -404,7 +415,7 @@ def main() -> int:
     }
     report["summary"] = summary
 
-    json_path = OUT_DIR / "xauusd_m1_full_audit.json"
+    json_path = OUT_DIR / f"{REPORT_NAME}.json"
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     b, a = sides["BID"], sides["ASK"]
@@ -485,7 +496,7 @@ def main() -> int:
     else:
         for gap in unexplained[:40]:
             lines.append(f"- {gap['from']} -> {gap['to']} ({gap['missing_minutes']} min)")
-    md_path = OUT_DIR / "xauusd_m1_full_audit.md"
+    md_path = OUT_DIR / f"{REPORT_NAME}.md"
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(json.dumps(summary, ensure_ascii=False, indent=2))

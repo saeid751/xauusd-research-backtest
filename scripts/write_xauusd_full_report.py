@@ -8,19 +8,24 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports" / "full_audit"
-AUDIT = REPORTS / "xauusd_m1_full_audit.json"
+AUDIT = REPORTS / "xauusd_m1_full_audit.json"          # corrected M1 (post-retry)
+AUDIT_RAW = REPORTS / "xauusd_m1_full_audit_raw.json"  # raw archive (unchanged)
 BUILD = REPORTS / "xauusd_timeframe_build_manifest_corrected.json"
 VALID = REPORTS / "xauusd_timeframe_validation.json"
 CORR = REPORTS / "xauusd_corrections_registry.json"
+FETCH = REPORTS / "xauusd_dec2026_fetch_attempts.json"
 
 
 def main() -> int:
     audit = json.loads(AUDIT.read_text(encoding="utf-8"))
+    raw = json.loads(AUDIT_RAW.read_text(encoding="utf-8")) if AUDIT_RAW.exists() else audit
     build = json.loads(BUILD.read_text(encoding="utf-8"))
     valid = json.loads(VALID.read_text(encoding="utf-8"))
     corr = json.loads(CORR.read_text(encoding="utf-8"))
+    fetch = json.loads(FETCH.read_text(encoding="utf-8")) if FETCH.exists() else {}
 
     bid, ask = audit["sides"]["BID"], audit["sides"]["ASK"]
+    raw_bid, raw_ask = raw["sides"]["BID"], raw["sides"]["ASK"]
     parity = audit["bid_ask"]
     v = valid["verdict"]
 
@@ -35,14 +40,13 @@ def main() -> int:
         slot["incomplete"] += rec["incomplete_bars"]
         slot["out_of_session"] += rec.get("out_of_session_bars", 0)
 
-    dec = audit["sides"]["BID"]["months"]["2026-12"]
-    dec_ask = audit["sides"]["ASK"]["months"]["2026-12"]
-    corrected_ask = ROOT / "data" / "corrected" / "xauusd_m1" / "XAUUSD_2026-12_M1_ASK.csv"
-    corrected_ask_rows = None
-    if corrected_ask.exists():
-        with corrected_ask.open("rb") as fh:
-            corrected_ask_rows = sum(1 for _ in fh) - 1
+    dec = bid["months"]["2026-12"]
+    dec_ask = ask["months"]["2026-12"]
+    dec_raw = raw_bid["months"]["2026-12"]
     mn1_dec = [r for r in build["outputs"] if r["month"] == "2026-12" and r["timeframe"] == "MN1"]
+    append = fetch.get("append", {})
+    appended_bid = int(append.get("BID", {}).get("appended", 0))
+    appended_ask = int(append.get("ASK", {}).get("appended", 0))
 
     report = {
         "report_type": "XAUUSD full data audit, correction and timeframe build",
@@ -52,6 +56,8 @@ def main() -> int:
             "months": audit["months"]["count"],
             "first_month": audit["months"]["first"],
             "last_month": audit["months"]["last"],
+            "working_archive": str(AUDIT),
+            "raw_archive": str(AUDIT_RAW),
             "bid": {k: bid[k] for k in (
                 "rows", "first_utc", "last_utc", "expected_session_minutes",
                 "missing_expected_minutes", "missing_expected_interior",
@@ -64,6 +70,8 @@ def main() -> int:
                 "missing_expected_head", "missing_expected_tail", "gap_runs_total",
                 "gap_by_kind", "unresolved_gap_runs", "unresolved_gap_minutes",
                 "duplicate_ts", "ohlc_violations", "zero_volume_nonflat_rows")},
+            "raw_rows": {"BID": raw_bid["rows"], "ASK": raw_ask["rows"]},
+            "appended_rows_from_primary_feed": {"BID": appended_bid, "ASK": appended_ask},
             "bid_ask": {
                 "identical_months": parity["identical_months"],
                 "bid_only": parity["bid_only"],
@@ -73,21 +81,33 @@ def main() -> int:
             "month_file_variants": audit.get("month_file_variants", []),
         },
         "december_2026": {
-            "bid_rows": dec["rows"],
-            "bid_last_utc": dec["last_utc"],
-            "ask_rows_plain_raw_file": dec_ask["rows"],
-            "ask_rows_corrected": corrected_ask_rows,
-            "ask_last_utc": dec_ask["last_utc"],
             "label": "PARTIAL",
-            "one_sided_ask_minutes": next(
-                (x["rows_only_in_partial"] for x in audit.get("month_file_variants", [])
-                 if x["partial_file"].endswith("ASK_PARTIAL.csv")), 0),
-            "missing_expected_tail": dec["missing_expected_tail"],
-            "extension_status": "BLOCKED_SOURCE_UNREACHABLE",
-            "extension_detail": (
-                "Targeted Dukascopy tick probes for 2026-12-13 returned HTTP 429 and then timed out; "
-                "no data after 2026-12-10T19:45Z could be fetched. No full-history download was attempted."
+            "status": "EXTENDED_TO_PROVIDER_LAST_CANDLE",
+            "bid_rows": dec["rows"],
+            "ask_rows": dec_ask["rows"],
+            "bid_last_utc": dec["last_utc"],
+            "ask_last_utc": dec_ask["last_utc"],
+            "raw_bid_rows_before_extension": dec_raw["rows"],
+            "raw_last_utc_before_extension": dec_raw["last_utc"],
+            "appended_bid": appended_bid,
+            "appended_ask": appended_ask,
+            "last_available_candle_utc": dec["last_utc"],
+            "why_partial": (
+                "The month is not over. The provider's last tick hour is 2026-12-11 21:00Z and the "
+                "market closed at 21:59Z on Friday; 2026-12-11 22:00Z returned HTTP 200 with an empty "
+                "body. No data exists for Saturday 2026-12-12 or for Sunday 2026-12-13 before the open."
             ),
+            "retry_evidence": {
+                "file": str(FETCH),
+                "attempts_total": fetch.get("attempts_total"),
+                "outcome_counts": fetch.get("outcome_counts"),
+                "host_counts": fetch.get("host_counts"),
+                "http_status_counts": fetch.get("http_status_counts"),
+                "hours_with_data": len(fetch.get("hours_with_data", [])),
+                "calibration": fetch.get("calibration"),
+            },
+            "one_sided_ask_minutes": parity["ask_only"],
+            "missing_expected_tail": dec["missing_expected_tail"],
             "mn1_files": [
                 {"file": r["file"], "rows": r["rows"], "complete_bars": r["complete_bars"],
                  "incomplete_bars": r["incomplete_bars"]} for r in mn1_dec
@@ -100,6 +120,7 @@ def main() -> int:
             "restored": corr["restored_files"],
             "raw_archive_modified": corr["raw_archive_modified"],
             "artifacts_recorded": audit["summary"]["zero_volume_nonflat_total"],
+            "extension": corr.get("december_extension"),
         },
         "timeframes": {
             "output_dir": build["output_dir"],
@@ -117,11 +138,29 @@ def main() -> int:
             "issues": valid["issues"][:50],
         },
         "remaining_defects": [
-            "2026-12-11 onward is absent: the provider endpoint returned HTTP 429 and then timed out.",
-            "Five one-sided ASK minutes exist in 2026-12 (2026-12-03/06/07/09 23:59Z and 2026-12-10 19:46Z); BID has no print there. They are kept and reported, not filled.",
-            "17 zero-volume non-flat minutes per side on 2015-07-20 09:16-09:32Z stay in the source with prices intact; their volume is unreliable and flagged in every derived bar.",
-            f"{bid['unresolved_gap_runs']} gap runs ({bid['unresolved_gap_minutes']} minutes) have no closure-calendar evidence; the largest is 2013-12-31 21:59Z -> 2014-01-01 00:00Z (120 min) and similar New-Year edges.",
-            f"{bid['missing_expected_interior']} expected session minutes inside the observed range are absent on each side; {bid['unresolved_gap_minutes']} of them are in gaps with no closure evidence.",
+            (
+                "2026-12 stays PARTIAL by design: the last provider candle is 2026-12-11 21:59Z. "
+                "The market is closed after that and the VM clock is before the Sunday open."
+            ),
+            (
+                f"{parity['ask_only']} ASK minute(s) in 2026-12 have no BID print "
+                "(2026-12-03/06/07/09 23:59Z and 2026-12-10 19:46Z). They stay in the archive, "
+                "are flagged as one-sided, and are not filled on the BID side."
+            ),
+            (
+                "17 zero-volume non-flat minutes per side on 2015-07-20 09:16-09:32Z stay in the source "
+                "with prices intact; their volume is unreliable and is flagged in every derived bar."
+            ),
+            (
+                f"{bid['unresolved_gap_runs']} gap runs ({bid['unresolved_gap_minutes']} minutes) have no "
+                "closure-calendar evidence; the largest is 2013-12-31 21:59Z -> 2014-01-01 00:00Z (120 min) "
+                "and similar New-Year edges."
+            ),
+            (
+                f"{bid['missing_expected_interior']} expected session minutes inside the observed range are "
+                f"absent on each side; {bid['unresolved_gap_minutes']} of them are in gaps with no closure "
+                "evidence. They are reported, not filled."
+            ),
         ],
     }
     json_path = REPORTS / "xauusd_final_data_report.json"
@@ -133,9 +172,11 @@ def main() -> int:
         f"- Generated (UTC): {report['generated_utc']}",
         "- Scope: data and candles only. No Kaggle or GitHub transfer, no full re-download, no raw-file change.",
         "",
-        "## 1. M1 archive status",
+        "## 1. M1 archive status (corrected working copy)",
         "",
         f"- Months: {audit['months']['count']} ({audit['months']['first']} .. {audit['months']['last']}), BID and ASK for every month.",
+        f"- Raw archive rows: BID {raw_bid['rows']:,}, ASK {raw_ask['rows']:,} (unchanged).",
+        f"- Rows added from the primary tick feed: BID {appended_bid:,}, ASK {appended_ask:,}.",
         "",
         "| Metric | BID | ASK |",
         "|---|---:|---:|",
@@ -169,15 +210,17 @@ def main() -> int:
         "",
         "## 2. December 2026",
         "",
-        f"- BID: {dec['rows']:,} rows, last candle {dec['last_utc']}.",
-        f"- ASK plain raw file: {dec_ask['rows']:,} rows; corrected ASK: {corrected_ask_rows or dec_ask['rows']:,} rows; "
-        f"last candle {dec_ask['last_utc']}.",
-        "- Label stays **PARTIAL**.",
-        f"- One-sided ASK minutes kept: {report['december_2026']['one_sided_ask_minutes']} "
-        "(2026-12-03, 12-06, 12-07, 12-09 at 23:59Z and 2026-12-10 19:46Z).",
-        "- Extension to the current date is **BLOCKED**: the Dukascopy tick endpoint returned HTTP 429 and then timed out. "
-        "No full-history download was attempted and no candle was invented.",
-        "- MN1 for 2026-12 is written and flagged PARTIAL, never complete.",
+        f"- Before the retry: BID {dec_raw['rows']:,} rows, last candle {dec_raw['last_utc']}.",
+        f"- After the retry: BID {dec['rows']:,} rows (last {dec['last_utc']}); "
+        f"ASK {dec_ask['rows']:,} rows (last {dec_ask['last_utc']}).",
+        f"- Candles appended from the provider tick feed: BID {appended_bid:,}, ASK {appended_ask:,}.",
+        f"- Fetch attempts recorded: {fetch.get('attempts_total')}; outcomes {fetch.get('outcome_counts')}.",
+        "- Tick aggregation was calibrated against stored M1 before the append: open/high/low/close "
+        "difference 0.0 on 16 minutes per side, volume difference below 2e-9.",
+        "- Label stays **PARTIAL**: the month is not over. 2026-12-11 22:00Z returned an empty body, "
+        "Saturday 2026-12-12 has no ticks, and the VM clock is before the Sunday open.",
+        f"- One-sided ASK minutes kept: {report['december_2026']['one_sided_ask_minutes']}.",
+        "- MN1 for 2026-12 is recomputed from the extended M1 and flagged PARTIAL, never complete.",
         "",
         "## 3. Corrections",
         "",
@@ -226,7 +269,9 @@ def main() -> int:
         "",
         "## 7. Evidence files",
         "",
-        "- `reports/full_audit/xauusd_m1_full_audit.json` / `.md`",
+        "- `reports/full_audit/xauusd_m1_full_audit.json` / `.md` (corrected M1, post-retry)",
+        "- `reports/full_audit/xauusd_m1_full_audit_raw.json` / `.md` (raw archive, read only)",
+        "- `reports/full_audit/xauusd_dec2026_fetch_attempts.json` (every fetch attempt)",
         "- `reports/full_audit/xauusd_corrections_registry.json`",
         "- `reports/full_audit/xauusd_timeframe_build_manifest_corrected.json`",
         "- `reports/full_audit/xauusd_timeframe_validation.json` / `.md`",

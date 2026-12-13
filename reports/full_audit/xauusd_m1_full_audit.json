@@ -1,8 +1,8 @@
 {
   "report_type": "XAUUSD full M1 audit (2003-05 .. 2026-12)",
-  "generated_utc": "2026-12-13T16:47:21.289964+00:00",
+  "generated_utc": "2026-12-13T21:32:21.588453+00:00",
   "mode": "READ_ONLY",
-  "source_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/data/output/xauusd_all",
+  "source_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/data/corrected/xauusd_m1",
   "months": {
     "first": "2003-05",
     "last": "2026-12",
@@ -7108,29 +7108,29 @@
           "status": "PASS",
           "errors": [],
           "file": "XAUUSD_2026-12_M1_BID.csv",
-          "bytes": 717343,
-          "sha256": "5c75f5ee3f81aebffb8d22f4f956874f7376be0b3bbef9f91f7e3f425dfb99ee",
-          "rows": 12581,
+          "bytes": 822610,
+          "sha256": "939b3958a76e06f69f4bdffb85e06ccb539ee0f3a4f2cc1316921b9fe237c42f",
+          "rows": 14095,
           "first_utc": "2026-12-01T00:00:00+00:00",
-          "last_utc": "2026-12-10T19:45:00+00:00",
+          "last_utc": "2026-12-11T21:59:00+00:00",
           "duplicate_rows": 0,
           "ordered": true,
           "zero_volume_rows": 1740,
           "zero_volume_nonflat_rows": 0,
           "zero_volume_nonflat_minutes": [],
           "expected_session_minutes": 31500,
-          "missing_expected_minutes": 20659,
+          "missing_expected_minutes": 19145,
           "missing_expected_interior": 5,
           "missing_expected_head": 0,
-          "missing_expected_tail": 20654,
+          "missing_expected_tail": 19140,
           "partial_month": true,
-          "gap_runs": 6,
-          "gap_minutes": 1565,
+          "gap_runs": 7,
+          "gap_minutes": 1625,
           "unexplained_gap_runs": 0,
           "unexplained_gap_minutes": 0
         }
       },
-      "rows": 10377230,
+      "rows": 10378744,
       "duplicate_ts": 0,
       "unordered_files": 0,
       "ohlc_violations": 0,
@@ -7210,10 +7210,10 @@
         }
       ],
       "expected_session_minutes": 8415875,
-      "missing_expected_minutes": 28372,
+      "missing_expected_minutes": 26858,
       "missing_expected_interior": 4484,
       "missing_expected_head": 2881,
-      "missing_expected_tail": 21007,
+      "missing_expected_tail": 19493,
       "gaps": [
         {
           "from": "2003-05-05T23:58:00+00:00",
@@ -26203,18 +26203,28 @@
           "evidence_days": [],
           "holiday_days": [],
           "unexplained_days": []
+        },
+        {
+          "from": "2026-12-10T21:59:00+00:00",
+          "to": "2026-12-10T23:00:00+00:00",
+          "missing_minutes": 60,
+          "kind": "intraday_break",
+          "calendar_closure": "daily_break",
+          "evidence_days": [],
+          "holiday_days": [],
+          "unexplained_days": []
         }
       ],
       "cross_month_duplicates": 0,
       "first_utc": "2003-05-05T00:01:00+00:00",
-      "last_utc": "2026-12-10T19:45:00+00:00",
+      "last_utc": "2026-12-11T21:59:00+00:00",
       "globally_ordered": true,
-      "gap_runs_total": 1638,
-      "gap_minutes_total": 2036755,
+      "gap_runs_total": 1639,
+      "gap_minutes_total": 2036815,
       "gap_by_kind": {
         "intraday_break": {
-          "runs": 396,
-          "minutes": 1739
+          "runs": 397,
+          "minutes": 1799
         },
         "weekend_closure": {
           "runs": 1212,
@@ -30178,6 +30188,16 @@
           "unexplained_days": []
         },
         {
+          "from": "2026-12-10T21:59:00+00:00",
+          "to": "2026-12-10T23:00:00+00:00",
+          "missing_minutes": 60,
+          "kind": "intraday_break",
+          "calendar_closure": "daily_break",
+          "evidence_days": [],
+          "holiday_days": [],
+          "unexplained_days": []
+        },
+        {
           "from": "2024-10-09T23:05:00+00:00",
           "to": "2024-10-10T00:00:00+00:00",
           "missing_minutes": 54,
@@ -30260,16 +30280,6 @@
         {
           "from": "2003-07-06T23:46:00+00:00",
           "to": "2003-07-07T00:00:00+00:00",
-          "missing_minutes": 13,
-          "kind": "intraday_break",
-          "calendar_closure": null,
-          "evidence_days": [],
-          "holiday_days": [],
-          "unexplained_days": []
-        },
-        {
-          "from": "2003-07-08T23:46:00+00:00",
-          "to": "2003-07-09T00:00:00+00:00",
           "missing_minutes": 13,
           "kind": "intraday_break",
           "calendar_closure": null,
@@ -37378,29 +37388,29 @@
           "status": "PASS",
           "errors": [],
           "file": "XAUUSD_2026-12_M1_ASK.csv",
-          "bytes": 716281,
-          "sha256": "e63ab7602e72214b4684220fd5513fb463d658e8b29fee46fd7cfd3ea2ed9092",
-          "rows": 12581,
+          "bytes": 821691,
+          "sha256": "40a28f6a8d2634b9259b2ca0c3705a9ad920dc3a0c39711979046edf5e2c02c8",
+          "rows": 14099,
           "first_utc": "2026-12-01T00:00:00+00:00",
-          "last_utc": "2026-12-10T19:45:00+00:00",
+          "last_utc": "2026-12-11T21:59:00+00:00",
           "duplicate_rows": 0,
           "ordered": true,
           "zero_volume_rows": 1740,
           "zero_volume_nonflat_rows": 0,
           "zero_volume_nonflat_minutes": [],
           "expected_session_minutes": 31500,
-          "missing_expected_minutes": 20659,
-          "missing_expected_interior": 5,
+          "missing_expected_minutes": 19141,
+          "missing_expected_interior": 1,
           "missing_expected_head": 0,
-          "missing_expected_tail": 20654,
+          "missing_expected_tail": 19140,
           "partial_month": true,
-          "gap_runs": 6,
-          "gap_minutes": 1565,
+          "gap_runs": 3,
+          "gap_minutes": 1621,
           "unexplained_gap_runs": 0,
           "unexplained_gap_minutes": 0
         }
       },
-      "rows": 10377230,
+      "rows": 10378748,
       "duplicate_ts": 0,
       "unordered_files": 0,
       "ohlc_violations": 0,
@@ -37480,10 +37490,10 @@
         }
       ],
       "expected_session_minutes": 8415875,
-      "missing_expected_minutes": 28372,
-      "missing_expected_interior": 4484,
+      "missing_expected_minutes": 26854,
+      "missing_expected_interior": 4480,
       "missing_expected_head": 2881,
-      "missing_expected_tail": 21007,
+      "missing_expected_tail": 19493,
       "gaps": [
         {
           "from": "2003-05-05T23:58:00+00:00",
@@ -56413,16 +56423,6 @@
           "unexplained_days": []
         },
         {
-          "from": "2026-12-03T23:58:00+00:00",
-          "to": "2026-12-04T00:00:00+00:00",
-          "missing_minutes": 1,
-          "kind": "intraday_break",
-          "calendar_closure": null,
-          "evidence_days": [],
-          "holiday_days": [],
-          "unexplained_days": []
-        },
-        {
           "from": "2026-12-04T21:59:00+00:00",
           "to": "2026-12-06T00:00:00+00:00",
           "missing_minutes": 1560,
@@ -56431,26 +56431,6 @@
           "evidence_days": [
             "2026-12-05"
           ],
-          "holiday_days": [],
-          "unexplained_days": []
-        },
-        {
-          "from": "2026-12-06T23:58:00+00:00",
-          "to": "2026-12-07T00:00:00+00:00",
-          "missing_minutes": 1,
-          "kind": "intraday_break",
-          "calendar_closure": null,
-          "evidence_days": [],
-          "holiday_days": [],
-          "unexplained_days": []
-        },
-        {
-          "from": "2026-12-07T23:58:00+00:00",
-          "to": "2026-12-08T00:00:00+00:00",
-          "missing_minutes": 1,
-          "kind": "intraday_break",
-          "calendar_closure": null,
-          "evidence_days": [],
           "holiday_days": [],
           "unexplained_days": []
         },
@@ -56465,11 +56445,11 @@
           "unexplained_days": []
         },
         {
-          "from": "2026-12-09T23:58:00+00:00",
-          "to": "2026-12-10T00:00:00+00:00",
-          "missing_minutes": 1,
+          "from": "2026-12-10T21:59:00+00:00",
+          "to": "2026-12-10T23:00:00+00:00",
+          "missing_minutes": 60,
           "kind": "intraday_break",
-          "calendar_closure": null,
+          "calendar_closure": "daily_break",
           "evidence_days": [],
           "holiday_days": [],
           "unexplained_days": []
@@ -56477,14 +56457,14 @@
       ],
       "cross_month_duplicates": 0,
       "first_utc": "2003-05-05T00:01:00+00:00",
-      "last_utc": "2026-12-10T19:45:00+00:00",
+      "last_utc": "2026-12-11T21:59:00+00:00",
       "globally_ordered": true,
-      "gap_runs_total": 1638,
-      "gap_minutes_total": 2036755,
+      "gap_runs_total": 1635,
+      "gap_minutes_total": 2036811,
       "gap_by_kind": {
         "intraday_break": {
-          "runs": 396,
-          "minutes": 1739
+          "runs": 393,
+          "minutes": 1795
         },
         "weekend_closure": {
           "runs": 1212,
@@ -60344,36 +60324,6 @@
           "unexplained_days": []
         },
         {
-          "from": "2026-12-03T23:58:00+00:00",
-          "to": "2026-12-04T00:00:00+00:00",
-          "missing_minutes": 1,
-          "kind": "intraday_break",
-          "calendar_closure": null,
-          "evidence_days": [],
-          "holiday_days": [],
-          "unexplained_days": []
-        },
-        {
-          "from": "2026-12-06T23:58:00+00:00",
-          "to": "2026-12-07T00:00:00+00:00",
-          "missing_minutes": 1,
-          "kind": "intraday_break",
-          "calendar_closure": null,
-          "evidence_days": [],
-          "holiday_days": [],
-          "unexplained_days": []
-        },
-        {
-          "from": "2026-12-07T23:58:00+00:00",
-          "to": "2026-12-08T00:00:00+00:00",
-          "missing_minutes": 1,
-          "kind": "intraday_break",
-          "calendar_closure": null,
-          "evidence_days": [],
-          "holiday_days": [],
-          "unexplained_days": []
-        },
-        {
           "from": "2026-12-08T23:58:00+00:00",
           "to": "2026-12-09T00:00:00+00:00",
           "missing_minutes": 1,
@@ -60382,20 +60332,10 @@
           "evidence_days": [],
           "holiday_days": [],
           "unexplained_days": []
-        },
-        {
-          "from": "2026-12-09T23:58:00+00:00",
-          "to": "2026-12-10T00:00:00+00:00",
-          "missing_minutes": 1,
-          "kind": "intraday_break",
-          "calendar_closure": null,
-          "evidence_days": [],
-          "holiday_days": [],
-          "unexplained_days": []
         }
       ],
-      "unresolved_gap_runs": 389,
-      "unresolved_gap_minutes": 2127,
+      "unresolved_gap_runs": 385,
+      "unresolved_gap_minutes": 2123,
       "largest_intraday_gaps": [
         {
           "from": "2013-12-31T21:59:00+00:00",
@@ -60443,6 +60383,16 @@
           "missing_minutes": 60,
           "kind": "intraday_break",
           "calendar_closure": null,
+          "evidence_days": [],
+          "holiday_days": [],
+          "unexplained_days": []
+        },
+        {
+          "from": "2026-12-10T21:59:00+00:00",
+          "to": "2026-12-10T23:00:00+00:00",
+          "missing_minutes": 60,
+          "kind": "intraday_break",
+          "calendar_closure": "daily_break",
           "evidence_days": [],
           "holiday_days": [],
           "unexplained_days": []
@@ -60530,16 +60480,6 @@
         {
           "from": "2003-07-06T23:46:00+00:00",
           "to": "2003-07-07T00:00:00+00:00",
-          "missing_minutes": 13,
-          "kind": "intraday_break",
-          "calendar_closure": null,
-          "evidence_days": [],
-          "holiday_days": [],
-          "unexplained_days": []
-        },
-        {
-          "from": "2003-07-08T23:46:00+00:00",
-          "to": "2003-07-09T00:00:00+00:00",
           "missing_minutes": 13,
           "kind": "intraday_break",
           "calendar_closure": null,
@@ -62817,23 +62757,33 @@
         "ask_only": []
       },
       "2026-12": {
-        "status": "PASS",
-        "bid_rows": 12581,
-        "ask_rows": 12581,
-        "common_rows": 12581,
+        "status": "DIFF",
+        "bid_rows": 14095,
+        "ask_rows": 14099,
+        "common_rows": 14095,
         "bid_only": [],
-        "ask_only": []
+        "ask_only": [
+          "2026-12-03T23:59:00+00:00",
+          "2026-12-06T23:59:00+00:00",
+          "2026-12-07T23:59:00+00:00",
+          "2026-12-09T23:59:00+00:00"
+        ]
       }
     },
     "bid_only": 0,
-    "ask_only": 0,
+    "ask_only": 4,
     "bid_only_samples": [],
-    "ask_only_samples": [],
+    "ask_only_samples": [
+      "2026-12-03T23:59:00+00:00",
+      "2026-12-06T23:59:00+00:00",
+      "2026-12-07T23:59:00+00:00",
+      "2026-12-09T23:59:00+00:00"
+    ],
     "negative_spread": {
       "rows": 0,
       "months": []
     },
-    "identical_months": 284
+    "identical_months": 283
   },
   "known_source_artifacts": [
     {
@@ -63075,38 +63025,30 @@
       "evidence": "source CSV has volume=0 with moving OHLC; prices are kept, volume is unreliable"
     }
   ],
-  "correction_candidates": [],
-  "month_file_variants": [
+  "correction_candidates": [
     {
-      "partial_file": "XAUUSD_2026-12_M1_ASK_PARTIAL.csv",
-      "plain_file": "XAUUSD_2026-12_M1_ASK.csv",
-      "partial_rows": 12586,
-      "plain_rows": 12581,
-      "rows_only_in_partial": 5,
-      "rows_only_in_plain": 0,
-      "canonical_file": "XAUUSD_2026-12_M1_ASK_PARTIAL.csv",
-      "note": "the superset file keeps every real candle; the smaller file must not be treated as an edit"
-    },
-    {
-      "partial_file": "XAUUSD_2026-12_M1_BID_PARTIAL.csv",
-      "plain_file": "XAUUSD_2026-12_M1_BID.csv",
-      "partial_rows": 12581,
-      "plain_rows": 12581,
-      "rows_only_in_partial": 0,
-      "rows_only_in_plain": 0,
-      "canonical_file": "XAUUSD_2026-12_M1_BID_PARTIAL.csv",
-      "note": "the superset file keeps every real candle; the smaller file must not be treated as an edit"
+      "month": "2026-12",
+      "issue": "BID/ASK timestamp sets differ",
+      "bid_only": [],
+      "ask_only": [
+        "2026-12-03T23:59:00+00:00",
+        "2026-12-06T23:59:00+00:00",
+        "2026-12-07T23:59:00+00:00",
+        "2026-12-09T23:59:00+00:00"
+      ],
+      "action": "keep both sides; record the unmatched minutes as a one-sided source gap; do not fabricate the missing side"
     }
   ],
+  "month_file_variants": [],
   "summary": {
-    "generated_utc": "2026-12-13T16:47:21.289964+00:00",
+    "generated_utc": "2026-12-13T21:32:21.588453+00:00",
     "months": {
       "first": "2003-05",
       "last": "2026-12",
       "count": 284
     },
     "bid": {
-      "rows": 10377230,
+      "rows": 10378744,
       "duplicate_ts": 0,
       "unordered_files": 0,
       "ohlc_violations": 0,
@@ -63116,20 +63058,20 @@
       "zero_volume_rows": 2358852,
       "zero_volume_nonflat_rows": 17,
       "expected_session_minutes": 8415875,
-      "missing_expected_minutes": 28372,
+      "missing_expected_minutes": 26858,
       "missing_expected_interior": 4484,
       "missing_expected_head": 2881,
-      "missing_expected_tail": 21007,
+      "missing_expected_tail": 19493,
       "cross_month_duplicates": 0,
       "first_utc": "2003-05-05T00:01:00+00:00",
-      "last_utc": "2026-12-10T19:45:00+00:00",
+      "last_utc": "2026-12-11T21:59:00+00:00",
       "globally_ordered": true,
-      "gap_runs_total": 1638,
-      "gap_minutes_total": 2036755,
+      "gap_runs_total": 1639,
+      "gap_minutes_total": 2036815,
       "gap_by_kind": {
         "intraday_break": {
-          "runs": 396,
-          "minutes": 1739
+          "runs": 397,
+          "minutes": 1799
         },
         "weekend_closure": {
           "runs": 1212,
@@ -63150,7 +63092,7 @@
       "unresolved_gap_minutes": 2127
     },
     "ask": {
-      "rows": 10377230,
+      "rows": 10378748,
       "duplicate_ts": 0,
       "unordered_files": 0,
       "ohlc_violations": 0,
@@ -63160,20 +63102,20 @@
       "zero_volume_rows": 2358852,
       "zero_volume_nonflat_rows": 17,
       "expected_session_minutes": 8415875,
-      "missing_expected_minutes": 28372,
-      "missing_expected_interior": 4484,
+      "missing_expected_minutes": 26854,
+      "missing_expected_interior": 4480,
       "missing_expected_head": 2881,
-      "missing_expected_tail": 21007,
+      "missing_expected_tail": 19493,
       "cross_month_duplicates": 0,
       "first_utc": "2003-05-05T00:01:00+00:00",
-      "last_utc": "2026-12-10T19:45:00+00:00",
+      "last_utc": "2026-12-11T21:59:00+00:00",
       "globally_ordered": true,
-      "gap_runs_total": 1638,
-      "gap_minutes_total": 2036755,
+      "gap_runs_total": 1635,
+      "gap_minutes_total": 2036811,
       "gap_by_kind": {
         "intraday_break": {
-          "runs": 396,
-          "minutes": 1739
+          "runs": 393,
+          "minutes": 1795
         },
         "weekend_closure": {
           "runs": 1212,
@@ -63190,19 +63132,19 @@
       },
       "unexplained_gap_runs": 0,
       "unexplained_gap_minutes": 0,
-      "unresolved_gap_runs": 389,
-      "unresolved_gap_minutes": 2127
+      "unresolved_gap_runs": 385,
+      "unresolved_gap_minutes": 2123
     },
     "bid_ask": {
-      "identical_months": 284,
+      "identical_months": 283,
       "bid_only": 0,
-      "ask_only": 0,
+      "ask_only": 4,
       "negative_spread": {
         "rows": 0,
         "months": []
       }
     },
     "zero_volume_nonflat_total": 34,
-    "correction_candidate_months": 0
+    "correction_candidate_months": 1
   }
 }

@@ -1,21 +1,21 @@
 # XAUUSD M1 full audit (BID and ASK)
 
-- Generated (UTC): 2026-12-13T16:47:21.289964+00:00
-- Source: `/workspace/chats/3b58d5f04d7d532507bcbb08/data/output/xauusd_all` (read-only)
+- Generated (UTC): 2026-12-13T21:32:21.588453+00:00
+- Source: `/workspace/chats/3b58d5f04d7d532507bcbb08/data/corrected/xauusd_m1` (read-only)
 - Months: 284 (2003-05 .. 2026-12)
 
 ## Totals
 
 | Metric | BID | ASK |
 |---|---:|---:|
-| Rows | 10,377,230 | 10,377,230 |
-| First / last UTC | 2003-05-05T00:01:00+00:00 / 2026-12-10T19:45:00+00:00 | 2003-05-05T00:01:00+00:00 / 2026-12-10T19:45:00+00:00 |
+| Rows | 10,378,744 | 10,378,748 |
+| First / last UTC | 2003-05-05T00:01:00+00:00 / 2026-12-11T21:59:00+00:00 | 2003-05-05T00:01:00+00:00 / 2026-12-11T21:59:00+00:00 |
 | Expected session minutes | 8,415,875 | 8,415,875 |
-| Missing expected-open minutes (total) | 28,372 | 28,372 |
-| Missing inside the observed range | 4,484 | 4,484 |
-| Missing before first / after last candle | 2,881 / 21,007 | 2,881 / 21,007 |
-| Gap runs with no closure evidence | 389 (2,127 min) | 389 (2,127 min) |
-| Gap runs | 1638 | 1638 |
+| Missing expected-open minutes (total) | 26,858 | 26,854 |
+| Missing inside the observed range | 4,484 | 4,480 |
+| Missing before first / after last candle | 2,881 / 19,493 | 2,881 / 19,493 |
+| Gap runs with no closure evidence | 389 (2,127 min) | 385 (2,123 min) |
+| Gap runs | 1639 | 1635 |
 | Unexplained gap runs | 0 | 0 |
 | Duplicate timestamps | 0 | 0 |
 | OHLC geometry violations | 0 | 0 |
@@ -26,15 +26,15 @@
 | Class | BID runs | BID minutes | ASK runs | ASK minutes |
 |---|---:|---:|---:|---:|
 | holiday_closure | 21 | 61,764 | 21 | 61,764 |
-| intraday_break | 396 | 1,739 | 396 | 1,739 |
+| intraday_break | 397 | 1,799 | 393 | 1,795 |
 | session_edge | 9 | 2,465 | 9 | 2,465 |
 | weekend_closure | 1212 | 1,970,787 | 1212 | 1,970,787 |
 
 ## BID/ASK parity
 
-- Months with identical timestamp sets: 284 of 284
+- Months with identical timestamp sets: 283 of 284
 - BID-only timestamps: 0
-- ASK-only timestamps: 0
+- ASK-only timestamps: 4
 - Rows with ask < bid: 0
 
 ## Zero-volume non-flat candles (source artefact)
@@ -45,8 +45,7 @@
 
 ## Month-file variants
 
-- `XAUUSD_2026-12_M1_ASK.csv` has 12,581 rows; `XAUUSD_2026-12_M1_ASK_PARTIAL.csv` has 12,586 rows; only in partial: 5; canonical: `XAUUSD_2026-12_M1_ASK_PARTIAL.csv`
-- `XAUUSD_2026-12_M1_BID.csv` has 12,581 rows; `XAUUSD_2026-12_M1_BID_PARTIAL.csv` has 12,581 rows; only in partial: 0; canonical: `XAUUSD_2026-12_M1_BID_PARTIAL.csv`
+- None.
 
 ## Gaps with no closure evidence
 

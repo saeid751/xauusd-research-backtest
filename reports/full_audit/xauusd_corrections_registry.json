@@ -5130,5 +5130,66 @@
       "action": "restore_full_month_file"
     }
   ],
-  "raw_archive_modified": false
+  "raw_archive_modified": false,
+  "december_extension": {
+    "action": "append real candles from the primary Dukascopy tick feed; no candle invented",
+    "window_utc": "2026-12-10T19:46Z .. 2026-12-11T21:59Z",
+    "source": "datafeed.dukascopy.com hourly *_ticks.bi5 (zero-based month path)",
+    "candles_added": {
+      "BID": 1514,
+      "ASK": 1513
+    },
+    "rows_after": {
+      "BID": 14095,
+      "ASK": 14099
+    },
+    "files": [
+      {
+        "file": "XAUUSD_2026-12_M1_BID.csv",
+        "sha256": "939b3958a76e06f69f4bdffb85e06ccb539ee0f3a4f2cc1316921b9fe237c42f",
+        "source_raw": "data/output/xauusd_all/XAUUSD_2026-12_M1_BID.csv"
+      },
+      {
+        "file": "XAUUSD_2026-12_M1_ASK.csv",
+        "sha256": "40a28f6a8d2634b9259b2ca0c3705a9ad920dc3a0c39711979046edf5e2c02c8",
+        "source_raw": "data/output/xauusd_all/XAUUSD_2026-12_M1_ASK_PARTIAL.csv"
+      }
+    ],
+    "calibration": {
+      "BID": {
+        "status": "PASS",
+        "side": "BID",
+        "minutes_compared": 16,
+        "max_price_diff": {
+          "open": 0.0,
+          "high": 0.0,
+          "low": 0.0,
+          "close": 0.0
+        },
+        "max_volume_diff": 1.184511932983412e-09
+      },
+      "ASK": {
+        "status": "PASS",
+        "side": "ASK",
+        "minutes_compared": 16,
+        "max_price_diff": {
+          "open": 0.0,
+          "high": 0.0,
+          "low": 0.0,
+          "close": 0.0
+        },
+        "max_volume_diff": 1.7441157268427432e-09
+      }
+    },
+    "attempts_total": 280,
+    "outcome_counts": {
+      "CONNECTION_ERROR": 156,
+      "HTTP_ERROR": 52,
+      "OK": 36,
+      "OK_CACHED": 36
+    },
+    "evidence": "reports/full_audit/xauusd_dec2026_fetch_attempts.json",
+    "raw_archive_modified": false,
+    "month_status": "PARTIAL"
+  }
 }

@@ -184,14 +184,35 @@ def write_atomic(frame: pd.DataFrame, path: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit-months", type=int, default=0, help="debug: only first N months")
+    parser.add_argument("--months", default="", help="comma list, rebuild only these months and merge the manifest")
+    parser.add_argument("--skip-staging", action="store_true", help="do not recopy M1 into the corrected dir")
     args = parser.parse_args()
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
 
     sources = select_sources()
-    corrections = stage_corrected_m1(sources)
-    months = sorted({m for (m, _s) in sources})
+    if args.skip_staging:
+        registry_path = REPORT_DIR / "xauusd_corrections_registry.json"
+        corrections = json.loads(registry_path.read_text(encoding="utf-8")) if registry_path.exists() else {
+            "corrected_m1_dir": str(CORRECTED_M1), "file_count": len(sources),
+            "actions": {}, "restored_files": [], "raw_archive_modified": False,
+        }
+    else:
+        corrections = stage_corrected_m1(sources)
+    all_months = sorted({m for (m, _s) in sources})
+    selected = [m.strip() for m in args.months.split(",") if m.strip()]
+    if selected:
+        unknown = [m for m in selected if m not in all_months]
+        if unknown:
+            raise SystemExit(f"unknown months: {unknown}")
+        months = selected
+        for month in all_months:
+            for side in ("BID", "ASK"):
+                if not (CORRECTED_M1 / f"XAUUSD_{month}_M1_{side}.csv").exists():
+                    raise SystemExit(f"corrected M1 missing for {month} {side}; run without --skip-staging")
+    else:
+        months = all_months
     if args.limit_months:
         months = months[: args.limit_months]
 
@@ -308,6 +329,16 @@ def main() -> int:
                 "expected_m1_count": int(group["expected_m1_count"].sum()),
             })
 
+    manifest_path = REPORT_DIR / "xauusd_timeframe_build_manifest_corrected.json"
+    if selected and manifest_path.exists():
+        previous = json.loads(manifest_path.read_text(encoding="utf-8"))
+        # Keep every previous output whose label month is not rebuilt.
+        keep = [o for o in previous.get("outputs", []) if o.get("month") not in selected]
+        manifest["outputs"] = keep + manifest["outputs"]
+        manifest["months"] = previous.get("months", all_months)
+        manifest["rebuilt_months"] = selected
+        manifest["rebuilt_at_utc"] = manifest["generated_at_utc"]
+
     total_complete = sum(int(o["complete_bars"]) for o in manifest["outputs"])
     total_incomplete = sum(int(o["incomplete_bars"]) for o in manifest["outputs"])
     total_out_of_session = sum(int(o["out_of_session_bars"]) for o in manifest["outputs"])
@@ -315,10 +346,7 @@ def main() -> int:
     manifest["total_complete_bars"] = total_complete
     manifest["total_incomplete_session_bars"] = total_incomplete
     manifest["total_out_of_session_bars"] = total_out_of_session
-    manifest["partial_months"] = sorted({
-        o["month"] for o in manifest["outputs"] if o["partial_month"]
-    }) + sorted({m for m in months if m == "2026-12"})
-    manifest["partial_months"] = sorted(set(manifest["partial_months"]))
+    manifest["partial_months"] = sorted({o["month"] for o in manifest["outputs"] if o["partial_month"]})
     manifest["status"] = "FAIL" if manifest["errors"] else (
         "PASS_WITH_INCOMPLETE_BARS" if total_incomplete else "PASS"
     )
@@ -327,7 +355,6 @@ def main() -> int:
         "out-of-session provider prints are kept and marked in_session=false; "
         "no bar is forward-filled or synthesised"
     )
-    manifest_path = REPORT_DIR / "xauusd_timeframe_build_manifest_corrected.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (REPORT_DIR / "xauusd_corrections_registry.json").write_text(
         json.dumps(corrections, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
