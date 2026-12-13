@@ -148,3 +148,17 @@ All 7/7 match. The intervening GitHub commits changed auxiliary QA tests and rep
 2. Re-run the calendar audit only after evidence entries are reviewed and committed; retain BID/ASK exact parity.
 3. Keep the 2003-2011 session/provenance and July 2015 volume-semantics issues separately documented; they must not be silently generalized into the 2016+ research windows.
 4. Rebuild MTF only after the relevant Dev/Validation raw/calendar gates pass.
+
+
+
+## Targeted auxiliary QA execution (2026-12-13)
+
+The three corrected auxiliary test modules were synchronized byte-for-byte from the current PR branch into the Deepnote Python 3.12.16 project and executed individually, avoiding the earlier stale-copy/import-path problem.
+
+- `qa/tests/test_market_sessions.py`: **26/26 PASS**.
+- `qa/tests/test_event_blackout.py`: **4/4 PASS**.
+- `qa/tests/test_us_high_impact_event_calendar.py`: **15/15 PASS**.
+- Total targeted tests: **45/45 PASS**, zero failures, zero errors. Deepnote run: `3b1dd691-4e20-4007-90d8-478b93cac971`, completed successfully on Python 3.12.16.
+- This is targeted verification of the three changed modules, not a claim that the entire `qa/tests/` tree or GitHub Actions workflow passed. The primary `tests/` suite remains separately recorded as 125/125 PASS on Python 3.12.16; GitHub Actions runner allocation is still an independent issue.
+
+The full auxiliary suite should still be run once the remaining non-targeted modules and their dependencies are checked. No source production code was changed during this targeted test run.
