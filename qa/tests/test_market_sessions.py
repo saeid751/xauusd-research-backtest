@@ -39,10 +39,11 @@ class GoldSessionCalendarTests(unittest.TestCase):
         end = datetime.fromisoformat("2017-11-23T23:01:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_proxy")
 
-    def test_observed_friday_holiday_extends_weekend_closure(self):
+    def test_prelaunch_observed_friday_holiday_is_not_classified_by_live_product_rule(self):
         start = datetime.fromisoformat("2010-12-31T17:59:00+00:00")
         end = datetime.fromisoformat("2011-01-02T23:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_weekend_proxy")
+        # The live-product schedule starts in April 2011; it cannot certify 2010.
+        self.assertIsNone(is_expected_regular_closure(start, end))
 
     def test_good_friday_is_not_assumed_closed_without_dated_provider_evidence(self):
         # The weekly schedule has an open interval after Thursday's daily break.
