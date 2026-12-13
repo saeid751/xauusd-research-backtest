@@ -1,0 +1,183 @@
+{
+  "report_id": "xauusd_full_archive_candle_integrity_qa_v18_2026-12-13",
+  "audit_version": "v18",
+  "kaggle_kernel": {
+    "ref": "kbpl751/xauusd-full-archive-ohlc-spread-qa-2003-2026",
+    "version": "v4"
+  },
+  "source_dataset": "kbpl751/xauusd-historical-archive-20261210",
+  "scope": {
+    "months": 283,
+    "first_month": "2003-05",
+    "last_month": "2026-11",
+    "bid_rows": 10364649,
+    "ask_rows": 10364649,
+    "raw_archive_modified": false
+  },
+  "price_candle_integrity": {
+    "status": "PASS",
+    "timestamp_pair_mismatch_months": 0,
+    "bid_unsorted_or_duplicate_months": 0,
+    "ask_unsorted_or_duplicate_months": 0,
+    "bid_timestamp_off_minute": 0,
+    "ask_timestamp_off_minute": 0,
+    "bid_invalid_numeric_rows": 0,
+    "ask_invalid_numeric_rows": 0,
+    "bid_ohlc_geometry_failures": 0,
+    "ask_ohlc_geometry_failures": 0,
+    "bid_nonpositive_price_rows": 0,
+    "ask_nonpositive_price_rows": 0,
+    "negative_volume_rows_bid": 0,
+    "negative_volume_rows_ask": 0,
+    "negative_spread_open": 0,
+    "negative_spread_high": 0,
+    "negative_spread_low": 0,
+    "negative_spread_close": 0,
+    "zero_spread_open": 0,
+    "zero_spread_high": 0,
+    "zero_spread_low": 0,
+    "zero_spread_close": 0
+  },
+  "volume_semantics": {
+    "status": "UNRESOLVED",
+    "zero_volume_nonflat_rows_bid": 17,
+    "zero_volume_nonflat_rows_ask": 17,
+    "common_window_utc": [
+      "2015-07-20T09:16:00Z",
+      "2015-07-20T09:32:00Z"
+    ],
+    "timestamp_alignment": "PASS",
+    "ohlc_geometry": "PASS",
+    "interpretation": "Price candles are structurally valid; volume=0 is not trusted as true zero trading volume. Raw values were preserved."
+  },
+  "row_classification": {
+    "bid_nonflat_ohlc_rows": 7982737,
+    "ask_nonflat_ohlc_rows": 7983345,
+    "flat_both_sides_rows": 2368840,
+    "nonflat_any_rows": 7995809
+  },
+  "close_spread_all_rows": {
+    "min": 0.001,
+    "median": 0.404,
+    "mean": 0.46437606618420035,
+    "std": 0.3174819967281225,
+    "p95": 0.824,
+    "p99": 1.867,
+    "p999": 4.034,
+    "max": 14.74,
+    "negative": 0,
+    "zero": 0
+  },
+  "close_spread_active_price_rows": {
+    "rows": 7995809,
+    "min": 0.001,
+    "median": 0.374,
+    "mean": 0.4077546352095206,
+    "std": 0.18078536537152826,
+    "p95": 0.66,
+    "p99": 0.91,
+    "p999": 2.057,
+    "max": 14.74,
+    "negative": 0,
+    "zero": 0
+  },
+  "high_spread_observations": [
+    {
+      "timestamp_utc": "2025-11-28T08:55:00Z",
+      "spread": 14.74,
+      "bid_close": 4158.725,
+      "ask_close": 4173.465
+    },
+    {
+      "timestamp_utc": "2025-11-28T08:53:00Z",
+      "spread": 14.69,
+      "bid_close": 4159.605,
+      "ask_close": 4174.295
+    },
+    {
+      "timestamp_utc": "2025-11-28T08:48:00Z",
+      "spread": 14.652,
+      "bid_close": 4155.289,
+      "ask_close": 4169.941
+    },
+    {
+      "timestamp_utc": "2020-03-29T22:02:00Z",
+      "spread": 14.527,
+      "bid_close": 1618.575,
+      "ask_close": 1633.102
+    },
+    {
+      "timestamp_utc": "2020-03-29T22:01:00Z",
+      "spread": 14.527,
+      "bid_close": 1618.575,
+      "ask_close": 1633.102
+    },
+    {
+      "timestamp_utc": "2020-03-24T11:53:00Z",
+      "spread": 14.424,
+      "bid_close": 1592.458,
+      "ask_close": 1606.882
+    },
+    {
+      "timestamp_utc": "2020-03-29T22:03:00Z",
+      "spread": 14.387,
+      "bid_close": 1620.008,
+      "ask_close": 1634.395
+    },
+    {
+      "timestamp_utc": "2025-11-28T08:58:00Z",
+      "spread": 14.29,
+      "bid_close": 4163.555,
+      "ask_close": 4177.845
+    },
+    {
+      "timestamp_utc": "2025-11-28T08:57:00Z",
+      "spread": 14.29,
+      "bid_close": 4163.555,
+      "ask_close": 4177.845
+    },
+    {
+      "timestamp_utc": "2020-03-24T11:40:00Z",
+      "spread": 14.054,
+      "bid_close": 1582.288,
+      "ask_close": 1596.342
+    }
+  ],
+  "high_spread_review": {
+    "status": "FLAGGED_NOT_INVALIDATED",
+    "inspected_windows_utc": [
+      [
+        "2025-11-28T08:30:00Z",
+        "2025-11-28T09:05:00Z"
+      ],
+      [
+        "2020-03-24T08:15:00Z",
+        "2020-03-24T12:20:00Z"
+      ],
+      [
+        "2020-03-29T21:55:00Z",
+        "2020-03-29T22:10:00Z"
+      ]
+    ],
+    "finding": "Inspected rows retain valid OHLC geometry and positive spread. No independent second-source verification has been performed; preserve and account for these wide spreads rather than deleting them."
+  },
+  "calendar": {
+    "status": "PARTIAL",
+    "regression_tests": "PASS",
+    "tests_passed": 31,
+    "tests_failed": 0,
+    "projected_remaining_expected_open_gap_minutes_per_side": 706,
+    "fresh_full_archive_calendar_audit_after_new_overrides": "NOT RUN",
+    "unresolved_2012_conflicts": [
+      "Good Friday",
+      "Christmas Eve",
+      "New Year Eve"
+    ]
+  },
+  "backtest": "NOT RUN",
+  "notes": [
+    "This audit separates price OHLC integrity from volume-field semantics.",
+    "No raw source file was changed, overwritten, synthesized, or re-downloaded in full.",
+    "Full data certification remains blocked by volume semantics and unresolved historical calendar coverage/conflicts."
+  ]
+}
