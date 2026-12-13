@@ -191,7 +191,7 @@ Each dated override removes exactly 1,380 expected-open minutes per side. The 20
 ### Regression tests
 
 - Primary suite `tests/`: **125/125 PASS** on Python 3.12.16 after updating the three Good-Friday expectations to match dated evidence and isolating temporary logging handlers in the extraction tests.
-- Full auxiliary suite `qa/tests/`: **61/61 PASS** on Python 3.12.16. This includes the corrected import path for the flat-range baseline engine and updated assertions for the current trade-ledger filenames.
+- Full auxiliary suite `qa/tests/`: **62/62 PASS** on Python 3.12.16. This includes the corrected import path for the flat-range baseline engine and updated assertions for the current trade-ledger filenames.
 - The GitHub Actions runs for the current PR head still failed before runner allocation (runner_id 0, no steps); this is an infrastructure/runner issue, not a Python test failure.
 
 ### Remaining blockers
@@ -219,3 +219,6 @@ The remaining Friday-end one-minute gaps are not automatically treated as schedu
 A targeted, read-only HTTP HEAD probe was attempted for six one-hour Dukascopy tick files covering representative Friday-end gaps, the 2019-03-10 gap, the 2024-10-09 gap and the 2024-12-11 boundary gap. Five endpoints returned HTTP 429 and one timed out. No tick payload was downloaded and no gap was reclassified from this attempt. Further retries are paused to avoid worsening the provider rate limit.
 
 No additional raw data was downloaded, no raw archive file was modified, and no MTF rebuild/backtest was run. The current research data gates remain NOT PASS.
+
+
+The final auxiliary run used a deterministic direct-module loader over every `qa/tests/test_*.py` file (avoiding reliance on the notebook runtime's cached namespace-package state): 12 baseline-engine tests, 3 flat-range runner tests, 4 event-blackout tests, 28 market-session tests, and 15 high-impact-event-calendar tests; **62/62 PASS**, zero failures/errors. The 28 market-session tests include explicit assertions that the remaining v15 gaps (2019-03-10, 2024-10-09 and the one-minute boundary cases) remain expected-open until independent evidence is available.
