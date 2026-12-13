@@ -1,0 +1,4 @@
+{"hour": 13, "attempt": 1, "host": "https://datafeed.dukascopy.com", "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2026/11/11/13h_ticks.bi5", "status": null, "outcome": "CONNECTION_ERROR", "error": "URLError: <urlopen error timed out>"}
+{"hour": 13, "attempt": 2, "host": "https://www.dukascopy.com", "url": "https://www.dukascopy.com/datafeed/XAUUSD/2026/11/11/13h_ticks.bi5", "status": 200, "bytes": 116947, "outcome": "OK"}
+{"hour": 22, "attempt": 1, "host": "https://datafeed.dukascopy.com", "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2026/11/11/22h_ticks.bi5", "status": null, "outcome": "CONNECTION_ERROR", "error": "URLError: <urlopen error timed out>"}
+{"hour": 22, "attempt": 2, "host": "https://www.dukascopy.com", "url": "https://www.dukascopy.com/datafeed/XAUUSD/2026/11/11/22h_ticks.bi5", "status": 200, "bytes": 0, "outcome": "OK"}

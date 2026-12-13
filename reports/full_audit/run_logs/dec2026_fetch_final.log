@@ -1,0 +1,93 @@
+Calibrating tick aggregation against stored M1 ...
+   {'status': 'PASS', 'side': 'BID', 'minutes_compared': 16, 'max_price_diff': {'open': 0.0, 'high': 0.0, 'low': 0.0, 'close': 0.0}, 'max_volume_diff': 1.184511932983412e-09}
+   {'status': 'PASS', 'side': 'ASK', 'minutes_compared': 16, 'max_price_diff': {'open': 0.0, 'high': 0.0, 'low': 0.0, 'close': 0.0}, 'max_volume_diff': 1.7441157268427432e-09}
+  2026-12-10T19h: 31617 ticks
+  2026-12-10T20h: 29572 ticks
+  2026-12-10T21h: 15680 ticks
+  retry 2026-12-10T23h pass 0 attempt 1: TimeoutError: The read operation timed out -> sleep 2.1s
+  retry 2026-12-10T23h pass 0 attempt 2: HTTP 503 Service Unavailable -> sleep 4.8s
+  2026-12-11T00h: 24948 ticks
+  retry 2026-12-11T01h pass 0 attempt 1: HTTP 503 Service Unavailable -> sleep 2.1s
+  retry 2026-12-11T01h pass 0 attempt 2: TimeoutError: The read operation timed out -> sleep 4.7s
+  2026-12-11T02h: 29044 ticks
+  2026-12-11T03h: 24595 ticks
+  2026-12-11T04h: 16522 ticks
+  2026-12-11T05h: 23424 ticks
+  retry 2026-12-11T06h pass 0 attempt 1: TimeoutError: The read operation timed out -> sleep 2.3s
+  retry 2026-12-11T06h pass 0 attempt 2: HTTP 503 Service Unavailable -> sleep 4.4s
+  retry 2026-12-11T07h pass 0 attempt 1: HTTP 503 Service Unavailable -> sleep 2.6s
+  2026-12-11T07h: 22755 ticks
+  2026-12-11T08h: 27320 ticks
+  2026-12-11T09h: 22210 ticks
+  retry 2026-12-11T10h pass 0 attempt 1: TimeoutError: The read operation timed out -> sleep 2.6s
+  2026-12-11T10h: 19397 ticks
+  retry 2026-12-11T11h pass 0 attempt 1: URLError: <urlopen error _ssl.c:984: The handshake operation timed out> -> sleep 2.0s
+  2026-12-11T11h: 15702 ticks
+  retry 2026-12-11T12h pass 0 attempt 1: URLError: <urlopen error timed out> -> sleep 2.9s
+  2026-12-11T12h: 18190 ticks
+  retry 2026-12-11T13h pass 0 attempt 1: URLError: <urlopen error _ssl.c:984: The handshake operation timed out> -> sleep 2.3s
+  retry 2026-12-11T13h pass 0 attempt 2: TimeoutError: timed out -> sleep 4.9s
+  2026-12-11T14h: 35362 ticks
+  2026-12-11T15h: 37654 ticks
+  2026-12-11T16h: 29745 ticks
+  2026-12-11T17h: 20953 ticks
+  2026-12-11T18h: 19213 ticks
+  2026-12-11T19h: 16948 ticks
+  2026-12-11T20h: 20515 ticks
+  2026-12-11T21h: 9443 ticks
+  retry 2026-12-11T22h pass 0 attempt 1: URLError: <urlopen error _ssl.c:984: The handshake operation timed out> -> sleep 2.9s
+  retry 2026-12-11T22h pass 0 attempt 2: TimeoutError: timed out -> sleep 4.2s
+pass 1: 5 failed hours, waiting 20s
+  retry 2026-12-10T23h pass 1 attempt 1: URLError: <urlopen error timed out> -> sleep 2.5s
+  retry 2026-12-10T23h pass 1 attempt 2: URLError: <urlopen error timed out> -> sleep 4.5s
+  retry 2026-12-11T01h pass 1 attempt 1: TimeoutError: The read operation timed out -> sleep 2.4s
+  retry 2026-12-11T01h pass 1 attempt 2: TimeoutError: The read operation timed out -> sleep 4.7s
+  retry 2026-12-11T06h pass 1 attempt 1: TimeoutError: The read operation timed out -> sleep 2.7s
+  retry 2026-12-11T06h pass 1 attempt 2: HTTP 503 Service Unavailable -> sleep 4.9s
+  retry 2026-12-11T13h pass 1 attempt 1: URLError: <urlopen error timed out> -> sleep 2.8s
+  retry 2026-12-11T13h pass 1 attempt 2: TimeoutError: timed out -> sleep 5.0s
+  retry 2026-12-11T22h pass 1 attempt 1: HTTP 503 Service Unavailable -> sleep 3.0s
+  retry 2026-12-11T22h pass 1 attempt 2: TimeoutError: The read operation timed out -> sleep 4.4s
+pass 2: 5 failed hours, waiting 40s
+  retry 2026-12-10T23h pass 2 attempt 1: URLError: <urlopen error _ssl.c:984: The handshake operation timed out> -> sleep 2.4s
+  retry 2026-12-10T23h pass 2 attempt 2: HTTP 503 Service Unavailable -> sleep 4.7s
+  retry 2026-12-11T01h pass 2 attempt 1: TimeoutError: The read operation timed out -> sleep 2.2s
+  retry 2026-12-11T01h pass 2 attempt 2: HTTP 503 Service Unavailable -> sleep 4.8s
+  retry 2026-12-11T06h pass 2 attempt 1: HTTP 503 Service Unavailable -> sleep 2.3s
+  retry 2026-12-11T06h pass 2 attempt 2: TimeoutError: The read operation timed out -> sleep 4.5s
+  retry 2026-12-11T13h pass 2 attempt 1: HTTP 503 Service Unavailable -> sleep 2.4s
+  retry 2026-12-11T13h pass 2 attempt 2: HTTP 503 Service Unavailable -> sleep 4.2s
+  retry 2026-12-11T22h pass 2 attempt 1: TimeoutError: The read operation timed out -> sleep 2.4s
+  retry 2026-12-11T22h pass 2 attempt 2: HTTP 503 Service Unavailable -> sleep 4.1s
+pass 3: 5 failed hours, waiting 60s
+  retry 2026-12-10T23h pass 3 attempt 1: URLError: <urlopen error timed out> -> sleep 2.1s
+  retry 2026-12-10T23h pass 3 attempt 2: TimeoutError: timed out -> sleep 4.0s
+  retry 2026-12-11T01h pass 3 attempt 1: URLError: <urlopen error timed out> -> sleep 3.0s
+  retry 2026-12-11T01h pass 3 attempt 2: TimeoutError: timed out -> sleep 4.6s
+  2026-12-11T06h: 24031 ticks
+  retry 2026-12-11T13h pass 3 attempt 1: URLError: <urlopen error timed out> -> sleep 2.9s
+  retry 2026-12-11T13h pass 3 attempt 2: TimeoutError: The read operation timed out -> sleep 4.4s
+  retry 2026-12-11T22h pass 3 attempt 1: URLError: <urlopen error timed out> -> sleep 2.7s
+  retry 2026-12-11T22h pass 3 attempt 2: TimeoutError: The read operation timed out -> sleep 4.3s
+pass 4: 4 failed hours, waiting 80s
+  retry 2026-12-10T23h pass 4 attempt 1: TimeoutError: The read operation timed out -> sleep 2.9s
+  retry 2026-12-10T23h pass 4 attempt 2: HTTP 503 Service Unavailable -> sleep 4.8s
+  retry 2026-12-11T01h pass 4 attempt 1: TimeoutError: The read operation timed out -> sleep 2.9s
+  retry 2026-12-11T01h pass 4 attempt 2: HTTP 503 Service Unavailable -> sleep 4.8s
+  retry 2026-12-11T13h pass 4 attempt 1: TimeoutError: The read operation timed out -> sleep 2.8s
+  retry 2026-12-11T13h pass 4 attempt 2: HTTP 503 Service Unavailable -> sleep 4.6s
+  retry 2026-12-11T22h pass 4 attempt 1: TimeoutError: The read operation timed out -> sleep 2.8s
+  retry 2026-12-11T22h pass 4 attempt 2: TimeoutError: The read operation timed out -> sleep 4.3s
+pass 5: 4 failed hours, waiting 100s
+  2026-12-10T23h: 19815 ticks
+  2026-12-11T01h: 34995 ticks
+  retry 2026-12-11T13h pass 5 attempt 1: HTTP 503 Service Unavailable -> sleep 3.0s
+  retry 2026-12-11T13h pass 5 attempt 2: HTTP 503 Service Unavailable -> sleep 5.0s
+  retry 2026-12-11T22h pass 5 attempt 1: URLError: <urlopen error timed out> -> sleep 2.7s
+  retry 2026-12-11T22h pass 5 attempt 2: URLError: <urlopen error timed out> -> sleep 4.2s
+pass 6: 2 failed hours, waiting 120s
+  retry 2026-12-11T13h pass 6 attempt 1: TimeoutError: The read operation timed out -> sleep 2.1s
+  retry 2026-12-11T13h pass 6 attempt 2: HTTP 503 Service Unavailable -> sleep 5.0s
+  retry 2026-12-11T22h pass 6 attempt 1: TimeoutError: The read operation timed out -> sleep 2.9s
+  retry 2026-12-11T22h pass 6 attempt 2: TimeoutError: The read operation timed out -> sleep 4.4s
+pass 7: 2 failed hours, waiting 140s

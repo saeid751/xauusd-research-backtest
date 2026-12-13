@@ -1,0 +1,75 @@
+{
+  "verdict": {
+    "ohlcv_verification": "PASS",
+    "row_count_verification": "PASS",
+    "ordering": "PASS",
+    "boundaries": "PASS",
+    "coverage": "PASS",
+    "weekly": "PASS",
+    "overall": "PASS"
+  },
+  "controls": {
+    "ohlcv_matches_m1": {
+      "checked": 3410,
+      "failed": 0
+    },
+    "row_count_matches_m1": {
+      "checked": 3408,
+      "failed": 0
+    },
+    "monotonic_unique_index": {
+      "checked": 3408,
+      "failed": 0
+    },
+    "utc_boundary_alignment": {
+      "checked": 2842,
+      "failed": 0
+    },
+    "month_partition_coverage": {
+      "checked": 3976,
+      "failed": 0
+    }
+  },
+  "bid_ask": {
+    "M5": {
+      "bid_bars": 2075957,
+      "ask_bars": 2075957,
+      "equal": true
+    },
+    "M15": {
+      "bid_bars": 692039,
+      "ask_bars": 692039,
+      "equal": true
+    },
+    "H1": {
+      "bid_bars": 173028,
+      "ask_bars": 173028,
+      "equal": true
+    },
+    "H4": {
+      "bid_bars": 44065,
+      "ask_bars": 44065,
+      "equal": true
+    },
+    "D1": {
+      "bid_bars": 7351,
+      "ask_bars": 7351,
+      "equal": true
+    },
+    "W1": {
+      "bid_bars": 1232,
+      "ask_bars": 1232,
+      "equal": true
+    },
+    "MN1": {
+      "bid_bars": 284,
+      "ask_bars": 284,
+      "equal": true
+    }
+  },
+  "issues": 0,
+  "first_issues": []
+}
+
+WROTE /workspace/chats/3b58d5f04d7d532507bcbb08/reports/full_audit/xauusd_timeframe_validation.json
+WROTE /workspace/chats/3b58d5f04d7d532507bcbb08/reports/full_audit/xauusd_timeframe_validation.md
