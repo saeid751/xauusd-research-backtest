@@ -300,6 +300,18 @@ class GoldSessionCalendarTests(unittest.TestCase):
                 reason,
             )
 
+    def test_dated_2012_new_year_closure_is_exact(self):
+        # The published Gold/Silver schedule closes at 22:00 and resumes at 23:00.
+        start = pd.Timestamp("2012-12-31T22:00:00Z")
+        end = pd.Timestamp("2013-01-01T23:00:00Z")
+        self.assertEqual(int(session_open_minute_series(start, end).sum()), 0)
+        self.assertEqual(
+            is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime(),
+                                         tolerance_minutes=0),
+            "dukascopy-xauusd-new-year-2013",
+        )
+        self.assertEqual(int(session_open_minute_series(end, end + pd.Timedelta(minutes=1)).sum()), 1)
+
     def test_dated_2012_good_friday_closure_is_limited_to_friday(self):
         # Dukascopy's dated 2012 notice closes XAU/XAG for Friday 6 April only.
         # The raw archive has active bars inside this closure; those remain a
