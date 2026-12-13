@@ -4,7 +4,7 @@
 
 This is a data-calendar QA task only. No backtest was run. No raw M1 file was edited, overwritten, or synthesized.
 
-A targeted subset of **22 months / 44 M1 CSV files** (BID and ASK) was retrieved from the existing private Kaggle archive to inspect 2011–2015 calendar anomalies. All 44 downloaded files matched the SHA-256 values in `TRANSFER_MANIFEST.json`. The subset was stored under `qa/kaggle_subset_2011_2015/`; it is a disposable QA copy, not a replacement for the canonical raw archive.
+A targeted subset of **23 months / 46 M1 CSV files** (BID and ASK) was retrieved from the existing private Kaggle archive to inspect 2011–2015 calendar anomalies. All 46 downloaded files matched the SHA-256 values in `TRANSFER_MANIFEST.json`. The subset was stored under `qa/kaggle_subset_2011_2015/`; it is a disposable QA copy, not a replacement for the canonical raw archive.
 
 ## Confirmed closure corrections
 
@@ -45,13 +45,20 @@ A special 2011 holiday Sunday opening-time statement remains ambiguous for XAUUS
 
 ## Other known data-quality item
 
-The July 2015 diagnostic found 17 zero-volume, non-flat M1 rows per side. Their OHLC geometry was not invalidated by that diagnostic, but the volume semantics remain unresolved. They must not be silently treated as valid tick volume.
+The July 2015 diagnostic was repeated directly on the two SHA-256-verified monthly files. It found **17 consecutive zero-volume, non-flat M1 rows per side** from 2015-07-20 09:16 through 09:32 UTC. BID/ASK timestamps match exactly; all 17 rows have valid OHLC geometry; both sides have changing prices; the close spread is positive (0.222–0.333). This is a volume-field anomaly, not an OHLC geometry failure. Preserve raw volume=0, flag volume as unknown/unreliable for these rows, and block volume-dependent analysis until the source semantics are resolved.
+
+## Additional targeted candle checks
+
+The 22-month sample (805,723 rows per side) passed vectorized checks: zero timestamp-pair mismatches, zero unsorted/duplicate timestamps, zero OHLC geometry failures, zero invalid numeric rows, zero negative Bid/Ask spread values across open/high/low/close, zero negative volumes, and zero zero-volume/non-flat rows in those 22 months. Close-spread statistics for this sample: minimum 0.002, median 0.363, mean 0.4233, maximum 2.954; zero zero-spread rows.
+
+The 31 focused market-session regression tests passed in Deepnote after the calendar changes. GitHub Actions did not execute the latest branch tests: the hosted runner was not allocated (runner ID 0, no steps/logs). This is an infrastructure block, not a test assertion failure.
 
 ## Status
 
 - Transfer byte integrity: **PASS** (user-provided transfer report; 698/698 hashes matched).
-- Targeted subset integrity: **PASS** (44/44 SHA-256 checks matched).
+- Targeted subset integrity: **PASS** (46/46 SHA-256 checks matched).
 - Prior raw archive file/read/timestamp-pair audit: **PASS** (566 M1 side files, no file-integrity/read failures, BID/ASK timestamp mismatch count 0).
+- Calendar regression tests: **PASS** (31/31 in Deepnote); GitHub Actions: **BLOCKED** before job start because no hosted runner was allocated.
 - Calendar reconciliation: **PARTIAL** (dated closures added; three 2012 schedule/feed conflicts remain).
 - Full candle-data certification: **BLOCKED**.
 - Backtest: **NOT RUN**, as requested.
