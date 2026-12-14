@@ -102,6 +102,65 @@ class DownloadClassificationTests(unittest.TestCase):
             self.assertEqual(list((raw / ".tmp").glob("bid-2025-01-01-*")), [])
 
 
+class CliTimeoutTests(unittest.TestCase):
+    def setUp(self):
+        logging.basicConfig(
+            level=logging.CRITICAL,
+            handlers=[logging.NullHandler()],
+            force=True,
+        )
+
+    def test_cli_uses_bounded_timeout(self):
+        completed = subprocess.CompletedProcess(
+            args=["dukascopy-node"], returncode=0, stdout="ok", stderr=""
+        )
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            module.subprocess, "run", return_value=completed
+        ) as run:
+            module._run_cli(
+                "bid", date(2025, 1, 1), date(2025, 2, 1), Path(tmp)
+            )
+        self.assertEqual(run.call_args.kwargs["timeout"], module.CLI_TIMEOUT_SECONDS)
+        self.assertEqual(module.CLI_TIMEOUT_SECONDS, 900)
+
+    def test_timeout_quarantines_partial_csv_and_never_publishes_canonical_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp)
+
+            def timeout_with_partial_output(side, start, end, workdir):
+                (workdir / "partial.csv").write_text(
+                    "timestamp,open,high,low,close,volume\\n"
+                    "1735689600000,2600,2601,2599,2600.5,1\\n",
+                    encoding="utf-8",
+                )
+                raise subprocess.TimeoutExpired(
+                    cmd=["npx", "dukascopy-node"], timeout=module.CLI_TIMEOUT_SECONDS,
+                    output=b"partial stdout", stderr=b"provider stalled",
+                )
+
+            with patch.object(module, "RAW", raw), patch.object(
+                module, "_run_cli", side_effect=timeout_with_partial_output
+            ):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1)
+                )
+
+            self.assertEqual(status, module.STATUS_FAILED)
+            self.assertIn("timed out", detail)
+            self.assertFalse(
+                module.expected_file("bid", date(2025, 1, 1), date(2025, 2, 1)).exists()
+            )
+            rejected = list((raw / ".quarantine" / "bid").glob("*.rejected"))
+            metadata = list((raw / ".quarantine" / "bid").glob("*.meta.json"))
+            self.assertEqual(len(rejected), 1)
+            self.assertEqual(len(metadata), 1)
+            record = json.loads(metadata[0].read_text(encoding="utf-8"))
+            self.assertEqual(record["exit_code"], 124)
+            self.assertEqual(record["stdout_tail"], "partial stdout")
+            self.assertEqual(record["stderr_tail"], "provider stalled")
+            self.assertEqual(record["sha256"], module.sha256_file(rejected[0]))
+
+
 class ForceDownloadTests(unittest.TestCase):
     def setUp(self):
         # Keep file logging isolated from TemporaryDirectory cleanup between tests.
