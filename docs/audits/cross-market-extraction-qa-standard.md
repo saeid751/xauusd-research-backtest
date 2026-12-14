@@ -96,7 +96,7 @@ A `PASS` for one period does not certify other periods or another instrument.
 ### 2. US 30 / Dow Jones, US 100 Tech / Nasdaq, EUR/USD
 The pinned Dukascopy Node v1.52.0 instrument catalog lists:
 - US 30 Index / Dow Jones 30: `usa30idxusd`; M1 earliest 2013-09-30.
-- US 100 Tech Index / Nasdaq 100: `usatechidxusd`; M1 earliest 2011-09-18.
+- US 100 Tech Index / Nasdaq 100: `usatechidxusd`; M1 earliest 2011-09-19 13:30 UTC (H1 begins 2011-09-18 21:00 UTC; D1 begins 1990-11-07).
 - EUR/USD: `eurusd`; M1 earliest 2003-05-04; daily/monthly history begins earlier.
 
 These are Dukascopy index/CFD instruments, not CME YM/NQ futures. If futures are intended, select a futures source and contract-roll policy separately. Before any large extraction, run a small bid/ask M1 pilot for each instrument, validate first/last timestamps, timestamp units, sessions, DST, holidays, and no-data windows. Official instrument references:
