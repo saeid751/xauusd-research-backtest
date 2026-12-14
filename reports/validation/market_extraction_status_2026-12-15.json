@@ -159,12 +159,13 @@
     "source": "Dukascopy Node v1.52.0 official instrument catalog",
     "instruments": [
       {
-        "label": "US 30 / Dow Jones 30 index CFD",
+        "label": "USA 30 Index CFD candidate for Dow Jones exposure; benchmark mapping to DJIA requires confirmation",
         "instrument": "usa30idxusd",
-        "m1_earliest": "2013-09-30"
+        "m1_earliest": "2013-09-30T13:34:00Z",
+        "source_reference": "https://www.dukascopy-node.app/instrument/usa30idxusd"
       },
       {
-        "label": "US 100 Tech / Nasdaq 100 index CFD",
+        "label": "USA 100 Technical Index CFD candidate for US tech/Nasdaq exposure; exact Nasdaq-100 mapping requires confirmation",
         "instrument": "usatechidxusd",
         "m1_earliest": "2011-09-19T13:30:00Z",
         "h1_earliest": "2011-09-18T21:00:00Z",
@@ -174,10 +175,12 @@
       {
         "label": "EUR/USD",
         "instrument": "eurusd",
-        "m1_earliest": "2003-05-04"
+        "m1_earliest": "2003-05-04T21:00:00Z",
+        "d1_earliest": "1973-03-01",
+        "source_reference": "https://www.dukascopy-node.app/instrument/eurusd"
       }
     ],
-    "note": "US 30 and US 100 Tech are Dukascopy index/CFD instruments, not CME YM/NQ futures.",
+    "note": "USA30 and USA100 are Dukascopy index/CFD products, not CME YM/NQ futures. Confirm the exact benchmark mapping or select futures data/roll rules before extraction.",
     "extraction_started": false,
     "next_gate": "begin only after XAUUSD selected research window passes its data-readiness gates"
   }
