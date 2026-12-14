@@ -1,6 +1,11 @@
 {
-  "generated_utc": "2026-12-14T21:12:44.236722+00:00",
+  "generated_utc": "2026-12-14T21:17:13.608162+00:00",
   "scope": "five daily M1 files; BTC/ETH Spot and USD-M Futures; Spot timestamp boundary check",
+  "runtime": {
+    "python": "3.13.18",
+    "pandas": "2.2.3",
+    "requests": "2.34.2"
+  },
   "status": "PILOT_PASS",
   "files_validated": 5,
   "expected_files": 5,
