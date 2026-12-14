@@ -42,7 +42,7 @@ The listing endpoint used for the inventory is not clearly documented or endorse
 - Funding rate, open interest, mark/index price, trades, and historical contract metadata are not yet extracted or coverage-certified.
 - No full per-symbol first/last-month inventory, listing/delisting timeline, or full-range gap audit exists yet.
 - Full destination read-back for a bulk archive has not been tested.
-- Binance Vision terms are CC BY-NC-SA 4.0. Keep use within permitted personal/non-commercial research; do not publicly redistribute raw or derived archives without reviewing the license and intended use.
+- Binance Vision Dataset Terms v1.0 (last updated 2026-08-26) grant free access under CC BY-NC-SA 4.0 for permitted non-commercial uses, including purely personal historical backtesting. They expressly exclude live proprietary trading execution, automated commercial order generation, compensated signal distribution, and commercial exploitation; commercial use requires a separate written enterprise license. See https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md.
 
 ## Decision
 **PILOT METHOD PASS — FULL CRYPTO ARCHIVE NOT CERTIFIED.**

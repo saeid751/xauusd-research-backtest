@@ -254,7 +254,15 @@
     "listing_caveat": "Public S3 prefix listing worked, but Binance official documentation does not clearly endorse the listing endpoint.",
     "bulk_extraction": "NOT_STARTED; requires declared universe and separate approval for size/storage",
     "raw_zip_files_uploaded_to_github": false,
-    "audit_doc": "docs/audits/crypto-extraction-readiness-2026-12-15.md"
+    "audit_doc": "docs/audits/crypto-extraction-readiness-2026-12-15.md",
+    "license": {
+      "source": "Binance Vision Dataset Terms v1.0, last updated 2026-08-26",
+      "license": "CC BY-NC-SA 4.0",
+      "permitted_use": "Personal non-commercial historical research and backtesting",
+      "prohibited_use": "Live proprietary trading execution, automated commercial order generation, compensated signal distribution, and commercial exploitation",
+      "commercial_use": "Requires a separate written enterprise data license",
+      "official_terms": "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md"
+    }
   },
   "future_instruments": {
     "source": "Dukascopy Node v1.52.0 official instrument catalog",
