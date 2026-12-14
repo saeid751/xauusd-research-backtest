@@ -37,3 +37,11 @@ The full archive gate remains BLOCKED.
 - No derived timeframe was rebuilt.
 - No backtest was run.
 - XAUUSD remains **BLOCKED** for full archive/backtest readiness until expected-open gaps and closure conflicts are resolved or formally excluded by a documented research-window policy.
+
+
+## Attempted tick-to-M1 control (not completed)
+The March 2019 Bid/Ask monthly files were referenced through the existing Kaggle manifest:
+- BID: 2,069,879 bytes, 36,597 rows, SHA-256 `51bbbb8f91406b4abc467cf00dfa01276b469a049cffc35ee9b036c2aeb5dc8e`.
+- ASK: 2,070,549 bytes, 36,597 rows, SHA-256 `e07070b1bcbaa791ad576c9e860acd302519a7670c5cc391eddbd1c0580a7f61`.
+
+A read-only comparison attempt retrieved those monthly file bytes in memory, then timed out while fetching the adjacent `2019-03-10 22:00 UTC` tick file. No tick-to-M1 control comparison or reconstruction CSV was completed; no file was written to or changed in the raw archive. The price scale, tick aggregation, and volume mapping for the missing 23:00 hour therefore remain unverified.

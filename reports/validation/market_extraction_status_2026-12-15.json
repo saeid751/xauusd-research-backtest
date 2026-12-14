@@ -143,7 +143,28 @@
         }
       ],
       "independent_source_crosscheck": "NOT_DONE",
-      "raw_archive_changed": false
+      "raw_archive_changed": false,
+      "m1_manifest_reference": {
+        "dataset": "kbpl751/xauusd-historical-archive-20261210",
+        "month": "2019-03",
+        "bid": {
+          "file": "XAUUSD_2019-03_M1_BID.csv",
+          "bytes": 2069879,
+          "rows": 36597,
+          "sha256": "51bbbb8f91406b4abc467cf00dfa01276b469a049cffc35ee9b036c2aeb5dc8e"
+        },
+        "ask": {
+          "file": "XAUUSD_2019-03_M1_ASK.csv",
+          "bytes": 2070549,
+          "rows": 36597,
+          "sha256": "e07070b1bcbaa791ad576c9e860acd302519a7670c5cc391eddbd1c0580a7f61"
+        }
+      },
+      "reconstruction_attempt": {
+        "status": "ABORTED_READ_TIMEOUT",
+        "detail": "A controlled tick-to-M1 comparison attempt fetched the two March 2019 monthly M1 files in memory, then timed out fetching the adjacent 2019-03-10 22:00 UTC tick file. No reconstruction CSV was produced and no raw archive file was written.",
+        "next": "Retry the adjacent-hour control with bounded retry/alternate host, then verify tick-to-M1 price and volume aggregation before creating any separate correction artifact."
+      }
     }
   },
   "iran_equities": {
