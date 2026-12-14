@@ -313,5 +313,35 @@
     "note": "USA30 and USA100 are Dukascopy index/CFD products, not CME YM/NQ futures. Confirm the exact benchmark mapping or select futures data/roll rules before extraction.",
     "extraction_started": false,
     "next_gate": "begin only after XAUUSD selected research window passes its data-readiness gates"
+  },
+  "iran_tsetmc": {
+    "project_id": "41581996-4632-45cc-9a41-3b63755ce5a4",
+    "previous_run": {
+      "run_id": "0bcfb29a-996e-42e8-8f8b-efe9ad9fa0f9",
+      "status": "INTERRUPTED_SAFELY",
+      "last_progress": 850,
+      "total": 1000,
+      "reason": "Old loaded code could build/overwrite instrument master before full 7,498-date calendar was terminal."
+    },
+    "current_run": {
+      "run_id": "c547c769-f8aa-4a5c-8253-197788c953ed",
+      "status": "RUNNING",
+      "chunk_limit": 1000,
+      "script": "tsetmc_market_archive.py",
+      "script_master_guard": "VERIFIED_IN_CURRENT_SOURCE"
+    },
+    "last_observed_inventory": {
+      "raw_gzip_files": 2037,
+      "manifest_bytes": 1430392,
+      "latest_raw": "data/raw/tsetmc_market_daily/2009/20090701.json.gz"
+    },
+    "existing_master": {
+      "path": "data/derived/tsetmc_instrument_master.jsonl",
+      "unchanged": true,
+      "backup_project": "474e210c-4695-4444-8a58-5d8d64a6c37d",
+      "backup_sha256": "088c6ab2dba8efdf9ef5224f2e01decd74b406b45ee0d2035f77d09a94d77dd2"
+    },
+    "full_archive_status": "INCOMPLETE",
+    "no_transfer_or_backtest": true
   }
 }
