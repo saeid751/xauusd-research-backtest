@@ -44,7 +44,7 @@
 - A live inspection on 2026-12-14 reported it enabled, daily at 16:30 Asia/Tehran, next run 2026-12-15 16:30 +03:30.
 - Run history showed 2026-12-14 scheduled execution recorded completed; started 17:56 UTC and completed 17:58 UTC (17:26 Tehran). Delivery status was `unknown`; the user reported not receiving the report.
 - Do not describe this as a deleted or disabled schedule. Delivery/notification failure remains undiagnosed.
-- Existing prompt covers market monitoring for XAUUSD, Iran market/assets, and crypto, but it did not clearly require daily GitHub memory archival and per-market setup-research progress. Update only after inspecting automation update tool schema; preserve schedule/time and avoid duplicate automation.
+- Existing prompt covered market monitoring but omitted mandatory GitHub archival and per-market setup-research progress. On 2026-12-14 the existing automation prompt was updated in place to read this memory, archive each daily report and update CURRENT_STATE/DECISIONS on branch assistant/persistent-memory-system, and use the two-part report structure. Schedule was preserved: daily at 16:30 Asia/Tehran; no duplicate automation was created. The updated prompt was verified by re-reading the automation.
 
 ## Current memory system
 - This directory is a dedicated assistant memory area.
