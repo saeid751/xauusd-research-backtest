@@ -132,7 +132,7 @@ Primary candidate: Binance Public Data archive.
 
 ## Current project coordination
 - XAUUSD: archive inventory is present; calendar readiness is still blocked for Dev/Validation and full history. See `docs/audits/xauusd-extraction-readiness-2026-12-15.md` and `reports/validation/xauusd_calendar_evidence_v18_summary.json`.
-- Iran: an existing 1,000-date resumed bulk extraction is active; monitor its original run ID and manifest. Do not start another run.
+- Iran: existing Deepnote run `0bcfb29a-996e-42e8-8f8b-efe9ad9fa0f9` remains `running`; its latest logged checkpoint is 800/1,000 dates (through 2009-05-18), with the original immutable raw root and manifest. Continue monitoring this same run; do not start a duplicate extraction. The full manifest/raw-file reconciliation is still pending.
 - Crypto: a separate Deepnote QA project has been created. Metadata-only archive probes for BTCUSDT/ETHUSDT Spot and USD-M Futures returned HTTP 200 for archive objects and checksum sidecars. No ZIP files have been downloaded. Historical symbol-prefix enumeration is still unresolved and must be fixed before claiming a complete universe.
 
 ## Failure-prevention lessons recorded from XAUUSD
