@@ -37,6 +37,7 @@ The currently active run was started before this fix and has the old code loaded
 - Safety project ID: `474e210c-4695-4444-8a58-5d8d64a6c37d`
 - Preserved path: `data/derived/tsetmc_instrument_master.jsonl`
 - Size at snapshot: 613,820 bytes.
+- Snapshot SHA-256: `088c6ab2dba8efdf9ef5224f2e01decd74b406b45ee0d2035f77d09a94d77dd2`; 2,815 instrument records, each observed on the two probe dates 2026-12-12 and 2026-12-13.
 
 The snapshot is a backup, not a certified historical master.
 
