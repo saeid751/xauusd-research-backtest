@@ -40,6 +40,7 @@ Final report: `reports/validation/binance_m1_daily_pilot_2024-12-31_2025-01-01.j
 Pilot script: `scripts/crypto/pilot_binance_m1_daily.py`
 
 The five ZIP files were checksum-verified, ZIP CRC-tested, parsed, and read back in a fresh process. The final rerun used the existing stored files (`reused_verified_files=5`, `new_downloads=0`), so no duplicate download occurred.
+- Final verification run ID: `411288eb-11d4-48b8-8332-0d29409decf3` (`success`). Runtime: Python 3.13.18, pandas 2.2.3, requests 2.34.2.
 
 | Check | Result |
 |---|---|
