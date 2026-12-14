@@ -96,7 +96,13 @@
       "regression_tests_passed": 5,
       "regression_status": "PASS",
       "active_run_uses_pre_fix_code": true,
-      "active_run_may_create_partial_master_after_chunk": true
+      "active_run_may_create_partial_master_after_chunk": true,
+      "old_master_snapshot_sha256": "088c6ab2dba8efdf9ef5224f2e01decd74b406b45ee0d2035f77d09a94d77dd2",
+      "old_master_snapshot_records": 2815,
+      "old_master_snapshot_observed_dates": [
+        "2026-12-12",
+        "2026-12-13"
+      ]
     }
   },
   "crypto": {
