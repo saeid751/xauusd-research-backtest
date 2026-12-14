@@ -104,9 +104,9 @@
         "2026-12-13"
       ]
     },
-    "live_inventory_observed_utc": "2026-12-14T21:25:52Z",
-    "raw_file_count": 2037,
-    "latest_raw_file": "data/raw/tsetmc_market_daily/2009/20090701.json.gz",
+    "live_inventory_observed_utc": "2026-12-14T21:26:44Z",
+    "raw_file_count": 2043,
+    "latest_raw_file": "data/raw/tsetmc_market_daily/2009/20090708.json.gz",
     "manifest_bytes": 1413070,
     "progress_log_lag_note": "last progress log line 825/1000 through 2009-06-16; live raw inventory has advanced through 2009-07-01, so exact progress is not inferred"
   },
