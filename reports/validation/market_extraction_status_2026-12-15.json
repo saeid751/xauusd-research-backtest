@@ -67,7 +67,74 @@
       "run raw audit plus calendar audit as mandatory readiness gate",
       "build and independently read back full derived timeframes"
     ],
-    "audit_doc": "docs/audits/xauusd-extraction-readiness-2026-12-15.md"
+    "audit_doc": "docs/audits/xauusd-extraction-readiness-2026-12-15.md",
+    "targeted_tick_probes": {
+      "checked_utc": "2026-12-15",
+      "scope": "small metadata and tick-file probes only; no raw M1 archive modified",
+      "results": [
+        {
+          "date_utc": "2019-03-10",
+          "hour_utc": 23,
+          "http_status": 200,
+          "compressed_bytes": 6314,
+          "decompressed_bytes": 30100,
+          "record_size_bytes": 20,
+          "tick_records": 1505,
+          "first_tick_utc": "2019-03-10T23:00:00.115Z",
+          "last_tick_utc": "2019-03-10T23:59:59.645Z",
+          "interpretation": "The source tick file contains activity throughout the hour while the M1 calendar audit reports 60 expected-open minutes missing. Candidate M1 reconstruction; not yet reconstructed or merged."
+        },
+        {
+          "date_utc": "2024-10-09",
+          "hour_utc": 23,
+          "http_status": 200,
+          "compressed_bytes": 614,
+          "decompressed_bytes": 2520,
+          "record_size_bytes": 20,
+          "tick_records": 126,
+          "first_tick_utc": "2024-10-09T23:00:00.135Z",
+          "last_tick_utc": "2024-10-09T23:05:51.001Z",
+          "interpretation": "No ticks after 23:05:51 in this provider file. The 54-minute M1 gap remains unresolved; this alone cannot distinguish no-trade from feed outage."
+        },
+        {
+          "date_utc": "2017-04-21",
+          "hour_utc": 20,
+          "head_status": 200,
+          "head_bytes": 12269,
+          "get_status": "connection_reset",
+          "interpretation": "Not parsed; retry required."
+        },
+        {
+          "date_utc": "2016-06-24",
+          "hour_utc": 20,
+          "head_status": "connection_reset",
+          "interpretation": "Not verified."
+        },
+        {
+          "date_utc": "2023-08-10",
+          "hour_utc": 23,
+          "head_status": 200,
+          "head_bytes": 5860,
+          "interpretation": "Metadata only; not downloaded or parsed."
+        },
+        {
+          "date_utc": "2024-03-11",
+          "hour_utc": 23,
+          "head_status": 200,
+          "head_bytes": 10091,
+          "interpretation": "Metadata only; not downloaded or parsed."
+        },
+        {
+          "date_utc": "2024-12-11",
+          "hour_utc": 23,
+          "head_status": 200,
+          "head_bytes": 10897,
+          "interpretation": "Metadata only; not downloaded or parsed."
+        }
+      ],
+      "independent_source_crosscheck": "NOT_DONE",
+      "raw_archive_changed": false
+    }
   },
   "iran_equities": {
     "deepnote_project_id": "41581996-4632-45cc-9a41-3b63755ce5a4",
@@ -108,7 +175,7 @@
   "crypto": {
     "deepnote_project_id": "0a4916fa-e4ba-473f-8f4a-95d978961508",
     "notebook_id": "ce8685f96c8145a4a1a2b629803dfbab",
-    "final_pilot_run_id": "411288eb-11d4-48b8-8332-0d29409decf3",
+    "final_pilot_run_id": "92e4b0b1-cc66-4d03-a4f8-3fd5441dfca7",
     "final_pilot_status": "PILOT_PASS",
     "runtime": {
       "python": "3.13.18",
@@ -161,12 +228,13 @@
     },
     "code": {
       "path": "scripts/crypto/pilot_binance_m1_daily.py",
-      "blob_sha": "ad0ac62acb7510a0266c99b7fa28098c738993cb",
-      "test_path": "tests/test_crypto_pilot_validation.py"
+      "blob_sha": "49dcd7f64ebeeeed405c4bc3300b86e11f7cc2c9",
+      "test_path": "tests/test_crypto_pilot_validation.py",
+      "test_blob_sha": "5f58e27decb491b4eb77a5c2313d3714c1750ac4"
     },
     "report": {
       "path": "reports/validation/binance_m1_daily_pilot_2024-12-31_2025-01-01.json",
-      "blob_sha": "156491a5c30622073ba9a05fc49bc24423926dac"
+      "blob_sha": "b0e19bf788eaa7ca48bf854fed67a1682b5af7f5"
     },
     "inventory_files": {
       "spot_blob_sha": "a5a27c67d236a9b4bc96b3872ac9853c7a02aa42",
