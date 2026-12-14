@@ -61,15 +61,16 @@ The GitHub archive currently contains M1 CSV source files but no Parquet outputs
 ### Fixed on this audit branch
 - `scripts/download_xauusd.py::validate_csv_file` previously checked numeric epoch-ms timestamps, ordering, duplicates, range, OHLC, and volume, but did not require minute alignment.
 - A synthetic 10,000-row M1 CSV with every timestamp offset by 30 seconds passed the old validator (`valid=True`). This was reproduced in Deepnote without network access.
-- Added a minute-alignment rejection check using pandas `Series.dt.floor("min")`.
-- Added regression tests for valid minute-aligned timestamps and rejection of second-offset timestamps.
+- Added a minute-alignment rejection check using pandas `Series.dt.floor("min")`; added positive and negative regression tests.
 - Corrected a contradictory Good Friday test: 2014-04-17..20 has a dated Dukascopy closure entry in `data/calendar/xauusd_documented_overrides.json`; the old test incorrectly asserted that no dated entry existed. The test now checks the 2014 dated closure and separately checks that 2027 Good Friday is not assumed closed without dated evidence.
+- Added a 900-second per-month-side CLI timeout. `TimeoutExpired` is caught; partial CSV outputs are quarantined with exit code 124, SHA-256, and captured stdout/stderr. Tests verify the timeout argument and partial-output quarantine.
+- Deepnote's filesystem did not support hard links in the crypto pilot; that finding is retained in the crypto report. It does not change the gold downloader's publication method.
 
 ### Remaining hardening items
 1. The downloader's `validate_new_download` records expected-session coverage as a diagnostic and explicitly defers the gap gate to the read-only archive audit. The downloader's `--strict` option only fails on failed/missing/explicit-NO_DATA months; it is not a complete archive certification. A separate orchestrator must require both raw archive audit and calendar-evidence audit PASS before issuing `BACKTEST_READY`.
-2. `_run_cli` calls `subprocess.run` without a timeout. A stalled provider/network process can hold a month indefinitely; timeout handling must preserve/quarantine partial staging and write a failed attempt record before it is considered safe for unattended extraction.
-3. `validate_csv_file` is an early file gate; the independent raw archive audit and calendar gate remain mandatory. A row-count floor is not proof of expected-session coverage.
-4. The timeframe builder records source hashes but the build must be preceded by a raw audit that reconciles each source file to the canonical manifest; builder output alone must not certify the source archive.
+2. `validate_csv_file` is an early file gate; the independent raw archive audit and calendar gate remain mandatory. A row-count floor is not proof of expected-session coverage.
+3. The timeframe builder records source hashes but the build must be preceded by a raw audit that reconciles each source file to the canonical manifest; builder output alone must not certify the source archive.
+4. The 900-second timeout is unit-tested with a simulated stalled subprocess. Process-tree termination for any child spawned by `npx` has not been independently verified.
 5. The Dukascopy feed is an OTC provider feed and is not guaranteed to match LiteFinance execution prices. Preserve provider identity and Bid/Ask; broker-feed representativeness is a separate later validation.
 
 ## 5. Regression test status
@@ -80,15 +81,15 @@ The audit branch includes:
 - positive and negative regression cases for the new alignment rule.
 
 Final CI-equivalent Deepnote regression run:
-- Run ID: `78b2a0fa-c6d7-4130-baa5-e354ea25aa8c`
+- Run ID: `16d7d13c-548a-4930-9caf-c5c980e80495`
 - Status: `success`
 - Runtime: Python 3.12.16; pandas 2.2.3; NumPy 1.26.4; requests 2.34.2; PyArrow 24.0.0.
 - Compiled: 17 source modules.
-- Primary suite: 128 tests, PASS.
+- Primary suite: 130 tests, PASS.
 - Auxiliary QA suite: 66 tests, PASS.
-- Total: 194 tests, PASS.
+- Total: 196 tests, PASS.
 
-The first implementation of the new alignment check used `Series.floor` instead of `Series.dt.floor`; the regression run caught six resulting errors. The implementation was corrected, the same suites were rerun, and all 194 tests passed. The deliberately second-offset 10,000-row M1 fixture that passed the old validator is now rejected by the new regression test.
+The first implementation of the minute-alignment check used `Series.floor` instead of `Series.dt.floor`; the regression run caught six errors and the implementation was corrected. The first timeout/quarantine implementation is covered by two additional tests. The deliberately second-offset 10,000-row M1 fixture that passed the old validator is now rejected.
 
 GitHub Actions has not yet been triggered for the `audit/**` branch because the current workflow's push filters include `main`, `fix/**`, and `research/**`; no PR was created. The Deepnote run above executed the same two unittest suites and compiled the source modules. A previous PR runner-startup failure with no job steps is not treated as a code-test result.
 
