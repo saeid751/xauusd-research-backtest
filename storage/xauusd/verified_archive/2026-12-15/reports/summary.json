@@ -1,0 +1,224 @@
+{
+  "run_id": "20261214T213756Z",
+  "previous_run_directories_removed": [
+    "reports/xauusd_m1_correction_audit/run_20261214T213146Z"
+  ],
+  "superseded_root_artifacts_removed": [
+    "reports/xauusd_m1_correction_audit/audit.md",
+    "reports/xauusd_m1_correction_audit/inventory.json",
+    "reports/xauusd_m1_correction_audit/summary.json",
+    "reports/xauusd_m1_correction_audit/per_file.json",
+    "reports/xauusd_m1_correction_audit/gaps.json",
+    "reports/xauusd_m1_correction_audit/gaps_all.json",
+    "reports/xauusd_m1_correction_audit/gaps_unresolved.json",
+    "reports/xauusd_m1_correction_audit/gaps_over_one_day.json",
+    "reports/xauusd_m1_correction_audit/corrected_verification.json",
+    "reports/xauusd_m1_correction_audit/readback_verification.json",
+    "reports/xauusd_m1_correction_audit/FINAL_REPORT.md",
+    "reports/xauusd_m1_correction_audit/VERIFICATION_RESULT.md"
+  ],
+  "run_timestamp_utc": "2026-12-14T21:42:53.239746+00:00",
+  "run_output_directory": "reports/xauusd_m1_correction_audit/run_20261214T213756Z",
+  "archive_dir": "data/output/xauusd_all",
+  "gap_rule": "consecutive M1 candles more than 60 s apart; a 120 s step = 1 missing candle",
+  "gap_flag_threshold_seconds": 120.0,
+  "m1_step_seconds": 60.0,
+  "verdict": {
+    "structural": "PASS",
+    "temporal_completeness": "INCOMPLETE",
+    "overall": "NEEDS_REVIEW",
+    "why_overall_needs_review": [
+      "derived parquet layer is incomplete (named entries in derived_register.json)",
+      "the archive's own file_hashes.json does not cover any parquet file",
+      "the archive's own recorded hash for final_report.md does not match the file",
+      "2026-12 is a partial period (not a full month)",
+      "some gaps are still unresolved"
+    ]
+  },
+  "file_count_reconciliation": {
+    "m1_files_on_disk": 568,
+    "m1_bid_on_disk": 284,
+    "m1_ask_on_disk": 284,
+    "months_on_disk": 284,
+    "months_in_expected_range_2003_05_2026_11": 283,
+    "m1_files_inside_expected_range": 566,
+    "m1_files_outside_expected_range": [
+      "XAUUSD_2026-12_M1_BID.csv",
+      "XAUUSD_2026-12_M1_ASK.csv"
+    ],
+    "difference_disk_minus_range": 2,
+    "explanation": "The earlier 566 counted 283 months x 2 sides inside 2003-05..2026-11. The directory holds 568 because 2026-12 also has a BID and an ASK M1 file. Both sit outside the expected month range and are not listed in manifest.json (283 months) or qc_report.json (283+283). 2026-12 is the PARTIAL period.",
+    "extra_2026_12_partial_copies": {
+      "files": [
+        "XAUUSD_2026-12_M1_ASK_PARTIAL.csv",
+        "XAUUSD_2026-12_M1_BID_PARTIAL.csv"
+      ],
+      "note": "a second 2026-12 copy exists next to the regular file and differs from it (717343 B vs 713815 B for BID); a variant, not a byte copy"
+    },
+    "missing_months_in_expected_range": [],
+    "zero_byte_files": [],
+    "subdirectories": [],
+    "duplicate_hash_group_count": 0,
+    "duplicate_hash_groups": []
+  },
+  "inventory": {
+    "total_files_on_disk": 4650,
+    "total_bytes_on_disk": 1437919677,
+    "by_kind": {
+      "parquet": 3950,
+      "csv": 573,
+      "json": 5,
+      "md": 1,
+      "gz": 121
+    },
+    "sha256_manifest_entries": 4650,
+    "sha256_manifest_covers_parquet": 3950,
+    "m1_is_not_hashed_anywhere_else": false
+  },
+  "archive_metadata": {
+    "file_hashes_json_entries": 697,
+    "file_hashes_json_parquet_entries": 0,
+    "parquet_files_not_covered_by_archive_hashes": 3950,
+    "sha256_mismatch_vs_archive_hashes": [
+      "file_hashes.json",
+      "final_report.md"
+    ],
+    "names_in_archive_hashes_missing_on_disk": [],
+    "qc_status_summary": "ALL PASS",
+    "manifest_recorded_months": 283,
+    "months_on_disk_not_in_manifest": [
+      "2026-12"
+    ],
+    "months_in_manifest_not_on_disk": []
+  },
+  "derived_register_summary": {
+    "timeframes": [
+      "D1",
+      "H1",
+      "H4",
+      "M15",
+      "M5",
+      "MN1",
+      "W1"
+    ],
+    "months": 284,
+    "expected_files": 3976,
+    "present_files": 3950,
+    "missing_files": 26,
+    "unexpected_parquet_files": [],
+    "missing_by_month": {
+      "2015-07": 12,
+      "2026-12": 14
+    },
+    "missing_by_timeframe": {
+      "D1": 4,
+      "H1": 4,
+      "H4": 4,
+      "M15": 4,
+      "M5": 4,
+      "MN1": 4,
+      "W1": 2
+    }
+  },
+  "structural": {
+    "months_checked": 284,
+    "structural_pass_months": 284,
+    "structural_fail_months": 0,
+    "total_rows_bid": 10377230,
+    "total_rows_ask": 10377230,
+    "invalid_ts_total": 0,
+    "duplicate_ts_total": 0,
+    "ohl_errors_total": 0,
+    "bid_ask_mismatched_months": [],
+    "negative_spread_months": [],
+    "abnormal_spread_months": []
+  },
+  "temporal": {
+    "total_gaps": 3062,
+    "gaps_by_classification": {
+      "daily_session_break_recurring": 482,
+      "weekly_weekend_schedule": 2380,
+      "unresolved_no_evidence": 118,
+      "documented_close_override": 18,
+      "documented_good_friday_closure": 10,
+      "documented_holiday_break": 54
+    },
+    "missing_minutes_unresolved": 1210,
+    "missing_minutes_in_documented_windows": 3774772,
+    "gaps_over_one_day": 2296,
+    "gaps_over_one_day_unresolved": 0,
+    "months_complete_no_gaps": 0,
+    "months_gaps_explained_only": 246,
+    "months_incomplete": 38,
+    "months_with_unresolved_gaps": [
+      "2003-08",
+      "2003-10",
+      "2004-06",
+      "2005-09",
+      "2005-11",
+      "2005-12",
+      "2006-02",
+      "2006-04",
+      "2006-05",
+      "2007-01",
+      "2007-02",
+      "2007-04",
+      "2007-05",
+      "2007-07",
+      "2007-08",
+      "2007-09",
+      "2007-10",
+      "2007-11",
+      "2007-12",
+      "2008-01",
+      "2008-03",
+      "2008-04",
+      "2008-05",
+      "2008-07",
+      "2008-11",
+      "2009-04",
+      "2009-06",
+      "2009-08",
+      "2009-10",
+      "2010-12",
+      "2011-04",
+      "2012-04",
+      "2019-04",
+      "2020-02",
+      "2023-08",
+      "2024-03",
+      "2024-10",
+      "2024-12"
+    ],
+    "smallest_gap_seconds": 120.0,
+    "gap_size_buckets": {
+      "120s_exactly_one_candle": 420,
+      "121s_to_5min": 154,
+      "5min_to_1h": 178,
+      "1h_to_1day": 14,
+      "over_1day": 2296
+    }
+  },
+  "evidence_search": {
+    "windows_searched": 6,
+    "windows_with_repo_evidence": 5,
+    "windows_without_repo_evidence": 1,
+    "gaps_reclassified_by_search": 10,
+    "short_windows_not_searched": 58,
+    "short_window_reason": "a gap shorter than 6 hours cannot be covered by a dated calendar record; those gaps keep their evidence-based class",
+    "result_file": "evidence_search.json"
+  },
+  "readback": {
+    "files_checked": 568,
+    "match": 568,
+    "mismatch": 0
+  },
+  "source_integrity": {
+    "files_hashed_before": 4650,
+    "files_hashed_after": 4650,
+    "changed_files": [],
+    "added_files": [],
+    "removed_files": [],
+    "source_unchanged": true
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "run_id": "20261214T213756Z",
+  "run_output_directory": "reports/xauusd_m1_correction_audit/run_20261214T213756Z",
+  "artifact_count": 13,
+  "artifacts": [
+    {
+      "name": "sha256_manifest.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/sha256_manifest.json",
+      "size_bytes": 902198,
+      "sha256": "db3c9b2ee65e364df107633c5363d1b1e8301576e05fc1d511b9b7258d206507",
+      "exists": true
+    },
+    {
+      "name": "inventory.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/inventory.json",
+      "size_bytes": 1130463,
+      "sha256": "f184267a49074d8545396bf4ab16fdfdb33cc35896ab02a67badaa707d377fca",
+      "exists": true
+    },
+    {
+      "name": "derived_register.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/derived_register.json",
+      "size_bytes": 1251114,
+      "sha256": "9d05d87a8ad55e714f8b791a9eee632d1510c76e3fae069c349970a3023d9b3b",
+      "exists": true
+    },
+    {
+      "name": "evidence_search.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/evidence_search.json",
+      "size_bytes": 56504,
+      "sha256": "b495a1887a705cb28cc047ab44cfbf828c905cc70bb5512ef146d39cc5d96a5a",
+      "exists": true
+    },
+    {
+      "name": "per_file.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/per_file.json",
+      "size_bytes": 561138,
+      "sha256": "2051b75aefeec15c910f080d4db52e9b1214ddeba8dd87e822c0779f991ba30f",
+      "exists": true
+    },
+    {
+      "name": "gaps_all.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/gaps_all.json",
+      "size_bytes": 1659220,
+      "sha256": "c7b85f6f12de2a203e3c7b2ebe9854c588713fc179bc68455b727d552f00b862",
+      "exists": true
+    },
+    {
+      "name": "gaps_unresolved.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/gaps_unresolved.json",
+      "size_bytes": 70850,
+      "sha256": "56c2e220814fc7ee89816db81fad8bc1fd9c45f77b53ad3081b049c4a8c859a4",
+      "exists": true
+    },
+    {
+      "name": "gaps_over_one_day.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/gaps_over_one_day.json",
+      "size_bytes": 1604004,
+      "sha256": "a39da8a5083679d4b7978fcc1ddcabafe5d0371dd9a917cf68bdbb92af95ecbd",
+      "exists": true
+    },
+    {
+      "name": "readback_verification.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/readback_verification.json",
+      "size_bytes": 146546,
+      "sha256": "a4d4a439eebc00cc70a3a71e742f5e95f1f90d8834637db38d90333534f63b21",
+      "exists": true
+    },
+    {
+      "name": "source_integrity.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/source_integrity.json",
+      "size_bytes": 1391488,
+      "sha256": "8cdac722ae5603cde52aa1df8f4beef80dc39c4f01ee93df7cf533b637a6b2b6",
+      "exists": true
+    },
+    {
+      "name": "summary.json",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/summary.json",
+      "size_bytes": 6800,
+      "sha256": "b71b3a57fdd375aeb000773cb0160a7632d9ba1d85cc848bf55d8feb3d26a67f",
+      "exists": true
+    },
+    {
+      "name": "audit.md",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/audit.md",
+      "size_bytes": 543568,
+      "sha256": "1e9675135fa4e5e9d90e5a39be577201b533e8c83d7d73b3aed3bb67c62c6926",
+      "exists": true
+    },
+    {
+      "name": "FINAL_REPORT.md",
+      "path": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/FINAL_REPORT.md",
+      "size_bytes": 15745,
+      "sha256": "ba7eff229cf4e4d8c32790ad429b29a086aacf391653713e96bd9a06f276de70",
+      "exists": true
+    }
+  ],
+  "self_exclusion": {
+    "name": "artifacts_manifest.json",
+    "reason": "a file cannot contain its own SHA-256; this manifest is written after every other artifact and is then verified by re-reading it"
+  },
+  "verified_after_write": {
+    "artifacts_checked": 13,
+    "all_ok": true,
+    "failures": [],
+    "checked": [
+      {
+        "name": "sha256_manifest.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "inventory.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "derived_register.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "evidence_search.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "per_file.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "gaps_all.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "gaps_unresolved.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "gaps_over_one_day.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "readback_verification.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "source_integrity.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "summary.json",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "audit.md",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      },
+      {
+        "name": "FINAL_REPORT.md",
+        "exists": true,
+        "size_match": true,
+        "sha256_match": true,
+        "ok": true
+      }
+    ]
+  },
+  "every_artifact_in_run_dir": true
+}

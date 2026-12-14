@@ -1,0 +1,1646 @@
+{
+  "run_id": "20261214T213756Z",
+  "question": "Does the repository hold a calendar, manifest, extraction log or holiday document that covers these windows?",
+  "method": "text scan of repository files for the window dates and for the terms 'good_friday' / 'Good Friday'; each hit keeps file path and line number",
+  "excluded_from_scan": [
+    "reports/xauusd_m1_correction_audit",
+    "data/output/xauusd_all",
+    "(this run's own report directory, to avoid self-citation)"
+  ],
+  "decisive_rule": "one file must contain the window date and a Good Friday term within 12 lines; a bare Good Friday mention is not accepted",
+  "rule_citations": [
+    {
+      "file": "market_sessions.py",
+      "line": 31,
+      "text": "def _easter_sunday(year: int) -> date:"
+    },
+    {
+      "file": "market_sessions.py",
+      "line": 46,
+      "text": "def _good_friday(year: int) -> date:"
+    },
+    {
+      "file": "market_sessions.py",
+      "line": 228,
+      "text": "good_friday = _good_friday(day.year)"
+    },
+    {
+      "file": "market_sessions.py",
+      "line": 232,
+      "text": "yield close_start.astimezone(UTC), close_end.astimezone(UTC), \"good_friday\""
+    },
+    {
+      "file": "tests/test_market_sessions.py",
+      "line": 46,
+      "text": "def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):"
+    },
+    {
+      "file": "tests/test_market_sessions.py",
+      "line": 49,
+      "text": "self.assertEqual(is_expected_regular_closure(start, end), \"good_friday\")"
+    },
+    {
+      "file": "tests/test_market_sessions.py",
+      "line": 51,
+      "text": "def test_good_friday_and_thursday_evening_are_not_expected_session_minutes(self):"
+    },
+    {
+      "file": "tests/test_market_sessions.py",
+      "line": 57,
+      "text": "def test_good_friday_computus_is_correct_for_2018_and_2019(self):"
+    },
+    {
+      "file": "tests/test_market_sessions.py",
+      "line": 58,
+      "text": "from market_sessions import _good_friday"
+    },
+    {
+      "file": "tests/test_market_sessions.py",
+      "line": 59,
+      "text": "self.assertEqual(_good_friday(2018), date(2018, 3, 30))"
+    },
+    {
+      "file": "tests/test_market_sessions.py",
+      "line": 60,
+      "text": "self.assertEqual(_good_friday(2019), date(2019, 4, 19))"
+    }
+  ],
+  "compute_note": "Good Friday is computed with the same Gregorian computus used by market_sessions.py, so a reader can recompute every date",
+  "windows": [
+    {
+      "window_start_utc": "2003-08-04 16:13:00+00:00",
+      "window_end_utc": "2003-08-05 00:00:00+00:00",
+      "business_days_inside": [],
+      "computus_good_friday_for_year": null,
+      "business_day_equals_good_friday": false,
+      "evidence_found": false,
+      "decisive_hits": [],
+      "date_hits": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 1120,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 26793,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 3987,
+          "text": "\"last_present_utc\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 25360,
+          "text": "\"last_present_utc\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 748,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 17738,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 7884,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 26690,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 38057,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 56863,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.md",
+          "line": 52,
+          "text": "- 2003-08-04T16:13:00+00:00 -> 2003-08-05T00:00:00+00:00 (466 min)"
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 7884,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 26737,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 38154,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 57007,
+          "text": "\"from\": \"2003-08-04T16:13:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.md",
+          "line": 53,
+          "text": "- 2003-08-04T16:13:00+00:00 -> 2003-08-05T00:00:00+00:00 (466 min)"
+        }
+      ],
+      "search_scope": {
+        "roots": [
+          "docs",
+          "data/calendar",
+          "scripts",
+          "tests",
+          "qa",
+          "reports",
+          "data/"
+        ],
+        "extra_files": [
+          "market_sessions.py",
+          "README.md",
+          "docs/KAGGLE_REST_FLAT_UPLOAD.md"
+        ],
+        "suffixes": [
+          ".csv",
+          ".json",
+          ".log",
+          ".md",
+          ".py",
+          ".txt",
+          ".yaml",
+          ".yml"
+        ],
+        "files_scanned": 9615,
+        "files_with_calendar_text": 418,
+        "excluded_prefixes": [
+          "reports/xauusd_m1_correction_audit",
+          "data/output/xauusd_all"
+        ]
+      }
+    },
+    {
+      "window_start_utc": "2013-03-28 20:59:00+00:00",
+      "window_end_utc": "2013-03-31 00:00:00+00:00",
+      "business_days_inside": [
+        "2013-03-29"
+      ],
+      "computus_good_friday_for_year": "2013-03-29",
+      "business_day_equals_good_friday": true,
+      "evidence_found": true,
+      "decisive_hits": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13812,
+          "date_text": "\"from\": \"2013-03-28T20:59:00+00:00\",",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13815,
+          "date_text": "\"2013-03-29\",",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13819,
+          "date_text": "\"2013-03-29\"",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13823,
+          "date_text": "\"date\": \"2013-03-29\",",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 39485,
+          "date_text": "\"from\": \"2013-03-28T20:59:00+00:00\",",
+          "friday_line": 39497,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 39488,
+          "date_text": "\"2013-03-29\",",
+          "friday_line": 39497,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ],
+      "date_hits": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 13812,
+          "text": "\"from\": \"2013-03-28T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 13815,
+          "text": "\"2013-03-29\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 13819,
+          "text": "\"2013-03-29\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 13823,
+          "text": "\"date\": \"2013-03-29\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 39485,
+          "text": "\"from\": \"2013-03-28T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 39488,
+          "text": "\"2013-03-29\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 39492,
+          "text": "\"2013-03-29\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 39496,
+          "text": "\"date\": \"2013-03-29\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 13161,
+          "text": "\"last_present_utc\": \"2013-03-28T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 34534,
+          "text": "\"last_present_utc\": \"2013-03-28T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 9579,
+          "text": "\"from\": \"2013-03-28T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 26569,
+          "text": "\"from\": \"2013-03-28T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 17251,
+          "text": "\"from\": \"2013-03-28T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 17257,
+          "text": "\"2013-03-29\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 17262,
+          "text": "\"date\": \"2013-03-29\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 47424,
+          "text": "\"from\": \"2013-03-28T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 47430,
+          "text": "\"2013-03-29\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 47435,
+          "text": "\"date\": \"2013-03-29\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 17248,
+          "text": "\"from\": \"2013-03-28T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 17254,
+          "text": "\"2013-03-29\","
+        }
+      ],
+      "search_scope": {
+        "roots": [
+          "docs",
+          "data/calendar",
+          "scripts",
+          "tests",
+          "qa",
+          "reports",
+          "data/"
+        ],
+        "extra_files": [
+          "market_sessions.py",
+          "README.md",
+          "docs/KAGGLE_REST_FLAT_UPLOAD.md"
+        ],
+        "suffixes": [
+          ".csv",
+          ".json",
+          ".log",
+          ".md",
+          ".py",
+          ".txt",
+          ".yaml",
+          ".yml"
+        ],
+        "files_scanned": 9615,
+        "files_with_calendar_text": 418,
+        "excluded_prefixes": [
+          "reports/xauusd_m1_correction_audit",
+          "data/output/xauusd_all"
+        ]
+      }
+    },
+    {
+      "window_start_utc": "2014-04-17 20:59:00+00:00",
+      "window_end_utc": "2014-04-20 00:00:00+00:00",
+      "business_days_inside": [
+        "2014-04-18"
+      ],
+      "computus_good_friday_for_year": "2014-04-18",
+      "business_day_equals_good_friday": true,
+      "evidence_found": true,
+      "decisive_hits": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14737,
+          "date_text": "\"from\": \"2014-04-17T20:59:00+00:00\",",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14740,
+          "date_text": "\"2014-04-18\",",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14744,
+          "date_text": "\"2014-04-18\"",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14748,
+          "date_text": "\"date\": \"2014-04-18\",",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 40410,
+          "date_text": "\"from\": \"2014-04-17T20:59:00+00:00\",",
+          "friday_line": 40422,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 40413,
+          "date_text": "\"2014-04-18\",",
+          "friday_line": 40422,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ],
+      "date_hits": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 14737,
+          "text": "\"from\": \"2014-04-17T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 14740,
+          "text": "\"2014-04-18\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 14744,
+          "text": "\"2014-04-18\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 14748,
+          "text": "\"date\": \"2014-04-18\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 40410,
+          "text": "\"from\": \"2014-04-17T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 40413,
+          "text": "\"2014-04-18\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 40417,
+          "text": "\"2014-04-18\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 40421,
+          "text": "\"date\": \"2014-04-18\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 13788,
+          "text": "\"last_present_utc\": \"2014-04-17T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 35161,
+          "text": "\"last_present_utc\": \"2014-04-17T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 10160,
+          "text": "\"from\": \"2014-04-17T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 27150,
+          "text": "\"from\": \"2014-04-17T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 17944,
+          "text": "\"from\": \"2014-04-17T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 17950,
+          "text": "\"2014-04-18\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 17955,
+          "text": "\"date\": \"2014-04-18\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 48117,
+          "text": "\"from\": \"2014-04-17T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 48123,
+          "text": "\"2014-04-18\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 48128,
+          "text": "\"date\": \"2014-04-18\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 17941,
+          "text": "\"from\": \"2014-04-17T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 17947,
+          "text": "\"2014-04-18\","
+        }
+      ],
+      "search_scope": {
+        "roots": [
+          "docs",
+          "data/calendar",
+          "scripts",
+          "tests",
+          "qa",
+          "reports",
+          "data/"
+        ],
+        "extra_files": [
+          "market_sessions.py",
+          "README.md",
+          "docs/KAGGLE_REST_FLAT_UPLOAD.md"
+        ],
+        "suffixes": [
+          ".csv",
+          ".json",
+          ".log",
+          ".md",
+          ".py",
+          ".txt",
+          ".yaml",
+          ".yml"
+        ],
+        "files_scanned": 9615,
+        "files_with_calendar_text": 418,
+        "excluded_prefixes": [
+          "reports/xauusd_m1_correction_audit",
+          "data/output/xauusd_all"
+        ]
+      }
+    },
+    {
+      "window_start_utc": "2015-04-02 20:59:00+00:00",
+      "window_end_utc": "2015-04-05 00:00:00+00:00",
+      "business_days_inside": [
+        "2015-04-03"
+      ],
+      "computus_good_friday_for_year": "2015-04-03",
+      "business_day_equals_good_friday": true,
+      "evidence_found": true,
+      "decisive_hits": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15574,
+          "date_text": "\"from\": \"2015-04-02T20:59:00+00:00\",",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15577,
+          "date_text": "\"2015-04-03\",",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15581,
+          "date_text": "\"2015-04-03\"",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15585,
+          "date_text": "\"date\": \"2015-04-03\",",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 41247,
+          "date_text": "\"from\": \"2015-04-02T20:59:00+00:00\",",
+          "friday_line": 41259,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 41250,
+          "date_text": "\"2015-04-03\",",
+          "friday_line": 41259,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ],
+      "date_hits": [
+        {
+          "file": "data/calendar/us_high_impact_events_2003-05-01_2026-11-30.csv",
+          "line": 422,
+          "text": "NFP,Employment Situation (NFP),2015-03,2015-04-03T08:30:00-04:00,2015-04-03T12:30:00+00:00,https://blsmon1.bls.gov/schedule/2015/home.htm,https://blsmon1.bls.gov/schedule/2015/home.htm,c5dca19c642693bf8960534e28b4c7732dde3a1d9c3a8d3704e9a1c"
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 15574,
+          "text": "\"from\": \"2015-04-02T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 15577,
+          "text": "\"2015-04-03\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 15581,
+          "text": "\"2015-04-03\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 15585,
+          "text": "\"date\": \"2015-04-03\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 41247,
+          "text": "\"from\": \"2015-04-02T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 41250,
+          "text": "\"2015-04-03\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 41254,
+          "text": "\"2015-04-03\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 41258,
+          "text": "\"date\": \"2015-04-03\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 14360,
+          "text": "\"last_present_utc\": \"2015-04-02T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 35733,
+          "text": "\"last_present_utc\": \"2015-04-02T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 10684,
+          "text": "\"from\": \"2015-04-02T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 27674,
+          "text": "\"from\": \"2015-04-02T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 18571,
+          "text": "\"from\": \"2015-04-02T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 18577,
+          "text": "\"2015-04-03\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 18582,
+          "text": "\"date\": \"2015-04-03\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 48744,
+          "text": "\"from\": \"2015-04-02T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 48750,
+          "text": "\"2015-04-03\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 48755,
+          "text": "\"date\": \"2015-04-03\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 18568,
+          "text": "\"from\": \"2015-04-02T20:59:00+00:00\","
+        }
+      ],
+      "search_scope": {
+        "roots": [
+          "docs",
+          "data/calendar",
+          "scripts",
+          "tests",
+          "qa",
+          "reports",
+          "data/"
+        ],
+        "extra_files": [
+          "market_sessions.py",
+          "README.md",
+          "docs/KAGGLE_REST_FLAT_UPLOAD.md"
+        ],
+        "suffixes": [
+          ".csv",
+          ".json",
+          ".log",
+          ".md",
+          ".py",
+          ".txt",
+          ".yaml",
+          ".yml"
+        ],
+        "files_scanned": 9615,
+        "files_with_calendar_text": 418,
+        "excluded_prefixes": [
+          "reports/xauusd_m1_correction_audit",
+          "data/output/xauusd_all"
+        ]
+      }
+    },
+    {
+      "window_start_utc": "2016-03-24 20:59:00+00:00",
+      "window_end_utc": "2016-03-27 00:00:00+00:00",
+      "business_days_inside": [
+        "2016-03-25"
+      ],
+      "computus_good_friday_for_year": "2016-03-25",
+      "business_day_equals_good_friday": true,
+      "evidence_found": true,
+      "decisive_hits": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16428,
+          "date_text": "\"from\": \"2016-03-24T20:59:00+00:00\",",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16431,
+          "date_text": "\"2016-03-25\",",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16435,
+          "date_text": "\"2016-03-25\"",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16439,
+          "date_text": "\"date\": \"2016-03-25\",",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 42101,
+          "date_text": "\"from\": \"2016-03-24T20:59:00+00:00\",",
+          "friday_line": 42113,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 42104,
+          "date_text": "\"2016-03-25\",",
+          "friday_line": 42113,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ],
+      "date_hits": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 16428,
+          "text": "\"from\": \"2016-03-24T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 16431,
+          "text": "\"2016-03-25\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 16435,
+          "text": "\"2016-03-25\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 16439,
+          "text": "\"date\": \"2016-03-25\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 42101,
+          "text": "\"from\": \"2016-03-24T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 42104,
+          "text": "\"2016-03-25\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 42108,
+          "text": "\"2016-03-25\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 42112,
+          "text": "\"date\": \"2016-03-25\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 14932,
+          "text": "\"last_present_utc\": \"2016-03-24T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 36305,
+          "text": "\"last_present_utc\": \"2016-03-24T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 11207,
+          "text": "\"from\": \"2016-03-24T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 28197,
+          "text": "\"from\": \"2016-03-24T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 19211,
+          "text": "\"from\": \"2016-03-24T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 19217,
+          "text": "\"2016-03-25\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 19222,
+          "text": "\"date\": \"2016-03-25\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 49384,
+          "text": "\"from\": \"2016-03-24T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 49390,
+          "text": "\"2016-03-25\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 49395,
+          "text": "\"date\": \"2016-03-25\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 19208,
+          "text": "\"from\": \"2016-03-24T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit_raw.json",
+          "line": 19214,
+          "text": "\"2016-03-25\","
+        }
+      ],
+      "search_scope": {
+        "roots": [
+          "docs",
+          "data/calendar",
+          "scripts",
+          "tests",
+          "qa",
+          "reports",
+          "data/"
+        ],
+        "extra_files": [
+          "market_sessions.py",
+          "README.md",
+          "docs/KAGGLE_REST_FLAT_UPLOAD.md"
+        ],
+        "suffixes": [
+          ".csv",
+          ".json",
+          ".log",
+          ".md",
+          ".py",
+          ".txt",
+          ".yaml",
+          ".yml"
+        ],
+        "files_scanned": 9615,
+        "files_with_calendar_text": 418,
+        "excluded_prefixes": [
+          "reports/xauusd_m1_correction_audit",
+          "data/output/xauusd_all"
+        ]
+      }
+    },
+    {
+      "window_start_utc": "2017-04-13 20:59:00+00:00",
+      "window_end_utc": "2017-04-16 00:00:00+00:00",
+      "business_days_inside": [
+        "2017-04-14"
+      ],
+      "computus_good_friday_for_year": "2017-04-14",
+      "business_day_equals_good_friday": true,
+      "evidence_found": true,
+      "decisive_hits": [
+        {
+          "file": "qa/tests/test_market_sessions.py",
+          "date_line": 55,
+          "date_text": "pd.Timestamp(\"2017-04-14T21:00:00Z\"))",
+          "friday_line": 47,
+          "friday_text": "def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):"
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17318,
+          "date_text": "\"from\": \"2017-04-13T20:59:00+00:00\",",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17321,
+          "date_text": "\"2017-04-14\",",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17325,
+          "date_text": "\"2017-04-14\"",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17329,
+          "date_text": "\"date\": \"2017-04-14\",",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 42991,
+          "date_text": "\"from\": \"2017-04-13T20:59:00+00:00\",",
+          "friday_line": 43003,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ],
+      "date_hits": [
+        {
+          "file": "data/calendar/us_high_impact_events_2003-05-01_2026-11-30.csv",
+          "line": 502,
+          "text": "CPI,Consumer Price Index,2017-03,2017-04-14T08:30:00-04:00,2017-04-14T12:30:00+00:00,https://blsmon1.bls.gov/schedule/2017/home.htm,https://blsmon1.bls.gov/schedule/2017/home.htm,f137df2027d157c3cad041fff2b341fb52c140ef0297713b90436fa0dfec5"
+        },
+        {
+          "file": "qa/tests/test_market_sessions.py",
+          "line": 55,
+          "text": "pd.Timestamp(\"2017-04-14T21:00:00Z\"))"
+        },
+        {
+          "file": "reports/data_quality/monthly_qc_2016-12_2026-11.json",
+          "line": 238,
+          "text": "\"from\": \"2017-04-13T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/monthly_qc_2016-12_2026-11.json",
+          "line": 279,
+          "text": "\"from\": \"2017-04-13T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 17318,
+          "text": "\"from\": \"2017-04-13T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 17321,
+          "text": "\"2017-04-14\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 17325,
+          "text": "\"2017-04-14\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 17329,
+          "text": "\"date\": \"2017-04-14\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 42991,
+          "text": "\"from\": \"2017-04-13T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 42994,
+          "text": "\"2017-04-14\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 42998,
+          "text": "\"2017-04-14\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "line": 43002,
+          "text": "\"date\": \"2017-04-14\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 15537,
+          "text": "\"last_present_utc\": \"2017-04-13T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_m1_calendar_evidence.json",
+          "line": 36910,
+          "text": "\"last_present_utc\": \"2017-04-13T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/data_quality/xauusd_ten_year_initial_audit.md",
+          "line": 16,
+          "text": "| 2017-04 | 1,380 expected-session minutes were absent from 2017-04-13 22:00 UTC through 2017-04-14 20:59 UTC; this is the Good Friday bullion closure. Two additional minute timestamps were also in that closed interval. | Calendar fix added"
+        },
+        {
+          "file": "reports/execution/xauusd_ten_year_plan.json",
+          "line": 82,
+          "text": "\"validation_status\": \"PARTIAL EVIDENCE: Good Friday bullion closure 2017-04-13 22:00 to 2017-04-14 20:59 UTC. Calendar fix applied.\","
+        },
+        {
+          "file": "reports/execution/xauusd_ten_year_plan.json",
+          "line": 85,
+          "text": "\"audit_note\": \"Good Friday bullion closure 2017-04-13 22:00 to 2017-04-14 20:59 UTC. Calendar fix applied.\""
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 11748,
+          "text": "\"from\": \"2017-04-13T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_gap_classification.json",
+          "line": 28738,
+          "text": "\"from\": \"2017-04-13T20:59:00+00:00\","
+        },
+        {
+          "file": "reports/full_audit/xauusd_m1_full_audit.json",
+          "line": 19867,
+          "text": "\"from\": \"2017-04-13T20:59:00+00:00\","
+        }
+      ],
+      "search_scope": {
+        "roots": [
+          "docs",
+          "data/calendar",
+          "scripts",
+          "tests",
+          "qa",
+          "reports",
+          "data/"
+        ],
+        "extra_files": [
+          "market_sessions.py",
+          "README.md",
+          "docs/KAGGLE_REST_FLAT_UPLOAD.md"
+        ],
+        "suffixes": [
+          ".csv",
+          ".json",
+          ".log",
+          ".md",
+          ".py",
+          ".txt",
+          ".yaml",
+          ".yml"
+        ],
+        "files_scanned": 9615,
+        "files_with_calendar_text": 418,
+        "excluded_prefixes": [
+          "reports/xauusd_m1_correction_audit",
+          "data/output/xauusd_all"
+        ]
+      }
+    }
+  ],
+  "reclassified_gaps": [
+    {
+      "month": "2013-03",
+      "side": "BID",
+      "after_ts": "2013-03-28 20:59:00+00:00",
+      "before_ts": "2013-03-31 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13812,
+          "date_text": "\"from\": \"2013-03-28T20:59:00+00:00\",",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13815,
+          "date_text": "\"2013-03-29\",",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13819,
+          "date_text": "\"2013-03-29\"",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13823,
+          "date_text": "\"date\": \"2013-03-29\",",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 39485,
+          "date_text": "\"from\": \"2013-03-28T20:59:00+00:00\",",
+          "friday_line": 39497,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 39488,
+          "date_text": "\"2013-03-29\",",
+          "friday_line": 39497,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    },
+    {
+      "month": "2013-03",
+      "side": "ASK",
+      "after_ts": "2013-03-28 20:59:00+00:00",
+      "before_ts": "2013-03-31 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13812,
+          "date_text": "\"from\": \"2013-03-28T20:59:00+00:00\",",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13815,
+          "date_text": "\"2013-03-29\",",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13819,
+          "date_text": "\"2013-03-29\"",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 13823,
+          "date_text": "\"date\": \"2013-03-29\",",
+          "friday_line": 13824,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 39485,
+          "date_text": "\"from\": \"2013-03-28T20:59:00+00:00\",",
+          "friday_line": 39497,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 39488,
+          "date_text": "\"2013-03-29\",",
+          "friday_line": 39497,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    },
+    {
+      "month": "2014-04",
+      "side": "BID",
+      "after_ts": "2014-04-17 20:59:00+00:00",
+      "before_ts": "2014-04-20 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14737,
+          "date_text": "\"from\": \"2014-04-17T20:59:00+00:00\",",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14740,
+          "date_text": "\"2014-04-18\",",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14744,
+          "date_text": "\"2014-04-18\"",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14748,
+          "date_text": "\"date\": \"2014-04-18\",",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 40410,
+          "date_text": "\"from\": \"2014-04-17T20:59:00+00:00\",",
+          "friday_line": 40422,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 40413,
+          "date_text": "\"2014-04-18\",",
+          "friday_line": 40422,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    },
+    {
+      "month": "2014-04",
+      "side": "ASK",
+      "after_ts": "2014-04-17 20:59:00+00:00",
+      "before_ts": "2014-04-20 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14737,
+          "date_text": "\"from\": \"2014-04-17T20:59:00+00:00\",",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14740,
+          "date_text": "\"2014-04-18\",",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14744,
+          "date_text": "\"2014-04-18\"",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 14748,
+          "date_text": "\"date\": \"2014-04-18\",",
+          "friday_line": 14749,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 40410,
+          "date_text": "\"from\": \"2014-04-17T20:59:00+00:00\",",
+          "friday_line": 40422,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 40413,
+          "date_text": "\"2014-04-18\",",
+          "friday_line": 40422,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    },
+    {
+      "month": "2015-04",
+      "side": "BID",
+      "after_ts": "2015-04-02 20:59:00+00:00",
+      "before_ts": "2015-04-05 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15574,
+          "date_text": "\"from\": \"2015-04-02T20:59:00+00:00\",",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15577,
+          "date_text": "\"2015-04-03\",",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15581,
+          "date_text": "\"2015-04-03\"",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15585,
+          "date_text": "\"date\": \"2015-04-03\",",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 41247,
+          "date_text": "\"from\": \"2015-04-02T20:59:00+00:00\",",
+          "friday_line": 41259,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 41250,
+          "date_text": "\"2015-04-03\",",
+          "friday_line": 41259,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    },
+    {
+      "month": "2015-04",
+      "side": "ASK",
+      "after_ts": "2015-04-02 20:59:00+00:00",
+      "before_ts": "2015-04-05 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15574,
+          "date_text": "\"from\": \"2015-04-02T20:59:00+00:00\",",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15577,
+          "date_text": "\"2015-04-03\",",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15581,
+          "date_text": "\"2015-04-03\"",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 15585,
+          "date_text": "\"date\": \"2015-04-03\",",
+          "friday_line": 15586,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 41247,
+          "date_text": "\"from\": \"2015-04-02T20:59:00+00:00\",",
+          "friday_line": 41259,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 41250,
+          "date_text": "\"2015-04-03\",",
+          "friday_line": 41259,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    },
+    {
+      "month": "2016-03",
+      "side": "BID",
+      "after_ts": "2016-03-24 20:59:00+00:00",
+      "before_ts": "2016-03-27 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16428,
+          "date_text": "\"from\": \"2016-03-24T20:59:00+00:00\",",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16431,
+          "date_text": "\"2016-03-25\",",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16435,
+          "date_text": "\"2016-03-25\"",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16439,
+          "date_text": "\"date\": \"2016-03-25\",",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 42101,
+          "date_text": "\"from\": \"2016-03-24T20:59:00+00:00\",",
+          "friday_line": 42113,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 42104,
+          "date_text": "\"2016-03-25\",",
+          "friday_line": 42113,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    },
+    {
+      "month": "2016-03",
+      "side": "ASK",
+      "after_ts": "2016-03-24 20:59:00+00:00",
+      "before_ts": "2016-03-27 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16428,
+          "date_text": "\"from\": \"2016-03-24T20:59:00+00:00\",",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16431,
+          "date_text": "\"2016-03-25\",",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16435,
+          "date_text": "\"2016-03-25\"",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 16439,
+          "date_text": "\"date\": \"2016-03-25\",",
+          "friday_line": 16440,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 42101,
+          "date_text": "\"from\": \"2016-03-24T20:59:00+00:00\",",
+          "friday_line": 42113,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 42104,
+          "date_text": "\"2016-03-25\",",
+          "friday_line": 42113,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    },
+    {
+      "month": "2017-04",
+      "side": "BID",
+      "after_ts": "2017-04-13 20:59:00+00:00",
+      "before_ts": "2017-04-16 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "qa/tests/test_market_sessions.py",
+          "date_line": 55,
+          "date_text": "pd.Timestamp(\"2017-04-14T21:00:00Z\"))",
+          "friday_line": 47,
+          "friday_text": "def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):"
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17318,
+          "date_text": "\"from\": \"2017-04-13T20:59:00+00:00\",",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17321,
+          "date_text": "\"2017-04-14\",",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17325,
+          "date_text": "\"2017-04-14\"",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17329,
+          "date_text": "\"date\": \"2017-04-14\",",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 42991,
+          "date_text": "\"from\": \"2017-04-13T20:59:00+00:00\",",
+          "friday_line": 43003,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    },
+    {
+      "month": "2017-04",
+      "side": "ASK",
+      "after_ts": "2017-04-13 20:59:00+00:00",
+      "before_ts": "2017-04-16 00:00:00+00:00",
+      "classification": "documented_good_friday_closure",
+      "citations": [
+        {
+          "file": "qa/tests/test_market_sessions.py",
+          "date_line": 55,
+          "date_text": "pd.Timestamp(\"2017-04-14T21:00:00Z\"))",
+          "friday_line": 47,
+          "friday_text": "def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):"
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17318,
+          "date_text": "\"from\": \"2017-04-13T20:59:00+00:00\",",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17321,
+          "date_text": "\"2017-04-14\",",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17325,
+          "date_text": "\"2017-04-14\"",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 17329,
+          "date_text": "\"date\": \"2017-04-14\",",
+          "friday_line": 17330,
+          "friday_text": "\"name\": \"Good Friday\""
+        },
+        {
+          "file": "reports/data_quality/xauusd_flat_m1_gap_reconciliation.json",
+          "date_line": 42991,
+          "date_text": "\"from\": \"2017-04-13T20:59:00+00:00\",",
+          "friday_line": 43003,
+          "friday_text": "\"name\": \"Good Friday\""
+        }
+      ]
+    }
+  ]
+}

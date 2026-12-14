@@ -1,0 +1,69 @@
+{
+  "month": "2026-12",
+  "status": "FAIL",
+  "label": "PARTIAL",
+  "note": "Incomplete month - data up to last closed candle UTC",
+  "bid_rows": 12581,
+  "bid_first_utc": "2026-12-01 00:00:00+00:00",
+  "bid_last_utc": "2026-12-10 19:45:00+00:00",
+  "bid_sha256": "78260e50f409930113d6501f57a7345c2fee7e2f11788b8790a1a004cc250541",
+  "ask_rows": 12586,
+  "ask_first_utc": "2026-12-01 00:00:00+00:00",
+  "ask_last_utc": "2026-12-10 19:46:00+00:00",
+  "ask_sha256": "c56cd6705d1a4fa531b0933246925470cc42efb72968e4bf11f7d35a5b68beef",
+  "bid_only_timestamps": 0,
+  "ask_only_timestamps": 5,
+  "extra_ask_timestamps": [
+    "2026-12-03 23:59:00+00:00",
+    "2026-12-06 23:59:00+00:00",
+    "2026-12-07 23:59:00+00:00",
+    "2026-12-09 23:59:00+00:00",
+    "2026-12-10 19:46:00+00:00"
+  ],
+  "extra_ask_details": [
+    {
+      "timestamp": "2026-12-03 23:59:00+00:00",
+      "open": 3728.5,
+      "high": 3729.01,
+      "low": 3728.025,
+      "close": 3728.635,
+      "volume": 0.02133
+    },
+    {
+      "timestamp": "2026-12-06 23:59:00+00:00",
+      "open": 3810.809,
+      "high": 3812.075,
+      "low": 3809.985,
+      "close": 3810.12,
+      "volume": 0.05111
+    },
+    {
+      "timestamp": "2026-12-07 23:59:00+00:00",
+      "open": 3778.835,
+      "high": 3779.33,
+      "low": 3778.205,
+      "close": 3778.325,
+      "volume": 0.03252
+    },
+    {
+      "timestamp": "2026-12-09 23:59:00+00:00",
+      "open": 3825.652,
+      "high": 3826.655,
+      "low": 3823.642,
+      "close": 3823.752,
+      "volume": 0.04212
+    },
+    {
+      "timestamp": "2026-12-10 19:46:00+00:00",
+      "open": 3703.651,
+      "high": 3704.295,
+      "low": 3702.202,
+      "close": 3702.202,
+      "volume": 0.07917
+    }
+  ],
+  "bundle": "xauusd-2026-12.tar.gz",
+  "bundle_sha256": "260d3f79abb5c4227dfb9d88442fa70dad4070d1b94a26a9688e4183578734fd",
+  "bundle_size": 373691,
+  "qc_timestamp": "2026-12-10T20:17:13.472535+00:00"
+}

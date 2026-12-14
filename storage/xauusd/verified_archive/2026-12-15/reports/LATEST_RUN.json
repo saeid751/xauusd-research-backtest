@@ -1,0 +1,7 @@
+{
+  "latest_run_id": "20261214T213756Z",
+  "run_output_directory": "reports/xauusd_m1_correction_audit/run_20261214T213756Z",
+  "report": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/FINAL_REPORT.md",
+  "artifacts_manifest": "reports/xauusd_m1_correction_audit/run_20261214T213756Z/artifacts_manifest.json",
+  "note": "files directly in reports/xauusd_m1_correction_audit/ are older runs; use the run directory above"
+}
