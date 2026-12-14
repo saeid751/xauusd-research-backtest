@@ -425,6 +425,34 @@ class NewDownloadSessionCoverageTests(unittest.TestCase):
         self.assertGreaterEqual(result["coverage_ratio"], module.MIN_NEW_DOWNLOAD_SESSION_COVERAGE)
         self.assertGreater(result["longest_missing_run_minutes"], module.MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES)
 
+class RawCsvMinuteAlignmentTests(unittest.TestCase):
+    def _write_csv(self, path: Path, second: int):
+        timestamps = pd.date_range(
+            "2025-01-01T00:00:00Z", periods=10000, freq="min"
+        ) + pd.Timedelta(seconds=second)
+        frame = pd.DataFrame({
+            "timestamp": timestamps.asi8 // 1_000_000,
+            "open": 1.0, "high": 2.0, "low": 0.5, "close": 1.5,
+            "volume": 1.0,
+        })
+        frame.to_csv(path, index=False)
+
+    def test_minute_aligned_m1_timestamps_are_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
+            self._write_csv(path, 0)
+            valid, detail = module.validate_csv_file(path, min_rows=10000)
+            self.assertTrue(valid, detail)
+
+    def test_second_offset_m1_timestamps_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
+            self._write_csv(path, 30)
+            valid, detail = module.validate_csv_file(path, min_rows=10000)
+            self.assertFalse(valid)
+            self.assertIn("minute-aligned", detail)
+
+
 class GapReportTests(unittest.TestCase):
     def report(self, start, end):
         index = pd.DatetimeIndex([pd.Timestamp(start), pd.Timestamp(end)])
