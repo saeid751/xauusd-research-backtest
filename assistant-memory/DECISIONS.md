@@ -1,0 +1,39 @@
+# Durable Decisions and Reusable Lessons
+
+## Global
+- GitHub is the durable, version-controlled memory and evidence index. It is not automatic model memory; every new task must explicitly read the protocol and startup checklist when repository access exists.
+- Verify live state before acting. A stored note is not proof of current state.
+- Keep raw datasets immutable and in canonical data storage. Store compact reports, manifests, hashes, code references, and source links in this memory directory.
+- Separate verified facts, user-reported context, hypotheses, analysis, and recommendations.
+- Work on feature branches. No merge into `main` without explicit approval.
+- Do not perform large/costly downloads, paid services, destructive actions, or raw-data overwrites without explicit approval.
+
+## Market priority and reporting
+- Current market priority: XAUUSD; Iran equities pipeline completion; crypto after Iran equities is operational.
+- Daily report has two parts: (1) same-day market/symbol opportunities for gold, Iran equities, and crypto; (2) empirical profitable-setup project progress/results/next actions for each market.
+- Report NO TRADE when evidence is insufficient. Never invent entry/SL/TP or assert profitability without reproducible tests.
+
+## Research methodology
+- Use a shared acquisition → normalization → quality → research → backtest framework with market-specific adapters.
+- Keep instrument identity, venue/feed, timezone, fees, spread, slippage, funding, corporate actions, and market microstructure explicit.
+- Preserve raw source data. Never fill missing prices or synthesize candles to hide gaps.
+- A successful download or non-empty file does not prove completeness. Require inventory, coverage, row/key reconciliation, duplicate and gap analysis, hashes, manifest, and independent read-back.
+- Avoid repeated trial downloads after a method/schema is validated; use resumable extraction with checkpoints.
+- Use baseline strategies before complex ICT/price-action variants; predeclare rules and splits; control multiple testing and overfitting; require cost-aware OOS evidence.
+- Negative and inconclusive results must be retained, not overwritten.
+
+## XAUUSD-specific
+- Instrument: XAUUSD, not XAUUSDT.
+- User broker: LiteFinance MT5. Dukascopy feed is a distinct OTC source.
+- M1 Bid and Ask remain separate; UTC is canonical. M5/M15/H1/H4/D1/W1 derivations require documented aggregation and validation.
+- Do not infer broker spread from Dukascopy spread statistics.
+- Refer to `docs/DATA_POLICY.md` for current canonical data and no-redownload rules.
+
+## Iran equities
+- Build historical universe carefully; account for delisted symbols for survivorship-bias control where data permits.
+- Model corporate actions, price limits, trading halts, liquidity, fees, and market-specific execution constraints before evaluating strategies.
+- Do not start formal profitability claims before data integrity and universe coverage are verified.
+
+## Crypto
+- Explicitly identify exchange, spot/perpetual instrument, quote currency, symbol mapping, listing/delisting dates, fees, funding, and slippage.
+- Do not combine venue feeds or treat spot prices as perpetual execution prices.
