@@ -144,7 +144,10 @@
       {
         "label": "US 100 Tech / Nasdaq 100 index CFD",
         "instrument": "usatechidxusd",
-        "m1_earliest": "2011-09-18"
+        "m1_earliest": "2011-09-19T13:30:00Z",
+        "h1_earliest": "2011-09-18T21:00:00Z",
+        "d1_earliest": "1990-11-07",
+        "source_reference": "https://www.dukascopy-node.app/instrument/usatechidxusd"
       },
       {
         "label": "EUR/USD",
