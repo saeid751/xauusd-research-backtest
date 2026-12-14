@@ -118,9 +118,26 @@ class KaggleRestClient:
         key = os.environ.get("KAGGLE_KEY") or os.environ.get("KAGGLE_API_TOKEN") or ""
         return cls(username, key)
 
-    def _api_post(self, service: str, method: str, payload: dict) -> dict:
+    def clone(self) -> "KaggleRestClient":
+        """Return a client with its own sessions, for use in one worker thread."""
+        return KaggleRestClient(
+            self.username, self.key, api_base=self.api_base,
+            web_api_base=self.web_api_base, timeout=self.timeout,
+        )
+
+    def _api_post(self, service: str, method: str, payload: dict, attempts: int = 8) -> dict:
         url = f"{self.api_base}/{service}/{method}"
-        response = self.session.post(url, json=payload, timeout=self.timeout)
+        # Kaggle answers StartBlobUpload with an HTML 404 when the token is
+        # throttled. The same call succeeds again after a pause, so retry.
+        delay = 5
+        response = None
+        for attempt in range(attempts):
+            response = self.session.post(url, json=payload, timeout=self.timeout)
+            if response.status_code in (404, 429, 500, 502, 503, 504) and attempt < attempts - 1:
+                time.sleep(delay)
+                delay = min(delay * 2, 60)
+                continue
+            break
         response.raise_for_status()
         result = response.json()
         if not isinstance(result, dict):
@@ -315,6 +332,8 @@ def transfer_directory(
     client: KaggleRestClient | None = None,
     wait_timeout: int = 1800,
     poll_interval: int = 20,
+    workers: int = 1,
+    upload_workers: int = 1,
 ) -> dict:
     inventory = inventory_flat_directory(source_dir)
     client = client or KaggleRestClient.from_environment()
@@ -336,12 +355,29 @@ def transfer_directory(
     tokens: list[str] = []
     uploaded: list[str] = []
     if upload:
-        for item in inventory:
+        def send(item: dict, worker_client: KaggleRestClient) -> tuple[str, str]:
             remote_name = remote_names[item["name"]]
             upload_name = f"{prefix}/{remote_name}" if prefix else remote_name
-            token = client.upload_path(Path(item["path"]), upload_name)
-            tokens.append(token)
-            uploaded.append(remote_name)
+            return worker_client.upload_path(Path(item["path"]), upload_name), remote_name
+
+        if upload_workers > 1:
+            from concurrent.futures import ThreadPoolExecutor
+
+            pool = [client] + [client.clone() for _ in range(upload_workers - 1)]
+            with ThreadPoolExecutor(max_workers=upload_workers) as executor:
+                futures = [
+                    executor.submit(send, item, pool[index % upload_workers])
+                    for index, item in enumerate(inventory)
+                ]
+                for future in futures:
+                    token, remote_name = future.result()
+                    tokens.append(token)
+                    uploaded.append(remote_name)
+        else:
+            for item in inventory:
+                token, remote_name = send(item, client)
+                tokens.append(token)
+                uploaded.append(remote_name)
 
         manifest_upload_name = f"{prefix}/{manifest_name}" if prefix else manifest_name
         token = client.upload_bytes(manifest_bytes, manifest_upload_name)
@@ -363,12 +399,29 @@ def transfer_directory(
 
     hashes_verified = 0
     if verify_remote_hashes:
-        for item in inventory:
+        def check(item: dict, worker_client: KaggleRestClient) -> str:
             remote_name = remote_names[item["name"]]
-            actual = client.remote_sha256(dataset_ref, remote_name)
+            actual = worker_client.remote_sha256(dataset_ref, remote_name)
             if actual != item["sha256"]:
                 raise RuntimeError(f"remote SHA-256 mismatch: {remote_name}")
-            hashes_verified += 1
+            return remote_name
+
+        if workers > 1:
+            from concurrent.futures import ThreadPoolExecutor
+
+            pool = [client] + [client.clone() for _ in range(workers - 1)]
+            with ThreadPoolExecutor(max_workers=workers) as executor:
+                futures = [
+                    executor.submit(check, item, pool[index % workers])
+                    for index, item in enumerate(inventory)
+                ]
+                for future in futures:
+                    future.result()
+                    hashes_verified += 1
+        else:
+            for item in inventory:
+                check(item, client)
+                hashes_verified += 1
         actual_manifest_hash = client.remote_sha256(dataset_ref, manifest_name)
         if actual_manifest_hash != manifest_hash:
             raise RuntimeError("remote transfer manifest SHA-256 mismatch")
@@ -405,6 +458,8 @@ def main() -> int:
     parser.add_argument("--skip-remote-hash", action="store_true")
     parser.add_argument("--execute", action="store_true", help="actually upload and publish a Kaggle dataset version")
     parser.add_argument("--verify-only", action="store_true", help="verify existing remote files; no upload or new version")
+    parser.add_argument("--workers", type=int, default=1, help="parallel download workers for the read-back check (default 1)")
+    parser.add_argument("--upload-workers", type=int, default=1, help="parallel upload workers (default 1; Kaggle returned 404 with 6)")
     parser.add_argument("--report", type=Path, default=Path("reports/storage/xauusd_kaggle_transfer_report.json"))
     args = parser.parse_args()
 
@@ -428,6 +483,8 @@ def main() -> int:
         version_notes=args.version_notes,
         verify_remote_hashes=not args.skip_remote_hash,
         upload=not args.verify_only,
+        workers=max(1, args.workers),
+        upload_workers=max(1, args.upload_workers),
     )
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
