@@ -59,13 +59,25 @@ class GoldSessionCalendarTests(unittest.TestCase):
         self.assertIsNone(is_expected_regular_closure(start, end))
         self.assertFalse(is_documented_closed_minute(pd.Timestamp("2005-05-07T12:00:00Z")))
 
-    def test_good_friday_without_dated_provider_entry_is_not_assumed_closed(self):
+    def test_good_friday_2014_dated_provider_entry_is_applied(self):
         start = datetime.fromisoformat("2014-04-17T21:59:00+00:00")
         end = datetime.fromisoformat("2014-04-20T22:01:00+00:00")
-        self.assertIsNone(is_expected_regular_closure(start, end))
+        self.assertEqual(
+            is_expected_regular_closure(start, end),
+            "dukascopy-xauusd-good-friday-2014",
+        )
         expected = session_open_minute_series(
             pd.Timestamp("2014-04-17T21:00:00Z"),
             pd.Timestamp("2014-04-18T21:00:00Z"))
+        self.assertEqual(int(expected.sum()), 0)
+
+    def test_good_friday_without_dated_provider_entry_is_not_assumed_closed(self):
+        start = datetime.fromisoformat("2027-03-25T21:59:00+00:00")
+        end = datetime.fromisoformat("2027-03-28T22:01:00+00:00")
+        self.assertIsNone(is_expected_regular_closure(start, end))
+        expected = session_open_minute_series(
+            pd.Timestamp("2027-03-25T21:00:00Z"),
+            pd.Timestamp("2027-03-26T21:00:00Z"))
         self.assertEqual(int(expected.sum()), 1380)
 
     def test_dated_good_friday_2017_session_is_closed(self):
