@@ -108,6 +108,8 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
         ts = pd.to_datetime(raw_ts, unit="ms", utc=True, errors="coerce")
         if ts.isna().any():
             return False, "timestamp cannot be parsed as Unix milliseconds"
+        if (ts != ts.floor("min")).any():
+            return False, "timestamps are not minute-aligned"
         if not ts.is_monotonic_increasing:
             return False, "timestamps are not strictly ordered"
         if ts.duplicated().any():
