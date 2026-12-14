@@ -109,6 +109,9 @@ These are Dukascopy index/CFD instruments, not CME YM/NQ futures. If futures are
 Primary candidate: Binance Public Data archive.
 - Spot monthly/daily Klines and USD-M Futures Klines are separate paths and separate markets.
 - Archive files have adjacent `.CHECKSUM` files.
+- Official Vision Dataset Terms v1.0 (2026-08-26) state that data are free of charge under CC BY-NC-SA 4.0 for permitted non-commercial uses, including purely personal non-production historical backtesting. Live proprietary execution, compensated signal distribution, and commercial products are excluded; derivatives redistributed must retain attribution and the same license. Keep raw data private unless redistribution rights are explicitly reviewed.
+- Binance may retroactively update archive files; record collection date, original sidecar checksum, local SHA-256, and source URL.
+- The current Spot/Futures helper script is documented for currently running symbols, not as a complete delisted-symbol inventory. A proposed public S3 listing host appears in community material, but official support is unconfirmed; do not make a completeness claim until the listing method and terms are confirmed.
 - Spot Kline timestamps are microseconds from 2025-01-01; USD-M Futures timestamps are milliseconds in the documented format.
 - Daily archives are published the next day; monthly archives on the first Monday of the month.
 - Do not use current `exchangeInfo` alone to define the historical universe. Discover archived symbol directories and reconcile listing/delisting evidence.
