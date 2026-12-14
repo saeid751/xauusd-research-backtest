@@ -1,0 +1,41 @@
+{
+  "generated_utc": "2026-12-14T21:10:20.873876+00:00",
+  "scope": "five daily M1 files; BTC/ETH Spot and USD-M Futures; Spot timestamp boundary check",
+  "status": "PILOT_BLOCKED",
+  "raw_downloads": 0,
+  "expected_downloads": 5,
+  "errors": [
+    {
+      "market": "spot",
+      "symbol": "BTCUSDT",
+      "date_utc": "2024-12-31",
+      "error": "OSError: [Errno 95] Operation not supported: 'raw/.staging/BTCUSDT-1m-2024-12-31.zip.spot.BTCUSDT.part' -> 'raw/binance/spot/BTCUSDT/1m/BTCUSDT-1m-2024-12-31.zip'"
+    },
+    {
+      "market": "spot",
+      "symbol": "BTCUSDT",
+      "date_utc": "2025-01-01",
+      "error": "OSError: [Errno 95] Operation not supported: 'raw/.staging/BTCUSDT-1m-2025-01-01.zip.spot.BTCUSDT.part' -> 'raw/binance/spot/BTCUSDT/1m/BTCUSDT-1m-2025-01-01.zip'"
+    },
+    {
+      "market": "spot",
+      "symbol": "ETHUSDT",
+      "date_utc": "2025-01-01",
+      "error": "OSError: [Errno 95] Operation not supported: 'raw/.staging/ETHUSDT-1m-2025-01-01.zip.spot.ETHUSDT.part' -> 'raw/binance/spot/ETHUSDT/1m/ETHUSDT-1m-2025-01-01.zip'"
+    },
+    {
+      "market": "um_futures",
+      "symbol": "BTCUSDT",
+      "date_utc": "2025-01-01",
+      "error": "OSError: [Errno 95] Operation not supported: 'raw/.staging/BTCUSDT-1m-2025-01-01.zip.um_futures.BTCUSDT.part' -> 'raw/binance/um_futures/BTCUSDT/1m/BTCUSDT-1m-2025-01-01.zip'"
+    },
+    {
+      "market": "um_futures",
+      "symbol": "ETHUSDT",
+      "date_utc": "2025-01-01",
+      "error": "OSError: [Errno 95] Operation not supported: 'raw/.staging/ETHUSDT-1m-2025-01-01.zip.um_futures.ETHUSDT.part' -> 'raw/binance/um_futures/ETHUSDT/1m/ETHUSDT-1m-2025-01-01.zip'"
+    }
+  ],
+  "files": [],
+  "no_fill_or_forward_fill": true
+}
