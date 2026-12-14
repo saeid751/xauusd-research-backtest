@@ -28,6 +28,16 @@
 - Excluded/delisted symbols should not be included by default unless needed for survivorship-bias control and historical universe reconstruction; clarify their purpose in the research design.
 - Do not claim extraction is complete until coverage, symbol counts, duplicates, gaps, hashes, persistence, and independent read-back pass.
 
+### Latest Iran equities extraction audit — 2026-12-14 (Deepnote live read)
+- Project: `Iran Market Data Extraction QA` (`41581996-4632-45cc-9a41-3b63755ce5a4`); notebook `8df8bb50232848ac9011ce2a0b6a5e9b`.
+- Source feasibility: TSETMC CDN daily market-wide endpoint `/api/ClosingPrice/GetInstrmentsHistoryInDay/YYYYMMDD` works. Earlier single-symbol endpoint `/api/ClosingPrice/GetClosingPriceDailyList/{InsCode}/0` returned 4,701 فولاد rows from 2007-03-11 to 2026-12-13. Five-symbol tests returned valid HTTP 200/JSON; فولاد client QA passed.
+- Instrument master candidate inventory: 3,530 rows/unique IDs in the discovery stage; 1,358 candidates were classified as بورس/فرابورس/پایه. This is a preliminary candidate universe, not yet a historically validated active-symbol universe.
+- Full market-wide daily archive run was launched for 2003-01-01 through 2026-12-13. The run planned 7,492 candidate sessions and reported 6 already checkpointed. Its latest saved output reached progress marker 1,175/7,492 (about 15.7%) before the run status became `stopped`; it was not complete. Current Deepnote project inventory: 1,199 raw daily JSON.GZ files (10,800,544 bytes), manifest 831,752 bytes, log `reports/tsetmc_full_extraction_v3.log` 865,965 bytes.
+- The project status file explicitly says `INCOMPLETE`; `data/derived/tsetmc_instrument_master.jsonl` is only a two-session probe (2026-12-12 and 2026-12-13), not the historical universe. The extractor is designed to rebuild the master only after the entire date range finishes with zero failed dates.
+- Deepnote run `e6f1f525-bf0a-4bb7-abd2-bb4a8e3cfc67` ended `stopped`, with error indicating execution was aborted (kernel interruption/restart). A scheduled continuation check is recorded for 19:30 Asia/Tehran; inspect that run and resume from the verified manifest checkpoint, never start a duplicate or overwrite raw files.
+- Raw daily files and manifest currently reside in Deepnote project storage, not in the GitHub repository or a final canonical archive. No Parquet/DuckDB normalized symbol histories, independent complete archive QA, corporate-action adjusted series, or backtest results are verified yet.
+- Conclusion: source and extraction method are proven; bulk extraction is underway but incomplete; no setup profitability conclusion is possible yet.
+
 ## Crypto
 - Priority is after Iran equities pipeline is operational.
 - Status: **NOT_STARTED / source feasibility not yet verified in this snapshot**.
