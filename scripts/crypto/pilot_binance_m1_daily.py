@@ -14,6 +14,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 import requests
 
 BASE = "https://data.binance.vision"
@@ -45,13 +46,91 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+MARKET_PATHS = {
+    "spot": "spot",
+    "um_futures": "futures/um",
+    "cm_futures": "futures/cm",
+}
+PILOT_SUPPORTED_MARKETS = {"spot", "um_futures"}
+
 def source_path(market: str, symbol: str, day: date) -> str:
-    market_root = "spot" if market == "spot" else "futures/um"
+    if market not in MARKET_PATHS:
+        raise ValueError(f"Unsupported Binance market type: {market}")
+    market_root = MARKET_PATHS[market]
     name = f"{symbol}-1m-{day.isoformat()}.zip"
     return f"data/{market_root}/daily/klines/{symbol}/1m/{name}"
 
 
+def validate_kline_frame(df: pd.DataFrame, market: str, day: date, rel: str):
+    """Validate normalized Binance 1m kline fields before declaring a file valid."""
+    if market not in PILOT_SUPPORTED_MARKETS:
+        raise NotImplementedError(
+            f"{market} is not in the validated pilot; COIN-M requires its own field schema"
+        )
+    df = df.copy()
+    for col in COLUMNS:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    if df.empty or df.isna().any().any():
+        raise ValueError(f"Null, non-numeric, or empty kline data in {rel}")
+    if not np.isfinite(df[COLUMNS].to_numpy(dtype="float64")).all():
+        raise ValueError(f"Non-finite numeric values in {rel}")
+    for col in ("open_time", "close_time", "number_of_trades"):
+        if (df[col] % 1 != 0).any():
+            raise ValueError(f"Non-integer {col} values in {rel}")
+
+    unit = "us" if market == "spot" and day >= date(2025, 1, 1) else "ms"
+    ts = pd.to_datetime(df["open_time"], unit=unit, utc=True, errors="coerce")
+    if ts.isna().any():
+        raise ValueError(f"Unparseable open_time in {rel}")
+    if not ts.is_monotonic_increasing or ts.duplicated().any():
+        raise ValueError(f"Unordered or duplicate open_time in {rel}")
+    if (ts != ts.dt.floor("min")).any():
+        raise ValueError(f"Non-minute-aligned open_time in {rel}")
+    start = pd.Timestamp(day, tz="UTC")
+    end = start + pd.Timedelta(days=1)
+    if (ts < start).any() or (ts >= end).any():
+        raise ValueError(f"Timestamp outside requested UTC day in {rel}")
+
+    prices = df[["open", "high", "low", "close"]]
+    invalid_ohlc = (
+        (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
+        | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
+        | (prices["high"] < prices["low"])
+        | (prices <= 0).any(axis=1)
+    )
+    if invalid_ohlc.any():
+        raise ValueError(f"OHLC invariant violations in {rel}: {int(invalid_ohlc.sum())}")
+
+    volume_cols = [
+        "volume", "quote_asset_volume",
+        "taker_buy_base_asset_volume", "taker_buy_quote_asset_volume",
+    ]
+    if (df[volume_cols] < 0).any().any():
+        raise ValueError(f"Negative volume fields in {rel}")
+    base_tol = np.maximum(1e-12, df["volume"].abs().to_numpy(dtype="float64") * 1e-12)
+    quote_tol = np.maximum(1e-12, df["quote_asset_volume"].abs().to_numpy(dtype="float64") * 1e-12)
+    if (df["taker_buy_base_asset_volume"].to_numpy(dtype="float64")
+            > df["volume"].to_numpy(dtype="float64") + base_tol).any():
+        raise ValueError(f"Taker-buy base volume exceeds total base volume in {rel}")
+    if (df["taker_buy_quote_asset_volume"].to_numpy(dtype="float64")
+            > df["quote_asset_volume"].to_numpy(dtype="float64") + quote_tol).any():
+        raise ValueError(f"Taker-buy quote volume exceeds total quote volume in {rel}")
+
+    expected_close_delta = 60_000_000 - 1 if unit == "us" else 60_000 - 1
+    close_delta = df["close_time"] - df["open_time"]
+    if not close_delta.eq(expected_close_delta).all():
+        raise ValueError(f"close_time does not equal interval end in {rel}")
+
+    expected = pd.date_range(start, end, freq="min", inclusive="left")
+    missing = expected.difference(pd.DatetimeIndex(ts))
+    return df, ts, missing, unit, expected_close_delta, close_delta
+
+
 def download_one(session: requests.Session, market: str, symbol: str, day: date) -> dict:
+    if market not in PILOT_SUPPORTED_MARKETS:
+        raise NotImplementedError(
+            f"{market} is not in the validated pilot; COIN-M requires its own field schema"
+        )
     rel = source_path(market, symbol, day)
     url = f"{BASE}/{rel}"
     filename = rel.rsplit("/", 1)[-1]
@@ -165,43 +244,7 @@ def download_one(session: requests.Session, market: str, symbol: str, day: date)
         df = raw.copy()
         df.columns = COLUMNS
 
-    for col in COLUMNS:
-        df[col] = pd.to_numeric(df[col], errors="coerce")
-    if df.isna().any().any():
-        raise ValueError(f"Null/non-numeric values in {rel}")
-
-    unit = "us" if market == "spot" and day >= date(2025, 1, 1) else "ms"
-    ts = pd.to_datetime(df["open_time"], unit=unit, utc=True, errors="coerce")
-    if ts.isna().any():
-        raise ValueError(f"Unparseable open_time in {rel}")
-    if not ts.is_monotonic_increasing or ts.duplicated().any():
-        raise ValueError(f"Unordered or duplicate open_time in {rel}")
-    if (ts != ts.dt.floor("min")).any():
-        raise ValueError(f"Non-minute-aligned open_time in {rel}")
-    start = pd.Timestamp(day, tz="UTC")
-    end = start + pd.Timedelta(days=1)
-    if (ts < start).any() or (ts >= end).any():
-        raise ValueError(f"Timestamp outside requested UTC day in {rel}")
-
-    prices = df[["open", "high", "low", "close"]]
-    invalid_ohlc = (
-        (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
-        | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
-        | (prices["high"] < prices["low"])
-        | (prices <= 0).any(axis=1)
-    )
-    if invalid_ohlc.any():
-        raise ValueError(f"OHLC invariant violations in {rel}: {int(invalid_ohlc.sum())}")
-    if (df["volume"] < 0).any() or (df["quote_asset_volume"] < 0).any():
-        raise ValueError(f"Negative volume in {rel}")
-    if (df["number_of_trades"] < 0).any() or (df["number_of_trades"] % 1 != 0).any():
-        raise ValueError(f"Invalid trade count in {rel}")
-
-    expected = pd.date_range(start, end, freq="min", inclusive="left")
-    observed = pd.DatetimeIndex(ts)
-    missing = expected.difference(observed)
-    close_delta = df["close_time"] - df["open_time"]
-    expected_close_delta = 60_000_000 - 1 if unit == "us" else 60_000 - 1
+    df, ts, missing, unit, expected_close_delta, close_delta = validate_kline_frame(df, market, day, rel)
 
     return {
         "market": market, "symbol": symbol, "date_utc": day.isoformat(),
@@ -215,7 +258,7 @@ def download_one(session: requests.Session, market: str, symbol: str, day: date)
         "duplicate_count": int(ts.duplicated().sum()), "ordered": bool(ts.is_monotonic_increasing),
         "timestamp_unit": unit, "first_timestamp_utc": ts.iloc[0].isoformat(),
         "last_timestamp_utc": ts.iloc[-1].isoformat(),
-        "minute_aligned": True, "ohlc_violations": int(invalid_ohlc.sum()),
+        "minute_aligned": True, "ohlc_violations": 0,
         "negative_volume_rows": int((df["volume"] < 0).sum()),
         "trade_count_noninteger_rows": int((df["number_of_trades"] % 1 != 0).sum()),
         "close_time_delta_min": int(close_delta.min()),

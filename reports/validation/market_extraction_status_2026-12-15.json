@@ -1,0 +1,210 @@
+{
+  "audit_date": "2026-12-15",
+  "git": {
+    "repository": "saeid751/xauusd-research-backtest",
+    "audit_branch": "audit/extraction-readiness-2026-12-15",
+    "baseline_gold_branch": "fix/xauusd-candle-gap-root-cause-2026-12-12",
+    "baseline_gold_commit": "21f7e5e8517bf2853e8936f58b74ee0b33142bc9",
+    "main_head_at_verification": "e7001eb75fdbaa528ab8be14cdc34e6c14c269f5",
+    "merged_to_main": false,
+    "github_actions": "not_triggered_for_audit_branch; no PR created",
+    "audit_branch_head_at_registry_creation": "aaecb7dfdaf06722c80980721eb71f37aa36b2ed"
+  },
+  "xauusd": {
+    "deepnote_project_id": "e76277dc-32f9-47d4-9b37-8b58ba50c077",
+    "isolated_qa_project_id": "9488a907-6355-4259-a061-964e9d708e5f",
+    "qa_notebook_id": "c96718bb220846daa4f3c975ef929ec0",
+    "regression_run_id": "16d7d13c-548a-4930-9caf-c5c980e80495",
+    "regression_status": "success",
+    "runtime": {
+      "python": "3.12.16",
+      "pandas": "2.2.3",
+      "numpy": "1.26.4",
+      "requests": "2.34.2",
+      "pyarrow": "24.0.0"
+    },
+    "compiled_source_modules": 17,
+    "tests": {
+      "primary": 130,
+      "auxiliary": 66,
+      "total": 196,
+      "status": "PASS"
+    },
+    "code": {
+      "downloader": "scripts/download_xauusd.py",
+      "downloader_blob_sha": "09c62d7ba76b6a614e80aac02c45ae3e6f945e52",
+      "extraction_tests": "tests/test_extraction_logic.py",
+      "extraction_tests_blob_sha": "2b4ce9f92b56b7a2984b8a43bc666992279de3a8",
+      "calendar_tests": "tests/test_market_sessions.py",
+      "calendar_tests_blob_sha": "90bdf179fd627ebfad26c66be9c2adda5fadcbf2"
+    },
+    "raw_archive": {
+      "full_months": 283,
+      "bid_ask_m1_csv_files": 566,
+      "partial_dec_2026_files": 2,
+      "manifest_qc_pass_months": 283,
+      "derived_parquet_files_in_github_archive_path": 0
+    },
+    "calendar_gate": {
+      "full_archive": "BLOCKED",
+      "expected_open_missing_minutes_each_side": 702,
+      "expected_open_missing_runs_each_side": 98,
+      "development_2016_2022_missing_minutes_each_side": 139,
+      "validation_2023_2024_missing_minutes_each_side": 57,
+      "lockbox_2025_2026_missing_minutes_each_side": 0,
+      "unresolved_closure_conflicts": [
+        "dukascopy-xauusd-good-friday-2012",
+        "dukascopy-xauusd-christmas-2012",
+        "dukascopy-xauusd-new-year-2013"
+      ],
+      "prelaunch_2003_2011_session_provenance": "UNVERIFIED"
+    },
+    "readiness": "NOT_BACKTEST_READY_FOR_FULL_DEV_VALIDATION_HISTORY",
+    "remaining_gates": [
+      "reconcile 702 expected-open M1 gaps",
+      "resolve 3 dated 2012 closure conflicts",
+      "keep pre-2011 session regime unverified or exclude it",
+      "run raw audit plus calendar audit as mandatory readiness gate",
+      "build and independently read back full derived timeframes"
+    ],
+    "audit_doc": "docs/audits/xauusd-extraction-readiness-2026-12-15.md"
+  },
+  "iran_equities": {
+    "deepnote_project_id": "41581996-4632-45cc-9a41-3b63755ce5a4",
+    "notebook_id": "8df8bb50232848ac9011ce2a0b6a5e9b",
+    "active_run_id": "0bcfb29a-996e-42e8-8f8b-efe9ad9fa0f9",
+    "run_status": "running",
+    "last_logged_checkpoint": {
+      "completed": 825,
+      "total": 1000,
+      "last_date": "2009-06-16",
+      "last_status": "PASS"
+    },
+    "next_action": "monitor same run; do not create a duplicate; reconcile manifest and raw inventory after completion",
+    "backtest_readiness": "NOT_CERTIFIED",
+    "safety_snapshot_project_id": "474e210c-4695-4444-8a58-5d8d64a6c37d",
+    "master_build_guard": {
+      "defect": "old code built/overwrote instrument master after every successful bulk chunk, even when candidate dates remained",
+      "old_master_snapshot_path": "data/derived/tsetmc_instrument_master.jsonl",
+      "old_master_snapshot_size": 613820,
+      "snapshot_project_id": "474e210c-4695-4444-8a58-5d8d64a6c37d",
+      "fixed_script": "scripts/iran/tsetmc_market_archive.py",
+      "fixed_script_blob_sha": "10d64ef7380a149a3833abb0a618ea587f722398",
+      "regression_tests": "tests/iran/test_tsetmc_market_archive.py",
+      "regression_tests_blob_sha": "a988e07b0dd6b449f80aa61bbd2a61939891d9ce",
+      "regression_run_id": "07858506-ef11-416a-97ad-c9a2b8baddf4",
+      "regression_tests_passed": 5,
+      "regression_status": "PASS",
+      "active_run_uses_pre_fix_code": true,
+      "active_run_may_create_partial_master_after_chunk": true,
+      "old_master_snapshot_sha256": "088c6ab2dba8efdf9ef5224f2e01decd74b406b45ee0d2035f77d09a94d77dd2",
+      "old_master_snapshot_records": 2815,
+      "old_master_snapshot_observed_dates": [
+        "2026-12-12",
+        "2026-12-13"
+      ]
+    }
+  },
+  "crypto": {
+    "deepnote_project_id": "0a4916fa-e4ba-473f-8f4a-95d978961508",
+    "notebook_id": "ce8685f96c8145a4a1a2b629803dfbab",
+    "final_pilot_run_id": "411288eb-11d4-48b8-8332-0d29409decf3",
+    "final_pilot_status": "PILOT_PASS",
+    "runtime": {
+      "python": "3.13.18",
+      "pandas": "2.2.3",
+      "requests": "2.34.2"
+    },
+    "pilot": {
+      "files_validated": 5,
+      "expected_files": 5,
+      "total_zip_bytes": 329787,
+      "rows_per_file": 1440,
+      "missing_minutes": 0,
+      "duplicates": 0,
+      "ohlc_violations": 0,
+      "negative_volume_rows": 0,
+      "zip_crc": "PASS",
+      "sha256_sidecar": "PASS",
+      "fresh_process_readback": "PASS",
+      "new_downloads_on_final_rerun": 0,
+      "reused_verified_files": 5,
+      "final_code_audit": {
+        "tests": 10,
+        "passed": 10,
+        "failed": 0,
+        "defects_fixed": 5,
+        "cm_parser": "BLOCKED_UNTIL_SCHEMA_SPECIFIC",
+        "full_archive_status": "NOT_CERTIFIED"
+      },
+      "last_rerun": {
+        "files_validated": 5,
+        "expected_files": 5,
+        "rows_per_file": 1440,
+        "missing_minutes": 0,
+        "duplicates": 0,
+        "ohlc_violations": 0,
+        "negative_volume_rows": 0,
+        "zip_crc": "PASS",
+        "sha256_sidecar": "PASS",
+        "fresh_process_readback": "PASS",
+        "new_downloads": 0,
+        "reused_verified_files": 5
+      }
+    },
+    "symbol_inventory": {
+      "spot_monthly_kline_symbols": 3788,
+      "um_futures_monthly_kline_symbols": 1094,
+      "cm_futures_monthly_kline_symbols": 272,
+      "legacy_example": "BCCUSDT",
+      "bccusdt_1m_monthly_range": "2017-11 through 2018-11"
+    },
+    "code": {
+      "path": "scripts/crypto/pilot_binance_m1_daily.py",
+      "blob_sha": "ad0ac62acb7510a0266c99b7fa28098c738993cb",
+      "test_path": "tests/test_crypto_pilot_validation.py"
+    },
+    "report": {
+      "path": "reports/validation/binance_m1_daily_pilot_2024-12-31_2025-01-01.json",
+      "blob_sha": "156491a5c30622073ba9a05fc49bc24423926dac"
+    },
+    "inventory_files": {
+      "spot_blob_sha": "a5a27c67d236a9b4bc96b3872ac9853c7a02aa42",
+      "um_blob_sha": "f48b99c94c54ce3846f9b5ff3030da3fcea4b27d",
+      "cm_blob_sha": "9e03e7d1137c08f1c486bd46e2f2d989ec8bca72"
+    },
+    "listing_caveat": "Public S3 prefix listing worked, but Binance official documentation does not clearly endorse the listing endpoint.",
+    "bulk_extraction": "NOT_STARTED; requires declared universe and separate approval for size/storage",
+    "raw_zip_files_uploaded_to_github": false,
+    "audit_doc": "docs/audits/crypto-extraction-readiness-2026-12-15.md"
+  },
+  "future_instruments": {
+    "source": "Dukascopy Node v1.52.0 official instrument catalog",
+    "instruments": [
+      {
+        "label": "USA 30 Index CFD candidate for Dow Jones exposure; benchmark mapping to DJIA requires confirmation",
+        "instrument": "usa30idxusd",
+        "m1_earliest": "2013-09-30T13:34:00Z",
+        "source_reference": "https://www.dukascopy-node.app/instrument/usa30idxusd"
+      },
+      {
+        "label": "USA 100 Technical Index CFD candidate for US tech/Nasdaq exposure; exact Nasdaq-100 mapping requires confirmation",
+        "instrument": "usatechidxusd",
+        "m1_earliest": "2011-09-19T13:30:00Z",
+        "h1_earliest": "2011-09-18T21:00:00Z",
+        "d1_earliest": "1990-11-07",
+        "source_reference": "https://www.dukascopy-node.app/instrument/usatechidxusd"
+      },
+      {
+        "label": "EUR/USD",
+        "instrument": "eurusd",
+        "m1_earliest": "2003-05-04T21:00:00Z",
+        "d1_earliest": "1973-03-01",
+        "source_reference": "https://www.dukascopy-node.app/instrument/eurusd"
+      }
+    ],
+    "note": "USA30 and USA100 are Dukascopy index/CFD products, not CME YM/NQ futures. Confirm the exact benchmark mapping or select futures data/roll rules before extraction.",
+    "extraction_started": false,
+    "next_gate": "begin only after XAUUSD selected research window passes its data-readiness gates"
+  }
+}
