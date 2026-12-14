@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import zipfile
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -250,6 +251,7 @@ def main() -> int:
     report = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "scope": "five daily M1 files; BTC/ETH Spot and USD-M Futures; Spot timestamp boundary check",
+        "runtime": {"python": sys.version.split()[0], "pandas": pd.__version__, "requests": requests.__version__},
         "status": "PILOT_PASS" if passed else "PILOT_BLOCKED",
         "files_validated": len(results),
         "expected_files": len(SAMPLES),
