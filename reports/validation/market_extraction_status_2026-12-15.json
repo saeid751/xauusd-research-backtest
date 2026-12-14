@@ -7,7 +7,17 @@
     "baseline_gold_commit": "21f7e5e8517bf2853e8936f58b74ee0b33142bc9",
     "main_head_at_verification": "e7001eb75fdbaa528ab8be14cdc34e6c14c269f5",
     "merged_to_main": false,
-    "github_actions": "not_triggered_for_audit_branch; no PR created",
+    "github_actions": {
+      "run_id": 49396794986,
+      "branch": "fix/crypto-kline-validation-2026-12-15",
+      "attempt": 2,
+      "conclusion": "failure",
+      "jobs": 2,
+      "steps_started": 0,
+      "runner_id": 0,
+      "logs": "unavailable (GitHub API 404; no job log blob)",
+      "interpretation": "Runner was not assigned and jobs failed before any step executed. This is infrastructure/runner failure, not a test assertion failure. Deepnote fresh-process regression suite and pilot run passed."
+    },
     "audit_branch_head_at_registry_creation": "aaecb7dfdaf06722c80980721eb71f37aa36b2ed"
   },
   "xauusd": {

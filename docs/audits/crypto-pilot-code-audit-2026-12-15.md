@@ -50,3 +50,7 @@ The listing endpoint used for the inventory is not clearly documented or endorse
 The checksum-verified daily M1 method is proven only for the five BTC/ETH Spot and USD-M sample files. Do not start bulk extraction or mark crypto backtest-ready. Before bulk work, define the instrument universe, decide Spot vs USD-M vs COIN-M scope, complete monthly-file parser/overlap tests, estimate total bytes and storage, and obtain explicit approval for bulk download/storage.
 
 No raw data was uploaded to GitHub. GitHub stores scripts, tests, manifests, inventory snapshots, and QA reports only.
+
+
+## GitHub Actions status
+The push-triggered workflow run `49396794986` was retried once. Both matrix jobs failed in approximately two seconds with `runner_id=0`, blank runner names, and no steps started. GitHub returned 404 for job logs because no log blob was produced. This is a runner-startup/infrastructure failure, not evidence that the tests failed. The same 10 regression tests and the five-file pilot passed in a fresh Deepnote subprocess. No pull request was opened and no merge to `main` was performed.
