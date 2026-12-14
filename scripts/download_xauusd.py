@@ -46,6 +46,7 @@ MIN_VALID_BYTES = 200
 MIN_FULL_MONTH_ROWS = 10_000  # Reject short test samples masquerading as a full month
 MIN_NEW_DOWNLOAD_SESSION_COVERAGE = 0.995
 MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES = 10
+CLI_TIMEOUT_SECONDS = 900  # Bound one monthly side request; timeout outputs are quarantined.
 STATUS_OK = "DOWNLOADED"
 STATUS_REUSED = "REUSED_EXISTING"
 STATUS_NO_DATA = "NO_DATA"
@@ -220,7 +221,16 @@ def _run_cli(side: str, a: date, b: date, workdir: Path) -> subprocess.Completed
            "--cache", "--cache-path", str(RAW / ".cache"),
            "--retries", "3", "--rate-limit-retries", "3",
            "--batch-size", "5", "--batch-pause", "1500"]
-    return subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True)
+    return subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True,
+                          timeout=CLI_TIMEOUT_SECONDS)
+
+
+def _timeout_output_text(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return str(value)
 
 
 def _quarantine_rejected(side: str, paths: list[Path], reason: str,
@@ -289,7 +299,22 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
     workdir.mkdir(parents=True, exist_ok=False)
     keep_workdir = False
     try:
-        result = _run_cli(side, a, b, workdir)
+        try:
+            result = _run_cli(side, a, b, workdir)
+        except subprocess.TimeoutExpired as exc:
+            stdout = _timeout_output_text(exc.stdout)
+            stderr = _timeout_output_text(exc.stderr)
+            reason = f"CLI timed out after {CLI_TIMEOUT_SECONDS} seconds"
+            partial_outputs = sorted(workdir.glob("*.csv"))
+            records = _quarantine_rejected(
+                side, partial_outputs, reason, 124, stdout, stderr
+            )
+            if any("error" in item for item in records):
+                keep_workdir = True
+                return STATUS_FAILED, (
+                    f"{reason}; quarantine incomplete; staging retained at {workdir}; {records}"
+                )
+            return STATUS_FAILED, f"{reason}; partial outputs quarantined: {records}"
         if result.stdout:
             logging.info(result.stdout[-2000:])
         csv_outputs = sorted(workdir.glob("*.csv"))
