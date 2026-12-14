@@ -61,3 +61,13 @@
 - It was created on branch `assistant/persistent-memory-system`, based on `docs/assistant-global-work-protocol`.
 - It is not merged to `main`; do not merge without explicit user approval.
 - Daily notes must be appended in `daily/YYYY-MM-DD.md` and current-state pointers updated after each meaningful work session.
+
+
+### Iran equities extraction — live recheck (2026-12-14, latest)
+- Re-read the global protocol from `docs/ASSISTANT_GLOBAL_WORK_PROTOCOL_FA.md` on the memory branch because the previously referenced `docs` branch ref no longer resolves (GitHub 404); the document content is available at `assistant/persistent-memory-system/docs/ASSISTANT_GLOBAL_WORK_PROTOCOL_FA.md` (blob SHA `5a3f1e2da19384ebd1c331f84437d0f1e37dd315`).
+- Latest Deepnote run remains `STOPPED`: `e6f1f525-bf0a-4bb7-abd2-bb4a8e3cfc67`, started 2026-12-14 07:45:50 UTC and ended 14:11:10 UTC, aborted due to kernel interruption/restart. It is not currently running.
+- Latest extraction log reaches progress marker 1,193 / 7,492 (15.92%); 6,299 candidate dates remain. Latest raw daily file was written 2026-12-14 14:11:00 UTC. Project inventory: 1,199 raw daily gzip files; manifest 831,752 bytes; v3 log 865,965 bytes.
+- Measured elapsed run duration was about 6h25m for 1,193 processed candidates, approximately 19.4 sec/candidate on average. Linear estimate for the remaining 6,299 candidates is about 34 hours of actual processing/network time. This is an estimate from the observed run, not a completion guarantee.
+- Active continuation automation: `Continue Iran Market Archive`, ID `6b1fa015bcd08191b9b1f2cca3447301`; enabled, daily at 19:30 Asia/Tehran, next check 2026-12-14 19:30. Its prompt says inspect the current run/manifest first and resume in chunks of up to 1,000 dates only if stopped; never duplicate an active run, overwrite raw data, upgrade to paid hardware, or transfer without approval. No runs are recorded for this continuation automation yet.
+- Calendar estimate: roughly 7 daily chunks/checks at the configured 1,000-date maximum, assuming the observed throughput persists and each scheduled continuation succeeds. Recalculate from actual progress at every check.
+- The project status file was stale (it still said the bulk run was running and showed 29 checkpoints); it was updated to reflect the stopped run and latest log progress. Archive remains INCOMPLETE; instrument master remains a 2-session probe only. No normalization, full QA, corporate-action adjustment, or backtest is complete.
