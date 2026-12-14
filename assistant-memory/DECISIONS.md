@@ -44,3 +44,8 @@
 - Never send opaque code to Freebuff or treat a code handoff as execution. First verify that the execution environment can access the actual source archive; run the extraction/audit directly where supported and report exact commands, outputs, hashes, and failures.
 - A manifest, SHA match between two copies, successful file listing, or a prior audit report is not a substitute for a fresh candle-level audit of the current source archive.
 - If the full archive is not mounted/accessible, state the precise access blocker and do not pretend to have completed extraction or validation. Do not download again if the data already exists elsewhere; obtain a supported access path first.
+
+
+## Freebuff execution handoff lesson
+- A GitHub Issue comment is not a task trigger for Freebuff. This workspace does not automatically poll GitHub or start a new Agent turn on issue/commit/webhook events. The `Freebuff inbox monitor` GitHub Action only imports comments into a Markdown inbox; it does not invoke Freebuff. Any Freebuff execution requires a manually started turn/Mission in the existing workspace, and must be verified by actual command outputs and artifacts.
+- Do not treat Deepnote/Kaggle QA runs, workflow YAML presence, code preparation, or user-authored handoff comments as evidence that Freebuff executed extraction. Confirm exact runtime, mounted source path, command, outputs, and report/commit before claiming completion.
