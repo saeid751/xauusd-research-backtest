@@ -37,3 +37,10 @@
 ## Crypto
 - Explicitly identify exchange, spot/perpetual instrument, quote currency, symbol mapping, listing/delisting dates, fees, funding, and slippage.
 - Do not combine venue feeds or treat spot prices as perpetual execution prices.
+
+
+## XAUUSD extraction/validation execution boundary
+- User's active instruction: only extract/verify the XAUUSD candle data now; do not transfer/store/publish it elsewhere until complete correctness is confirmed.
+- Never send opaque code to Freebuff or treat a code handoff as execution. First verify that the execution environment can access the actual source archive; run the extraction/audit directly where supported and report exact commands, outputs, hashes, and failures.
+- A manifest, SHA match between two copies, successful file listing, or a prior audit report is not a substitute for a fresh candle-level audit of the current source archive.
+- If the full archive is not mounted/accessible, state the precise access blocker and do not pretend to have completed extraction or validation. Do not download again if the data already exists elsewhere; obtain a supported access path first.
