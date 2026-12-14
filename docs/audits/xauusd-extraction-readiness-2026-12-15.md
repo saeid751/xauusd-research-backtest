@@ -79,7 +79,18 @@ The audit branch includes:
 - a raw M1 minute-alignment validation check;
 - positive and negative regression cases for the new alignment rule.
 
-A full CI-equivalent run in the Deepnote PR23 QA project is being rerun against the exact GitHub branch files. Its final test counts and status will be appended after the run is read back. GitHub Actions run status must also be checked independently; a runner startup failure with no job steps is not a code-test result.
+Final CI-equivalent Deepnote regression run:
+- Run ID: `78b2a0fa-c6d7-4130-baa5-e354ea25aa8c`
+- Status: `success`
+- Runtime: Python 3.12.16; pandas 2.2.3; NumPy 1.26.4; requests 2.34.2; PyArrow 24.0.0.
+- Compiled: 17 source modules.
+- Primary suite: 128 tests, PASS.
+- Auxiliary QA suite: 66 tests, PASS.
+- Total: 194 tests, PASS.
+
+The first implementation of the new alignment check used `Series.floor` instead of `Series.dt.floor`; the regression run caught six resulting errors. The implementation was corrected, the same suites were rerun, and all 194 tests passed. The deliberately second-offset 10,000-row M1 fixture that passed the old validator is now rejected by the new regression test.
+
+GitHub Actions has not yet been triggered for the `audit/**` branch because the current workflow's push filters include `main`, `fix/**`, and `research/**`; no PR was created. The Deepnote run above executed the same two unittest suites and compiled the source modules. A previous PR runner-startup failure with no job steps is not treated as a code-test result.
 
 ## 6. Backtest-readiness decision
 
