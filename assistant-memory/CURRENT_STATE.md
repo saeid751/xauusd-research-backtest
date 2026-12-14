@@ -71,3 +71,11 @@
 - Active continuation automation: `Continue Iran Market Archive`, ID `6b1fa015bcd08191b9b1f2cca3447301`; enabled, daily at 19:30 Asia/Tehran, next check 2026-12-14 19:30. Its prompt says inspect the current run/manifest first and resume in chunks of up to 1,000 dates only if stopped; never duplicate an active run, overwrite raw data, upgrade to paid hardware, or transfer without approval. No runs are recorded for this continuation automation yet.
 - Calendar estimate: roughly 7 daily chunks/checks at the configured 1,000-date maximum, assuming the observed throughput persists and each scheduled continuation succeeds. Recalculate from actual progress at every check.
 - The project status file was stale (it still said the bulk run was running and showed 29 checkpoints); it was updated to reflect the stopped run and latest log progress. Archive remains INCOMPLETE; instrument master remains a 2-session probe only. No normalization, full QA, corporate-action adjustment, or backtest is complete.
+
+
+### Mandatory post-save data verification rule — 2026-12-14
+- User explicitly requires that extracted data be tested again after storage so defects are not discovered only later during backtesting.
+- Updated the existing active continuation automation `Continue Iran Market Archive` (ID `6b1fa015bcd08191b9b1f2cca3447301`) without changing its daily 19:30 Asia/Tehran schedule.
+- Its prompt now mandates independent read-back of EVERY saved gzip file from disk in a fresh process/kernel; compressed and decompressed SHA-256 comparison; gzip/JSON/schema/date/row-count/unique-ID/required-field/logical checks; strict NO_DATA validation; full candidate-calendar/manifest/orphan/conflict reconciliation; rebuilding and independent read-back of the historical instrument master; and negative-control corruption tests on temporary copies only.
+- Archive can only be labeled VERIFIED_COMPLETE if all dates and all stored files pass, master read-back passes, and negative controls detect corruption. Any mismatch keeps status INCOMPLETE/FAIL and blocks backtesting. Raw files remain immutable; no unapproved overwrites/transfers/paid upgrades.
+- Automation prompt was re-read through a fresh peek and verified to contain full-archive QA, fresh-process read-back and negative-control requirements. Schedule and enabled state remained unchanged.
