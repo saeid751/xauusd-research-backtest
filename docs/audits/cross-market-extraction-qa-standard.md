@@ -116,8 +116,10 @@ Primary candidate: Binance Public Data archive.
 - Daily archives are published the next day; monthly archives on the first Monday of the month.
 - Do not use current `exchangeInfo` alone to define the historical universe. Discover archived symbol directories and reconcile listing/delisting evidence.
 - Keep Spot, USD-M Perpetual, and COIN-M Futures separate. Funding, Open Interest, Mark Price, and Index Price are separate datasets with their own coverage.
-- The initial low-volume pilot candidate is BTCUSDT and ETHUSDT for Spot and USD-M Perpetual, starting with a metadata/checksum probe before any ZIP download.
-- Official source: https://github.com/binance/binance-public-data
+- A one-time, sequential public S3 prefix listing (ListBucket v1 Marker/NextMarker, 5-second pauses, no archive object downloads) returned 3,788 Spot, 1,094 USD-M, and 272 COIN-M monthly-kline symbol directories. The snapshot is stored under `data/crypto_inventory/2026-12-14/`. BCCUSDT appears in the historical Spot list and its 1m monthly archive keys span 2017-11 through 2018-11. This is a technical public-bucket listing; Binance's official documentation does not clearly endorse this listing endpoint, so its support status remains a caveat even though the request returned HTTP 200.
+- Metadata-only HEAD/checksum probes for BTCUSDT and ETHUSDT monthly Spot and USD-M files returned HTTP 200; checksum sidecars contained valid 64-hex SHA-256 values and matching filenames.
+- The initial low-volume pilot is BTCUSDT and ETHUSDT for Spot and USD-M Perpetual. The five-file daily sample around the 2025 Spot timestamp-unit boundary is being downloaded and validated with a strict size cap; no monthly bulk download is authorized.
+- Official source and terms: https://github.com/binance/binance-public-data and https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md
 
 ### 4. Iran equities
 - Source discovery and bulk extraction use TSETMC market endpoints; daily session calendar is Saturday–Thursday with Friday excluded, subject to official closures and instrument-specific halts.
