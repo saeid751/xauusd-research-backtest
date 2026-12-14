@@ -94,12 +94,12 @@ A `PASS` for one period does not certify other periods or another instrument.
 - The V18 audit blocks Dev/Validation because of 196 expected-open missing M1 minutes per side across 2016–2024 and blocks the full archive due pre-launch uncertainty and three 2012 closure conflicts. Lockbox 2025–2026 passed the V18 calendar gate.
 
 ### 2. US 30 / Dow Jones, US 100 Tech / Nasdaq, EUR/USD
-The pinned Dukascopy Node v1.52.0 instrument catalog lists:
-- US 30 Index / Dow Jones 30: `usa30idxusd`; M1 earliest 2013-09-30.
-- US 100 Tech Index / Nasdaq 100: `usatechidxusd`; M1 earliest 2011-09-19 13:30 UTC (H1 begins 2011-09-18 21:00 UTC; D1 begins 1990-11-07).
-- EUR/USD: `eurusd`; M1 earliest 2003-05-04; daily/monthly history begins earlier.
+The official Dukascopy instrument pages list these candidates:
+- USA 30 Index: `usa30idxusd`; M1 earliest 2013-09-30 13:34 UTC. It is a provider index/CFD candidate for Dow Jones exposure; confirm the exact underlying benchmark mapping before treating it as the DJIA.
+- USA 100 Technical Index: `usatechidxusd`; M1 earliest 2011-09-19 13:30 UTC (H1 begins 2011-09-18 21:00 UTC; D1 begins 1990-11-07). It is a provider US-tech index/CFD candidate; the official page does not explicitly identify it as the Nasdaq-100, so confirm the benchmark mapping before using that label.
+- EUR/USD: `eurusd`; M1 earliest 2003-05-04 21:00 UTC; D1 begins 1973-03-01.
 
-These are Dukascopy index/CFD instruments, not CME YM/NQ futures. If futures are intended, select a futures source and contract-roll policy separately. Before any large extraction, run a small bid/ask M1 pilot for each instrument, validate first/last timestamps, timestamp units, sessions, DST, holidays, and no-data windows. Official instrument references:
+The USA 30 and USA 100 instruments are index/CFD products, not CME YM/NQ futures. If actual Dow/Nasdaq futures are intended, select a futures source and contract-roll policy separately. Before any large extraction, run a small Bid/Ask M1 pilot for each selected instrument, validate first/last timestamps, timestamp units, sessions, DST, holidays, and no-data windows. Official instrument references:
 - https://www.dukascopy-node.app/instrument/usa30idxusd
 - https://www.dukascopy-node.app/instrument/usatechidxusd
 - https://www.dukascopy-node.app/instrument/eurusd
