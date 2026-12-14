@@ -75,13 +75,29 @@
     "active_run_id": "0bcfb29a-996e-42e8-8f8b-efe9ad9fa0f9",
     "run_status": "running",
     "last_logged_checkpoint": {
-      "completed": 800,
+      "completed": 825,
       "total": 1000,
-      "last_date": "2009-05-18",
+      "last_date": "2009-06-16",
       "last_status": "PASS"
     },
     "next_action": "monitor same run; do not create a duplicate; reconcile manifest and raw inventory after completion",
-    "backtest_readiness": "NOT_CERTIFIED"
+    "backtest_readiness": "NOT_CERTIFIED",
+    "safety_snapshot_project_id": "474e210c-4695-4444-8a58-5d8d64a6c37d",
+    "master_build_guard": {
+      "defect": "old code built/overwrote instrument master after every successful bulk chunk, even when candidate dates remained",
+      "old_master_snapshot_path": "data/derived/tsetmc_instrument_master.jsonl",
+      "old_master_snapshot_size": 613820,
+      "snapshot_project_id": "474e210c-4695-4444-8a58-5d8d64a6c37d",
+      "fixed_script": "scripts/iran/tsetmc_market_archive.py",
+      "fixed_script_blob_sha": "10d64ef7380a149a3833abb0a618ea587f722398",
+      "regression_tests": "tests/iran/test_tsetmc_market_archive.py",
+      "regression_tests_blob_sha": "a988e07b0dd6b449f80aa61bbd2a61939891d9ce",
+      "regression_run_id": "07858506-ef11-416a-97ad-c9a2b8baddf4",
+      "regression_tests_passed": 5,
+      "regression_status": "PASS",
+      "active_run_uses_pre_fix_code": true,
+      "active_run_may_create_partial_master_after_chunk": true
+    }
   },
   "crypto": {
     "deepnote_project_id": "0a4916fa-e4ba-473f-8f4a-95d978961508",
