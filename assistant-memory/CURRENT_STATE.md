@@ -90,3 +90,10 @@
 - Existing v18 evidence remains: 702 expected-open missing M1 minutes over full archive (139 in Dev 2016–2022; 57 in Validation 2023–2024; 0 in Lockbox 2025–2026), plus three documented closure/archive conflicts; this keeps the research data gate BLOCKED. These are prior report values, not a new live scan.
 - No extraction, download, upload, storage transfer, raw modification, or backtest was run in this recheck. Exact next dependency: expose the existing full raw BID/ASK archive to an executable connected environment (or provide a supported direct connector); then run the complete read-only candle-level audit on those exact files. Do not re-download already-existing data.
 - Do not call the archive fully extracted or candle-correct until fresh source-level and independent read-back validation passes.
+
+
+### XAUUSD sample candle QA execution — 2026-12-14
+- Executed a read-only Deepnote audit on the only raw files actually present in the main project: March 2025 BID/ASK (not the full archive). Run `2cc7ee0b-540c-4d9c-9eae-0fe5af17ce16`, notebook block `054ab6eb5f3e4202807a16cb6ee05261`, completed successfully.
+- Both files PASS file-size and SHA-256 against manifest, row counts 36,780 each, manifest first/last UTC timestamps, timestamp parse, monotonic order, uniqueness, OHLC geometry, finite/nonnegative volume, and zero-volume/non-flat check. BID/ASK unmatched timestamps 0; negative/zero close-spread rows 0; mean close spread 0.6776646275.
+- An earlier existing sample-check block produced `FAIL_OR_REVIEW` only because it compared equivalent timestamps as differently formatted strings (`T` vs space). Corrected check parses both to UTC timestamps and confirms PASS. No source data was changed.
+- Scope is strictly one sample month. This does not certify the remaining 282 months, the complete extraction, session-calendar completeness, derived timeframes, or full archive integrity.
