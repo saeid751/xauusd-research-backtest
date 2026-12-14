@@ -125,20 +125,24 @@ class KaggleRestClient:
             web_api_base=self.web_api_base, timeout=self.timeout,
         )
 
-    def _api_post(self, service: str, method: str, payload: dict, attempts: int = 8) -> dict:
+    def _api_post(self, service: str, method: str, payload: dict, attempts: int = 10) -> dict:
         url = f"{self.api_base}/{service}/{method}"
-        # Kaggle answers StartBlobUpload with an HTML 404 when the token is
-        # throttled. The same call succeeds again after a pause, so retry.
-        delay = 5
+        # Kaggle answers StartBlobUpload with an HTML 404 or a 400 when the
+        # token is throttled or the edge node is busy. The same call succeeds
+        # again after a short pause, so retry.
+        delay = 1
         response = None
         for attempt in range(attempts):
             response = self.session.post(url, json=payload, timeout=self.timeout)
-            if response.status_code in (404, 429, 500, 502, 503, 504) and attempt < attempts - 1:
+            if response.status_code in (400, 404, 429, 500, 502, 503, 504) and attempt < attempts - 1:
                 time.sleep(delay)
-                delay = min(delay * 2, 60)
+                delay = min(delay * 2, 30)
                 continue
             break
-        response.raise_for_status()
+        if response.status_code >= 400:
+            raise RuntimeError(
+                f"Kaggle {method} failed with HTTP {response.status_code}: {response.text[:300]}"
+            )
         result = response.json()
         if not isinstance(result, dict):
             raise RuntimeError(f"Kaggle returned a non-object response from {method}")
