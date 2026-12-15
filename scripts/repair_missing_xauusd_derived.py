@@ -455,7 +455,7 @@ def main() -> int:
 
     verification = manifest["verification"]
     verification["placed_payload_files"] = len(manifest["files"])
-    verification["report_files"] = sum(1 for x in manifest["files"] if x.get("kind") == "audit_artifact")
+    verification["report_files"] = sum(1 for x in manifest["files"] if x.get("kind") in ("audit_artifact", "audit_pointer"))
     verification["files_not_covered_by_audit_run"] = sorted(
         set(verification.get("files_not_covered_by_audit_run", [])) | set(added_entries)
     )
@@ -490,7 +490,7 @@ def main() -> int:
             "period with completeness flags retained. No raw M1 source file was overwritten."
         )
     readme = re.sub(
-        r"26 expected derived parquet files do\nnot\nexist:[\s\S]*?No empty file was created for any of them\.",
+        r"26 expected derived parquet files do not\s+exist:[\s\S]*?No empty file was created for any of them\.",
         missing_text,
         readme,
         count=1,
