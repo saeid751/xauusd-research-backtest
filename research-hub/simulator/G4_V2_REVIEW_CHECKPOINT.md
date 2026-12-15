@@ -65,3 +65,12 @@ When additional opinions arrive, record each reviewer/model, exact source or pas
 ## Resume instruction
 
 When the user says they have supplied all reviewer opinions or asks to resume, continue from this checkpoint and preserve the existing baseline. Do not restart from scratch, repeat the completed conceptual audit, or ask the user to restate the known project context.
+
+
+### Reviewer 5 — received 2026-12-15
+
+- Full Persian submission received directly in the conversation: “طرح مستقل پژوهش برای کشف ستاپ‌های XAUUSD”.
+- Intake: [independent reviewer 5](../method-reviews/2026-12-15-independent-reviewer-5.md).
+- Main contributions: causal motif discovery → event study → mechanical setup → chronological Walk-Forward → one sealed Lockbox; explicit feature `available_at`; fair matched baselines; Close-first exploratory discovery followed by OHLC/Bid/Ask validation; time-block and paired bootstrap; conditional/block permutation; and explicit M1 intrabar and OTC tick-volume limitations.
+- Strong overlaps with earlier opinions are documented separately from distinct contributions and unresolved design choices. No numerical acceptance thresholds are imposed by this reviewer.
+- No project data, current G4/G5 code, backtest, Validation, or Lockbox was inspected. No G4 code changes. Continue waiting for the user's remaining opinions before consolidated design/implementation.
