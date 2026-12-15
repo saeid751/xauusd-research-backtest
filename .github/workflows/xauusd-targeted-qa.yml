@@ -71,6 +71,7 @@ jobs:
             tests/test_build_xauusd_timeframes_flat.py \
             tests/test_ict_signal_generation.py \
             tests/test_gap_classification_logic.py \
+            tests/test_repair_missing_xauusd_derived.py \
             qa/tests/test_backtest_xauusd_ema_baseline_corrections.py
       - name: Reconcile saved gap evidence
         run: python scripts/reconcile_xauusd_archive_gap_evidence.py
@@ -82,6 +83,7 @@ jobs:
             tests/test_build_xauusd_timeframes_flat.py \
             tests/test_ict_signal_generation.py \
             tests/test_gap_classification_logic.py \
+            tests/test_repair_missing_xauusd_derived.py \
             qa/tests/test_backtest_xauusd_ema_baseline_corrections.py
       - name: Commit verified reports and derived outputs to this work branch only
         run: |
