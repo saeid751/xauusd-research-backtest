@@ -253,7 +253,8 @@ def write_parquet_atomic(frame: pd.DataFrame, path: Path, overwrite: bool):
 
 def build(source_dir: Path, start_month: str, end_month_exclusive: str,
           output_dir: Path | None = None, overwrite: bool = False,
-          source_commit: str | None = None):
+          source_commit: str | None = None,
+          allow_zero_volume_nonflat: bool = False):
     source_dir = source_dir.resolve()
     output_dir = (output_dir or source_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -289,6 +290,12 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
         "months_expected": len(months), "months": [], "outputs": [],
         "missing_source_files": [], "out_of_range_source_months_ignored": extra_months,
         "errors": [], "status": "RUNNING",
+        "volume_artifact_policy": (
+            "zero-volume non-flat M1 rows are rejected by default; when explicitly "
+            "allowed, their OHLC is preserved unchanged and the row count is recorded "
+            "per month/side. Volume is never inferred or synthesized."
+        ),
+        "allow_zero_volume_nonflat": bool(allow_zero_volume_nonflat),
     }
     weekly_parts = {"BID": [], "ASK": []}
     weekly_expected_parts = []
@@ -319,7 +326,10 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                 continue
             try:
                 source_hash = sha256_file(path)
-                frame = read_month(path, month_start)
+                frame = read_month(path, month_start, strict=not allow_zero_volume_nonflat)
+                zero_volume_nonflat_rows = int((
+                    frame["volume"].eq(0) & frame[OHLC].nunique(axis=1).ne(1)
+                ).sum())
                 if frame.empty:
                     raise ValueError("source file has no rows")
                 month_indexes[side] = frame.index
@@ -340,6 +350,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                     "status": "PASS", "source_file": path.name,
                     "source_bytes": path.stat().st_size, "source_sha256": source_hash,
                     "source_m1_rows": source_rows, "out_of_session_rows": out_of_session,
+                    "zero_volume_nonflat_rows": zero_volume_nonflat_rows,
                     "boundary_print_rows": boundary_print_rows,
                     "source_gap_audit": source_gap_audit,
                 }
@@ -480,9 +491,12 @@ def main():
                         help="explicitly replace existing derived Parquet outputs")
     parser.add_argument("--source-commit", default=None,
                         help="source Git commit SHA to record in the manifest")
+    parser.add_argument("--allow-zero-volume-nonflat", action="store_true",
+                        help="preserve real OHLC for zero-volume non-flat M1 rows; record the quality artifact")
     args = parser.parse_args()
     result = build(args.source_dir, args.start_month, args.end_month_exclusive,
-                   args.output_dir, args.overwrite, args.source_commit)
+                   args.output_dir, args.overwrite, args.source_commit,
+                   args.allow_zero_volume_nonflat)
     print(json.dumps({k: result[k] for k in (
         "status", "archive_certified", "months_expected", "source_file_count", "output_file_count",
         "unclassified_expected_open_m1_gap_minutes_by_side",

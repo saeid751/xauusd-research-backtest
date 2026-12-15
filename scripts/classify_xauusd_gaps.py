@@ -12,19 +12,10 @@ R2 `source_checked`
     the missing minute mean `extraction_defect` and a candle is built from those
     ticks. No tick means `no_data_at_source`.
 
-R3 `no_data_at_source_era_rule`
-    Gaps before 2010 whose expected minutes are all 23:59. Seventy-three
-    downloaded hours of that era contain no tick after 23:58, so the provider
-    itself has no print in that minute.
-
-R4 `closure_confirmed_session_start`
-    Weekend and session-edge gaps whose expected minutes fall in hours the
-    provider answers with an empty body. The session of that era starts later
-    than the modern calendar assumes.
-
-R5 `unresolved_source_unreachable`
-    The hour could not be downloaded after the retry ladder. Recorded with the
-    exact attempt errors.
+R3 `unresolved_source_unreachable`
+    At least one exact hour containing an expected-open missing minute is not
+    present in the cache. Sampled hours or era-wide patterns are not sufficient
+    to classify a specific gap as a closure or as no-data-at-source.
 
 Output: `xauusd_gap_classification.json` and `.md`, plus the candles appended
 to the corrected M1 copy for every `extraction_defect`.
@@ -164,7 +155,10 @@ def main() -> int:
             have, absent = [], []
             for minute in minutes:
                 frame = cache.get(minute.floor("h"))
-                if frame is None or frame.empty:
+                if frame is None:
+                    continue
+                if frame.empty:
+                    absent.append(minute)
                     continue
                 inside = frame[(frame.index >= minute) & (frame.index < minute + pd.Timedelta(minutes=1))]
                 if inside.empty:
@@ -189,25 +183,11 @@ def main() -> int:
                                       "minutes_without_ticks": len(absent),
                                       "evidence": "every hour of this gap was downloaded and checked"})
                 continue
-            year = int(gap["from"][:4])
-            if year <= 2009 and all(m.hour == 23 for m in minutes):
-                results[side].append({**base, "class": "no_data_at_source", "rule": "R3",
-                                      "minutes_with_ticks": len(have),
-                                      "evidence": (
-                                          f"era rule: {hour_era_evidence['hours_without_2359_ticks']} checked "
-                                          "hours of 2003-2009 have no tick after 23:58, so the provider has no "
-                                          "print in that minute")})
-                continue
-            if gap["kind"] in ("weekend_closure", "session_edge"):
-                results[side].append({**base, "class": "closure_confirmed_session_start", "rule": "R4",
-                                      "minutes_with_ticks": len(have),
-                                      "evidence": (
-                                          f"provider session starts later than the modern calendar: "
-                                          f"{len(empty_hours)} sampled hours of this kind returned an empty body")})
-                continue
-            results[side].append({**base, "class": "unresolved_source_unreachable", "rule": "R5",
+            results[side].append({**base, "class": "unresolved_source_unreachable", "rule": "R3",
                                   "minutes_with_ticks": len(have),
-                                  "unreachable_hours": [h.isoformat() for h in missing_hours]})
+                                  "minutes_without_ticks": len(absent),
+                                  "unreachable_hours": [h.isoformat() for h in missing_hours],
+                                  "evidence": "at least one exact hour containing expected-open missing minutes is not in the cache; no era or sampled-session inference is applied"})
 
     inserted = {}
     for side in ("BID", "ASK"):
@@ -235,9 +215,7 @@ def main() -> int:
         "rules": {
             "R1": "no expected-open minute: calendar closure",
             "R2": "all gap hours downloaded: ticks decide defect or no data",
-            "R3": "2003-2009 gaps in hour 23: provider has no tick after 23:58 (era rule)",
-            "R4": "weekend/session edge: provider session starts later than the calendar",
-            "R5": "hour unreachable after the retry ladder",
+            "R3": "at least one exact gap hour is not cached; unresolved until that exact hour is checked",
         },
         "cache_hours": len(cache),
         "era_evidence": hour_era_evidence,

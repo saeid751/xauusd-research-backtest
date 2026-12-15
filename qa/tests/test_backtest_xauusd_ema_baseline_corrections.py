@@ -99,6 +99,38 @@ class BaselineEngineCorrectionTests(unittest.TestCase):
         self.assertAlmostEqual(float(trades.iloc[0]["exit_price"]), 96.9, places=8)
         self.assertLess(float(trades.iloc[0]["r_multiple"]), -2.0)
 
+    def test_expected_open_data_gap_forces_exit_and_blocks_reentry_on_resume_bar(self):
+        index = pd.DatetimeIndex([
+            "2025-01-06T14:59:00Z",
+            "2025-01-06T15:00:00Z",
+            "2025-01-06T15:05:00Z",
+            "2025-01-06T15:06:00Z",
+        ])
+        bid, ask = self.make_quotes(
+            index,
+            opens=[100.0, 100.0, 99.0, 99.0],
+            highs=[100.2, 100.2, 99.2, 99.2],
+            lows=[99.8, 99.8, 98.8, 98.8],
+            closes=[100.0, 100.0, 99.0, 99.0],
+        )
+        signals = pd.DataFrame(
+            {"signal": [1, -1], "atr": [1.0, 1.0]},
+            index=pd.DatetimeIndex([index[0], index[2]]),
+        )
+        missing = pd.date_range("2025-01-06T15:01:00Z", periods=4, freq="min")
+        trades = simulate(
+            bid, ask, signals, stop_atr=1.5, target_r=10.0,
+            missing_expected_open_minutes=missing,
+        )
+        self.assertEqual(len(trades), 1)
+        self.assertEqual(trades.iloc[0]["exit_reason"], "data_gap_exit")
+        self.assertEqual(trades.iloc[0]["exit_time"], index[2].isoformat())
+        self.assertAlmostEqual(float(trades.iloc[0]["exit_price"]), 99.0)
+        from backtest_xauusd_flat_range import annotate_gap_exposure
+        annotated = annotate_gap_exposure(trades, missing)
+        self.assertTrue(bool(annotated.iloc[0]["gap_exposed"]))
+        self.assertEqual(int(annotated.iloc[0]["gap_exposed_missing_minutes"]), 4)
+
     def test_same_bar_stop_and_target_is_stop_first(self):
         index = pd.date_range("2025-01-06T14:59:00Z", periods=1, freq="1min")
         bid, ask = self.make_quotes(

@@ -146,7 +146,8 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
              max_trades_per_day=2, slippage=0.0, flat_time_et=None,
              daily_loss_limit_r=None, events=None, event_blackout_minutes=15,
              include_inferred_events=True, session_close_mask=None, zero_spread=False,
-             stop_atr_min=0.5, stop_atr_max=2.0):
+             stop_atr_min=0.5, stop_atr_max=2.0,
+             missing_expected_open_minutes=None):
     """Conservative Bid/Ask execution; R-normalized, not account-position sizing.
 
     risk_fraction is retained for call compatibility only. R results do not
@@ -177,6 +178,16 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
         flat_minutes = None
 
     idx = bid.index
+    if missing_expected_open_minutes is None:
+        missing_index = pd.DatetimeIndex([])
+    else:
+        missing_index = pd.DatetimeIndex(missing_expected_open_minutes)
+        if len(missing_index) and missing_index.tz is None:
+            raise ValueError("missing expected-open minutes must be timezone-aware UTC")
+        if len(missing_index):
+            missing_index = missing_index.tz_convert("UTC").sort_values().unique()
+    missing_ns = missing_index.asi8 if len(missing_index) else np.array([], dtype="int64")
+    index_ns = idx.asi8
     if events is not None:
         event_mask = event_blackout_mask(
             idx, events, window_minutes=event_blackout_minutes,
@@ -239,7 +250,47 @@ def simulate(bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=2.0,
         minute_of_day = local.hour * 60 + local.minute
         closed_this_bar = False
 
-        if position is not None:
+        data_gap_before = False
+        if i > 0 and len(missing_ns):
+            left = np.searchsorted(
+                missing_ns, index_ns[i - 1] + 60 * 1_000_000_000, side="left"
+            )
+            right = np.searchsorted(missing_ns, index_ns[i], side="left")
+            data_gap_before = right > left
+
+        if data_gap_before:
+            # Unknown expected-open prices invalidate normal stop/target path
+            # assumptions. Exit at the first available executable quote; if
+            # that quote has crossed a stop, use the worse opening fill.
+            if position is not None:
+                side = position["side"]
+                daily_stop = position.get("daily_stop")
+                daily_stop_active = daily_stop is not None and (
+                    (side == 1 and daily_stop > position["stop"]) or
+                    (side == -1 and daily_stop < position["stop"])
+                )
+                effective_stop = (
+                    max(position["stop"], daily_stop) if side == 1 and daily_stop is not None
+                    else min(position["stop"], daily_stop) if side == -1 and daily_stop is not None
+                    else position["stop"]
+                )
+                opening = b_open[i] if side == 1 else a_open[i]
+                if side == 1 and opening <= effective_stop:
+                    reason = "daily_loss_gap" if daily_stop_active else "stop_gap"
+                    raw_exit = opening
+                elif side == -1 and opening >= effective_stop:
+                    reason = "daily_loss_gap" if daily_stop_active else "stop_gap"
+                    raw_exit = opening
+                elif side == 1 and opening >= position["target"]:
+                    reason, raw_exit = "target", position["target"]
+                elif side == -1 and opening <= position["target"]:
+                    reason, raw_exit = "target", position["target"]
+                else:
+                    reason, raw_exit = "data_gap_exit", opening
+                finish(position, ts, float(raw_exit), reason, slippage)
+                position = None
+            closed_this_bar = True
+        elif position is not None:
             side = position["side"]
             # Flatten at the first M1 open at/after the configured ET cutoff.
             if flat_minutes is not None and minute_of_day >= flat_minutes:

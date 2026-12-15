@@ -70,12 +70,36 @@ STRATEGY_RULES = {
 }
 
 
-def build_complete_m15(bid: pd.DataFrame) -> pd.DataFrame:
-    """Build only M15 bars containing all 15 observed M1 rows; no fill."""
+def build_complete_m15(
+    bid: pd.DataFrame,
+    missing_expected_open_minutes: pd.DatetimeIndex | None = None,
+) -> pd.DataFrame:
+    """Build complete M15 bars and reset ATR after unobserved expected-open M1 data.
+
+    Scheduled closures do not break a segment. A gap in expected-open M1 minutes
+    does: no rolling indicator is allowed to bridge unknown price history.
+    """
     if bid.empty:
         raise ValueError("BID M1 frame is empty")
-    rule = "15min"
-    resampler = bid.resample(rule, label="left", closed="left", origin="start_day")
+    if not bid.index.is_monotonic_increasing or bid.index.has_duplicates:
+        raise ValueError("BID M1 index must be sorted and unique")
+    if bid.index.tz is None:
+        raise ValueError("BID M1 index must be timezone-aware UTC")
+    bid = bid.copy()
+    bid.index = bid.index.tz_convert("UTC")
+    if missing_expected_open_minutes is None:
+        expected = session_open_minute_series(
+            bid.index[0], bid.index[-1] + pd.Timedelta(minutes=1)
+        )
+        missing = expected.index[expected.astype(bool)].difference(bid.index)
+    else:
+        missing = pd.DatetimeIndex(missing_expected_open_minutes)
+        if len(missing) and missing.tz is None:
+            raise ValueError("missing expected-open minutes must be timezone-aware UTC")
+        missing = missing.tz_convert("UTC").sort_values().unique() if len(missing) else missing
+    missing_ns = missing.asi8 if len(missing) else np.array([], dtype="int64")
+
+    resampler = bid.resample("15min", label="left", closed="left", origin="start_day")
     bars = resampler.agg(
         open=("open", "first"),
         high=("high", "max"),
@@ -85,16 +109,38 @@ def build_complete_m15(bid: pd.DataFrame) -> pd.DataFrame:
     )
     counts = resampler["close"].count()
     bars = bars.loc[counts.eq(15)].copy()
-    prev_close = bars["close"].shift(1)
-    tr = pd.concat(
-        [
-            bars["high"] - bars["low"],
-            (bars["high"] - prev_close).abs(),
-            (bars["low"] - prev_close).abs(),
-        ],
-        axis=1,
-    ).max(axis=1)
-    bars["atr"] = tr.rolling(14, min_periods=14).mean()
+    if bars.empty:
+        bars["atr"] = pd.Series(index=bars.index, dtype="float64")
+        bars["_segment_id"] = pd.Series(index=bars.index, dtype="int32")
+        return bars
+
+    segment_ids = np.zeros(len(bars), dtype="int32")
+    current_segment = 0
+    bar_ns = bars.index.asi8
+    for i in range(1, len(bars)):
+        gap_start = bar_ns[i - 1] + 15 * 60 * 1_000_000_000
+        gap_end = bar_ns[i]
+        if len(missing_ns):
+            left = np.searchsorted(missing_ns, gap_start, side="left")
+            right = np.searchsorted(missing_ns, gap_end, side="left")
+            if right > left:
+                current_segment += 1
+        segment_ids[i] = current_segment
+    bars["_segment_id"] = segment_ids
+
+    atr = pd.Series(index=bars.index, dtype="float64")
+    for _segment, group in bars.groupby("_segment_id", sort=True):
+        previous_close = group["close"].shift(1)
+        true_range = pd.concat(
+            [
+                group["high"] - group["low"],
+                (group["high"] - previous_close).abs(),
+                (group["low"] - previous_close).abs(),
+            ],
+            axis=1,
+        ).max(axis=1)
+        atr.loc[group.index] = true_range.rolling(14, min_periods=14).mean()
+    bars["atr"] = atr
     bars = bars.dropna(subset=["atr"])
     if not bars.index.is_monotonic_increasing or bars.index.has_duplicates:
         raise ValueError("M15 bars must be strictly increasing and unique")
@@ -321,23 +367,66 @@ def h1_bias_filter(signals: pd.DataFrame, bid: pd.DataFrame) -> pd.DataFrame:
 
 
 def generate_strategy_signals(bars: pd.DataFrame, bid: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    fvg = fvg_retest_signals(bars)
-    sweep = liquidity_sweep_signals(bars)
-    mss = sweep_mss_signals(bars)
-    ob = ob_retest_signals(bars)
-    combo_fvg = combine_retest_after_mss(fvg, mss, bars)
-    combo_ob = combine_retest_after_mss(ob, mss, bars)
-    return {
-        "fvg_retest": fvg,
-        "liquidity_sweep_reversal": sweep,
-        "sweep_mss": mss,
-        "ob_retest": ob,
-        "sweep_mss_fvg_retest": combo_fvg,
-        "sweep_mss_ob_retest": combo_ob,
-        "fvg_retest_h1_bias": h1_bias_filter(fvg, bid),
-        "sweep_mss_h1_bias": h1_bias_filter(mss, bid),
-        "sweep_mss_fvg_retest_h1_bias": h1_bias_filter(combo_fvg, bid),
-    }
+    """Generate each strategy independently inside contiguous, gap-safe segments."""
+    names = (
+        "fvg_retest", "liquidity_sweep_reversal", "sweep_mss", "ob_retest",
+        "sweep_mss_fvg_retest", "sweep_mss_ob_retest",
+        "fvg_retest_h1_bias", "sweep_mss_h1_bias",
+        "sweep_mss_fvg_retest_h1_bias",
+    )
+    empty = pd.DataFrame(
+        {"signal": pd.Series(dtype="int8"), "atr": pd.Series(dtype="float64"),
+         "stop_price": pd.Series(dtype="float64")},
+        index=pd.DatetimeIndex([], tz="UTC"),
+    )
+    collected = {name: [] for name in names}
+    if bars.empty:
+        return {name: empty.copy() for name in names}
+
+    if "_segment_id" in bars.columns:
+        groups = bars.groupby("_segment_id", sort=True)
+    else:
+        segment_ids = bars.index.to_series().diff().gt(pd.Timedelta(minutes=15)).cumsum()
+        groups = bars.groupby(segment_ids, sort=True)
+
+    for _segment, segment_bars in groups:
+        if segment_bars.empty:
+            continue
+        start = segment_bars.index[0]
+        end = segment_bars.index[-1] + pd.Timedelta(minutes=15)
+        segment_bid = bid.loc[(bid.index >= start) & (bid.index < end)]
+        fvg = fvg_retest_signals(segment_bars)
+        sweep = liquidity_sweep_signals(segment_bars)
+        mss = sweep_mss_signals(segment_bars)
+        ob = ob_retest_signals(segment_bars)
+        combo_fvg = combine_retest_after_mss(fvg, mss, segment_bars)
+        combo_ob = combine_retest_after_mss(ob, mss, segment_bars)
+        result = {
+            "fvg_retest": fvg,
+            "liquidity_sweep_reversal": sweep,
+            "sweep_mss": mss,
+            "ob_retest": ob,
+            "sweep_mss_fvg_retest": combo_fvg,
+            "sweep_mss_ob_retest": combo_ob,
+            "fvg_retest_h1_bias": h1_bias_filter(fvg, segment_bid),
+            "sweep_mss_h1_bias": h1_bias_filter(mss, segment_bid),
+            "sweep_mss_fvg_retest_h1_bias": h1_bias_filter(combo_fvg, segment_bid),
+        }
+        for name, frame in result.items():
+            if not frame.empty:
+                collected[name].append(frame)
+
+    combined = {}
+    for name in names:
+        parts = collected[name]
+        if not parts:
+            combined[name] = empty.copy()
+            continue
+        frame = pd.concat(parts).sort_index()
+        if frame.index.has_duplicates:
+            raise ValueError(f"{name}: duplicate signals across M15 segments")
+        combined[name] = frame
+    return combined
 
 
 def _safe_metrics(trades: pd.DataFrame) -> dict[str, Any]:
@@ -494,7 +583,7 @@ def run_research(
 
     gap_audit, missing, unexpected = expected_open_gap_audit(bid.index, start_ts, end_ts)
     events, event_meta = load_event_calendar(event_calendar, event_metadata, months)
-    bars = build_complete_m15(bid)
+    bars = build_complete_m15(bid, missing)
     strategy_signals = generate_strategy_signals(bars, bid)
     session_close_mask = last_expected_open_minute_mask(bid.index).to_numpy(dtype=bool)
 
@@ -512,6 +601,7 @@ def run_research(
             daily_loss_limit_r=2.0, events=events, event_blackout_minutes=15,
             include_inferred_events=True, session_close_mask=session_close_mask,
             zero_spread=True, stop_atr_min=0.5, stop_atr_max=2.0,
+            missing_expected_open_minutes=missing,
         )
         trades = annotate_gap_exposure(trades, missing)
         primary_results[name] = trades
@@ -545,6 +635,7 @@ def run_research(
                 daily_loss_limit_r=2.0, events=events, event_blackout_minutes=15,
                 include_inferred_events=True, session_close_mask=session_close_mask,
                 zero_spread=True, stop_atr_min=0.5, stop_atr_max=2.0,
+                missing_expected_open_minutes=missing,
             )
             t = annotate_gap_exposure(t, missing)
             scenario = _safe_metrics(t)
@@ -558,6 +649,7 @@ def run_research(
                     daily_loss_limit_r=2.0, events=events, event_blackout_minutes=15,
                     include_inferred_events=True, session_close_mask=session_close_mask,
                     zero_spread=False, stop_atr_min=0.5, stop_atr_max=2.0,
+                    missing_expected_open_minutes=missing,
                 )
                 t = annotate_gap_exposure(t, missing)
                 scenario = _safe_metrics(t)

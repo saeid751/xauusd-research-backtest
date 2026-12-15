@@ -164,3 +164,40 @@ def test_h1_bias_filter_uses_completed_hour_bars() -> None:
     assert len(filtered) == 1
     assert filtered.iloc[0]["signal"] == 1
     assert filtered.index[0] == times[0]
+
+
+def test_m15_atr_restarts_after_expected_open_gap_without_resetting_for_scheduled_closures() -> None:
+    start = pd.Timestamp("2025-01-06T14:00:00Z")
+    before = pd.date_range(start, periods=15 * 15, freq="min")
+    after_start = start + pd.Timedelta(minutes=16 * 15)
+    after = pd.date_range(after_start, periods=15 * 15, freq="min")
+    index = before.append(after)
+    close = np.linspace(2000.0, 2010.0, len(index))
+    m1 = pd.DataFrame(
+        {"open": close, "high": close + 0.2, "low": close - 0.2,
+         "close": close, "volume": 1.0},
+        index=index,
+    )
+    bars = build_complete_m15(m1)
+    assert int(bars.loc[after_start, "_segment_id"]) == 1
+    after_segment = bars.loc[after_start:]
+    assert after_segment["atr"].iloc[:13].isna().all() is False if len(after_segment) < 14 else True
+    assert after_segment["atr"].iloc[:13].isna().all()
+    assert np.isfinite(float(after_segment["atr"].iloc[13]))
+
+
+def test_strategy_rolling_lookbacks_do_not_borrow_bars_from_before_a_data_gap() -> None:
+    from backtest_xauusd_ict_research import generate_strategy_signals
+
+    bars = _bars(30)
+    bars["_segment_id"] = [0] * 20 + [1] * 10
+    bars.iloc[-1, bars.columns.get_loc("low")] = 98.8
+    bars.iloc[-1, bars.columns.get_loc("open")] = 99.2
+    bars.iloc[-1, bars.columns.get_loc("close")] = 99.5
+    bid = pd.DataFrame(
+        {"open": [], "high": [], "low": [], "close": [], "volume": []},
+        index=pd.DatetimeIndex([], tz="UTC"),
+    )
+    signals = generate_strategy_signals(bars, bid)
+    assert signals["liquidity_sweep_reversal"].empty
+

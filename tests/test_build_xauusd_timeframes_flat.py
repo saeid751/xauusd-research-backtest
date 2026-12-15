@@ -72,6 +72,31 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "zero-volume candles are not flat"):
                 read_month(path, pd.Timestamp("2025-03-01T00:00:00Z"))
 
+    def test_zero_volume_nonflat_ohlc_can_be_preserved_with_explicit_opt_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ts = pd.Timestamp("2025-03-03T10:00:00Z")
+            for side, shift in (("BID", 0.0), ("ASK", 0.2)):
+                pd.DataFrame([{
+                    "timestamp": int(ts.timestamp() * 1000),
+                    "open": 3000.0 + shift, "high": 3001.0 + shift,
+                    "low": 2999.0 + shift, "close": 3000.5 + shift,
+                    "volume": 0.0,
+                }]).to_csv(root / f"XAUUSD_2025-03_M1_{side}.csv", index=False)
+            result = build(
+                root, "2025-03", "2025-04", allow_zero_volume_nonflat=True
+            )
+            self.assertEqual(result["errors"], [])
+            self.assertEqual(result["source_file_count"], 2)
+            for side in ("BID", "ASK"):
+                side_record = result["months"][0]["sides"][side]
+                self.assertEqual(side_record["zero_volume_nonflat_rows"], 1)
+                m5 = pd.read_parquet(root / f"XAUUSD_2025-03_M5_{side}.parquet")
+                row = m5.loc[ts.floor("5min")]
+                self.assertEqual(float(row["high"]), 3001.0 + (0.2 if side == "ASK" else 0.0))
+                self.assertEqual(float(row["volume"]), 0.0)
+                self.assertFalse(bool(row["is_complete"]))
+
     def test_first_archive_month_is_clipped_to_first_available_m1_timestamp(self):
         from scripts.build_xauusd_timeframes_flat import expected_session_calendar
 
