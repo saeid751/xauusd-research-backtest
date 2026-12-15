@@ -48,7 +48,7 @@ Result: **20/20 unit tests PASS**; Python compilation PASS.
 Coverage includes long/short quote sides, Ask-side short stops, stop-only touch in both modes, both-hit conservative/optimistic cases, entry-bar and later-bar stop gaps, adverse slippage, target gap price improvement, time exits, inclusive expiry, no eligible entry, invalid OHLC, and invalid barrier ordering.
 
 SHA-256:
-- `g4_execution.py`: `8e94d146510fa8b2a8dd7b4ecb5bb74b57cea17ac95890128bb7a371f7d02b19`
+- `g4_execution.py`: `f2cb8f11b70e27f9285becd6496881db46589b2f1917f9f05678b5dda63111b4`
 - `test_g4_execution.py`: `f9a32522c107e6174f790f0cb0821b76af44a40c58f6e37a8c9e84e0105e90e2`
 
 ## Important limitations / next gates
