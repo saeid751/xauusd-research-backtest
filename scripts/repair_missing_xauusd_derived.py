@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -262,6 +263,58 @@ def add_manifest_entry(manifest: dict, entry: dict, allow_report_update: bool = 
     return True
 
 
+def update_readme(manifest: dict, remaining_missing: list[dict]) -> None:
+    qa = manifest["qa"]
+    readme = README_PATH.read_text(encoding="utf-8")
+    readme = readme.replace(
+        "This folder is a byte-exact copy of the audited XAUUSD archive. Only the folder\\nplacement is new. No file was renamed, edited or re-created.",
+        "The original raw M1 CSVs and monthly bundles remain byte-exact copies of the\\naudited source archive. The derived Parquet layer was extended by a separate,\\nnon-destructive rebuild on 2026-12-16; no raw source file was overwritten."
+    )
+    readme = readme.replace("Derived parquet: 3950 files for", f"Derived parquet: {qa['derived_present']} files for")
+    timeframe_order = ("D1", "H1", "H4", "M15", "M5", "MN1", "W1")
+    timeframe_counts = {
+        tf: sum(1 for item in manifest["files"]
+                if item.get("kind") == f"derived_{tf.lower()}_parquet")
+        for tf in timeframe_order
+    }
+    timeframe_text = "Files per timeframe: " + json.dumps(timeframe_counts, separators=(", ", ": "))
+    readme, timeframe_replacements = re.subn(
+        r"Files per timeframe: \\{[^\\n]*\\}",
+        lambda _match: timeframe_text,
+        readme,
+        count=1,
+    )
+    if timeframe_replacements != 1:
+        raise ValueError("README per-timeframe count line not found")
+
+    if remaining_missing:
+        missing_text = (
+            "12 derived files for 2015-07 were rebuilt. Fourteen 2026-12 derived files remain absent. "
+            "No exact timestamp-aligned BID/ASK source pair was available. The 2026-12 "
+            "derived layer remains blocked; all raw variants are preserved unchanged."
+        )
+    else:
+        missing_text = (
+            "All 3976 expected derived Parquet files are now present. The 12 files for "
+            "2015-07 preserve the 17 zero-volume non-flat source rows per side as real "
+            "OHLC with zero volume. The 14 files for 2026-12 were built from the canonical "
+            "timestamp-aligned BID/ASK pair as a partial period with completeness flags retained. "
+            "Five ASK-only timestamps in the supplemental PARTIAL file remain preserved in raw "
+            "storage but are excluded from paired derived bars because no BID counterpart exists. "
+            "No raw M1 source file was overwritten."
+        )
+    if missing_text not in readme:
+        readme, replacements = re.subn(
+            r"26 expected derived parquet files do not\\s+exist:[\\s\\S]*?No empty file was created for any of them\\.",
+            missing_text,
+            readme,
+            count=1,
+        )
+        if replacements != 1:
+            raise ValueError("README missing-derived section could not be replaced")
+    README_PATH.write_text(readme, encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive-dir", type=Path, default=ARCHIVE)
@@ -274,6 +327,29 @@ def main() -> int:
     manifest_by_path = {item["path"]: item for item in manifest["files"]}
     missing_items = list(manifest.get("expected_missing", []))
     if not missing_items:
+        report_path = ARCHIVE / "reports" / "xauusd_missing_derived_rebuild_2026-12-16.json"
+        if report_path.is_file():
+            existing_report = json.loads(report_path.read_text(encoding="utf-8"))
+            if existing_report.get("status") != "PASS_ALL_DERIVED" or existing_report.get("derived_missing_after") != 0:
+                raise ValueError("existing derived rebuild report is not a complete PASS")
+            verified = 0
+            for item in existing_report.get("outputs", []):
+                target = ARCHIVE / item["path"]
+                if not target.is_file() or target.stat().st_size != item["size_bytes"] or sha256(target) != item["sha256"]:
+                    raise IOError(f"existing repaired output failed read-back verification: {item['path']}")
+                validate_parquet(target)
+                verified += 1
+            if verified != 26:
+                raise ValueError(f"expected 26 existing repaired outputs, verified {verified}")
+            update_readme(manifest, [])
+            print(json.dumps({
+                "status": "ALREADY_COMPLETE",
+                "derived_present": manifest["qa"]["derived_present"],
+                "verified_repaired_outputs": verified,
+                "readme_updated": True,
+                "raw_m1_modified": False,
+            }))
+            return 0
         print(json.dumps({"status": "ALREADY_COMPLETE", "derived_present": manifest["qa"]["derived_present"]}))
         return 0
     expected = {(x["month"], x["timeframe"], x["side"], x["expected_filename"]) for x in missing_items}
@@ -528,60 +604,7 @@ def main() -> int:
     manifest["last_updated_utc"] = report["generated_utc"]
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    readme = README_PATH.read_text(encoding="utf-8")
-    readme = readme.replace(
-        "This folder is a byte-exact copy of the audited XAUUSD archive. Only the folder\nplacement is new. No file was renamed, edited or re-created.",
-        "The original raw M1 CSVs and monthly bundles remain byte-exact copies of the\naudited source archive. The derived Parquet layer was extended by a separate,\nnon-destructive rebuild on 2026-12-16; no raw source file was overwritten."
-    )
-    readme = readme.replace("Derived parquet: 3950 files for", f"Derived parquet: {qa['derived_present']} files for")
-    timeframe_order = ("D1", "H1", "H4", "M15", "M5", "MN1", "W1")
-    timeframe_counts = {
-        tf: sum(1 for item in manifest["files"]
-                if item.get("kind") == f"derived_{tf.lower()}_parquet")
-        for tf in timeframe_order
-    }
-    timeframe_text = "Files per timeframe: " + json.dumps(timeframe_counts, separators=(", ", ": "))
-    readme, timeframe_replacements = re.subn(
-        r"Files per timeframe: \{[^\n]*\}",
-        lambda _match: timeframe_text,
-        readme,
-        count=1,
-    )
-    if timeframe_replacements != 1:
-        raise ValueError("README per-timeframe count line not found")
-    if remaining_missing:
-        side_details = []
-        for side in ("BID", "ASK"):
-            detail = december_variant_comparison["sides"].get(side, {})
-            side_details.append(
-                f"{side}: {detail.get('common_timestamp_rows_with_ohlcv_mismatch', 'n/a')} "
-                f"common rows differ; regular-only={detail.get('regular_only_timestamps', 'n/a')}, "
-                f"partial-only={detail.get('partial_only_timestamps', 'n/a')}"
-            )
-        missing_text = (
-            "12 derived files for 2015-07 were rebuilt. Fourteen 2026-12 derived files remain absent. "
-            "No exact timestamp-aligned BID/ASK source pair was available. The 2026-12 "
-            "derived layer remains blocked; all raw variants are preserved unchanged."
-        )
-    else:
-        missing_text = (
-            "All 3976 expected derived Parquet files are now present. The 12 files for "
-            "2015-07 preserve the 17 zero-volume non-flat source rows per side as real "
-            "OHLC with zero volume. The 14 files for 2026-12 were built from the canonical "
-            "timestamp-aligned BID/ASK pair as a partial period with completeness flags retained. "
-            "Five ASK-only timestamps in the supplemental PARTIAL file remain preserved in raw "
-            "storage but are excluded from paired derived bars because no BID counterpart exists. "
-            "No raw M1 source file was overwritten."
-        )
-    readme = re.sub(
-        r"26 expected derived parquet files do not\s+exist:[\s\S]*?No empty file was created for any of them\.",
-        missing_text,
-        readme,
-        count=1,
-    )
-    if count != 1:
-        raise ValueError("README missing-derived section anchor not found")
-    README_PATH.write_text(readme, encoding="utf-8")
+    update_readme(manifest, remaining_missing)
 
     print(json.dumps({
         "status": report["status"],
