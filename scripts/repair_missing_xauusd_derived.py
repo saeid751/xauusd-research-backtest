@@ -284,6 +284,14 @@ def main() -> int:
                     f"expected 28 derived outputs for {start_month}, got {result.get('output_file_count')}"
                 )
             build_results[start_month] = result
+            if start_month == "2015-07":
+                july_month = next(x for x in result["months"] if x["month"] == "2015-07")
+                for side in ("BID", "ASK"):
+                    observed_artifacts = int(july_month["sides"][side]["zero_volume_nonflat_rows"])
+                    if observed_artifacts != 17:
+                        raise ValueError(
+                            f"expected 17 zero-volume non-flat rows for 2015-07 {side}; found {observed_artifacts}"
+                        )
             build_manifest_path = (
                 ARCHIVE / "reports" /
                 f"xauusd_timeframe_build_manifest_{start_month}_{end_month}_2026-12-16.json"
@@ -482,11 +490,13 @@ def main() -> int:
             "period with completeness flags retained. No raw M1 source file was overwritten."
         )
     readme = re.sub(
-        r"26 expected derived parquet files do\\nnot\\nexist:[\\s\\S]*?No empty file was created for any of them\\.",
+        r"26 expected derived parquet files do\nnot\nexist:[\s\S]*?No empty file was created for any of them\.",
         missing_text,
         readme,
         count=1,
     )
+    if count != 1:
+        raise ValueError("README missing-derived section anchor not found")
     README_PATH.write_text(readme, encoding="utf-8")
 
     print(json.dumps({
