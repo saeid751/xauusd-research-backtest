@@ -166,7 +166,7 @@ def test_h1_bias_filter_uses_completed_hour_bars() -> None:
     assert filtered.index[0] == times[0]
 
 
-def test_m15_atr_restarts_after_expected_open_gap_without_resetting_for_scheduled_closures() -> None:
+def test_m15_atr_restarts_after_expected_open_gap() -> None:
     start = pd.Timestamp("2025-01-06T14:00:00Z")
     before = pd.date_range(start, periods=15 * 15, freq="min")
     after_start = start + pd.Timedelta(minutes=16 * 15)
@@ -180,10 +180,11 @@ def test_m15_atr_restarts_after_expected_open_gap_without_resetting_for_schedule
     )
     bars = build_complete_m15(m1)
     assert int(bars.loc[after_start, "_segment_id"]) == 1
-    after_segment = bars.loc[after_start:]
-    assert after_segment["atr"].iloc[:13].isna().all() is False if len(after_segment) < 14 else True
-    assert after_segment["atr"].iloc[:13].isna().all()
-    assert np.isfinite(float(after_segment["atr"].iloc[13]))
+    first_retained_after_gap = after_start + pd.Timedelta(minutes=13 * 15)
+    assert after_start not in bars.index
+    assert first_retained_after_gap in bars.index
+    assert int(bars.loc[first_retained_after_gap, "_segment_id"]) == 1
+    assert np.isfinite(float(bars.loc[first_retained_after_gap, "atr"]))
 
 
 def test_strategy_rolling_lookbacks_do_not_borrow_bars_from_before_a_data_gap() -> None:
@@ -201,3 +202,21 @@ def test_strategy_rolling_lookbacks_do_not_borrow_bars_from_before_a_data_gap() 
     signals = generate_strategy_signals(bars, bid)
     assert signals["liquidity_sweep_reversal"].empty
 
+
+
+def test_m15_atr_continues_across_scheduled_weekend_closure() -> None:
+    friday_start = pd.Timestamp("2025-01-10T18:00:00Z")
+    friday = pd.date_range(friday_start, periods=16 * 15, freq="min")
+    sunday_start = pd.Timestamp("2025-01-12T23:00:00Z")
+    sunday = pd.date_range(sunday_start, periods=15, freq="min")
+    index = friday.append(sunday)
+    close = np.linspace(2000.0, 2002.0, len(index))
+    m1 = pd.DataFrame(
+        {"open": close, "high": close + 0.2, "low": close - 0.2,
+         "close": close, "volume": 1.0},
+        index=index,
+    )
+    bars = build_complete_m15(m1)
+    assert sunday_start in bars.index
+    assert int(bars.loc[sunday_start, "_segment_id"]) == 0
+    assert np.isfinite(float(bars.loc[sunday_start, "atr"]))

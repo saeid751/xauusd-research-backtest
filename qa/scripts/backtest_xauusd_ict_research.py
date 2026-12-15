@@ -739,3 +739,21 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def test_m15_atr_continues_across_scheduled_weekend_closure() -> None:
+    friday_start = pd.Timestamp("2025-01-10T18:00:00Z")
+    friday = pd.date_range(friday_start, periods=16 * 15, freq="min")
+    sunday_start = pd.Timestamp("2025-01-12T23:00:00Z")
+    sunday = pd.date_range(sunday_start, periods=15, freq="min")
+    index = friday.append(sunday)
+    close = np.linspace(2000.0, 2002.0, len(index))
+    m1 = pd.DataFrame(
+        {"open": close, "high": close + 0.2, "low": close - 0.2,
+         "close": close, "volume": 1.0},
+        index=index,
+    )
+    bars = build_complete_m15(m1)
+    assert sunday_start in bars.index
+    assert int(bars.loc[sunday_start, "_segment_id"]) == 0
+    assert np.isfinite(float(bars.loc[sunday_start, "atr"]))

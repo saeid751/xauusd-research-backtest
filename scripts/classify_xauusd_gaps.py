@@ -86,6 +86,39 @@ def load_cache() -> dict[pd.Timestamp, pd.DataFrame | None]:
     return out
 
 
+def scan_gap_minutes(
+    minutes: pd.DatetimeIndex,
+    cache: dict[pd.Timestamp, pd.DataFrame | None],
+    price_col: str,
+    vol_col: str,
+) -> tuple[list[pd.Timestamp], list[pd.Timestamp], list[dict]]:
+    """Inspect every expected-open minute in cached hours, including empty files."""
+    have: list[pd.Timestamp] = []
+    absent: list[pd.Timestamp] = []
+    candles: list[dict] = []
+    for minute in pd.DatetimeIndex(minutes):
+        frame = cache.get(minute.floor("h"))
+        if frame is None:
+            continue
+        if frame.empty:
+            absent.append(minute)
+            continue
+        inside = frame[(frame.index >= minute) & (frame.index < minute + pd.Timedelta(minutes=1))]
+        if inside.empty:
+            absent.append(minute)
+            continue
+        have.append(minute)
+        candles.append({
+            "open": float(inside[price_col].iloc[0]),
+            "high": float(inside[price_col].max()),
+            "low": float(inside[price_col].min()),
+            "close": float(inside[price_col].iloc[-1]),
+            "volume": float(inside[vol_col].sum()),
+            "timestamp": minute,
+        })
+    return have, absent, candles
+
+
 def insert_candles(side: str, bars: pd.DataFrame) -> dict:
     if bars.empty:
         return {"inserted": 0, "months": []}
@@ -152,27 +185,8 @@ def main() -> int:
                 continue
             hours = sorted({m.floor("h") for m in minutes})
             missing_hours = [h for h in hours if h not in cache]
-            have, absent = [], []
-            for minute in minutes:
-                frame = cache.get(minute.floor("h"))
-                if frame is None:
-                    continue
-                if frame.empty:
-                    absent.append(minute)
-                    continue
-                inside = frame[(frame.index >= minute) & (frame.index < minute + pd.Timedelta(minutes=1))]
-                if inside.empty:
-                    absent.append(minute)
-                else:
-                    have.append(minute)
-                    bars[side].append({
-                        "open": float(inside[price_col].iloc[0]),
-                        "high": float(inside[price_col].max()),
-                        "low": float(inside[price_col].min()),
-                        "close": float(inside[price_col].iloc[-1]),
-                        "volume": float(inside[vol_col].sum()),
-                        "timestamp": minute,
-                    })
+            have, absent, found_bars = scan_gap_minutes(minutes, cache, price_col, vol_col)
+            bars[side].extend(found_bars)
             if not missing_hours:
                 if have:
                     klass, rule = ("extraction_defect" if not absent else "extraction_defect_partial"), "R2"
