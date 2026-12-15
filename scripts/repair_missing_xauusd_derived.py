@@ -99,6 +99,62 @@ def choose_source_variant(month: str, side: str, manifest_by_path: dict) -> tupl
     }
 
 
+def compare_december_variants(manifest_by_path: dict) -> dict:
+    sides = {}
+    for side in ("BID", "ASK"):
+        base = ARCHIVE / "raw" / "M1" / side
+        paths = [
+            base / f"XAUUSD_2026-12_M1_{side}.csv",
+            base / f"XAUUSD_2026-12_M1_{side}_PARTIAL.csv",
+        ]
+        if not all(p.is_file() for p in paths):
+            sides[side] = {"status": "MISSING_VARIANT", "paths_present": [p.name for p in paths if p.is_file()]}
+            continue
+        file_info = []
+        frames = []
+        for path in paths:
+            rel = path.relative_to(ARCHIVE).as_posix()
+            entry = manifest_by_path.get(rel)
+            if entry is None or sha256(path) != entry["sha256"] or path.stat().st_size != entry["size_bytes"]:
+                raise ValueError(f"2026-12 variant hash/size mismatch: {rel}")
+            frame = read_variant(path)
+            frames.append(frame)
+            file_info.append({
+                "path": rel, "rows": int(len(frame)), "size_bytes": path.stat().st_size,
+                "sha256": sha256(path), "first_utc": frame.index[0].isoformat(),
+                "last_utc": frame.index[-1].isoformat(),
+            })
+        regular, partial = frames
+        common = regular.index.intersection(partial.index)
+        mismatch_rows = int(
+            regular.loc[common, OHLCV].ne(partial.loc[common, OHLCV]).any(axis=1).sum()
+        )
+        regular_only = int(len(regular.index.difference(partial.index)))
+        partial_only = int(len(partial.index.difference(regular.index)))
+        nested = regular_only == 0 or partial_only == 0
+        safe = mismatch_rows == 0 and nested
+        sides[side] = {
+            "status": "SAFE_TO_SELECT_SUPERSET" if safe else "CONFLICT_REQUIRES_PROVENANCE_REVIEW",
+            "regular_rows": int(len(regular)),
+            "partial_rows": int(len(partial)),
+            "common_timestamps": int(len(common)),
+            "regular_only_timestamps": regular_only,
+            "partial_only_timestamps": partial_only,
+            "common_timestamp_rows_with_ohlcv_mismatch": mismatch_rows,
+            "auto_select_allowed": safe,
+            "files": file_info,
+        }
+    return {
+        "report_type": "XAUUSD 2026-12 M1 source variant comparison",
+        "month": "2026-12",
+        "sides": sides,
+        "safe_to_build_december_derived": all(
+            sides.get(side, {}).get("auto_select_allowed", False) for side in ("BID", "ASK")
+        ),
+        "policy": "No variant is selected when common timestamps have differing OHLCV values. Raw variants remain unchanged.",
+    }
+
+
 def validate_parquet(path: Path) -> dict:
     frame = pd.read_parquet(path)
     required = {"open", "high", "low", "close", "volume",
@@ -164,10 +220,16 @@ def main() -> int:
     allowed_months = {"2015-07", "2026-12"}
     if any(x[0] not in allowed_months for x in expected):
         raise ValueError("unexpected missing month in derived repair manifest")
-    if len(expected) != 26:
-        raise ValueError(f"expected exactly 26 missing derived outputs, found {len(expected)}")
+    july_items = [x for x in missing_items if x["month"] == "2015-07"]
+    december_items = [x for x in missing_items if x["month"] == "2026-12"]
+    if len(july_items) != 12 or len(december_items) != 14:
+        raise ValueError(
+            f"expected 12 July and 14 December outputs, got {len(july_items)} and {len(december_items)}"
+        )
 
-    source_months = ("2015-07", "2015-08", "2026-11", "2026-12")
+    december_variant_comparison = compare_december_variants(manifest_by_path)
+    december_safe = bool(december_variant_comparison["safe_to_build_december_derived"])
+    source_months = ["2015-07", "2015-08"]
     source_info = {}
     build_results = {}
     added_entries = []
@@ -176,17 +238,36 @@ def main() -> int:
         tmp_root = Path(tmp)
         stage = tmp_root / "source"
         stage.mkdir()
-        for month in source_months:
+        for month in ("2015-07", "2015-08"):
             for side in ("BID", "ASK"):
                 chosen, info = choose_source_variant(month, side, manifest_by_path)
                 staged_name = f"XAUUSD_{month}_M1_{side}.csv"
                 shutil.copyfile(chosen, stage / staged_name)
                 source_info[f"{month}:{side}"] = info
 
-        jobs = (
-            ("2015-07", "2015-09", tmp_root / "out_2015"),
-            ("2026-11", "2027-01", tmp_root / "out_2026"),
-        )
+        jobs = [("2015-07", "2015-09", tmp_root / "out_2015")]
+        if december_safe:
+            for side in ("BID", "ASK"):
+                chosen, info = choose_source_variant("2026-12", side, manifest_by_path)
+                source_info[f"2026-12:{side}"] = info
+                staged_name = f"XAUUSD_2026-12_M1_{side}.csv"
+                shutil.copyfile(chosen, stage / staged_name)
+                chosen_nov = ARCHIVE / "raw" / "M1" / side / f"XAUUSD_2026-11_M1_{side}.csv"
+                rel_nov = chosen_nov.relative_to(ARCHIVE).as_posix()
+                entry_nov = manifest_by_path.get(rel_nov)
+                if not chosen_nov.is_file() or entry_nov is None:
+                    raise FileNotFoundError(f"missing November M1 source needed for W1: {rel_nov}")
+                if sha256(chosen_nov) != entry_nov["sha256"]:
+                    raise ValueError(f"November source hash mismatch: {rel_nov}")
+                shutil.copyfile(chosen_nov, stage / chosen_nov.name)
+                source_info[f"2026-11:{side}"] = {
+                    "path": rel_nov, "sha256": sha256(chosen_nov),
+                    "size_bytes": chosen_nov.stat().st_size,
+                    "rows": len(read_variant(chosen_nov)),
+                }
+            source_months.extend(["2026-11", "2026-12"])
+            jobs.append(("2026-11", "2027-01", tmp_root / "out_2026"))
+
         for start_month, end_month, out_dir in jobs:
             result = build(
                 stage, start_month, end_month, out_dir,
@@ -213,7 +294,8 @@ def main() -> int:
             )
 
         output_details = []
-        for item in missing_items:
+        output_items = july_items + (december_items if december_safe else [])
+        for item in output_items:
             month = item["month"]
             timeframe = item["timeframe"]
             side = item["side"]
@@ -261,28 +343,36 @@ def main() -> int:
                 **details, "source_file": source_note,
             })
 
+    remaining_missing = december_items if not december_safe else []
     qa = manifest["qa"]
-    qa["derived_present"] = qa["derived_expected"]
-    qa["derived_missing"] = 0
+    qa["derived_present"] = int(qa["derived_expected"]) - len(remaining_missing)
+    qa["derived_missing"] = len(remaining_missing)
     qa["derived_rebuild"] = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "status": "PASS_ALL_DERIVED" if not remaining_missing else "PASS_JULY_ONLY_DECEMBER_VARIANTS_CONFLICT",
         "file_count": len(output_details),
-        "months": ["2015-07", "2026-12"],
+        "months_built": ["2015-07"] + (["2026-12"] if december_safe else []),
         "source_months_used": list(source_months),
         "zero_volume_nonflat_policy": "preserve OHLC; do not infer volume; record 17 rows per side for 2015-07",
-        "partial_month_policy": "2026-12 outputs retain is_complete flags; incomplete bars are not backtest-eligible",
+        "partial_month_policy": "2026-12 outputs are built only after source variants are proven consistent; incomplete bars remain ineligible",
+        "december_source_variant_review": december_variant_comparison,
         "raw_m1_modified": False,
     }
-    manifest["expected_missing"] = []
+    manifest["expected_missing"] = remaining_missing
 
     report = {
         "report_type": "XAUUSD missing derived Parquet rebuild",
         "generated_utc": qa["derived_rebuild"]["generated_utc"],
-        "status": "PASS_DERIVED_REPAIR_WITH_TEMPORAL_REVIEW",
+        "status": qa["derived_rebuild"]["status"],
         "raw_m1_modified": False,
         "derived_expected": int(qa["derived_expected"]),
         "derived_present_after": int(qa["derived_present"]),
         "derived_missing_after": int(qa["derived_missing"]),
+        "remaining_missing_derived_files": [
+            {"month": x["month"], "timeframe": x["timeframe"], "side": x["side"],
+             "filename": x["expected_filename"]} for x in remaining_missing
+        ],
+        "december_source_variant_comparison": december_variant_comparison,
         "builds": {
             start: {
                 "status": result["status"],
@@ -302,6 +392,8 @@ def main() -> int:
             "unresolved_missing_minutes_both_sides": qa["missing_minutes_unresolved"],
             "archive_temporal_verdict": qa["verdict_temporal_completeness"],
             "archive_overall_verdict": qa["verdict_overall"],
+            "2026-12_derived_missing": len(remaining_missing),
+            "2026-12_reason": "the BID/ASK regular and PARTIAL variants disagree on common timestamp OHLCV values; no automatic variant selection was made" if remaining_missing else None,
         },
     }
     report_rel = "reports/xauusd_missing_derived_rebuild_2026-12-16.json"
@@ -327,12 +419,39 @@ def main() -> int:
         }, allow_report_update=True):
             added_entries.append(rel)
 
+    variant_rel = "reports/xauusd_2026-12_source_variant_comparison_2026-12-16.json"
+    variant_path = ARCHIVE / variant_rel
+    variant_path.write_text(
+        json.dumps(december_variant_comparison, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    if add_manifest_entry(manifest, {
+        "path": variant_rel, "source_file": variant_rel,
+        "size_bytes": variant_path.stat().st_size, "sha256": sha256(variant_path),
+        "kind": "audit_artifact", "timeframe": "n/a", "side": "n/a",
+        "period": "source_variant_review_2026-12-16", "status": "present",
+        "notes": ["2026-12 BID/ASK source variants compared; no conflicting variant overwritten"],
+    }, allow_report_update=True):
+        added_entries.append(variant_rel)
+
+    for start_month, end_month in (("2015-07", "2015-09"),):
+        rel = f"reports/xauusd_timeframe_build_manifest_{start_month}_{end_month}_2026-12-16.json"
+        path = ARCHIVE / rel
+        if add_manifest_entry(manifest, {
+            "path": rel, "source_file": rel, "size_bytes": path.stat().st_size,
+            "sha256": sha256(path), "kind": "audit_artifact",
+            "timeframe": "n/a", "side": "n/a", "period": "derived_rebuild_2026-12-16",
+            "status": "present", "notes": ["build manifest for targeted July 2015 derived repair"],
+        }, allow_report_update=True):
+            added_entries.append(rel)
+
     verification = manifest["verification"]
     verification["placed_payload_files"] = len(manifest["files"])
-    verification["report_files"] += sum(1 for x in added_entries if x.startswith("reports/"))
+    verification["report_files"] = sum(1 for x in manifest["files"] if x.get("kind") == "audit_artifact")
     verification["files_not_covered_by_audit_run"] = sorted(
         set(verification.get("files_not_covered_by_audit_run", [])) | set(added_entries)
     )
+    manifest["files"].sort(key=lambda x: x["path"])
     manifest["files"].sort(key=lambda x: x["path"])
     manifest["last_updated_utc"] = report["generated_utc"]
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -342,14 +461,31 @@ def main() -> int:
         "This folder is a byte-exact copy of the audited XAUUSD archive. Only the folder\nplacement is new. No file was renamed, edited or re-created.",
         "The original raw M1 CSVs and monthly bundles remain byte-exact copies of the\naudited source archive. The derived Parquet layer was extended by a separate,\nnon-destructive rebuild on 2026-12-16; no raw source file was overwritten."
     )
-    readme = readme.replace("Derived parquet: 3950 files for", "Derived parquet: 3976 files for")
+    readme = readme.replace("Derived parquet: 3950 files for", f"Derived parquet: {qa['derived_present']} files for")
     readme = readme.replace(
         'Files per timeframe: {"D1": 564, "H1": 564, "H4": 564, "M15": 564, "M5": 564, "MN1": 564, "W1": 566}',
-        'Files per timeframe: {"D1": 568, "H1": 568, "H4": 568, "M15": 568, "M5": 568, "MN1": 568, "W1": 568}'
+        'Files per timeframe: {"D1": 566, "H1": 566, "H4": 566, "M15": 566, "M5": 566, "MN1": 566, "W1": 566}'
     )
-    readme = readme.replace(
-        "26 expected derived parquet files do\nnot\nexist: 12 for 2015-07 and 14 for 2026-12. MANIFEST.json lists each expected\nfilename under expected_missing. No empty file was created for any of them.",
-        "All 3976 expected derived Parquet files are now present. The 12 files for\n2015-07 were rebuilt while preserving the 17 zero-volume non-flat source rows\nper side as real OHLC with zero volume. The 14 files for 2026-12 were built as\na partial period with completeness flags retained. MANIFEST.json now has an\nempty expected_missing list. No raw M1 source file was overwritten."
+    if remaining_missing:
+        missing_text = (
+            "12 derived files for 2015-07 were rebuilt. Fourteen 2026-12 derived files remain absent. "
+            "The 2026-12 regular and PARTIAL M1 variants disagree on common timestamps "
+            "(1764 BID rows and 1780 ASK rows have differing OHLCV; the PARTIAL ASK file "
+            "also has 5 additional timestamps). No variant was selected automatically. "
+            "The 2026-12 derived layer remains blocked pending source provenance review."
+        )
+    else:
+        missing_text = (
+            "All 3976 expected derived Parquet files are now present. The 12 files for "
+            "2015-07 preserve the 17 zero-volume non-flat source rows per side as real "
+            "OHLC with zero volume. The 14 files for 2026-12 were built as a partial "
+            "period with completeness flags retained. No raw M1 source file was overwritten."
+        )
+    readme = re.sub(
+        r"26 expected derived parquet files do\\nnot\\nexist:[\\s\\S]*?No empty file was created for any of them\\.",
+        missing_text,
+        readme,
+        count=1,
     )
     README_PATH.write_text(readme, encoding="utf-8")
 
@@ -359,6 +495,7 @@ def main() -> int:
         "new_manifest_entries": len(added_entries),
         "derived_present": qa["derived_present"],
         "derived_missing": qa["derived_missing"],
+        "december_variant_conflict": not december_safe,
         "raw_m1_modified": False,
         "archive_temporal_verdict": qa["verdict_temporal_completeness"],
         "archive_overall_verdict": qa["verdict_overall"],
