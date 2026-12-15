@@ -2,6 +2,17 @@ name: XAUUSD targeted QA and derived repair
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - work/xauusd-backtest-readiness-2026-12-16
+    paths:
+      - ".github/workflows/xauusd-targeted-qa.yml"
+      - "scripts/**"
+      - "tests/**"
+      - "qa/scripts/**"
+      - "qa/tests/**"
+      - "market_sessions.py"
+      - "requirements.txt"
 
 permissions:
   contents: write
