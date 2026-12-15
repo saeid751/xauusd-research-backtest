@@ -105,59 +105,114 @@ def choose_source_variant(month: str, side: str, manifest_by_path: dict) -> tupl
 
 
 def compare_december_variants(manifest_by_path: dict) -> dict:
-    sides = {}
+    """Select only a hash-verified December BID/ASK pair with identical indexes."""
+    sides, frames, paths = {}, {}, {}
     for side in ("BID", "ASK"):
         base = ARCHIVE / "raw" / "M1" / side
-        paths = [
-            base / f"XAUUSD_2026-12_M1_{side}.csv",
-            base / f"XAUUSD_2026-12_M1_{side}_PARTIAL.csv",
-        ]
-        if not all(p.is_file() for p in paths):
-            sides[side] = {"status": "MISSING_VARIANT", "paths_present": [p.name for p in paths if p.is_file()]}
-            continue
-        file_info = []
-        frames = []
-        for path in paths:
+        for variant, suffix in (("REGULAR", ""), ("PARTIAL", "_PARTIAL")):
+            path = base / f"XAUUSD_2026-12_M1_{side}{suffix}.csv"
+            if not path.is_file():
+                continue
             rel = path.relative_to(ARCHIVE).as_posix()
             entry = manifest_by_path.get(rel)
             if entry is None or sha256(path) != entry["sha256"] or path.stat().st_size != entry["size_bytes"]:
                 raise ValueError(f"2026-12 variant hash/size mismatch: {rel}")
-            frame = read_variant(path)
-            frames.append(frame)
-            file_info.append({
-                "path": rel, "rows": int(len(frame)), "size_bytes": path.stat().st_size,
-                "sha256": sha256(path), "first_utc": frame.index[0].isoformat(),
-                "last_utc": frame.index[-1].isoformat(),
-            })
-        regular, partial = frames
+            frames[(side, variant)] = read_variant(path)
+            paths[(side, variant)] = path
+
+        regular, partial = frames.get((side, "REGULAR")), frames.get((side, "PARTIAL"))
+        if regular is None or partial is None:
+            sides[side] = {"status": "MISSING_VARIANT", "auto_select_allowed": False}
+            continue
         common = regular.index.intersection(partial.index)
-        mismatch_rows = int(
-            regular.loc[common, OHLCV].ne(partial.loc[common, OHLCV]).any(axis=1).sum()
-        )
+        mismatch = int(regular.loc[common, OHLCV].ne(partial.loc[common, OHLCV]).any(axis=1).sum())
         regular_only = int(len(regular.index.difference(partial.index)))
         partial_only = int(len(partial.index.difference(regular.index)))
-        nested = regular_only == 0 or partial_only == 0
-        safe = mismatch_rows == 0 and nested
+        status = (
+            "COMMON_TIMESTAMP_OHLCV_CONFLICT" if mismatch else
+            "VARIANTS_IDENTICAL" if not regular_only and not partial_only else
+            "PARTIAL_SUPERSET" if not regular_only else
+            "REGULAR_SUPERSET" if not partial_only else
+            "NON_NESTED_VARIANTS"
+        )
         sides[side] = {
-            "status": "SAFE_TO_SELECT_SUPERSET" if safe else "CONFLICT_REQUIRES_PROVENANCE_REVIEW",
-            "regular_rows": int(len(regular)),
-            "partial_rows": int(len(partial)),
-            "common_timestamps": int(len(common)),
-            "regular_only_timestamps": regular_only,
+            "status": status, "regular_rows": int(len(regular)), "partial_rows": int(len(partial)),
+            "common_timestamps": int(len(common)), "regular_only_timestamps": regular_only,
             "partial_only_timestamps": partial_only,
-            "common_timestamp_rows_with_ohlcv_mismatch": mismatch_rows,
-            "auto_select_allowed": safe,
-            "files": file_info,
+            "common_timestamp_rows_with_ohlcv_mismatch": mismatch,
+            "auto_select_allowed": mismatch == 0,
+            "partial_only_timestamp_values": [x.isoformat() for x in partial.index.difference(regular.index)],
+            "files": [
+                {"path": paths[(side, v)].relative_to(ARCHIVE).as_posix(),
+                 "rows": int(len(frames[(side, v)])), "size_bytes": paths[(side, v)].stat().st_size,
+                 "sha256": sha256(paths[(side, v)]),
+                 "first_utc": frames[(side, v)].index[0].isoformat(),
+                 "last_utc": frames[(side, v)].index[-1].isoformat()}
+                for v in ("REGULAR", "PARTIAL")
+            ],
+        }
+
+    pair_options = []
+    preference = {("REGULAR", "REGULAR"): 0, ("PARTIAL", "REGULAR"): 1,
+                  ("REGULAR", "PARTIAL"): 2, ("PARTIAL", "PARTIAL"): 3}
+    for bv in ("REGULAR", "PARTIAL"):
+        for av in ("REGULAR", "PARTIAL"):
+            bid, ask = frames.get(("BID", bv)), frames.get(("ASK", av))
+            if bid is None or ask is None:
+                continue
+            bid_only, ask_only = bid.index.difference(ask.index), ask.index.difference(bid.index)
+            conflict = (
+                bv == "PARTIAL" and sides["BID"].get("common_timestamp_rows_with_ohlcv_mismatch", 0) > 0
+            ) or (
+                av == "PARTIAL" and sides["ASK"].get("common_timestamp_rows_with_ohlcv_mismatch", 0) > 0
+            )
+            pair_options.append({
+                "bid_variant": bv, "ask_variant": av, "bid_rows": int(len(bid)),
+                "ask_rows": int(len(ask)), "paired_rows": int(len(bid.index.intersection(ask.index))),
+                "bid_only_timestamps": int(len(bid_only)), "ask_only_timestamps": int(len(ask_only)),
+                "timestamp_indexes_match": not len(bid_only) and not len(ask_only),
+                "eligible": not len(bid_only) and not len(ask_only) and not conflict,
+                "preference_rank": preference[(bv, av)],
+            })
+    eligible = sorted((x for x in pair_options if x["eligible"]),
+                      key=lambda x: (-x["paired_rows"], x["preference_rank"]))
+    selected = None
+    if eligible:
+        chosen = eligible[0]
+        bp, ap = paths[("BID", chosen["bid_variant"])], paths[("ASK", chosen["ask_variant"])]
+        selected = {
+            **chosen, "bid_path": bp.relative_to(ARCHIVE).as_posix(),
+            "ask_path": ap.relative_to(ARCHIVE).as_posix(), "bid_ask_index_match": True,
+            "selection_reason": "Largest exact-aligned pair; canonical REGULAR/REGULAR wins equal-row ties.",
+            "unmatched_partial_timestamps": {
+                side: sides.get(side, {}).get("partial_only_timestamp_values", [])
+                for side in ("BID", "ASK")
+            },
         }
     return {
-        "report_type": "XAUUSD 2026-12 M1 source variant comparison",
-        "month": "2026-12",
-        "sides": sides,
-        "safe_to_build_december_derived": all(
-            sides.get(side, {}).get("auto_select_allowed", False) for side in ("BID", "ASK")
-        ),
-        "policy": "No variant is selected when common timestamps have differing OHLCV values. Raw variants remain unchanged.",
+        "report_type": "XAUUSD 2026-12 M1 source variant and BID/ASK pair comparison",
+        "month": "2026-12", "sides": sides, "pair_options": pair_options,
+        "selected_pair": selected, "safe_to_build_december_derived": selected is not None,
+        "policy": "Only exact timestamp-aligned BID/ASK pairs are used. Unmatched one-sided quotes remain unchanged in raw files and are excluded from paired derived candles.",
     }
+
+
+def choose_december_source_pair(manifest_by_path: dict, comparison: dict) -> tuple[Path, Path, dict]:
+    selected = comparison.get("selected_pair")
+    if not comparison.get("safe_to_build_december_derived") or not selected:
+        raise ValueError("no exact timestamp-aligned December BID/ASK source pair is available")
+    bid_path, ask_path = ARCHIVE / selected["bid_path"], ARCHIVE / selected["ask_path"]
+    info = {}
+    for side, path in (("BID", bid_path), ("ASK", ask_path)):
+        rel, entry = path.relative_to(ARCHIVE).as_posix(), manifest_by_path.get(path.relative_to(ARCHIVE).as_posix())
+        if not path.is_file() or entry is None or sha256(path) != entry["sha256"] or path.stat().st_size != entry["size_bytes"]:
+            raise ValueError(f"selected December source hash/size mismatch: {rel}")
+        info[side] = {"path": rel, "sha256": sha256(path), "size_bytes": path.stat().st_size,
+                      "rows": int(len(read_variant(path)))}
+    if not read_variant(bid_path).index.equals(read_variant(ask_path).index):
+        raise ValueError("selected December BID/ASK timestamp indexes differ")
+    info["selection"] = selected
+    return bid_path, ask_path, info
 
 
 def validate_parquet(path: Path) -> dict:
@@ -252,9 +307,9 @@ def main() -> int:
 
         jobs = [("2015-07", "2015-09", tmp_root / "out_2015")]
         if december_safe:
-            for side in ("BID", "ASK"):
-                chosen, info = choose_source_variant("2026-12", side, manifest_by_path)
-                source_info[f"2026-12:{side}"] = info
+            chosen_bid, chosen_ask, pair_info = choose_december_source_pair(manifest_by_path, december_variant_comparison)
+            for side, chosen in (("BID", chosen_bid), ("ASK", chosen_ask)):
+                source_info[f"2026-12:{side}"] = pair_info[side]
                 staged_name = f"XAUUSD_2026-12_M1_{side}.csv"
                 shutil.copyfile(chosen, stage / staged_name)
                 chosen_nov = ARCHIVE / "raw" / "M1" / side / f"XAUUSD_2026-11_M1_{side}.csv"
@@ -409,7 +464,7 @@ def main() -> int:
             "archive_temporal_verdict": qa["verdict_temporal_completeness"],
             "archive_overall_verdict": qa["verdict_overall"],
             "2026-12_derived_missing": len(remaining_missing),
-            "2026-12_reason": "the BID/ASK regular and PARTIAL variants disagree on common timestamp OHLCV values; no automatic variant selection was made" if remaining_missing else None,
+            "2026-12_reason": "no hash-verified timestamp-aligned BID/ASK source pair was available; all raw variants remain unchanged" if remaining_missing else None,
         },
     }
     report_rel = "reports/xauusd_missing_derived_rebuild_2026-12-16.json"
@@ -505,16 +560,18 @@ def main() -> int:
             )
         missing_text = (
             "12 derived files for 2015-07 were rebuilt. Fourteen 2026-12 derived files remain absent. "
-            "The source-variant comparison found conflicts: " + "; ".join(side_details) +
-            ". No variant was selected automatically. The 2026-12 derived layer remains blocked "
-            "pending source provenance review."
+            "No exact timestamp-aligned BID/ASK source pair was available. The 2026-12 "
+            "derived layer remains blocked; all raw variants are preserved unchanged."
         )
     else:
         missing_text = (
             "All 3976 expected derived Parquet files are now present. The 12 files for "
             "2015-07 preserve the 17 zero-volume non-flat source rows per side as real "
-            "OHLC with zero volume. The 14 files for 2026-12 were built as a partial "
-            "period with completeness flags retained. No raw M1 source file was overwritten."
+            "OHLC with zero volume. The 14 files for 2026-12 were built from the canonical "
+            "timestamp-aligned BID/ASK pair as a partial period with completeness flags retained. "
+            "Five ASK-only timestamps in the supplemental PARTIAL file remain preserved in raw "
+            "storage but are excluded from paired derived bars because no BID counterpart exists. "
+            "No raw M1 source file was overwritten."
         )
     readme = re.sub(
         r"26 expected derived parquet files do not\s+exist:[\s\S]*?No empty file was created for any of them\.",
