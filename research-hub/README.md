@@ -60,3 +60,5 @@ Large raw data files belong in a versioned data archive or release/object storag
 ## Current repository
 
 This hub lives in `saeid751/xauusd-research-backtest`. The current default branch is `main`. The repository connection currently reports write permission, but large binary Release uploads and cloud-workspace file transfer must be verified separately.
+
+- [Independent reviewer 5](method-reviews/2026-12-15-independent-reviewer-5.md) — causal motif-to-event-study-to-trading-rule pipeline, matched baselines, point-in-time feature availability, dependence-aware inference, and sealed Lockbox governance.
