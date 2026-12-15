@@ -12,15 +12,18 @@ import argparse
 import hashlib
 import json
 import shutil
+import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 
-from scripts.build_xauusd_timeframes_flat import build
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.build_xauusd_timeframes_flat import build
 ARCHIVE = ROOT / "storage" / "xauusd" / "verified_archive" / "2026-12-15"
 MANIFEST_PATH = ARCHIVE / "MANIFEST.json"
 README_PATH = ARCHIVE / "README.md"
