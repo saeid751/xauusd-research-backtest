@@ -179,7 +179,6 @@ def test_m15_atr_restarts_after_expected_open_gap() -> None:
         index=index,
     )
     bars = build_complete_m15(m1)
-    assert int(bars.loc[after_start, "_segment_id"]) == 1
     first_retained_after_gap = after_start + pd.Timedelta(minutes=13 * 15)
     assert after_start not in bars.index
     assert first_retained_after_gap in bars.index
