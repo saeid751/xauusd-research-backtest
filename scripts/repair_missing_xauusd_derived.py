@@ -43,7 +43,9 @@ def read_variant(path: Path) -> pd.DataFrame:
     ts = pd.to_numeric(frame["timestamp"], errors="coerce")
     if ts.isna().any():
         raise ValueError(f"{path}: non-numeric timestamp")
-    index = pd.to_datetime(ts.astype("int64"), unit="ms", utc=True)
+    index = pd.DatetimeIndex(
+        pd.to_datetime(ts.astype("int64"), unit="ms", utc=True), name="timestamp"
+    )
     if index.has_duplicates or not index.is_monotonic_increasing:
         raise ValueError(f"{path}: timestamps must be sorted and unique")
     numeric = frame[OHLCV].apply(pd.to_numeric, errors="coerce")
