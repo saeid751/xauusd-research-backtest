@@ -1,0 +1,43 @@
+# G4 v2 — checkpoint pending independent reviewer feedback
+
+**Checkpoint date:** 2026-12-15  
+**Implementation branch:** `research/g4-simulator-v2`  
+**Current implementation commit before this checkpoint:** `b926911de9f1fbd1a8a61ea2688f4e1b02b67477`  
+**State:** PAUSED FOR REVIEW INPUT — DO NOT TREAT AS FINAL OR RESEARCH-CERTIFIED.
+
+## User decision
+
+The user wants the current work preserved now, intends to provide other reviewers' opinions later, and then wants the work completed. The correct sequence is therefore:
+
+1. Preserve the current v2 code, 20-test suite, report, and all prior audit notes as the baseline.
+2. Wait for the user's additional reviewer feedback; do not prematurely expand the simulator into portfolio execution or begin strategy backtests on this provisional engine.
+3. When the user supplies the feedback, retrieve this checkpoint and the exact reviewer material, compare each comment against the implementation and existing audit, and classify it as: confirmed defect, valid missing requirement, assumption requiring a decision, duplicate/incorrect comment, or out-of-scope suggestion.
+4. Update the design and decision log before changing code. Preserve disagreements and rejected suggestions with reasons.
+5. Implement accepted corrections in this branch, add regression tests for each accepted defect/requirement, run the full suite, and perform an independent second-engine comparison.
+6. Only after those gates pass, proceed to portfolio sequencing, broker/feed/cost calibration, and integration with audited XAUUSD data. No profitability claim without the complete research protocol and out-of-sample gates.
+
+## Frozen baseline
+
+- Simulator: `research-hub/simulator/g4_execution.py`
+- Tests: `research-hub/simulator/tests/test_g4_execution.py`
+- Technical report: `research-hub/simulator/G4_SIMULATOR_V2_REPORT.md`
+- Existing independent protocol audit: `research-hub/method-reviews/2026-12-15-independent-protocol-audit.md`
+- v2 source SHA-256: `f2cb8f11b70e27f9285becd6496881db46589b2f1917f9f05678b5dda63111b4`
+- Test source SHA-256: `f9a32522c107e6174f790f0cb0821b76af44a40c58f6e37a8c9e84e0105e90e2`
+- Previously recorded test result: 20/20 synthetic unit tests PASS; Python compilation PASS. This is not a market-data test.
+
+## Review intake record
+
+No additional reviewer opinions have been supplied in this checkpoint yet. When supplied, record each reviewer/model, exact source or pasted response, date, concrete claim, reproducibility evidence, decision, implementation/test reference, and unresolved disagreement here or in a linked review file.
+
+## Explicit non-claims
+
+- No XAUUSD candles were used or changed.
+- No historical backtest or profitability assessment was run.
+- v2 is a single-trade execution component, not a portfolio backtester.
+- It is not certified for research backtests or live trading.
+- The current state is intentionally paused for independent review, not abandoned or forgotten.
+
+## Resume instruction
+
+When the user says they have supplied all reviewer opinions or asks to resume, continue from this checkpoint and preserve the existing baseline. Do not restart from scratch, repeat the completed conceptual audit, or ask the user to restate the known project context.
