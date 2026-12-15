@@ -470,17 +470,35 @@ def main() -> int:
         "The original raw M1 CSVs and monthly bundles remain byte-exact copies of the\naudited source archive. The derived Parquet layer was extended by a separate,\nnon-destructive rebuild on 2026-12-16; no raw source file was overwritten."
     )
     readme = readme.replace("Derived parquet: 3950 files for", f"Derived parquet: {qa['derived_present']} files for")
-    readme = readme.replace(
-        'Files per timeframe: {"D1": 564, "H1": 564, "H4": 564, "M15": 564, "M5": 564, "MN1": 564, "W1": 566}',
-        'Files per timeframe: {"D1": 566, "H1": 566, "H4": 566, "M15": 566, "M5": 566, "MN1": 566, "W1": 566}'
+    timeframe_order = ("D1", "H1", "H4", "M15", "M5", "MN1", "W1")
+    timeframe_counts = {
+        tf: sum(1 for item in manifest["files"]
+                if item.get("kind") == f"derived_{tf.lower()}_parquet")
+        for tf in timeframe_order
+    }
+    timeframe_text = "Files per timeframe: " + json.dumps(timeframe_counts, separators=(", ", ": "))
+    readme, timeframe_replacements = re.subn(
+        r"Files per timeframe: \\{[^\\n]*\\}",
+        lambda _match: timeframe_text,
+        readme,
+        count=1,
     )
+    if timeframe_replacements != 1:
+        raise ValueError("README per-timeframe count line not found")
     if remaining_missing:
+        side_details = []
+        for side in ("BID", "ASK"):
+            detail = december_variant_comparison["sides"].get(side, {})
+            side_details.append(
+                f"{side}: {detail.get('common_timestamp_rows_with_ohlcv_mismatch', 'n/a')} "
+                f"common rows differ; regular-only={detail.get('regular_only_timestamps', 'n/a')}, "
+                f"partial-only={detail.get('partial_only_timestamps', 'n/a')}"
+            )
         missing_text = (
             "12 derived files for 2015-07 were rebuilt. Fourteen 2026-12 derived files remain absent. "
-            "The 2026-12 regular and PARTIAL M1 variants disagree on common timestamps "
-            "(1764 BID rows and 1780 ASK rows have differing OHLCV; the PARTIAL ASK file "
-            "also has 5 additional timestamps). No variant was selected automatically. "
-            "The 2026-12 derived layer remains blocked pending source provenance review."
+            "The source-variant comparison found conflicts: " + "; ".join(side_details) +
+            ". No variant was selected automatically. The 2026-12 derived layer remains blocked "
+            "pending source provenance review."
         )
     else:
         missing_text = (
