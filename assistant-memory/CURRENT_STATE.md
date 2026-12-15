@@ -119,3 +119,15 @@
 - It claims all 10 structural checks but enumerates 11 checks (1-11). Its text says 499 UNCLASSIFIED → 1016 + 233 + 370 + 15; this sum is 1,634, which needs scope/denominator clarification against the 1,632 gap runs per side and earlier 499 unclassified subset.
 - Latest Freebuff inbox monitor run triggered by that comment is #49336365957, failed in job 151819193099 with runner_id=0, empty steps=[]; no workflow test/extraction was executed by that action.
 - Current evidence therefore supports: comment registered, PR still unapproved, but claimed new full audit/report/commit are not independently verifiable in GitHub. Do not mark full archive correctness PASS or approve transfer. No data or branches modified during this verification.
+
+
+## Daily verified update — 2026-12-15 (16:47 Asia/Tehran)
+- Daily report archived at `assistant-memory/daily/2026-12-15.md` on `assistant/persistent-memory-system`; market snapshot time and source links are included there.
+- Gold: Reuters reported spot $3,696.49 at 12:01 UTC; FXMARE indicative XAU/USD $3,709.95 at 13:13 UTC (+1.24%), day range $3,656.72–$3,711.79. PPI November release scheduled 17:00 Tehran. Daily technical summary from FXMARE is Sell (3 sell/2 buy), but multi-timeframe candles are unavailable; NO TRADE.
+- Iran market: TSETMC-derived close 24 Azar, TEDPIX 10,191,840 (+0.94%), equal-weight 3,176,008 (+1.33%). Fund quotes/NAV and 18k gold/coin are recorded in daily report; عیار quote is stale from 23 Azar, clearly labeled. No personal portfolio P/L inferred.
+- Crypto: 12:10 UTC snapshot BTC $45,480 (-2.80%), ETH $1,391 (-3.98%), total cap $1.67T, BTC dominance 54.7%, Fear & Greed 5. No verified multi-timeframe setup; NO TRADE.
+- Iran extraction live recheck: project `41581996-4632-45cc-9a41-3b63755ce5a4`, notebook `8df8bb50232848ac9011ce2a0b6a5e9b`. Manifest read-back through line 2610 reaches 2011-05-12. Latest dry-run report says 2,610 terminal dates of 7,498 and 4,888 pending (34.8% terminal). Latest run `a7235944-76d5-48a9-ae31-7a8ab274f4cd` ended `internal_error` at 2026-12-15 09:05 UTC: executor terminated before completion. No active bulk run; full file read-back/hash audit remains incomplete, prior attempts hit KeyboardInterrupt/rate limit. Archive remains INCOMPLETE; no normalization/master QA/backtest or GitHub/Kaggle transfer verified.
+- XAUUSD research remains BLOCKED pending access to the full raw archive and fresh source-level audit. March 2025 sample QA passed only for that sample month; not a full-archive certification. No profitability metrics or validated ICT setup.
+- Crypto pipeline remains NOT_STARTED, queued behind operational verification of Iran equities pipeline.
+- No raw data changed/deleted; no heavy download, transfer, paid upgrade, or backtest performed. No merge to main.
+- Next executable work: resume Iran extraction in one controlled chunk after rate limit clears; independently validate all saved raw files and manifest; build/read-back historical instrument master; only then normalize and research setups.
