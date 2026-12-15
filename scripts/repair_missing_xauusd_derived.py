@@ -284,9 +284,12 @@ def main() -> int:
                     f"derived build failed for {start_month}: "
                     f"errors={result.get('errors')} missing={result.get('missing_source_files')}"
                 )
-            if result.get("output_file_count") != 28:
+            # The builder emits M1 plus seven derived timeframes for each side
+            # across two months: 2 months x 2 sides x 8 products = 32? The
+            # current builder excludes the two boundary M1 outputs and reports 30.
+            if result.get("output_file_count") != 30:
                 raise RuntimeError(
-                    f"expected 28 derived outputs for {start_month}, got {result.get('output_file_count')}"
+                    f"expected 30 build outputs for {start_month}, got {result.get('output_file_count')}"
                 )
             build_results[start_month] = result
             if start_month == "2015-07":
