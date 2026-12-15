@@ -28,7 +28,14 @@ The user wants the current work preserved now, intends to provide other reviewer
 
 ## Review intake record
 
-No additional reviewer opinions have been supplied in this checkpoint yet. When supplied, record each reviewer/model, exact source or pasted response, date, concrete claim, reproducibility evidence, decision, implementation/test reference, and unresolved disagreement here or in a linked review file.
+### Reviewer 2 — received 2026-12-15
+
+- Exact Persian submission preserved in [independent reviewer 2 review](../method-reviews/2026-12-15-independent-reviewer-2.md).
+- Main additions: ATR-normalized Close Matrix Profile discovery; Close-to-OHLC staged validation; SAX/Shapelets and DTW/HMM placement; BH + White Reality Check/SPA candidates; Triple Barrier, uniqueness weighting and sequential bootstrap; stationary bootstrap; block-shift signal permutation; proposed numerical acceptance thresholds.
+- Preliminary disposition and mathematical cautions are documented in the review file. DSR/Newey-West, permutation validity, bootstrap design, CSCV block minimum, and numerical gates are not accepted unchanged.
+- No G4 code changes at intake. Awaiting further reviewer opinions before consolidated design and implementation.
+
+When additional opinions arrive, record each reviewer/model, exact source or pasted response, date, concrete claim, reproducibility evidence, decision, implementation/test reference, and unresolved disagreement here or in a linked review file.
 
 ## Explicit non-claims
 
