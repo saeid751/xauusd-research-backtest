@@ -62,3 +62,7 @@ A strategy is not `VALIDATED` merely because its in-sample net profit is positiv
 ## Initial status
 
 No strategy is currently marked `VALIDATED`. XAUUSD data completion and audit remain the gate for profitability backtests.
+
+## Method review log
+
+- 2026-12-15: First conceptual review saved at [method-family review](method-reviews/2026-12-15-method-family-review.md). It covers 13 method families plus the user's Elliott/multi-timeframe proposal. This is a specification/research review only: no historical performance backtest was run and no setup is marked profitable. The original source report and exact screener screenshot were not available in the branch during this review; provenance limitation is recorded in the report.
