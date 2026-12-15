@@ -35,6 +35,14 @@ The user wants the current work preserved now, intends to provide other reviewer
 - Preliminary disposition and mathematical cautions are documented in the review file. DSR/Newey-West, permutation validity, bootstrap design, CSCV block minimum, and numerical gates are not accepted unchanged.
 - No G4 code changes at intake. Awaiting further reviewer opinions before consolidated design and implementation.
 
+### Reviewer 3 — received 2026-12-15
+
+- Attached source inspected: `Pasted text(9).txt` (713 lines; 55,540 bytes). The message separately names `XAUUSD_setup_discovery_protocol.md` (589 lines) and `quant_setup_tests.py`; those named artifacts were not available in the mounted files and have not been independently inspected or run.
+- Intake and technical audit: [independent reviewer 3](../method-reviews/2026-12-15-independent-reviewer-3.md).
+- Main contributions: six-layer L0–L5 architecture, operational preregistration and candidate budget, parallel Close/OHLC motif discovery, null and predictive-value filters, episode/trade/portfolio-level estimands, ex-ante regimes, hierarchical testing, and post-acceptance monitoring.
+- Material issues recorded: supplied PSR code omits the square root of the variance adjustment in the denominator; expected-max-Sharpe assumes unit-scale zero-mean trials; PBO is underspecified/noncanonical as an OOS/IS ratio; WFE is unstable as a standalone gate; G5 is not CPCV or path bootstrap.
+- No G4 code changes at intake. Awaiting further reviewer opinions before consolidated design and implementation.
+
 When additional opinions arrive, record each reviewer/model, exact source or pasted response, date, concrete claim, reproducibility evidence, decision, implementation/test reference, and unresolved disagreement here or in a linked review file.
 
 ## Explicit non-claims
