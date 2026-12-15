@@ -24,6 +24,8 @@ This hub is the durable project memory. Record decisions, data lineage, experime
 - [Method-family review](method-reviews/2026-12-15-method-family-review.md) — individual review of the method catalogue and the user's combined multi-timeframe hypothesis.
 - [Discovery-engine critical findings](method-reviews/2026-12-15-discovery-engine-critical-findings.md) — seven additional requirements: unique-event statistics, dual discovery tracks, delayed-entry robustness, negative controls, path-aware bootstrap, OTC volume semantics, and sealed validation governance.
 - [Independent protocol audit](method-reviews/2026-12-15-independent-protocol-audit.md) — code defects in the supplied simulator/statistical helpers, project-specific conflicts, and corrections required before implementation.
+- [G4 simulator v2 report](simulator/G4_SIMULATOR_V2_REPORT.md) — Bid/Ask-aware single-trade simulator, execution assumptions, 20 unit tests and remaining limitations.
+- [G4 simulator implementation](simulator/g4_execution.py) — isolated execution engine; not yet approved as a portfolio backtester.
 
 ## Status vocabulary
 
