@@ -1,0 +1,97 @@
+name: XAUUSD targeted QA and derived repair
+
+on:
+  push:
+    branches:
+      - work/xauusd-backtest-readiness-2026-12-16
+    paths:
+      - ".github/workflows/xauusd-targeted-qa.yml"
+      - "scripts/**"
+      - "qa/scripts/**"
+      - "qa/tests/**"
+      - "tests/**"
+      - "market_sessions.py"
+      - "data/calendar/**"
+      - "storage/xauusd/verified_archive/2026-12-15/MANIFEST.json"
+      - "storage/xauusd/verified_archive/2026-12-15/README.md"
+      - "storage/xauusd/verified_archive/2026-12-15/raw/M1/**"
+      - "reports/full_audit/xauusd_gap_classification.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  targeted-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Sparse checkout of code, audit metadata and only required M1 source months
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/workflows/xauusd-targeted-qa.yml
+            scripts
+            qa/scripts
+            qa/tests
+            tests
+            market_sessions.py
+            data/calendar
+            requirements.txt
+            storage/xauusd/verified_archive/2026-12-15/MANIFEST.json
+            storage/xauusd/verified_archive/2026-12-15/README.md
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/BID/XAUUSD_2015-07_M1_BID.csv
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/ASK/XAUUSD_2015-07_M1_ASK.csv
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/BID/XAUUSD_2015-08_M1_BID.csv
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/ASK/XAUUSD_2015-08_M1_ASK.csv
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/BID/XAUUSD_2026-11_M1_BID.csv
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/ASK/XAUUSD_2026-11_M1_ASK.csv
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/BID/XAUUSD_2026-12_M1_BID.csv
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/ASK/XAUUSD_2026-12_M1_ASK.csv
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/BID/XAUUSD_2026-12_M1_BID_PARTIAL.csv
+            storage/xauusd/verified_archive/2026-12-15/raw/M1/ASK/XAUUSD_2026-12_M1_ASK_PARTIAL.csv
+            storage/xauusd/verified_archive/2026-12-15/reports/gaps_unresolved.json
+            reports/full_audit/xauusd_gap_classification.json
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install minimal test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+      - name: Run focused regression tests
+        run: |
+          pytest -q \
+            tests/test_build_xauusd_timeframes_flat.py \
+            tests/test_ict_signal_generation.py \
+            tests/test_gap_classification_logic.py \
+            qa/tests/test_backtest_xauusd_ema_baseline_corrections.py
+      - name: Reconcile saved gap evidence
+        run: python scripts/reconcile_xauusd_archive_gap_evidence.py
+      - name: Rebuild only the 26 missing derived Parquet files
+        run: python scripts/repair_missing_xauusd_derived.py
+      - name: Re-run focused regression tests after repair
+        run: |
+          pytest -q \
+            tests/test_build_xauusd_timeframes_flat.py \
+            tests/test_ict_signal_generation.py \
+            tests/test_gap_classification_logic.py \
+            qa/tests/test_backtest_xauusd_ema_baseline_corrections.py
+      - name: Commit verified reports and derived outputs to this work branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add storage/xauusd/verified_archive/2026-12-15/MANIFEST.json
+          git add storage/xauusd/verified_archive/2026-12-15/README.md
+          git add storage/xauusd/verified_archive/2026-12-15/derived
+          git add storage/xauusd/verified_archive/2026-12-15/reports
+          if ! git diff --cached --quiet; then
+            git commit -m "Reconcile XAUUSD gaps and rebuild missing derived files"
+            git push origin HEAD:refs/heads/work/xauusd-backtest-readiness-2026-12-16
+          fi

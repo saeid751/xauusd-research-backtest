@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""Rebuild only the 26 missing XAUUSD derived Parquet files from stored M1 CSVs.
+
+Raw M1 files are read-only. July 2015 zero-volume/non-flat candles are preserved
+as real OHLC with zero volume (never inferred); December 2026 is built as a
+partial month with completeness flags retained. Existing derived files are
+never overwritten.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+from scripts.build_xauusd_timeframes_flat import build
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "storage" / "xauusd" / "verified_archive" / "2026-12-15"
+MANIFEST_PATH = ARCHIVE / "MANIFEST.json"
+README_PATH = ARCHIVE / "README.md"
+OHLCV = ["open", "high", "low", "close", "volume"]
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def read_variant(path: Path) -> pd.DataFrame:
+    frame = pd.read_csv(path)
+    required = {"timestamp", *OHLCV}
+    if not required.issubset(frame.columns):
+        raise ValueError(f"{path}: missing columns {sorted(required - set(frame.columns))}")
+    ts = pd.to_numeric(frame["timestamp"], errors="coerce")
+    if ts.isna().any():
+        raise ValueError(f"{path}: non-numeric timestamp")
+    index = pd.to_datetime(ts.astype("int64"), unit="ms", utc=True)
+    if index.has_duplicates or not index.is_monotonic_increasing:
+        raise ValueError(f"{path}: timestamps must be sorted and unique")
+    numeric = frame[OHLCV].apply(pd.to_numeric, errors="coerce")
+    if not numeric.notna().all().all():
+        raise ValueError(f"{path}: non-finite OHLCV values")
+    numeric.index = index
+    return numeric
+
+
+def choose_source_variant(month: str, side: str, manifest_by_path: dict) -> tuple[Path, dict]:
+    base = ARCHIVE / "raw" / "M1" / side
+    regular_name = f"XAUUSD_{month}_M1_{side}.csv"
+    candidates = [base / regular_name, base / f"XAUUSD_{month}_M1_{side}_PARTIAL.csv"]
+    candidates = [p for p in candidates if p.is_file()]
+    if not candidates:
+        raise FileNotFoundError(f"no stored M1 source for {month} {side}")
+
+    frames = {p: read_variant(p) for p in candidates}
+    for i, left_path in enumerate(candidates):
+        for right_path in candidates[i + 1:]:
+            left, right = frames[left_path], frames[right_path]
+            common = left.index.intersection(right.index)
+            if not left.loc[common, OHLCV].equals(right.loc[common, OHLCV]):
+                raise ValueError(
+                    f"conflicting 2026-12 source variants for {side}: "
+                    f"{left_path.name} and {right_path.name} disagree on common timestamps"
+                )
+            left_superset = len(left.index.difference(right.index)) == 0
+            right_superset = len(right.index.difference(left.index)) == 0
+            if not left_superset and not right_superset:
+                raise ValueError(
+                    f"non-nested source variants for {side}; refusing to choose automatically"
+                )
+
+    chosen = max(candidates, key=lambda p: (len(frames[p]), p.stat().st_size))
+    rel = chosen.relative_to(ARCHIVE).as_posix()
+    entry = manifest_by_path.get(rel)
+    if entry is None:
+        raise ValueError(f"source variant missing from MANIFEST: {rel}")
+    actual_hash = sha256(chosen)
+    if actual_hash != entry["sha256"] or chosen.stat().st_size != entry["size_bytes"]:
+        raise ValueError(f"stored source hash/size mismatch: {rel}")
+    return chosen, {
+        "path": rel,
+        "sha256": actual_hash,
+        "size_bytes": chosen.stat().st_size,
+        "rows": len(frames[chosen]),
+        "variants_compared": [
+            {"path": p.relative_to(ARCHIVE).as_posix(), "rows": len(frames[p]),
+             "size_bytes": p.stat().st_size, "sha256": sha256(p)}
+            for p in candidates
+        ],
+    }
+
+
+def validate_parquet(path: Path) -> dict:
+    frame = pd.read_parquet(path)
+    required = {"open", "high", "low", "close", "volume",
+                "source_m1_count", "expected_m1_count", "is_complete"}
+    missing = required - set(frame.columns)
+    if missing:
+        raise ValueError(f"{path.name}: missing columns {sorted(missing)}")
+    if frame.index.has_duplicates or not frame.index.is_monotonic_increasing:
+        raise ValueError(f"{path.name}: index is not sorted and unique")
+    source = pd.to_numeric(frame["source_m1_count"], errors="raise")
+    expected = pd.to_numeric(frame["expected_m1_count"], errors="raise")
+    if (source < 0).any() or (expected < 0).any() or (source > expected).any():
+        raise ValueError(f"{path.name}: invalid source/expected minute counts")
+    complete = frame["is_complete"].astype(bool)
+    if complete.any():
+        complete_ohlc = frame.loc[complete, ["open", "high", "low", "close"]]
+        if complete_ohlc.isna().any().any():
+            raise ValueError(f"{path.name}: complete bars contain null OHLC")
+        if not (source.loc[complete].to_numpy() == expected.loc[complete].to_numpy()).all():
+            raise ValueError(f"{path.name}: complete flag contradicts source counts")
+        if not (
+            (complete_ohlc["high"] >= complete_ohlc[["open", "close"]].max(axis=1)).all()
+            and (complete_ohlc["low"] <= complete_ohlc[["open", "close"]].min(axis=1)).all()
+        ):
+            raise ValueError(f"{path.name}: invalid OHLC geometry")
+    return {
+        "rows": int(len(frame)),
+        "complete_bars": int(complete.sum()),
+        "incomplete_bars": int((~complete).sum()),
+        "first_bar_utc": frame.index[0].isoformat() if len(frame) else None,
+        "last_bar_utc": frame.index[-1].isoformat() if len(frame) else None,
+    }
+
+
+def add_manifest_entry(manifest: dict, entry: dict, allow_report_update: bool = False) -> bool:
+    existing = {item["path"]: item for item in manifest["files"]}
+    rel = entry["path"]
+    if rel in existing:
+        if existing[rel]["sha256"] != entry["sha256"]:
+            if not allow_report_update:
+                raise ValueError(f"manifest hash conflict for {rel}")
+            existing[rel].update(entry)
+        return False
+    manifest["files"].append(entry)
+    return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive-dir", type=Path, default=ARCHIVE)
+    args = parser.parse_args()
+    archive = args.archive_dir.resolve()
+    if archive != ARCHIVE.resolve():
+        raise ValueError("repair is restricted to the canonical 2026-12-15 archive path")
+
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    manifest_by_path = {item["path"]: item for item in manifest["files"]}
+    missing_items = list(manifest.get("expected_missing", []))
+    if not missing_items:
+        print(json.dumps({"status": "ALREADY_COMPLETE", "derived_present": manifest["qa"]["derived_present"]}))
+        return 0
+    expected = {(x["month"], x["timeframe"], x["side"], x["expected_filename"]) for x in missing_items}
+    allowed_months = {"2015-07", "2026-12"}
+    if any(x[0] not in allowed_months for x in expected):
+        raise ValueError("unexpected missing month in derived repair manifest")
+    if len(expected) != 26:
+        raise ValueError(f"expected exactly 26 missing derived outputs, found {len(expected)}")
+
+    source_months = ("2015-07", "2015-08", "2026-11", "2026-12")
+    source_info = {}
+    build_results = {}
+    added_entries = []
+
+    with tempfile.TemporaryDirectory(prefix="xauusd-derived-repair-") as tmp:
+        tmp_root = Path(tmp)
+        stage = tmp_root / "source"
+        stage.mkdir()
+        for month in source_months:
+            for side in ("BID", "ASK"):
+                chosen, info = choose_source_variant(month, side, manifest_by_path)
+                staged_name = f"XAUUSD_{month}_M1_{side}.csv"
+                shutil.copyfile(chosen, stage / staged_name)
+                source_info[f"{month}:{side}"] = info
+
+        jobs = (
+            ("2015-07", "2015-09", tmp_root / "out_2015"),
+            ("2026-11", "2027-01", tmp_root / "out_2026"),
+        )
+        for start_month, end_month, out_dir in jobs:
+            result = build(
+                stage, start_month, end_month, out_dir,
+                overwrite=False, source_commit=None,
+                allow_zero_volume_nonflat=True,
+            )
+            if result.get("errors") or result.get("missing_source_files"):
+                raise RuntimeError(
+                    f"derived build failed for {start_month}: "
+                    f"errors={result.get('errors')} missing={result.get('missing_source_files')}"
+                )
+            if result.get("output_file_count") != 28:
+                raise RuntimeError(
+                    f"expected 28 derived outputs for {start_month}, got {result.get('output_file_count')}"
+                )
+            build_results[start_month] = result
+            build_manifest_path = (
+                ARCHIVE / "reports" /
+                f"xauusd_timeframe_build_manifest_{start_month}_{end_month}_2026-12-16.json"
+            )
+            build_manifest_path.parent.mkdir(parents=True, exist_ok=True)
+            build_manifest_path.write_text(
+                json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+
+        output_details = []
+        for item in missing_items:
+            month = item["month"]
+            timeframe = item["timeframe"]
+            side = item["side"]
+            filename = item["expected_filename"]
+            out_dir = tmp_root / ("out_2015" if month == "2015-07" else "out_2026")
+            built = out_dir / filename
+            if not built.is_file():
+                raise FileNotFoundError(f"builder did not create expected output {filename}")
+            details = validate_parquet(built)
+            target = ARCHIVE / "derived" / timeframe / side / filename
+            if target.exists():
+                raise FileExistsError(f"refusing to overwrite existing derived output: {target}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(built, target)
+            if sha256(built) != sha256(target) or built.stat().st_size != target.stat().st_size:
+                raise IOError(f"copy/read-back integrity failure for {filename}")
+            source_note = source_info[f"{month}:{side}"]["path"]
+            notes = [
+                f"rebuilt from immutable M1 source; selected source: {source_note}",
+                "all bars retain source_m1_count, expected_m1_count and is_complete; incomplete bars must not be used for signals or execution",
+            ]
+            if month == "2015-07":
+                notes.append(
+                    "source contains 17 zero-volume non-flat M1 rows for this side; OHLC was preserved and volume was not inferred"
+                )
+            if month == "2026-12":
+                notes.append("2026-12 is a partial month; this file is not a full-month dataset")
+            rel = target.relative_to(ARCHIVE).as_posix()
+            entry = {
+                "path": rel,
+                "source_file": source_note,
+                "size_bytes": target.stat().st_size,
+                "sha256": sha256(target),
+                "kind": f"derived_{timeframe.lower()}_parquet",
+                "timeframe": timeframe,
+                "side": side,
+                "period": month,
+                "status": "present",
+                "notes": notes,
+            }
+            if add_manifest_entry(manifest, entry):
+                added_entries.append(rel)
+            output_details.append({
+                "path": rel, "sha256": entry["sha256"], "size_bytes": entry["size_bytes"],
+                **details, "source_file": source_note,
+            })
+
+    qa = manifest["qa"]
+    qa["derived_present"] = qa["derived_expected"]
+    qa["derived_missing"] = 0
+    qa["derived_rebuild"] = {
+        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "file_count": len(output_details),
+        "months": ["2015-07", "2026-12"],
+        "source_months_used": list(source_months),
+        "zero_volume_nonflat_policy": "preserve OHLC; do not infer volume; record 17 rows per side for 2015-07",
+        "partial_month_policy": "2026-12 outputs retain is_complete flags; incomplete bars are not backtest-eligible",
+        "raw_m1_modified": False,
+    }
+    manifest["expected_missing"] = []
+
+    report = {
+        "report_type": "XAUUSD missing derived Parquet rebuild",
+        "generated_utc": qa["derived_rebuild"]["generated_utc"],
+        "status": "PASS_DERIVED_REPAIR_WITH_TEMPORAL_REVIEW",
+        "raw_m1_modified": False,
+        "derived_expected": int(qa["derived_expected"]),
+        "derived_present_after": int(qa["derived_present"]),
+        "derived_missing_after": int(qa["derived_missing"]),
+        "builds": {
+            start: {
+                "status": result["status"],
+                "archive_certified": result["archive_certified"],
+                "source_file_count": result["source_file_count"],
+                "output_file_count": result["output_file_count"],
+                "unclassified_expected_open_m1_gap_minutes_total":
+                    result["unclassified_expected_open_m1_gap_minutes_total"],
+                "errors": result["errors"],
+            }
+            for start, result in build_results.items()
+        },
+        "source_files": source_info,
+        "outputs": output_details,
+        "remaining_archive_limitations": {
+            "unresolved_expected_open_gaps": qa["gaps_unresolved_no_evidence"],
+            "unresolved_missing_minutes_both_sides": qa["missing_minutes_unresolved"],
+            "archive_temporal_verdict": qa["verdict_temporal_completeness"],
+            "archive_overall_verdict": qa["verdict_overall"],
+        },
+    }
+    report_rel = "reports/xauusd_missing_derived_rebuild_2026-12-16.json"
+    report_path = ARCHIVE / report_rel
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if add_manifest_entry(manifest, {
+        "path": report_rel, "source_file": report_rel,
+        "size_bytes": report_path.stat().st_size, "sha256": sha256(report_path),
+        "kind": "audit_artifact", "timeframe": "n/a", "side": "n/a",
+        "period": "derived_rebuild_2026-12-16", "status": "present",
+        "notes": ["derived-only repair; original M1 sources unchanged"],
+    }, allow_report_update=True):
+        added_entries.append(report_rel)
+
+    for start_month, end_month in (("2015-07", "2015-09"), ("2026-11", "2027-01")):
+        rel = f"reports/xauusd_timeframe_build_manifest_{start_month}_{end_month}_2026-12-16.json"
+        path = ARCHIVE / rel
+        if add_manifest_entry(manifest, {
+            "path": rel, "source_file": rel, "size_bytes": path.stat().st_size,
+            "sha256": sha256(path), "kind": "audit_artifact",
+            "timeframe": "n/a", "side": "n/a", "period": "derived_rebuild_2026-12-16",
+            "status": "present", "notes": ["build manifest for targeted derived repair"],
+        }, allow_report_update=True):
+            added_entries.append(rel)
+
+    verification = manifest["verification"]
+    verification["placed_payload_files"] = len(manifest["files"])
+    verification["report_files"] += sum(1 for x in added_entries if x.startswith("reports/"))
+    verification["files_not_covered_by_audit_run"] = sorted(
+        set(verification.get("files_not_covered_by_audit_run", [])) | set(added_entries)
+    )
+    manifest["files"].sort(key=lambda x: x["path"])
+    manifest["last_updated_utc"] = report["generated_utc"]
+    MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    readme = README_PATH.read_text(encoding="utf-8")
+    readme = readme.replace(
+        "This folder is a byte-exact copy of the audited XAUUSD archive. Only the folder\nplacement is new. No file was renamed, edited or re-created.",
+        "The original raw M1 CSVs and monthly bundles remain byte-exact copies of the\naudited source archive. The derived Parquet layer was extended by a separate,\nnon-destructive rebuild on 2026-12-16; no raw source file was overwritten."
+    )
+    readme = readme.replace("Derived parquet: 3950 files for", "Derived parquet: 3976 files for")
+    readme = readme.replace(
+        'Files per timeframe: {"D1": 564, "H1": 564, "H4": 564, "M15": 564, "M5": 564, "MN1": 564, "W1": 566}',
+        'Files per timeframe: {"D1": 568, "H1": 568, "H4": 568, "M15": 568, "M5": 568, "MN1": 568, "W1": 568}'
+    )
+    readme = readme.replace(
+        "26 expected derived parquet files do\nnot\nexist: 12 for 2015-07 and 14 for 2026-12. MANIFEST.json lists each expected\nfilename under expected_missing. No empty file was created for any of them.",
+        "All 3976 expected derived Parquet files are now present. The 12 files for\n2015-07 were rebuilt while preserving the 17 zero-volume non-flat source rows\nper side as real OHLC with zero volume. The 14 files for 2026-12 were built as\na partial period with completeness flags retained. MANIFEST.json now has an\nempty expected_missing list. No raw M1 source file was overwritten."
+    )
+    README_PATH.write_text(readme, encoding="utf-8")
+
+    print(json.dumps({
+        "status": report["status"],
+        "outputs": len(output_details),
+        "new_manifest_entries": len(added_entries),
+        "derived_present": qa["derived_present"],
+        "derived_missing": qa["derived_missing"],
+        "raw_m1_modified": False,
+        "archive_temporal_verdict": qa["verdict_temporal_completeness"],
+        "archive_overall_verdict": qa["verdict_overall"],
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
