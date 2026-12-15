@@ -450,7 +450,8 @@ def main() -> int:
     }, allow_report_update=True):
         added_entries.append(variant_rel)
 
-    for start_month, end_month in (("2015-07", "2015-09"),):
+    for start_month in build_results:
+        end_month = "2015-09" if start_month == "2015-07" else "2027-01"
         rel = f"reports/xauusd_timeframe_build_manifest_{start_month}_{end_month}_2026-12-16.json"
         path = ARCHIVE / rel
         if add_manifest_entry(manifest, {
