@@ -43,6 +43,15 @@ The user wants the current work preserved now, intends to provide other reviewer
 - Material issues recorded: supplied PSR code omits the square root of the variance adjustment in the denominator; expected-max-Sharpe assumes unit-scale zero-mean trials; PBO is underspecified/noncanonical as an OOS/IS ratio; WFE is unstable as a standalone gate; G5 is not CPCV or path bootstrap.
 - No G4 code changes at intake. Awaiting further reviewer opinions before consolidated design and implementation.
 
+### Reviewer 4 — PRISM report received 2026-12-15
+
+- Source inspected: attached `Pasted text(10).txt` (501 lines, 6,584 words, 63,504 bytes), containing the full PRISM methodology report.
+- Intake and detailed audit: [independent reviewer 4 — PRISM](../method-reviews/2026-12-15-independent-reviewer-4-prism.md).
+- Main contributions: six-stage PRISM workflow, parallel motif/OHLC/theory discovery, ten-field mechanical setup schema, cost/execution realism, power planning, and combined statistical validation.
+- Material corrections: current known archive does not support declaring the 2025-01..2026-11 Lockbox complete (July and October 2026 have known partial coverage); quote-side Bid/Ask fills plus separately deducted spread can double-count spread; session definitions must be DST-aware in local IANA zones; MinBTL examples need reconciliation; power numbers are iid approximations; thresholds conflict with earlier project gates.
+- The companion `quant_setup_tests.py` was not attached and has not been run. No backtest/Lockbox access and no G4 changes.
+- Reviewer 4 intake only; final design remains paused until all opinions are collected.
+
 When additional opinions arrive, record each reviewer/model, exact source or pasted response, date, concrete claim, reproducibility evidence, decision, implementation/test reference, and unresolved disagreement here or in a linked review file.
 
 ## Explicit non-claims
