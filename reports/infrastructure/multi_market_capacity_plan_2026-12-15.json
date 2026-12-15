@@ -1,0 +1,126 @@
+{
+  "generated_utc": "2026-12-15T22:54:58.815692+00:00",
+  "planning_basis": {
+    "measured_crypto_raw_csv_per_symbol_month_bytes": 6231126,
+    "measured_crypto_processed_per_symbol_month_bytes": 3778042,
+    "measured_zip_to_csv_ratio": 0.297,
+    "measured_dukascopy_csv_per_side_month_bytes": 2017246,
+    "index_proxy_conservative_factor": 1.5,
+    "note": "EURUSD/Dow/Nasdaq sizes are planning estimates from measured representative file sizes, not download measurements."
+  },
+  "workloads": {
+    "workloads": [
+      {
+        "name": "XAUUSD existing verified archive (preserved)",
+        "units": 1,
+        "bytes_per_unit": 1437919677,
+        "total_bytes": 1437919677,
+        "total_gib": 1.339
+      },
+      {
+        "name": "Crypto existing verified Nov 2026 (preserved)",
+        "units": 1,
+        "bytes_per_unit": 120991320,
+        "total_bytes": 120991320,
+        "total_gib": 0.113
+      },
+      {
+        "name": "Crypto remaining raw extracted CSV (1051 symbol-months)",
+        "units": 1,
+        "bytes_per_unit": 6548913426,
+        "total_bytes": 6548913426,
+        "total_gib": 6.099
+      },
+      {
+        "name": "Crypto remaining processed parquet (9 TF, 1051 symbol-months)",
+        "units": 1,
+        "bytes_per_unit": 3970722142,
+        "total_bytes": 3970722142,
+        "total_gib": 3.698
+      },
+      {
+        "name": "Crypto raw compressed ZIP option (if used instead of CSV; informational)",
+        "units": 1,
+        "bytes_per_unit": 1945027288,
+        "total_bytes": 1945027288,
+        "total_gib": 1.811
+      },
+      {
+        "name": "EURUSD raw CSV bid+ask (283 months, Dukascopy)",
+        "units": 1,
+        "bytes_per_unit": 1141761236,
+        "total_bytes": 1141761236,
+        "total_gib": 1.063
+      },
+      {
+        "name": "EURUSD processed parquet",
+        "units": 1,
+        "bytes_per_unit": 342528371,
+        "total_bytes": 342528371,
+        "total_gib": 0.319
+      },
+      {
+        "name": "Dow Jones proxy raw CSV+M1+processed",
+        "units": 1,
+        "bytes_per_unit": 1250894245,
+        "total_bytes": 1250894245,
+        "total_gib": 1.165
+      },
+      {
+        "name": "Nasdaq proxy raw CSV+M1+processed",
+        "units": 1,
+        "bytes_per_unit": 1502646545,
+        "total_bytes": 1502646545,
+        "total_gib": 1.399
+      },
+      {
+        "name": "Temporary processing working set (one month all symbols)",
+        "units": 1,
+        "bytes_per_unit": 10009168,
+        "total_bytes": 10009168,
+        "total_gib": 0.009
+      },
+      {
+        "name": "Manifests, QC reports, checkpoints, backtest outputs reserve",
+        "units": 1,
+        "bytes_per_unit": 2147483648,
+        "total_bytes": 2147483648,
+        "total_gib": 2.0
+      }
+    ],
+    "total_bytes": 20418897066,
+    "total_gib": 19.017,
+    "headroom_ratio": 0.3,
+    "safe_required_bytes": 26544566186,
+    "safe_required_gib": 24.722
+  },
+  "available": {
+    "path": "/workspace",
+    "total_bytes": 21517283328,
+    "free_bytes": 10434633728,
+    "used_bytes": 11082649600,
+    "total_gib": 20.04,
+    "free_gib": 9.718,
+    "used_gib": 10.322,
+    "inodes_total": 2728112,
+    "inodes_free": 2694429,
+    "filesystem_type": "9p"
+  },
+  "preflight": {
+    "path": "/workspace",
+    "required_bytes": 20418897066,
+    "headroom_ratio": 0.3,
+    "required_with_headroom_bytes": 26544566186,
+    "free_bytes": 10434633728,
+    "margin_bytes": -9984263338,
+    "headroom_ok": false,
+    "ok": false
+  },
+  "targets": {
+    "safe_capacity_requirement_gib": 24.722,
+    "minimum_target_gib": 100,
+    "preferred_target_gib": 150,
+    "current_total_gib": 20.04,
+    "current_free_gib": 9.718
+  }
+}

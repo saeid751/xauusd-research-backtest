@@ -312,3 +312,15 @@ See `docs/PROJECT_CONTEXT_RECOVERY.md` section 6 and the daily report. **No auto
 - 12-month backtest re-run feasibility: NOT POSSIBLE in this environment. Raw M1 Bid/Ask data for 2025-12..2026-11 is not present (only `data/xauusd/2025/01` sample and a 2026-12 partial snapshot exist; no bundles). The existing report `reports/backtests/xauusd_ema_baseline_2025-12_2026-11.json` (110 trades) cannot be regenerated without downloading Release assets, which requires explicit user consent. No download performed.
 - GitHub Actions remains blocked by the billing/spending limit (blocker B2). No CI success claimed.
 - No download, extraction, Release publish, data deletion, main-branch change, or merge performed.
+
+## Update 2026-12-15 (Cloud Runner multi-market infrastructure audit)
+
+- Branch: `infra/multi-market-cloud-runner-2026-12-15` (from `571f44c9`). No main change, no merge, no push yet.
+- Read the missing protocol from GitHub branch `docs/assistant-global-work-protocol` (still absent from working branch).
+- Reconciled: working branch tip == GitHub remote; `crypto/` (Nov 2026 verified dataset) is local-only; Deepnote crypto pilot scripts/tests/docs exist on `fix/crypto-kline-validation-2026-12-15` and `audit/extraction-readiness-2026-12-15`.
+- Cloud Runner: /workspace 9p 21 GiB, 9.72 GiB free; ephemeral / 10 GiB; /dev/shm 2 GiB; RAM 8 GiB; 4 CPU; no swap; no expansion API; checkpoint cap 4 GiB.
+- Capacity plan: 19.02 GiB payload, 24.72 GiB safe (30% headroom); preflight FAIL (disk). Crypto full history alone needs 12.74 GiB safe; blocked.
+- Verified Nov 2026 crypto hashes again: 108/108 match, 0 mismatch.
+- Added `scripts/multi_market_infra.py`, `scripts/cloud_runner_infra_audit.py`, `tests/test_multi_market_infra.py` (23 tests PASS). Fixed ms/us timestamp unit bug in `crypto/scripts/extract_core_month.py`.
+- Reports: `reports/infrastructure/cloud_runner_audit_2026-12-15.json`, `reports/infrastructure/multi_market_capacity_plan_2026-12-15.json`, `reports/infrastructure/cloud_runner_infrastructure_audit_2026-12-15.md`.
+- No data download/extraction started. XAUUSD/stock files untouched. No paid upgrade.

@@ -1,0 +1,202 @@
+{
+  "generated_utc": "2026-12-15T22:54:58.815692+00:00",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "ram_total_bytes": 8589934592,
+    "ram_available_bytes": 8157179904,
+    "swap_total_bytes": 0,
+    "workspace_mount": {
+      "path": "/workspace",
+      "total_bytes": 21517283328,
+      "free_bytes": 10434633728,
+      "used_bytes": 11082649600,
+      "total_gib": 20.04,
+      "free_gib": 9.718,
+      "used_gib": 10.322,
+      "inodes_total": 2728112,
+      "inodes_free": 2694429,
+      "filesystem_type": "9p"
+    },
+    "ephemeral_root_mount": {
+      "path": "/",
+      "total_bytes": 10755104768,
+      "free_bytes": 10733993984,
+      "used_bytes": 21110784,
+      "total_gib": 10.016,
+      "free_gib": 9.997,
+      "used_gib": 0.02,
+      "inodes_total": 1369536,
+      "inodes_free": 1369394,
+      "filesystem_type": "9p"
+    },
+    "tmpfs_dev_shm": {
+      "path": "/dev/shm",
+      "total_bytes": 2147483648,
+      "free_bytes": 2147483648,
+      "used_bytes": 0,
+      "total_gib": 2.0,
+      "free_gib": 2.0,
+      "used_gib": 0.0,
+      "inodes_total": 16473192,
+      "inodes_free": 16473150,
+      "filesystem_type": "9p"
+    },
+    "workspace_mount_type": [
+      "none   9p      20G  9.7G /workspace"
+    ],
+    "disk_expansion_api": "not exposed; 21 GiB quota assigned by platform",
+    "persistence": "workspace persists within chat/checkpoints; checkpoints are capped at 4 GiB; / and /dev/shm are ephemeral; host-backed mounts are platform internals",
+    "additional_cost": "not published in this environment; requires platform quote; no purchase or upgrade performed"
+  },
+  "verified_data_inventory": {
+    "xauusd": {
+      "path": "data/output/xauusd_all/",
+      "files": 4650,
+      "bytes": 1437919677,
+      "verdict": "NEEDS_REVIEW preserved; 47 private Kaggle parts verified earlier"
+    },
+    "crypto": {
+      "path": "crypto/",
+      "bytes": 120991320,
+      "nov2026_processed_parquet_files": 108,
+      "nov2026_processed_bytes": 45336501,
+      "nov2026_qc": "108/108 PASS, read-back 12/12 PASS, 0 hash mismatches (rechecked this session)",
+      "raw_csv_files": 362,
+      "manifests": 15
+    },
+    "remote_branches_reconciled": {
+      "docs/assistant-global-work-protocol": "contains docs/ASSISTANT_GLOBAL_WORK_PROTOCOL_FA.md (read via GitHub API)",
+      "fix/crypto-kline-validation-2026-12-15": "Deepnote crypto pilot docs/scripts present",
+      "audit/extraction-readiness-2026-12-15": "TSETMC/crypto/XAUUSD readiness audits present",
+      "working_branch_local_vs_remote": "local HEAD 571f44c9 equals remote research/combined-10y-21m-backtest-2026-12-10; crypto/ is untracked locally and absent on remote"
+    }
+  },
+  "crypto_history": {
+    "earliest_available_month": {
+      "BTCUSDT": "2017-09",
+      "ETHUSDT": "2017-09",
+      "BNBUSDT": "2018-01",
+      "XRPUSDT": "2019-01",
+      "SOLUSDT": "2021-01",
+      "TRXUSDT": "2019-01",
+      "HYPEUSDT": "2026-10",
+      "ZECUSDT": "2019-07",
+      "DOGEUSDT": "2020-01",
+      "LINKUSDT": "2019-07",
+      "ADAUSDT": "2018-05",
+      "XLMUSDT": "2019-01"
+    },
+    "symbol_months": 1051,
+    "measurements": {
+      "nov_raw_csv_files": 360,
+      "nov_raw_csv_total_bytes": 74773518,
+      "raw_csv_per_symbol_month_bytes": 6231126,
+      "processed_nov_files": 108,
+      "processed_nov_total_bytes": 45336501,
+      "processed_per_symbol_month_bytes": 3778042,
+      "daily_zip_sample_bytes": 65729,
+      "daily_csv_sample_bytes": 221509,
+      "zip_to_csv_ratio_measured": 0.297,
+      "existing_crypto_dir_bytes": 120991320
+    },
+    "coverage_blocker": "INSUFFICIENT_DISK: full crypto historical extraction alone needs ~9.80 GiB payload and ~12.74 GiB with 30% headroom; only 9.72 GiB free."
+  },
+  "capacity_plan": {
+    "workloads": [
+      {
+        "name": "XAUUSD existing verified archive (preserved)",
+        "units": 1,
+        "bytes_per_unit": 1437919677,
+        "total_bytes": 1437919677,
+        "total_gib": 1.339
+      },
+      {
+        "name": "Crypto existing verified Nov 2026 (preserved)",
+        "units": 1,
+        "bytes_per_unit": 120991320,
+        "total_bytes": 120991320,
+        "total_gib": 0.113
+      },
+      {
+        "name": "Crypto remaining raw extracted CSV (1051 symbol-months)",
+        "units": 1,
+        "bytes_per_unit": 6548913426,
+        "total_bytes": 6548913426,
+        "total_gib": 6.099
+      },
+      {
+        "name": "Crypto remaining processed parquet (9 TF, 1051 symbol-months)",
+        "units": 1,
+        "bytes_per_unit": 3970722142,
+        "total_bytes": 3970722142,
+        "total_gib": 3.698
+      },
+      {
+        "name": "Crypto raw compressed ZIP option (if used instead of CSV; informational)",
+        "units": 1,
+        "bytes_per_unit": 1945027288,
+        "total_bytes": 1945027288,
+        "total_gib": 1.811
+      },
+      {
+        "name": "EURUSD raw CSV bid+ask (283 months, Dukascopy)",
+        "units": 1,
+        "bytes_per_unit": 1141761236,
+        "total_bytes": 1141761236,
+        "total_gib": 1.063
+      },
+      {
+        "name": "EURUSD processed parquet",
+        "units": 1,
+        "bytes_per_unit": 342528371,
+        "total_bytes": 342528371,
+        "total_gib": 0.319
+      },
+      {
+        "name": "Dow Jones proxy raw CSV+M1+processed",
+        "units": 1,
+        "bytes_per_unit": 1250894245,
+        "total_bytes": 1250894245,
+        "total_gib": 1.165
+      },
+      {
+        "name": "Nasdaq proxy raw CSV+M1+processed",
+        "units": 1,
+        "bytes_per_unit": 1502646545,
+        "total_bytes": 1502646545,
+        "total_gib": 1.399
+      },
+      {
+        "name": "Temporary processing working set (one month all symbols)",
+        "units": 1,
+        "bytes_per_unit": 10009168,
+        "total_bytes": 10009168,
+        "total_gib": 0.009
+      },
+      {
+        "name": "Manifests, QC reports, checkpoints, backtest outputs reserve",
+        "units": 1,
+        "bytes_per_unit": 2147483648,
+        "total_bytes": 2147483648,
+        "total_gib": 2.0
+      }
+    ],
+    "total_bytes": 20418897066,
+    "total_gib": 19.017,
+    "headroom_ratio": 0.3,
+    "safe_required_bytes": 26544566186,
+    "safe_required_gib": 24.722
+  },
+  "headroom_check": {
+    "path": "/workspace",
+    "required_bytes": 20418897066,
+    "headroom_ratio": 0.3,
+    "required_with_headroom_bytes": 26544566186,
+    "free_bytes": 10434633728,
+    "margin_bytes": -9984263338,
+    "headroom_ok": false,
+    "ok": false
+  }
+}
