@@ -478,7 +478,7 @@ def main() -> int:
     }
     timeframe_text = "Files per timeframe: " + json.dumps(timeframe_counts, separators=(", ", ": "))
     readme, timeframe_replacements = re.subn(
-        r"Files per timeframe: \\{[^\\n]*\\}",
+        r"Files per timeframe: \{[^\n]*\}",
         lambda _match: timeframe_text,
         readme,
         count=1,
