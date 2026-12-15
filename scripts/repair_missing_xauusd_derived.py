@@ -267,8 +267,8 @@ def update_readme(manifest: dict, remaining_missing: list[dict]) -> None:
     qa = manifest["qa"]
     readme = README_PATH.read_text(encoding="utf-8")
     readme = readme.replace(
-        "This folder is a byte-exact copy of the audited XAUUSD archive. Only the folder\\nplacement is new. No file was renamed, edited or re-created.",
-        "The original raw M1 CSVs and monthly bundles remain byte-exact copies of the\\naudited source archive. The derived Parquet layer was extended by a separate,\\nnon-destructive rebuild on 2026-12-16; no raw source file was overwritten."
+        "This folder is a byte-exact copy of the audited XAUUSD archive. Only the folder\nplacement is new. No file was renamed, edited or re-created.",
+        "The original raw M1 CSVs and monthly bundles remain byte-exact copies of the\naudited source archive. The derived Parquet layer was extended by a separate,\nnon-destructive rebuild on 2026-12-16; no raw source file was overwritten."
     )
     readme = readme.replace("Derived parquet: 3950 files for", f"Derived parquet: {qa['derived_present']} files for")
     timeframe_order = ("D1", "H1", "H4", "M15", "M5", "MN1", "W1")
@@ -279,7 +279,7 @@ def update_readme(manifest: dict, remaining_missing: list[dict]) -> None:
     }
     timeframe_text = "Files per timeframe: " + json.dumps(timeframe_counts, separators=(", ", ": "))
     readme, timeframe_replacements = re.subn(
-        r"Files per timeframe: \\{[^\\n]*\\}",
+        r"Files per timeframe: \{[^\n]*\}",
         lambda _match: timeframe_text,
         readme,
         count=1,
@@ -305,7 +305,7 @@ def update_readme(manifest: dict, remaining_missing: list[dict]) -> None:
         )
     if missing_text not in readme:
         readme, replacements = re.subn(
-            r"26 expected derived parquet files do not\\s+exist:[\\s\\S]*?No empty file was created for any of them\\.",
+            r"26 expected derived parquet files do not\s+exist:[\s\S]*?No empty file was created for any of them\.",
             missing_text,
             readme,
             count=1,
