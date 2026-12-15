@@ -23,6 +23,7 @@ This hub is the durable project memory. Record decisions, data lineage, experime
 - [Experiment register](experiment-register.md) — strategy hypotheses, test status, metrics, and evidence.
 - [Method-family review](method-reviews/2026-12-15-method-family-review.md) — individual review of the method catalogue and the user's combined multi-timeframe hypothesis.
 - [Discovery-engine critical findings](method-reviews/2026-12-15-discovery-engine-critical-findings.md) — seven additional requirements: unique-event statistics, dual discovery tracks, delayed-entry robustness, negative controls, path-aware bootstrap, OTC volume semantics, and sealed validation governance.
+- [Independent protocol audit](method-reviews/2026-12-15-independent-protocol-audit.md) — code defects in the supplied simulator/statistical helpers, project-specific conflicts, and corrections required before implementation.
 
 ## Status vocabulary
 
