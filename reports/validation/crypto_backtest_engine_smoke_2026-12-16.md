@@ -10,12 +10,13 @@
 - Git branch: research/crypto-backtest-engine-qa
 
 ## Unit tests
-Five tests passed, zero failed:
+Six tests are defined; the first execution passed 5/5, and a sixth anti-lookahead timing assertion was then added. Its rerun is pending Deepnote rate-limit clearance:
 1. OHLCV resampling semantics.
 2. Close-confirmed signal with next-bar-open execution.
 3. Costs cannot improve net trade return.
 4. Spot long-only vs futures long/short switch.
 5. Invalid parameter rejection.
+6. Explicit assertion that a close-confirmed EMA signal enters no earlier than the next bar open.
 
 ## Local archive validation
 Five pre-existing daily ZIPs were copied from the extraction QA project into the isolated backtest project. Each passed ZIP CRC, schema normalization, UTC timestamp, exact 1,440-row daily coverage, ordering, uniqueness, OHLC, volume, and close-time interval checks.
