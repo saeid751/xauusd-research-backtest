@@ -83,3 +83,10 @@ References:
 - https://github.com/candlestack-tech/candlestack/blob/main/docs/data.md
 
 Full extraction remains in progress; the final anomaly inventory must be regenerated from the complete manifest before any correction or backtest normalization decision.
+
+
+## External cross-check leads — Binance public-data issue history
+These are user-reported issues in Binance's own public-data repository, not a formal Binance root-cause statement:
+- Issue #77 records historical kline defects, including a 2020-12-21 BTCUSDT 1h row whose close_time precedes open_time, and other missing/shortened candles: https://github.com/binance/binance-public-data/issues/77
+- Open issue #475 reports that for 398 checked conflicting Spot rows, the daily archive matched the Spot REST API/uiKlines while the monthly archive differed. It identifies 2020-12-21 and 2021-09-29, across BTCUSDT, ETHUSDT, BNBUSDT, ADAUSDT, XRPUSDT, TRXUSDT, XLMUSDT, ZECUSDT, LINKUSDT, DOGEUSDT and SOLUSDT, across several intervals. The issue includes an exact BTCUSDT 1m example at 2020-12-21 13:19 UTC: https://github.com/binance/binance-public-data/issues/475
+- Therefore, the monthly ZIPs are treated as immutable raw inputs, not unquestioned canonical truth. After the bulk monthly download, targeted daily ZIPs and official REST klines will be compared for the two suspect dates and every symbol in scope. Any normalized override will require daily/API agreement and will retain the original monthly row and provenance.
