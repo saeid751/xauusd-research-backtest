@@ -22,7 +22,9 @@ import numpy as np
 import pandas as pd
 
 from market_sessions import (
-    CALENDAR_DIR, GOLD_LIVE_LAUNCH_UTC, is_documented_boundary_print_minute, session_open_minute_series,
+    CALENDAR_DIR, GOLD_LIVE_LAUNCH_UTC, is_documented_boundary_print_minute,
+    is_documented_closed_minute, is_provider_break_boundary_minute,
+    session_open_minute_series,
 )
 
 FILE_RE = re.compile(r"^XAUUSD_(\d{4}-\d{2})_M1_(BID|ASK)\.csv$")
@@ -152,6 +154,41 @@ def audit_expected_open_m1_gaps(expected: pd.Series, observed_index: pd.Datetime
         "missing_expected_open_runs": runs,
         "policy": "A scheduled-open minute without an M1 row is unclassified, not proof of provider loss; no candle is synthesized or forward-filled.",
     }
+
+def classify_out_of_session_rows(index: pd.DatetimeIndex, expected: pd.Series) -> dict:
+    """Classify source prints excluded from research sessions without silently dropping unknowns.
+
+    Pre-launch session rules are not documented, so those rows are counted
+    separately and remain covered by the archive's pre-launch certification block.
+    """
+    observed = pd.DatetimeIndex(index)
+    if observed.tz is None or not observed.is_monotonic_increasing or observed.has_duplicates:
+        raise ValueError("source timestamps must be timezone-aware, sorted and unique")
+    observed = observed.tz_convert("UTC")
+    expected_index = expected.index
+    if expected_index.tz is None:
+        raise ValueError("expected session calendar must be timezone-aware")
+    expected_mask = expected.reindex(observed).fillna(0).astype(bool).to_numpy()
+    excluded = observed[~expected_mask]
+    prelaunch = int((excluded < GOLD_LIVE_LAUNCH_UTC).sum())
+    documented_closure = 0
+    documented_boundary = 0
+    unclassified = 0
+    for ts in excluded[excluded >= GOLD_LIVE_LAUNCH_UTC]:
+        if is_provider_break_boundary_minute(ts) or is_documented_boundary_print_minute(ts):
+            documented_boundary += 1
+        elif is_documented_closed_minute(ts):
+            documented_closure += 1
+        else:
+            unclassified += 1
+    return {
+        "out_of_session_rows": int(len(excluded)),
+        "documented_closure_rows": documented_closure,
+        "documented_boundary_rows": documented_boundary,
+        "unclassified_out_of_session_rows": unclassified,
+        "prelaunch_session_unverified_rows": prelaunch,
+    }
+
 
 def aggregate_month(frame: pd.DataFrame, month_start: pd.Timestamp):
     """Return timeframe bars for one calendar month plus expected weekly counts."""
@@ -344,6 +381,9 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                 month_indexes[side] = frame.index
                 bars, _weekly_expected, source_rows, out_of_session, boundary_print_rows = aggregate_month(frame, month_start)
                 expected_session_rows = source_rows - out_of_session
+                out_of_session_audit = classify_out_of_session_rows(
+                    frame.index, expected_calendar
+                )
                 for tf, result in bars.items():
                     if int(result["source_m1_count"].sum()) != expected_session_rows:
                         raise ValueError(f"{tf}: source-row conservation failed")
@@ -358,13 +398,24 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                     expected_calendar.index >= GOLD_LIVE_LAUNCH_UTC
                 ]
                 source_gap_audit = audit_expected_open_m1_gaps(verified_expected, frame.index)
+                side_status = (
+                    "BLOCKED_UNCLASSIFIED_OUT_OF_SESSION_ROWS"
+                    if out_of_session_audit["unclassified_out_of_session_rows"] else "PASS"
+                )
                 month_record["sides"][side] = {
-                    "status": "PASS", "source_file": path.name,
+                    "status": side_status, "source_file": path.name,
                     "source_bytes": path.stat().st_size, "source_sha256": source_hash,
                     "source_m1_rows": source_rows, "out_of_session_rows": out_of_session,
+                    "out_of_session_audit": out_of_session_audit,
                     "boundary_print_rows": boundary_print_rows,
                     "source_gap_audit": source_gap_audit,
                 }
+                if out_of_session_audit["unclassified_out_of_session_rows"]:
+                    manifest["errors"].append({
+                        "month": month, "side": side,
+                        "error": "unclassified out-of-session source prints",
+                        "count": out_of_session_audit["unclassified_out_of_session_rows"],
+                    })
                 for tf, result in bars.items():
                     if tf == "W1":
                         weekly_parts[side].append(result)
