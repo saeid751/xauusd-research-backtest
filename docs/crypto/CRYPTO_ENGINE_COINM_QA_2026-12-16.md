@@ -25,8 +25,8 @@
 
 - Private Kaggle Spot pilot: verified at `kbpl751/crypto-market-data-archive`, dataset ID `14436475`, `isPrivate=true`.
 - Three Spot files were downloaded back from Kaggle and their extracted CSV contents matched local ZIP members byte-for-byte by SHA-256.
-- Two USD-M Futures pilot ZIPs remain local in the Crypto Deepnote project and are not yet in the Kaggle pilot.
-- Five raw pilot ZIPs have not yet been verified in this GitHub branch. This branch stores code, tests and reports, not the raw pilot ZIPs.
+- Two USD-M Futures pilot ZIPs are now stored in the GitHub data archive branch, but are not yet uploaded to Kaggle.
+- All five original raw pilot ZIPs (329,787 bytes total) are now stored and independently verified on the separate GitHub branch `research/crypto-data-archive`; each downloaded base64 representation matched the source ZIP payload exactly, and the Git blob SHA matches the created binary blob. The code branch retains a base64 transfer bridge; the dedicated data branch contains the original binary ZIPs.
 - Full historical archive extraction and long-horizon OOS backtest remain outstanding.
 
 ## Evidence
@@ -36,6 +36,13 @@
 - Latest full regression run: `11ebb0cc-7803-4b34-92ed-2f63a3d5fcaf`
 - Latest full regression result: 28/28 passed.
 - Kaggle read-back run: `51e41783-fccd-457f-8b6a-3c963c8b6bb3`
-- GitHub branch: `research/crypto-backtest-engine-qa`
+- GitHub code/QA branch: `research/crypto-backtest-engine-qa`
+- GitHub raw-data branch: `research/crypto-data-archive` (commit `6403e919c4e0e54f59235241c9d40ef96f7467e2`)
+- The temporary GitHub Actions materialization workflow failed before producing binary files and was removed; the dedicated data branch was populated directly with binary Git objects.
 
 No main-branch merge was performed.
+
+## Current external-operation blocker
+
+- After the Crypto QA project's machine restart, the Kaggle CLI package is no longer installed in that environment. The previous installation approval was one-time; no reinstallation was attempted without fresh approval.
+- The two existing USD-M ZIPs are staged locally and now stored in GitHub. To add them to the existing private Kaggle dataset as a new version (preserving prior versions), fresh approval is required to reinstall the official Kaggle CLI package in the Crypto QA project.
