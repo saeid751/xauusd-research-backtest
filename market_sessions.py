@@ -279,11 +279,13 @@ def _closure_windows(start: datetime, end: datetime):
 
 
 def last_expected_open_minute_mask(index: pd.DatetimeIndex, lookahead_days: int = 8) -> pd.Series:
-    """Mark each observed M1 row that is the final expected open minute before a scheduled closure.
+    """Mark the last safely observed M1 row before each scheduled closure.
 
-    The lookahead prevents the last row of an arbitrary data chunk from being
-    mistaken for a market close. A position can be flattened at that bar's
-    close; new entries on that final minute are not allowed.
+    If the final expected-open minute is missing, the immediately preceding
+    observed minute is used only for an exact one-minute gap with a later
+    observed session confirming that the input is not truncated. Longer gaps
+    and immediate boundary prints are not inferred. The lookahead prevents
+    the end of an arbitrary data chunk from being mistaken for a market close.
     """
     idx = pd.DatetimeIndex(index)
     if idx.tz is None:
