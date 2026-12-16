@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-
 import pytest
 
 from scripts.classify_xauusd_launch_guard_gaps import (
@@ -58,15 +56,17 @@ def test_from_to_schema_uses_only_missing_minutes_between_present_bars() -> None
 def test_inventory_counts_791_20_1_without_calling_any_gap_a_closure() -> None:
     gaps = []
     for i in range(791):
+        day = (i % 28) + 1
         gaps.append({
-            "missing_start_utc": f"2005-01-{(i % 28) + 1:02d}T00:00:00Z",
-            "missing_end_utc": f"2005-01-{(i % 28) + 1:02d}T00:00:00Z",
+            "missing_start_utc": f"2005-01-{day:02d}T00:00:00Z",
+            "missing_end_utc": f"2005-01-{day:02d}T00:00:00Z",
             "status": "UNVERIFIED",
         })
     for i in range(20):
+        day = (i % 28) + 1
         gaps.append({
-            "missing_start_utc": f"2012-01-{(i % 28) + 1:02d}T00:00:00Z",
-            "missing_end_utc": f"2012-01-{(i % 28) + 1:02d}T00:00:00Z",
+            "missing_start_utc": f"2012-01-{day:02d}T00:00:00Z",
+            "missing_end_utc": f"2012-01-{day:02d}T00:00:00Z",
             "status": "UNVERIFIED",
         })
     gaps.append({
@@ -82,8 +82,8 @@ def test_inventory_counts_791_20_1_without_calling_any_gap_a_closure() -> None:
         "POST_LAUNCH_ONLY": 20,
         "CROSSES_LAUNCH": 1,
     }
-    assert "CLOSED_VERIFIED" not in str(report)
-    assert "READ_ONLY_NO_CLOSURE_INFERENCE" == report["mode"]
+    assert all(gap["source_status"] == "UNVERIFIED" for gap in report["sides"]["BID"]["gaps"])
+    assert report["mode"] == "READ_ONLY_NO_CLOSURE_INFERENCE"
 
 
 def test_naive_timestamp_is_rejected() -> None:
