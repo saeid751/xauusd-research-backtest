@@ -175,6 +175,29 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         self.assertEqual(audit["missing_expected_open_m1_minutes"], 1)
         self.assertEqual(audit["missing_expected_open_runs"][0]["classification"], "UNCLASSIFIED_EXPECTED_OPEN_NO_M1_BAR")
 
+    def test_complete_loader_rejects_string_false_completeness_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "string_false_flag.parquet"
+            pd.DataFrame({
+                "open": [3000.0], "high": [3001.0], "low": [2999.0], "close": [3000.5],
+                "is_complete": ["False"], "session_model_status": ["KNOWN_LIVE_PRODUCT"],
+                "source_m1_count": [1], "expected_m1_count": [1],
+            }).to_parquet(path)
+            with self.assertRaisesRegex(ValueError, "is_complete must contain non-null boolean"):
+                load_complete_bars(path)
+
+    def test_complete_loader_rejects_null_completeness_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "null_flag.parquet"
+            pd.DataFrame({
+                "open": [3000.0], "high": [3001.0], "low": [2999.0], "close": [3000.5],
+                "is_complete": pd.Series([None], dtype="object"),
+                "session_model_status": ["KNOWN_LIVE_PRODUCT"],
+                "source_m1_count": [1], "expected_m1_count": [1],
+            }).to_parquet(path)
+            with self.assertRaisesRegex(ValueError, "is_complete must contain non-null boolean"):
+                load_complete_bars(path)
+
     def test_complete_loader_rejects_files_without_completeness_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "missing_metadata.parquet"
