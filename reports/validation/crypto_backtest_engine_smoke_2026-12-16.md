@@ -4,24 +4,22 @@
 - Deepnote project: Crypto Backtest Engine QA
 - Project ID: cab28c95-1beb-4065-801f-2fc61699d856
 - Notebook ID: 6db74427456c4eb09cfabea06602ac35
-- Accepted detached run: b0600419-96df-4e80-a758-48cb49b2740b
-- Accepted run status: success; completed 2026-12-16T01:45:51.804Z
+- Accepted full regression run: dbc ab078-312e-47d4-a565-51cf875cba63
+- Run status: success; completed 2026-12-16T02:02:23.090Z
 - Storage mode: read-only; no network calls, downloads, remote writes, or raw-data changes.
 - Git branch: research/crypto-backtest-engine-qa
 
-## Unit tests — PASS 6/6 (Spot/USD-M engine)
-The accepted engine suite completed successfully in 0.023 seconds; process exit code 0.
-1. OHLCV resampling semantics.
-2. Close-confirmed signal with next-bar-open execution.
-3. Explicit anti-lookahead assertion: the first close-confirmed EMA signal enters at the next bar open.
-4. Costs cannot improve net trade return.
-5. Spot long-only vs USD-M long/short switch.
-6. Invalid parameter rejection.
+## Full regression suite — PASS 28/28
+The notebook ran `python -m unittest discover -s tests -p 'test_*.py' -v`; process exit code 0; 28 tests completed in 0.379 seconds.
 
-A later exploratory run (3bf2209b-d943-42e0-bd21-9af3bb015458) passed a temporary generic COIN-M fixture, but that approach was rejected and reverted: COIN-M contract/base-asset volume fields must not be interpreted as USD-M quote-volume fields. That run is not accepted as COIN-M validation.
+Breakdown:
+- 7 generic engine tests: OHLCV resampling, next-bar execution, anti-lookahead timing, costs, Spot/Futures switch, invalid parameters, and a synthetic COIN-M schema/volume-semantics fixture.
+- 10 dedicated COIN-M validator tests: complete-day coverage, missing-minute rejection, both volume invariants, non-finite rejection, headered/headerless ZIP parsing and CRC, inverse P&L examples for long and short, and multiplier validation.
+- 1 mocked COIN-M download integration test: verifies `download_one` routes COIN-M through its dedicated parser. Network responses are faked; no download was performed.
+- 10 existing Spot/USD-M pilot parser tests: timestamp, close-time, volume, finite-value, market-prefix and schema separation checks.
 
 ## Local archive validation
-Five pre-existing daily ZIPs were copied from the extraction QA project into the isolated backtest project. Each passed ZIP CRC, schema normalization, UTC timestamp, exact 1,440-row daily coverage, ordering, uniqueness, OHLC, volume, and close-time interval checks.
+Five pre-existing daily ZIPs were read locally. Each passed ZIP CRC, schema normalization, UTC timestamp, exact 1,440-row daily coverage, ordering, uniqueness, OHLC, volume, and close-time interval checks.
 
 | Market | Symbol | UTC day | M1 rows | SHA-256 |
 |---|---|---|---:|---|
@@ -45,25 +43,24 @@ Parameters: EMA 9/21, signal computed from completed close, execution at next ba
 
 **These returns are not evidence of a tradable edge.** Coverage is only one to two days per symbol. The run verifies parser, resampling, signal timing, execution path, and cost plumbing—not strategy profitability.
 
-## COIN-M: separate parser and current test status
-- A dedicated validator already exists at `scripts/crypto/coinm_kline_validation.py`; it preserves COIN-M contract-volume and base-asset-volume semantics and includes an inverse-PnL primitive requiring an explicit contract multiplier.
-- Its dedicated tests are at `tests/test_coinm_kline_validation.py` (10 tests).
-- Both files were copied into the isolated Deepnote QA project, and the notebook test discovery was broadened to `test_*.py`.
-- The combined rerun was not completed: Deepnote returned `Rate limit exceeded` from `create_run`. No run ID was returned, so no result is claimed.
-- No real COIN-M ZIP has been downloaded or validated.
+## COIN-M scope and limits
+- Dedicated parser: `scripts/crypto/coinm_kline_validation.py`; it preserves contract-volume and base-asset-volume semantics and includes an inverse-PnL primitive requiring an explicit contract multiplier.
+- The 10 dedicated COIN-M unit tests and 1 mocked downloader integration test passed.
+- No real COIN-M archive has been downloaded or validated. The mocked test verifies routing and validation only.
+- Funding, borrow, liquidation, leverage, partial fills, market impact, maker/taker schedules, symbol tick/lot sizes and exchange outages are not modeled in the generic EMA engine.
+- No full historical data coverage, point-in-time symbol universe, delisted-symbol survivorship control, independent OOS/validation/lockbox periods, or statistical confidence/overfitting controls.
 
-## Explicit limitations before research-grade backtesting
-- No full historical data coverage or broad point-in-time symbol universe.
-- No delisted-symbol survivorship control.
-- No funding rates, borrow costs, liquidation, leverage, contract multipliers, tick/lot constraints, partial fills, market impact, or exchange outages in the generic EMA engine.
-- No independent OOS/validation/lockbox periods or statistical confidence/overfitting controls.
-- COIN-M parser tests still need an executed run in the current QA project, followed by validation against a real COIN-M archive when its pilot is approved.
+## GitHub Actions status
+A push triggered both the crypto test workflow and the repository's extraction regression workflow. Both reported failure, but their job records had `runner_id=0`, empty step lists, and no downloadable logs. Thus no GitHub-hosted test step is shown as having started; this is not evidence that the Python tests failed. The authoritative executed regression result in this report is the successful Deepnote run above. GitHub Actions runner/service issue remains unresolved.
 
 ## GitHub files
 - `crypto_backtest_engine.py`
 - `tests/test_crypto_backtest_engine.py`
 - `scripts/crypto/coinm_kline_validation.py`
 - `tests/test_coinm_kline_validation.py`
+- `tests/test_coinm_download_integration.py`
+- `scripts/crypto/pilot_binance_m1_daily.py`
+- `tests/test_crypto_pilot_validation.py`
 - `docs/crypto-backtest-engine-qa.md`
 - `reports/validation/crypto_backtest_engine_smoke_2026-12-16.md`
 - Branch: `research/crypto-backtest-engine-qa`
