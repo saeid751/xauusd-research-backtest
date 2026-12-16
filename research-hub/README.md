@@ -24,6 +24,8 @@ This hub is the durable project memory. Record decisions, data lineage, experime
 - [Method-family review](method-reviews/2026-12-15-method-family-review.md) — individual review of the method catalogue and the user's combined multi-timeframe hypothesis.
 - [Discovery-engine critical findings](method-reviews/2026-12-15-discovery-engine-critical-findings.md) — seven additional requirements: unique-event statistics, dual discovery tracks, delayed-entry robustness, negative controls, path-aware bootstrap, OTC volume semantics, and sealed validation governance.
 - [Independent protocol audit](method-reviews/2026-12-15-independent-protocol-audit.md) — code defects in the supplied simulator/statistical helpers, project-specific conflicts, and corrections required before implementation.
+- [User-submitted HSSD architecture report (2026-12-17)](method-reviews/2026-12-17-user-gpt-xauusd-hssd-architecture-report.md) — full preserved 30-section report; design proposal, not a profitability result.
+- [GPT-6 critical review and project reconciliation (2026-12-17)](method-reviews/2026-12-17-gpt6-critical-review-and-project-reconciliation-fa.md) — independent technical critique, crosswalk to prior work, critical simulator/statistics gates, and recommended next actions.
 
 ## Status vocabulary
 
