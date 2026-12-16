@@ -34,6 +34,14 @@ class ExactBidAskCertificationTests(unittest.TestCase):
         report = self.base_report()
         self.assertEqual(module.certification_errors(report, ("bid", "ask")), [])
 
+    def test_any_unclassified_session_gap_blocks_certification_even_below_review_threshold(self):
+        report = self.base_report()
+        report["sides"]["bid"]["gap_analysis"] = {
+            "unexpected_runs": 1, "unexpected_over_threshold": 0,
+            "unexpected_minutes": 1, "review_threshold_minutes": 10,
+        }
+        problems = module.certification_errors(report, ("bid", "ask"))
+        self.assertTrue(any("unclassified in-session gaps remain" in item for item in problems))
     def test_one_unmatched_timestamp_blocks_certification(self):
         report = self.base_report()
         report["bid_ask_alignment"]["ask_only_timestamps"] = 1
