@@ -148,8 +148,8 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         from scripts.build_xauusd_timeframes_flat import classify_out_of_session_rows
 
         index = pd.DatetimeIndex([
-            "2025-03-07T22:30:00Z",  # Friday weekend closure
             "2015-11-27T18:45:00Z",  # documented provider boundary print
+            "2025-03-07T22:30:00Z",  # Friday daily maintenance closure
         ])
         expected = pd.Series(0, index=index, dtype="int8")
         audit = classify_out_of_session_rows(index, expected)
