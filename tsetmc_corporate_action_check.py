@@ -78,7 +78,7 @@ def main()->int:
     ap.add_argument("--root",default="data/raw/tsetmc_market_daily")
     ap.add_argument("--reference-root",default="data/reference/tsetmc_price_adjustments")
     ap.add_argument("--info-root",default="data/reference/tsetmc_instrument_info")
-    ap.add_argument("--timeout",type=float,default=15)
+    ap.add_argument("--timeout",type=float,default=25)
     ap.add_argument("--output",default="reports/tsetmc_corporate_action_check.json")
     args=ap.parse_args()
     root=Path(args.root); refroot=Path(args.reference_root); refroot.mkdir(parents=True,exist_ok=True)
@@ -100,7 +100,7 @@ def main()->int:
         else:
             info_url=f"{archive.BASE}/Instrument/GetInstrumentInfo/{ins_code}"
             info_raw,info_status,info_ctype,info_attempts=archive.request_bytes(
-                info_url,timeout=8,retries=2,max_bytes=2*1024*1024,hard_deadline_seconds=8)
+                info_url,timeout=args.timeout,retries=2,max_bytes=2*1024*1024,hard_deadline_seconds=args.timeout)
             if info_status!=200: raise RuntimeError(f"instrument info HTTP {info_status} for {ins_code}")
             archive.write_immutable(info_cache,gzip.compress(info_raw,compresslevel=6,mtime=0))
         info_payload=json.loads(info_raw.decode("utf-8-sig"))
@@ -123,7 +123,7 @@ def main()->int:
             source="existing_immutable_cache"
         else:
             url=f"{archive.BASE}/ClosingPrice/GetPriceAdjustList/{ins_code}"
-            raw,status,ctype,attempts=archive.request_bytes(url,timeout=8,retries=2,max_bytes=2*1024*1024,hard_deadline_seconds=8)
+            raw,status,ctype,attempts=archive.request_bytes(url,timeout=args.timeout,retries=2,max_bytes=2*1024*1024,hard_deadline_seconds=args.timeout)
             if status!=200: raise RuntimeError(f"priceAdjust HTTP {status} for {ins_code}")
             archive.write_immutable(cache,gzip.compress(raw,compresslevel=6,mtime=0))
             source="downloaded_once"
@@ -141,7 +141,7 @@ def main()->int:
         else:
             share_url=f"{archive.BASE}/Instrument/GetInstrumentShareChange/{ins_code}"
             share_raw,share_status,share_ctype,share_attempts=archive.request_bytes(
-                share_url,timeout=8,retries=2,max_bytes=5*1024*1024,hard_deadline_seconds=8)
+                share_url,timeout=args.timeout,retries=2,max_bytes=5*1024*1024,hard_deadline_seconds=args.timeout)
             if share_status!=200: raise RuntimeError(f"shareChange HTTP {share_status} for {ins_code}")
             archive.write_immutable(share_cache,gzip.compress(share_raw,compresslevel=6,mtime=0))
         share_payload=json.loads(share_raw.decode("utf-8-sig"))
