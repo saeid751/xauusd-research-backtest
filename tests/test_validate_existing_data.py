@@ -104,6 +104,48 @@ class ExactBidAskCertificationTests(unittest.TestCase):
         self.assertEqual(saved["certification"], "BLOCKED")
         self.assertTrue(any("volume-dependent mode" in item for item in saved["certification_blockers"]))
 
+    def test_load_side_rejects_non_increasing_timestamps_within_a_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            side_dir = root / "bid"
+            side_dir.mkdir()
+            path = side_dir / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
+            stamps = pd.to_datetime(
+                ["2025-01-06T00:01:00Z", "2025-01-06T00:00:00Z"]
+            )
+            pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [2600.0, 2600.0], "high": [2600.0, 2600.0],
+                "low": [2600.0, 2600.0], "close": [2600.0, 2600.0],
+                "volume": [1.0, 1.0],
+            }).to_csv(path, index=False)
+            with patch.object(module, "RAW", root):
+                _frame, stats = module.load_side("bid")
+            self.assertEqual(stats["files"][0]["status"], "INVALID_ROWS")
+            self.assertEqual(stats["files"][0]["non_increasing_timestamp_sequence"], 1)
+            self.assertTrue(any("non_increasing_timestamp_sequence" in item for item in stats["errors"]))
+
+    def test_load_side_rejects_timestamps_outside_filename_window(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            side_dir = root / "ask"
+            side_dir.mkdir()
+            path = side_dir / "xauusd-m1-ask-2025-01-01-2025-02-01.csv"
+            stamps = pd.to_datetime(
+                ["2025-02-01T00:00:00Z", "2025-02-01T00:01:00Z"]
+            )
+            pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [2600.0, 2600.0], "high": [2600.0, 2600.0],
+                "low": [2600.0, 2600.0], "close": [2600.0, 2600.0],
+                "volume": [1.0, 1.0],
+            }).to_csv(path, index=False)
+            with patch.object(module, "RAW", root):
+                _frame, stats = module.load_side("ask")
+            self.assertEqual(stats["files"][0]["status"], "INVALID_ROWS")
+            self.assertEqual(stats["files"][0]["timestamps_outside_filename_window"], 1)
+            self.assertTrue(any("timestamps_outside_filename_window" in item for item in stats["errors"]))
+
     def test_load_side_reports_zero_volume_nonflat_candles(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
