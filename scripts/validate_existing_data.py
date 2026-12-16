@@ -127,7 +127,9 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
                 )
             for col in OHLC:
                 df[col] = pd.to_numeric(df[col], errors="coerce")
-            bad_ohlc = int(df[OHLC].isna().any(axis=1).sum())
+            ohlc_values = df[OHLC].to_numpy(dtype="float64")
+            bad_ohlc_mask = df[OHLC].isna().any(axis=1) | ~np.isfinite(ohlc_values).all(axis=1)
+            bad_ohlc = int(bad_ohlc_mask.sum())
             volume = pd.to_numeric(df["volume"], errors="coerce")
             bad_volume_mask = volume.isna() | ~np.isfinite(volume.to_numpy(dtype="float64"))
             bad_volume_mask |= volume.lt(0)
