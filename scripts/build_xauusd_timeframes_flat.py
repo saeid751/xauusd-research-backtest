@@ -74,11 +74,14 @@ def month_starts(start: str | None = None, end_exclusive: str | None = None):
 
 def source_inventory(source_dir: Path, months: list[pd.Timestamp]):
     found = {}
+    invalid_csvs = []
     for path in source_dir.iterdir():
         if not path.is_file():
             continue
         m = FILE_RE.fullmatch(path.name)
         if not m:
+            if path.suffix.lower() == ".csv":
+                invalid_csvs.append(path.name)
             continue
         month, side = m.groups()
         key = (month, side)
@@ -87,7 +90,7 @@ def source_inventory(source_dir: Path, months: list[pd.Timestamp]):
         found[key] = path
     expected = {ts.strftime("%Y-%m") for ts in months}
     extras = sorted({month for month, _side in found} - expected)
-    return found, expected, extras
+    return found, expected, extras, sorted(invalid_csvs)
 
 
 def read_month(path: Path, month_start: pd.Timestamp, strict: bool = True) -> pd.DataFrame:
@@ -310,7 +313,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
     output_dir = (output_dir or source_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     months = month_starts(start_month, end_month_exclusive)
-    inventory, _expected_months, extra_months = source_inventory(source_dir, months)
+    inventory, _expected_months, extra_months, invalid_source_files = source_inventory(source_dir, months)
     try:
         detected_commit = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[1],
@@ -344,7 +347,12 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
         "timeframes": list(TIMEFRAMES), "sides": ["BID", "ASK"],
         "months_expected": len(months), "months": [], "outputs": [],
         "missing_source_files": [], "out_of_range_source_months_ignored": extra_months,
-        "errors": [], "status": "RUNNING",
+        "invalid_source_files": invalid_source_files,
+        "errors": [
+            {"file": name, "error": "unrecognized CSV filename in M1 source directory"}
+            for name in invalid_source_files
+        ],
+        "status": "RUNNING",
     }
     weekly_parts = {"BID": [], "ASK": []}
     weekly_expected_parts = []
