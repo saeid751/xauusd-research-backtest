@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import calendar
+import csv
 import hashlib
 import math
 import json
@@ -96,6 +97,17 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
         size = path.stat().st_size
         if size < MIN_VALID_BYTES:
             return False, f"file too small ({size} bytes)"
+        # pandas silently renames duplicate CSV headers (for example
+        # "close" -> "close.1"). Reject ambiguous source schemas before
+        # parsing so a duplicate required field can never be silently ignored.
+        with path.open("r", encoding="utf-8-sig", newline="") as stream:
+            header = next(csv.reader(stream), None)
+        if not header:
+            return False, "empty CSV header"
+        if any(not name.strip() for name in header):
+            return False, "CSV contains blank column names"
+        if len(header) != len(set(header)):
+            return False, "CSV contains duplicate column names"
         frame = pd.read_csv(path)
         required = {"timestamp", *OHLC, "volume"}
         if frame.empty or not required.issubset(frame.columns):
