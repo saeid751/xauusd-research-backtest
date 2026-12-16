@@ -86,7 +86,7 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
             )
             invalid_timestamp_range = 0
             name_match = re.search(
-                r"-(\\d{4}-\\d{2}-\\d{2})-(\\d{4}-\\d{2}-\\d{2})\\.csv$",
+                r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$",
                 Path(path).name,
             )
             if name_match and len(valid_ts):
