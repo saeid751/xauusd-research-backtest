@@ -59,3 +59,10 @@ The earlier "Still blocked / not complete" Kaggle statements above are historica
 
 ### Remaining gate
 The historical archive is still only a five-ZIP pilot. Full historical extraction (previous estimate approximately 8.21 GB plus working headroom), full destination mirroring/read-back, comprehensive gap/coverage reconciliation, and historical OOS strategy backtesting remain incomplete. No bulk download was started because it requires separate explicit approval. No main-branch merge or raw-data deletion occurred.
+
+
+### GitHub Actions follow-up — 2026-12-16
+- The latest two workflow runs on this branch remain failed: Extraction regression run `49699086994` and Crypto engine/parser run `49699087009`.
+- Both jobs in each run report `runner_id: 0` and an empty `steps` array. The GitHub job-step API also returns no steps, and the job-log download endpoint returns 404 (no log blob).
+- This is consistent with the jobs failing before a runner starts; there is no evidence here of a Python test failure or YAML-step failure. Deepnote's independent regression suite remains the executable test evidence.
+- No workflow rerun was triggered because it would consume GitHub Actions capacity and the failure provides no code-level diagnostic to fix.
