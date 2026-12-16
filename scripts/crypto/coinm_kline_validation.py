@@ -21,10 +21,16 @@ COINM_COLUMNS = [
     "close_time", "base_asset_volume", "number_of_trades",
     "taker_buy_volume_contracts", "taker_buy_base_asset_volume", "ignore",
 ]
+# Binance Vision COIN-M files may label fields 7 and 10 as
+# quote_volume / taker_buy_quote_volume. In the COIN-M 12-field schema,
+# those positions are BASE-ASSET volume fields (unlike USD-M). Keep this
+# mapping local to the COIN-M parser; never reuse it for Spot or USD-M.
 HEADER_ALIASES = {
     "volume": "volume_contracts",
+    "quote_volume": "base_asset_volume",
     "count": "number_of_trades",
     "taker_buy_volume": "taker_buy_volume_contracts",
+    "taker_buy_quote_volume": "taker_buy_base_asset_volume",
 }
 
 def _normalize_header(columns):
