@@ -1,0 +1,101 @@
+name: TSETMC one-day recovery probe
+
+on:
+  push:
+    branches:
+      - recovery/tsetmc-20230327-one-shot
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsetmc-20230327-one-shot
+  cancel-in-progress: false
+
+jobs:
+  recover-one-day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and validate 2023-03-27 market-wide snapshot
+        id: fetch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p recovery/20230327
+          python - <<'PY'
+          import hashlib, json, ssl, time
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+
+          url = "https://cdn.tsetmc.com/api/ClosingPrice/GetInstrmentsHistoryInDay/20230327"
+          headers = {
+              "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36",
+              "Accept": "application/json, text/plain, */*",
+              "Referer": "https://www.tsetmc.com/",
+          }
+          out = Path("recovery/20230327")
+          started = time.monotonic()
+          meta = {"date_gregorian": "2023-03-27", "date_jalali": "1402-01-07", "url": url}
+          try:
+              req = Request(url, headers=headers)
+              with urlopen(req, timeout=100, context=ssl.create_default_context()) as response:
+                  raw = response.read(25 * 1024 * 1024 + 1)
+                  meta.update({
+                      "http_status": response.status,
+                      "content_type": response.headers.get("Content-Type", ""),
+                      "bytes": len(raw),
+                  })
+              if len(raw) > 25 * 1024 * 1024:
+                  raise ValueError("response exceeded 25 MiB safety cap")
+              (out / "raw.json").write_bytes(raw)
+              meta["sha256"] = hashlib.sha256(raw).hexdigest()
+              payload = json.loads(raw.decode("utf-8-sig"))
+              if not isinstance(payload, dict):
+                  raise ValueError("top-level JSON is not an object")
+              rows = payload.get("closingPriceDailyHistoryWithInstDetails")
+              if not isinstance(rows, list):
+                  raise ValueError("expected market-wide rows member is missing or not a list")
+              meta["row_count"] = len(rows)
+              meta["top_level_keys"] = sorted(payload.keys())
+              meta["sample_row_keys"] = sorted(rows[0].keys()) if rows else []
+              if len(rows) < 500:
+                  raise ValueError(f"market-wide row count too small: {len(rows)}")
+              codes = [str(row.get("insCode", "")).strip() for row in rows]
+              if any(not code for code in codes):
+                  raise ValueError("one or more rows have no insCode")
+              if len(set(codes)) != len(codes):
+                  raise ValueError("duplicate insCode values found")
+              dates = {str(row.get("dEven", "")).strip() for row in rows}
+              if dates != {"14020107"}:
+                  raise ValueError(f"unexpected dEven values: {sorted(dates)[:10]}")
+              meta.update({
+                  "distinct_insCode": len(set(codes)),
+                  "dEven_values": sorted(dates),
+                  "status": "PASS",
+              })
+          except Exception as exc:
+              meta.update({
+                  "status": "FAIL",
+                  "error_type": type(exc).__name__,
+                  "error": str(exc),
+              })
+              (out / "raw.json").touch(exist_ok=True)
+          finally:
+              meta["elapsed_seconds"] = round(time.monotonic() - started, 3)
+              (out / "validation.json").write_text(
+                  json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
+                  encoding="utf-8",
+              )
+          print(json.dumps(meta, ensure_ascii=False, indent=2))
+          if meta["status"] != "PASS":
+              raise SystemExit(1)
+          PY
+      - name: Upload raw response and validation record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tsetmc-20230327-recovery
+          path: recovery/20230327/
+          if-no-files-found: error
+          retention-days: 3
