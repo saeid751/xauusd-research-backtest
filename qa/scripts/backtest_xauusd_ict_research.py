@@ -452,6 +452,43 @@ def expected_open_gap_audit(
     }, missing, unexpected
 
 
+def scale_bid_ask_spread(bid: pd.DataFrame, ask: pd.DataFrame, multiplier: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Scale historical Ask-Bid spread around the unchanged midpoint for cost stress."""
+    multiplier = float(multiplier)
+    if not np.isfinite(multiplier) or multiplier < 0:
+        raise ValueError("spread multiplier must be finite and non-negative")
+    if not bid.index.equals(ask.index):
+        raise ValueError("BID/ASK indexes must match")
+    bid_scaled, ask_scaled = bid.copy(), ask.copy()
+    for column in ("open", "high", "low", "close"):
+        bid_values = pd.to_numeric(bid[column], errors="raise").astype(float)
+        ask_values = pd.to_numeric(ask[column], errors="raise").astype(float)
+        spread = ask_values - bid_values
+        if (spread < 0).any():
+            raise ValueError(f"negative source spread in {column}")
+        midpoint = (ask_values + bid_values) / 2.0
+        half_spread = spread * multiplier / 2.0
+        bid_scaled[column] = midpoint - half_spread
+        ask_scaled[column] = midpoint + half_spread
+    return bid_scaled, ask_scaled
+
+
+def development_validation_selection_window(start: pd.Timestamp, end_exclusive: pd.Timestamp) -> dict[str, Any]:
+    """Return the actual Dev+Validation intersection and whether it is complete."""
+    dev_start = pd.Timestamp("2016-01-01", tz="UTC")
+    validation_end = pd.Timestamp("2025-01-01", tz="UTC")
+    actual_start = max(start, dev_start)
+    actual_end = min(end_exclusive, validation_end)
+    if actual_start >= actual_end:
+        return {"has_data": False, "start": None, "end_exclusive": None, "is_full_dev_validation": False}
+    return {
+        "has_data": True,
+        "start": actual_start.isoformat(),
+        "end_exclusive": actual_end.isoformat(),
+        "is_full_dev_validation": bool(actual_start == dev_start and actual_end == validation_end),
+    }
+
+
 def run_research(
     data_dir: Path,
     start: str,
@@ -510,7 +547,7 @@ def run_research(
             bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=target_r,
             max_trades_per_day=2, slippage=slippage, flat_time_et="16:00",
             daily_loss_limit_r=2.0, events=events, event_blackout_minutes=15,
-            include_inferred_events=True, session_close_mask=session_close_mask,
+            include_inferred_events=False, session_close_mask=session_close_mask,
             zero_spread=True, stop_atr_min=0.5, stop_atr_max=2.0,
         )
         trades = annotate_gap_exposure(trades, missing)
@@ -528,13 +565,16 @@ def run_research(
             "stop_distance_sources": trades["stop_distance_source"].value_counts().to_dict() if not trades.empty else {},
         }
 
-    # Select stress candidates only on gap-free Dev+Val data; lockbox is excluded.
-    ranked = select_cost_stress_candidates(primary_results, max_candidates=2)
+    # Select stress candidates only on the actual Dev+Val intersection; never describe a partial smoke test as full Dev+Val.
+    selection_window = development_validation_selection_window(start_ts, end_ts)
+    ranked = select_cost_stress_candidates(primary_results, max_candidates=2) if selection_window["has_data"] else []
     stress: dict[str, Any] = {}
     for name, selection_expectancy in ranked:
         stress[name] = {
-            "selection_basis": "gap_free_development_plus_validation_expectancy_r",
-            "selection_period_utc": {"start": "2016-01-01", "end_exclusive": "2025-01-01"},
+            "selection_basis": "gap_free_development_plus_validation_expectancy_r" if selection_window["is_full_dev_validation"] else "gap_free_available_sample_expectancy_r_smoke_only",
+            "selection_period_utc": {"start": selection_window["start"], "end_exclusive": selection_window["end_exclusive"]},
+            "selection_period_is_partial": not selection_window["is_full_dev_validation"],
+            "selection_valid_for_final_ranking": selection_window["is_full_dev_validation"],
             "selection_expectancy_r": selection_expectancy,
         }
         signals = strategy_signals[name].loc[strategy_signals[name].index.isin(bid.index)]
@@ -551,18 +591,23 @@ def run_research(
             scenario["period_metrics"] = _split_metrics(t)
             stress[name][cost_name] = scenario
         if include_source_spread:
-            for cost_name, cost in (("source_bid_ask", 0.0),):
+            for cost_name, multiplier in (("source_bid_ask", 1.0), ("source_bid_ask_x1_5", 1.5), ("source_bid_ask_x2", 2.0)):
+                stress_bid, stress_ask = (bid, ask) if multiplier == 1.0 else scale_bid_ask_spread(bid, ask, multiplier)
                 t = simulate(
-                    bid, ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=target_r,
-                    max_trades_per_day=2, slippage=cost, flat_time_et="16:00",
+                    stress_bid, stress_ask, signals, risk_fraction=0.005, stop_atr=1.5, target_r=target_r,
+                    max_trades_per_day=2, slippage=0.0, flat_time_et="16:00",
                     daily_loss_limit_r=2.0, events=events, event_blackout_minutes=15,
-                    include_inferred_events=True, session_close_mask=session_close_mask,
+                    include_inferred_events=False, session_close_mask=session_close_mask,
                     zero_spread=False, stop_atr_min=0.5, stop_atr_max=2.0,
+                    missing_expected_open_minutes=missing,
                 )
                 t = annotate_gap_exposure(t, missing)
                 scenario = _safe_metrics(t)
+                scenario["spread_multiplier"] = float(multiplier)
+                scenario["spread_stress_basis"] = "historical Dukascopy source BID/ASK spread scaled around midpoint; not broker-specific cost calibration"
                 scenario["period_metrics"] = _split_metrics(t)
                 stress[name][cost_name] = scenario
+
 
     report = {
         "status": "COMPLETED_ICT_INSPIRED_FULL_HISTORY_RESEARCH",
@@ -592,12 +637,18 @@ def run_research(
             "flat_time_et": "16:00",
             "killzones_et": {"London": "02:00-05:00", "New_York_AM": "07:00-10:00"},
             "event_blackout_minutes_each_side": 15,
-            "inferred_fomc_events_included": True,
+            "inferred_fomc_events_included": False,
+            "inferred_fomc_event_count": 0,
+            "source_spread_stress_multipliers": [1.0, 1.5, 2.0] if include_source_spread else [],
+            "source_spread_stress_basis": "Historical Dukascopy BID/ASK spread scaled around midpoint; not broker-specific cost calibration.",
             "cost_sensitivity_selection": {
                 "basis": "gap_free_expectancy_r",
-                "period_start_utc": "2016-01-01",
-                "period_end_exclusive_utc": "2025-01-01",
+                "period_start_utc": selection_window["start"],
+                "period_end_exclusive_utc": selection_window["end_exclusive"],
                 "lockbox_excluded": True,
+                "selection_period_is_partial": not selection_window["is_full_dev_validation"],
+                "selection_valid_for_final_ranking": selection_window["is_full_dev_validation"],
+                "selection_warning": None if selection_window["is_full_dev_validation"] else "Partial range only; recompute ranking on the full 2016-2024 Dev+Validation range.",
                 "selected": [{"strategy": name, "development_validation_expectancy_r": exp} for name, exp in ranked],
             },
             "stop_atr_bounds": [0.5, 2.0],
@@ -609,7 +660,7 @@ def run_research(
         "strategy_rules": STRATEGY_RULES,
         "strategies": strategies,
         "top_two_cost_sensitivity": stress,
-        "interpretation": "Fixed mechanical ICT-inspired hypotheses; no parameter optimization. Full-history results and time splits are discovery evidence, not proof of OOS edge.",
+        "interpretation": "Fixed mechanical ICT-inspired hypotheses; no parameter optimization. Partial-range results are smoke/discovery evidence only. Cost stress scales the historical Dukascopy source spread at 1.0x/1.5x/2.0x; this is not broker-specific cost calibration and is not proof of OOS edge.",
     }
     report_path = output_dir / f"{label}_ict_research_report.json"
     report_path.write_text(json.dumps(_clean(report), indent=2, allow_nan=False) + "\n", encoding="utf-8")
