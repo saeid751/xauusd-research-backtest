@@ -4,19 +4,19 @@
 - Deepnote project: Crypto Backtest Engine QA
 - Project ID: cab28c95-1beb-4065-801f-2fc61699d856
 - Notebook ID: 6db74427456c4eb09cfabea06602ac35
-- Detached run: f16ce16a-68e0-4bf4-8da2-eabc70b9edb1
-- Run status: success
+- Verified detached run: b0600419-96df-4e80-a758-48cb49b2740b
+- Run status: success (2026-12-16T01:45:51.804Z)
 - Storage mode: read-only; no network calls, downloads, remote writes, or raw-data changes.
 - Git branch: research/crypto-backtest-engine-qa
 
-## Unit tests
-Six tests are defined; the first execution passed 5/5, and a sixth anti-lookahead timing assertion was then added. Its rerun is blocked by the Deepnote Team Trial limit of five parallel running projects. No other project was stopped to free capacity.
+## Unit tests — PASS 6/6
+The six-test suite completed successfully in 0.023 seconds; process exit code 0.
 1. OHLCV resampling semantics.
 2. Close-confirmed signal with next-bar-open execution.
-3. Costs cannot improve net trade return.
-4. Spot long-only vs futures long/short switch.
-5. Invalid parameter rejection.
-6. Explicit assertion that a close-confirmed EMA signal enters no earlier than the next bar open.
+3. Explicit anti-lookahead assertion: the first close-confirmed EMA signal enters at the next bar open.
+4. Costs cannot improve net trade return.
+5. Spot long-only vs Futures long/short switch.
+6. Invalid parameter rejection.
 
 ## Local archive validation
 Five pre-existing daily ZIPs were copied from the extraction QA project into the isolated backtest project. Each passed ZIP CRC, schema normalization, UTC timestamp, exact 1,440-row daily coverage, ordering, uniqueness, OHLC, volume, and close-time interval checks.
@@ -54,6 +54,7 @@ Parameters: EMA 9/21, signal computed from completed close, execution at next ba
 - crypto_backtest_engine.py
 - tests/test_crypto_backtest_engine.py
 - docs/crypto-backtest-engine-qa.md
+- reports/validation/crypto_backtest_engine_smoke_2026-12-16.md
 - Branch: research/crypto-backtest-engine-qa
 
 No merge to main was performed.
