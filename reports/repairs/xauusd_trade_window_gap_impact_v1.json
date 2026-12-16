@@ -132,7 +132,29 @@
       "classification": "UNVERIFIED_SOURCE_GAP",
       "direct_tick_probe": "Both hourly tick-file requests timed out; no conclusion about tick presence.",
       "same_provider_m1_reference": "Flat OHLC across the 120-minute interval; no volume/tick evidence, therefore not accepted as a repair.",
-      "action": "Keep unresolved; do not synthesize or forward-fill."
+      "action": "Keep unresolved; do not synthesize or forward-fill.",
+      "second_repository_reference": {
+        "repository": "3650326613-png/dukascopy_xauusd_1m_data",
+        "bid_path": "xauusd/bid/m1/xauusd_bid_m1_2015_06.csv",
+        "ask_path": "xauusd/ask/m1/xauusd_ask_m1_2015_06.csv",
+        "rows_per_side": 120,
+        "unique_ohlc_rows_per_side": 1,
+        "bid_ohlc": {
+          "open": 1171.889,
+          "high": 1171.889,
+          "low": 1171.889,
+          "close": 1171.889
+        },
+        "ask_ohlc": {
+          "open": 1172.941,
+          "high": 1172.941,
+          "low": 1172.941,
+          "close": 1172.941
+        },
+        "spread": 1.052,
+        "volume": "Not included; does not establish zero ticks."
+      },
+      "tick_source_attempts": "Direct hourly tick requests timed out; official daily M1 candle volume not yet retrieved."
     },
     {
       "interval_utc": "2012-12-25T23:00:00Z/2012-12-26T00:00:00Z",
@@ -196,9 +218,30 @@
       "interval_utc": "2014-08-24T22:00:00Z/2014-08-25T00:00:00Z",
       "classification": "UNVERIFIED_EXPECTED_OPEN_GAP_SOURCE_UNAVAILABLE",
       "official_schedule": "Dukascopy summer Sunday reopen is 22:00 GMT; this interval is not a scheduled weekly closure.",
-      "tick_source_attempts": "Both hourly tick-file requests returned HTTP 503.",
+      "tick_source_attempts": "Both hourly tick-file requests returned HTTP 503; official daily M1 candle volume not yet retrieved.",
       "same_provider_m1_reference": "120 flat OHLC rows per side; not accepted as proof of no ticks or as a repair.",
-      "action": "Leave unresolved; no forward-fill."
+      "action": "Leave unresolved; no forward-fill.",
+      "second_repository_reference": {
+        "repository": "3650326613-png/dukascopy_xauusd_1m_data",
+        "bid_path": "xauusd/bid/m1/xauusd_bid_m1_2014_08.csv",
+        "ask_path": "xauusd/ask/m1/xauusd_ask_m1_2014_08.csv",
+        "rows_per_side": 120,
+        "unique_ohlc_rows_per_side": 1,
+        "bid_ohlc": {
+          "open": 1280.792,
+          "high": 1280.792,
+          "low": 1280.792,
+          "close": 1280.792
+        },
+        "ask_ohlc": {
+          "open": 1281.416,
+          "high": 1281.416,
+          "low": 1281.416,
+          "close": 1281.416
+        },
+        "spread": 0.624,
+        "volume": "Not included; does not establish zero ticks."
+      }
     },
     {
       "interval_utc": "2012-01-01T23:07:00Z/2012-01-02T00:00:00Z",
@@ -222,8 +265,8 @@
   "next_steps": [
     "Re-run the calendar audit with both verified overlays applied, without modifying raw files.",
     "Verify the 2012-12-25 two-sided source; keep it unresolved because the BID source is unavailable and the secondary reference has seven zero-spread minutes.",
-    "Check 2012-01-01 tick files to distinguish no-tick periods from source loss.",
-    "Continue source verification of the 2015-06-30 and 2014-08-24 120-minute gaps; do not use flat reference rows as substitutes.",
+    "Check 2012-01-01 tick/candle files to distinguish no-tick periods from source loss.",
+    "Retrieve official daily M1 candle files for 2014-08-24 and 2015-06-30 if the source becomes reachable; two same-provider mirrors show flat prices but no volume.",
     "Proceed with research backtests only through complete M15/H1 bars and gap-free metrics."
   ],
   "references": {
