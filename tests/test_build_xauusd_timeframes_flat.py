@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import pandas as pd
@@ -157,6 +158,17 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         self.assertEqual(audit["documented_closure_rows"], 1)
         self.assertEqual(audit["documented_boundary_rows"], 1)
         self.assertEqual(audit["unclassified_out_of_session_rows"], 0)
+
+    def test_unexplained_postlaunch_out_of_session_print_is_counted_as_blocker(self):
+        from scripts.build_xauusd_timeframes_flat import classify_out_of_session_rows
+
+        index = pd.DatetimeIndex(["2025-03-07T22:30:00Z"])
+        expected = pd.Series(0, index=index, dtype="int8")
+        with patch("scripts.build_xauusd_timeframes_flat.is_provider_break_boundary_minute", return_value=False), \
+             patch("scripts.build_xauusd_timeframes_flat.is_documented_boundary_print_minute", return_value=False), \
+             patch("scripts.build_xauusd_timeframes_flat.is_documented_closed_minute", return_value=False):
+            audit = classify_out_of_session_rows(index, expected)
+        self.assertEqual(audit["unclassified_out_of_session_rows"], 1)
 
     def test_prelaunch_out_of_session_rows_remain_explicitly_unverified(self):
         from scripts.build_xauusd_timeframes_flat import classify_out_of_session_rows
