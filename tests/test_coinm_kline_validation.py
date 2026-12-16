@@ -92,6 +92,30 @@ class CoinMTests(unittest.TestCase):
         self.assertEqual(len(loaded), 1440)
         self.assertTrue(info["header_present"])
 
+    def test_headered_zip_accepts_binance_vision_coinm_volume_aliases(self):
+        # The observed Binance Vision COIN-M file labels field 7/10 with
+        # quote_* names, but COIN-M's official positional schema defines them
+        # as base-asset volume fields. This mapping must remain COIN-M-only.
+        frame = valid_frame().rename(columns={
+            "volume_contracts": "Volume",
+            "base_asset_volume": "Quote volume",
+            "number_of_trades": "Count",
+            "taker_buy_volume_contracts": "Taker buy volume",
+            "taker_buy_base_asset_volume": "Taker buy quote volume",
+        })
+        payload = frame.to_csv(index=False).encode("utf-8")
+        with tempfile.TemporaryDirectory() as td:
+            path = f"{td}/BTCUSD_PERP-1m-2024-12-31.zip"
+            with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("BTCUSD_PERP-1m-2024-12-31.csv", payload)
+            loaded, info = load_coinm_zip(path, DAY)
+        self.assertEqual(len(loaded), 1440)
+        self.assertTrue(info["header_present"])
+        self.assertIn("base_asset_volume", loaded.columns)
+        self.assertIn("taker_buy_base_asset_volume", loaded.columns)
+        self.assertAlmostEqual(loaded.iloc[0]["base_asset_volume"], 0.02)
+        self.assertAlmostEqual(loaded.iloc[0]["taker_buy_base_asset_volume"], 0.012)
+
     def test_coinm_inverse_pnl_matches_binance_example(self):
         # 100 contracts * USD 100 face value, BTC price 50,000 -> 55,000.
         pnl = coinm_inverse_pnl_base_asset(50_000, 55_000, 100, 100, +1)
