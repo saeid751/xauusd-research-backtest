@@ -13,7 +13,9 @@
       "date_utc": "2024-12-31",
       "timeframe": "1m",
       "bytes": 71638,
-      "sha256": "756551b6eb4f0a0173af3333762e6c95d08c7503bb3b7b79807e10a02575a4af"
+      "sha256": "756551b6eb4f0a0173af3333762e6c95d08c7503bb3b7b79807e10a02575a4af",
+      "base64_bridge_path": "data/crypto/binance/spot/BTCUSDT/1m/BTCUSDT-1m-2024-12-31.zip.b64",
+      "binary_archive_branch": "research/crypto-data-archive"
     },
     {
       "source_path": "raw/binance/spot/BTCUSDT/1m/BTCUSDT-1m-2025-01-01.zip",
@@ -23,7 +25,9 @@
       "date_utc": "2025-01-01",
       "timeframe": "1m",
       "bytes": 69062,
-      "sha256": "10a12909f1b0e3fcc6b7f502e5ea9be5d1ba3455dd8ab16cc61c8650640ba7c0"
+      "sha256": "10a12909f1b0e3fcc6b7f502e5ea9be5d1ba3455dd8ab16cc61c8650640ba7c0",
+      "base64_bridge_path": "data/crypto/binance/spot/BTCUSDT/1m/BTCUSDT-1m-2025-01-01.zip.b64",
+      "binary_archive_branch": "research/crypto-data-archive"
     },
     {
       "source_path": "raw/binance/spot/ETHUSDT/1m/ETHUSDT-1m-2025-01-01.zip",
@@ -33,7 +37,9 @@
       "date_utc": "2025-01-01",
       "timeframe": "1m",
       "bytes": 66406,
-      "sha256": "26cc71cf7a2bd0232cf0e8aaaf529fc6674ba20059028023eb346232ee4dbf91"
+      "sha256": "26cc71cf7a2bd0232cf0e8aaaf529fc6674ba20059028023eb346232ee4dbf91",
+      "base64_bridge_path": "data/crypto/binance/spot/ETHUSDT/1m/ETHUSDT-1m-2025-01-01.zip.b64",
+      "binary_archive_branch": "research/crypto-data-archive"
     },
     {
       "source_path": "raw/binance/um_futures/BTCUSDT/1m/BTCUSDT-1m-2025-01-01.zip",
@@ -43,7 +49,9 @@
       "date_utc": "2025-01-01",
       "timeframe": "1m",
       "bytes": 60678,
-      "sha256": "0904f4a99249d72991ff1c5aad335508bcaeeb8bc5500131d2489363b9c242fc"
+      "sha256": "0904f4a99249d72991ff1c5aad335508bcaeeb8bc5500131d2489363b9c242fc",
+      "base64_bridge_path": "data/crypto/binance/um_futures/BTCUSDT/1m/BTCUSDT-1m-2025-01-01.zip.b64",
+      "binary_archive_branch": "research/crypto-data-archive"
     },
     {
       "source_path": "raw/binance/um_futures/ETHUSDT/1m/ETHUSDT-1m-2025-01-01.zip",
@@ -53,7 +61,11 @@
       "date_utc": "2025-01-01",
       "timeframe": "1m",
       "bytes": 62003,
-      "sha256": "dff6b1db386f5b7f47521d47e66b9ce067887830f41bce3498aa40a3a53c475c"
+      "sha256": "dff6b1db386f5b7f47521d47e66b9ce067887830f41bce3498aa40a3a53c475c",
+      "base64_bridge_path": "data/crypto/binance/um_futures/ETHUSDT/1m/ETHUSDT-1m-2025-01-01.zip.b64",
+      "binary_archive_branch": "research/crypto-data-archive"
     }
-  ]
+  ],
+  "binary_archive_branch": "research/crypto-data-archive",
+  "binary_archive_verified": true
 }
