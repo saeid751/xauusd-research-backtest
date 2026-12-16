@@ -43,18 +43,34 @@ def month_keys(start: date, end: date) -> list[str]:
     return result
 
 
+def _validated_filename_window(path: Path, side: str) -> tuple[date, date]:
+    """Require the canonical side-specific filename and a valid non-empty [from,to) window."""
+    match = re.fullmatch(
+        rf"xauusd-m1-{re.escape(side)}-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv",
+        path.name,
+    )
+    if not match:
+        raise ValueError(f"non-canonical {side.upper()} M1 filename")
+    try:
+        file_start, file_end = (date.fromisoformat(value) for value in match.groups())
+    except ValueError as exc:
+        raise ValueError(f"invalid dates in filename: {exc}") from exc
+    if file_start >= file_end:
+        raise ValueError("filename window must satisfy from < to")
+    return file_start, file_end
+
+
 def load_side(side: str, start: date | None = None, end: date | None = None) -> tuple[pd.DataFrame | None, dict]:
     paths = sorted(glob.glob(str(RAW / side / "*.csv")))
     if start is not None and end is not None:
         selected = []
         for raw_path in paths:
-            name = Path(raw_path).name
-            match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", name)
-            if not match:
+            try:
+                file_start, file_end = _validated_filename_window(Path(raw_path), side)
+            except ValueError:
+                # Keep malformed names in the audit so they become explicit errors.
                 selected.append(raw_path)
                 continue
-            file_start = date.fromisoformat(match.group(1))
-            file_end = date.fromisoformat(match.group(2))
             if file_end > start and file_start < end:
                 selected.append(raw_path)
         paths = selected
@@ -64,6 +80,7 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
         try:
             entry["bytes"] = Path(path).stat().st_size
             entry["sha256"] = sha256_file(Path(path))
+            file_start, file_end = _validated_filename_window(Path(path), side)
             if entry["bytes"] == 0:
                 raise ValueError("zero-byte file")
             df = pd.read_csv(path)
@@ -85,16 +102,11 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
                 (valid_ts != valid_ts.dt.floor("min")).any()
             )
             invalid_timestamp_range = 0
-            name_match = re.search(
-                r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$",
-                Path(path).name,
-            )
-            if name_match and len(valid_ts):
-                file_start, file_end = (
-                    pd.Timestamp(value, tz="UTC") for value in name_match.groups()
-                )
+            if len(valid_ts):
+                window_start = pd.Timestamp(file_start, tz="UTC")
+                window_end = pd.Timestamp(file_end, tz="UTC")
                 invalid_timestamp_range = int(
-                    ((valid_ts < file_start) | (valid_ts >= file_end)).any()
+                    ((valid_ts < window_start) | (valid_ts >= window_end)).any()
                 )
             for col in OHLC:
                 df[col] = pd.to_numeric(df[col], errors="coerce")
