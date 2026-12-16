@@ -1,0 +1,38 @@
+{
+  "audit": "TSETMC_ARCHIVE_MANIFEST_RECONCILIATION",
+  "range": {
+    "start": "2003-01-01",
+    "end": "2026-12-13"
+  },
+  "candidate_dates": 7498,
+  "manifest": {
+    "line_count": 7499,
+    "unique_dates": 7498,
+    "append_history_extra_records": 1,
+    "status_counts_within_range": {
+      "PASS": 5761,
+      "NO_DATA": 1737
+    },
+    "dates_outside_range": 0,
+    "outside_range_sample": []
+  },
+  "raw_inventory": {
+    "file_count": 7498,
+    "unique_filename_dates": 7498,
+    "duplicate_filename_dates": 0,
+    "duplicate_filename_sample": {},
+    "orphan_files_not_referenced_by_latest_manifest": 0,
+    "orphan_sample": []
+  },
+  "issues": {
+    "missing_or_nonterminal_dates": 0,
+    "nonterminal_sample": [],
+    "missing_raw_files": 0,
+    "missing_raw_sample": [],
+    "status_row_count_inconsistencies": 0,
+    "status_shape_sample": []
+  },
+  "manifest_coverage_status": "PASS",
+  "raw_files_modified": 0,
+  "note": "This report reconciles paths and manifest state only; it does not replace per-file SHA256/gzip/JSON read-back or official trading-calendar validation."
+}
