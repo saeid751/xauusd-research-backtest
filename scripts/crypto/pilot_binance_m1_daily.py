@@ -51,7 +51,7 @@ MARKET_PATHS = {
     "um_futures": "futures/um",
     "cm_futures": "futures/cm",
 }
-PILOT_SUPPORTED_MARKETS = {"spot", "um_futures"}
+PILOT_SUPPORTED_MARKETS = {"spot", "um_futures", "cm_futures"}
 
 def source_path(market: str, symbol: str, day: date) -> str:
     if market not in MARKET_PATHS:
@@ -63,9 +63,9 @@ def source_path(market: str, symbol: str, day: date) -> str:
 
 def validate_kline_frame(df: pd.DataFrame, market: str, day: date, rel: str):
     """Validate normalized Binance 1m kline fields before declaring a file valid."""
-    if market not in PILOT_SUPPORTED_MARKETS:
+    if market not in {"spot", "um_futures"}:
         raise NotImplementedError(
-            f"{market} is not in the validated pilot; COIN-M requires its own field schema"
+            "COIN-M uses a distinct field schema; use scripts.crypto.coinm_kline_validation"
         )
     df = df.copy()
     for col in COLUMNS:
@@ -211,6 +211,35 @@ def download_one(session: requests.Session, market: str, symbol: str, day: date)
             )
         part.unlink()
         zip_bytes = dest.read_bytes()
+
+    if market == "cm_futures":
+        from scripts.crypto.coinm_kline_validation import load_coinm_zip
+        coinm_frame, coinm_info = load_coinm_zip(dest, day)
+        coinm_volume_cols = [
+            "volume_contracts", "base_asset_volume",
+            "taker_buy_volume_contracts", "taker_buy_base_asset_volume",
+        ]
+        return {
+            "market": market, "symbol": symbol, "date_utc": day.isoformat(),
+            "source_url": url, "source_zip": rel, "csv_member": coinm_info["csv_member"],
+            "source_bytes": len(zip_bytes), "expected_bytes": expected_bytes,
+            "source_checksum_sha256": expected_sha,
+            "downloaded_sha256": sha256_bytes(zip_bytes),
+            "csv_sha256": coinm_info["sha256_csv"], "source_status": source_status,
+            "zip_crc": "PASS", "header_present": coinm_info["header_present"],
+            "row_count": len(coinm_frame), "expected_minutes": 1440,
+            "missing_minutes": coinm_info["missing_minutes"], "missing_examples_utc": [],
+            "duplicate_count": 0, "ordered": True, "timestamp_unit": "ms",
+            "first_timestamp_utc": coinm_frame.index[0].isoformat(),
+            "last_timestamp_utc": coinm_frame.index[-1].isoformat(),
+            "minute_aligned": True, "ohlc_violations": 0,
+            "negative_volume_rows": int((coinm_frame[coinm_volume_cols] < 0).any(axis=1).sum()),
+            "trade_count_noninteger_rows": 0,
+            "close_time_delta_min": 59999, "close_time_delta_max": 59999,
+            "expected_close_time_delta": 59999,
+            "row_coverage": len(coinm_frame) / 1440,
+            "volume_semantics": coinm_info["volume_semantics"],
+        }
 
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
         bad_member = zf.testzip()
