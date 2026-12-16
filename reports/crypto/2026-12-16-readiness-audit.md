@@ -34,3 +34,28 @@ The manifest is `data/crypto/binance/MANIFEST_2026-12-16.json` and records per-f
 The **backtest engine and pilot data path are smoke-tested**, including the corrected COIN-M parser. The project is **not ready for full historical strategy backtesting** until the historical dataset is acquired, stored in the approved private destination, and independently read back with complete manifests and hashes.
 
 No main-branch merge, raw-data deletion, paid service, or bulk download was performed.
+
+
+## Superseding evidence correction — 2026-12-16 07:25 local review
+
+The earlier "Still blocked / not complete" Kaggle statements above are historical and are superseded by later successful execution evidence in the separate **Crypto Market Data Extraction QA** project. Do not use the older statements as the current status.
+
+### Kaggle pilot — completed and read-back verified
+- Private dataset: `kbpl751/crypto-market-data-archive`; the extraction project's current README records dataset ID `14436475`.
+- Kaggle CLI 2.2.5 installation succeeded in the extraction project (not in the separate backtest-engine project).
+- Kaggle CLI dataset listing returned the exact dataset ref; the remote file listing returned exactly three Spot CSV members.
+- Independent `kaggle datasets download --unzip` read-back completed successfully. For all three Spot files, the SHA-256 of the CSV member from the original source ZIP exactly matched the SHA-256 of the downloaded Kaggle CSV:
+  - BTCUSDT 2024-12-31: 215,734 bytes; SHA-256 `a213238fa1b0d7b4aab40d165433760aff584fca83df782aadca786fcae8575c`.
+  - BTCUSDT 2025-01-01: 222,493 bytes; SHA-256 `c85bf92e1dc232e8bdedb05fd3a111174c73c5acf2094a1a3233c99a061c9d48`.
+  - ETHUSDT 2025-01-01: 219,592 bytes; SHA-256 `4cec4210cb8ae4415eb9d95183237ede6116e82f8a3b293b89248eaec8e4bdd0`.
+- Important scope: Kaggle contains the three extracted Spot CSV members, not byte-identical copies of the original ZIP containers. The original five ZIPs remain mirrored in GitHub branch `research/crypto-data-archive`; no USD-M or COIN-M upload to Kaggle is verified.
+- The latest extraction notebook kernel subsequently showed `No module named kaggle` in a CLI preflight block, consistent with a restarted/different runtime. This does not invalidate the earlier successful remote read-back; do not claim the CLI is currently installed in every project/kernel.
+
+### Current engine QA — reverified
+- Latest full regression run `04bf4b90-b9ca-48d9-8f7e-6694cd0c465a`: **29/29 PASS**.
+- Latest local five-ZIP smoke run: **PASS**; all five cached ZIPs loaded with 1,440 rows each, and EMA 9/21 cost/execution plumbing ran on M5 bars. It remains an engineering smoke test only, not evidence of strategy edge.
+- Latest COIN-M parser pilot run `63a5e754-a47a-4ab6-b644-d1e48727040b`: **PASS**, 1,440 ordered UTC rows, source ZIP SHA-256 `400750770d6e314ac6988dee5e189cfcfb13b46a066f958a78364e9ee4020c24`, with COIN-M volume semantics kept separate.
+- The engine project machine is currently stopped. No new run was started during this read-only audit.
+
+### Remaining gate
+The historical archive is still only a five-ZIP pilot. Full historical extraction (previous estimate approximately 8.21 GB plus working headroom), full destination mirroring/read-back, comprehensive gap/coverage reconciliation, and historical OOS strategy backtesting remain incomplete. No bulk download was started because it requires separate explicit approval. No main-branch merge or raw-data deletion occurred.
