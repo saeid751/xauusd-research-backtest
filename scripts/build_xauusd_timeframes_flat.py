@@ -270,7 +270,13 @@ def load_complete_bars(path: Path) -> pd.DataFrame:
     missing = required - set(frame.columns)
     if missing:
         raise ValueError(f"{path.name}: missing completeness fields {sorted(missing)}")
-    complete_flag = frame["is_complete"].astype(bool)
+    if not pd.api.types.is_bool_dtype(frame["is_complete"]) or frame["is_complete"].isna().any():
+        raise ValueError(f"{path.name}: is_complete must contain non-null boolean values")
+    if frame["session_model_status"].isna().any() or not frame["session_model_status"].isin(
+        ["KNOWN_LIVE_PRODUCT", "UNVERIFIED_PRE_LAUNCH"]
+    ).all():
+        raise ValueError(f"{path.name}: invalid or missing session_model_status values")
+    complete_flag = frame["is_complete"]
     known_session = frame["session_model_status"].eq("KNOWN_LIVE_PRODUCT")
     if (complete_flag & ~known_session).any():
         raise ValueError(f"{path.name}: pre-launch session-model bars cannot be marked complete")
