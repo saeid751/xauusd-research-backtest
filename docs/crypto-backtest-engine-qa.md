@@ -2,23 +2,33 @@
 
 A local-only engineering harness for Binance daily 1-minute Kline archives.
 
-## Current scope
-- Reads existing ZIPs only; no network calls or downloads.
-- Generic EMA engine supports Spot and USD-M Futures 12-column Kline schemas.
-- Detects millisecond vs microsecond timestamps from observed values.
-- Requires exactly 1,440 unique, ordered, UTC minute bars per daily file.
-- Resamples OHLCV and runs a close-confirmed / next-open EMA crossover baseline.
-- Applies explicit fee and slippage assumptions per side.
-- Generic Spot/USD-M engine suite: 6/6 passed in Deepnote detached run `b0600419-96df-4e80-a758-48cb49b2740b` (exit code 0).
-- COIN-M is deliberately handled by the separate `scripts/crypto/coinm_kline_validation.py` module because its contract-volume and base-asset-volume semantics differ from USD-M. It includes an inverse-PnL primitive that requires the explicit contract multiplier.
+## Verified regression status
+- Full Deepnote suite: **28/28 passed**, exit code 0, in 0.379 seconds.
+- Run ID: `dbcab078-312e-47d4-a565-51cf875cba63`.
+- Test discovery: `python -m unittest discover -s tests -p 'test_*.py' -v`.
+- Covers generic Spot/USD-M engine behavior, dedicated COIN-M parser and inverse P&L, mocked COIN-M downloader routing, and Spot/USD-M pilot parser validation.
+- Seven relevant source/test files in GitHub were compared byte-for-byte with the Deepnote project before the run; all matched.
 
-## COIN-M validation status
-The dedicated 10-test suite (`tests/test_coinm_kline_validation.py`) has been copied into the Deepnote QA project. The notebook now discovers all `test_*.py` files, but its combined rerun was blocked by a Deepnote `Rate limit exceeded` response; no successful run is claimed for those 10 tests yet. No real COIN-M ZIP has been downloaded or validated.
+## Data smoke test
+- Reads only five pre-existing local daily ZIPs; no network calls or downloads.
+- Five archives passed ZIP CRC, schema, UTC timestamp, 1,440-row daily coverage, ordering, uniqueness, OHLC, volume, and close-time checks.
+- Total 7,200 M1 rows; resampled to 1,440 M5 bars.
+- EMA 9/21 baseline executes at next bar open and includes 4 bps fee + 2 bps slippage per side.
+- The 1–2 day sample is an engineering smoke test only, not profitability evidence.
 
-## Important limits
-This is not a production-grade exchange simulator. Funding, borrow, liquidation, leverage, partial fills, market impact, maker/taker schedules, symbol tick/lot sizes and exchange outages are not modeled. It must not be used to infer profitability from the 1–2 day pilot. The next research stage requires broad historical coverage, point-in-time symbol universe, delisted instruments, costs, and out-of-sample validation.
+## COIN-M implementation
+- COIN-M is handled by `scripts/crypto/coinm_kline_validation.py`, separate from the generic USD-M engine to preserve inverse-contract volume semantics.
+- Ten dedicated parser/P&L tests plus one mocked download integration test passed.
+- The downloader integration test uses a fake session; no real COIN-M data was fetched.
+- No real COIN-M archive has been downloaded or validated.
+
+## Remaining research requirements
+This is not a production-grade exchange simulator. Funding, borrow, liquidation, leverage, partial fills, market impact, maker/taker schedules, symbol tick/lot sizes and exchange outages are not fully modeled. Research-grade work still requires broad historical coverage, point-in-time symbol universe, delisted instruments, full cost modeling, and independent out-of-sample validation.
+
+## GitHub Actions
+The crypto workflow and extraction regression workflow both returned failure with `runner_id=0`, no job steps and no retrievable logs. GitHub-hosted test execution is therefore unresolved; this does not contradict the successful 28/28 Deepnote run.
 
 ## Run
-`python -m unittest discover -s tests -v`
+`python -m unittest discover -s tests -p 'test_*.py' -v`
 
-See the Deepnote project notebook for the sample-data smoke test and its complete output in the recorded run.
+See the Deepnote project notebook for the complete executed output.
