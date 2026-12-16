@@ -8,6 +8,7 @@ A local-only engineering harness for Binance daily 1-minute Kline archives.
 - Test discovery: `python -m unittest discover -s tests -p 'test_*.py' -v`.
 - Covers generic Spot/USD-M engine behavior, dedicated COIN-M parser and inverse P&L, mocked COIN-M downloader routing, and Spot/USD-M pilot parser validation.
 - Seven relevant source/test files in GitHub were compared byte-for-byte with the Deepnote project before the run; all matched.
+- The five original pilot ZIPs are independently mirrored as binary files on branch `research/crypto-data-archive` (329,787 bytes total), separate from this code branch. Their byte counts and SHA-256 values match the validated local pilot manifest.
 
 ## Data smoke test
 - Reads only five pre-existing local daily ZIPs; no network calls or downloads.
