@@ -81,5 +81,28 @@
     "Same-provider M1 cross-check matches 59/60 minutes per side; 23:00 UTC mismatch remains unresolved.",
     "Original raw March 2019 CSV files were unavailable in the current Deepnote runtime for full-month raw integration/read-back.",
     "No full archive certification or backtest approval is implied."
-  ]
+  ],
+  "test_execution": {
+    "file": "tests/test_xauusd_repair_overlay.py",
+    "deepnote_run_id": "84c7534f-6315-4d59-bb52-9a9b50111c5f",
+    "status": "PASS",
+    "tests_run": 3,
+    "failures": 0,
+    "errors": 0,
+    "runtime_python": "3.12 (major/minor observed from Deepnote traceback)"
+  },
+  "full_month_integration": {
+    "deepnote_run_id": "433b4cae-0d32-4f5c-ae34-b76d2d950849",
+    "status": "PASS",
+    "fixture_only": true,
+    "raw_gap_minutes_both_sides": 120,
+    "effective_gap_minutes_both_sides": 0,
+    "overlay_rows_applied": 120,
+    "complete_target_timeframes": [
+      "M5",
+      "M15",
+      "H1"
+    ],
+    "canonical_raw_archive_readback": false
+  }
 }
