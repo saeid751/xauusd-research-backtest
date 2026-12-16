@@ -30,6 +30,36 @@ class ExactBidAskCertificationTests(unittest.TestCase):
             },
         }
 
+
+    def test_audit_detects_negative_bid_ask_spread_in_non_close_ohlc_field(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for side in ("bid", "ask"):
+                (root / side).mkdir()
+            stamps = pd.date_range("2025-01-06T10:00:00Z", periods=2, freq="min")
+            bid = pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [100.0, 100.0], "high": [100.2, 100.2],
+                "low": [99.8, 99.8], "close": [100.1, 100.1],
+                "volume": [1.0, 1.0],
+            })
+            ask = pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [99.9, 100.0], "high": [100.3, 100.3],
+                "low": [99.7, 99.7], "close": [100.2, 100.2],
+                "volume": [1.0, 1.0],
+            })
+            bid.to_csv(root / "bid" / "xauusd-m1-bid-2025-01-01-2025-02-01.csv", index=False)
+            ask.to_csv(root / "ask" / "xauusd-m1-ask-2025-01-01-2025-02-01.csv", index=False)
+            with patch.object(module, "RAW", root):
+                report = module.audit(sides=("bid", "ask"))
+            alignment = report["bid_ask_alignment"]
+            self.assertEqual(alignment["negative_spread_rows"], 1)
+            self.assertEqual(alignment["negative_spread_rows_by_field"]["open"], 1)
+            self.assertEqual(alignment["negative_spread_rows_by_field"]["close"], 0)
+            problems = module.certification_errors(report, ("bid", "ask"))
+            self.assertTrue(any("negative Bid/Ask spread" in item for item in problems))
+
     def test_exact_timestamp_parity_has_no_blocker(self):
         report = self.base_report()
         self.assertEqual(module.certification_errors(report, ("bid", "ask")), [])
