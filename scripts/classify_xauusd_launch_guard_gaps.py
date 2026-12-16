@@ -40,6 +40,11 @@ def gap_bounds(record: dict[str, Any]) -> tuple[datetime, datetime]:
         end = parse_utc(record["to"]) - timedelta(minutes=1)
     else:
         raise ValueError("gap needs missing_start_utc/missing_end_utc or from/to")
+    for label, stamp in (("missing interval start", start), ("missing interval end", end)):
+        if stamp.second != 0 or stamp.microsecond != 0:
+            raise ValueError(
+                f"{label} must be aligned to a whole UTC minute: {stamp.isoformat()}"
+            )
     if end < start:
         raise ValueError(f"invalid or empty missing interval: {start.isoformat()}..{end.isoformat()}")
     return start, end
