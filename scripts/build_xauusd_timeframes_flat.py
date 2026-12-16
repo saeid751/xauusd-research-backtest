@@ -266,14 +266,82 @@ def write_parquet_atomic(frame: pd.DataFrame, path: Path, overwrite: bool):
     tmp.replace(path)
 
 
+def load_repair_overlay(path: Path | None) -> dict[str, pd.DataFrame]:
+    """Load a validated BID/ASK M1 supplement; never edits the immutable raw archive."""
+    if path is None:
+        return {}
+    raw = pd.read_csv(path)
+    required = {"timestamp", "side", *OHLC, "volume"}
+    missing = required - set(raw.columns)
+    if missing or raw.empty:
+        raise ValueError(f"repair overlay missing columns or empty: {sorted(missing)}")
+    raw["side"] = raw["side"].astype(str).str.upper()
+    if not set(raw["side"]).issubset({"BID", "ASK"}):
+        raise ValueError("repair overlay side must be BID or ASK")
+    ts_raw = pd.to_numeric(raw["timestamp"], errors="coerce")
+    if ts_raw.isna().any():
+        raise ValueError("repair overlay contains non-numeric timestamps")
+    timestamps = pd.to_datetime(ts_raw, unit="ms", utc=True, errors="coerce")
+    if timestamps.isna().any() or (timestamps != timestamps.floor("min")).any():
+        raise ValueError("repair overlay timestamps must be valid UTC minute boundaries")
+    raw["timestamp_utc"] = timestamps
+    values = raw[OHLC + ["volume"]].apply(pd.to_numeric, errors="coerce")
+    if values.isna().any().any() or not np.isfinite(values.to_numpy(dtype="float64")).all():
+        raise ValueError("repair overlay contains non-numeric or non-finite OHLCV")
+    if (values[OHLC] <= 0).any().any() or (values["volume"] < 0).any():
+        raise ValueError("repair overlay contains non-positive OHLC or negative volume")
+    bad = ((values["high"] < values[["open", "close", "low"]].max(axis=1))
+           | (values["low"] > values[["open", "close", "high"]].min(axis=1)))
+    if bad.any():
+        raise ValueError(f"repair overlay contains {int(bad.sum())} OHLC geometry violations")
+    raw[OHLC + ["volume"]] = values
+    if raw.duplicated(["side", "timestamp_utc"]).any():
+        raise ValueError("repair overlay contains duplicate side/timestamp rows")
+    overlays = {}
+    for side in ("BID", "ASK"):
+        subset = raw.loc[raw["side"] == side, ["timestamp_utc", *OHLC, "volume"]]
+        if subset.empty:
+            raise ValueError(f"repair overlay is missing {side} rows")
+        frame = subset.set_index("timestamp_utc").drop(columns=[]).sort_index()
+        frame.index = pd.DatetimeIndex(frame.index, name="timestamp")
+        overlays[side] = frame
+    if not overlays["BID"].index.equals(overlays["ASK"].index):
+        raise ValueError("repair overlay BID/ASK timestamps do not match exactly")
+    return overlays
+
+
+def apply_repair_overlay(frame: pd.DataFrame, overlays: dict[str, pd.DataFrame],
+                         side: str, month_start: pd.Timestamp) -> tuple[pd.DataFrame, int]:
+    """Append only expected-open missing M1 rows from a separate overlay."""
+    repair = overlays.get(side)
+    if repair is None:
+        return frame, 0
+    month_end = month_start + pd.offsets.MonthBegin(1)
+    repair = repair.loc[(repair.index >= month_start) & (repair.index < month_end)]
+    if repair.empty:
+        return frame, 0
+    expected = expected_session_calendar(month_start, month_end)
+    if not expected.reindex(repair.index).fillna(False).all():
+        raise ValueError(f"{side}: repair overlay contains non-session minutes")
+    overlap = frame.index.intersection(repair.index)
+    if len(overlap):
+        raise ValueError(f"{side}: repair overlay would overwrite {len(overlap)} existing raw rows")
+    combined = pd.concat([frame, repair]).sort_index()
+    if combined.index.has_duplicates or not combined.index.is_monotonic_increasing:
+        raise ValueError(f"{side}: repaired M1 index is not unique and sorted")
+    return combined, int(len(repair))
+
+
 def build(source_dir: Path, start_month: str, end_month_exclusive: str,
           output_dir: Path | None = None, overwrite: bool = False,
-          source_commit: str | None = None):
+          source_commit: str | None = None, repair_overlay: Path | None = None):
     source_dir = source_dir.resolve()
     output_dir = (output_dir or source_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     months = month_starts(start_month, end_month_exclusive)
     inventory, _expected_months, extra_months = source_inventory(source_dir, months)
+    repair_overlay_path = repair_overlay.resolve() if repair_overlay is not None else None
+    repair_overlays = load_repair_overlay(repair_overlay_path)
     try:
         detected_commit = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[1],
@@ -306,6 +374,12 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
         "end_month_exclusive": end_month_exclusive,
         "timeframes": list(TIMEFRAMES), "sides": ["BID", "ASK"],
         "months_expected": len(months), "months": [], "outputs": [],
+        "repair_overlay": {
+            "enabled": repair_overlay_path is not None,
+            "path": str(repair_overlay_path) if repair_overlay_path is not None else None,
+            "sha256": sha256_file(repair_overlay_path) if repair_overlay_path is not None else None,
+            "rows_by_side": {side: int(len(repair_overlays.get(side, []))) for side in ("BID", "ASK")},
+        },
         "missing_source_files": [], "out_of_range_source_months_ignored": extra_months,
         "errors": [], "status": "RUNNING",
     }
@@ -338,9 +412,13 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                 continue
             try:
                 source_hash = sha256_file(path)
-                frame = read_month(path, month_start)
-                if frame.empty:
+                raw_frame = read_month(path, month_start)
+                if raw_frame.empty:
                     raise ValueError("source file has no rows")
+                raw_month_indexes = raw_frame.index
+                frame, repair_rows_applied = apply_repair_overlay(
+                    raw_frame, repair_overlays, side, month_start
+                )
                 month_indexes[side] = frame.index
                 bars, _weekly_expected, source_rows, out_of_session, boundary_print_rows = aggregate_month(frame, month_start)
                 expected_session_rows = source_rows - out_of_session
@@ -357,13 +435,22 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
                 verified_expected = expected_calendar.loc[
                     expected_calendar.index >= GOLD_LIVE_LAUNCH_UTC
                 ]
-                source_gap_audit = audit_expected_open_m1_gaps(verified_expected, frame.index)
+                raw_source_gap_audit = audit_expected_open_m1_gaps(
+                    verified_expected, raw_month_indexes
+                )
+                effective_source_gap_audit = audit_expected_open_m1_gaps(
+                    verified_expected, frame.index
+                )
                 month_record["sides"][side] = {
                     "status": "PASS", "source_file": path.name,
                     "source_bytes": path.stat().st_size, "source_sha256": source_hash,
-                    "source_m1_rows": source_rows, "out_of_session_rows": out_of_session,
+                    "source_m1_rows": int(len(raw_frame)),
+                    "effective_m1_rows": int(source_rows),
+                    "repair_overlay_rows_applied": repair_rows_applied,
+                    "out_of_session_rows": out_of_session,
                     "boundary_print_rows": boundary_print_rows,
-                    "source_gap_audit": source_gap_audit,
+                    "source_gap_audit": raw_source_gap_audit,
+                    "effective_source_gap_audit": effective_source_gap_audit,
                 }
                 for tf, result in bars.items():
                     if tf == "W1":
@@ -462,6 +549,29 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
     }
     manifest["unclassified_expected_open_m1_gap_minutes_by_side"] = source_gap_minutes_by_side
     manifest["unclassified_expected_open_m1_gap_minutes_total"] = sum(source_gap_minutes_by_side.values())
+    effective_gap_minutes_by_side = {
+        side: sum(
+            int(side_data.get("effective_source_gap_audit", {}).get("missing_expected_open_m1_minutes", 0))
+            for month_data in manifest["months"]
+            for side_name, side_data in month_data["sides"].items()
+            if side_name == side and side_data.get("status") == "PASS"
+        )
+        for side in ("BID", "ASK")
+    }
+    manifest["effective_unclassified_expected_open_m1_gap_minutes_by_side"] = effective_gap_minutes_by_side
+    manifest["effective_unclassified_expected_open_m1_gap_minutes_total"] = sum(effective_gap_minutes_by_side.values())
+    manifest["repair_overlay_rows_applied_total"] = sum(
+        int(side_data.get("repair_overlay_rows_applied", 0))
+        for month_data in manifest["months"]
+        for side_data in month_data["sides"].values()
+    )
+    # Raw archive certification remains tied to immutable source files. The
+    # effective count separately measures coverage after explicitly supplied overlays.
+    manifest["effective_archive_certified"] = (
+        not manifest["missing_source_files"] and not manifest["errors"]
+        and not prelaunch_session_unverified
+        and manifest["effective_unclassified_expected_open_m1_gap_minutes_total"] == 0
+    )
     # Partial first/last timeframe bins at archive boundaries are expected and
     # remain excluded by is_complete. Internal expected-open source gaps,
     # missing files, or build errors still block certification.
@@ -511,13 +621,18 @@ def main():
                         help="explicitly replace existing derived Parquet outputs")
     parser.add_argument("--source-commit", default=None,
                         help="source Git commit SHA to record in the manifest")
+    parser.add_argument("--repair-overlay", type=Path, default=None,
+                        help="validated BID/ASK M1 supplement CSV; raw source files remain unchanged")
     args = parser.parse_args()
     result = build(args.source_dir, args.start_month, args.end_month_exclusive,
-                   args.output_dir, args.overwrite, args.source_commit)
+                   args.output_dir, args.overwrite, args.source_commit, args.repair_overlay)
     print(json.dumps({k: result[k] for k in (
         "status", "archive_certified", "months_expected", "source_file_count", "output_file_count",
         "unclassified_expected_open_m1_gap_minutes_by_side",
         "unclassified_expected_open_m1_gap_minutes_total",
+        "effective_unclassified_expected_open_m1_gap_minutes_by_side",
+        "effective_unclassified_expected_open_m1_gap_minutes_total",
+        "repair_overlay_rows_applied_total", "repair_overlay",
         "missing_source_files", "errors"
     )}, ensure_ascii=False, indent=2))
     return 0 if result["status"] in ("PASS", "PASS_WITH_INCOMPLETE_BARS") else 2
