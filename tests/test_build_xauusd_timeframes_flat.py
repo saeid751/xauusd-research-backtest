@@ -144,6 +144,29 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             self.assertEqual(result["status"], "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD")
             self.assertIn("XAUUSD_2025-03_M1_ASK.csv", result["missing_source_files"])
 
+    def test_out_of_session_audit_separates_documented_closure_and_boundary_rows(self):
+        from scripts.build_xauusd_timeframes_flat import classify_out_of_session_rows
+
+        index = pd.DatetimeIndex([
+            "2025-03-07T22:30:00Z",  # Friday weekend closure
+            "2015-11-27T18:45:00Z",  # documented provider boundary print
+        ])
+        expected = pd.Series(0, index=index, dtype="int8")
+        audit = classify_out_of_session_rows(index, expected)
+        self.assertEqual(audit["out_of_session_rows"], 2)
+        self.assertEqual(audit["documented_closure_rows"], 1)
+        self.assertEqual(audit["documented_boundary_rows"], 1)
+        self.assertEqual(audit["unclassified_out_of_session_rows"], 0)
+
+    def test_prelaunch_out_of_session_rows_remain_explicitly_unverified(self):
+        from scripts.build_xauusd_timeframes_flat import classify_out_of_session_rows
+
+        index = pd.DatetimeIndex(["2003-05-05T00:01:00Z"])
+        expected = pd.Series(0, index=index, dtype="int8")
+        audit = classify_out_of_session_rows(index, expected)
+        self.assertEqual(audit["prelaunch_session_unverified_rows"], 1)
+        self.assertEqual(audit["unclassified_out_of_session_rows"], 0)
+
     def test_2015_boundary_print_is_counted_but_excluded_from_derived_bars(self):
         index = pd.DatetimeIndex([
             "2015-11-27T18:44:00Z",
