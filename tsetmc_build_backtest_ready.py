@@ -23,6 +23,13 @@ def sha(path:Path)->str:
         for chunk in iter(lambda:f.read(1024*1024),b""): h.update(chunk)
     return h.hexdigest()
 
+def share_change_gate_passes(share_check:dict)->bool:
+    """Validate the actual report schema emitted by corporate_action_check."""
+    sampled=share_check.get("unique_events_sampled",share_check.get("unique_events",0))
+    return bool(sampled) and bool(share_check.get("matched_within_1pct")) and (
+        share_check.get("match_rate") is not None
+    ) and int(share_check.get("unmatched",0))==0
+
 def require_preconditions(manifest:Path,audit_path:Path)->dict:
     recon_path=Path("reports/tsetmc_archive_reconciliation.json")
     cal_path=Path("reports/tsetmc_market_calendar_validation.json")
@@ -42,12 +49,11 @@ def require_preconditions(manifest:Path,audit_path:Path)->dict:
     if not corp.get("all_ratios_match"):
         raise RuntimeError("corporate-action adjustment factor has not been validated against PriceAdjustList")
     share_check=corp.get("share_change_validation",{})
-    if (not share_check.get("unique_events") or not share_check.get("matched_within_1pct")
-        or share_check.get("match_rate") is None or share_check.get("unmatched",0)):
+    if not share_change_gate_passes(share_check):
         raise RuntimeError("share-change crosscheck has no confirmed matches or has mismatches; review before adjusted dataset build")
     latest=archive.load_latest_manifest_entries(manifest)
     terminal={k:v for k,v in latest.items() if v.get("status") in {"PASS","NO_DATA"} and v.get("raw_path")}
-    audited=load_audited_dates(audit_path)
+    audited=load_audited_dates(audit_path,latest)
     missing_audits=sorted(set(terminal)-audited)
     if missing_audits: raise RuntimeError(f"{len(missing_audits)} terminal dates lack PASS integrity read-back")
     return {"reconciliation":recon,"calendar":cal,"corporate_actions":corp,
