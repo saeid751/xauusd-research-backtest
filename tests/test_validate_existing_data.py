@@ -1,0 +1,127 @@
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import pandas as pd
+from pathlib import Path
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "validate_existing_data.py"
+SPEC = importlib.util.spec_from_file_location("validate_existing_data", MODULE_PATH)
+module = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(module)
+
+
+class ExactBidAskCertificationTests(unittest.TestCase):
+    def base_report(self):
+        side = {"rows": 100, "errors": [], "duplicates": 0, "invalid_ohlc_rows": 0,
+                "gap_analysis": {"unexpected_over_threshold": 0}, "invalid_volume_rows": 0,
+                "zero_volume_nonflat_rows": 0}
+        return {
+            "sides": {"bid": dict(side), "ask": dict(side)},
+            "missing_months_by_side": {"bid": [], "ask": []},
+            "bid_ask_alignment": {
+                "timestamp_match_ratio": 1.0,
+                "bid_only_timestamps": 0,
+                "ask_only_timestamps": 0,
+                "negative_spread_rows": 0,
+            },
+        }
+
+    def test_exact_timestamp_parity_has_no_blocker(self):
+        report = self.base_report()
+        self.assertEqual(module.certification_errors(report, ("bid", "ask")), [])
+
+    def test_one_unmatched_timestamp_blocks_certification(self):
+        report = self.base_report()
+        report["bid_ask_alignment"]["ask_only_timestamps"] = 1
+        problems = module.certification_errors(report, ("bid", "ask"))
+        self.assertTrue(any("do not match exactly" in item for item in problems))
+
+    def test_one_bid_only_timestamp_blocks_certification(self):
+        report = self.base_report()
+        report["bid_ask_alignment"]["bid_only_timestamps"] = 1
+        problems = module.certification_errors(report, ("bid", "ask"))
+        self.assertTrue(any("do not match exactly" in item for item in problems))
+
+    def test_zero_volume_nonflat_rows_are_warning_not_price_only_blocker(self):
+        report = self.base_report()
+        report["sides"]["ask"]["zero_volume_nonflat_rows"] = 1
+        problems = module.certification_errors(report, ("bid", "ask"))
+        self.assertEqual(problems, [])
+
+    def test_volume_dependent_mode_blocks_zero_volume_nonflat_rows(self):
+        report = self.base_report()
+        report["sides"]["ask"]["zero_volume_nonflat_rows"] = 1
+        problems = module.certification_errors(
+            report, ("bid", "ask"), require_volume_integrity=True
+        )
+        self.assertTrue(any("volume-dependent mode" in item for item in problems))
+
+    def test_invalid_volume_rows_block_certification(self):
+        report = self.base_report()
+        report["sides"]["bid"]["invalid_volume_rows"] = 1
+        problems = module.certification_errors(report, ("bid", "ask"))
+        self.assertTrue(any("invalid, non-finite or negative volume" in item for item in problems))
+
+    def test_strict_price_only_cli_passes_with_volume_warning(self):
+        report = self.base_report()
+        report["sides"]["ask"]["zero_volume_nonflat_rows"] = 1
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "audit.json"
+            with patch.object(module, "audit", return_value=report), \
+                 patch.object(module, "OUT", output), \
+                 patch.object(sys, "argv", ["validate_existing_data.py", "--strict"]):
+                exit_code = module.main()
+            saved = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(saved["research_mode"], "price_only")
+        self.assertEqual(saved["certification"], "PASS_WITH_VOLUME_WARNINGS")
+        self.assertEqual(saved["certification_blockers"], [])
+
+    def test_volume_dependent_cli_blocks_with_volume_warning(self):
+        report = self.base_report()
+        report["sides"]["ask"]["zero_volume_nonflat_rows"] = 1
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "audit.json"
+            with patch.object(module, "audit", return_value=report), \
+                 patch.object(module, "OUT", output), \
+                 patch.object(sys, "argv", ["validate_existing_data.py", "--volume-dependent"]):
+                exit_code = module.main()
+            saved = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(exit_code, 2)
+        self.assertEqual(saved["research_mode"], "volume_dependent")
+        self.assertEqual(saved["certification"], "BLOCKED")
+        self.assertTrue(any("volume-dependent mode" in item for item in saved["certification_blockers"]))
+
+    def test_load_side_reports_zero_volume_nonflat_candles(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            side_dir = root / "bid"
+            side_dir.mkdir()
+            path = side_dir / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
+            stamps = pd.date_range("2025-01-06T00:00:00Z", periods=2, freq="min")
+            pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [2600.0, 2600.0], "high": [2600.1, 2600.0],
+                "low": [2599.9, 2600.0], "close": [2600.0, 2600.0],
+                "volume": [0.0, 0.0],
+            }).to_csv(path, index=False)
+            with patch.object(module, "RAW", root):
+                _frame, stats = module.load_side("bid")
+            self.assertEqual(stats["zero_volume_rows"], 2)
+            self.assertEqual(stats["zero_volume_flat_rows"], 1)
+            self.assertEqual(stats["zero_volume_nonflat_rows"], 1)
+            self.assertEqual(stats["invalid_volume_rows"], 0)
+            self.assertEqual(stats["errors"], [])
+            self.assertEqual(stats["volume_semantics_status"], "WARNING_ZERO_VOLUME_NONFLAT")
+            self.assertEqual(stats["volume_semantics_warnings"], [
+                {"file": path.name, "zero_volume_nonflat_rows": 1}
+            ])
+            self.assertEqual(stats["files"][0]["status"], "OK_WITH_VOLUME_WARNINGS")
+
+
+if __name__ == "__main__":
+    unittest.main()

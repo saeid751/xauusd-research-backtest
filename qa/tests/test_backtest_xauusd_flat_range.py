@@ -97,9 +97,10 @@ class FlatArchiveBacktestRunnerTests(unittest.TestCase):
             self.assertEqual(report["event_calendar"]["status"], "PASS")
             self.assertFalse(report["parameters"]["risk_fraction_applied"])
             self.assertTrue((out_dir / "test_2025_01_corrected_ema_baseline.json").is_file())
-            self.assertTrue((out_dir / "test_2025_01_trades_base.csv").is_file())
-            self.assertTrue((out_dir / "test_2025_01_trades_slippage_0_10.csv").is_file())
-            self.assertTrue((out_dir / "test_2025_01_trades_slippage_0_20.csv").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_zero_spread_base.csv").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_zero_spread_slippage_0_10.csv").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_zero_spread_slippage_0_20.csv").is_file())
+            self.assertTrue((out_dir / "test_2025_01_trades_source_bid_ask_base.csv").is_file())
 
 
 if __name__ == "__main__":

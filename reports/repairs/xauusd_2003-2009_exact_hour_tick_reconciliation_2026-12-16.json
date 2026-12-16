@@ -1,0 +1,500 @@
+{
+  "report_type": "Corrected exact-hour tick reconciliation",
+  "generated_utc": "2026-12-16T00:36:09.495508+00:00",
+  "windows_checked": 44,
+  "windows_with_tick_file_decoded": 44,
+  "windows_with_ticks_in_actual_missing_interval": 0,
+  "windows_confirmed_no_ticks_in_actual_missing_interval": 44,
+  "recoverable_missing_minutes": 0,
+  "overlay_rows_valid": 0,
+  "correct_interval_rule": "In gaps_unresolved_reconciled, from/after_ts is the last PRESENT candle and to/before_ts is the next PRESENT candle. Missing interval is (from, to), i.e. start=from+1 minute, end=to exclusive.",
+  "boundary_error": {
+    "invalidated_file": "unverified_exact_hour_repair_overlay_2026-12-16.csv",
+    "reason": "The prior probe counted ticks in the last PRESENT boundary minute as if that minute were missing. All 44 overlay timestamps are boundary timestamps, not missing timestamps. Do not apply or commit that CSV."
+  },
+  "source_hashes_recorded": true,
+  "raw_archive_modified": false,
+  "no_candles_inserted": true,
+  "summary_by_expected_minutes_per_side": 59,
+  "remaining_unverified_windows": [],
+  "windows": [
+    {
+      "from_boundary_present_utc": "2003-10-09T23:55:00+00:00",
+      "to_boundary_present_utc": "2003-10-10T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2003-10-09T23:56:00+00:00",
+        "end_exclusive": "2003-10-10T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 4,
+      "tick_file_sha256": "2afb9ac86b44e2a7e4af48b0197ddc5a1c8823cdd20c4b0c17ba3af83585538b",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2003-10-09T23:55:58.318000+00:00",
+      "ticks_reported_in_boundary_minute": 22,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2003-10-20T23:58:00+00:00",
+      "to_boundary_present_utc": "2003-10-21T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2003-10-20T23:59:00+00:00",
+        "end_exclusive": "2003-10-21T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "a9f3c1aca1fdb29113ef7472fec5297c583b045daaedd76e47058571dec57836",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2003-10-20T23:58:57.433000+00:00",
+      "ticks_reported_in_boundary_minute": 34,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2003-10-23T23:58:00+00:00",
+      "to_boundary_present_utc": "2003-10-24T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2003-10-23T23:59:00+00:00",
+        "end_exclusive": "2003-10-24T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "6bbd9207e82acd3a8100a2718ffeeb882f8338c4d147483a21c07b33b949cf77",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2003-10-23T23:58:57.544000+00:00",
+      "ticks_reported_in_boundary_minute": 34,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2005-09-15T23:58:00+00:00",
+      "to_boundary_present_utc": "2005-09-16T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2005-09-15T23:59:00+00:00",
+        "end_exclusive": "2005-09-16T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "6d09727a1c5ee14f6c85d4134186f381c2734475992b6d73f15352d48522db5e",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2005-09-15T23:58:57.430000+00:00",
+      "ticks_reported_in_boundary_minute": 50,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2005-09-22T23:58:00+00:00",
+      "to_boundary_present_utc": "2005-09-23T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2005-09-22T23:59:00+00:00",
+        "end_exclusive": "2005-09-23T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "6f746a4ad50751c1fe51e9f0f4fabea6438ea5bc75e8c22d8229b17b5a3e6c25",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2005-09-22T23:58:56.265000+00:00",
+      "ticks_reported_in_boundary_minute": 47,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2005-11-08T23:58:00+00:00",
+      "to_boundary_present_utc": "2005-11-09T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2005-11-08T23:59:00+00:00",
+        "end_exclusive": "2005-11-09T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "b8f5a27c01ee14abc11005ec1b4d1f86edcb5ebed8078fc0ed82f4d1a495a528",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2005-11-08T23:58:57.685000+00:00",
+      "ticks_reported_in_boundary_minute": 44,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2005-12-12T23:58:00+00:00",
+      "to_boundary_present_utc": "2005-12-13T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2005-12-12T23:59:00+00:00",
+        "end_exclusive": "2005-12-13T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "2f222a5657ea45bcce1f877c9e5aa5c6bfa8ee57b70a72406f15459db444543f",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2005-12-12T23:58:58.383000+00:00",
+      "ticks_reported_in_boundary_minute": 40,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2005-12-21T23:58:00+00:00",
+      "to_boundary_present_utc": "2005-12-22T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2005-12-21T23:59:00+00:00",
+        "end_exclusive": "2005-12-22T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "935a6a72a4ed1e100c4ed147bd0d7c7ca1d51fa99bb24a3ae1884103e79f3c48",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2005-12-21T23:58:56.291000+00:00",
+      "ticks_reported_in_boundary_minute": 35,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2005-12-26T23:55:00+00:00",
+      "to_boundary_present_utc": "2005-12-27T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2005-12-26T23:56:00+00:00",
+        "end_exclusive": "2005-12-27T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 4,
+      "tick_file_sha256": "0d901a6304817a022caa660ba8cb3d69644b6238048f0daed8c8cbd5bdcffcba",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2005-12-26T23:55:59.215000+00:00",
+      "ticks_reported_in_boundary_minute": 37,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2006-02-07T23:58:00+00:00",
+      "to_boundary_present_utc": "2006-02-08T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2006-02-07T23:59:00+00:00",
+        "end_exclusive": "2006-02-08T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "653430edee195b6b697276c000183ff7317449814438cca95fbc8f12466a5783",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2006-02-07T23:58:58.887000+00:00",
+      "ticks_reported_in_boundary_minute": 40,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2006-02-21T23:58:00+00:00",
+      "to_boundary_present_utc": "2006-02-22T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2006-02-21T23:59:00+00:00",
+        "end_exclusive": "2006-02-22T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "b9a489e2fe5474b7cef9397395320a567e1a10bb443c9ce923ef82d415ab7185",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2006-02-21T23:58:58.411000+00:00",
+      "ticks_reported_in_boundary_minute": 56,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2006-04-18T23:58:00+00:00",
+      "to_boundary_present_utc": "2006-04-19T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2006-04-18T23:59:00+00:00",
+        "end_exclusive": "2006-04-19T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "2c2bd95088e8a7ef2bfe41e5b3367a7d066377ed3863a5d2ae565af8fcf6bc9c",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2006-04-18T23:58:56.981000+00:00",
+      "ticks_reported_in_boundary_minute": 42,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2006-04-25T23:58:00+00:00",
+      "to_boundary_present_utc": "2006-04-26T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2006-04-25T23:59:00+00:00",
+        "end_exclusive": "2006-04-26T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "f27bae7772e43ed42b88d65a055d9fc063c5523a5bfa5e48fb53004f2ed7f59d",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2006-04-25T23:58:57.465000+00:00",
+      "ticks_reported_in_boundary_minute": 42,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2006-05-09T23:58:00+00:00",
+      "to_boundary_present_utc": "2006-05-10T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2006-05-09T23:59:00+00:00",
+        "end_exclusive": "2006-05-10T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "99d8e07bb493c431e667d433cd27e1cb8986e7e5a8a489b74f0612b1d45fec03",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2006-05-09T23:58:57.669000+00:00",
+      "ticks_reported_in_boundary_minute": 46,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2006-05-18T23:58:00+00:00",
+      "to_boundary_present_utc": "2006-05-19T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2006-05-18T23:59:00+00:00",
+        "end_exclusive": "2006-05-19T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "661bb533e152057adb15566e72e579b97bc20282e54ceeb71f04f85447314e81",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2006-05-18T23:58:58.089000+00:00",
+      "ticks_reported_in_boundary_minute": 44,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-01-16T23:57:00+00:00",
+      "to_boundary_present_utc": "2007-01-17T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-01-16T23:58:00+00:00",
+        "end_exclusive": "2007-01-17T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 2,
+      "tick_file_sha256": "816aa5071d90cc0772d97229e3e7e8757edc2cf18d5442d92eb6afe47129e1d7",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-01-16T23:57:59.315000+00:00",
+      "ticks_reported_in_boundary_minute": 40,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-02-01T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-02-02T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-02-01T23:59:00+00:00",
+        "end_exclusive": "2007-02-02T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "4ccbcf021f45123212d7f6ebafb83fd95c56bb8cb28b81e99eb46cc8de1bb148",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-02-01T23:58:57.297000+00:00",
+      "ticks_reported_in_boundary_minute": 41,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-02-07T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-02-08T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-02-07T23:59:00+00:00",
+        "end_exclusive": "2007-02-08T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "15b6580882a9acfcc7104e904e2ff958fdc8d56dbbf1132c720aee140d97f6c1",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-02-07T23:58:57.491000+00:00",
+      "ticks_reported_in_boundary_minute": 41,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-04-10T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-04-11T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-04-10T23:59:00+00:00",
+        "end_exclusive": "2007-04-11T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "2f9b622c3428d9fe907c8279f0f188d446c23fbc0dbbe53d4ef6e1afe6d72ee4",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-04-10T23:58:50.954000+00:00",
+      "ticks_reported_in_boundary_minute": 12,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-04-25T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-04-26T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-04-25T23:59:00+00:00",
+        "end_exclusive": "2007-04-26T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "b517d78976c5845b7f8ab66860adc3c170ca14bf23fad646b7c82533f4379100",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-04-25T23:58:34.742000+00:00",
+      "ticks_reported_in_boundary_minute": 5,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-05-02T23:56:00+00:00",
+      "to_boundary_present_utc": "2007-05-03T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-05-02T23:57:00+00:00",
+        "end_exclusive": "2007-05-03T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 3,
+      "tick_file_sha256": "68072a06259614c3bf96c245474a459221b2cc4c1d6e0f2823d0302f7f107e8a",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-05-02T23:56:57.563000+00:00",
+      "ticks_reported_in_boundary_minute": 9,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-05-14T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-05-15T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-05-14T23:59:00+00:00",
+        "end_exclusive": "2007-05-15T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "b9b34294bd3d79129067c123fd8ae42da1a64ffd1edd6ec08bfdad57931b2f08",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-05-14T23:58:57.149000+00:00",
+      "ticks_reported_in_boundary_minute": 8,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-05-21T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-05-22T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-05-21T23:59:00+00:00",
+        "end_exclusive": "2007-05-22T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "1201c49f3481056682f7a21ecc75006d51e209d7bfeb38e323ff302c5760ed9d",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-05-21T23:58:54.725000+00:00",
+      "ticks_reported_in_boundary_minute": 12,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-07-05T23:57:00+00:00",
+      "to_boundary_present_utc": "2007-07-06T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-07-05T23:58:00+00:00",
+        "end_exclusive": "2007-07-06T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 2,
+      "tick_file_sha256": "10340891a2edc57c864742ee7f9136bd39cd586bf81d1f189185e6ae83a57e7c",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-07-05T23:57:52.566000+00:00",
+      "ticks_reported_in_boundary_minute": 4,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-07-18T23:57:00+00:00",
+      "to_boundary_present_utc": "2007-07-19T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-07-18T23:58:00+00:00",
+        "end_exclusive": "2007-07-19T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 2,
+      "tick_file_sha256": "1f80814642523ab54f08e26abdb707c902ea5561cf6fd97f7d9521458e877e9b",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-07-18T23:57:44.687000+00:00",
+      "ticks_reported_in_boundary_minute": 5,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-08-14T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-08-15T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-08-14T23:59:00+00:00",
+        "end_exclusive": "2007-08-15T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "024f8b24a7d8b067de1afafc57adcfdda497e1da00d7d705f3db29caa12914f0",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-08-14T23:58:47.616000+00:00",
+      "ticks_reported_in_boundary_minute": 11,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-09-19T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-09-20T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-09-19T23:59:00+00:00",
+        "end_exclusive": "2007-09-20T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "dfc085e6b9abf6d335664fde2f7842ebdbd566a23437ca2bbe1f0cdfd0fb2279",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-09-19T23:58:56.061000+00:00",
+      "ticks_reported_in_boundary_minute": 7,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-09-24T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-09-25T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-09-24T23:59:00+00:00",
+        "end_exclusive": "2007-09-25T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "2e990cab8dba7e33669b6428c4dbe6dcee514840acd6743042e5ffaa1f7a756b",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-09-24T23:58:45.767000+00:00",
+      "ticks_reported_in_boundary_minute": 10,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-09-25T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-09-26T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-09-25T23:59:00+00:00",
+        "end_exclusive": "2007-09-26T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "518e300283620c684be19f5c7225e32848502dc269c3ed438ad9e372e90d1d54",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-09-25T23:58:49.852000+00:00",
+      "ticks_reported_in_boundary_minute": 7,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-10-24T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-10-25T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-10-24T23:59:00+00:00",
+        "end_exclusive": "2007-10-25T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "c28e03407194878552b94918ec6bd43b3f4f84654d2fb7f1dfe5757af7ffd469",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-10-24T23:58:39.142000+00:00",
+      "ticks_reported_in_boundary_minute": 6,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-11-22T23:58:00+00:00",
+      "to_boundary_present_utc": "2007-11-23T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-11-22T23:59:00+00:00",
+        "end_exclusive": "2007-11-23T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 1,
+      "tick_file_sha256": "1cb6d98c66da51b16097ddd5053c7a2e5916deadc3ac846009a598bbc6aca7b0",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-11-22T23:58:46.270000+00:00",
+      "ticks_reported_in_boundary_minute": 8,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },
+    {
+      "from_boundary_present_utc": "2007-12-24T23:57:00+00:00",
+      "to_boundary_present_utc": "2007-12-25T00:00:00+00:00",
+      "actual_missing_interval_utc": {
+        "start_inclusive": "2007-12-24T23:58:00+00:00",
+        "end_exclusive": "2007-12-25T00:00:00+00:00"
+      },
+      "expected_open_missing_minutes": 2,
+      "tick_file_sha256": "9ee964e39d8cccb593ec417fa696116cae36f70c371c1608cc4f3fc2b5a1934c",
+      "tick_file_status": "DECODED",
+      "tick_file_last_tick_utc": "2007-12-24T23:57:56.153000+00:00",
+      "ticks_reported_in_boundary_minute": 7,
+      "ticks_in_actual_missing_interval": 0,
+      "classification": "SOURCE_CONFIRMED_NO_TICKS"
+    },

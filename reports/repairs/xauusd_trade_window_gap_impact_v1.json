@@ -1,0 +1,328 @@
+{
+  "report_id": "xauusd_trade_window_gap_impact_v1_2026-12-16",
+  "instrument": "XAUUSD",
+  "created_date_utc": "2026-12-16",
+  "source_audit": {
+    "path": "reports/kaggle_v18/xauusd_calendar_evidence_v18.json",
+    "sha256": "ee21b50398c9926fbc3944ce9e5e609c7f90659811cf21d9bf282c303f89af0f",
+    "summary_path": "reports/kaggle_v18/xauusd_calendar_evidence_v18_summary.json",
+    "dataset": "kbpl751/xauusd-historical-archive-20261210",
+    "dataset_commit": "7759a6fee6acd9d1eb2eb9ca18611ce466f2d5d9",
+    "archive_months": 283,
+    "audit_is_pre_repair_baseline": true
+  },
+  "strategy_windows": {
+    "timezone": "America/New_York",
+    "london_killzone_start": "02:00",
+    "london_killzone_end_exclusive": "05:00",
+    "new_york_am_start": "07:00",
+    "new_york_am_end_exclusive": "10:00",
+    "no_new_entries_after": "16:00",
+    "daily_flat_time": "16:00"
+  },
+  "expected_open_gap_results_per_side": {
+    "bid_ask_gap_lists_identical": true,
+    "full_archive_2003_05_to_2026_11": {
+      "runs": 98,
+      "minutes": 702,
+      "london_killzone_minutes": 0,
+      "new_york_am_minutes": 0,
+      "before_1600_et_minutes": 0,
+      "at_or_after_1600_et_minutes": 702
+    },
+    "dev_2016_2022": {
+      "runs": 78,
+      "minutes": 139,
+      "london_killzone_minutes": 0,
+      "new_york_am_minutes": 0,
+      "before_1600_et_minutes": 0,
+      "at_or_after_1600_et_minutes": 139
+    },
+    "validation_2023_2024": {
+      "runs": 4,
+      "minutes": 57,
+      "london_killzone_minutes": 0,
+      "new_york_am_minutes": 0,
+      "before_1600_et_minutes": 0,
+      "at_or_after_1600_et_minutes": 57
+    },
+    "lockbox_2025_2026": {
+      "runs": 0,
+      "minutes": 0,
+      "london_killzone_minutes": 0,
+      "new_york_am_minutes": 0,
+      "before_1600_et_minutes": 0,
+      "at_or_after_1600_et_minutes": 0
+    }
+  },
+  "interpretation": {
+    "verified": "All 702 expected-open missing M1 minutes in the v18 baseline are at or after 16:00 New York time; none overlap the defined London or New York AM killzones or the pre-16:00 trading window.",
+    "scope_limit": "This analysis covers expected-open missing M1 minutes only. It does not certify the full historical session calendar or resolve pre-launch session uncertainty.",
+    "lockbox": "The 2025-01 through 2026-11 lockbox has zero expected-open missing M1 minutes in the v18 baseline.",
+    "archive_gate": "The full archive remains BLOCKED; the v18 baseline also reports 791 pre-launch unverified session runs and 98 expected-open missing runs. The post-overlay calendar audit has not yet been rerun."
+  },
+  "backtest_safety_controls": {
+    "session_filter": "filter_research_session applies session_open_minute_series before research calculations.",
+    "m15_completeness": "build_complete_m15 retains only M15 bins with exactly 15 source M1 close observations.",
+    "h1_completeness": "h1_bias_filter retains only H1 bins with exactly 60 source M1 close observations and makes the bias available only after the H1 close.",
+    "execution": "Signals are known at completed M15 close; execution is at the next M1 open; daily flat time is 16:00 ET.",
+    "gap_quarantine": "annotate_gap_exposure tags trades overlapping missing expected-open minutes; gap_free_metrics excludes those trades.",
+    "no_synthetic_data": "No missing candles are synthesized or forward-filled."
+  },
+  "synthetic_completeness_test": {
+    "status": "PASS",
+    "m15": "A single missing M1 minute caused its 15-minute bin to be excluded; a later complete bin survived ATR warm-up.",
+    "h1": "A 59/60-minute H1 bin produced the same bias as if that incomplete hour were absent; the valid signal used only a prior completed H1 bar.",
+    "deepnote_run_id": "6dd8c4cf-b3fd-4dea-8587-e4d423d57422"
+  },
+  "verified_repair": {
+    "interval_utc": "2019-03-10T23:00:00Z/2019-03-11T00:00:00Z",
+    "rows_per_side": 60,
+    "tick_records": 1505,
+    "tick_payload_sha256": "066bbfab8d2fb15fb73f4e2d22d6004e83792f759eb5d26c76b239db106cbad3",
+    "overlay_path": "reports/repairs/xauusd_2019-03-10_23h_m1_bid_ask.csv",
+    "overlay_sha256": "cf8ffed10810dbaf5f9d144527b588f96e1ea2bdfc409b961944bdac84086a5b",
+    "provenance_path": "reports/repairs/xauusd_2019-03-10_23h_m1_bid_ask.provenance.json",
+    "status": "REPAIRED_IN_DERIVED_DATA_RAW_IMMUTABLE",
+    "note": "M5/M15/H1 target-hour completeness was verified; temporary derived outputs were not persisted to the canonical archive."
+  },
+  "unresolved_gap_findings": [
+    {
+      "interval_utc": "2019-03-15T20:59:00Z/2019-03-15T21:00:00Z",
+      "classification": "SOURCE_CONFIRMED_NO_TICKS",
+      "tick_file_sha256": "c77c4d9c8fe74d172c6131736705c420c2cca6564bbc1a812efa85010ccfac82",
+      "tick_records_in_hour": 1091,
+      "last_tick_utc": "2019-03-15T20:58:00.066Z",
+      "ticks_in_missing_minute": 0,
+      "action": "Leave unfilled; do not forward-fill."
+    },
+    {
+      "interval_utc": "2019-03-22T20:59:00Z/2019-03-22T21:00:00Z",
+      "classification": "SOURCE_CONFIRMED_NO_TICKS",
+      "tick_file_sha256": "5057a6f093b6a532e064e547f69ccb8f40a7e60e41bad1789dbe98985b3bc9c5",
+      "tick_records_in_hour": 1006,
+      "last_tick_utc": "2019-03-22T20:58:00.077Z",
+      "ticks_in_missing_minute": 0,
+      "action": "Leave unfilled; do not forward-fill."
+    },
+    {
+      "interval_utc": "2019-03-29T20:59:00Z/2019-03-29T21:00:00Z",
+      "classification": "SOURCE_CONFIRMED_NO_TICKS",
+      "tick_file_sha256": "bb9673ec104bacb0ff98801dc2adee5b7d523efc2e4ecb52df0fc8ab8152da4d",
+      "tick_records_in_hour": 1142,
+      "last_tick_utc": "2019-03-29T20:58:00.078Z",
+      "ticks_in_missing_minute": 0,
+      "action": "Leave unfilled; do not forward-fill."
+    },
+    {
+      "interval_utc": "2024-10-09T23:06:00Z/2024-10-10T00:00:00Z",
+      "classification": "SOURCE_CONFIRMED_NO_TICKS_IN_RETRIEVED_HOUR",
+      "tick_file_url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2024/09/09/23h_ticks.bi5",
+      "tick_file_sha256": "edc0c80aebf2412ae288d76f5d1c3ce3e498873b95fd950f84b4578b1f7338e4",
+      "tick_file_bytes": 614,
+      "tick_records_in_hour": 126,
+      "last_tick_utc": "2024-10-09T23:05:51.001Z",
+      "ticks_in_missing_interval": 0,
+      "minutes_without_ticks": 54,
+      "same_provider_m1_reference": "Flat carry-forward OHLC rows; not used as a repair because they do not prove new quotes or tick volume.",
+      "action": "Leave unfilled; quarantine incomplete M15/H1 bars."
+    },
+    {
+      "interval_utc": "2015-06-30T22:00:00Z/2015-07-01T00:00:00Z",
+      "classification": "UNVERIFIED_SOURCE_GAP",
+      "direct_tick_probe": "Both hourly tick-file requests timed out; no conclusion about tick presence.",
+      "same_provider_m1_reference": "Flat OHLC across the 120-minute interval; no volume/tick evidence, therefore not accepted as a repair.",
+      "action": "Keep unresolved; do not synthesize or forward-fill.",
+      "second_repository_reference": {
+        "repository": "3650326613-png/dukascopy_xauusd_1m_data",
+        "bid_path": "xauusd/bid/m1/xauusd_bid_m1_2015_06.csv",
+        "ask_path": "xauusd/ask/m1/xauusd_ask_m1_2015_06.csv",
+        "rows_per_side": 120,
+        "unique_ohlc_rows_per_side": 1,
+        "bid_ohlc": {
+          "open": 1171.889,
+          "high": 1171.889,
+          "low": 1171.889,
+          "close": 1171.889
+        },
+        "ask_ohlc": {
+          "open": 1172.941,
+          "high": 1172.941,
+          "low": 1172.941,
+          "close": 1172.941
+        },
+        "spread": 1.052,
+        "volume": "Not included; does not establish zero ticks."
+      },
+      "tick_source_attempts": "Direct hourly tick requests timed out; official daily M1 candle volume not yet retrieved."
+    },
+    {
+      "interval_utc": "2012-12-25T23:00:00Z/2012-12-26T00:00:00Z",
+      "classification": "EXPECTED_OPEN_BID_SOURCE_UNAVAILABLE_SECONDARY_REFERENCE_HAS_SPREAD_ANOMALIES",
+      "official_holiday_schedule": "Dukascopy 2012 holiday notice states gold trading resumed at 23:00 GMT on 2012-12-25.",
+      "secondary_reference": {
+        "repository": "kevingtlin/Market-Data-Lab",
+        "rows_per_side": 60,
+        "timestamps_match": true,
+        "bid_unique_ohlc_rows": 59,
+        "ask_unique_ohlc_rows": 58,
+        "max_open_high_low_close_spreads": {
+          "open": {
+            "min": 0,
+            "median": 0.565,
+            "max": 0.834
+          },
+          "high": {
+            "min": 0,
+            "median": 0.555,
+            "max": 0.854
+          },
+          "low": {
+            "min": 0,
+            "median": 0.545,
+            "max": 0.839
+          },
+          "close": {
+            "min": 0,
+            "median": 0.545,
+            "max": 0.864
+          }
+        },
+        "decision": "Rejected as repair source because 7 minute OHLC spread points are zero or non-positive; no synthetic fill.",
+        "nonpositive_spread_minutes": 7,
+        "nonpositive_spread_timestamps_utc": [
+          "2012-12-25T23:00:00Z",
+          "2012-12-25T23:01:00Z",
+          "2012-12-25T23:02:00Z",
+          "2012-12-25T23:03:00Z",
+          "2012-12-25T23:04:00Z",
+          "2012-12-25T23:05:00Z",
+          "2012-12-25T23:44:00Z"
+        ]
+      },
+      "official_provider_m1": {
+        "ask_url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2012/11/25/ASK_candles_min_1.bi5",
+        "ask_http": 200,
+        "ask_compressed_bytes": 2805,
+        "ask_compressed_sha256": "664ff7a2701e2418b90bada867100e1c38dbd1f5469e479a1bdb90b56583e6f2",
+        "ask_daily_records": 1440,
+        "ask_target_rows": 60,
+        "ask_target_volume_positive": true,
+        "bid_url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2012/11/25/BID_candles_min_1.bi5",
+        "bid_attempts": "ReadTimeout; alternate www host returned HTTP 503; HTTP fallback connection timeout.",
+        "tick_file_attempt": "Connection reset/timeout."
+      },
+      "action": "No BID/ASK overlay created; keep unresolved until authoritative two-sided source and spread validation are available."
+    },
+    {
+      "interval_utc": "2014-08-24T22:00:00Z/2014-08-25T00:00:00Z",
+      "classification": "UNVERIFIED_EXPECTED_OPEN_GAP_SOURCE_UNAVAILABLE",
+      "official_schedule": "Dukascopy summer Sunday reopen is 22:00 GMT; this interval is not a scheduled weekly closure.",
+      "tick_source_attempts": "Both hourly tick-file requests returned HTTP 503; official daily M1 candle volume not yet retrieved.",
+      "same_provider_m1_reference": "120 flat OHLC rows per side; not accepted as proof of no ticks or as a repair.",
+      "action": "Leave unresolved; no forward-fill.",
+      "second_repository_reference": {
+        "repository": "3650326613-png/dukascopy_xauusd_1m_data",
+        "bid_path": "xauusd/bid/m1/xauusd_bid_m1_2014_08.csv",
+        "ask_path": "xauusd/ask/m1/xauusd_ask_m1_2014_08.csv",
+        "rows_per_side": 120,
+        "unique_ohlc_rows_per_side": 1,
+        "bid_ohlc": {
+          "open": 1280.792,
+          "high": 1280.792,
+          "low": 1280.792,
+          "close": 1280.792
+        },
+        "ask_ohlc": {
+          "open": 1281.416,
+          "high": 1281.416,
+          "low": 1281.416,
+          "close": 1281.416
+        },
+        "spread": 0.624,
+        "volume": "Not included; does not establish zero ticks."
+      }
+    },
+    {
+      "interval_utc": "2012-01-01T23:07:00Z/2012-01-02T00:00:00Z",
+      "classification": "REFERENCE_FLAT_TICK_STATUS_UNVERIFIED",
+      "official_holiday_schedule": "Dukascopy New Year notice states gold resumed at 23:00 GMT on 2012-01-01.",
+      "same_provider_m1_reference": "53 flat OHLC rows per side.",
+      "tick_source_status": "Not yet verified.",
+      "action": "Do not classify as closure or no-tick until the tick file is checked."
+    }
+  ],
+  "current_status": {
+    "strategy_window_gap_status": "PASS_FOR_EXPECTED_OPEN_M1_GAPS",
+    "backtest_readiness": "CONDITIONAL: run only on complete M15/H1 bars, retain gap-exposure quarantine, and report gap-free metrics separately.",
+    "full_archive_certification": "BLOCKED",
+    "post_overlay_v18_rerun": "NOT_YET_RUN",
+    "raw_archive_modified": false,
+    "verified_overlay_intervals": 2,
+    "combined_overlay_path": "reports/repairs/xauusd_m1_repair_overlay_combined_v1.csv",
+    "last_month_integration_test": "2013-12 PASS for effective derived data; raw archive remains unchanged and uncertified."
+  },
+  "next_steps": [
+    "Re-run the calendar audit with both verified overlays applied, without modifying raw files.",
+    "Verify the 2012-12-25 two-sided source; keep it unresolved because the BID source is unavailable and the secondary reference has seven zero-spread minutes.",
+    "Check 2012-01-01 tick/candle files to distinguish no-tick periods from source loss.",
+    "Retrieve official daily M1 candle files for 2014-08-24 and 2015-06-30 if the source becomes reachable; two same-provider mirrors show flat prices but no volume.",
+    "Proceed with research backtests only through complete M15/H1 bars and gap-free metrics."
+  ],
+  "references": {
+    "official_dukascopy_trading_sessions": "https://wiki.dukascopy.com/en/manuals/jforex4-desktop/trading-sessions/",
+    "same_provider_reference_repository": "https://github.com/kevingtlin/Market-Data-Lab",
+    "same_provider_reference_tool_version": "dukascopy-node@1.46.4"
+  },
+  "additional_verified_repairs": [
+    {
+      "interval_utc": "2013-12-25T23:00:00Z/2013-12-26T00:00:00Z",
+      "classification": "OFFICIAL_PROVIDER_ZERO_VOLUME_NO_TICK_CANDLES",
+      "rows_per_side": 60,
+      "tick_file": {
+        "http": 200,
+        "compressed_bytes": 0
+      },
+      "official_m1_sources": {
+        "BID": {
+          "http": 200,
+          "compressed_bytes": 1889,
+          "sha256": "507390c13275b25fc5cbcc92c491673fdd5a6656331102cd14106bdb7b65816b",
+          "records": 1440,
+          "target_rows": 60,
+          "volume": 0,
+          "unique_ohlc": 1,
+          "ohlc": 1203.923
+        },
+        "ASK": {
+          "http": 200,
+          "compressed_bytes": 1888,
+          "sha256": "f3f7f0713561298d13582fd9a08c523cd53f6516450c2fa0cfc4b49b8d91e053",
+          "records": 1440,
+          "target_rows": 60,
+          "volume": 0,
+          "unique_ohlc": 1,
+          "ohlc": 1204.377
+        }
+      },
+      "overlay_path": "reports/repairs/xauusd_2013-12-25_23h_m1_bid_ask.csv",
+      "overlay_sha256": "f7a71f0102ea34dca37160e48cb6bacaba5381f683acf2632d58a2de5da1579d",
+      "combined_overlay_path": "reports/repairs/xauusd_m1_repair_overlay_combined_v1.csv",
+      "combined_overlay_sha256": "285a0160d9658f89945c7817a6645111b95dd275aa86271c8665f5f363fe694d",
+      "status": "OVERLAY_CREATED_VALIDATED_RAW_IMMUTABLE",
+      "build_integration": {
+        "run_id": "32b27101-1d82-4a1e-8f72-36fa6caf839a",
+        "raw_missing_m1_minutes_per_side": 60,
+        "effective_missing_m1_minutes_per_side": 0,
+        "overlay_rows_applied_per_side": 60,
+        "complete_bars_per_side": {
+          "M5": 12,
+          "M15": 4,
+          "H1": 1
+        },
+        "raw_archive_certified": false,
+        "effective_month_certified": true
+      }
+    }
+  ]
+}

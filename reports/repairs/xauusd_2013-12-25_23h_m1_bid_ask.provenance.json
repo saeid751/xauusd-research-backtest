@@ -1,0 +1,85 @@
+{
+  "repair_id": "xauusd_2013-12-25_23h_m1_bid_ask",
+  "instrument": "XAUUSD",
+  "interval_start_utc": "2013-12-25T23:00:00Z",
+  "interval_end_exclusive_utc": "2013-12-26T00:00:00Z",
+  "rows_by_side": {
+    "BID": 60,
+    "ASK": 60
+  },
+  "classification": "OFFICIAL_PROVIDER_ZERO_VOLUME_NO_TICK_CANDLES",
+  "source_evidence": {
+    "retrieval_run_id": "394a8749-b036-4b88-8a11-a40a52824a42",
+    "retrieval_block_id": "a5b2cc02af1f45099424ddd6eb9293f2",
+    "raw_binary_persisted": false,
+    "BID": {
+      "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2013/11/25/BID_candles_min_1.bi5",
+      "http": 200,
+      "compressed_bytes": 1889,
+      "compressed_sha256": "507390c13275b25fc5cbcc92c491673fdd5a6656331102cd14106bdb7b65816b",
+      "decompressed_records": 1440,
+      "target_rows": 60,
+      "target_volume_unique": [
+        0.0
+      ],
+      "target_ohlc_unique": 1,
+      "target_ohlc": {
+        "open": 1203.923,
+        "high": 1203.923,
+        "low": 1203.923,
+        "close": 1203.923,
+        "volume": 0.0
+      }
+    },
+    "ASK": {
+      "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2013/11/25/ASK_candles_min_1.bi5",
+      "http": 200,
+      "compressed_bytes": 1888,
+      "compressed_sha256": "f3f7f0713561298d13582fd9a08c523cd53f6516450c2fa0cfc4b49b8d91e053",
+      "decompressed_records": 1440,
+      "target_rows": 60,
+      "target_volume_unique": [
+        0.0
+      ],
+      "target_ohlc_unique": 1,
+      "target_ohlc": {
+        "open": 1204.377,
+        "high": 1204.377,
+        "low": 1204.377,
+        "close": 1204.377,
+        "volume": 0.0
+      }
+    },
+    "tick_file": {
+      "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2013/11/25/23h_ticks.bi5",
+      "http": 200,
+      "compressed_bytes": 0,
+      "meaning": "No tick payload."
+    }
+  },
+  "same_provider_reference": {
+    "repository": "kevingtlin/Market-Data-Lab",
+    "tool": "dukascopy-node@1.46.4",
+    "bid_path": "xauusd/bid/m1/xauusd_bid_m1_2013_12.csv",
+    "ask_path": "xauusd/ask/m1/xauusd_ask_m1_2013_12.csv",
+    "comparison": "Both sides show 60 flat OHLC rows matching the official daily M1 candle values."
+  },
+  "official_holiday_schedule": {
+    "source": "Dukascopy Bank SA Christmas 2013 trading-hours notice",
+    "gold_resume_utc": "2013-12-25T23:00:00Z",
+    "meaning": "The market session resumed, but the provider recorded no ticks in this hour."
+  },
+  "overlay_file": {
+    "name": "xauusd_2013-12-25_23h_m1_bid_ask.csv",
+    "bytes": 10493,
+    "sha256": "f7a71f0102ea34dca37160e48cb6bacaba5381f683acf2632d58a2de5da1579d"
+  },
+  "integrity": {
+    "rows": 120,
+    "zero_volume_all_rows": true,
+    "tick_count_zero_all_rows": true,
+    "ask_above_bid_all_ohlc": true,
+    "ohlc_geometry_valid": true,
+    "raw_archive_modified": false
+  }
+}

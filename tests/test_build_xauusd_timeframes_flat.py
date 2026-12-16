@@ -23,11 +23,11 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                         "timestamp": int(ts.timestamp() * 1000),
                         "open": 3000.0 + shift, "high": 3001.0 + shift,
                         "low": 2999.0 + shift, "close": 3000.5 + shift,
-                        "volume": 0.0,
+                        "volume": 1.0,
                     }]).to_csv(root / f"XAUUSD_{month}_M1_{side}.csv", index=False)
 
             result = build(root, "2025-03", "2025-05")
-            self.assertEqual(result["status"], "BLOCKED_NO_COMPLETE_BARS",
+            self.assertEqual(result["status"], "BLOCKED_UNCLASSIFIED_SOURCE_GAPS",
                              {"missing": result["missing_source_files"], "errors": result["errors"], "months": result["months"]})
             self.assertGreater(result["total_incomplete_bars"], 0)
             self.assertGreaterEqual(result["total_complete_bars"], 0)
@@ -59,6 +59,70 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                 self.assertEqual(len(mn1), 1)
                 self.assertFalse(bool(mn1["is_complete"].iloc[0]))
 
+    def test_read_month_preserves_zero_volume_nonflat_candle_with_valid_ohlc(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ts = pd.Timestamp("2025-03-03T10:00:00Z")
+            path = root / "XAUUSD_2025-03_M1_BID.csv"
+            pd.DataFrame([{
+                "timestamp": int(ts.timestamp() * 1000),
+                "open": 3000.0, "high": 3001.0, "low": 2999.0,
+                "close": 3000.5, "volume": 0.0,
+            }]).to_csv(path, index=False)
+            frame = read_month(path, pd.Timestamp("2025-03-01T00:00:00Z"), strict=True)
+            self.assertEqual(float(frame.iloc[0]["volume"]), 0.0)
+            self.assertEqual(float(frame.iloc[0]["open"]), 3000.0)
+            self.assertEqual(float(frame.iloc[0]["high"]), 3001.0)
+            self.assertEqual(float(frame.iloc[0]["low"]), 2999.0)
+            self.assertEqual(float(frame.iloc[0]["close"]), 3000.5)
+
+    def test_first_archive_month_is_clipped_to_first_available_m1_timestamp(self):
+        from scripts.build_xauusd_timeframes_flat import expected_session_calendar
+
+        start = pd.Timestamp("2003-05-01T00:00:00Z")
+        end = pd.Timestamp("2003-06-01T00:00:00Z")
+        expected = expected_session_calendar(start, end)
+        archive_start = pd.Timestamp("2003-05-05T00:01:00Z")
+        self.assertEqual(expected.index.min(), archive_start)
+        self.assertTrue((expected.index >= archive_start).all())
+
+    def test_expected_open_gap_audit_lists_missing_minutes_without_filling(self):
+        from scripts.build_xauusd_timeframes_flat import audit_expected_open_m1_gaps
+
+        start = pd.Timestamp("2025-03-03T10:00:00Z")
+        expected_index = pd.date_range(start, periods=8, freq="min")
+        expected = pd.Series(1, index=expected_index, dtype="int8")
+        observed = expected_index.delete([2, 3, 6])
+        result = audit_expected_open_m1_gaps(expected, observed)
+        self.assertEqual(result["expected_open_m1_minutes"], 8)
+        self.assertEqual(result["observed_expected_open_m1_minutes"], 5)
+        self.assertEqual(result["missing_expected_open_m1_minutes"], 3)
+        self.assertEqual([x["missing_minutes"] for x in result["missing_expected_open_runs"]], [2, 1])
+        self.assertEqual(result["missing_expected_open_runs"][0]["start_utc"], "2025-03-03T10:02:00+00:00")
+        self.assertEqual(result["missing_expected_open_runs"][0]["end_exclusive_utc"], "2025-03-03T10:04:00+00:00")
+        self.assertTrue(all(x["classification"] == "UNCLASSIFIED_EXPECTED_OPEN_NO_M1_BAR" for x in result["missing_expected_open_runs"]))
+        self.assertIn("no candle is synthesized", result["policy"])
+
+    def test_expected_open_gap_audit_rejects_unsorted_or_duplicate_source_index(self):
+        from scripts.build_xauusd_timeframes_flat import audit_expected_open_m1_gaps
+
+        start = pd.Timestamp("2025-03-03T10:00:00Z")
+        expected = pd.Series(1, index=pd.date_range(start, periods=3, freq="min"), dtype="int8")
+        with self.assertRaisesRegex(ValueError, "sorted and unique"):
+            audit_expected_open_m1_gaps(expected, expected.index[[1, 0, 2]])
+        with self.assertRaisesRegex(ValueError, "sorted and unique"):
+            audit_expected_open_m1_gaps(expected, expected.index.append(expected.index[-1:]))
+
+    def test_gap_audit_marks_missing_minute_as_unclassified(self):
+        from scripts.build_xauusd_timeframes_flat import audit_expected_open_m1_gaps
+
+        start = pd.Timestamp("2025-03-03T10:00:00Z")
+        expected = pd.Series(1, index=pd.date_range(start, periods=5, freq="min"), dtype="int8")
+        observed = expected.index.delete([1])
+        audit = audit_expected_open_m1_gaps(expected, observed)
+        self.assertEqual(audit["missing_expected_open_m1_minutes"], 1)
+        self.assertEqual(audit["missing_expected_open_runs"][0]["classification"], "UNCLASSIFIED_EXPECTED_OPEN_NO_M1_BAR")
+
     def test_complete_loader_rejects_files_without_completeness_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "missing_metadata.parquet"
@@ -74,7 +138,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
                 pd.DataFrame([{
                     "timestamp": int(ts.timestamp() * 1000),
                     "open": 3000.0, "high": 3001.0, "low": 2999.0,
-                    "close": 3000.5, "volume": 0.0,
+                    "close": 3000.5, "volume": 1.0,
                 }]).to_csv(root / f"XAUUSD_2025-03_M1_{side}.csv", index=False)
             result = build(root, "2025-03", "2025-04")
             self.assertEqual(result["status"], "BLOCKED_INCOMPLETE_SOURCE_OR_BUILD")
@@ -101,6 +165,19 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         self.assertEqual(int(row["expected_m1_count"]), 5)
         self.assertFalse(bool(row["is_complete"]))
 
+    def test_prelaunch_mtf_bars_are_never_marked_complete(self):
+        month_start = pd.Timestamp("2003-05-01T00:00:00Z")
+        index = pd.date_range("2003-05-05T00:01:00Z", periods=4, freq="min")
+        close = pd.Series([2000.0, 2000.1, 2000.2, 2000.3], index=index)
+        frame = pd.DataFrame({
+            "open": close, "high": close + 0.1, "low": close - 0.1,
+            "close": close, "volume": 1.0,
+        }, index=index)
+        bars, _weekly_expected, _rows, _out_of_session, _boundary = aggregate_month(frame, month_start)
+        first_m5 = bars["M5"].loc[pd.Timestamp("2003-05-05T00:00:00Z")]
+        self.assertEqual(first_m5["session_model_status"], "UNVERIFIED_PRE_LAUNCH")
+        self.assertFalse(bool(first_m5["is_complete"]))
+
     def test_complete_calendar_month_produces_complete_mn1(self):
         start = pd.Timestamp("2025-03-01T00:00:00Z")
         end = pd.Timestamp("2025-04-01T00:00:00Z")
@@ -109,7 +186,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
         close = 3000.0 + pd.RangeIndex(len(index)).to_numpy(dtype="float64") * 0.0001
         frame = pd.DataFrame({
             "open": close, "high": close + 0.1, "low": close - 0.1,
-            "close": close, "volume": 0.0,
+            "close": close, "volume": 1.0,
         }, index=index)
         bars, _weekly, source_rows, _out, _boundary_prints = aggregate_month(frame, start)
         monthly = bars["MN1"]
@@ -134,7 +211,7 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             pd.DataFrame([{
                 "timestamp": int(ts.timestamp() * 1000),
                 "open": 3000.0, "high": 3001.0, "low": 2999.0,
-                "close": 3000.5, "volume": 0.0,
+                "close": 3000.5, "volume": 1.0,
             }]).to_csv(path, index=False)
             with self.assertRaisesRegex(ValueError, "minute-aligned"):
                 read_month(path, pd.Timestamp("2025-03-01T00:00:00Z"))

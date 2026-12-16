@@ -68,23 +68,30 @@ jobs:
           PY
       - name: Compile Python sources
         run: python -m compileall -q scripts tests qa market_sessions.py
-      - name: Run regression tests (preserve full diagnostics)
+      - name: Run primary regression suite
         shell: bash
         run: |
           set +e
-          python -m unittest discover -s tests -v 2>&1 | tee unittest-output.log
-          status=${PIPESTATUS[0]}
-          if [ "$status" -eq 0 ]; then
-            python -m unittest discover -s qa/tests -v 2>&1 | tee -a unittest-output.log
-            status=${PIPESTATUS[0]}
+          python -m unittest discover -s tests -v > tests-unittest.log 2>&1
+          tests_status=$?
+          cat tests-unittest.log
+          echo "Primary tests exit code: $tests_status" >> "$GITHUB_STEP_SUMMARY"
+
+          python -m unittest discover -s qa/tests -v > qa-unittest.log 2>&1
+          qa_status=$?
+          cat qa-unittest.log
+          echo "Auxiliary QA tests exit code: $qa_status" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$tests_status" -ne 0 ] || [ "$qa_status" -ne 0 ]; then
+            exit 1
           fi
-          echo "Combined unit-test exit code: $status" >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
-      - name: Upload unit-test diagnostics
+      - name: Upload separate test diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-diagnostics-python-${{ matrix.python-version }}
-          path: unittest-output.log
+          path: |
+            tests-unittest.log
+            qa-unittest.log
           if-no-files-found: warn
           retention-days: 7

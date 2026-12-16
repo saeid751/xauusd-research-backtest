@@ -46,6 +46,14 @@ class MonthlyFileRangeSelectionTests(unittest.TestCase):
 
 
 class DownloadClassificationTests(unittest.TestCase):
+    def setUp(self):
+        # A previous test may have left a FileHandler pointing at a deleted temp directory.
+        logging.basicConfig(
+            level=logging.CRITICAL,
+            handlers=[logging.NullHandler()],
+            force=True,
+        )
+
     def run_mock_download(self, stdout, stderr="", returncode=0):
         with tempfile.TemporaryDirectory() as tmp:
             with patch.object(module, "RAW", Path(tmp)):
@@ -85,9 +93,24 @@ class DownloadClassificationTests(unittest.TestCase):
             self.assertEqual(status, module.STATUS_FAILED)
             self.assertIn("partial CSV", detail)
             self.assertFalse(module.expected_file("bid", date(2025, 1, 1), date(2025, 2, 1)).exists())
+            rejected = list((raw / ".quarantine" / "bid").glob("*.rejected"))
+            metadata = list((raw / ".quarantine" / "bid").glob("*.meta.json"))
+            self.assertEqual(len(rejected), 1)
+            self.assertEqual(len(metadata), 1)
+            record = json.loads(metadata[0].read_text(encoding="utf-8"))
+            self.assertEqual(record["sha256"], module.sha256_file(rejected[0]))
+            self.assertEqual(list((raw / ".tmp").glob("bid-2025-01-01-*")), [])
 
 
 class ForceDownloadTests(unittest.TestCase):
+    def setUp(self):
+        # Keep file logging isolated from TemporaryDirectory cleanup between tests.
+        logging.basicConfig(
+            level=logging.CRITICAL,
+            handlers=[logging.NullHandler()],
+            force=True,
+        )
+
     def test_existing_valid_file_is_reused_by_default(self):
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "existing.csv"
@@ -100,18 +123,181 @@ class ForceDownloadTests(unittest.TestCase):
             self.assertIn(str(len("existing raw bytes")), detail)
             attempt.assert_not_called()
 
-    def test_force_download_bypasses_valid_file_reuse(self):
-        target = Path("existing.csv")
-        with patch.object(module, "expected_file", return_value=target), \
-             patch.object(module, "is_valid_file", return_value=True), \
-             patch.object(module, "attempt_download", return_value=(module.STATUS_OK, "fresh")) as attempt:
-            status, detail = module.download_month(
-                "bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0,
-                force_download=True,
-            )
-        self.assertEqual(status, module.STATUS_OK)
-        self.assertEqual(detail, "fresh")
-        attempt.assert_called_once()
+    def test_force_download_preserves_valid_existing_file_without_network(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "existing.csv"
+            target.write_bytes(b"immutable valid raw bytes")
+            before = (target.read_bytes(), module.sha256_file(target), target.stat().st_mtime_ns)
+            with patch.object(module, "expected_file", return_value=target), \
+                 patch.object(module, "is_valid_file", return_value=True), \
+                 patch.object(module, "attempt_download") as attempt:
+                status, detail = module.download_month(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0,
+                    force_download=True,
+                )
+            self.assertEqual(status, module.STATUS_REUSED)
+            self.assertIn("force_download_ignored=True", detail)
+            self.assertEqual((target.read_bytes(), module.sha256_file(target),
+                              target.stat().st_mtime_ns), before)
+            attempt.assert_not_called()
+
+    def test_force_download_does_not_replace_invalid_existing_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp) / "raw"
+            target = raw / "bid" / "existing.csv"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"invalid existing bytes")
+            before = (target.read_bytes(), module.sha256_file(target), target.stat().st_mtime_ns)
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "expected_file", return_value=target), \
+                 patch.object(module, "is_valid_file", return_value=False), \
+                 patch.object(module, "attempt_download") as attempt:
+                status, detail = module.download_month(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0,
+                    force_download=True,
+                )
+            self.assertEqual(status, module.STATUS_CONFLICT)
+            self.assertIn("NO_CLOBBER_CONFLICT", detail)
+            self.assertEqual((target.read_bytes(), module.sha256_file(target),
+                              target.stat().st_mtime_ns), before)
+            self.assertFalse((raw / ".quarantine").exists())
+            attempt.assert_not_called()
+
+    def test_quarantine_directory_creation_failure_retains_staging(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            real_mkdir = Path.mkdir
+            def fail_quarantine_mkdir(path, *args, **kwargs):
+                if ".quarantine" in path.parts:
+                    raise PermissionError("synthetic quarantine permission failure")
+                return real_mkdir(path, *args, **kwargs)
+            def cli_with_two_outputs(side, a, b, workdir):
+                workdir.mkdir(parents=True, exist_ok=True)
+                (workdir / "one.csv").write_text("candidate one", encoding="utf-8")
+                (workdir / "two.csv").write_text("candidate two", encoding="utf-8")
+                return subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=0, stdout="ok", stderr="")
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", side_effect=cli_with_two_outputs), \
+                 patch.object(module, "validate_new_download", return_value=(True, "valid")), \
+                 patch.object(Path, "mkdir", new=fail_quarantine_mkdir):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1))
+            staging_dirs = list((raw / ".tmp").glob("bid-2025-01-01-*"))
+            self.assertEqual(status, module.STATUS_FAILED)
+            self.assertIn("quarantine incomplete", detail)
+            self.assertEqual(len(staging_dirs), 1)
+            self.assertEqual(len(list(staging_dirs[0].glob("*.csv"))), 2)
+
+    def test_retry_does_not_delete_staging_retained_by_prior_quarantine_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            real_mkdir = Path.mkdir
+            def fail_quarantine_mkdir(path, *args, **kwargs):
+                if ".quarantine" in path.parts:
+                    raise PermissionError("synthetic quarantine permission failure")
+                return real_mkdir(path, *args, **kwargs)
+            def cli_with_two_outputs(side, a, b, workdir):
+                workdir.mkdir(parents=True, exist_ok=True)
+                (workdir / "one.csv").write_text("candidate one", encoding="utf-8")
+                (workdir / "two.csv").write_text("candidate two", encoding="utf-8")
+                return subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=0, stdout="ok", stderr="")
+            args = ("bid", date(2025, 1, 1), date(2025, 2, 1))
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", side_effect=cli_with_two_outputs), \
+                 patch.object(module, "validate_new_download", return_value=(True, "valid")), \
+                 patch.object(Path, "mkdir", new=fail_quarantine_mkdir):
+                first_status, _ = module.attempt_download(*args)
+            retained = list((raw / ".tmp").glob("bid-2025-01-01-*"))
+            self.assertEqual(first_status, module.STATUS_FAILED)
+            self.assertEqual(len(retained), 1)
+            before = {p.name: p.read_bytes() for p in retained[0].glob("*.csv")}
+
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", side_effect=cli_with_two_outputs), \
+                 patch.object(module, "validate_new_download", return_value=(True, "valid")):
+                second_status, detail = module.attempt_download(*args)
+            self.assertEqual(second_status, module.STATUS_FAILED)
+            self.assertIn("all outputs quarantined", detail)
+            self.assertTrue(retained[0].exists())
+            self.assertEqual(before, {p.name: p.read_bytes() for p in retained[0].glob("*.csv")})
+            self.assertEqual(len(list((raw / ".tmp").glob("bid-2025-01-01-*"))), 1)
+
+    def test_cli_error_without_csv_records_failure_without_claiming_no_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            completed = subprocess.CompletedProcess(
+                args=["dukascopy-node"], returncode=1, stdout="",
+                stderr="synthetic provider failure")
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", return_value=completed):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1))
+            self.assertEqual(status, module.STATUS_FAILED)
+            self.assertNotEqual(status, module.STATUS_NO_DATA)
+            records = list((raw / ".quarantine" / "bid").glob("cli_error_*.meta.json"))
+            self.assertEqual(len(records), 1)
+            metadata = json.loads(records[0].read_text(encoding="utf-8"))
+            self.assertEqual(metadata["reason"], "synthetic provider failure")
+
+    def test_multiple_valid_outputs_are_quarantined_before_staging_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            def cli_with_two_outputs(side, a, b, workdir):
+                workdir.mkdir(parents=True, exist_ok=True)
+                (workdir / "one.csv").write_text("candidate one", encoding="utf-8")
+                (workdir / "two.csv").write_text("candidate two", encoding="utf-8")
+                return subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=0, stdout="ok", stderr="")
+            with patch.object(module, "RAW", raw), \
+                 patch.object(module, "_run_cli", side_effect=cli_with_two_outputs), \
+                 patch.object(module, "validate_new_download", return_value=(True, "valid")):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1))
+            self.assertEqual(status, module.STATUS_FAILED)
+            self.assertIn("all outputs quarantined", detail)
+            quarantined = list((raw / ".quarantine" / "bid").glob("*.rejected"))
+            metadata = list((raw / ".quarantine" / "bid").glob("*.meta.json"))
+            self.assertEqual(len(quarantined), 2)
+            self.assertEqual(len(metadata), 2)
+            self.assertEqual(list((raw / ".tmp").glob("bid-2025-01-01-*")), [])
+
+
+    def test_publish_remains_successful_when_staging_unlink_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw = Path(temp)
+            candidate_bytes = b"timestamp,open,high,low,close,volume\\n"
+            candidate_bytes += b"1735689600000,2600,2601,2599,2600,1\\n" * 12000
+
+            def cli_one_valid_output(side, a, b, workdir):
+                workdir.mkdir(parents=True, exist_ok=True)
+                candidate = workdir / "candidate.csv"
+                candidate.write_bytes(candidate_bytes)
+                return subprocess.CompletedProcess(
+                    args=["dukascopy-node"], returncode=0, stdout="ok", stderr=""
+                )
+
+            real_unlink = Path.unlink
+            def fail_candidate_unlink(path, *args, **kwargs):
+                if path.name == "candidate.csv":
+                    raise PermissionError("synthetic staging cleanup failure")
+                return real_unlink(path, *args, **kwargs)
+
+            target = raw / "bid" / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
+            with (
+                patch.object(module, "RAW", raw),
+                patch.object(module, "_run_cli", side_effect=cli_one_valid_output),
+                patch.object(module, "validate_new_download", return_value=(True, "valid")),
+                patch.object(Path, "unlink", new=fail_candidate_unlink),
+            ):
+                status, detail = module.attempt_download(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1)
+                )
+
+            self.assertEqual(status, module.STATUS_OK)
+            self.assertTrue(target.is_file())
+            self.assertIn("staging_cleanup_pending=True", detail)
 
 
 class ImportedManifestTests(unittest.TestCase):
@@ -147,7 +333,7 @@ class ImportedManifestTests(unittest.TestCase):
             with patch.multiple(
                 module, ROOT=root, RAW=raw, REPORTS=reports,
                 PROCESSED=processed, LOGS=logs
-            ):
+            ), patch.object(module, "setup_logging"):
                 with patch("sys.argv", [
                     "download_xauusd.py", "--no-download",
                     "--start", "2025-01-01", "--end", "2025-02-01",
@@ -155,7 +341,6 @@ class ImportedManifestTests(unittest.TestCase):
                     "--import-manifests", str(root / "monthly"), "--strict",
                 ]):
                     exit_code = module.main()
-                    logging.shutdown()
 
             self.assertEqual(exit_code, 2)
             final_manifest = json.loads(
@@ -167,6 +352,78 @@ class ImportedManifestTests(unittest.TestCase):
             self.assertEqual(final_manifest["missing_monthly_files"], [])
             self.assertEqual(len(final_manifest["no_data_months"]), 1)
 
+
+class NewDownloadSessionCoverageTests(unittest.TestCase):
+    def test_complete_expected_session_window_has_full_coverage(self):
+        start = pd.Timestamp("2025-03-01T00:00:00Z")
+        end = pd.Timestamp("2025-04-01T00:00:00Z")
+        expected = module.session_open_minute_series(start, end)
+        observed = expected.index[expected.eq(1)]
+        result = module.audit_expected_session_coverage(observed, start, end)
+        self.assertEqual(result["missing_expected_open_m1_minutes"], 0)
+        self.assertEqual(result["coverage_ratio"], 1.0)
+        self.assertEqual(result["longest_missing_run_minutes"], 0)
+
+    def _write_valid_march_csv(self, path, drop_positions=()):
+        start = pd.Timestamp("2025-03-01T00:00:00Z")
+        end = pd.Timestamp("2025-04-01T00:00:00Z")
+        expected = module.session_open_minute_series(start, end)
+        index = expected.index[expected.eq(1)]
+        if drop_positions:
+            index = index.delete(list(drop_positions))
+        price = 3000.0
+        frame = pd.DataFrame({
+            "timestamp": index.asi8 // 1_000_000,
+            "open": price, "high": price + 0.1,
+            "low": price - 0.1, "close": price, "volume": 1.0,
+        })
+        frame.to_csv(path, index=False)
+
+    def test_validate_new_download_reports_but_does_not_assume_expected_open_gap_is_data_loss(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "xauusd-m1-bid-2025-03-01-2025-04-01.csv"
+            self._write_valid_march_csv(path, range(100, 111))
+            valid, detail = module.validate_new_download(path)
+            self.assertTrue(valid)
+            self.assertIn("missing_expected_open_minutes=11", detail)
+            self.assertIn("gap_gate=DEFERRED_TO_READ_ONLY_ARCHIVE_AUDIT", detail)
+
+    def test_validate_new_download_accepts_zero_volume_nonflat_as_volume_warning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "xauusd-m1-bid-2025-03-01-2025-04-01.csv"
+            self._write_valid_march_csv(path)
+            frame = pd.read_csv(path)
+            frame.loc[100, "volume"] = 0.0
+            frame.loc[100, "high"] += 0.1
+            frame.to_csv(path, index=False)
+            valid, detail = module.validate_csv_file(path)
+            self.assertTrue(valid)
+            self.assertIn("zero_volume_nonflat_rows=1", detail)
+            self.assertIn("volume_semantics=UNRESOLVED", detail)
+
+    def test_existing_structurally_valid_file_is_reused_without_new_download_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "xauusd-m1-bid-2025-03-01-2025-04-01.csv"
+            self._write_valid_march_csv(path, range(100, 111))
+            self.assertTrue(module.is_valid_file(path))
+            with patch.object(module, "expected_file", return_value=path), \
+                 patch.object(module, "attempt_download") as attempt:
+                status, _detail = module.download_month(
+                    "bid", date(2025, 3, 1), date(2025, 4, 1), 1, 0)
+            self.assertEqual(status, module.STATUS_REUSED)
+            attempt.assert_not_called()
+
+    def test_new_download_coverage_flags_long_expected_open_gap(self):
+        start = pd.Timestamp("2025-03-01T00:00:00Z")
+        end = pd.Timestamp("2025-04-01T00:00:00Z")
+        expected = module.session_open_minute_series(start, end)
+        observed = expected.index[expected.eq(1)]
+        # Remove an 11-minute contiguous section without altering the expected calendar.
+        result = module.audit_expected_session_coverage(observed.delete(range(100, 111)), start, end)
+        self.assertEqual(result["missing_expected_open_m1_minutes"], 11)
+        self.assertEqual(result["longest_missing_run_minutes"], 11)
+        self.assertGreaterEqual(result["coverage_ratio"], module.MIN_NEW_DOWNLOAD_SESSION_COVERAGE)
+        self.assertGreater(result["longest_missing_run_minutes"], module.MAX_NEW_DOWNLOAD_MISSING_RUN_MINUTES)
 
 class GapReportTests(unittest.TestCase):
     def report(self, start, end):

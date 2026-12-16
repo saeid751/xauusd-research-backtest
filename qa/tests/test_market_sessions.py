@@ -39,30 +39,35 @@ class GoldSessionCalendarTests(unittest.TestCase):
         end = datetime.fromisoformat("2017-11-23T23:01:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_proxy")
 
-    def test_observed_friday_holiday_extends_weekend_closure(self):
+    def test_prelaunch_observed_friday_holiday_is_not_classified_by_live_product_rule(self):
         start = datetime.fromisoformat("2010-12-31T17:59:00+00:00")
         end = datetime.fromisoformat("2011-01-02T23:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "us_holiday_weekend_proxy")
+        # The live-product schedule starts in April 2011; it cannot certify 2010.
+        self.assertIsNone(is_expected_regular_closure(start, end))
 
-    def test_documented_dukascopy_good_friday_bullion_closure_is_expected(self):
-        start = datetime.fromisoformat("2017-04-13T21:59:00+00:00")
-        end = datetime.fromisoformat("2017-04-16T22:01:00+00:00")
-        self.assertEqual(is_expected_regular_closure(start, end), "good_friday")
+    def test_good_friday_is_not_assumed_closed_without_dated_provider_evidence(self):
+        # The weekly schedule has an open interval after Thursday's daily break.
+        # A Good-Friday label alone is not evidence that XAUUSD was closed.
+        start = datetime.fromisoformat("2027-03-25T21:59:00+00:00")
+        end = datetime.fromisoformat("2027-03-28T22:01:00+00:00")
+        self.assertIsNone(is_expected_regular_closure(start, end))
 
-    def test_good_friday_and_thursday_evening_are_not_expected_session_minutes(self):
+    def test_good_friday_regular_hours_remain_expected_without_dated_evidence(self):
         expected = session_open_minute_series(
-            pd.Timestamp("2017-04-13T21:00:00Z"),
-            pd.Timestamp("2017-04-14T21:00:00Z"))
-        self.assertEqual(int(expected.sum()), 0)
+            pd.Timestamp("2027-03-25T21:00:00Z"),
+            pd.Timestamp("2027-03-26T21:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1380)
 
-    def test_good_friday_computus_is_correct_for_2018_and_2019(self):
+    def test_good_friday_date_calculation_does_not_create_a_generic_closure_rule(self):
         from market_sessions import _good_friday
+        self.assertEqual(_good_friday(2027), date(2027, 3, 26))
         self.assertEqual(_good_friday(2018), date(2018, 3, 30))
-        self.assertEqual(_good_friday(2019), date(2019, 4, 19))
+        # 2027 lies beyond the current provider-calendar coverage and has no dated closure record, so the date
+        # calculation alone must not remove the ordinary Thursday evening session.
         expected = session_open_minute_series(
-            pd.Timestamp("2018-03-29T22:00:00Z"),
-            pd.Timestamp("2018-03-30T21:00:00Z"))
-        self.assertEqual(int(expected.sum()), 0)
+            pd.Timestamp("2027-03-25T21:00:00Z"),
+            pd.Timestamp("2027-03-26T21:00:00Z"))
+        self.assertEqual(int(expected.sum()), 1380)
 
     def test_official_provider_calendar_is_loaded_for_2018_through_2026(self):
         from market_sessions import DUKASCOPY_XAUUSD_BREAKS_2026, _PROVIDER_COVERAGE
@@ -130,6 +135,23 @@ class GoldSessionCalendarTests(unittest.TestCase):
         ])
         mask = last_expected_open_minute_mask(index)
         self.assertEqual(mask.tolist(), [False, True, False])
+
+    def test_last_expected_open_minute_mask_flattens_before_missing_friday_close_minute(self):
+        # The 20:59 UTC final expected minute is absent on these Fridays.
+        # Flatten at the immediately preceding observed bar, not next Sunday.
+        index = pd.DatetimeIndex([
+            "2019-03-15T20:58:00Z",
+            "2019-03-17T22:00:00Z",
+        ])
+        mask = last_expected_open_minute_mask(index)
+        self.assertEqual(mask.tolist(), [True, False])
+
+    def test_last_expected_open_minute_mask_does_not_infer_close_at_truncated_chunk_end(self):
+        # With no later observed bar, the final row may simply be a truncated
+        # input boundary; do not mistake it for a confirmed session close.
+        index = pd.DatetimeIndex(["2019-03-15T20:58:00Z"])
+        mask = last_expected_open_minute_mask(index)
+        self.assertEqual(mask.tolist(), [False])
 
     def test_official_2017_thanksgiving_early_close_is_excluded(self):
         expected = session_open_minute_series(
@@ -208,6 +230,129 @@ class GoldSessionCalendarTests(unittest.TestCase):
         start = datetime.fromisoformat("2025-01-20T19:29:59+00:00")
         end = datetime.fromisoformat("2025-01-20T23:01:00+00:00")
         self.assertEqual(is_expected_regular_closure(start, end), "Martin Luther King Jr. Day")
+
+
+    def test_dated_dukascopy_good_friday_closures_2013_2018(self):
+        cases = (
+            ("2013-03-28T21:00:00Z", "2013-03-31T22:00:00Z",
+             "dukascopy-xauusd-good-friday-2013"),
+            ("2014-04-17T21:00:00Z", "2014-04-20T22:00:00Z",
+             "dukascopy-xauusd-good-friday-2014"),
+            ("2015-04-02T21:00:00Z", "2015-04-05T22:00:00Z",
+             "dukascopy-xauusd-good-friday-2015"),
+            ("2016-03-24T21:00:00Z", "2016-03-25T21:00:00Z",
+             "dukascopy-xauusd-good-friday-2016"),
+            ("2017-04-13T21:00:00Z", "2017-04-14T21:00:00Z",
+             "dukascopy-xauusd-good-friday-2017"),
+            ("2018-03-29T21:00:00Z", "2018-03-30T21:00:00Z",
+             "dukascopy-xauusd-good-friday-2018"),
+        )
+        for start_text, end_text, reason in cases:
+            start = pd.Timestamp(start_text)
+            end = pd.Timestamp(end_text)
+            expected = session_open_minute_series(start, end)
+            self.assertEqual(int(expected.sum()), 0)
+            self.assertEqual(
+                is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime()),
+                reason,
+            )
+
+        # The 2018 archive still lacks the final minute before the documented
+        # 17:00 ET close; do not extend the Good-Friday closure backward to hide it.
+        final_minute = session_open_minute_series(
+            pd.Timestamp("2018-03-29T20:59:00Z"),
+            pd.Timestamp("2018-03-29T21:00:00Z"),
+        )
+        self.assertEqual(int(final_minute.sum()), 1)
+
+
+
+    def test_v15_residual_gap_minutes_remain_expected_open(self):
+        cases = (
+            ("2019-03-10T23:00:00Z", "2019-03-11T00:00:00Z", 60),
+            ("2024-10-09T23:06:00Z", "2024-10-10T00:00:00Z", 54),
+            ("2023-08-10T23:59:00Z", "2023-08-11T00:00:00Z", 1),
+            ("2024-03-11T23:59:00Z", "2024-03-12T00:00:00Z", 1),
+            ("2024-12-11T23:59:00Z", "2024-12-12T00:00:00Z", 1),
+            ("2018-03-29T20:59:00Z", "2018-03-29T21:00:00Z", 1),
+            ("2019-04-18T20:59:00Z", "2019-04-18T21:00:00Z", 1),
+        )
+        for start_text, end_text, expected_minutes in cases:
+            with self.subTest(start=start_text):
+                actual = session_open_minute_series(
+                    pd.Timestamp(start_text), pd.Timestamp(end_text)
+                )
+                self.assertEqual(int(actual.sum()), expected_minutes)
+
+
+    def test_dated_2011_2012_holiday_closures_end_at_archive_reopen(self):
+        cases = (
+            ("2011-12-26T00:00:00Z", "2011-12-26T22:00:00Z",
+             "dukascopy-xauusd-christmas-2011"),
+            ("2012-01-02T00:00:00Z", "2012-01-02T22:00:00Z",
+             "dukascopy-xauusd-new-year-2012"),
+        )
+        for start_text, end_text, reason in cases:
+            start, end = pd.Timestamp(start_text), pd.Timestamp(end_text)
+            self.assertEqual(int(session_open_minute_series(start, end).sum()), 0)
+            self.assertEqual(
+                is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime(),
+                                            tolerance_minutes=0),
+                reason,
+            )
+
+    def test_dated_2013_2014_new_year_closures(self):
+        cases = (
+            ("2013-12-31T22:00:00Z", "2014-01-01T23:00:00Z",
+             "dukascopy-xauusd-new-year-2013-2014"),
+            ("2014-12-31T22:00:00Z", "2015-01-01T23:00:00Z",
+             "dukascopy-xauusd-new-year-2014-2015-archive-derived"),
+        )
+        for start_text, end_text, reason in cases:
+            start, end = pd.Timestamp(start_text), pd.Timestamp(end_text)
+            self.assertEqual(int(session_open_minute_series(start, end).sum()), 0)
+            self.assertEqual(
+                is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime(),
+                                            tolerance_minutes=0),
+                reason,
+            )
+
+    def test_dated_2012_new_year_closure_is_exact(self):
+        # The published Gold/Silver schedule closes at 22:00 and resumes at 23:00.
+        start = pd.Timestamp("2012-12-31T22:00:00Z")
+        end = pd.Timestamp("2013-01-01T23:00:00Z")
+        self.assertEqual(int(session_open_minute_series(start, end).sum()), 0)
+        self.assertEqual(
+            is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime(),
+                                         tolerance_minutes=0),
+            "dukascopy-xauusd-new-year-2013",
+        )
+        self.assertEqual(int(session_open_minute_series(end, end + pd.Timedelta(minutes=1)).sum()), 1)
+
+    def test_dated_2012_good_friday_closure_is_limited_to_friday(self):
+        # Dukascopy's dated 2012 notice closes XAU/XAG for Friday 6 April only.
+        # The raw archive has active bars inside this closure; those remain a
+        # provenance conflict and must not widen the documented closure window.
+        start = pd.Timestamp("2012-04-06T00:00:00Z")
+        end = pd.Timestamp("2012-04-07T00:00:00Z")
+        self.assertEqual(int(session_open_minute_series(start, end).sum()), 0)
+        self.assertEqual(
+            is_expected_regular_closure(start.to_pydatetime(), end.to_pydatetime(),
+                                         tolerance_minutes=0),
+            "dukascopy-xauusd-good-friday-2012",
+        )
+        thursday = session_open_minute_series(
+            pd.Timestamp("2012-04-05T22:00:00Z"),
+            pd.Timestamp("2012-04-06T00:00:00Z"),
+        )
+        sunday = session_open_minute_series(
+            pd.Timestamp("2012-04-08T22:00:00Z"),
+            pd.Timestamp("2012-04-09T00:00:00Z"),
+        )
+        self.assertEqual(int(thursday.sum()), 120)
+        self.assertEqual(int(sunday.sum()), 120)
+
+
 
 
 if __name__ == "__main__":

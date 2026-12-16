@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit raw XAUUSD M1 Bid/Ask files without downloading; --strict gates certification."""
+"""Audit raw XAUUSD M1 Bid/Ask files without downloading; volume semantics are a separate eligibility gate."""
 from __future__ import annotations
 
 import argparse
@@ -12,6 +12,7 @@ from datetime import date, timezone
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -57,7 +58,7 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
             if file_end > start and file_start < end:
                 selected.append(raw_path)
         paths = selected
-    frames, files, errors = [], [], []
+    frames, files, errors, volume_warnings = [], [], [], []
     for path in paths:
         entry = {"file": Path(path).name}
         try:
@@ -66,7 +67,7 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
             if entry["bytes"] == 0:
                 raise ValueError("zero-byte file")
             df = pd.read_csv(path)
-            required = {"timestamp", *OHLC}
+            required = {"timestamp", *OHLC, "volume"}
             if not required.issubset(df.columns):
                 raise ValueError(f"missing columns: {sorted(required - set(df.columns))}")
             if df.empty:
@@ -77,16 +78,29 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
             for col in OHLC:
                 df[col] = pd.to_numeric(df[col], errors="coerce")
             bad_ohlc = int(df[OHLC].isna().any(axis=1).sum())
+            volume = pd.to_numeric(df["volume"], errors="coerce")
+            bad_volume_mask = volume.isna() | ~np.isfinite(volume.to_numpy(dtype="float64"))
+            bad_volume_mask |= volume.lt(0)
+            zero_volume_nonflat_mask = volume.eq(0) & df[OHLC].nunique(axis=1).ne(1)
+            bad_volume = int(bad_volume_mask.sum())
+            zero_volume_nonflat = int(zero_volume_nonflat_mask.sum())
+            df["volume"] = volume
             df["ts"] = ts
             df = df.dropna(subset=["ts"] + OHLC)
-            entry.update({"status": "OK" if not (bad_ts or bad_ohlc) else "INVALID_ROWS",
+            hard_invalid = bool(bad_ts or bad_ohlc or bad_volume)
+            entry.update({"status": "INVALID_ROWS" if hard_invalid else (
+                              "OK_WITH_VOLUME_WARNINGS" if zero_volume_nonflat else "OK"),
                           "rows": int(len(df)), "invalid_timestamps": bad_ts,
-                          "invalid_ohlc_rows": bad_ohlc})
-            if bad_ts or bad_ohlc:
+                          "invalid_ohlc_rows": bad_ohlc, "invalid_volume_rows": bad_volume,
+                          "zero_volume_nonflat_rows": zero_volume_nonflat})
+            if hard_invalid:
                 errors.append({"file": entry["file"], "invalid_timestamps": bad_ts,
-                               "invalid_ohlc_rows": bad_ohlc})
+                               "invalid_ohlc_rows": bad_ohlc, "invalid_volume_rows": bad_volume})
+            if zero_volume_nonflat:
+                volume_warnings.append({"file": entry["file"],
+                                        "zero_volume_nonflat_rows": zero_volume_nonflat})
             if not df.empty:
-                frames.append(df[["ts"] + OHLC])
+                frames.append(df[["ts"] + OHLC + ["volume"]])
         except Exception as exc:
             entry["status"] = "ERROR"
             entry["error"] = str(exc)
@@ -95,7 +109,11 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
 
     if not frames:
         return None, {"files": files, "rows": 0, "errors": errors,
-                      "duplicates": 0, "invalid_ohlc_rows": 0, "months_present": []}
+                      "duplicates": 0, "invalid_ohlc_rows": 0, "invalid_volume_rows": 0,
+                      "zero_volume_rows": 0, "zero_volume_flat_rows": 0,
+                      "zero_volume_nonflat_rows": 0, "months_present": [],
+                      "volume_semantics_warnings": volume_warnings,
+                      "volume_semantics_status": "WARNING_ZERO_VOLUME_NONFLAT" if volume_warnings else "PASS"}
 
     raw = pd.concat(frames, ignore_index=True).sort_values("ts")
     if start is not None and end is not None:
@@ -104,8 +122,12 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
         raw = raw[(raw["ts"] >= lower) & (raw["ts"] < upper)]
     if raw.empty:
         return None, {"files": files, "rows": 0, "errors": errors,
-                      "duplicates": 0, "invalid_ohlc_rows": 0, "months_present": [],
-                      "monthly_coverage": {}}
+                      "duplicates": 0, "invalid_ohlc_rows": 0, "invalid_volume_rows": 0,
+                      "zero_volume_rows": 0, "zero_volume_flat_rows": 0,
+                      "zero_volume_nonflat_rows": 0, "months_present": [],
+                      "monthly_coverage": {},
+                      "volume_semantics_warnings": volume_warnings,
+                      "volume_semantics_status": "WARNING_ZERO_VOLUME_NONFLAT" if volume_warnings else "PASS"}
     duplicates = int(raw.duplicated("ts").sum())
     data = raw.drop_duplicates("ts", keep="last").set_index("ts").sort_index()
     invalid = ((data[OHLC] <= 0).any(axis=1)
@@ -115,6 +137,14 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
     invalid_count = int(invalid.sum())
     if invalid_count:
         errors.append({"invalid_ohlc_geometry_rows": invalid_count})
+    volume = pd.to_numeric(data["volume"], errors="coerce")
+    invalid_volume = volume.isna() | ~np.isfinite(volume.to_numpy(dtype="float64")) | volume.lt(0)
+    zero_volume = volume.eq(0)
+    zero_volume_nonflat = zero_volume & data[OHLC].nunique(axis=1).ne(1)
+    invalid_volume_count = int(invalid_volume.sum())
+    zero_volume_nonflat_count = int(zero_volume_nonflat.sum())
+    if invalid_volume_count:
+        errors.append({"invalid_volume_rows": invalid_volume_count})
     months = sorted({f"{x.year}-{x.month:02d}" for x in data.index})
     month_coverage = {}
     grouped = data.groupby([data.index.year, data.index.month], sort=True)
@@ -126,6 +156,13 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
         }
     stats = {"files": files, "rows": int(len(data)), "errors": errors,
              "duplicates": duplicates, "invalid_ohlc_rows": invalid_count,
+             "invalid_volume_rows": invalid_volume_count,
+             "zero_volume_rows": int(zero_volume.sum()),
+             "zero_volume_flat_rows": int((zero_volume & ~zero_volume_nonflat).sum()),
+             "zero_volume_nonflat_rows": zero_volume_nonflat_count,
+             "volume_semantics_warnings": volume_warnings,
+             "volume_semantics_status": ("WARNING_ZERO_VOLUME_NONFLAT"
+                                         if zero_volume_nonflat_count or volume_warnings else "PASS"),
              "first_utc": data.index.min().isoformat(),
              "last_utc": data.index.max().isoformat(), "months_present": months,
              "monthly_coverage": month_coverage,
@@ -174,7 +211,7 @@ def audit(start: date | None = None, end: date | None = None,
     return report
 
 
-def certification_errors(report: dict, sides: tuple[str, ...]) -> list[str]:
+def certification_errors(report: dict, sides: tuple[str, ...], *, require_volume_integrity: bool = False) -> list[str]:
     problems = []
     for side in sides:
         stats = report["sides"].get(side) or {}
@@ -186,6 +223,10 @@ def certification_errors(report: dict, sides: tuple[str, ...]) -> list[str]:
             problems.append(f"{side}: duplicate timestamps")
         if stats.get("invalid_ohlc_rows", 0):
             problems.append(f"{side}: invalid OHLC geometry")
+        if stats.get("invalid_volume_rows", 0):
+            problems.append(f"{side}: invalid, non-finite or negative volume values")
+        if require_volume_integrity and stats.get("zero_volume_nonflat_rows", 0):
+            problems.append(f"{side}: zero-volume candles are not flat (volume-dependent mode)")
         gap = stats.get("gap_analysis") or {}
         if gap.get("unexpected_over_threshold", 0):
             problems.append(f"{side}: unclassified in-session gaps exceed {gap.get('review_threshold_minutes', 10)} missing minutes")
@@ -196,8 +237,12 @@ def certification_errors(report: dict, sides: tuple[str, ...]) -> list[str]:
         if not alignment:
             problems.append("Bid/Ask alignment could not be calculated")
         else:
-            if alignment["timestamp_match_ratio"] < 0.9999:
-                problems.append("Bid/Ask timestamp overlap is below 99.99%; unmatched rows remain unfilled")
+            if alignment["bid_only_timestamps"] or alignment["ask_only_timestamps"]:
+                problems.append(
+                    "Bid/Ask timestamps do not match exactly; unmatched rows remain unfilled "
+                    f"(bid_only={alignment['bid_only_timestamps']}, "
+                    f"ask_only={alignment['ask_only_timestamps']})"
+                )
             if alignment["negative_spread_rows"]:
                 problems.append("negative Bid/Ask close spreads detected")
     return problems
@@ -209,6 +254,7 @@ def main() -> int:
     parser.add_argument("--end", help="Requested UTC end date, exclusive")
     parser.add_argument("--sides", nargs="+", choices=("bid", "ask"), default=["bid", "ask"])
     parser.add_argument("--strict", action="store_true", help="Exit 2 if audit has certification blockers")
+    parser.add_argument("--volume-dependent", action="store_true", help="Treat zero-volume non-flat candles as blockers for volume-dependent research")
     args = parser.parse_args()
     if bool(args.start) != bool(args.end):
         parser.error("--start and --end must be supplied together")
@@ -218,13 +264,26 @@ def main() -> int:
         parser.error("--start must be earlier than --end")
 
     report = audit(start, end, tuple(args.sides))
-    problems = certification_errors(report, tuple(args.sides))
-    report["certification"] = "BLOCKED" if problems else "NO_BLOCKERS_FOUND"
+    problems = certification_errors(report, tuple(args.sides), require_volume_integrity=args.volume_dependent)
+    report["research_mode"] = "volume_dependent" if args.volume_dependent else "price_only"
+    volume_warning_count = sum(
+        int((report["sides"].get(side) or {}).get("zero_volume_nonflat_rows", 0))
+        for side in args.sides
+    )
+    report["volume_semantics"] = {
+        "status": "BLOCKED_FOR_VOLUME_DEPENDENT" if args.volume_dependent and volume_warning_count
+                  else ("WARNING_ZERO_VOLUME_NONFLAT" if volume_warning_count else "PASS"),
+        "zero_volume_nonflat_rows_total": volume_warning_count,
+        "price_only_volume_treatment": "WARNING_ONLY" if volume_warning_count else "NO_VOLUME_WARNING",
+        "volume_dependent_volume_treatment": "BLOCKING" if volume_warning_count else "NO_VOLUME_WARNING",
+    }
+    report["certification"] = ("BLOCKED" if problems else
+                               ("PASS_WITH_VOLUME_WARNINGS" if volume_warning_count else "PASS"))
     report["certification_blockers"] = problems
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 2 if args.strict and problems else 0
+    return 2 if (args.strict or args.volume_dependent) and problems else 0
 
 
 if __name__ == "__main__":

@@ -1,8 +1,13 @@
-"""UTC XAU/USD session calendar using Dukascopy's instrument-specific breaks.
+"""UTC XAU/USD session model with dated Dukascopy provider exceptions.
 
-Regular XAUUSD hours: Sunday 18:00 through Friday 17:00 America/New_York.
-The weekday maintenance break is 17:00-18:00 New York time. Exact Dukascopy
-provider breaks supersede the generic US-holiday proxy inside their coverage.
+The documented live-product regular hours are applied from the first full
+scheduled session after the 2011-04-08 launch date (2011-04-10 22:00 UTC):
+Sunday 18:00 through Friday 17:00 America/New_York, with a weekday
+17:00-18:00 maintenance break. Dukascopy also specifies a 13:00-17:00 New
+York closure on US national holidays; this rule is used only outside exact
+provider-calendar coverage. Dated provider breaks supersede the fallback.
+Good Friday is not assumed closed without a dated provider entry.
+The pre-launch historical session regime remains unverified.
 """
 from __future__ import annotations
 
@@ -16,6 +21,8 @@ import pandas as pd
 NEW_YORK = ZoneInfo("America/New_York")
 UTC = ZoneInfo("UTC")
 CALENDAR_DIR = Path(__file__).resolve().parent / "data" / "calendar"
+# Conservative first full scheduled session after Dukascopy's 2011-04-08 live launch date.
+GOLD_LIVE_LAUNCH_UTC = pd.Timestamp("2011-04-10T22:00:00Z")
 
 
 def _nth_weekday(year: int, month: int, weekday: int, occurrence: int) -> date:
@@ -56,7 +63,12 @@ def _observed(day: date) -> date:
 
 
 def us_federal_holidays(year: int) -> set[date]:
-    """Fallback proxy dates for XAUUSD; Columbus/Veterans are not closures."""
+    """Major US national/market holidays used by Dukascopy's XAU/USD holiday-hours rule.
+
+    This intentionally excludes Columbus Day and Veterans Day. Observed dates
+    are included for fixed-date holidays. Exact provider calendars supersede
+    this fallback where their coverage is available.
+    """
     actual = {
         date(year, 1, 1),
         _nth_weekday(year, 1, 0, 3),
@@ -206,16 +218,28 @@ def is_provider_break_boundary_minute(value) -> bool:
 
 
 def is_us_holiday_close_boundary(value) -> bool:
-    """One M1 print stamped exactly at the 13:00 New York proxy-close boundary."""
+    """13:00 New York boundary of Dukascopy's US-national-holiday fallback.
+
+    Only applies outside exact provider-calendar coverage. Within provider
+    coverage, use the exact provider-break boundary rules instead.
+    """
     ts = pd.Timestamp(value)
     ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
     local = ts.tz_convert(NEW_YORK)
-    return (local.date() in us_federal_holidays(local.year)
+    return (not _provider_covers_day(local.date())
+            and local.date() in us_federal_holidays(local.year)
             and local.date().weekday() in (0, 1, 2, 3)
             and local.hour == 13 and local.minute == 0 and local.second == 0)
 
 
 def _closure_windows(start: datetime, end: datetime):
+    """Return weekly/daily closures, official holiday fallback and dated provider breaks.
+
+    The US-national-holiday closure follows Dukascopy's published XAU/USD
+    trading-hours footnote and is used only outside exact provider-calendar
+    coverage. No generic Good-Friday closure is inferred.
+    """
+    launch = GOLD_LIVE_LAUNCH_UTC.to_pydatetime()
     local_start = start.astimezone(NEW_YORK).date() - timedelta(days=1)
     local_end = end.astimezone(NEW_YORK).date() + timedelta(days=1)
     holidays = set()
@@ -223,45 +247,45 @@ def _closure_windows(start: datetime, end: datetime):
         holidays.update(us_federal_holidays(year))
     day = local_start
     while day <= local_end:
-        provider_covered = _provider_covers_day(day)
-        if not provider_covered:
-            good_friday = _good_friday(day.year)
-            if day == good_friday - timedelta(days=1):
-                close_start = datetime.combine(day, time(18, 0), NEW_YORK)
-                close_end = datetime.combine(good_friday + timedelta(days=2), time(18, 0), NEW_YORK)
-                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "good_friday"
-            elif day in holidays and day.weekday() in (0, 1, 2, 3):
+        if not _provider_covers_day(day):
+            if day in holidays and day.weekday() in (0, 1, 2, 3):
                 close_start = datetime.combine(day, time(13, 0), NEW_YORK)
                 close_end = datetime.combine(day, time(18, 0), NEW_YORK)
-                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_holiday_proxy"
+                if close_end > launch:
+                    yield max(close_start, launch).astimezone(UTC), close_end.astimezone(UTC), "us_holiday_proxy"
             elif day in holidays and day.weekday() == 4:
                 close_start = datetime.combine(day, time(13, 0), NEW_YORK)
                 close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
-                yield close_start.astimezone(UTC), close_end.astimezone(UTC), "us_holiday_weekend_proxy"
-        # Regular maintenance/weekend closures apply regardless of provider-calendar coverage.
+                if close_end > launch:
+                    yield max(close_start, launch).astimezone(UTC), close_end.astimezone(UTC), "us_holiday_weekend_proxy"
         if day.weekday() in (0, 1, 2, 3):
             close_start = datetime.combine(day, time(17, 0), NEW_YORK)
             close_end = datetime.combine(day, time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "daily_break"
+            if close_end > launch:
+                yield max(close_start, launch).astimezone(UTC), close_end.astimezone(UTC), "daily_break"
         elif day.weekday() == 4:
             close_start = datetime.combine(day, time(17, 0), NEW_YORK)
             close_end = datetime.combine(day + timedelta(days=2), time(18, 0), NEW_YORK)
-            yield close_start.astimezone(UTC), close_end.astimezone(UTC), "weekend"
+            if close_end > launch:
+                yield max(close_start, launch).astimezone(UTC), close_end.astimezone(UTC), "weekend"
         day += timedelta(days=1)
     for close_start, close_end, reason in DOCUMENTED_CLOSURES:
-        if close_start.to_pydatetime() < end and close_end.to_pydatetime() > start:
-            yield close_start.to_pydatetime(), close_end.to_pydatetime(), reason
+        close_start_dt, close_end_dt = close_start.to_pydatetime(), close_end.to_pydatetime()
+        if close_end_dt > launch and close_start_dt < end and close_end_dt > start:
+            yield max(close_start_dt, launch), close_end_dt, reason
     for break_start, break_end, reason in EFFECTIVE_BREAKS:
-        if break_start < end and break_end > start:
-            yield break_start.to_pydatetime(), break_end.to_pydatetime(), reason
+        if break_end.to_pydatetime() > launch and break_start < end and break_end > start:
+            yield max(break_start.to_pydatetime(), launch), break_end.to_pydatetime(), reason
 
 
 def last_expected_open_minute_mask(index: pd.DatetimeIndex, lookahead_days: int = 8) -> pd.Series:
-    """Mark each observed M1 row that is the final expected open minute before a scheduled closure.
+    """Mark the last safely observed M1 row before each scheduled closure.
 
-    The lookahead prevents the last row of an arbitrary data chunk from being
-    mistaken for a market close. A position can be flattened at that bar's
-    close; new entries on that final minute are not allowed.
+    If the final expected-open minute is missing, the immediately preceding
+    observed minute is used only for an exact one-minute gap with a later
+    observed session confirming that the input is not truncated. Longer gaps
+    and immediate boundary prints are not inferred. The lookahead prevents
+    the end of an arbitrary data chunk from being mistaken for a market close.
     """
     idx = pd.DatetimeIndex(index)
     if idx.tz is None:
@@ -274,7 +298,33 @@ def last_expected_open_minute_mask(index: pd.DatetimeIndex, lookahead_days: int 
     expected_end = idx[-1] + pd.Timedelta(days=int(lookahead_days))
     expected = session_open_minute_series(idx[0], expected_end).astype(bool)
     last_open = expected & ~expected.shift(-1, fill_value=False)
-    return last_open.reindex(idx, fill_value=False).astype(bool)
+
+    # Normally the final expected-open minute is present and can be marked
+    # directly. If that exact final minute is absent, a one-minute source gap
+    # immediately before a scheduled closure must not leave an open position
+    # exposed across the whole closure/weekend. In that narrowly defined case,
+    # flatten on the preceding observed minute, but only when a later observed
+    # bar proves this is not merely the end of a truncated input chunk.
+    mask = pd.Series(False, index=idx, dtype=bool)
+    close_slots = last_open.index[last_open.to_numpy(dtype=bool)]
+    for close_ts in close_slots:
+        pos = idx.searchsorted(close_ts)
+        if pos < len(idx) and idx[pos] == close_ts:
+            mask.iloc[pos] = True
+            continue
+
+        previous = close_ts - pd.Timedelta(minutes=1)
+        prev_pos = idx.searchsorted(previous)
+        next_pos = idx.searchsorted(close_ts, side="right")
+        if (
+            prev_pos < len(idx)
+            and idx[prev_pos] == previous
+            and next_pos < len(idx)
+            and idx[next_pos] > close_ts + pd.Timedelta(minutes=1)
+        ):
+            mask.iloc[prev_pos] = True
+
+    return mask
 
 
 def is_expected_regular_closure(start_utc: datetime, end_utc: datetime,
@@ -342,7 +392,13 @@ def gap_report(index: pd.DatetimeIndex, review_threshold_minutes: int = 10) -> d
 
 
 def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
-    """Expected regular-session M1 slots over [start_utc, end_utc)."""
+    """Modeled live-product session M1 slots over [start_utc, end_utc).
+
+    The live-product weekly schedule and official US-national-holiday closure
+    fallback apply from the first full session after the 2011-04-08 launch date.
+    Exact provider-calendar breaks supersede the fallback where covered.
+    Call session_model_known_mask() before treating pre-launch slots as verified.
+    """
     start, end = pd.Timestamp(start_utc), pd.Timestamp(end_utc)
     if start.tzinfo is None or end.tzinfo is None:
         raise ValueError("session calendar boundaries must be timezone-aware")
@@ -364,15 +420,68 @@ def session_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -
     provider_coverage = pd.Series(False, index=index)
     for a, b in _PROVIDER_COVERAGE:
         provider_coverage |= (index >= a) & (index < b)
-    holiday_proxy = holiday_mask & (~provider_coverage.to_numpy()) & (minute >= 13 * 60) & (minute < 18 * 60)
-    good_fridays = {_good_friday(y) for y in range(local[0].year - 1, local[-1].year + 2)}
-    good_friday_eves = {d - timedelta(days=1) for d in good_fridays}
-    good_friday_mask = dates.isin(good_fridays) | (dates.isin(good_friday_eves) & (minute >= 18 * 60))
+    holiday_proxy = (
+        holiday_mask & (~provider_coverage.to_numpy())
+        & (minute >= 13 * 60) & (minute < 18 * 60)
+    )
     provider_break_mask = pd.Series(False, index=index)
+    window_start = index[0]
+    window_end = index[-1] + pd.Timedelta(minutes=1)
     minute_end = index + pd.Timedelta(minutes=1)
     for a, b, _reason in EFFECTIVE_BREAKS:
+        if a >= window_end or b <= window_start:
+            continue
         provider_break_mask |= (index < b) & (minute_end > a)
     for a, b, _reason in DOCUMENTED_CLOSURES:
+        if a >= window_end or b <= window_start:
+            continue
         provider_break_mask |= (index < b) & (minute_end > a)
-    is_open &= ~holiday_proxy & ~good_friday_mask & ~provider_break_mask.to_numpy()
+    is_open &= ~holiday_proxy & ~provider_break_mask.to_numpy()
+    return pd.Series(is_open.astype("int8"), index=index)
+
+
+def session_model_known_mask(index: pd.DatetimeIndex) -> pd.Series:
+    """Return whether the live-product session model is documented at each UTC timestamp."""
+    idx = pd.DatetimeIndex(index)
+    if idx.tz is None:
+        raise ValueError("session-model index must be timezone-aware")
+    utc_index = idx.tz_convert("UTC")
+    return pd.Series(utc_index >= GOLD_LIVE_LAUNCH_UTC, index=utc_index, dtype=bool)
+
+
+def regular_hours_open_minute_series(start_utc: pd.Timestamp, end_utc: pd.Timestamp) -> pd.Series:
+    """Regular hours minus Dukascopy's official holiday fallback, but not provider breaks.
+
+    Used to distinguish routine/official holiday closures from dated provider
+    breaks, which still require matching provider evidence. The holiday fallback
+    applies only outside exact provider-calendar coverage.
+    """
+    start, end = pd.Timestamp(start_utc), pd.Timestamp(end_utc)
+    if start.tzinfo is None or end.tzinfo is None:
+        raise ValueError("regular-hours calendar boundaries must be timezone-aware")
+    start, end = start.tz_convert("UTC").floor("min"), end.tz_convert("UTC").ceil("min")
+    if end <= start:
+        return pd.Series(dtype="int8")
+    index = pd.date_range(start, end, freq="1min", inclusive="left")
+    local = index.tz_convert(NEW_YORK)
+    weekday = local.dayofweek
+    minute = local.hour * 60 + local.minute
+    is_open = (
+        (((weekday <= 3) & ((minute < 17 * 60) | (minute >= 18 * 60)))
+         | ((weekday == 4) & (minute < 17 * 60))
+         | ((weekday == 6) & (minute >= 18 * 60)))
+    )
+    holidays = set()
+    for year in range(local[0].year - 1, local[-1].year + 2):
+        holidays.update(us_federal_holidays(year))
+    dates = pd.Index(local.date)
+    holiday_mask = dates.isin(holidays)
+    provider_coverage = pd.Series(False, index=index)
+    for a, b in _PROVIDER_COVERAGE:
+        provider_coverage |= (index >= a) & (index < b)
+    holiday_proxy = (
+        holiday_mask & (~provider_coverage.to_numpy())
+        & (minute >= 13 * 60) & (minute < 18 * 60)
+    )
+    is_open &= ~holiday_proxy
     return pd.Series(is_open.astype("int8"), index=index)

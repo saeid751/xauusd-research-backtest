@@ -1,0 +1,100 @@
+{
+  "report_id": "xauusd_2013-12_overlay_build_integration_v1",
+  "instrument": "XAUUSD",
+  "status": "PASS_FOR_EFFECTIVE_DERIVED_DATA",
+  "run_id": "32b27101-1d82-4a1e-8f72-36fa6caf839a",
+  "notebook_id": "c96718bb220846daa4f3c975ef929ec0",
+  "builder": {
+    "path": "scripts/build_xauusd_timeframes_flat.py",
+    "github_blob_sha": "e1ae8962ff8e90dc74c40c9c99b1ad0c176df605",
+    "python_version": "3.12.16"
+  },
+  "source_subset": {
+    "path": "qa/kaggle_subset_2011_2015",
+    "month": "2013-12",
+    "BID": {
+      "file": "XAUUSD_2013-12_M1_BID.csv",
+      "bytes": 2024539,
+      "sha256": "b297e255ecd97ed1de60afc8e23f71712cbe6c475de7e7199a420668c229b95b",
+      "raw_m1_rows": 36510
+    },
+    "ASK": {
+      "file": "XAUUSD_2013-12_M1_ASK.csv",
+      "bytes": 2028399,
+      "sha256": "714af4c65678a30e849ec2084bdea9a62f8448d59d25e58ce7ffb17455bc337e",
+      "raw_m1_rows": 36510
+    }
+  },
+  "overlay": {
+    "path": "reports/repairs/xauusd_m1_repair_overlay_combined_v1.csv",
+    "sha256": "285a0160d9658f89945c7817a6645111b95dd275aa86271c8665f5f363fe694d",
+    "rows_applied": {
+      "BID": 60,
+      "ASK": 60
+    },
+    "total_rows_applied": 120
+  },
+  "gap_reconciliation": {
+    "raw_missing_expected_open_m1_minutes": {
+      "BID": 60,
+      "ASK": 60,
+      "total_both_sides": 120
+    },
+    "effective_missing_expected_open_m1_minutes": {
+      "BID": 0,
+      "ASK": 0,
+      "total_both_sides": 0
+    },
+    "raw_archive_certified": false,
+    "effective_archive_certified_for_this_month_subset": true,
+    "builder_status": "BLOCKED_UNCLASSIFIED_SOURCE_GAPS",
+    "explanation": "The builder correctly keeps raw archive certification false while the effective derived month is complete after the verified overlay."
+  },
+  "target_timeframe_outputs": {
+    "M5": {
+      "BID": {
+        "bars": 12,
+        "all_complete": true,
+        "sha256": "426522cd8938ad840f6592a49bbeb8ad3bd2f11d893e3d8e6d39e3f03c0a114e",
+        "bytes": 176927
+      },
+      "ASK": {
+        "bars": 12,
+        "all_complete": true,
+        "sha256": "e33f8b4eb939a6d4a1f099768318757faf1e56ed2c698b699c1437ea5bd359ee",
+        "bytes": 172092
+      }
+    },
+    "M15": {
+      "BID": {
+        "bars": 4,
+        "all_complete": true,
+        "sha256": "d70f78124b64915bf423b5acaad7b04015b5d0ad9ba36b6dfb55c2d7d64e381e",
+        "bytes": 68056
+      },
+      "ASK": {
+        "bars": 4,
+        "all_complete": true,
+        "sha256": "9314f0f3199c6764dd47b33787c364e7278860feccbd03c7779e341b62caabe8",
+        "bytes": 66735
+      }
+    },
+    "H1": {
+      "BID": {
+        "bars": 1,
+        "all_complete": true,
+        "sha256": "428fda805885b0af2ebe57639d2a49eb2eed77fed066d7ab316570c485f301f9",
+        "bytes": 24656
+      },
+      "ASK": {
+        "bars": 1,
+        "all_complete": true,
+        "sha256": "a0fa734b514b5006d3ca978ea3ba5f6533a707a3f5800c5b4ba469b4c0747962",
+        "bytes": 24289
+      }
+    }
+  },
+  "output_persistence": "Temporary QA output directory; Parquet files were hashed during the run and not persisted to the project or GitHub.",
+  "raw_archive_modified": false,
+  "conclusion": "The combined overlay is wired into the current builder. For 2013-12, it restores the 60 missing M1 minutes on each side and produces 12 complete M5, 4 complete M15, and 1 complete H1 bar per side."
+}

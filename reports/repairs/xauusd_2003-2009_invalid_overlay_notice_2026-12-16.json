@@ -1,0 +1,9 @@
+{
+  "status": "INVALIDATED_DO_NOT_USE",
+  "file": "unverified_exact_hour_repair_overlay_2026-12-16.csv",
+  "reason": "The probe used the last-present boundary timestamp as the start of the missing interval. The actual missing interval starts one minute later. The CSV rows overlap existing raw M1 timestamps and the builder correctly rejected them.",
+  "affected_rows": 88,
+  "affected_unique_minutes": 44,
+  "raw_files_modified": false,
+  "replacement": "No replacement overlay: exact tick files show no ticks in the actual missing intervals."
+}

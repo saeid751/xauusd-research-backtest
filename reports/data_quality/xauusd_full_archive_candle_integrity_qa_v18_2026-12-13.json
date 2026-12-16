@@ -1,0 +1,361 @@
+{
+  "report_id": "xauusd_full_archive_candle_integrity_qa_v18_2026-12-13",
+  "audit_version": "v18",
+  "kaggle_kernel": {
+    "ref": "kbpl751/xauusd-full-archive-ohlc-spread-qa-2003-2026",
+    "version": "v4"
+  },
+  "source_dataset": "kbpl751/xauusd-historical-archive-20261210",
+  "scope": {
+    "months": 283,
+    "first_month": "2003-05",
+    "last_month": "2026-11",
+    "bid_rows": 10364649,
+    "ask_rows": 10364649,
+    "raw_archive_modified": false
+  },
+  "price_candle_integrity": {
+    "status": "PASS",
+    "timestamp_pair_mismatch_months": 0,
+    "bid_unsorted_or_duplicate_months": 0,
+    "ask_unsorted_or_duplicate_months": 0,
+    "bid_timestamp_off_minute": 0,
+    "ask_timestamp_off_minute": 0,
+    "bid_invalid_numeric_rows": 0,
+    "ask_invalid_numeric_rows": 0,
+    "bid_ohlc_geometry_failures": 0,
+    "ask_ohlc_geometry_failures": 0,
+    "bid_nonpositive_price_rows": 0,
+    "ask_nonpositive_price_rows": 0,
+    "negative_volume_rows_bid": 0,
+    "negative_volume_rows_ask": 0,
+    "negative_spread_open": 0,
+    "negative_spread_high": 0,
+    "negative_spread_low": 0,
+    "negative_spread_close": 0,
+    "zero_spread_open": 0,
+    "zero_spread_high": 0,
+    "zero_spread_low": 0,
+    "zero_spread_close": 0
+  },
+  "volume_semantics": {
+    "status": "UNRESOLVED",
+    "zero_volume_nonflat_rows_bid": 17,
+    "zero_volume_nonflat_rows_ask": 17,
+    "common_window_utc": [
+      "2015-07-20T09:16:00Z",
+      "2015-07-20T09:32:00Z"
+    ],
+    "timestamp_alignment": "PASS",
+    "ohlc_geometry": "PASS",
+    "interpretation": "Price candles are structurally valid; volume=0 is not trusted as true zero trading volume. Raw values were preserved."
+  },
+  "row_classification": {
+    "bid_nonflat_ohlc_rows": 7982737,
+    "ask_nonflat_ohlc_rows": 7983345,
+    "flat_both_sides_rows": 2368840,
+    "nonflat_any_rows": 7995809
+  },
+  "close_spread_all_rows": {
+    "min": 0.001,
+    "median": 0.404,
+    "mean": 0.46437606618420035,
+    "std": 0.3174819967281225,
+    "p95": 0.824,
+    "p99": 1.867,
+    "p999": 4.034,
+    "max": 14.74,
+    "negative": 0,
+    "zero": 0
+  },
+  "close_spread_active_price_rows": {
+    "rows": 7995809,
+    "min": 0.001,
+    "median": 0.374,
+    "mean": 0.4077546352095206,
+    "std": 0.18078536537152826,
+    "p95": 0.66,
+    "p99": 0.91,
+    "p999": 2.057,
+    "max": 14.74,
+    "negative": 0,
+    "zero": 0
+  },
+  "high_spread_observations": [
+    {
+      "timestamp_utc": "2025-11-28T08:55:00Z",
+      "spread": 14.74,
+      "bid_close": 4158.725,
+      "ask_close": 4173.465
+    },
+    {
+      "timestamp_utc": "2025-11-28T08:53:00Z",
+      "spread": 14.69,
+      "bid_close": 4159.605,
+      "ask_close": 4174.295
+    },
+    {
+      "timestamp_utc": "2025-11-28T08:48:00Z",
+      "spread": 14.652,
+      "bid_close": 4155.289,
+      "ask_close": 4169.941
+    },
+    {
+      "timestamp_utc": "2020-03-29T22:02:00Z",
+      "spread": 14.527,
+      "bid_close": 1618.575,
+      "ask_close": 1633.102
+    },
+    {
+      "timestamp_utc": "2020-03-29T22:01:00Z",
+      "spread": 14.527,
+      "bid_close": 1618.575,
+      "ask_close": 1633.102
+    },
+    {
+      "timestamp_utc": "2020-03-24T11:53:00Z",
+      "spread": 14.424,
+      "bid_close": 1592.458,
+      "ask_close": 1606.882
+    },
+    {
+      "timestamp_utc": "2020-03-29T22:03:00Z",
+      "spread": 14.387,
+      "bid_close": 1620.008,
+      "ask_close": 1634.395
+    },
+    {
+      "timestamp_utc": "2025-11-28T08:58:00Z",
+      "spread": 14.29,
+      "bid_close": 4163.555,
+      "ask_close": 4177.845
+    },
+    {
+      "timestamp_utc": "2025-11-28T08:57:00Z",
+      "spread": 14.29,
+      "bid_close": 4163.555,
+      "ask_close": 4177.845
+    },
+    {
+      "timestamp_utc": "2020-03-24T11:40:00Z",
+      "spread": 14.054,
+      "bid_close": 1582.288,
+      "ask_close": 1596.342
+    }
+  ],
+  "high_spread_review": {
+    "status": "FLAGGED_NOT_INVALIDATED",
+    "inspected_windows_utc": [
+      [
+        "2025-11-28T08:30:00Z",
+        "2025-11-28T09:05:00Z"
+      ],
+      [
+        "2020-03-24T08:15:00Z",
+        "2020-03-24T12:20:00Z"
+      ],
+      [
+        "2020-03-29T21:55:00Z",
+        "2020-03-29T22:10:00Z"
+      ]
+    ],
+    "finding": "Inspected rows retain valid OHLC geometry and positive spread. No independent second-source verification has been performed; preserve and account for these wide spreads rather than deleting them."
+  },
+  "calendar": {
+    "status": "PARTIAL",
+    "regression_tests": "PASS",
+    "tests_passed": 32,
+    "tests_failed": 0,
+    "projected_remaining_expected_open_gap_minutes_per_side": 702,
+    "fresh_full_archive_calendar_audit_after_new_overrides": "FINAL_V2_COMPLETE",
+    "unresolved_2012_conflicts": [
+      "Good Friday",
+      "Christmas Eve",
+      "New Year Eve"
+    ],
+    "data_validator_tests_passed": 9,
+    "total_targeted_tests_passed": 41,
+    "observed_closure_conflicts": [
+      {
+        "id": "dukascopy-xauusd-good-friday-2012",
+        "window_utc": [
+          "2012-04-06T00:00:00Z",
+          "2012-04-07T00:00:00Z"
+        ],
+        "source": "https://www.dukascopy.com/swiss/pt/about/ournews/trading-hours-during-easter-2012/",
+        "rows": {
+          "bid": 1258,
+          "ask": 1258
+        },
+        "nonflat_ohlc": {
+          "bid": 582,
+          "ask": 514
+        },
+        "nonzero_volume": {
+          "bid": 589,
+          "ask": 518
+        },
+        "active_window_utc": [
+          "2012-04-06T00:01:00Z",
+          "2012-04-06T20:57:00Z"
+        ],
+        "status": "BLOCKED_CONFLICT"
+      },
+      {
+        "id": "dukascopy-xauusd-christmas-2012",
+        "window_utc": [
+          "2012-12-24T18:30:00Z",
+          "2012-12-25T23:00:00Z"
+        ],
+        "source": "https://www.dukascopy.com/europe/english/about/ournews/holiday-trading-hours-schedule-dbl199690/",
+        "rows": {
+          "bid": 28,
+          "ask": 28
+        },
+        "nonflat_ohlc": {
+          "bid": 20,
+          "ask": 20
+        },
+        "nonzero_volume": {
+          "bid": 28,
+          "ask": 28
+        },
+        "active_window_utc": [
+          "2012-12-24T18:30:00Z",
+          "2012-12-24T18:57:00Z"
+        ],
+        "status": "BLOCKED_CONFLICT"
+      },
+      {
+        "id": "dukascopy-xauusd-new-year-2013",
+        "window_utc": [
+          "2012-12-31T22:00:00Z",
+          "2013-01-01T23:00:00Z"
+        ],
+        "source": "https://www.dukascopy.com/europe/english/about/ournews/holiday-trading-hours-schedule-dbl199690/",
+        "rows": {
+          "bid": 1498,
+          "ask": 1498
+        },
+        "nonflat_ohlc": {
+          "bid": 26,
+          "ask": 26
+        },
+        "nonzero_volume": {
+          "bid": 26,
+          "ask": 26
+        },
+        "active_window_utc": [
+          "2012-12-31T22:00:00Z",
+          "2012-12-31T23:57:00Z"
+        ],
+        "status": "BLOCKED_CONFLICT"
+      }
+    ],
+    "note": "The three 2012 schedule/feed conflicts are observed candles inside official closure windows. The dated closures are encoded for derived research classification, but raw source rows remain immutable and untrusted until provenance is reconciled.",
+    "exact_reclassification_removed_minutes_per_side": 4264,
+    "reclassification_source": "reports/data_quality/xauusd_calendar_gap_reclassification_v18_2026-12-13.json",
+    "baseline_v1": {
+      "source_commit": "11eaf9a548efbc5bdfa729a42b28b787bd8c88c0",
+      "bid_ask_gap_lists_identical": true,
+      "full_archive": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "expected_open_missing_minutes_per_side": 706,
+        "unverified_runs_per_side": 891,
+        "unverified_minutes_per_side": 828561
+      },
+      "dev_2016_2022": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "expected_open_missing_minutes_per_side": 139,
+        "unverified_runs_per_side": 78,
+        "unverified_minutes_per_side": 126799
+      },
+      "validation_2023_2024": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "expected_open_missing_minutes_per_side": 57,
+        "unverified_runs_per_side": 4,
+        "unverified_minutes_per_side": 57
+      },
+      "lockbox_2025_2026": {
+        "verdict": "PASS",
+        "expected_open_missing_minutes_per_side": 0,
+        "unverified_runs_per_side": 0,
+        "unverified_minutes_per_side": 0
+      }
+    },
+    "confirmed_expected_open_missing_minutes_per_side": 702,
+    "final_v2": {
+      "source_commit": "7759a6fee6acd9d1eb2eb9ca18611ce466f2d5d9",
+      "calendar_evidence_sources": 115,
+      "elapsed_seconds": 503.8,
+      "data_gate_status": "BLOCKED",
+      "bid_ask_gap_lists_identical_in_all_windows": true,
+      "full_archive_2003_05_to_2026_11": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs_per_side": 1632,
+        "unverified_runs_per_side": 889,
+        "unverified_minutes_per_side": 826937,
+        "expected_open_missing_minutes_per_side": 702,
+        "expected_open_missing_runs_per_side": 98
+      },
+      "dev_2016_2022": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs_per_side": 371,
+        "unverified_runs_per_side": 78,
+        "unverified_minutes_per_side": 126799,
+        "expected_open_missing_minutes_per_side": 139,
+        "expected_open_missing_runs_per_side": 78
+      },
+      "validation_2023_2024": {
+        "verdict": "NOT_READY_UNVERIFIED_SESSION_OR_GAPS",
+        "gap_runs_per_side": 109,
+        "unverified_runs_per_side": 4,
+        "unverified_minutes_per_side": 57,
+        "expected_open_missing_minutes_per_side": 57,
+        "expected_open_missing_runs_per_side": 4
+      },
+      "lockbox_2025_2026": {
+        "verdict": "PASS",
+        "gap_runs_per_side": 102,
+        "unverified_runs_per_side": 0,
+        "unverified_minutes_per_side": 0,
+        "expected_open_missing_minutes_per_side": 0,
+        "expected_open_missing_runs_per_side": 0
+      },
+      "report_summary_path": "reports/data_quality/xauusd_calendar_evidence_v18_final_summary_2026-12-13.json",
+      "full_report_deepnote_path": "reports/kaggle_v18/xauusd_calendar_evidence_v18.json",
+      "full_report_sha256": "ee21b50398c9926fbc3944ce9e5e609c7f90659811cf21d9bf282c303f89af0f"
+    },
+    "interpretation": "unverified_minutes includes session-regime minutes not classifiable by current evidence; expected_open_missing_minutes is the specific count of absent M1 bars in expected-open minutes."
+  },
+  "backtest": "NOT RUN",
+  "notes": [
+    "This audit separates price OHLC integrity from volume-field semantics.",
+    "No raw source file was changed, overwritten, synthesized, or re-downloaded in full.",
+    "Full data certification remains blocked by volume semantics and unresolved historical calendar coverage/conflicts."
+  ],
+  "derived_research_filter": {
+    "source": "scripts/build_xauusd_timeframes_flat.py::aggregate_month",
+    "behavior": "Applies expected_session_calendar mask to the raw frame before resampling. Rows inside documented closure windows are excluded from derived M5/M15/H1/H4/D1/W1/MN1 bars.",
+    "verified_against_source_commit": "cabbddd435063c974256c1153e611cf7a2bb82a0",
+    "raw_rows_preserved": true,
+    "real_data_smoke_test": {
+      "status": "PASS",
+      "sides": [
+        "BID",
+        "ASK"
+      ],
+      "source_months": [
+        "2012-04",
+        "2012-12",
+        "2013-01"
+      ],
+      "checks": [
+        "No 2012-04-06 D1/M5 bars emitted",
+        "No M5 bars inside 2012-12-31 22:00 to 2013-01-01 00:00 closure",
+        "No M5 bars inside 2013-01-01 00:00 to 23:00 closure"
+      ],
+      "output_marker": "DERIVED_BUILDER_CLOSURE_FILTER_PASS"
+    }
+  }
+}

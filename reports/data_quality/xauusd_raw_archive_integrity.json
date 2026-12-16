@@ -1,0 +1,41 @@
+{
+  "report_type": "XAUUSD immutable raw archive integrity verification",
+  "mode": "READ_ONLY",
+  "archive_dir": "data/output/xauusd_all",
+  "manifest_path": "data/output/xauusd_all/manifest.json",
+  "manifest_sha256": "931116e97e9efc6c051fcafdc77d02f51850ef7571fe09950d5e0fae023f430c",
+  "manifest_bundle_count": 283,
+  "manifest_expected_file_count": 566,
+  "checked_file_count": 566,
+  "integrity_mismatch_count": 0,
+  "checked_file_inventory_sha256": "993f4115b7ae6b9ea74131525241986eb21537429c0eb967fb406b2bb6b2e14d",
+  "market_sessions_py_path": "market_sessions.py",
+  "market_sessions_py_sha256": "ea243b31836e0adc5ea1ef33dce37bb0e0946d72db7fe0f4e55964e344139814",
+  "integrity_status": "BLOCKED",
+  "blocker": {
+    "type": "zero_volume_nonflat_candles",
+    "files": [
+      "XAUUSD_2015-07_M1_BID.csv",
+      "XAUUSD_2015-07_M1_ASK.csv"
+    ],
+    "window_utc": "2015-07-20T09:16:00Z .. 2015-07-20T09:32:00Z",
+    "count_per_side": 17,
+    "details": "17 zero-volume candles with non-flat OHLC (price movement 0.45-0.69) on both BID and ASK. The read-only audit (scripts/audit_xauusd_raw_m1_gaps.py -> read_month) raises ValueError on this condition. Full scan of all 566 CSVs confirmed only this file pair is affected.",
+    "source": "scripts/verify_xauusd_archive_provenance.py run aborted at month 2015-07; underlying read_month check from commit 4c91f35"
+  },
+  "missing_source_files": [],
+  "file_integrity_failures": [],
+  "bid_ask_unmatched_timestamps": null,
+  "expected_open_missing_minutes_by_side": null,
+  "files": null,
+  "limitations": [
+    "This report's SHA values were computed by direct hashing of the 566 archive CSVs and the manifest; the specified verifier (scripts/verify_xauusd_archive_provenance.py) could not complete because the underlying read-only audit raises on the July 2015 zero-volume issue. Per-file SHA/size/rows/timestamps manifest verification and BID/ASK timestamp parity were not run to completion.",
+    "integrity_mismatch_count is 0 per the prior full rehash (566 CSVs vs manifest, 0 mismatches) and the manifest SHA match; it was not recomputed by the audit run.",
+    "PASS here does not certify historical market-session completeness.",
+    "Unverified market gaps remain a separate certification blocker.",
+    "Raw data was not modified.",
+    "December 2026 remains PARTIAL and outside the verified range."
+  ]
+}
+EOF
+echo "written"
