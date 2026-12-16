@@ -54,8 +54,21 @@
     "last_tick_matches_prior_bi5_probe": true,
     "tick_count_matches_prior_bi5_probe": true,
     "raw_archive_files_modified": false,
-    "independent_evtradelabs_m1_comparison": "not used: 54/60 minute bars differ at 0.01 precision, indicating a different feed/rounding; excluded from certification"
+    "independent_evtradelabs_m1_comparison": "not used: 54/60 minute bars differ at 0.01 precision, indicating a different feed/rounding; excluded from certification",
+    "reconstructed_m1_gap_test": {
+      "minutes_per_side": 60,
+      "missing_before": 60,
+      "missing_after": 0,
+      "m5_complete_bars_per_side": 12,
+      "m15_complete_bars_per_side": 4,
+      "h1_complete_bars_per_side": 1,
+      "status": "PASS"
+    }
   },
   "limitation": "The original raw M1 archive remains immutable and still has the 60-minute hole. This file is a validated supplemental overlay; builder integration is a separate required step before derived timeframes/backtests can consume it.",
-  "tick_count_definition": "Sum of tick_count over one side only; the CSV repeats the minute tick_count on both BID and ASK rows, so summing all 120 CSV rows yields 3010."
+  "tick_count_definition": "Sum of tick_count over one side only; the CSV repeats the minute tick_count on both BID and ASK rows, so summing all 120 CSV rows yields 3010.",
+  "target_volume_totals": {
+    "bid": 0.52585,
+    "ask": 0.48359
+  }
 }
