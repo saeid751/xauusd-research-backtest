@@ -90,3 +90,11 @@ These are user-reported issues in Binance's own public-data repository, not a fo
 - Issue #77 records historical kline defects, including a 2020-12-21 BTCUSDT 1h row whose close_time precedes open_time, and other missing/shortened candles: https://github.com/binance/binance-public-data/issues/77
 - Open issue #475 reports that for 398 checked conflicting Spot rows, the daily archive matched the Spot REST API/uiKlines while the monthly archive differed. It identifies 2020-12-21 and 2021-09-29, across BTCUSDT, ETHUSDT, BNBUSDT, ADAUSDT, XRPUSDT, TRXUSDT, XLMUSDT, ZECUSDT, LINKUSDT, DOGEUSDT and SOLUSDT, across several intervals. The issue includes an exact BTCUSDT 1m example at 2020-12-21 13:19 UTC: https://github.com/binance/binance-public-data/issues/475
 - Therefore, the monthly ZIPs are treated as immutable raw inputs, not unquestioned canonical truth. After the bulk monthly download, targeted daily ZIPs and official REST klines will be compared for the two suspect dates and every symbol in scope. Any normalized override will require daily/API agreement and will retain the original monthly row and provenance.
+
+
+### Follow-up from the issue's November 2026 comment
+A second user comment on Binance issue #475 (2026-11-16) says the discrepancy is still present and provides stronger reproducibility evidence:
+- For BTCUSDT 1m on 2020-12-21, the monthly archive has an incomplete 13:19 candle, 50 zero-trade synthetic candles from 13:20–14:09, and a 14:09 row whose close_time precedes open_time. The daily archive and current REST/uiKlines agree on the corrected values.
+- The same comment identifies 2021-04-01, 2021-04-22 and 2021-04-23 daily files in Binance's 2022-08-08 kline update bundle whose corrections were not propagated into monthly files (71 affected BTCUSDT 1m rows).
+- The comment also reports a few stale monthly rows in September 2021.
+- This remains community-reported evidence on an open issue, not a Binance maintainer confirmation. We will independently download only the relevant daily/update files and compare their rows against REST before making normalized overrides.
