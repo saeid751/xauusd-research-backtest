@@ -27,7 +27,8 @@ HEADER_ALIASES = {
 
 def _normalize_header(columns):
     normalized = [str(c).strip().lower().replace(" ", "_") for c in columns]
-    return [HEADER_ALIASES.get(c, c) for c in normalized]
+    normalized = [HEADER_ALIASES.get(c, c) for c in normalized]
+    return normalized
 
 def validate_coinm_frame(frame: pd.DataFrame, expected_day: str | date,
                          require_full_day: bool = True) -> tuple[pd.DataFrame, dict]:
