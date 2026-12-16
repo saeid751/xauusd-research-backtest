@@ -64,5 +64,41 @@
     ]
   },
   "raw_archive_modified": false,
-  "branch": "fix/xauusd-candle-gap-root-cause-2026-12-12"
+  "branch": "fix/xauusd-candle-gap-root-cause-2026-12-12",
+  "build_integration": {
+    "run_id": "32b27101-1d82-4a1e-8f72-36fa6caf839a",
+    "month": "2013-12",
+    "status": "PASS_FOR_EFFECTIVE_DERIVED_DATA",
+    "builder_blob_sha": "e1ae8962ff8e90dc74c40c9c99b1ad0c176df605",
+    "python_version": "3.12.16",
+    "raw_gap_minutes": {
+      "BID": 60,
+      "ASK": 60
+    },
+    "effective_gap_minutes": {
+      "BID": 0,
+      "ASK": 0
+    },
+    "overlay_rows_applied": {
+      "BID": 60,
+      "ASK": 60
+    },
+    "target_complete_bars": {
+      "M5": {
+        "BID": 12,
+        "ASK": 12
+      },
+      "M15": {
+        "BID": 4,
+        "ASK": 4
+      },
+      "H1": {
+        "BID": 1,
+        "ASK": 1
+      }
+    },
+    "raw_archive_certified": false,
+    "effective_month_certified": true,
+    "output_files_temporary_not_persisted": true
+  }
 }
