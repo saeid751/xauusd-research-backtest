@@ -65,3 +65,21 @@ The earlier estimate of approximately 8.21 GB and 1,051 symbol-months does not m
 - Historical USD-M sample: 20/20 files validated, no source anomaly flags.
 - Parser regression tests: 8/8 PASS.
 - Full extraction is running in Deepnote; final manifest and report will supersede these pilot counts.
+
+## Preliminary historical timestamp anomalies observed in source ZIPs
+The first historical Spot sample and the currently running full extraction show that Binance's raw 2017–2018 Spot archives contain non-minute-aligned open times and occasional close-time deltas that differ from the nominal 59,999 ms. Examples:
+- BTCUSDT 2017-12: 20,401 non-minute-aligned rows; 3 close-time interval violations; 20,477 exact minute-grid points absent.
+- BTCUSDT 2018-02: 1,201 non-minute-aligned rows; 3 close-time interval violations; 3,260 exact minute-grid points absent.
+- ETHUSDT 2017-12: 20,401 non-minute-aligned rows; 3 close-time interval violations.
+- ETHUSDT 2018-01: 1 close-time interval violation.
+- ETHUSDT 2018-02: 1,201 non-minute-aligned rows; 3 close-time interval violations.
+These are source anomalies, not checksum failures: the affected ZIPs pass the official sidecar SHA-256, ZIP CRC, ordering, uniqueness, OHLC, and volume checks. Raw timestamps are retained unchanged; no flooring, snapping, deletion, or synthetic candles are applied. The exact-grid missing count is inflated by off-grid rows and must not be interpreted as a pure no-trade gap count.
+
+The official Binance public-data README confirms that Spot klines are sourced from the Spot Klines API and that Spot timestamps switch to microseconds from 2025-01-01; it also documents archive checksum sidecars and historical archive updates. It does not document these specific 2017–2018 timestamp offsets. A third-party repository reports similar off-grid archive periods around the 2017-12-04 and 2018-02-09 maintenance windows; this is corroborative context only, not a substitute for our own source/API comparison.
+
+References:
+- https://github.com/binance/binance-public-data
+- https://github.com/binance/binance-public-data/issues/365
+- https://github.com/candlestack-tech/candlestack/blob/main/docs/data.md
+
+Full extraction remains in progress; the final anomaly inventory must be regenerated from the complete manifest before any correction or backtest normalization decision.
