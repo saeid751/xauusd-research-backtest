@@ -296,7 +296,33 @@ def last_expected_open_minute_mask(index: pd.DatetimeIndex, lookahead_days: int 
     expected_end = idx[-1] + pd.Timedelta(days=int(lookahead_days))
     expected = session_open_minute_series(idx[0], expected_end).astype(bool)
     last_open = expected & ~expected.shift(-1, fill_value=False)
-    return last_open.reindex(idx, fill_value=False).astype(bool)
+
+    # Normally the final expected-open minute is present and can be marked
+    # directly. If that exact final minute is absent, a one-minute source gap
+    # immediately before a scheduled closure must not leave an open position
+    # exposed across the whole closure/weekend. In that narrowly defined case,
+    # flatten on the preceding observed minute, but only when a later observed
+    # bar proves this is not merely the end of a truncated input chunk.
+    mask = pd.Series(False, index=idx, dtype=bool)
+    close_slots = last_open.index[last_open.to_numpy(dtype=bool)]
+    for close_ts in close_slots:
+        pos = idx.searchsorted(close_ts)
+        if pos < len(idx) and idx[pos] == close_ts:
+            mask.iloc[pos] = True
+            continue
+
+        previous = close_ts - pd.Timedelta(minutes=1)
+        prev_pos = idx.searchsorted(previous)
+        next_pos = idx.searchsorted(close_ts, side="right")
+        if (
+            prev_pos < len(idx)
+            and idx[prev_pos] == previous
+            and next_pos < len(idx)
+            and idx[next_pos] > close_ts + pd.Timedelta(minutes=1)
+        ):
+            mask.iloc[prev_pos] = True
+
+    return mask
 
 
 def is_expected_regular_closure(start_utc: datetime, end_utc: datetime,
