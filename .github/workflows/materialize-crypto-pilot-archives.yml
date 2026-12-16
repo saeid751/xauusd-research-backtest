@@ -1,0 +1,66 @@
+name: Materialize verified crypto pilot ZIPs
+
+on:
+  push:
+    branches:
+      - research/crypto-backtest-engine-qa
+    paths:
+      - 'data/crypto/binance/**/*.zip.b64'
+      - 'data/crypto/binance/MANIFEST_2026-12-16.json'
+      - '.github/workflows/materialize-crypto-pilot-archives.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the research branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Decode and verify the original ZIP archives
+        shell: bash
+        run: |
+          python - <<'PY'
+          import base64, hashlib, json
+          from pathlib import Path
+
+          manifest_path = Path("data/crypto/binance/MANIFEST_2026-12-16.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          total = 0
+          for item in manifest["files"]:
+              target = Path(item["github_path"])
+              bridge = Path(str(target) + ".b64")
+              encoded = bridge.read_text(encoding="ascii").strip()
+              raw = base64.b64decode(encoded, validate=True)
+              digest = hashlib.sha256(raw).hexdigest()
+              if len(raw) != item["bytes"] or digest != item["sha256"]:
+                  raise SystemExit(f"Integrity failure: {bridge}")
+              if target.exists() and target.read_bytes() != raw:
+                  raise SystemExit(f"Refusing to overwrite differing archive: {target}")
+              if not target.exists():
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(raw)
+              total += len(raw)
+              print(f"PASS {target} bytes={len(raw)} sha256={digest}")
+          if len(manifest["files"]) != 5 or total != manifest["total_bytes"]:
+              raise SystemExit("Manifest count/total mismatch")
+          print(f"ARCHIVE_MATERIALIZATION_PASS files=5 bytes={total}")
+          PY
+
+      - name: Commit verified binary archives to this branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- data/crypto/binance
+          if git diff --cached --quiet; then
+            echo "No binary archive changes required."
+          else
+            git commit -m "data(crypto): materialize five verified pilot ZIP archives"
+            git push origin "HEAD:research/crypto-backtest-engine-qa"
+          fi
