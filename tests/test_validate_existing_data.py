@@ -146,6 +146,45 @@ class ExactBidAskCertificationTests(unittest.TestCase):
             self.assertEqual(stats["files"][0]["timestamps_outside_filename_window"], 1)
             self.assertTrue(any("timestamps_outside_filename_window" in item for item in stats["errors"]))
 
+
+    def test_load_side_rejects_noncanonical_filename(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            side_dir = root / "bid"
+            side_dir.mkdir()
+            path = side_dir / "unexpected-name.csv"
+            stamps = pd.date_range("2025-01-06T00:00:00Z", periods=2, freq="min")
+            pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [2600.0, 2600.0], "high": [2600.0, 2600.0],
+                "low": [2600.0, 2600.0], "close": [2600.0, 2600.0],
+                "volume": [1.0, 1.0],
+            }).to_csv(path, index=False)
+            with patch.object(module, "RAW", root):
+                _frame, stats = module.load_side("bid")
+            self.assertEqual(stats["files"][0]["status"], "ERROR")
+            self.assertIn("non-canonical BID M1 filename", stats["files"][0]["error"])
+            self.assertEqual(len(stats["errors"]), 1)
+
+    def test_load_side_rejects_reversed_filename_window(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            side_dir = root / "ask"
+            side_dir.mkdir()
+            path = side_dir / "xauusd-m1-ask-2025-02-01-2025-01-01.csv"
+            stamps = pd.date_range("2025-01-06T00:00:00Z", periods=2, freq="min")
+            pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [2600.0, 2600.0], "high": [2600.0, 2600.0],
+                "low": [2600.0, 2600.0], "close": [2600.0, 2600.0],
+                "volume": [1.0, 1.0],
+            }).to_csv(path, index=False)
+            with patch.object(module, "RAW", root):
+                _frame, stats = module.load_side("ask")
+            self.assertEqual(stats["files"][0]["status"], "ERROR")
+            self.assertIn("filename window must satisfy from < to", stats["files"][0]["error"])
+            self.assertEqual(len(stats["errors"]), 1)
+
     def test_load_side_reports_zero_volume_nonflat_candles(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
