@@ -63,12 +63,62 @@
       "m15_complete_bars_per_side": 4,
       "h1_complete_bars_per_side": 1,
       "status": "PASS"
-    }
+    },
+    "deepnote_overlay_test": {
+      "run_id": "a2ffff95-6574-46e7-913f-054b0c0d2ab9",
+      "block_id": "91fbf6dde9744dd2b183e23c290607f4",
+      "status": "PASS",
+      "raw_adjacent_bars_per_side": 10,
+      "missing_before": 60,
+      "missing_after": 0,
+      "complete_m5_per_side": 12,
+      "complete_m15_per_side": 4,
+      "complete_h1_per_side": 1
+    },
+    "deepnote_builder_integration": {
+      "run_id": "127c1d09-edf6-47d1-b9a9-02edc628bbd9",
+      "block_id": "68eaa6a9b68647a6947d09da45287b3a",
+      "status": "PASS",
+      "test_source": "synthetic 10 adjacent raw bars plus actual 60-minute overlay",
+      "overlay_rows_applied": 120,
+      "gap_reduction_both_sides": 120,
+      "complete_m5_m15_h1_bars_per_side": [
+        12,
+        4,
+        1
+      ]
+    },
+    "github_actions": {
+      "status": "BLOCKED_RUNNER_UNALLOCATED",
+      "run_ids": [
+        49680350502,
+        49680715108,
+        49680722909
+      ],
+      "runner_id": 0,
+      "steps": 0,
+      "note": "Jobs failed before runner allocation; no steps or downloadable logs were produced."
+    },
+    "full_month_builder_ci_test": "Added in tests/test_repair_overlay.py; awaiting a GitHub Actions runner. Raw source archive remains incomplete outside this repaired hour."
   },
   "limitation": "The original raw M1 archive remains immutable and still has the 60-minute hole. This file is a validated supplemental overlay; builder integration is a separate required step before derived timeframes/backtests can consume it.",
   "tick_count_definition": "Sum of tick_count over one side only; the CSV repeats the minute tick_count on both BID and ASK rows, so summing all 120 CSV rows yields 3010.",
   "target_volume_totals": {
     "bid": 0.52585,
     "ask": 0.48359
+  },
+  "status": "REPAIRED_OVERLAY_VALIDATED",
+  "raw_archive_validation": {
+    "raw_bid_rows": 36597,
+    "raw_ask_rows": 36597,
+    "raw_missing_target_minutes_per_side": 60,
+    "overlay_rows_per_side": 60,
+    "combined_rows_per_side": 36657,
+    "duplicate_overlay_timestamps": 0,
+    "missing_overlay_minutes": 0,
+    "raw_bid_git_blob_sha": "88db53f71fd4a9db4de4f82c3739effd71fac328",
+    "raw_ask_git_blob_sha": "1d04365736000b182a85db5db735a3c760498356",
+    "raw_bid_manifest_sha256": "51bbbb8f91406b4abc467cf00dfa01276b469a049cffc35ee9b036c2aeb5dc8e",
+    "raw_ask_manifest_sha256": "e07070b1bcbaa791ad576c9e860acd302519a7670c5cc391eddbd1c0580a7f61"
   }
 }
