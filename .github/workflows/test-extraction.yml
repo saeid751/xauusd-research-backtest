@@ -68,12 +68,6 @@ jobs:
           PY
       - name: Compile Python sources
         run: python -m compileall -q scripts tests qa market_sessions.py
-      - name: Partition the existing full-history gap inventory by launch regime (read-only)
-        run: |
-          python scripts/classify_xauusd_launch_guard_gaps.py \
-            --input reports/data_quality/xauusd_m1_calendar_evidence.json \
-            --output-json reports/data_quality/xauusd_launch_guard_gap_partition_2026-12-16.json \
-            --output-md reports/data_quality/xauusd_launch_guard_gap_partition_2026-12-16.md
       - name: Run primary regression suite
         shell: bash
         run: |
@@ -101,14 +95,3 @@ jobs:
             qa-unittest.log
           if-no-files-found: warn
           retention-days: 7
-
-      - name: Upload read-only launch-regime gap partition
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: xauusd-launch-regime-gap-partition
-          path: |
-            reports/data_quality/xauusd_launch_guard_gap_partition_2026-12-16.json
-            reports/data_quality/xauusd_launch_guard_gap_partition_2026-12-16.md
-          if-no-files-found: warn
-          retention-days: 30
