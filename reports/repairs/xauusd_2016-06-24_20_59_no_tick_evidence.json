@@ -1,0 +1,28 @@
+{
+  "report_type": "XAUUSD expected-open M1 gap tick evidence",
+  "instrument": "XAUUSD",
+  "start_utc": "2016-06-24T20:59:00Z",
+  "end_exclusive_utc": "2016-06-24T21:00:00Z",
+  "tick_source": {
+    "provider": "Dukascopy",
+    "url": "https://www.dukascopy.com/datafeed/XAUUSD/2016/05/24/20h_ticks.bi5",
+    "http_status": 200,
+    "compressed_bytes": 13000,
+    "sha256": "7b657146356891ea471050934bcefd6120697a63eb8475b23c87b8efdd0512f5",
+    "decompressed_records": 3386,
+    "first_tick_utc": "2016-06-24T20:00:00.139Z",
+    "last_tick_utc": "2016-06-24T20:58:00.071Z",
+    "ticks_in_missing_minute": 0
+  },
+  "classification": "SOURCE_CONFIRMED_NO_TICKS",
+  "reconstructible": false,
+  "raw_archive_modified": false,
+  "candles_inserted": 0,
+  "backtest_impact": {
+    "new_york_local_interval": "2016-06-24 16:59–17:00 EDT",
+    "after_flat_time_et": "16:00",
+    "inside_london_or_ny_am_killzone": false,
+    "eligible_for_strategy_entry": false,
+    "expected_engine_behavior": "keep the gap; do not forward-fill; mark affected bars incomplete and prevent gap-crossing trades"
+  }
+}
