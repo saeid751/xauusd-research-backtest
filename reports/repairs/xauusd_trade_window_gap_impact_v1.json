@@ -133,6 +133,79 @@
       "direct_tick_probe": "Both hourly tick-file requests timed out; no conclusion about tick presence.",
       "same_provider_m1_reference": "Flat OHLC across the 120-minute interval; no volume/tick evidence, therefore not accepted as a repair.",
       "action": "Keep unresolved; do not synthesize or forward-fill."
+    },
+    {
+      "interval_utc": "2012-12-25T23:00:00Z/2012-12-26T00:00:00Z",
+      "classification": "EXPECTED_OPEN_BID_SOURCE_UNAVAILABLE_SECONDARY_REFERENCE_HAS_SPREAD_ANOMALIES",
+      "official_holiday_schedule": "Dukascopy 2012 holiday notice states gold trading resumed at 23:00 GMT on 2012-12-25.",
+      "secondary_reference": {
+        "repository": "kevingtlin/Market-Data-Lab",
+        "rows_per_side": 60,
+        "timestamps_match": true,
+        "bid_unique_ohlc_rows": 59,
+        "ask_unique_ohlc_rows": 58,
+        "nonpositive_spread_ohlc_points": 7,
+        "max_open_high_low_close_spreads": {
+          "open": {
+            "min": 0,
+            "median": 0.565,
+            "max": 0.834
+          },
+          "high": {
+            "min": 0,
+            "median": 0.555,
+            "max": 0.854
+          },
+          "low": {
+            "min": 0,
+            "median": 0.545,
+            "max": 0.839
+          },
+          "close": {
+            "min": 0,
+            "median": 0.545,
+            "max": 0.864
+          }
+        },
+        "decision": "Rejected as repair source because 7 minute OHLC spread points are zero or non-positive; no synthetic fill."
+      },
+      "official_provider_m1": {
+        "ask_url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2012/11/25/ASK_candles_min_1.bi5",
+        "ask_http": 200,
+        "ask_compressed_bytes": 2805,
+        "ask_compressed_sha256": "664ff7a2701e2418b90bada867100e1c38dbd1f5469e479a1bdb90b56583e6f2",
+        "ask_daily_records": 1440,
+        "ask_target_rows": 60,
+        "ask_target_volume_positive": true,
+        "bid_url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2012/11/25/BID_candles_min_1.bi5",
+        "bid_attempts": "ReadTimeout; alternate www host returned HTTP 503; HTTP fallback connection timeout.",
+        "tick_file_attempt": "Connection reset/timeout."
+      },
+      "action": "No BID/ASK overlay created; keep unresolved until authoritative two-sided source and spread validation are available."
+    },
+    {
+      "interval_utc": "2014-08-24T22:00:00Z/2014-08-25T00:00:00Z",
+      "classification": "UNVERIFIED_EXPECTED_OPEN_GAP_SOURCE_UNAVAILABLE",
+      "official_schedule": "Dukascopy summer Sunday reopen is 22:00 GMT; this interval is not a scheduled weekly closure.",
+      "tick_source_attempts": "Both hourly tick-file requests returned HTTP 503.",
+      "same_provider_m1_reference": "120 flat OHLC rows per side; not accepted as proof of no ticks or as a repair.",
+      "action": "Leave unresolved; no forward-fill."
+    },
+    {
+      "interval_utc": "2013-12-25T23:00:00Z/2013-12-26T00:00:00Z",
+      "classification": "REFERENCE_FLAT_TICK_STATUS_UNVERIFIED",
+      "official_holiday_schedule": "Dukascopy holiday notice states gold trading resumed at 23:00 GMT on 2013-12-25.",
+      "same_provider_m1_reference": "60 flat OHLC rows per side.",
+      "tick_source_status": "Not yet verified.",
+      "action": "Do not classify as closure or no-tick until the tick file is checked."
+    },
+    {
+      "interval_utc": "2012-01-01T23:07:00Z/2012-01-02T00:00:00Z",
+      "classification": "REFERENCE_FLAT_TICK_STATUS_UNVERIFIED",
+      "official_holiday_schedule": "Dukascopy New Year notice states gold resumed at 23:00 GMT on 2012-01-01.",
+      "same_provider_m1_reference": "53 flat OHLC rows per side.",
+      "tick_source_status": "Not yet verified.",
+      "action": "Do not classify as closure or no-tick until the tick file is checked."
     }
   ],
   "current_status": {
@@ -144,6 +217,8 @@
   },
   "next_steps": [
     "Re-run the calendar audit with the March 10 overlay applied, without modifying raw files.",
+    "Verify the 2012-12-25 two-sided source; reject the secondary reference until its zero/non-positive spread points are resolved.",
+    "Check 2013-12-25 and 2012-01-01 tick files to distinguish no-tick periods from source loss.",
     "Continue source verification of the 2015-06-30 and 2014-08-24 120-minute gaps; do not use flat reference rows as substitutes.",
     "Proceed with research backtests only through complete M15/H1 bars and gap-free metrics."
   ],
