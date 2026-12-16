@@ -228,8 +228,14 @@ def certification_errors(report: dict, sides: tuple[str, ...], *, require_volume
         if require_volume_integrity and stats.get("zero_volume_nonflat_rows", 0):
             problems.append(f"{side}: zero-volume candles are not flat (volume-dependent mode)")
         gap = stats.get("gap_analysis") or {}
-        if gap.get("unexpected_over_threshold", 0):
-            problems.append(f"{side}: unclassified in-session gaps exceed {gap.get('review_threshold_minutes', 10)} missing minutes")
+        # Every unclassified in-session gap blocks research certification.
+        # The 10-minute threshold is diagnostic prioritization, not acceptance.
+        unclassified_runs = gap.get("unexpected_runs", gap.get("unexpected_over_threshold", 0))
+        if unclassified_runs:
+            problems.append(
+                f"{side}: unclassified in-session gaps remain "
+                f"(runs={unclassified_runs}, missing_minutes={gap.get('unexpected_minutes', 'unknown')})"
+            )
         if report.get("requested_months") and report["missing_months_by_side"].get(side):
             problems.append(f"{side}: requested months without any rows")
     alignment = report.get("bid_ask_alignment")
