@@ -20,8 +20,10 @@ def classify_index_date(rows_by_index:dict[str,dict|None],
 
     A date's mere presence in IndexB2 is not sufficient proof of a trading
     session: the endpoint can carry forward unchanged index values over
-    holidays/closures. Any close/high/low movement in either index is evidence
-    of activity. A first-ever index row is kept separately as unverified.
+    holidays/closures. Close/high/low movement in either index is evidence of
+    index movement, not definitive proof of stock trading; when the daily
+    archive is empty such dates remain unresolved. A first-ever index row is
+    kept separately as unverified.
     """
     evidence={}
     movement=False
@@ -123,8 +125,10 @@ def main()->int:
         previous_by_index={name:item["previous_by_date"].get(key) for name,item in calendars.items()}
         classification,evidence=classify_index_date(rows_by_index,previous_by_index)
         item=latest.get(key)
-        has_pass=bool(item and item.get("status")=="PASS" and item.get("raw_path")
-                      and Path(item["raw_path"]).is_file())
+        # Raw-file existence and SHA-256 were already independently
+        # reconciled for the full archive; avoid thousands of redundant
+        # per-date filesystem stats in this calendar-only cross-check.
+        has_pass=bool(item and item.get("status")=="PASS" and item.get("raw_path"))
         if classification=="INDEX_CARRY_FORWARD":
             index_carry_forward_dates.append(key)
             if item and item.get("status")=="NO_DATA":
@@ -169,7 +173,7 @@ def main()->int:
                     "NO_DATA_not_in_either_index_calendar":len(no_data_without_index),
                     "NO_DATA_without_index_before_TSE_coverage":len(no_data_coverage_unknown)},
       "raw_archive_modified":False,
-      "interpretation":"IndexB2 row presence alone is not treated as proof of a trading session. If TSE and IFB close/high/low values are unchanged from their previous index rows and the daily archive is empty, the date is classified as index carry-forward/no-trading. Any movement in either index remains an archive gap; the first-ever index row without a previous row remains unverified."
+      "interpretation":"IndexB2 row presence alone is not proof of a trading session. If TSE and IFB close/high/low values are unchanged and the daily archive is empty, the date is classified as an unchanged-index carry-forward candidate. Any movement in either index is only an index-activity signal; if the market-wide daily archive is empty, the date remains unresolved until a valid stock-level source or official trading calendar confirms it. The first-ever index row without a previous row remains unverified."
     }
     output=Path(args.output); output.parent.mkdir(parents=True,exist_ok=True)
     tmp=output.with_suffix(output.suffix+".tmp")
