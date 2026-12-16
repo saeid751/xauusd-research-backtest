@@ -36,9 +36,10 @@ An isolated Python reproduction of the updated selection logic passed 5/5 cases,
 ## Test execution status
 
 - Deepnote source and test files were synchronized to the isolated XAUUSD PR23 QA project.
-- A dedicated selected-block test execution was attempted but Deepnote returned `Rate limit exceeded`; the block exists but its test run did not start.
-- GitHub Actions runs `49689536399` and `49689529268` for the new PR head failed before runner allocation; job steps/logs were unavailable (`steps=null`). No CI test step ran.
-- Therefore the repository test module and full suites remain **PENDING EXECUTION**; no full-suite pass is claimed.
+- The complete `qa/tests/test_market_sessions.py` module ran successfully in selected-block Deepnote run `7aa8eeb7-0d70-4d04-9fc3-1fc8815b94e8`: **34 tests passed, 0 failed, 0.367 s**.
+- Exact synchronized source SHA-256: `1e8dd6db9ca2180e7ee8d8ea68371cfee49b3a0d788e40cab6a48fc3a0e9282a`.
+- Exact synchronized test SHA-256: `17397bc9dcb3e13fad62a57ea0379990ed3bbd3f9266d09f08e5efb6cdf442c8`.
+- GitHub Actions runs `49689536399` and `49689529268` failed before runner allocation (`runner_id=0`, empty steps). The Deepnote execution is the actual successful test evidence; GitHub CI remains infrastructure-blocked.
 
 ## Safety and scope
 
