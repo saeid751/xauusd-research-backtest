@@ -567,6 +567,7 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
     )
     # Raw archive certification remains tied to immutable source files. The
     # effective count separately measures coverage after explicitly supplied overlays.
+    prelaunch_session_unverified = months[0] < GOLD_LIVE_LAUNCH_UTC
     manifest["effective_archive_certified"] = (
         not manifest["missing_source_files"] and not manifest["errors"]
         and not prelaunch_session_unverified
@@ -575,7 +576,6 @@ def build(source_dir: Path, start_month: str, end_month_exclusive: str,
     # Partial first/last timeframe bins at archive boundaries are expected and
     # remain excluded by is_complete. Internal expected-open source gaps,
     # missing files, or build errors still block certification.
-    prelaunch_session_unverified = months[0] < GOLD_LIVE_LAUNCH_UTC
     manifest["archive_certified"] = (
         not manifest["missing_source_files"] and not manifest["errors"]
         and not prelaunch_session_unverified
