@@ -134,6 +134,27 @@ class ExactBidAskCertificationTests(unittest.TestCase):
         self.assertEqual(saved["certification"], "BLOCKED")
         self.assertTrue(any("volume-dependent mode" in item for item in saved["certification_blockers"]))
 
+    def test_load_side_rejects_non_finite_ohlc_values(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            side_dir = root / "bid"
+            side_dir.mkdir()
+            path = side_dir / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
+            stamps = pd.date_range("2025-01-06T10:00:00Z", periods=2, freq="min")
+            pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [2600.0, float("inf")],
+                "high": [2600.0, float("inf")],
+                "low": [2600.0, float("inf")],
+                "close": [2600.0, float("inf")],
+                "volume": [1.0, 1.0],
+            }).to_csv(path, index=False)
+            with patch.object(module, "RAW", root):
+                _frame, stats = module.load_side("bid")
+            self.assertEqual(stats["files"][0]["status"], "INVALID_ROWS")
+            self.assertEqual(stats["files"][0]["invalid_ohlc_rows"], 1)
+            self.assertTrue(any("invalid_ohlc_rows" in item for item in stats["errors"]))
+
     def test_load_side_rejects_non_increasing_timestamps_within_a_file(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
