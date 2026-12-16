@@ -9,6 +9,7 @@ import tsetmc_market_archive as module
 from tsetmc_parallel_runner import select_pending_dates
 import tsetmc_archive_integrity_audit as integrity_audit
 import tsetmc_market_calendar as market_calendar
+import tsetmc_build_backtest_ready as backtest_builder
 
 
 def write_verified_raw(root: Path, day: date, rows=None):
@@ -183,7 +184,53 @@ class FastResumeSelectionTests(unittest.TestCase):
         self.assertEqual(select_pending_dates(days, latest), days)
 
 
+class BacktestBuilderGateTests(unittest.TestCase):
+    def test_share_change_gate_accepts_current_report_schema(self):
+        report = {
+            "unique_events_in_source": 8,
+            "unique_events_sampled": 3,
+            "matched_within_1pct": 3,
+            "unmatched": 0,
+            "unverifiable": 0,
+            "match_rate": 1.0,
+        }
+        self.assertTrue(backtest_builder.share_change_gate_passes(report))
+
+    def test_share_change_gate_rejects_no_sampled_events(self):
+        report = {
+            "unique_events_sampled": 0,
+            "matched_within_1pct": 0,
+            "unmatched": 0,
+            "match_rate": None,
+        }
+        self.assertFalse(backtest_builder.share_change_gate_passes(report))
+
+    def test_share_change_gate_rejects_unmatched_events(self):
+        report = {
+            "unique_events_sampled": 3,
+            "matched_within_1pct": 2,
+            "unmatched": 1,
+            "match_rate": 2/3,
+        }
+        self.assertFalse(backtest_builder.share_change_gate_passes(report))
+
+    def test_share_change_gate_rejects_missing_match_rate(self):
+        report = {
+            "unique_events_sampled": 3,
+            "matched_within_1pct": 3,
+            "unmatched": 0,
+            "match_rate": None,
+        }
+        self.assertFalse(backtest_builder.share_change_gate_passes(report))
+
+
 class MarketCalendarClassificationTests(unittest.TestCase):
+    def test_tse_ifb_weekly_closure_is_thursday_and_friday(self):
+        self.assertTrue(market_calendar.is_weekly_market_closure(date(2026, 12, 17)))
+        self.assertTrue(market_calendar.is_weekly_market_closure(date(2026, 12, 18)))
+        self.assertFalse(market_calendar.is_weekly_market_closure(date(2026, 12, 16)))
+        self.assertFalse(market_calendar.is_weekly_market_closure(date(2026, 12, 19)))
+
     @staticmethod
     def row(close, high, low):
         return {
