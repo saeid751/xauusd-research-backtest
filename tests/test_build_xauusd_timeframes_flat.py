@@ -12,6 +12,24 @@ from market_sessions import session_open_minute_series
 
 
 class FlatArchiveTimeframeBuildTests(unittest.TestCase):
+
+    def test_source_inventory_reports_unrecognized_csv_files(self):
+        from scripts.build_xauusd_timeframes_flat import source_inventory
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "XAUUSD_2025-03_M1_BID.csv").write_text("timestamp,open,high,low,close,volume\\n")
+            (root / "XAUUSD_2025-03_M1_ASK.csv").write_text("timestamp,open,high,low,close,volume\\n")
+            (root / "backup.csv").write_text("not,the,archive,format\\n")
+            (root / "notes.txt").write_text("ignored non-data file")
+            found, expected, extras, invalid = source_inventory(
+                root, [pd.Timestamp("2025-03-01T00:00:00Z")]
+            )
+            self.assertEqual(len(found), 2)
+            self.assertEqual(expected, {"2025-03"})
+            self.assertEqual(extras, [])
+            self.assertEqual(invalid, ["backup.csv"])
+
     def test_monthly_build_stitches_weekly_boundary_and_marks_missing_bins(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
