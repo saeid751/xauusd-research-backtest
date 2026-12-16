@@ -4,7 +4,7 @@
 - Deepnote project: Crypto Backtest Engine QA
 - Project ID: cab28c95-1beb-4065-801f-2fc61699d856
 - Notebook ID: 6db74427456c4eb09cfabea06602ac35
-- Accepted full regression run: dbc ab078-312e-47d4-a565-51cf875cba63
+- Accepted full regression run: dbcab078-312e-47d4-a565-51cf875cba63
 - Run status: success; completed 2026-12-16T02:02:23.090Z
 - Storage mode: read-only; no network calls, downloads, remote writes, or raw-data changes.
 - Git branch: research/crypto-backtest-engine-qa
