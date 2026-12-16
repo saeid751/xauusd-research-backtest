@@ -1,0 +1,85 @@
+{
+  "artifact_type": "supplemental_repair_overlay",
+  "instrument": "XAUUSD",
+  "interval_utc": {
+    "start_inclusive": "2019-03-10T23:00:00Z",
+    "end_exclusive": "2019-03-11T00:00:00Z"
+  },
+  "file": "xauusd_2019-03-10_23h_m1_bid_ask.csv",
+  "sha256": "cf8ffed10810dbaf5f9d144527b588f96e1ea2bdfc409b961944bdac84086a5b",
+  "bytes": 7837,
+  "rows_total": 120,
+  "rows_per_side": {
+    "BID": 60,
+    "ASK": 60
+  },
+  "immutable_raw_archive": true,
+  "original_raw_manifest": {
+    "BID": {
+      "file": "XAUUSD_2019-03_M1_BID.csv",
+      "sha256": "51bbbb8f91406b4abc467cf00dfa01276b469a049cffc35ee9b036c2aeb5dc8e",
+      "bytes": 2069879,
+      "rows": 36597
+    },
+    "ASK": {
+      "file": "XAUUSD_2019-03_M1_ASK.csv",
+      "sha256": "e07070b1bcbaa791ad576c9e860acd302519a7670c5cc391eddbd1c0580a7f61",
+      "bytes": 2070549,
+      "rows": 36597
+    }
+  },
+  "tick_source": {
+    "provider": "Dukascopy",
+    "request_path": "/datafeed/XAUUSD/2019/02/10/23h_ticks.bi5",
+    "prior_http_status": 200,
+    "compressed_bytes": 6314,
+    "decompressed_bytes": 30100,
+    "record_size_bytes": 20,
+    "tick_records": 1505,
+    "first_tick_utc": "2019-03-10T23:00:00.115Z",
+    "last_tick_utc": "2019-03-10T23:59:59.645Z",
+    "payload_sha256": null,
+    "payload_retained": false,
+    "note": "Original successful payload was not retained or hashed. A later re-fetch returned HTTP 429."
+  },
+  "validation": {
+    "unique_timestamps": true,
+    "minute_aligned": true,
+    "continuous_minutes": true,
+    "ohlc_geometry_valid": true,
+    "nonnegative_volume": true,
+    "bid_ask_timestamp_parity": true,
+    "ask_above_bid_for_all_ohlc": true,
+    "tick_count_per_side": 1505,
+    "bid_volume_sum": 0.52585,
+    "ask_volume_sum": 0.48359,
+    "close_spread_min": 0.227,
+    "close_spread_max": 0.37,
+    "same_provider_crosscheck": {
+      "repository": "https://github.com/kevingtlin/Market-Data-Lab",
+      "declared_provider": "Dukascopy",
+      "declared_tool_version": "dukascopy-node@1.46.4",
+      "reference_rows_per_side": 44640,
+      "reference_bid_sha256": "dd742bff0cf9304ae5be5538a847c863134428debd27a49d592b050125871bef",
+      "reference_ask_sha256": "7546318075caec6223ea64f54f92a2d119fd6323b95e5e596e418ff7a98b64e3",
+      "exact_ohlc_matches_per_side": 59,
+      "compared_minutes_per_side": 60,
+      "mismatch_timestamp_utc": "2019-03-10T23:00:00Z",
+      "mismatch_note": "Reference M1 bar is flat at prior close; tick-derived overlay has active OHLC. Cause unresolved; this is same-provider corroboration, not an independent source."
+    }
+  },
+  "integration": {
+    "builder_file": "scripts/build_xauusd_timeframes_flat.py",
+    "builder_option": "--repair-overlay",
+    "raw_archive_certification": "must remain false while raw immutable source files contain the gap",
+    "effective_research_coverage": "separate overlay can fill derived research coverage without modifying raw M1",
+    "actual_raw_archive_readback": false
+  },
+  "status": "PROVISIONAL_SUPPLEMENT_NOT_RAW_REPAIR",
+  "limitations": [
+    "Original BI5 tick payload was not retained; payload hash unavailable.",
+    "Same-provider M1 cross-check matches 59/60 minutes per side; 23:00 UTC mismatch remains unresolved.",
+    "Original raw March 2019 CSV files were unavailable in the current Deepnote runtime for full-month raw integration/read-back.",
+    "No full archive certification or backtest approval is implied."
+  ]
+}
