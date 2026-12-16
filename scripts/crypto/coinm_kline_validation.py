@@ -1,5 +1,7 @@
 """Strict local parser and inverse-PnL primitive for Binance COIN-M klines.
 
+The synthetic full-day QA suite covers headered/headerless ZIPs, integrity, coverage and inverse PnL.
+
 COIN-M volume fields are contract/base-asset quantities, not USD-M quote-volume
 fields. This module preserves those semantics and never guesses contract size.
 """
