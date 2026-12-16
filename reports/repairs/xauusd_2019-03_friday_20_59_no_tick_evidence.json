@@ -1,0 +1,53 @@
+{
+  "report_type": "XAUUSD Friday session-end no-tick evidence",
+  "instrument": "XAUUSD",
+  "windows": [
+    {
+      "date": "2019-03-15",
+      "start_utc": "2019-03-15T20:59:00Z",
+      "end_utc": "2019-03-15T21:00:00Z",
+      "tick_file_sha256": "c77c4d9c8fe74d172c6131736705c420c2cca6564bbc1a812efa85010ccfac82",
+      "compressed_bytes": 5382,
+      "decompressed_bytes": 21820,
+      "tick_records": 1091,
+      "last_tick_utc": "2019-03-15T20:58:00.066Z",
+      "ticks_in_missing_minute": 0
+    },
+    {
+      "date": "2019-03-22",
+      "start_utc": "2019-03-22T20:59:00Z",
+      "end_utc": "2019-03-22T21:00:00Z",
+      "tick_file_sha256": "5057a6f093b6a532e064e547f69ccb8f40a7e60e41bad1789dbe98985b3bc9c5",
+      "compressed_bytes": 4693,
+      "decompressed_bytes": 20120,
+      "tick_records": 1006,
+      "last_tick_utc": "2019-03-22T20:58:00.077Z",
+      "ticks_in_missing_minute": 0
+    },
+    {
+      "date": "2019-03-29",
+      "start_utc": "2019-03-29T20:59:00Z",
+      "end_utc": "2019-03-29T21:00:00Z",
+      "tick_file_sha256": "bb9673ec104bacb0ff98801dc2adee5b7d523efc2e4ecb52df0fc8ab8152da4d",
+      "compressed_bytes": 5222,
+      "decompressed_bytes": 22840,
+      "tick_records": 1142,
+      "last_tick_utc": "2019-03-29T20:58:00.078Z",
+      "ticks_in_missing_minute": 0
+    }
+  ],
+  "classification": "SOURCE_CONFIRMED_NO_TICKS",
+  "reconstructible_from_same_provider_ticks": false,
+  "candles_inserted": 0,
+  "raw_archive_modified": false,
+  "handling": {
+    "research_status": "unobserved_non_tradable_interval",
+    "backtest_behavior": "do not forward-fill; mark affected MTF bars incomplete and exclude them from signal/trade evaluation",
+    "archive_certification": "remains false while these raw expected-open minutes are absent"
+  },
+  "notes": [
+    "All three BI5 files returned HTTP 200 from the www.dukascopy.com datafeed host.",
+    "Each file's last tick occurs at the start of minute 20:58; no tick exists in minute 20:59.",
+    "These are Friday session-end boundary minutes. No closure override has been added; they remain source-confirmed no-tick gaps."
+  ]
+}
