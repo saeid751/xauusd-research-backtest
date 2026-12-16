@@ -136,6 +136,23 @@ class GoldSessionCalendarTests(unittest.TestCase):
         mask = last_expected_open_minute_mask(index)
         self.assertEqual(mask.tolist(), [False, True, False])
 
+    def test_last_expected_open_minute_mask_flattens_before_missing_friday_close_minute(self):
+        # The 20:59 UTC final expected minute is absent on these Fridays.
+        # Flatten at the immediately preceding observed bar, not next Sunday.
+        index = pd.DatetimeIndex([
+            "2019-03-15T20:58:00Z",
+            "2019-03-17T22:00:00Z",
+        ])
+        mask = last_expected_open_minute_mask(index)
+        self.assertEqual(mask.tolist(), [True, False])
+
+    def test_last_expected_open_minute_mask_does_not_infer_close_at_truncated_chunk_end(self):
+        # With no later observed bar, the final row may simply be a truncated
+        # input boundary; do not mistake it for a confirmed session close.
+        index = pd.DatetimeIndex(["2019-03-15T20:58:00Z"])
+        mask = last_expected_open_minute_mask(index)
+        self.assertEqual(mask.tolist(), [False])
+
     def test_official_2017_thanksgiving_early_close_is_excluded(self):
         expected = session_open_minute_series(
             pd.Timestamp("2017-11-24T18:45:00Z"),
