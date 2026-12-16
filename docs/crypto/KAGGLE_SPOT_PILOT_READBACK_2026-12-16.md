@@ -19,10 +19,10 @@
 
 - Two existing USD-M Futures pilot ZIPs are present in the Crypto Deepnote QA project but were not included in this Spot-only Kaggle pilot.
 - No complete historical archive has been extracted.
-- A dedicated COIN-M validator and inverse-contract P&L primitive are now implemented in the research branch, with 10 unit tests defined. Those tests have been copied into the isolated Deepnote QA project but have not yet been executed there because run creation returned `Rate limit exceeded`; no real COIN-M archive has been downloaded or validated.
+- A dedicated COIN-M validator and inverse-contract P&L primitive are implemented and integrated into the daily extraction route. The separate schema preserves contract/base-asset volumes. Synthetic parser and extraction integration tests pass; no real COIN-M archive has yet been downloaded or validated.
 - Raw pilot ZIPs remain outside GitHub; the research branch contains code, tests, and reports only.
 - The research/backtest engine is an engineering smoke-test baseline only; no profitability or out-of-sample claim is supported.
-- The Spot/USD-M engine smoke test now passes 6/6 unit tests. A combined rerun including the dedicated COIN-M suite was blocked by Deepnote run-creation rate limiting; no existing project was stopped.
+- The Spot/USD-M engine smoke test passed 6/6 tests. The complete combined regression suite, including COIN-M parser, inverse PnL and mocked extraction integration, passed 28/28 tests.
 
 ## Evidence locations
 
