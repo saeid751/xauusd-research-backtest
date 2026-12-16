@@ -75,8 +75,8 @@ class BinanceKlineValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsupported Binance market"):
             source_path("futures", "BTCUSDT", date(2024, 12, 31))
 
-    def test_coin_m_parser_is_blocked_until_its_distinct_schema_is_implemented(self):
-        with self.assertRaisesRegex(NotImplementedError, "COIN-M requires its own field schema"):
+    def test_spot_usdm_parser_refuses_coinm_schema(self):
+        with self.assertRaisesRegex(NotImplementedError, "COIN-M uses a distinct field schema"):
             validate_kline_frame(self.valid_frame(), "cm_futures", date(2024, 12, 31), "coinm.zip")
 
 
