@@ -75,6 +75,7 @@ def month_starts(start: str | None = None, end_exclusive: str | None = None):
 def source_inventory(source_dir: Path, months: list[pd.Timestamp]):
     found = {}
     invalid_csvs = []
+    expected = {ts.strftime("%Y-%m") for ts in months}
     for path in source_dir.iterdir():
         if not path.is_file():
             continue
@@ -85,7 +86,6 @@ def source_inventory(source_dir: Path, months: list[pd.Timestamp]):
             continue
         month, side = m.groups()
         key = (month, side)
-        expected = {ts.strftime("%Y-%m") for ts in months}
         # Duplicate files outside this build window are irrelevant archive
         # extras; they must not abort a scoped build. Expected-month ambiguity
         # remains a hard error because selecting either file would be unsafe.
