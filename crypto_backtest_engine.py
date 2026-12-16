@@ -41,8 +41,8 @@ def sha256_file(path: str | Path) -> str:
 
 
 def load_binance_zip(path: str | Path, market: str, expected_day: str | None = None) -> pd.DataFrame:
-    """Load and strictly validate one Binance daily 1m ZIP without network access."""
-    if market not in {"spot", "um_futures"}:
+    """Load and strictly validate one Binance daily 1m ZIP for Spot, USD-M or COIN-M."""
+    if market not in {"spot", "um_futures", "cm_futures"}:
         raise ValueError(f"Unsupported market for this engine: {market}")
     path = Path(path)
     with zipfile.ZipFile(path) as zf:
