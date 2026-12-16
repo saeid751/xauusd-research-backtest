@@ -42,9 +42,27 @@ def sha256_file(path: str | Path) -> str:
 
 def load_binance_zip(path: str | Path, market: str, expected_day: str | None = None) -> pd.DataFrame:
     """Load and strictly validate one Binance daily 1m ZIP without network access."""
-    if market not in {"spot", "um_futures"}:
+    if market not in {"spot", "um_futures", "cm_futures"}:
         raise ValueError(f"Unsupported market for this engine: {market}")
     path = Path(path)
+    if market == "cm_futures":
+        if expected_day is None:
+            match = re.search(r"-(\d{4}-\d{2}-\d{2})\.zip$", path.name)
+            if not match:
+                raise ValueError(f"Cannot infer UTC day from filename: {path.name}")
+            expected_day = match.group(1)
+        from scripts.crypto.coinm_kline_validation import load_coinm_zip
+        coinm_frame, coinm_info = load_coinm_zip(path, expected_day)
+        coinm_frame = coinm_frame.drop(columns=["open_time", "close_time", "ignore"])
+        coinm_frame.attrs.update({
+            "market": "cm_futures",
+            "timestamp_unit": "ms",
+            "source_file": path.name,
+            "source_sha256": sha256_file(path),
+            "coinm_info": coinm_info,
+        })
+        return coinm_frame
+
     with zipfile.ZipFile(path) as zf:
         if zf.testzip() is not None:
             raise ValueError(f"ZIP CRC failure: {path}")
@@ -122,7 +140,9 @@ def load_binance_zip(path: str | Path, market: str, expected_day: str | None = N
 
 
 def resample_ohlcv(frame: pd.DataFrame, rule: str) -> pd.DataFrame:
-    """Aggregate 1m candles into left-labeled UTC OHLCV bars."""
+    """Aggregate Spot/USD-M 1m candles into left-labeled UTC OHLCV bars."""
+    if frame.attrs.get("market") == "cm_futures":
+        raise NotImplementedError("Use resample_coinm_ohlcv; COIN-M volume fields are not quote-volume fields")
     if not isinstance(frame.index, pd.DatetimeIndex) or frame.index.tz is None:
         raise ValueError("Input must have a timezone-aware DatetimeIndex")
     agg = {
@@ -137,6 +157,25 @@ def resample_ohlcv(frame: pd.DataFrame, rule: str) -> pd.DataFrame:
     return out
 
 
+def resample_coinm_ohlcv(frame: pd.DataFrame, rule: str) -> pd.DataFrame:
+    """Resample COIN-M candles without relabeling contracts/base volume as quote volume."""
+    if frame.attrs.get("market") != "cm_futures":
+        raise ValueError("Input must be a frame loaded as market='cm_futures'")
+    if not isinstance(frame.index, pd.DatetimeIndex) or frame.index.tz is None:
+        raise ValueError("Input must have a timezone-aware DatetimeIndex")
+    agg = {
+        "open": "first", "high": "max", "low": "min", "close": "last",
+        "volume_contracts": "sum", "base_asset_volume": "sum",
+        "number_of_trades": "sum",
+        "taker_buy_volume_contracts": "sum",
+        "taker_buy_base_asset_volume": "sum",
+    }
+    out = frame.resample(rule, label="left", closed="left", origin="start_day").agg(agg)
+    out = out.dropna(subset=["open", "high", "low", "close"])
+    out.attrs.update(frame.attrs)
+    return out
+
+
 def ema_crossover_backtest(
     bars: pd.DataFrame,
     fast: int = 9,
@@ -146,6 +185,10 @@ def ema_crossover_backtest(
     allow_short: bool = False,
 ) -> dict:
     """EMA cross, close-confirmed and next-open executed; non-overlapping trades."""
+    if bars.attrs.get("market") == "cm_futures":
+        raise NotImplementedError(
+            "COIN-M requires inverse-contract PnL, contract multiplier and settlement-asset accounting"
+        )
     if fast < 1 or slow <= fast:
         raise ValueError("Require 1 <= fast < slow")
     if fee_bps_per_side < 0 or slippage_bps_per_side < 0:
