@@ -1,0 +1,65 @@
+{
+  "repair_id": "xauusd_2024-10-09_23h_m1_bid_ask",
+  "instrument": "XAUUSD",
+  "interval_start_utc": "2024-10-09T23:06:00Z",
+  "interval_end_exclusive_utc": "2024-10-10T00:00:00Z",
+  "rows_by_side": {
+    "BID": 54,
+    "ASK": 54
+  },
+  "classification": "OFFICIAL_PROVIDER_ZERO_VOLUME_NO_TICK_CANDLES",
+  "official_provider_m1_sources": {
+    "BID": {
+      "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2024/09/09/BID_candles_min_1.bi5",
+      "http": 200,
+      "compressed_bytes": 15324,
+      "compressed_sha256": "8ab435291fb71d5bcc41cf3e274adbe2806029aa1b2307cca3b2c8a765e87f38",
+      "records": 1440,
+      "target_rows": 54,
+      "target_volume_unique": [
+        0
+      ],
+      "target_ohlc_unique": 1,
+      "target_ohlc": {
+        "open": 2608.645,
+        "high": 2608.645,
+        "low": 2608.645,
+        "close": 2608.645,
+        "volume": 0
+      }
+    },
+    "ASK": {
+      "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2024/09/09/ASK_candles_min_1.bi5",
+      "http": 200,
+      "compressed_bytes": 15631,
+      "compressed_sha256": "af5d50d3100d19dc55e34e94c6c5a7e5e8ace9d66b93d4e100ba72b39294de74",
+      "records": 1440,
+      "target_rows": 54,
+      "target_volume_unique": [
+        0
+      ],
+      "target_ohlc_unique": 1,
+      "target_ohlc": {
+        "open": 2609.052,
+        "high": 2609.052,
+        "low": 2609.052,
+        "close": 2609.052,
+        "volume": 0
+      }
+    }
+  },
+  "tick_count_policy": "tick_count=0 inferred from official provider M1 volume=0 for all 54 missing minutes; raw tick payload was not persisted in this overlay run.",
+  "integrity": {
+    "rows": 108,
+    "zero_volume_all_rows": true,
+    "ask_above_bid_all_ohlc": true,
+    "ohlc_geometry_valid": true,
+    "raw_archive_modified": false
+  },
+  "overlay_file": {
+    "name": "xauusd_2024-10-09_23h_m1_bid_ask.csv",
+    "bytes": 9449,
+    "sha256": "PENDING_SHA256"
+  },
+  "research_split": "Validation 2023-01 through 2024-12; interval is outside the 16:00 ET strategy cutoff."
+}
