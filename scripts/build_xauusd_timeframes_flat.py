@@ -85,9 +85,16 @@ def source_inventory(source_dir: Path, months: list[pd.Timestamp]):
             continue
         month, side = m.groups()
         key = (month, side)
-        if key in found:
-            raise ValueError(f"duplicate source file for {key}: {found[key]} and {path}")
-        found[key] = path
+        expected = {ts.strftime("%Y-%m") for ts in months}
+        # Duplicate files outside this build window are irrelevant archive
+        # extras; they must not abort a scoped build. Expected-month ambiguity
+        # remains a hard error because selecting either file would be unsafe.
+        if month in expected:
+            if key in found:
+                raise ValueError(f"duplicate source file for {key}: {found[key]} and {path}")
+            found[key] = path
+        else:
+            found.setdefault(key, path)
     expected = {ts.strftime("%Y-%m") for ts in months}
     extras = sorted({month for month, _side in found} - expected)
     return found, expected, extras, sorted(invalid_csvs)
