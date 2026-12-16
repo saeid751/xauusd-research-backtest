@@ -216,7 +216,8 @@
     "post_overlay_v18_rerun": "NOT_YET_RUN",
     "raw_archive_modified": false,
     "verified_overlay_intervals": 2,
-    "combined_overlay_path": "reports/repairs/xauusd_m1_repair_overlay_combined_v1.csv"
+    "combined_overlay_path": "reports/repairs/xauusd_m1_repair_overlay_combined_v1.csv",
+    "last_month_integration_test": "2013-12 PASS for effective derived data; raw archive remains unchanged and uncertified."
   },
   "next_steps": [
     "Re-run the calendar audit with both verified overlays applied, without modifying raw files.",
@@ -265,7 +266,20 @@
       "overlay_sha256": "f7a71f0102ea34dca37160e48cb6bacaba5381f683acf2632d58a2de5da1579d",
       "combined_overlay_path": "reports/repairs/xauusd_m1_repair_overlay_combined_v1.csv",
       "combined_overlay_sha256": "285a0160d9658f89945c7817a6645111b95dd275aa86271c8665f5f363fe694d",
-      "status": "OVERLAY_CREATED_VALIDATED_RAW_IMMUTABLE"
+      "status": "OVERLAY_CREATED_VALIDATED_RAW_IMMUTABLE",
+      "build_integration": {
+        "run_id": "32b27101-1d82-4a1e-8f72-36fa6caf839a",
+        "raw_missing_m1_minutes_per_side": 60,
+        "effective_missing_m1_minutes_per_side": 0,
+        "overlay_rows_applied_per_side": 60,
+        "complete_bars_per_side": {
+          "M5": 12,
+          "M15": 4,
+          "H1": 1
+        },
+        "raw_archive_certified": false,
+        "effective_month_certified": true
+      }
     }
   ]
 }
