@@ -30,6 +30,35 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
             self.assertEqual(extras, [])
             self.assertEqual(invalid, ["backup.csv"])
 
+    def test_duplicate_source_files_outside_requested_window_do_not_abort_build(self):
+        from scripts.build_xauusd_timeframes_flat import source_inventory
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in (
+                "XAUUSD_2025-03_M1_BID.csv",
+                "XAUUSD_2025-04_M1_BID.csv",
+                "XAUUSD_2025-04_M1_ASK.csv",
+            ):
+                (root / name).write_text("timestamp,open,high,low,close,volume\\n")
+            found, expected, extras, invalid = source_inventory(
+                root, [pd.Timestamp("2025-03-01T00:00:00Z")]
+            )
+            self.assertEqual(set(found), {("2025-03", "BID")})
+            self.assertEqual(expected, {"2025-03"})
+            self.assertEqual(extras, ["2025-04"])
+            self.assertEqual(invalid, [])
+
+    def test_duplicate_source_files_inside_requested_window_remain_blocking(self):
+        from scripts.build_xauusd_timeframes_flat import source_inventory
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "XAUUSD_2025-03_M1_BID.csv").write_text("one")
+            (root / "XAUUSD_2025-03_M1_BID-copy.csv").write_text("two")
+            with self.assertRaisesRegex(ValueError, "duplicate source file"):
+                source_inventory(root, [pd.Timestamp("2025-03-01T00:00:00Z")])
+
     def test_monthly_build_stitches_weekly_boundary_and_marks_missing_bins(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
