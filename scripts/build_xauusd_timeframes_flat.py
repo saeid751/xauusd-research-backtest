@@ -282,7 +282,7 @@ def load_repair_overlay(path: Path | None) -> dict[str, pd.DataFrame]:
     if ts_raw.isna().any():
         raise ValueError("repair overlay contains non-numeric timestamps")
     timestamps = pd.to_datetime(ts_raw, unit="ms", utc=True, errors="coerce")
-    if timestamps.isna().any() or (timestamps != timestamps.floor("min")).any():
+    if timestamps.isna().any() or (timestamps != timestamps.dt.floor("min")).any():
         raise ValueError("repair overlay timestamps must be valid UTC minute boundaries")
     raw["timestamp_utc"] = timestamps
     values = raw[OHLC + ["volume"]].apply(pd.to_numeric, errors="coerce")
