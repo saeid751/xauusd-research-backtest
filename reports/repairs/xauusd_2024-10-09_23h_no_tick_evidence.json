@@ -1,0 +1,73 @@
+{
+  "report_type": "XAUUSD expected-open gap source evidence",
+  "instrument": "XAUUSD",
+  "interval_utc": {
+    "start_inclusive": "2024-10-09T23:06:00Z",
+    "end_exclusive": "2024-10-10T00:00:00Z"
+  },
+  "classification": "SOURCE_CONFIRMED_NO_TICKS_NO_REPAIR",
+  "raw_archive": {
+    "source_dataset": "kbpl751/xauusd-archive-part-42",
+    "files": {
+      "BID": {
+        "file": "XAUUSD_2024-10_M1_BID.csv",
+        "sha256": "1bbff502a3e2b2b2f9b05a952514659eb1ac9e9db0c3da19311a99387168677d",
+        "bytes": 2167468,
+        "rows": 38106,
+        "target_hour_rows": 6
+      },
+      "ASK": {
+        "file": "XAUUSD_2024-10_M1_ASK.csv",
+        "sha256": "b0ff29869ee28a79d99c8eeea4ed3353e0d424ab887911a42bfa048f594bbad6",
+        "bytes": 2167752,
+        "rows": 38106,
+        "target_hour_rows": 6
+      }
+    },
+    "manifest_hashes_verified": true,
+    "raw_archive_modified": false
+  },
+  "tick_source": {
+    "provider": "Dukascopy",
+    "url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2024/09/09/23h_ticks.bi5",
+    "prior_successful_http_status": 200,
+    "compressed_bytes": 614,
+    "decompressed_bytes": 2520,
+    "record_size_bytes": 20,
+    "tick_records": 126,
+    "first_tick_utc": "2024-10-09T23:00:00.135Z",
+    "last_tick_utc": "2024-10-09T23:05:51.001Z",
+    "ticks_in_23_06_to_23_59": 0,
+    "payload_sha256": null,
+    "payload_retained": false,
+    "latest_refetch_attempts": [
+      {
+        "host": "www.dukascopy.com",
+        "status": 503
+      },
+      {
+        "host": "datafeed.dukascopy.com",
+        "status": 503
+      }
+    ]
+  },
+  "source_m1_rows_in_hour": {
+    "expected_open_rows_present_per_side": 6,
+    "missing_expected_open_rows_per_side": 54,
+    "observed_minutes": "23:00–23:05 UTC",
+    "missing_minutes": "23:06–23:59 UTC"
+  },
+  "handling": {
+    "reconstructible_from_same_provider_ticks": false,
+    "insert_synthetic_or_forward_filled_candles": false,
+    "research_status": "unobserved_non_tradable_interval",
+    "required_backtest_behavior": "exclude the interval from signal generation and trade execution; keep affected MTF bars incomplete; do not carry the last quote forward",
+    "archive_certification": "remains false until the project accepts a separately sourced or explicitly excluded no-tick interval under a documented policy"
+  },
+  "limitations": [
+    "The original tick payload was not retained, so its SHA-256 cannot be reported.",
+    "A later re-fetch returned HTTP 503 from both Dukascopy hosts.",
+    "No independent broker feed has been used to replace these minutes.",
+    "No candles were inserted."
+  ]
+}
