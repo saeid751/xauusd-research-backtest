@@ -30,17 +30,16 @@
   },
   "tick_source": {
     "provider": "Dukascopy",
-    "request_path": "/datafeed/XAUUSD/2019/02/10/23h_ticks.bi5",
-    "prior_http_status": 200,
+    "request_url": "https://www.dukascopy.com/datafeed/XAUUSD/2019/02/10/23h_ticks.bi5",
+    "replay_status": "PASS",
+    "compressed_sha256": "066bbfab8d2fb15fb73f4e2d22d6004e83792f759eb5d26c76b239db106cbad3",
     "compressed_bytes": 6314,
     "decompressed_bytes": 30100,
     "record_size_bytes": 20,
     "tick_records": 1505,
     "first_tick_utc": "2019-03-10T23:00:00.115Z",
     "last_tick_utc": "2019-03-10T23:59:59.645Z",
-    "payload_sha256": null,
-    "payload_retained": false,
-    "note": "Original successful payload was not retained or hashed. A later re-fetch returned HTTP 429."
+    "payload_retained": false
   },
   "validation": {
     "unique_timestamps": true,
@@ -65,21 +64,54 @@
       "exact_ohlc_matches_per_side": 59,
       "compared_minutes_per_side": 60,
       "mismatch_timestamp_utc": "2019-03-10T23:00:00Z",
-      "mismatch_note": "Reference M1 bar is flat at prior close; tick-derived overlay has active OHLC. Cause unresolved; this is same-provider corroboration, not an independent source."
+      "mismatch_note": "The external same-provider M1 file differs only at 23:00 UTC, where it is flat at the prior close. The exact Dukascopy raw tick payload contains 38 ticks in that minute and reconstructs the overlay OHLC exactly, so the tick-derived overlay is retained for 23:00; the flat M1 reference row is not substituted."
+    },
+    "tick_replay": {
+      "BID": {
+        "ohlc_exact_minutes": 60,
+        "tick_count_exact_minutes": 60,
+        "total_ticks": 1505,
+        "max_abs_volume_diff": 3.7884805362264906e-10
+      },
+      "ASK": {
+        "ohlc_exact_minutes": 60,
+        "tick_count_exact_minutes": 60,
+        "total_ticks": 1505,
+        "max_abs_volume_diff": 2.5833724048851536e-10
+      },
+      "volume_comparison_tolerance": 0.000001,
+      "conclusion": "All OHLC and tick counts match exactly; volume differences are only float32 representation noise and are below 1e-6."
     }
   },
   "integration": {
     "builder_file": "scripts/build_xauusd_timeframes_flat.py",
+    "builder_source_commit": "f06ffc0fc9b1e30a004297394e4cb5ac714a7be4",
     "builder_option": "--repair-overlay",
-    "raw_archive_certification": "must remain false while raw immutable source files contain the gap",
-    "effective_research_coverage": "separate overlay can fill derived research coverage without modifying raw M1",
-    "actual_raw_archive_readback": false
+    "actual_raw_archive_readback": true,
+    "raw_files_downloaded_from": "kbpl751/xauusd-archive-part-31",
+    "raw_files_manifest_hashes_verified": true,
+    "raw_archive_unchanged": true,
+    "actual_raw_archive_certified": false,
+    "effective_archive_certified": false,
+    "actual_raw_gap_minutes_both_sides": 126,
+    "effective_gap_minutes_both_sides": 6,
+    "target_hour_repaired_minutes_per_side": 60,
+    "target_hour_m5_m15_h1_bid_ask_complete": true,
+    "remaining_expected_open_gaps_per_side": 3,
+    "remaining_gap_timestamps_utc": [
+      "2019-03-15T20:59:00Z",
+      "2019-03-22T20:59:00Z",
+      "2019-03-29T20:59:00Z"
+    ],
+    "integration_run_id": "1a0fbcab-0efe-4542-a7f1-675c3fce55f9",
+    "targeted_tests_run_id": "84c7534f-6315-4d59-bb52-9a9b50111c5f",
+    "temporary_derived_outputs_not_persisted": true
   },
-  "status": "PROVISIONAL_SUPPLEMENT_NOT_RAW_REPAIR",
+  "status": "REPAIRED_IN_DERIVED_DATA_RAW_IMMUTABLE",
   "limitations": [
-    "Original BI5 tick payload was not retained; payload hash unavailable.",
-    "Same-provider M1 cross-check matches 59/60 minutes per side; 23:00 UTC mismatch remains unresolved.",
-    "Original raw March 2019 CSV files were unavailable in the current Deepnote runtime for full-month raw integration/read-back.",
+    "The raw M1 source files remain immutable; the repair is a separate tick-derived overlay used only for derived-data construction.",
+    "Three additional expected-open one-minute gaps remain in this month at 2019-03-15, 2019-03-22 and 2019-03-29 20:59 UTC; both raw and effective archive certification remain false.",
+    "Derived M5/M15/H1 outputs were verified in a temporary build directory and their hashes recorded; the outputs were not persisted to the canonical archive.",
     "No full archive certification or backtest approval is implied."
   ],
   "test_execution": {
@@ -104,5 +136,53 @@
       "H1"
     ],
     "canonical_raw_archive_readback": false
-  }
+  },
+  "original_raw_manifest_readback": {
+    "BID": {
+      "file": "XAUUSD_2019-03_M1_BID.csv",
+      "sha256": "51bbbb8f91406b4abc467cf00dfa01276b469a049cffc35ee9b036c2aeb5dc8e",
+      "bytes": 2069879,
+      "rows": 36597,
+      "target_rows_before": 0
+    },
+    "ASK": {
+      "file": "XAUUSD_2019-03_M1_ASK.csv",
+      "sha256": "e07070b1bcbaa791ad576c9e860acd302519a7670c5cc391eddbd1c0580a7f61",
+      "bytes": 2070549,
+      "rows": 36597,
+      "target_rows_before": 0
+    }
+  },
+  "derived_output_hashes": [
+    {
+      "file": "XAUUSD_2019-03_M5_BID.parquet",
+      "sha256": "462b158aa276c0bbfffd5855d155194b97bda760191944c2ac2411e3e57539c7",
+      "bytes": 170819
+    },
+    {
+      "file": "XAUUSD_2019-03_M15_BID.parquet",
+      "sha256": "ae60acd8a9a29c67f6a54f572933b3fd74f380b5052ae913663ebc7d48e59a88",
+      "bytes": 65116
+    },
+    {
+      "file": "XAUUSD_2019-03_H1_BID.parquet",
+      "sha256": "066c912e2ee56ddd2aad5a5166cfaa44d8d5f62241c3f9058369ec464b4bb379",
+      "bytes": 22786
+    },
+    {
+      "file": "XAUUSD_2019-03_M5_ASK.parquet",
+      "sha256": "aade0118cb0b9b0cb754306d0add2b32f028b12690cc8d51ab230be06ad5a6cb",
+      "bytes": 170663
+    },
+    {
+      "file": "XAUUSD_2019-03_M15_ASK.parquet",
+      "sha256": "843f75ad29dd819ae0b3a1626a5b590acfa76ea087d96d605807d82a7c926511",
+      "bytes": 65001
+    },
+    {
+      "file": "XAUUSD_2019-03_H1_ASK.parquet",
+      "sha256": "31e573680a72a07bc30fb37de3dc25844b63c0f805799a2fa174d0c4e2771037",
+      "bytes": 22788
+    }
+  ]
 }
