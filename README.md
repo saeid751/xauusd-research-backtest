@@ -1,21 +1,17 @@
-# Crypto Backtest Engine QA
+# Crypto raw pilot archive
 
-A local-only engineering harness for Binance daily 1-minute Kline archives.
+This branch is a dedicated binary-data snapshot for the Crypto research project.
 
-## Current scope
-- Reads existing ZIPs only; no network calls or downloads in the engine QA notebook.
-- Parses Spot and USD-M Futures with their common 12-column Kline schema.
-- Parses COIN-M through a separate schema-preserving module; contract quantity and base-asset volume remain distinct.
-- Detects Spot microsecond timestamps from observed values; USD-M and COIN-M use millisecond timestamps.
-- Requires exactly 1,440 unique, ordered, UTC minute bars per daily file.
-- Resamples Spot/USD-M OHLCV and COIN-M volume fields through separate resamplers.
-- COIN-M inverse PnL primitive requires an explicit contract multiplier and reports gross PnL in the base asset.
-- The generic EMA backtest deliberately refuses COIN-M until inverse-contract accounting, costs, funding, and settlement-asset equity are modeled.
+## Contents
+- 5 original Binance Vision daily 1-minute ZIP archives.
+- 3 Spot files: BTCUSDT (2024-12-31, 2025-01-01) and ETHUSDT (2025-01-01).
+- 2 USD-M Futures files: BTCUSDT and ETHUSDT (2025-01-01).
+- Total raw bytes: 329,787.
+- Each file is verified against the SHA-256 recorded in `data/crypto/binance/MANIFEST_2026-12-16.json`.
 
-## Important limits
-This is not a production-grade exchange simulator. Funding, borrow, liquidation, leverage, partial fills, market impact, maker/taker schedules, contract multipliers per symbol, tick/lot sizes and exchange outages are not fully modeled. It must not be used to infer profitability from the 1–2 day pilot. The next research stage requires broad historical coverage, point-in-time symbol universe, delisted instruments, realistic costs, and out-of-sample validation.
+## Scope limit
+This is only the five-file engineering pilot. It is not a complete historical archive and is not sufficient for a profitability backtest.
 
-## Run
-`python -m unittest discover -s tests -v`
-
-The Deepnote project contains separate local-only engine and COIN-M parser QA notebooks.
+## Related implementation
+Parser, QA tests and engine code are stored on branch `research/crypto-backtest-engine-qa`.
+No merge to `main` was performed.
