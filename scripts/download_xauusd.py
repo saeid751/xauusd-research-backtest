@@ -449,7 +449,14 @@ def _file_overlaps_range(path: Path, start: date | None, end: date | None) -> bo
     match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", path.name)
     if not match:
         return True
-    file_start, file_end = date.fromisoformat(match.group(1)), date.fromisoformat(match.group(2))
+    try:
+        file_start, file_end = date.fromisoformat(match.group(1)), date.fromisoformat(match.group(2))
+    except ValueError:
+        # Malformed names must reach read_side() so validation can report them;
+        # never let range filtering crash or silently hide a suspect CSV.
+        return True
+    if file_start >= file_end:
+        return True
     return file_end > start and file_start < end
 
 
