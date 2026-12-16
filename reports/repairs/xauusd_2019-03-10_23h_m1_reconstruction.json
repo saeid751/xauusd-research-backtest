@@ -1,0 +1,60 @@
+{
+  "repair_id": "xauusd-2019-03-10T23:00Z-M1",
+  "instrument": "XAUUSD",
+  "interval_utc": {
+    "start_inclusive": "2019-03-10T23:00:00Z",
+    "end_exclusive": "2019-03-11T00:00:00Z"
+  },
+  "output_file": "data/repairs/xauusd_2019-03-10_23h_m1_bid_ask.csv",
+  "output_git_blob_sha": "ffb16e2b95f07574124472db1551df99d52cec39",
+  "output_rows": 120,
+  "unique_minutes": 60,
+  "rows_per_side": {
+    "BID": 60,
+    "ASK": 60
+  },
+  "tick_count": 3010,
+  "source": {
+    "dataset": "mito0o852/dukascopy-ticks",
+    "dataset_commit": "2c62056f0536a4742dcfdd81a106ec630a47abed",
+    "parquet_path": "data/XAUUSD/2019-02-14_2019-03-15.parquet",
+    "parquet_bytes": 19872144,
+    "parquet_lfs_sha256": "4651cd15593d58bdef85ed1e49445bf7e3cefab9187be7dad0053e1e6b009990",
+    "row_index_start": 1284962374,
+    "row_index_end": 1284963878,
+    "row_count": 1505
+  },
+  "reconstruction": {
+    "method": "UTC minute floor; BID and ASK OHLC from first/max/min/last respective tick prices; volume=sum of bidVolume or askVolume by minute",
+    "first_tick": {
+      "timestamp_ms": 1552258800115,
+      "ask_price": 1296.865,
+      "bid_price": 1296.498,
+      "ask_volume": 0.0001,
+      "bid_volume": 0.00075
+    },
+    "last_tick": {
+      "timestamp_ms": 1552262399645,
+      "ask_price": 1297.525,
+      "bid_price": 1297.215,
+      "ask_volume": 0.0001,
+      "bid_volume": 0.0001
+    },
+    "target_ticks": 1505,
+    "missing_minutes": 0,
+    "first_minute_corrected_with_verified_initial_tick": true
+  },
+  "validation": {
+    "adjacent_archive_minutes": {
+      "before": 5,
+      "after": 5,
+      "bid_ask_ohlcv_exact": true
+    },
+    "first_tick_matches_prior_bi5_probe": true,
+    "last_tick_matches_prior_bi5_probe": true,
+    "tick_count_matches_prior_bi5_probe": true,
+    "raw_archive_files_modified": false,
+    "independent_evtradelabs_m1_comparison": "not used: 54/60 minute bars differ at 0.01 precision, indicating a different feed/rounding; excluded from certification"
+  },
+  "limitation": "The original raw M1 archive remains immutable and still has the 60-minute hole. This file is a validated supplemental overlay; builder integration is a separate required step before derived timeframes/backtests can consume it."
+}
