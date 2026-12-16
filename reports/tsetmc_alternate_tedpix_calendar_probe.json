@@ -1,0 +1,12 @@
+{
+  "code": "32097828820363860",
+  "http_status": 200,
+  "content_type": "application/json; charset=utf-8",
+  "attempts": 1,
+  "rows": 0,
+  "unique_dates": 0,
+  "first_date": null,
+  "last_date": null,
+  "matches_code": true,
+  "interpretation": "Candidate only; use as a calendar only after verifying it is the same main-market index and dates are unique."
+}
