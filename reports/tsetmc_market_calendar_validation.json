@@ -1,0 +1,535 @@
+{
+  "audit": "TSETMC_OFFICIAL_INDEX_CALENDAR_CROSSCHECK",
+  "indexes": {
+    "TSE": {
+      "name": "TSE",
+      "code": "32097828799138957",
+      "rows": 4350,
+      "unique_dates": 4350,
+      "first_date": "20081204",
+      "last_date": "20261215",
+      "source": "existing_immutable_cache",
+      "raw_sha256": "680e811d1a5cab0e560d87946c67874755b8d57f3e3d5bbce9cec1a9b2438bc8",
+      "compressed_sha256": "3122484895e66ef5deca9cbd500eb305ee08bc0bc04fe768e2e67993b6be02ba",
+      "path": "data/reference/tsetmc_index_calendars/tse_32097828799138957.json.gz",
+      "date_count": 4350
+    },
+    "IFB": {
+      "name": "IFB",
+      "code": "43685683301327984",
+      "rows": 4149,
+      "unique_dates": 4149,
+      "first_date": "20090928",
+      "last_date": "20261215",
+      "source": "existing_immutable_cache",
+      "raw_sha256": "76bdee46ec78365d20e12e1dedd2114f2e77dd79fcc1ebc0836d730ddfe073b3",
+      "compressed_sha256": "586ce0a857dc0ed4b816012430817d699596691cfb09bbc44a31aa2d2a5af3f2",
+      "path": "data/reference/tsetmc_index_calendars/ifb_43685683301327984.json.gz",
+      "date_count": 4149
+    }
+  },
+  "calendar_union": {
+    "unique_dates": 4351,
+    "first_date": "20081204",
+    "last_date": "20261215"
+  },
+  "coverage_limits": {
+    "TSE_from": "20081204",
+    "IFB_from": "20090928",
+    "pre_TSE_index_coverage_days": "NOT_VERIFIED_BY_INDEX_API"
+  },
+  "index_date_classification": {
+    "index_movement_dates": 4288,
+    "index_movement_sample": [
+      "20081206",
+      "20081207",
+      "20081208",
+      "20081210",
+      "20081213",
+      "20081214",
+      "20081215",
+      "20081216",
+      "20081220",
+      "20081221",
+      "20081222",
+      "20081223",
+      "20081224",
+      "20081227",
+      "20081228",
+      "20081229",
+      "20081230",
+      "20081231",
+      "20090103",
+      "20090104",
+      "20090105",
+      "20090110",
+      "20090111",
+      "20090112",
+      "20090113",
+      "20090114",
+      "20090117",
+      "20090118",
+      "20090119",
+      "20090120",
+      "20090121",
+      "20090124",
+      "20090125",
+      "20090126",
+      "20090127",
+      "20090128",
+      "20090131",
+      "20090201",
+      "20090202",
+      "20090203",
+      "20090204",
+      "20090207",
+      "20090208",
+      "20090209",
+      "20090211",
+      "20090214",
+      "20090215",
+      "20090217",
+      "20090218",
+      "20090221"
+    ],
+    "index_carry_forward_dates": 57,
+    "index_carry_forward_sample": [
+      "20150719",
+      "20250616",
+      "20250618",
+      "20250621",
+      "20250622",
+      "20250623",
+      "20250624",
+      "20250625",
+      "20260228",
+      "20260303",
+      "20260304",
+      "20260307",
+      "20260308",
+      "20260309",
+      "20260310",
+      "20260314",
+      "20260315",
+      "20260316",
+      "20260317",
+      "20260318",
+      "20260325",
+      "20260328",
+      "20260329",
+      "20260330",
+      "20260331",
+      "20260404",
+      "20260405",
+      "20260406",
+      "20260407",
+      "20260408",
+      "20260411",
+      "20260412",
+      "20260413",
+      "20260415",
+      "20260418",
+      "20260419",
+      "20260420",
+      "20260421",
+      "20260422",
+      "20260425",
+      "20260426",
+      "20260427",
+      "20260428",
+      "20260429",
+      "20260502",
+      "20260503",
+      "20260504",
+      "20260505",
+      "20260506",
+      "20260509"
+    ],
+    "first_index_record_dates": 1,
+    "first_index_record_sample": [
+      "20081204"
+    ]
+  },
+  "crosscheck": {
+    "index_open_dates_missing_daily_archive_PASS": 11,
+    "missing_sample": [
+      {
+        "date": "20081204",
+        "classification": "FIRST_INDEX_RECORD",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "FIRST_RECORD",
+            "changed_fields": []
+          }
+        }
+      },
+      {
+        "date": "20090716",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          }
+        }
+      },
+      {
+        "date": "20090912",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          }
+        }
+      },
+      {
+        "date": "20090920",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          }
+        }
+      },
+      {
+        "date": "20171214",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuClMresIbs",
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          },
+          "IFB": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          }
+        }
+      },
+      {
+        "date": "20180726",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs"
+            ]
+          },
+          "IFB": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          }
+        }
+      },
+      {
+        "date": "20230115",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          },
+          "IFB": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs"
+            ]
+          }
+        }
+      },
+      {
+        "date": "20230327",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuClMresIbs",
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          },
+          "IFB": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuClMresIbs",
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          }
+        }
+      },
+      {
+        "date": "20240807",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          },
+          "IFB": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPhMresIbs"
+            ]
+          }
+        }
+      },
+      {
+        "date": "20250208",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs"
+            ]
+          },
+          "IFB": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          }
+        }
+      },
+      {
+        "date": "20260302",
+        "classification": "INDEX_MOVEMENT",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          },
+          "IFB": {
+            "status": "MOVEMENT",
+            "changed_fields": [
+              "xNivInuPbMresIbs",
+              "xNivInuPhMresIbs"
+            ]
+          }
+        }
+      }
+    ],
+    "index_dates_on_weekly_closure_excluded": 3,
+    "weekly_closure_date_sample": [
+      "20081205",
+      "20171215",
+      "20180727"
+    ],
+    "NO_DATA_dates": 1737,
+    "NO_DATA_on_index_open_dates": 11,
+    "no_data_open_sample": [
+      {
+        "date": "20081204",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "FIRST_INDEX_RECORD"
+      },
+      {
+        "date": "20090716",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      },
+      {
+        "date": "20090912",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      },
+      {
+        "date": "20090920",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      },
+      {
+        "date": "20171214",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      },
+      {
+        "date": "20180726",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      },
+      {
+        "date": "20230115",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      },
+      {
+        "date": "20230327",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      },
+      {
+        "date": "20240807",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      },
+      {
+        "date": "20250208",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      },
+      {
+        "date": "20260302",
+        "row_count": 0,
+        "manifest_status": "NO_DATA",
+        "classification": "INDEX_MOVEMENT"
+      }
+    ],
+    "NO_DATA_on_index_carry_forward_dates": 7,
+    "no_data_carry_forward_sample": [
+      {
+        "date": "20150719",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          },
+          "IFB": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          }
+        }
+      },
+      {
+        "date": "20250616",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          },
+          "IFB": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          }
+        }
+      },
+      {
+        "date": "20250618",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          },
+          "IFB": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          }
+        }
+      },
+      {
+        "date": "20260228",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          },
+          "IFB": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          }
+        }
+      },
+      {
+        "date": "20260303",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          },
+          "IFB": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          }
+        }
+      },
+      {
+        "date": "20260304",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          },
+          "IFB": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          }
+        }
+      },
+      {
+        "date": "20260307",
+        "manifest_status": "NO_DATA",
+        "index_evidence": {
+          "TSE": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          },
+          "IFB": {
+            "status": "UNCHANGED",
+            "changed_fields": []
+          }
+        }
+      }
+    ],
+    "NO_DATA_not_in_either_index_calendar": 1719,
+    "NO_DATA_without_index_before_TSE_coverage": 422
+  },
+  "raw_archive_modified": false,
+  "interpretation": "IndexB2 row presence alone is not proof of a trading session. If TSE and IFB close/high/low values are unchanged and the daily archive is empty, the date is classified as an unchanged-index carry-forward candidate. Any movement in either index is only an index-activity signal; if the market-wide daily archive is empty, the date remains unresolved until a valid stock-level source or official trading calendar confirms it. The first-ever index row without a previous row remains unverified."
+}
