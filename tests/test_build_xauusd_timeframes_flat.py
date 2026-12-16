@@ -35,15 +35,18 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in (
-                "XAUUSD_2025-03_M1_BID.csv",
-                "XAUUSD_2025-04_M1_BID.csv",
-                "XAUUSD_2025-04_M1_ASK.csv",
-            ):
-                (root / name).write_text("timestamp,open,high,low,close,volume\\n")
-            found, expected, extras, invalid = source_inventory(
-                root, [pd.Timestamp("2025-03-01T00:00:00Z")]
-            )
+            extra_a, extra_b = root / "a", root / "b"
+            extra_a.mkdir()
+            extra_b.mkdir()
+            in_range = root / "XAUUSD_2025-03_M1_BID.csv"
+            duplicate_a = extra_a / "XAUUSD_2025-04_M1_BID.csv"
+            duplicate_b = extra_b / "XAUUSD_2025-04_M1_BID.csv"
+            for path in (in_range, duplicate_a, duplicate_b):
+                path.write_text("timestamp,open,high,low,close,volume\\n")
+            with patch.object(Path, "iterdir", return_value=iter([in_range, duplicate_a, duplicate_b])):
+                found, expected, extras, invalid = source_inventory(
+                    root, [pd.Timestamp("2025-03-01T00:00:00Z")]
+                )
             self.assertEqual(set(found), {("2025-03", "BID")})
             self.assertEqual(expected, {"2025-03"})
             self.assertEqual(extras, ["2025-04"])
@@ -54,10 +57,11 @@ class FlatArchiveTimeframeBuildTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "XAUUSD_2025-03_M1_BID.csv").write_text("one")
-            (root / "XAUUSD_2025-03_M1_BID-copy.csv").write_text("two")
-            with self.assertRaisesRegex(ValueError, "duplicate source file"):
-                source_inventory(root, [pd.Timestamp("2025-03-01T00:00:00Z")])
+            source = root / "XAUUSD_2025-03_M1_BID.csv"
+            source.write_text("timestamp,open,high,low,close,volume\\n")
+            with patch.object(Path, "iterdir", return_value=iter([source, source])):
+                with self.assertRaisesRegex(ValueError, "duplicate source file"):
+                    source_inventory(root, [pd.Timestamp("2025-03-01T00:00:00Z")])
 
     def test_monthly_build_stitches_weekly_boundary_and_marks_missing_bins(self):
         with tempfile.TemporaryDirectory() as tmp:
