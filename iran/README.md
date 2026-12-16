@@ -34,7 +34,7 @@ python -m unittest discover -s tests -p test_tsetmc_market_archive.py -v
 - 7,498 candidate dates are terminal: 5,761 PASS and 1,737 NO_DATA.
 - 7,498 raw files (266,665,627 compressed bytes) are present; independent read-back audit is 7,498/7,498 PASS; reconciliation reports zero missing/orphan files.
 - Index-calendar false positives were reduced from 18 to 11 by separating 7 unchanged TSE/IFB carry-forward dates from dates with index movement or first-record uncertainty.
-- The remaining 11 dates are not ready to be treated as complete. Market-wide endpoint re-queries returned NO_DATA; per-instrument cross-check is still pending.
+- The remaining 11 dates are not ready to be treated as complete. Market-wide endpoint re-queries returned NO_DATA; three representative instrument histories contained only zero-trade placeholders or no rows, so no valid OHLC was recovered. Index movement alone is not proof of trading; these dates remain unresolved.
 - Corporate-action validation and final adjusted dataset build have not passed; no strategy backtest has been run.
 
 See `reports/iran-stock-extraction-status-2026-12-16.md` for the detailed evidence and unresolved dates.
