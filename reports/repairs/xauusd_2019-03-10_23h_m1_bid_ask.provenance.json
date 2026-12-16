@@ -105,12 +105,39 @@
     ],
     "integration_run_id": "1a0fbcab-0efe-4542-a7f1-675c3fce55f9",
     "targeted_tests_run_id": "84c7534f-6315-4d59-bb52-9a9b50111c5f",
-    "temporary_derived_outputs_not_persisted": true
+    "temporary_derived_outputs_not_persisted": true,
+    "remaining_gap_classification": "SOURCE_CONFIRMED_NO_TICKS",
+    "remaining_gap_evidence": [
+      {
+        "start_utc": "2019-03-15T20:59:00Z",
+        "end_utc": "2019-03-15T21:00:00Z",
+        "tick_file_sha256": "c77c4d9c8fe74d172c6131736705c420c2cca6564bbc1a812efa85010ccfac82",
+        "tick_records": 1091,
+        "last_tick_utc": "2019-03-15T20:58:00.066Z",
+        "ticks_in_missing_minute": 0
+      },
+      {
+        "start_utc": "2019-03-22T20:59:00Z",
+        "end_utc": "2019-03-22T21:00:00Z",
+        "tick_file_sha256": "5057a6f093b6a532e064e547f69ccb8f40a7e60e41bad1789dbe98985b3bc9c5",
+        "tick_records": 1006,
+        "last_tick_utc": "2019-03-22T20:58:00.077Z",
+        "ticks_in_missing_minute": 0
+      },
+      {
+        "start_utc": "2019-03-29T20:59:00Z",
+        "end_utc": "2019-03-29T21:00:00Z",
+        "tick_file_sha256": "bb9673ec104bacb0ff98801dc2adee5b7d523efc2e4ecb52df0fc8ab8152da4d",
+        "tick_records": 1142,
+        "last_tick_utc": "2019-03-29T20:58:00.078Z",
+        "ticks_in_missing_minute": 0
+      }
+    ]
   },
   "status": "REPAIRED_IN_DERIVED_DATA_RAW_IMMUTABLE",
   "limitations": [
     "The raw M1 source files remain immutable; the repair is a separate tick-derived overlay used only for derived-data construction.",
-    "Three additional expected-open one-minute gaps remain in this month at 2019-03-15, 2019-03-22 and 2019-03-29 20:59 UTC; both raw and effective archive certification remain false.",
+    "Three additional Friday 20:59 UTC minutes per side are now source-confirmed no-tick; they remain unfilled and the month/archive certification remains false.",
     "Derived M5/M15/H1 outputs were verified in a temporary build directory and their hashes recorded; the outputs were not persisted to the canonical archive.",
     "No full archive certification or backtest approval is implied."
   ],
