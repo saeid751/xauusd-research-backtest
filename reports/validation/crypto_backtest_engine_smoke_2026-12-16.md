@@ -10,7 +10,7 @@
 - Git branch: research/crypto-backtest-engine-qa
 
 ## Unit tests
-Six tests are defined; the first execution passed 5/5, and a sixth anti-lookahead timing assertion was then added. Its rerun is pending Deepnote rate-limit clearance:
+Six tests are defined; the first execution passed 5/5, and a sixth anti-lookahead timing assertion was then added. Its rerun is blocked by the Deepnote Team Trial limit of five parallel running projects. No other project was stopped to free capacity.
 1. OHLCV resampling semantics.
 2. Close-confirmed signal with next-bar-open execution.
 3. Costs cannot improve net trade return.
