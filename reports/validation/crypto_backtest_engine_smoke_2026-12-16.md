@@ -31,6 +31,9 @@ Five pre-existing daily ZIPs were read locally. Each passed ZIP CRC, schema norm
 
 Total: 7,200 M1 rows, resampled into 1,440 five-minute bars across four market/symbol groups.
 
+## GitHub raw-data mirror
+All five original binary ZIPs are also stored on the separate private-repository branch `research/crypto-data-archive` (commit `6403e919c4e0e54f59235241c9d40ef96f7467e2`). Its manifest records the same five local SHA-256 values and original byte sizes; the branch tree confirms all five binary blobs and a total of 329,787 bytes. The code branch contains `.zip.b64` transfer-bridge files, while the data branch contains original `.zip` binaries. The two branches are separate and neither is merged to `main`.
+
 ## EMA baseline smoke test
 Parameters: EMA 9/21, signal computed from completed close, execution at next bar open, fee 4 bps per side, slippage 2 bps per side; Spot long-only, USD-M long/short.
 
