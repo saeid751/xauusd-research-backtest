@@ -1,3 +1,4 @@
+import io
 import tempfile
 import unittest
 import zipfile
@@ -14,7 +15,8 @@ DAY = date(2024, 12, 31)
 START_MS = 1735603200000
 
 def valid_frame(rows=1440):
-    opens = [START_MS + n * 60_000 for n in range(rows)]
+    i = range(rows)
+    opens = [START_MS + n * 60_000 for n in i]
     return pd.DataFrame({
         "open_time": opens,
         "open": [50000.0] * rows,
@@ -91,6 +93,7 @@ class CoinMTests(unittest.TestCase):
         self.assertTrue(info["header_present"])
 
     def test_coinm_inverse_pnl_matches_binance_example(self):
+        # 100 contracts * USD 100 face value, BTC price 50,000 -> 55,000.
         pnl = coinm_inverse_pnl_base_asset(50_000, 55_000, 100, 100, +1)
         self.assertAlmostEqual(pnl, 0.01818181818181818, places=12)
 
