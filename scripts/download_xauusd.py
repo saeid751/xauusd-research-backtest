@@ -106,8 +106,11 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
             return False, "empty CSV header"
         if any(not name.strip() for name in header):
             return False, "CSV contains blank column names"
-        if len(header) != len(set(header)):
-            return False, "CSV contains duplicate column names"
+        normalized_header = [name.strip().casefold() for name in header]
+        if len(normalized_header) != len(set(normalized_header)):
+            return False, "CSV contains duplicate column names after whitespace/case normalization"
+        if any(name != name.strip() for name in header):
+            return False, "CSV column names contain leading or trailing whitespace"
         frame = pd.read_csv(path)
         required = {"timestamp", *OHLC, "volume"}
         if frame.empty or not required.issubset(frame.columns):
