@@ -6,6 +6,7 @@ import pandas as pd
 
 from scripts.build_xauusd_timeframes_flat import (
     apply_repair_overlay,
+    build,
     expected_session_calendar,
     load_repair_overlay,
 )
@@ -96,6 +97,36 @@ class RepairOverlayTests(unittest.TestCase):
             pd.Timestamp("2019-04-01T00:00:00Z"),
         )
         self.assertTrue(bool(expected.loc[self.ts]))
+
+
+    def test_committed_overlay_builds_complete_affected_timeframes(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        raw_dir = repo_root / "data" / "output" / "xauusd_all"
+        overlay_path = repo_root / "data" / "repairs" / "xauusd_2019-03-10_23h_m1_bid_ask.csv"
+        if not (raw_dir / "XAUUSD_2019-03_M1_BID.csv").is_file():
+            self.skipTest("committed March 2019 raw archive files are not present")
+        with tempfile.TemporaryDirectory() as temp:
+            result = build(
+                raw_dir, "2019-03", "2019-04", Path(temp),
+                overwrite=False, source_commit="repair-overlay-test",
+                repair_overlay=overlay_path,
+            )
+            self.assertEqual(result["repair_overlay_rows_applied_total"], 120)
+            raw_missing = result["unclassified_expected_open_m1_gap_minutes_total"]
+            effective_missing = result["effective_unclassified_expected_open_m1_gap_minutes_total"]
+            self.assertEqual(raw_missing - effective_missing, 120)
+            self.assertFalse(result["archive_certified"])
+            for side in ("BID", "ASK"):
+                self.assertEqual(
+                    result["months"][0]["sides"][side]["repair_overlay_rows_applied"], 60
+                )
+                for timeframe, expected_count in (("M5", 5), ("M15", 15), ("H1", 60)):
+                    path = Path(temp) / f"XAUUSD_2019-03_{timeframe}_{side}.parquet"
+                    frame = pd.read_parquet(path)
+                    bar = frame.loc[pd.Timestamp("2019-03-10T23:00:00Z")]
+                    self.assertEqual(int(bar["source_m1_count"]), expected_count)
+                    self.assertEqual(int(bar["expected_m1_count"]), expected_count)
+                    self.assertTrue(bool(bar["is_complete"]))
 
 
 if __name__ == "__main__":
