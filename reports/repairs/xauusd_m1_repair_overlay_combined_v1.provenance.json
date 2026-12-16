@@ -1,0 +1,68 @@
+{
+  "report_id": "xauusd_m1_repair_overlay_combined_v1",
+  "instrument": "XAUUSD",
+  "created_date_utc": "2026-12-16",
+  "combined_overlay": {
+    "path": "reports/repairs/xauusd_m1_repair_overlay_combined_v1.csv",
+    "github_blob_sha": "010634b7ac6ef3bcde7980d33c3ca626d9b0f2d7",
+    "sha256": "285a0160d9658f89945c7817a6645111b95dd275aa86271c8665f5f363fe694d",
+    "bytes": 18277,
+    "rows": 240,
+    "timestamps": 120,
+    "rows_by_side": {
+      "BID": 120,
+      "ASK": 120
+    },
+    "validation_run_id": "f140026a-189c-4436-b95c-85d5b613d20c",
+    "validation_status": "PASS",
+    "validation_checks": [
+      "load_repair_overlay accepted both sides",
+      "No duplicate timestamp/side pairs",
+      "Ask above bid for open/high/low/close at every timestamp",
+      "March 2019 tick-derived rows retained positive tick_count and volume",
+      "December 2013 official zero-volume rows retained volume=0 and tick_count=0",
+      "apply_repair_overlay added 60 rows per side for each affected month",
+      "Raw input frames unchanged"
+    ]
+  },
+  "source_overlays": [
+    {
+      "path": "reports/repairs/xauusd_2019-03-10_23h_m1_bid_ask.csv",
+      "sha256": "cf8ffed10810dbaf5f9d144527b588f96e1ea2bdfc409b961944bdac84086a5b",
+      "interval_utc": "2019-03-10T23:00:00Z/2019-03-11T00:00:00Z",
+      "type": "TICK_RECONSTRUCTED",
+      "rows_per_side": 60,
+      "tick_records": 1505,
+      "tick_payload_sha256": "066bbfab8d2fb15fb73f4e2d22d6004e83792f759eb5d26c76b239db106cbad3",
+      "volume_policy": "Actual bid/ask tick volume aggregated into M1."
+    },
+    {
+      "path": "reports/repairs/xauusd_2013-12-25_23h_m1_bid_ask.csv",
+      "sha256": "f7a71f0102ea34dca37160e48cb6bacaba5381f683acf2632d58a2de5da1579d",
+      "interval_utc": "2013-12-25T23:00:00Z/2013-12-26T00:00:00Z",
+      "type": "OFFICIAL_PROVIDER_ZERO_VOLUME_NO_TICK_CANDLES",
+      "rows_per_side": 60,
+      "bid_m1_payload_sha256": "507390c13275b25fc5cbcc92c491673fdd5a6656331102cd14106bdb7b65816b",
+      "ask_m1_payload_sha256": "f3f7f0713561298d13582fd9a08c523cd53f6516450c2fa0cfc4b49b8d91e053",
+      "tick_file_bytes": 0,
+      "volume_policy": "Official Dukascopy daily M1 candles provide zero volume for all 60 minutes; tick file has no payload."
+    }
+  ],
+  "use": {
+    "cli_option": "--repair-overlay",
+    "path": "reports/repairs/xauusd_m1_repair_overlay_combined_v1.csv",
+    "note": "Use this single combined file with scripts/build_xauusd_timeframes_flat.py; raw monthly BID/ASK CSVs remain immutable."
+  },
+  "limitations": {
+    "full_calendar_audit_rerun": "Not yet run with the combined overlay.",
+    "archive_certification": "Still blocked by other unresolved source gaps and session-calendar evidence.",
+    "unverified_gaps_not_included": [
+      "2012-12-25 23:00-23:59 UTC: BID source unavailable and secondary reference has seven zero-spread minutes; not included.",
+      "2014-08-24 22:00-23:59 UTC: direct tick files HTTP 503; flat secondary reference not accepted.",
+      "2015-06-30 22:00-23:59 UTC: direct tick requests timed out; flat secondary reference not accepted.",
+      "2024-10-09 23:06-23:59 UTC: no ticks in retrieved hour; official daily M1 candle files unavailable, so no overlay."
+    ]
+  },
+  "raw_archive_modified": false,
+  "branch": "fix/xauusd-candle-gap-root-cause-2026-12-12"
+}
