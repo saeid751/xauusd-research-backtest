@@ -46,3 +46,9 @@ No main-branch merge was performed.
 
 - After the Crypto QA project's machine restart, the Kaggle CLI package is no longer installed in that environment. The previous installation approval was one-time; no reinstallation was attempted without fresh approval.
 - The two existing USD-M ZIPs are staged locally and now stored in GitHub. To add them to the existing private Kaggle dataset as a new version (preserving prior versions), fresh approval is required to reinstall the official Kaggle CLI package in the Crypto QA project.
+
+## GitHub CI status
+
+- Deepnote full regression suite: 28/28 passed.
+- GitHub Actions `Extraction regression tests` run 1399 failed in both Python 3.11 and 3.12 jobs. The GitHub connector's job-log endpoint returned `404 BlobNotFound`, and the job-step endpoint returned no steps; therefore the remote CI failure's root cause could not be established from available evidence. Do not treat GitHub CI as green.
+- The temporary binary-materialization workflow also failed before creating raw ZIPs and was removed. The raw archives were then stored directly as binary Git objects on `research/crypto-data-archive` and independently verified against the source base64 payloads.
