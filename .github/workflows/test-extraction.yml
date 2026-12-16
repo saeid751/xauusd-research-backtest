@@ -70,9 +70,9 @@ jobs:
         run: python -m compileall -q scripts tests qa market_sessions.py
       - name: Partition the existing full-history gap inventory by launch regime (read-only)
         run: |
-          python scripts/classify_xauusd_launch_guard_gaps.py \\
-            --input reports/data_quality/xauusd_m1_calendar_evidence.json \\
-            --output-json reports/data_quality/xauusd_launch_guard_gap_partition_2026-12-16.json \\
+          python scripts/classify_xauusd_launch_guard_gaps.py \
+            --input reports/data_quality/xauusd_m1_calendar_evidence.json \
+            --output-json reports/data_quality/xauusd_launch_guard_gap_partition_2026-12-16.json \
             --output-md reports/data_quality/xauusd_launch_guard_gap_partition_2026-12-16.md
       - name: Run primary regression suite
         shell: bash
