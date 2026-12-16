@@ -2,7 +2,7 @@
 
 ## Verified
 
-- Existing engine notebook smoke test passed: 6 unit tests.
+- Full regression suite in the current engine QA notebook passed: **28/28 tests**, run `dbcab078-312e-47d4-a565-51cf875cba63`.
 - Existing five local Binance pilot ZIPs passed archive QA: 5/5 files, 1,440 rows each; Spot BTC spans two days, Spot ETH one day, USD-M BTC/ETH one day each.
 - EMA crossover smoke-test pipeline executed on 5-minute bars with close-confirmed / next-open execution and explicit fee/slippage assumptions. This is execution QA only, not a profitability claim.
 - Dedicated COIN-M parser added at `scripts/crypto/coinm_kline_validation.py`.
@@ -33,7 +33,7 @@
 
 - Engine QA project: `Crypto Backtest Engine QA`
 - COIN-M QA notebook: `COIN-M Parser QA`
-- Latest full regression run: `11ebb0cc-7803-4b34-92ed-2f63a3d5fcaf`
+- Latest full regression run: `dbcab078-312e-47d4-a565-51cf875cba63` (current engine QA project). Earlier COIN-M QA notebook run `11ebb0cc-7803-4b34-92ed-2f63a3d5fcaf` is retained as historical evidence.
 - Latest full regression result: 28/28 passed.
 - Kaggle read-back run: `51e41783-fccd-457f-8b6a-3c963c8b6bb3`
 - GitHub code/QA branch: `research/crypto-backtest-engine-qa`
@@ -50,5 +50,5 @@ No main-branch merge was performed.
 ## GitHub CI status
 
 - Deepnote full regression suite: 28/28 passed.
-- GitHub Actions `Extraction regression tests` run 1399 failed in both Python 3.11 and 3.12 jobs. The GitHub connector's job-log endpoint returned `404 BlobNotFound`, and the job-step endpoint returned no steps; therefore the remote CI failure's root cause could not be established from available evidence. Do not treat GitHub CI as green.
+- The latest push triggered both `Crypto engine and parser tests` and `Extraction regression tests`; both failed immediately with `runner_id=0`, no runner name, no steps and no downloadable logs. The remote CI runner issue remains unresolved. Do not treat GitHub CI as green. Deepnote's 28/28 result is the verified execution evidence.
 - The temporary binary-materialization workflow also failed before creating raw ZIPs and was removed. The raw archives were then stored directly as binary Git objects on `research/crypto-data-archive` and independently verified against the source base64 payloads.
