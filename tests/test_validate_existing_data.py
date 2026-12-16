@@ -185,6 +185,43 @@ class ExactBidAskCertificationTests(unittest.TestCase):
             self.assertIn("filename window must satisfy from < to", stats["files"][0]["error"])
             self.assertEqual(len(stats["errors"]), 1)
 
+
+    def test_load_side_rejects_non_monthly_partial_window(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            side_dir = root / "bid"
+            side_dir.mkdir()
+            path = side_dir / "xauusd-m1-bid-2025-01-15-2025-02-01.csv"
+            stamps = pd.date_range("2025-01-15T00:00:00Z", periods=2, freq="min")
+            pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [2600.0, 2600.0], "high": [2600.0, 2600.0],
+                "low": [2600.0, 2600.0], "close": [2600.0, 2600.0],
+                "volume": [1.0, 1.0],
+            }).to_csv(path, index=False)
+            with patch.object(module, "RAW", root):
+                _frame, stats = module.load_side("bid")
+            self.assertEqual(stats["files"][0]["status"], "ERROR")
+            self.assertIn("non-canonical partial-month window", stats["files"][0]["error"])
+
+    def test_load_side_allows_documented_archive_start_partial_month(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            side_dir = root / "ask"
+            side_dir.mkdir()
+            path = side_dir / "xauusd-m1-ask-2003-05-05-2003-06-01.csv"
+            stamps = pd.date_range("2003-05-05T00:01:00Z", periods=2, freq="min")
+            pd.DataFrame({
+                "timestamp": stamps.asi8 // 1_000_000,
+                "open": [400.0, 400.0], "high": [400.0, 400.0],
+                "low": [400.0, 400.0], "close": [400.0, 400.0],
+                "volume": [1.0, 1.0],
+            }).to_csv(path, index=False)
+            with patch.object(module, "RAW", root):
+                frame, stats = module.load_side("ask")
+            self.assertEqual(stats["files"][0]["status"], "OK")
+            self.assertEqual(len(frame), 2)
+
     def test_load_side_reports_zero_volume_nonflat_candles(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
