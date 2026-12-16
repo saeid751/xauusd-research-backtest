@@ -19,3 +19,7 @@ This is not a production-grade exchange simulator. Funding, borrow, liquidation,
 `python -m unittest discover -s tests -v`
 
 The Deepnote project contains separate local-only engine and COIN-M parser QA notebooks.
+
+## Raw pilot data
+
+The five-file binary Binance pilot archive is stored separately on branch `research/crypto-data-archive`. This branch is for code, parser tests and research QA. The raw archive is still only a pilot and is not sufficient for a profitability backtest.
