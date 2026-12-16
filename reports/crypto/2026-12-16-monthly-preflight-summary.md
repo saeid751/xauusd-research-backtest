@@ -1,0 +1,67 @@
+# Binance 12-asset monthly M1 archive preflight — 2026-12-16
+
+## Scope
+- Source: Binance Vision monthly Kline ZIP archives.
+- Symbols: BTCUSDT, ETHUSDT, BNBUSDT, ADAUSDT, XRPUSDT, TRXUSDT, XLMUSDT, ZECUSDT, LINKUSDT, DOGEUSDT, SOLUSDT, HYPEUSDT.
+- Markets: Spot and USD-M Futures only. COIN-M is excluded from this extraction phase.
+- Interval: 1 minute; monthly ZIPs.
+- Metadata-only enumeration; no archive bytes were downloaded during preflight.
+
+## Enumerated source inventory
+
+| Market | ZIP files | Bytes | GiB |
+|---|---:|---:|---:|
+| Spot | 1,101 | 1,874,665,456 | 1.7459 |
+| USD-M | 916 | 1,513,816,346 | 1.4099 |
+| **Combined** | **2,017** | **3,388,481,802** | **3.1558** |
+
+The earlier estimate of approximately 8.21 GB and 1,051 symbol-months does not match this current 12-pair Spot + USD-M inventory. Current enumerated source sizes/counts supersede that estimate for this scope.
+
+## Spot coverage
+
+| Symbol | Months | First | Last | Bytes |
+|---|---:|---|---|---:|
+| BTCUSDT | 112 | 2017-08 | 2026-11 | 239,174,890 |
+| ETHUSDT | 112 | 2017-08 | 2026-11 | 222,940,127 |
+| BNBUSDT | 109 | 2017-11 | 2026-11 | 189,112,871 |
+| ADAUSDT | 104 | 2018-04 | 2026-11 | 171,164,544 |
+| XRPUSDT | 103 | 2018-05 | 2026-11 | 177,953,241 |
+| TRXUSDT | 102 | 2018-06 | 2026-11 | 168,410,688 |
+| XLMUSDT | 103 | 2018-05 | 2026-11 | 148,472,434 |
+| ZECUSDT | 93 | 2019-03 | 2026-11 | 129,426,041 |
+| LINKUSDT | 95 | 2019-01 | 2026-11 | 151,482,931 |
+| DOGEUSDT | 89 | 2019-07 | 2026-11 | 140,825,336 |
+| SOLUSDT | 76 | 2020-08 | 2026-11 | 132,024,072 |
+| HYPEUSDT | 3 | 2026-09 | 2026-11 | 3,678,281 |
+
+## USD-M coverage
+
+| Symbol | Months | First | Last | Bytes |
+|---|---:|---|---|---:|
+| BTCUSDT | 83 | 2020-01 | 2026-11 | 155,495,139 |
+| ETHUSDT | 83 | 2020-01 | 2026-11 | 155,458,882 |
+| BNBUSDT | 82 | 2020-02 | 2026-11 | 134,264,725 |
+| ADAUSDT | 83 | 2020-01 | 2026-11 | 128,583,462 |
+| XRPUSDT | 83 | 2020-01 | 2026-11 | 138,461,863 |
+| TRXUSDT | 83 | 2020-01 | 2026-11 | 125,404,199 |
+| XLMUSDT | 83 | 2020-01 | 2026-11 | 128,982,422 |
+| ZECUSDT | 82 | 2020-02 | 2026-11 | 126,646,257 |
+| LINKUSDT | 83 | 2020-01 | 2026-11 | 137,395,238 |
+| DOGEUSDT | 77 | 2020-07 | 2026-11 | 131,353,006 |
+| SOLUSDT | 75 | 2020-09 | 2026-11 | 118,910,587 |
+| HYPEUSDT | 19 | 2025-05 | 2026-11 | 32,860,566 |
+
+## Extraction and QA design
+- Raw ZIPs are immutable and published with no-clobber semantics.
+- Every file is checked against its official CHECKSUM SHA-256 sidecar and metadata-listed byte count before parsing.
+- ZIP CRC, one-CSV-member expectation, numeric/finite fields, timestamp ordering/uniqueness, OHLC, non-negative volumes/trade counts, close-time deltas, and minute alignment are checked.
+- Spot timestamps are interpreted as milliseconds before 2025-01 and microseconds from 2025-01; USD-M timestamps remain milliseconds.
+- Source timestamps are never rounded or rewritten. Historical off-minute timestamps and close-time anomalies are retained and explicitly flagged.
+- Monthly gaps are counted but not synthesized or forward-filled.
+
+## Pilot evidence
+- Four January 2025 monthly ZIPs (BTC/ETH Spot and USD-M) were downloaded and validated: 4/4 PASS, 8,223,894 bytes, 44,640 rows per file, zero missing minutes/duplicates/invalid OHLC/negative volumes.
+- Historical Spot sample: 20/20 files validated with 5 files carrying source timestamp/close-time anomaly flags; raw timestamps were preserved.
+- Historical USD-M sample: 20/20 files validated, no source anomaly flags.
+- Parser regression tests: 8/8 PASS.
+- Full extraction is running in Deepnote; final manifest and report will supersede these pilot counts.
