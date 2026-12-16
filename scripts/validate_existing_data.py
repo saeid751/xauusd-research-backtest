@@ -254,18 +254,27 @@ def audit(start: date | None = None, end: date | None = None,
         bid_idx, ask_idx = loaded["bid"].index, loaded["ask"].index
         bid_only = bid_idx.difference(ask_idx)
         ask_only = ask_idx.difference(bid_idx)
-        joined = loaded["ask"][["close"]].join(loaded["bid"][["close"]],
-                                               how="inner", lsuffix="_ask", rsuffix="_bid")
-        spread = joined["close_ask"] - joined["close_bid"]
+        quote_fields = ["open", "high", "low", "close"]
+        joined = loaded["ask"][quote_fields].join(
+            loaded["bid"][quote_fields], how="inner", lsuffix="_ask", rsuffix="_bid"
+        )
+        spreads = pd.DataFrame({
+            field: joined[f"{field}_ask"] - joined[f"{field}_bid"]
+            for field in quote_fields
+        }, index=joined.index)
+        negative_by_field = {field: int(spreads[field].lt(0).sum()) for field in quote_fields}
+        negative_any_field = spreads.lt(0).any(axis=1)
+        close_spread = spreads["close"]
         report["bid_ask_alignment"] = {
             "bid_rows": int(len(bid_idx)), "ask_rows": int(len(ask_idx)),
             "matched_timestamps": int(len(joined)),
             "bid_only_timestamps": int(len(bid_only)),
             "ask_only_timestamps": int(len(ask_only)),
             "timestamp_match_ratio": float(len(joined) / max(len(bid_idx.union(ask_idx)), 1)),
-            "negative_spread_rows": int((spread < 0).sum()),
-            "zero_spread_rows": int((spread == 0).sum()),
-            "mean_close_spread": float(spread.mean()) if len(spread) else None,
+            "negative_spread_rows": int(negative_any_field.sum()),
+            "negative_spread_rows_by_field": negative_by_field,
+            "zero_spread_rows": int(close_spread.eq(0).sum()),
+            "mean_close_spread": float(close_spread.mean()) if len(close_spread) else None,
         }
     return report
 
@@ -309,7 +318,7 @@ def certification_errors(report: dict, sides: tuple[str, ...], *, require_volume
                     f"ask_only={alignment['ask_only_timestamps']})"
                 )
             if alignment["negative_spread_rows"]:
-                problems.append("negative Bid/Ask close spreads detected")
+                problems.append("negative Bid/Ask spread detected in one or more OHLC fields")
     return problems
 
 
