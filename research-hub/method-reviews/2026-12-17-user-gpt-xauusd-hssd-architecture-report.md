@@ -2453,14 +2453,16 @@ XAUUSD Fundamental Price Behavior
 
 | پژوهش | کاربرد در پروژه |
 |---|---|
-| Sullivan, Timmermann & White — Data-Snooping, Technical Trading Rule Performance, and the Bootstrap | کنترل انتخاب گزینشی در قواعد معاملاتی |
-| Romano & Wolf — Stepwise Multiple Testing as Formalized Data Snooping | کنترل آزمون‌های متعدد وابسته |
-| Bailey & López de Prado — The Deflated Sharpe Ratio | اصلاح تورم Sharpe و اثر انتخاب بهترین نتیجه |
-| Bailey et al. — The Probability of Backtest Overfitting | محاسبه PBO و CSCV |
-| Cawley & Talbot — On Over-fitting in Model Selection | جلوگیری از بیش‌برازش خود فرایند انتخاب مدل |
-| Gu, Kelly & Xiu — Empirical Asset Pricing via Machine Learning | نقش روابط غیرخطی و تعاملات در کشف الگوهای مالی |
-| Snoek, Larochelle & Adams — Practical Bayesian Optimization | بهینه‌سازی کارآمد با تعداد ارزیابی محدود |
-| MetaQuotes — Testing Trading Strategies on Real Ticks | محدودیت OHLC و اهمیت مدل اجرای معاملات |
+| پژوهش | کاربرد در پروژه | منبع |
+|---|---|---|
+| Sullivan, Timmermann & White — Data-Snooping, Technical Trading Rule Performance, and the Bootstrap | کنترل انتخاب گزینشی در قواعد معاملاتی | [Wiley](https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/0022-1082.00163?utm_source=openai) |
+| Romano & Wolf — Stepwise Multiple Testing as Formalized Data Snooping | کنترل آزمون‌های متعدد وابسته | [Wiley](https://onlinelibrary.wiley.com/doi/10.1111/j.1468-0262.2005.00615.x?utm_source=openai) |
+| Bailey & López de Prado — The Deflated Sharpe Ratio | اصلاح تورم Sharpe و اثر انتخاب بهترین نتیجه | [PDF](https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf?utm_source=openai#page=1) |
+| Bailey et al. — The Probability of Backtest Overfitting | محاسبه PBO و CSCV | [Risk.net](https://www.risk.net/journal-of-computational-finance/2471206/the-probability-of-backtest-overfitting?utm_source=openai) |
+| Cawley & Talbot — On Over-fitting in Model Selection | جلوگیری از بیش‌برازش خود فرایند انتخاب مدل | [JMLR](https://www.jmlr.org/beta/papers/v11/cawley10a.html?utm_source=openai) |
+| Gu, Kelly & Xiu — Empirical Asset Pricing via Machine Learning | نقش روابط غیرخطی و تعاملات در کشف الگوهای مالی | [Oxford Academic](https://academic.oup.com/rfs/article/33/5/2223/5758276?utm_source=openai) |
+| Snoek, Larochelle & Adams — Practical Bayesian Optimization | بهینه‌سازی کارآمد با تعداد ارزیابی محدود | [NeurIPS](https://proceedings.neurips.cc/paper_files/paper/2012/hash/05311655a15b75fab86956663e1819cd-Abstract.html?utm_source=openai) |
+| MetaQuotes — Testing Trading Strategies on Real Ticks | محدودیت OHLC و اهمیت مدل اجرای معاملات | [MQL5](https://www.mql5.com/en/articles/2612?utm_source=openai) |
 
 هیچ‌یک از این پژوهش‌ها اثبات نمی‌کنند که یک ستاپ ICT، Breakout یا مدل خاص روی XAUUSD شما سودآور خواهد بود. پشتوانه آن‌ها مربوط به **روش صحیح انجام تحقیق و ارزیابی شواهد** است.
 
