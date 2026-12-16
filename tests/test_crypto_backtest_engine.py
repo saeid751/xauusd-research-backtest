@@ -36,6 +36,14 @@ class EngineTests(unittest.TestCase):
         self.assertIn(first["direction"],{"long","short"})
         self.assertNotEqual(first["entry_time"],first["exit_time"])
 
+    def test_signal_is_executed_only_on_next_bar(self):
+        x=sample_bars()
+        fast=x["close"].ewm(span=3,adjust=False,min_periods=3).mean()
+        slow=x["close"].ewm(span=8,adjust=False,min_periods=8).mean()
+        first_signal=int(np.flatnonzero((fast>slow).fillna(False).to_numpy())[0])
+        result=ema_crossover_backtest(x,fast=3,slow=8,fee_bps_per_side=0,slippage_bps_per_side=0)
+        self.assertEqual(result["trades_detail"][0]["entry_time"],x.index[first_signal+1].isoformat())
+
     def test_costs_never_improve_trade_net_return(self):
         x=sample_bars()
         free=ema_crossover_backtest(x,fast=3,slow=8,fee_bps_per_side=0,slippage_bps_per_side=0)
