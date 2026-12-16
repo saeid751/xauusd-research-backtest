@@ -91,6 +91,22 @@ class LaunchGuardGapClassificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "timezone"):
             parse_utc("2011-04-10T22:00:00")
 
+    def test_subminute_gap_boundaries_are_rejected(self) -> None:
+        records = (
+            {
+                "missing_start_utc": "2011-04-10T22:00:30Z",
+                "missing_end_utc": "2011-04-10T22:01:00Z",
+            },
+            {
+                "from": "2011-04-10T21:59:30Z",
+                "to": "2011-04-10T22:02:00Z",
+            },
+        )
+        for record in records:
+            with self.subTest(record=record):
+                with self.assertRaisesRegex(ValueError, "whole UTC minute"):
+                    gap_bounds(record)
+
 
 if __name__ == "__main__":
     unittest.main()
