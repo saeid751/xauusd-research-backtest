@@ -57,6 +57,23 @@ def _validated_filename_window(path: Path, side: str) -> tuple[date, date]:
         raise ValueError(f"invalid dates in filename: {exc}") from exc
     if file_start >= file_end:
         raise ValueError("filename window must satisfy from < to")
+    # Canonical archive objects are calendar-month files. The sole historical
+    # exception is the documented first partial month at the archive boundary.
+    valid_start = file_start.day == 1 or (
+        file_start == date(2003, 5, 5) and file_end == date(2003, 6, 1)
+    )
+    if not valid_start or file_end.day != 1:
+        raise ValueError(
+            "non-canonical partial-month window; expected a calendar month "
+            "or the documented 2003-05-05 archive-start window"
+        )
+    next_month = date(
+        file_start.year + (file_start.month == 12),
+        1 if file_start.month == 12 else file_start.month + 1,
+        1,
+    )
+    if file_end != next_month:
+        raise ValueError("filename window must cover exactly one calendar month")
     return file_start, file_end
 
 
