@@ -75,6 +75,27 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
             raw_ts = pd.to_numeric(df["timestamp"], errors="coerce")
             ts = pd.to_datetime(raw_ts, unit="ms", utc=True, errors="coerce")
             bad_ts = int(ts.isna().sum())
+            # Validate each source file before the archive-level sort below;
+            # sorting must never conceal malformed source chronology.
+            valid_ts = ts.dropna()
+            invalid_timestamp_order = int(
+                (valid_ts.diff().dropna() <= pd.Timedelta(0)).any()
+            )
+            invalid_timestamp_alignment = int(
+                (valid_ts != valid_ts.dt.floor("min")).any()
+            )
+            invalid_timestamp_range = 0
+            name_match = re.search(
+                r"-(\\d{4}-\\d{2}-\\d{2})-(\\d{4}-\\d{2}-\\d{2})\\.csv$",
+                Path(path).name,
+            )
+            if name_match and len(valid_ts):
+                file_start, file_end = (
+                    pd.Timestamp(value, tz="UTC") for value in name_match.groups()
+                )
+                invalid_timestamp_range = int(
+                    ((valid_ts < file_start) | (valid_ts >= file_end)).any()
+                )
             for col in OHLC:
                 df[col] = pd.to_numeric(df[col], errors="coerce")
             bad_ohlc = int(df[OHLC].isna().any(axis=1).sum())
@@ -87,14 +108,23 @@ def load_side(side: str, start: date | None = None, end: date | None = None) -> 
             df["volume"] = volume
             df["ts"] = ts
             df = df.dropna(subset=["ts"] + OHLC)
-            hard_invalid = bool(bad_ts or bad_ohlc or bad_volume)
+            hard_invalid = bool(
+                bad_ts or invalid_timestamp_order or invalid_timestamp_alignment
+                or invalid_timestamp_range or bad_ohlc or bad_volume
+            )
             entry.update({"status": "INVALID_ROWS" if hard_invalid else (
                               "OK_WITH_VOLUME_WARNINGS" if zero_volume_nonflat else "OK"),
                           "rows": int(len(df)), "invalid_timestamps": bad_ts,
+                          "non_increasing_timestamp_sequence": invalid_timestamp_order,
+                          "non_minute_aligned_timestamps": invalid_timestamp_alignment,
+                          "timestamps_outside_filename_window": invalid_timestamp_range,
                           "invalid_ohlc_rows": bad_ohlc, "invalid_volume_rows": bad_volume,
                           "zero_volume_nonflat_rows": zero_volume_nonflat})
             if hard_invalid:
                 errors.append({"file": entry["file"], "invalid_timestamps": bad_ts,
+                               "non_increasing_timestamp_sequence": invalid_timestamp_order,
+                               "non_minute_aligned_timestamps": invalid_timestamp_alignment,
+                               "timestamps_outside_filename_window": invalid_timestamp_range,
                                "invalid_ohlc_rows": bad_ohlc, "invalid_volume_rows": bad_volume})
             if zero_volume_nonflat:
                 volume_warnings.append({"file": entry["file"],
