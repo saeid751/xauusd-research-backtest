@@ -276,5 +276,37 @@
     "live_weekly_geometry": "Sunday 18:00 NY -> Friday 17:00 NY plus weekday 17:00-18:00 NY break; observed archive filler rows match this live geometry after launch.",
     "prelaunch_geometry": "Pre-launch archive rows differ: sparse Sunday coverage and recurring daily 23:xx UTC holes; cannot certify as the live schedule.",
     "launch_transition": "2011-04 is a mixed month: 2011-04-01..2011-04-10T21:59 UTC is pre-launch (UNVERIFIED); 2011-04-10T22:00..2011-04-30 is post-launch (live model); the missing minute on 2011-04-21 23:59 UTC is post-launch ACTIVE_SESSION_MISSING."
+  },
+  "session_end_expected_open": {
+    "status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+    "possible_data_gap": true,
+    "runs": 77,
+    "minutes": 77,
+    "tolerance_acceptance_reason": "The live model accepts a gap as a regular closure when the closure window, expanded by +/-2 minutes, covers the whole gap. The Friday weekend closure starts at 17:00 America/New_York. The last present row is at 16:58 and the missing minute is 16:59-17:00. Expanding the closure start by 2 minutes moves it to 16:58, so the model accepts the whole weekend gap and hides the one expected-open minute at 16:59. The same mechanism accepts 2 Thursday 16:59 minutes immediately before documented Good Friday closures.",
+    "official_hours_evidence": {
+      "source_title": "Dukascopy General features - Trading Hours",
+      "source_url": "https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link",
+      "source_title_secondary": "Dukascopy JForex Trading Sessions",
+      "source_url_secondary": "https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions",
+      "quote": "Most instruments trade from market opening Sunday 21:00 GMT summer / 22:00 GMT winter until market close Friday 21:00 GMT summer / 22:00 GMT winter; XAU/USD has a trading break 21:00-22:00 summer / 22:00-23:00 winter.",
+      "quote_secondary": "XAU (Gold): America/New_York trading hours 18:00-17:00; XAG (Silver): America/New_York 18:00-17:00.",
+      "interpretation": "The Friday session ends at 17:00 America/New_York (21:00 UTC in summer, 22:00 UTC in winter). The minute 16:59-17:00 America/New_York is the last minute of the expected-open session, not a closure."
+    }
+  },
+  "monthly_causes": {
+    "PRE_LAUNCH_UNVERIFIED": 4183,
+    "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 235,
+    "ACTIVE_SESSION_MISSING": 390,
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 77
+  },
+  "dukascopy_volume_definition": {
+    "source_title": "Dukascopy Price feed FAQ",
+    "source_url": "https://www.dukascopy.com/wiki/en/faq/JForex/feed/",
+    "source_url_secondary": "https://www.dukascopy.com/wiki/en/faq/feed",
+    "quote": "How do you form the Volume data? We sum all the volumes of the Best Bid or Best Ask in the given period.",
+    "quote_secondary": "We only show the historical Best BID and Best ASK prices and their volumes.",
+    "meaning": "Volume in the Best Bid/Best Ask feed is the sum of top-of-book quote volume at the Best Bid or Best Ask during the period. It is quote-side volume, not executed trade volume. BID and ASK files represent two different order-book sides, so different Bid and Ask volume values are expected and are not an error.",
+    "executed_trade_volume": false,
+    "bid_ask_volume_difference_is_error": false
   }
 }

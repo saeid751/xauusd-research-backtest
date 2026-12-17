@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-17T03:12:45Z",
-  "elapsed_seconds": 180.999,
+  "generated_utc": "2026-12-17T04:12:09Z",
+  "elapsed_seconds": 190.879,
   "archive": "/workspace/chats/3b58d5f04d7d532507bcbb08/release_assets/xauusd_complete_data/XAUUSD_COMPLETE_DATA.tar.gz",
   "archive_sha256_before": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
   "archive_sha256_after": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
@@ -28,8 +28,11 @@
     "expected_missing_expected_open_minutes": 4885,
     "expected_prelaunch_missing_minutes": 4183,
     "expected_postlaunch_missing_minutes": 702,
-    "expected_postlaunch_closure_boundary_minutes": 237,
-    "expected_postlaunch_active_session_minutes": 465,
+    "expected_postlaunch_closure_boundary_minutes": 235,
+    "expected_postlaunch_active_session_minutes": 390,
+    "expected_postlaunch_session_end_minutes": 77,
+    "expected_session_end_runs": 77,
+    "expected_session_end_minutes": 77,
     "expected_april_2011_missing_minutes": 1,
     "expected_april_2011_active_session_minutes": 1,
     "incomplete_months_match": true,
@@ -41,6 +44,10 @@
     "postlaunch_missing_minutes_match": true,
     "postlaunch_closure_boundary_minutes_match": true,
     "postlaunch_active_session_minutes_match": true,
+    "postlaunch_session_end_minutes_match": true,
+    "session_end_runs_match": true,
+    "session_end_minutes_match": true,
+    "session_end_reconciliation_reconciles": true,
     "april_2011_missing_minutes_match": true,
     "april_2011_postlaunch_active_minutes_match": true,
     "april_2011_prelaunch_missing_minutes_zero": true,
@@ -63,8 +70,9 @@
     "complete_prelaunch_months": 14,
     "complete_transition_months": 0,
     "complete_live_months": 142,
-    "incomplete_live_closure_only_months": 6,
-    "incomplete_live_active_missing_months": 39,
+    "incomplete_live_closure_only_months": 5,
+    "incomplete_live_active_missing_months": 14,
+    "incomplete_live_session_end_months": 29,
     "incomplete_transition_active_missing_months": 1,
     "prelaunch_expected_open_minutes": 2841119,
     "prelaunch_observed_expected_open_minutes": 2836936,
@@ -73,26 +81,33 @@
     "missing_prelaunch_minutes": 4183,
     "missing_prelaunch_unverified_minutes": 4183,
     "missing_postlaunch_minutes": 702,
-    "missing_postlaunch_closure_boundary_minutes": 237,
-    "missing_postlaunch_active_session_minutes": 465,
+    "missing_postlaunch_closure_boundary_minutes": 235,
+    "missing_postlaunch_active_session_minutes": 390,
+    "missing_postlaunch_session_end_minutes": 77,
+    "missing_postlaunch_expected_open_session_end_minutes": 77,
+    "missing_session_end_minutes": 77,
     "missing_live_minutes": 701,
-    "missing_live_closure_boundary_minutes": 237,
-    "missing_live_active_session_minutes": 464,
+    "missing_live_closure_boundary_minutes": 235,
+    "missing_live_active_session_minutes": 389,
+    "missing_live_session_end_minutes": 77,
     "missing_transition_month_minutes": 1,
     "missing_transition_month_prelaunch_minutes": 0,
     "missing_transition_month_postlaunch_minutes": 1,
     "missing_transition_month_postlaunch_active_session_minutes": 1,
+    "missing_transition_month_postlaunch_session_end_minutes": 0,
     "missing_expected_open_by_cause": {
       "PRE_LAUNCH_UNVERIFIED": 4183,
-      "ACTIVE_SESSION_MISSING": 465,
-      "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 237
+      "ACTIVE_SESSION_MISSING": 390,
+      "EXPECTED_OPEN_MISSING_AT_SESSION_END": 77,
+      "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 235
     },
     "missing_prelaunch_by_cause": {
       "PRE_LAUNCH_UNVERIFIED": 4183
     },
     "missing_postlaunch_by_cause": {
-      "ACTIVE_SESSION_MISSING": 465,
-      "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 237
+      "ACTIVE_SESSION_MISSING": 390,
+      "EXPECTED_OPEN_MISSING_AT_SESSION_END": 77,
+      "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 235
     },
     "april_2011": {
       "month": "2011-04",
@@ -105,6 +120,7 @@
       "postlaunch_missing_expected_open_minutes": 1,
       "postlaunch_active_session_missing_minutes": 1,
       "postlaunch_closure_boundary_missing_minutes": 0,
+      "postlaunch_session_end_missing_minutes": 0,
       "missing_runs": 1,
       "postlaunch_missing_runs": 1,
       "final_status": "INCOMPLETE_TRANSITION_REQUIRES_RECOVERY",
@@ -146,17 +162,28 @@
   },
   "prelaunch_verdict": "UNVERIFIED_PRE_LAUNCH",
   "volume_verdict": "UNRESOLVED_VOLUME_SEMANTICS",
+  "volume_definition_verdict": "DOCUMENTED_BEST_BID_BEST_ASK_QUOTE_VOLUME",
   "readiness": {
     "structural_integrity": "PASS",
     "full_temporal_completeness": "BLOCKED",
     "prelaunch_provenance": "UNVERIFIED_PRE_LAUNCH",
     "volume_semantics": "WARNING_UNRESOLVED_2015_07",
+    "volume_definition": "DOCUMENTED_BEST_BID_BEST_ASK_QUOTE_VOLUME",
+    "volume_warning_affects_price_only_readiness": false,
     "archive_ready_for_full_research_and_backtest": false,
     "price_only_ready": false,
     "volume_dependent_ready": false,
+    "price_only_blockers": [
+      "Temporal completeness remains BLOCKED by unresolved gaps and 4,885 expected-open missing minutes in 127 incomplete months.",
+      "Pre-2011 session/provenance remains UNVERIFIED_PRE_LAUNCH."
+    ],
+    "volume_dependent_blockers": [
+      "All price-only blockers apply.",
+      "Volume in the Best Bid/Best Ask feed is documented as quote-side volume, not executed trade volume; 17 BID + 17 ASK zero-volume non-flat rows in 2015-07 remain UNRESOLVED_VOLUME_SEMANTICS."
+    ],
     "blockers": [
       "812 gap runs (697,020 gap minutes) remain outside live-model regular closure classification; minute-level partition: {\"official_market_holiday\": 3392, \"trading_halt_or_session_change\": 0, \"normal_market_closure_live\": 15660, \"of_which_live_filler_rows_normally_emitted\": 3240, \"unknown_archive_derived_closure\": 0, \"us_holiday_fallback_closure\": 0, \"unknown_prelaunch_unverified\": 677343, \"unresolved_live_missing_active_possible_extraction_or_source_gap\": 625, \"real_data_gap_confirmed_at_source\": 0}",
-      "127 months incomplete expected-open coverage (4,885 expected-open minutes per side: 4,183 pre-launch + 702 post-launch [237 closure-boundary, 465 active-session]): 81 pre-launch unverified + 1 launch-transition + 45 later live-regime (39 with active-session missing, 6 closure-boundary only)",
+      "127 months incomplete expected-open coverage (4,885 expected-open minutes per side: 4,183 pre-launch + 702 post-launch [235 closure-boundary, 390 active-session, 77 expected-open-at-session-end]): 81 pre-launch unverified + 1 launch-transition + 45 later live-regime (14 with active-session missing, 5 closure-boundary only)",
       "Pre-2011 session/provenance remains UNVERIFIED_PRE_LAUNCH.",
       "2015-07 BID and ASK each have 17 zero-volume non-flat rows; volume semantics unresolved and raw values preserved.",
       "No independent provider tick/volume evidence is available; possible extraction gaps and source-side data gaps cannot be distinguished."
@@ -184,6 +211,8 @@
     "gap_classification.json",
     "gaps_812.csv",
     "gaps_all_1632.csv",
+    "live_gap_21_notice_review.csv",
+    "live_gap_21_notice_review.json",
     "monthly_coverage.csv",
     "monthly_coverage.json",
     "ohlcv_file_results.csv",
@@ -191,6 +220,7 @@
     "pre_2011_provenance.json",
     "raw_sha256_before_after.json",
     "raw_sha256_proof.csv",
+    "session_end_expected_open_77.csv",
     "session_model_review.json",
     "volume_2015_07.json"
   ]

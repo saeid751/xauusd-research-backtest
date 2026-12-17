@@ -486,6 +486,52 @@ class LaunchBoundaryRegressionTests(unittest.TestCase):
         self.assertEqual(totals["incomplete_transition_months"], 0)
         self.assertEqual(totals["incomplete_live_months"], 0)
 
+    def test_session_end_1659_detection_and_tolerance(self):
+        minute = audit.ONE_MINUTE_MS
+        # Friday 2017-05-12 20:59 UTC = 16:59 America/New_York (EDT): last expected-open minute before Friday 17:00 close.
+        start = self._ms("2017-05-12T20:59:00Z")
+        self.assertTrue(audit.is_expected_open_at_session_end(start, start + minute))
+        # Thursday 2018-03-29 20:59 UTC = 16:59 EDT before documented Good Friday closure.
+        self.assertTrue(audit.is_expected_open_at_session_end(
+            self._ms("2018-03-29T20:59:00Z"), self._ms("2018-03-29T21:00:00Z")))
+        # Winter Friday 2011-11-25 21:59 UTC = 16:59 EST.
+        self.assertTrue(audit.is_expected_open_at_session_end(
+            self._ms("2011-11-25T21:59:00Z"), self._ms("2011-11-25T22:00:00Z")))
+        # A 19:59 America/New_York minute (April 2011) is not a session-end minute.
+        self.assertFalse(audit.is_expected_open_at_session_end(
+            self._ms("2011-04-21T23:59:00Z"), self._ms("2011-04-22T00:00:00Z")))
+        # A two-minute run is not the single 16:59-17:00 minute.
+        self.assertFalse(audit.is_expected_open_at_session_end(
+            self._ms("2013-05-24T20:58:00Z"), self._ms("2013-05-24T21:00:00Z")))
+
+        model = audit.SessionModel(ROOT / "data" / "calendar")
+        last_present = pd.Timestamp("2017-05-12T20:58:00Z").to_pydatetime()
+        next_present = pd.Timestamp("2017-05-14T00:00:00Z").to_pydatetime()
+        self.assertEqual(model.is_expected_regular_closure(last_present, next_present), "weekend")
+        self.assertIsNone(model.is_expected_regular_closure(last_present, next_present, tolerance_minutes=0))
+
+    def test_1659_missing_minute_is_independent_session_end_cause(self):
+        minute = audit.ONE_MINUTE_MS
+        start_ms, end_ms = audit.month_window_ms("2017-05")
+        expected = audit.np.asarray([self._ms("2017-05-12T20:59:00Z")], dtype=audit.np.int64)
+        present = audit.np.asarray([False], dtype=bool)
+        row = audit.build_monthly_row("2017-05", 2017, start_ms, end_ms, expected, present,
+                                      self._NoClosureModel())
+        self.assertEqual(row["postlaunch_missing_cause_minutes"],
+                         {audit.CAUSE_SESSION_END: 1})
+        self.assertEqual(row["final_status"], "INCOMPLETE_REQUIRES_RECOVERY")
+        detail = row["missing_run_details"][0]
+        self.assertEqual(detail["cause"], audit.STATUS_SESSION_END)
+        self.assertEqual(detail["session_end_status"], audit.STATUS_SESSION_END)
+        self.assertTrue(detail["session_end_possible_data_gap"])
+        self.assertIsNone(detail["adjacent_closure"])
+        totals = audit.aggregate_monthly_totals([row])
+        self.assertEqual(totals["missing_postlaunch_session_end_minutes"], 1)
+        self.assertEqual(totals["missing_postlaunch_active_session_minutes"], 0)
+        self.assertEqual(totals["missing_postlaunch_closure_boundary_minutes"], 0)
+        self.assertEqual(totals["missing_expected_open_by_cause"], {audit.CAUSE_SESSION_END: 1})
+        self.assertEqual(totals["missing_expected_open_minutes"], 1)
+
     def test_aggregate_rejects_unreconciled_phase_causes(self):
         start_ms, end_ms = audit.month_window_ms("2020-01")
         minute = audit.ONE_MINUTE_MS

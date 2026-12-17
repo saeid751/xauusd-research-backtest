@@ -6,7 +6,7 @@
 - منبع: آرشیو موجود `XAUUSD_COMPLETE_DATA.tar.gz` (SHA-256 ثابت `7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334`)؛ بدون دانلود مجدد و بدون تغییر داده خام.
 - بازه: `2003-05-05T00:01:00Z` تا `2026-11-30T23:59:00Z`؛ ۲۸۳ ماه، ۵۶۶ فایل (۲۸۳ BID + ۲۸۳ ASK).
 - روش: اعتبارسنجی خط‌به‌خط سخت‌گیرانه با Python (بدون `dropna`، بدون مرتب‌سازی خودکار، بدون حذف تکرار، بدون اصلاح داده).
-- کد: `scripts/audit_xauusd_complete_archive.py`؛ تست واحد: `tests/test_audit_xauusd_complete_archive.py` (۲۳ تست PASS، شامل ۶ تست regression مرز launch آوریل ۲۰۱۱).
+- کد: `scripts/audit_xauusd_complete_archive.py`؛ تست واحد: `tests/test_audit_xauusd_complete_archive.py` (۲۵ تست PASS، شامل ۶ تست regression مرز launch آوریل ۲۰۱۱ و ۲ تست regression کشف ۷۷ دقیقه انتهای سشن).
 - جزئیات هر ۵۶۶ فایل: `data/ohlcv_validation.json` و `data/ohlcv_file_results.csv`.
 
 ## چک‌لیست کنترل‌ها
@@ -50,7 +50,7 @@
 - تطبیق timestamp در هر ۲۸۳ ماه: `283/۲۸۳`؛ کل ردیف‌ها: BID `10,364,649` = ASK `10,364,649`؛ timestampهای فقط-BID/فقط-ASK: صفر.
 - Spread منفی در `open/high/low/close`: `{'open': 0, 'high': 0, 'low': 0, 'close': 0}`؛ spread منفی close: `0`؛ spread صفر close: `0`.
 - میانگین spread کل: `0.464312`؛ کمینه: `0.001000`؛ بیشینه: `14.740000`.
-- اختلاف Volume بین BID و ASK: `7,801,683` ردیف. شرط مسئله «تطبیق دقیق Bid/Ask» برای قیمت و زمان است؛ Volume دو سمت نباید لزوماً یکسان باشد، بنابراین این مورد خطا نیست و فقط ثبت می‌شود.
+- اختلاف Volume بین BID و ASK: `7,801,683` ردیف. طبق FAQ رسمی Dukascopy، Volume مجموع حجم‌های Best Bid یا Best Ask در دوره است (حجم سمت سفارش، نه executed trade volume). Bid و Ask دو سمت متفاوت دفتر سفارش‌اند؛ بنابراین اختلاف Volume بین دو سمت خطا نیست و فقط ثبت می‌شود.
 
 ## نکات مرزی (خطا نیستند)
 - Volume صفر غیرمسطح ۱۷+۱۷ ردیف ژوئیه ۲۰۱۵: جزئیات در `05_volume_2015_07.md`؛ مقدار خام دست‌نخورده است.

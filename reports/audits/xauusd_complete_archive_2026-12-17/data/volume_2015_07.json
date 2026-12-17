@@ -1367,6 +1367,20 @@
     }
   ],
   "verdict": "UNRESOLVED_VOLUME_SEMANTICS",
+  "volume_definition_verdict": "DOCUMENTED_BEST_BID_BEST_ASK_QUOTE_VOLUME",
+  "dukascopy_definition": {
+    "source_title": "Dukascopy Price feed FAQ",
+    "source_url": "https://www.dukascopy.com/wiki/en/faq/JForex/feed/",
+    "source_url_secondary": "https://www.dukascopy.com/wiki/en/faq/feed",
+    "quote": "How do you form the Volume data? We sum all the volumes of the Best Bid or Best Ask in the given period.",
+    "quote_secondary": "We only show the historical Best BID and Best ASK prices and their volumes.",
+    "meaning": "Volume in the Best Bid/Best Ask feed is the sum of top-of-book quote volume at the Best Bid or Best Ask during the period. It is quote-side volume, not executed trade volume. BID and ASK files represent two different order-book sides, so different Bid and Ask volume values are expected and are not an error.",
+    "executed_trade_volume": false,
+    "bid_ask_volume_difference_is_error": false
+  },
+  "bid_ask_volume_difference_is_error": false,
+  "volume_is_executed_trade_volume": false,
+  "warning_affects_price_only_readiness": false,
   "origin_assessment": "The 17 rows per side are 2015-07-20 09:16-09:32 UTC, consecutive, BID/ASK aligned, with finite positive non-flat OHLC and volume exactly 0. Adjacent minutes have positive volume. The archive contains no provider document or independent tick/volume source that explains why volume is zero while price moves. Possible causes (provider volume aggregation outage, source field convention, or extraction/formatting) cannot be distinguished from the archive alone.",
   "action_taken": "No volume or OHLC value was changed. Raw rows preserved exactly."
 }

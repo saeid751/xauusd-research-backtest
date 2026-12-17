@@ -8,17 +8,18 @@
 | دقایق مفقود در زمان‌های مورد انتظار | **4,885** در **636** ران |
 | ماه‌های ناقص | **127** = 81 پیش از launch + 1 ماه گذار (۲۰۱۱-۰۴) + 45 دوره زنده پس از گذار |
 | ماه‌های کامل expected-open | 156 = 142 دوره زنده + 14 پیش از launch (که همچنان UNVERIFIED هستند) + 0 گذار |
-| ماه‌های ناقص دوره زنده (پس از گذار) | 39 ماه با active-session missing + 6 ماه فقط مرزیِ بستن مستند |
+| ماه‌های ناقص دوره زنده (پس از گذار) | 45 ماه = 40 ماه با active/session-end missing + 5 ماه فقط مرزیِ بستن مستند |
 | دقایق مفقود پیش از launch | 4,183 (UNVERIFIED، همه در ماه‌های خالص پیش از launch) |
-| دقایق مفقود پس از launch (شامل ماه گذار) | **702** = 465 active-session + 237 مرز بستن مستند |
-| دقایق مفقود ماه‌های زنده پس از گذار | 701 = 464 active-session + 237 مرز بستن مستند |
+| دقایق مفقود پس از launch (شامل ماه گذار) | **702** = 390 active-session + 235 مرز بستن مستند + 77 expected-open-at-session-end |
+| دقایق مفقود ماه‌های زنده پس از گذار | 701 = 389 active-session + 235 مرز بستن مستند + 77 expected-open-at-session-end |
 | ماه گذار ۲۰۱۱-۰۴ | expected 28,860 / observed 28,859 / missing 1؛ پیش از launch: مفقود 0؛ پس از launch: مفقود 1 (1 active-session)؛ وضعیت `INCOMPLETE_TRANSITION_REQUIRES_RECOVERY` |
 
-- مطابقت با مبنای ۲۰۲۶-۱۲-۱۶: تعداد ماه‌های ناقص `True`، مجموع مفقود `True` (۱۲۷ ماه، ۴٬۸۸۵ دقیقه)؛ تطبیق تفکیک: pre-launch `True` (۴٬۱۸۳)، post-launch `True` (۷۰۲)، closure-boundary `True` (۲۳۷)، active-session `True` (۴۶۵) و آوریل ۲۰۱۱ `True` (۱ دقیقه active پس از launch).
+- مطابقت با مبنای ۲۰۲۶-۱۲-۱۶: تعداد ماه‌های ناقص `True`، مجموع مفقود `True` (۱۲۷ ماه، ۴٬۸۸۵ دقیقه)؛ تطبیق تفکیک جدید: pre-launch `True` (۴٬۱۸۳)، post-launch `True` (۷۰۲ = ۳۹۰ active-session + ۲۳۵ closure-boundary + ۷۷ expected-open-at-session-end)؛ هر سه تطبیق علت `True`: closure-boundary `True` (۲۳۵)، active-session `True` (۳۹۰)، session-end `True` (۷۷)؛ reconcile علت‌ها `True` و آوریل ۲۰۱۱ `True` (۱ دقیقه active پس از launch).
 - همه ۲۸۳ ماه با expected/observed/missing و تفکیک فاز pre/post در `data/monthly_coverage.csv` و `data/monthly_coverage.json`؛ جدول زیر هر ۱۲۷ ماه ناقص را نشان می‌دهد.
 - ماه‌های `LAUNCH_TRANSITION`: 2011-04؛ حسابداری رژیم در timestamp دقیق `2011-04-10T22:00:00Z` تفکیک شده و ۲۰۱۱-۰۴ ماه مختلط است.
-- ماه‌های `INCOMPLETE_CLOSURE_ONLY` (۶ ماه): 2011-12, 2012-01, 2012-04, 2012-12, 2013-12, 2018-03.
-- ماه‌های دارای active-session missing در دوره زنده پس از گذار (۳۹ ماه): 2011-11, 2013-05, 2013-07, 2013-08, 2013-09, 2014-08, 2015-06, 2015-09, 2015-10, 2016-06, 2017-04, 2017-05, 2017-06, 2017-07, 2017-08, 2017-09, 2017-10, 2017-11, 2017-12, 2018-01, 2018-04, 2018-05, 2018-06, 2018-07, 2018-08, 2018-09, 2018-10, 2018-11, 2019-03, 2019-04, 2019-05, 2019-06, 2019-07, 2019-08, 2020-02, 2023-08, 2024-03, 2024-10, 2024-12؛ به‌علاوه ماه گذار ۲۰۱۱-۰۴ با ۱ دقیقه active-session missing پس از launch.
+- ماه‌های `INCOMPLETE_CLOSURE_ONLY` (5 ماه): 2011-12, 2012-01, 2012-04, 2012-12, 2013-12.
+- ماه‌های دارای active-session missing در دوره زنده پس از گذار (14 ماه): 2013-05, 2013-08, 2013-09, 2014-08, 2015-06, 2017-04, 2019-03, 2019-04, 2019-08, 2020-02, 2023-08, 2024-03, 2024-10, 2024-12؛ به‌علاوه ماه گذار ۲۰۱۱-۰۴ با ۱ دقیقه active-session missing پس از launch.
+- ماه‌های دارای `EXPECTED_OPEN_MISSING_AT_SESSION_END` (29 ماه): 2011-11, 2013-07, 2015-09, 2015-10, 2016-06, 2017-05, 2017-06, 2017-07, 2017-08, 2017-09, 2017-10, 2017-11, 2017-12, 2018-01, 2018-03, 2018-04, 2018-05, 2018-06, 2018-07, 2018-08, 2018-09, 2018-10, 2018-11, 2019-03, 2019-04, 2019-05, 2019-06, 2019-07, 2019-08.
 
 ## مدل ساعات معاملاتی، DST و تغییرات تاریخی
 - `GOLD_LIVE_LAUNCH_UTC = 2011-04-10T22:00:00Z`؛ مرز launch در timestamp دقیق اعمال شد: ماه‌های پیش از ۲۰۱۱-۰۴ خالص `PRE_LAUNCH_UNVERIFIED`، ماه ۲۰۱۱-۰۴ مختلط `LAUNCH_TRANSITION` (فاز pre از `2011-04-01T00:00:00Z` تا `2011-04-10T22:00:00Z` و فاز post از `2011-04-10T22:00:00Z` تا `2011-05-01T00:00:00Z`) و ماه‌های پس از آن `LIVE_MODEL_KNOWN`. در کل ۹۵ ماه خالص pre-launch + ۱ ماه transition + ۱۸۷ ماه live.
@@ -37,10 +38,10 @@
 
 ## تطبیق ۸۱۲ شکاف با ۴٬۸۸۵ دقیقه مفقود ماهانه
 - دقایق expected-open مفقود داخل ۸۱۲ شکاف: **۴٬۸۰۸** = ۴٬۱۸۳ پیش از launch + ۶۲۵ پس از launch (در ۲۱ شکاف زنده).
-- دقایق expected-open مفقود داخل ۸۲۰ ران پذیرفته‌شده مدل (۷۷ ران با ۱ دقیقه مرزی جمعه ۲۰:۵۹ UTC که تلورانس ۲ دقیقه‌ای بستن را رد کرده‌اند): **۷۷**.
+- دقایق expected-open مفقود داخل ۸۲۰ ران پذیرفته‌شده مدل که در طبقه‌بندی قبلی پنهان بود: **۷۷** (۷۷ ران با ۱ دقیقه ۱۶:۵۹ نیویورک). اکنون همه با وضعیت مستقل `EXPECTED_OPEN_MISSING_AT_SESSION_END` ثبت شده‌اند و دیگر در active-session یا closure-boundary شمرده نمی‌شوند.
 - جمع: ۴٬۸۰۸ + ۷۷ = **۴٬۸۸۵**.
-- از ۴٬۸۸۵ دقیقه بر اساس timestamp/فاز واقعی: **4,183** پیش از launch (`PRE_LAUNCH_UNVERIFIED`)، **702** پس از launch = **465** active-session + **237** مرز بستن مستند. دقیقه `2011-04-21T23:59:00Z` (ماه گذار ۲۰۱۱-۰۴) پس از launch است و در جمع active-session (۴۶۵) و post-launch (۷۰۲) محاسبه می‌شود؛ در جمع pre-launch صفر است.
-- از ۶۲۵ دقیقه حل‌نشده ۲۱ ران زنده: 390 active-session + 235 مرز بستن مستند. 77 دقیقه پس از launch بیرون از ۸۱۲ (پذیرفته‌شده مدل): 75 active-session + 2 مرز بستن.
+- از ۴٬۸۸۵ دقیقه بر اساس timestamp/فاز واقعی: **4,183** پیش از launch (`PRE_LAUNCH_UNVERIFIED`)، **702** پس از launch = **390** active-session + **235** مرز بستن مستند + **77** `EXPECTED_OPEN_MISSING_AT_SESSION_END`. دقیقه `2011-04-21T23:59:00Z` (ماه گذار ۲۰۱۱-۰۴) پس از launch است و در جمع active-session (۳۹۰) و post-launch (۷۰۲) محاسبه می‌شود؛ در جمع pre-launch صفر است.
+- از ۶۲۵ دقیقه حل‌نشده ۲۱ ران زنده: 390 active-session + 235 مرز بستن مستند. 77 دقیقه پس از launch بیرون از ۸۱۲ (پذیرفته‌شده مدل): 0 active-session + 0 مرز بستن + 77 session-end؛ جمع هر سه ۷۷ دقیقه است.
 
 ## جدول ۱۲۷ ماه ناقص (expected / observed / missing در هر سمت؛ تفکیک فاز pre/post)
 | ماه | رژیم | فاز | Expected | Observed | Missing | Missing pre-launch | Missing post-launch | ران مفقود | علت مفقود (دقیقه) | وضعیت نهایی | گذار DST در ماه |
@@ -127,46 +128,46 @@
 | 2010-11 | PRE_LAUNCH_UNVERIFIED | pre-launch | 30,060 | 30,059 | 1 | 1 | 0 | 1 | PRE_LAUNCH_UNVERIFIED=1 | INCOMPLETE_PRE_LAUNCH_UNVERIFIED | 2010-11-07T06:00:00Z fall_back |
 | 2010-12 | PRE_LAUNCH_UNVERIFIED | pre-launch | 31,200 | 31,199 | 1 | 1 | 0 | 1 | PRE_LAUNCH_UNVERIFIED=1 | INCOMPLETE_PRE_LAUNCH_UNVERIFIED | — |
 | 2011-04 | LAUNCH_TRANSITION | mixed (pre+post) | 28,860 | 28,859 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_TRANSITION_REQUIRES_RECOVERY | — |
-| 2011-11 | LIVE_MODEL_KNOWN | post-launch | 30,060 | 30,059 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | 2011-11-06T06:00:00Z fall_back |
+| 2011-11 | LIVE_MODEL_KNOWN | post-launch | 30,060 | 30,059 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | 2011-11-06T06:00:00Z fall_back |
 | 2011-12 | LIVE_MODEL_KNOWN | post-launch | 28,980 | 28,920 | 60 | 0 | 60 | 1 | DOCUMENTED_CLOSURE_BOUNDARY_MISSING=60 | INCOMPLETE_CLOSURE_ONLY | — |
 | 2012-01 | LIVE_MODEL_KNOWN | post-launch | 28,860 | 28,807 | 53 | 0 | 53 | 1 | DOCUMENTED_CLOSURE_BOUNDARY_MISSING=53 | INCOMPLETE_CLOSURE_ONLY | — |
 | 2012-04 | LIVE_MODEL_KNOWN | post-launch | 27,840 | 27,838 | 2 | 0 | 2 | 1 | DOCUMENTED_CLOSURE_BOUNDARY_MISSING=2 | INCOMPLETE_CLOSURE_ONLY | — |
 | 2012-12 | LIVE_MODEL_KNOWN | post-launch | 27,390 | 27,330 | 60 | 0 | 60 | 1 | DOCUMENTED_CLOSURE_BOUNDARY_MISSING=60 | INCOMPLETE_CLOSURE_ONLY | — |
 | 2013-05 | LIVE_MODEL_KNOWN | post-launch | 31,380 | 31,358 | 22 | 0 | 22 | 2 | ACTIVE_SESSION_MISSING=22 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2013-07 | LIVE_MODEL_KNOWN | post-launch | 31,500 | 31,499 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2013-07 | LIVE_MODEL_KNOWN | post-launch | 31,500 | 31,499 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
 | 2013-08 | LIVE_MODEL_KNOWN | post-launch | 30,240 | 30,238 | 2 | 0 | 2 | 1 | ACTIVE_SESSION_MISSING=2 | INCOMPLETE_REQUIRES_RECOVERY | — |
 | 2013-09 | LIVE_MODEL_KNOWN | post-launch | 28,860 | 28,858 | 2 | 0 | 2 | 1 | ACTIVE_SESSION_MISSING=2 | INCOMPLETE_REQUIRES_RECOVERY | — |
 | 2013-12 | LIVE_MODEL_KNOWN | post-launch | 28,770 | 28,710 | 60 | 0 | 60 | 1 | DOCUMENTED_CLOSURE_BOUNDARY_MISSING=60 | INCOMPLETE_CLOSURE_ONLY | — |
 | 2014-08 | LIVE_MODEL_KNOWN | post-launch | 28,980 | 28,860 | 120 | 0 | 120 | 1 | ACTIVE_SESSION_MISSING=120 | INCOMPLETE_REQUIRES_RECOVERY | — |
 | 2015-06 | LIVE_MODEL_KNOWN | post-launch | 30,360 | 30,240 | 120 | 0 | 120 | 1 | ACTIVE_SESSION_MISSING=120 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2015-09 | LIVE_MODEL_KNOWN | post-launch | 30,120 | 30,119 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2015-10 | LIVE_MODEL_KNOWN | post-launch | 30,240 | 30,239 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2016-06 | LIVE_MODEL_KNOWN | post-launch | 30,360 | 30,359 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2015-09 | LIVE_MODEL_KNOWN | post-launch | 30,120 | 30,119 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2015-10 | LIVE_MODEL_KNOWN | post-launch | 30,240 | 30,239 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2016-06 | LIVE_MODEL_KNOWN | post-launch | 30,360 | 30,359 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
 | 2017-04 | LIVE_MODEL_KNOWN | post-launch | 26,340 | 26,338 | 2 | 0 | 2 | 1 | ACTIVE_SESSION_MISSING=2 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2017-05 | LIVE_MODEL_KNOWN | post-launch | 31,500 | 31,498 | 2 | 0 | 2 | 2 | ACTIVE_SESSION_MISSING=2 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2017-06 | LIVE_MODEL_KNOWN | post-launch | 30,240 | 30,239 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2017-07 | LIVE_MODEL_KNOWN | post-launch | 28,860 | 28,859 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2017-08 | LIVE_MODEL_KNOWN | post-launch | 31,740 | 31,739 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2017-09 | LIVE_MODEL_KNOWN | post-launch | 28,620 | 28,618 | 2 | 0 | 2 | 2 | ACTIVE_SESSION_MISSING=2 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2017-10 | LIVE_MODEL_KNOWN | post-launch | 30,480 | 30,476 | 4 | 0 | 4 | 4 | ACTIVE_SESSION_MISSING=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2017-11 | LIVE_MODEL_KNOWN | post-launch | 29,865 | 29,863 | 2 | 0 | 2 | 2 | ACTIVE_SESSION_MISSING=2 | INCOMPLETE_REQUIRES_RECOVERY | 2017-11-05T06:00:00Z fall_back |
-| 2017-12 | LIVE_MODEL_KNOWN | post-launch | 27,540 | 27,535 | 5 | 0 | 5 | 5 | ACTIVE_SESSION_MISSING=5 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2018-01 | LIVE_MODEL_KNOWN | post-launch | 30,180 | 30,177 | 3 | 0 | 3 | 3 | ACTIVE_SESSION_MISSING=3 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2018-03 | LIVE_MODEL_KNOWN | post-launch | 28,920 | 28,919 | 1 | 0 | 1 | 1 | DOCUMENTED_CLOSURE_BOUNDARY_MISSING=1 | INCOMPLETE_CLOSURE_ONLY | 2018-03-11T07:00:00Z spring_forward |
-| 2018-04 | LIVE_MODEL_KNOWN | post-launch | 29,100 | 29,097 | 3 | 0 | 3 | 3 | ACTIVE_SESSION_MISSING=3 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2018-05 | LIVE_MODEL_KNOWN | post-launch | 31,500 | 31,496 | 4 | 0 | 4 | 4 | ACTIVE_SESSION_MISSING=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2018-06 | LIVE_MODEL_KNOWN | post-launch | 28,860 | 28,856 | 4 | 0 | 4 | 4 | ACTIVE_SESSION_MISSING=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2018-07 | LIVE_MODEL_KNOWN | post-launch | 30,300 | 30,296 | 4 | 0 | 4 | 4 | ACTIVE_SESSION_MISSING=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2018-08 | LIVE_MODEL_KNOWN | post-launch | 31,620 | 31,615 | 5 | 0 | 5 | 5 | ACTIVE_SESSION_MISSING=5 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2018-09 | LIVE_MODEL_KNOWN | post-launch | 27,720 | 27,716 | 4 | 0 | 4 | 4 | ACTIVE_SESSION_MISSING=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2018-10 | LIVE_MODEL_KNOWN | post-launch | 31,740 | 31,736 | 4 | 0 | 4 | 4 | ACTIVE_SESSION_MISSING=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2018-11 | LIVE_MODEL_KNOWN | post-launch | 29,805 | 29,804 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | 2018-11-04T06:00:00Z fall_back |
-| 2019-03 | LIVE_MODEL_KNOWN | post-launch | 29,040 | 28,977 | 63 | 0 | 63 | 4 | ACTIVE_SESSION_MISSING=63 | INCOMPLETE_REQUIRES_RECOVERY | 2019-03-10T07:00:00Z spring_forward |
-| 2019-04 | LIVE_MODEL_KNOWN | post-launch | 28,980 | 28,975 | 5 | 0 | 5 | 5 | ACTIVE_SESSION_MISSING=4 + DOCUMENTED_CLOSURE_BOUNDARY_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2019-05 | LIVE_MODEL_KNOWN | post-launch | 31,380 | 31,375 | 5 | 0 | 5 | 5 | ACTIVE_SESSION_MISSING=5 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2019-06 | LIVE_MODEL_KNOWN | post-launch | 27,720 | 27,717 | 3 | 0 | 3 | 3 | ACTIVE_SESSION_MISSING=3 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2019-07 | LIVE_MODEL_KNOWN | post-launch | 31,500 | 31,496 | 4 | 0 | 4 | 4 | ACTIVE_SESSION_MISSING=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
-| 2019-08 | LIVE_MODEL_KNOWN | post-launch | 30,240 | 30,236 | 4 | 0 | 4 | 3 | ACTIVE_SESSION_MISSING=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2017-05 | LIVE_MODEL_KNOWN | post-launch | 31,500 | 31,498 | 2 | 0 | 2 | 2 | EXPECTED_OPEN_MISSING_AT_SESSION_END=2 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2017-06 | LIVE_MODEL_KNOWN | post-launch | 30,240 | 30,239 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2017-07 | LIVE_MODEL_KNOWN | post-launch | 28,860 | 28,859 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2017-08 | LIVE_MODEL_KNOWN | post-launch | 31,740 | 31,739 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2017-09 | LIVE_MODEL_KNOWN | post-launch | 28,620 | 28,618 | 2 | 0 | 2 | 2 | EXPECTED_OPEN_MISSING_AT_SESSION_END=2 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2017-10 | LIVE_MODEL_KNOWN | post-launch | 30,480 | 30,476 | 4 | 0 | 4 | 4 | EXPECTED_OPEN_MISSING_AT_SESSION_END=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2017-11 | LIVE_MODEL_KNOWN | post-launch | 29,865 | 29,863 | 2 | 0 | 2 | 2 | EXPECTED_OPEN_MISSING_AT_SESSION_END=2 | INCOMPLETE_REQUIRES_RECOVERY | 2017-11-05T06:00:00Z fall_back |
+| 2017-12 | LIVE_MODEL_KNOWN | post-launch | 27,540 | 27,535 | 5 | 0 | 5 | 5 | EXPECTED_OPEN_MISSING_AT_SESSION_END=5 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2018-01 | LIVE_MODEL_KNOWN | post-launch | 30,180 | 30,177 | 3 | 0 | 3 | 3 | EXPECTED_OPEN_MISSING_AT_SESSION_END=3 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2018-03 | LIVE_MODEL_KNOWN | post-launch | 28,920 | 28,919 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | 2018-03-11T07:00:00Z spring_forward |
+| 2018-04 | LIVE_MODEL_KNOWN | post-launch | 29,100 | 29,097 | 3 | 0 | 3 | 3 | EXPECTED_OPEN_MISSING_AT_SESSION_END=3 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2018-05 | LIVE_MODEL_KNOWN | post-launch | 31,500 | 31,496 | 4 | 0 | 4 | 4 | EXPECTED_OPEN_MISSING_AT_SESSION_END=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2018-06 | LIVE_MODEL_KNOWN | post-launch | 28,860 | 28,856 | 4 | 0 | 4 | 4 | EXPECTED_OPEN_MISSING_AT_SESSION_END=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2018-07 | LIVE_MODEL_KNOWN | post-launch | 30,300 | 30,296 | 4 | 0 | 4 | 4 | EXPECTED_OPEN_MISSING_AT_SESSION_END=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2018-08 | LIVE_MODEL_KNOWN | post-launch | 31,620 | 31,615 | 5 | 0 | 5 | 5 | EXPECTED_OPEN_MISSING_AT_SESSION_END=5 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2018-09 | LIVE_MODEL_KNOWN | post-launch | 27,720 | 27,716 | 4 | 0 | 4 | 4 | EXPECTED_OPEN_MISSING_AT_SESSION_END=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2018-10 | LIVE_MODEL_KNOWN | post-launch | 31,740 | 31,736 | 4 | 0 | 4 | 4 | EXPECTED_OPEN_MISSING_AT_SESSION_END=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2018-11 | LIVE_MODEL_KNOWN | post-launch | 29,805 | 29,804 | 1 | 0 | 1 | 1 | EXPECTED_OPEN_MISSING_AT_SESSION_END=1 | INCOMPLETE_REQUIRES_RECOVERY | 2018-11-04T06:00:00Z fall_back |
+| 2019-03 | LIVE_MODEL_KNOWN | post-launch | 29,040 | 28,977 | 63 | 0 | 63 | 4 | ACTIVE_SESSION_MISSING=60 + EXPECTED_OPEN_MISSING_AT_SESSION_END=3 | INCOMPLETE_REQUIRES_RECOVERY | 2019-03-10T07:00:00Z spring_forward |
+| 2019-04 | LIVE_MODEL_KNOWN | post-launch | 28,980 | 28,975 | 5 | 0 | 5 | 5 | ACTIVE_SESSION_MISSING=1 + EXPECTED_OPEN_MISSING_AT_SESSION_END=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2019-05 | LIVE_MODEL_KNOWN | post-launch | 31,380 | 31,375 | 5 | 0 | 5 | 5 | EXPECTED_OPEN_MISSING_AT_SESSION_END=5 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2019-06 | LIVE_MODEL_KNOWN | post-launch | 27,720 | 27,717 | 3 | 0 | 3 | 3 | EXPECTED_OPEN_MISSING_AT_SESSION_END=3 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2019-07 | LIVE_MODEL_KNOWN | post-launch | 31,500 | 31,496 | 4 | 0 | 4 | 4 | EXPECTED_OPEN_MISSING_AT_SESSION_END=4 | INCOMPLETE_REQUIRES_RECOVERY | — |
+| 2019-08 | LIVE_MODEL_KNOWN | post-launch | 30,240 | 30,236 | 4 | 0 | 4 | 3 | ACTIVE_SESSION_MISSING=2 + EXPECTED_OPEN_MISSING_AT_SESSION_END=2 | INCOMPLETE_REQUIRES_RECOVERY | — |
 | 2020-02 | LIVE_MODEL_KNOWN | post-launch | 27,360 | 27,359 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
 | 2023-08 | LIVE_MODEL_KNOWN | post-launch | 31,740 | 31,739 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | — |
 | 2024-03 | LIVE_MODEL_KNOWN | post-launch | 27,659 | 27,658 | 1 | 0 | 1 | 1 | ACTIVE_SESSION_MISSING=1 | INCOMPLETE_REQUIRES_RECOVERY | 2024-03-10T07:00:00Z spring_forward |

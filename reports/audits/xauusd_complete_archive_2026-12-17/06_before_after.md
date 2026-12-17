@@ -18,7 +18,7 @@
 
 ## بعد (این ممیزی)
 - کد جدید: `scripts/audit_xauusd_complete_archive.py` — استخراج امن آرشیو به temp، هش قبل/بعد همه ۵۷۰ فایل، بررسی manifest/SHA256SUMS/README، اعتبارسنجی خط‌به‌خط سخت‌گیرانه OHLCV، تطبیق دقیق Bid/Ask در هر چهار فیلد، مدل سشن با DST تاریخی و شواهد تاریخ‌دار، افراز دقیقه‌ای ۸۱۲ شکاف، حسابداری پوشش ماهانه با تقسیم رژیم در timestamp دقیق launch (`2011-04-10T22:00:00Z`)، ماه مختلط `LAUNCH_TRANSITION` برای ۲۰۱۱-۰۴، محاسبه جمع pre/post از timestamp و cause واقعی، و گزارش‌های تخصصی.
-- تست جدید: `tests/test_audit_xauusd_complete_archive.py` — ۲۳ تست واحد (همه PASS؛ شامل ۶ تست regression جدید برای مرز launch آوریل ۲۰۱۱ و تفکیک فاز pre/post).
+- تست جدید: `tests/test_audit_xauusd_complete_archive.py` — ۲۵ تست واحد (همه PASS؛ شامل ۶ تست regression مرز launch آوریل ۲۰۱۱ و ۲ تست regression کشف ۷۷ دقیقه انتهای سشن).
 - فایل شاهد جدید: `data/calendar/xauusd_documented_overrides_2026-12-16.json` (۳۲ ورودی، SHA-256 `4f9f659c5956408e666b528895b942cad4bf1838879a65b026504ae47354f9d3`)، کپی‌شده از شاخه fix؛ `market_sessions.py` و `validate_existing_data.py` دست‌نخورده ماندند.
 - نتایج بعد:
 | شاخص | قبل (گزارش مبنا) | بعد (این ممیزی) |
@@ -28,7 +28,7 @@
 | تطبیق Bid/Ask | نسبت ≥۹۹٫۹۹٪ روی close | تطابق دقیق ۱۰٬۳۶۴٬۶۴۹ ردیف در ۲۸۳ ماه؛ ۰ spread منفی در ۴ فیلد؛ ۰ zero close spread |
 | کل شکاف‌ها | — | ۱٬۶۳۲ ران / ۲٬۰۳۵٬۱۹۰ دقیقه |
 | شکاف‌های حل‌نشده | ۸۱۲ ران / ۶۹۷٬۰۲۰ دقیقه | ۸۱۲ ران / ۶۹۷٬۰۲۰ دقیقه (مطابق) + افراز دقیق: ۶۷۷٬۳۴۳ نامشخص pre-launch + ۳٬۳۹۲ تعطیلات رسمی + ۱۵٬۶۶۰ بستن عادی + ۶۲۵ حل‌نشده زنده |
-| ماه‌های ناقص | ۱۲۷ ماه / ۴٬۸۸۵ دقیقه | ۱۲۷ ماه / ۴٬۸۸۵ دقیقه (مطابق) = ۸۱ pre-launch (۴٬۱۸۳ دقیقه) + ۱ transition ماه ۲۰۱۱-۰۴ (۱ دقیقه active پس از launch) + ۴۵ زنده (۷۰۱ دقیقه = ۳۹ active + ۶ closure-only)؛ جمع post-launch ۷۰۲ دقیقه = ۴۶۵ active + ۲۳۷ closure-boundary |
+| ماه‌های ناقص | ۱۲۷ ماه / ۴٬۸۸۵ دقیقه | ۱۲۷ ماه / ۴٬۸۸۵ دقیقه (مطابق) = ۸۱ pre-launch (۴٬۱۸۳ دقیقه) + ۱ transition ماه ۲۰۱۱-۰۴ (۱ دقیقه active پس از launch) + ۴۵ زنده (۷۰۱ دقیقه = ۴۰ recovery + ۵ closure-only)؛ جمع post-launch ۷۰۲ دقیقه = ۳۹۰ active + ۲۳۵ closure-boundary + ۷۷ `EXPECTED_OPEN_MISSING_AT_SESSION_END` |
 | سابقه ۲۰۰۳–۲۰۱۱ | بدون سند، qualification | صریحاً **UNVERIFIED_PRE_LAUNCH** (۹۶ ماه تقویمی = ۹۵ خالص pre + ۱ transition، ۱۹۲ فایل، ۳٬۵۱۹٬۷۱۵ ردیف/سمت) |
 | ۱۷ ردیف Volume صفر ژوئیه ۲۰۱۵ | ثبت‌شده به‌عنوان محدودیت | ۱۷+۱۷ ردیف مستند، **UNRESOLVED_VOLUME_SEMANTICS**، داده خام بدون تغییر |
 | SHA-256 آرشیو | `7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334` | `7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334` (یکسان) |

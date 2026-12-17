@@ -1,0 +1,339 @@
+{
+  "reviewed_utc": "2026-12-17T04:12:09Z",
+  "official_notice_sources": [
+    {
+      "id": "dukascopy-opening-hours-christmas-new-year-2011-12-14",
+      "title": "Opening hours during Christmas and New Year",
+      "url": "https://www.dukascopy.com/swiss/english/about/ournews/-dbl199170",
+      "exact_text": "Friday 23 December 2011: Normal Market Closure at 22:00 GMT; Sunday 25 December 2011: Normal Market Opening at 22:00 GMT; Friday 30 December 2011: Normal Market Closure at 22:00 GMT; Sunday 1st January 2012: Normal Market Opening at 22:00 GMT; Gold and Silver (XAU/USD and XAG/USD) will remain closed all day on Monday 26 December 2011 and Monday 2 January 2012."
+    },
+    {
+      "id": "dukascopy-trading-hours-easter-2012-04-05",
+      "title": "Trading hours during Easter 2012",
+      "url": "https://www.dukascopy.com/swiss/pt/about/ournews/trading-hours-during-easter-2012/",
+      "exact_text": "Friday 6 April 2012: Regular Market Closing at 21:00 GMT; Sunday 8 April 2012: Regular Market Opening at 21:00 GMT; Gold and Silver (XAU/USD and XAG/USD) will remain closed all day on Friday 6 April 2012."
+    },
+    {
+      "id": "dukascopy-holiday-trading-hours-2012-12-19",
+      "title": "Holiday trading hours schedule",
+      "url": "https://www.dukascopy.com/europe/english/about/ournews/holiday-trading-hours-schedule-dbl199690",
+      "exact_text": "Gold and Silver X-mas week: Monday 24 December - Trading stops at 18:30 GMT; Tuesday 25 December - Trading resumes at 23:00 GMT. New Years Eve: Monday 31 December - Trading stops at 22:00 GMT; Tuesday 1 January - Trading resumes at 23:00 GMT."
+    },
+    {
+      "id": "dukascopy-holiday-trading-hours-2013-12-09",
+      "title": "Holiday trading hours schedule",
+      "url": "https://www.dukascopy.com/swiss/english/about/ournews/holiday-trading-hours-schedule-dbl199995",
+      "exact_text": "Gold and Silver X-mas week: Tuesday 24 December - Trading stops at 18:30 GMT; Wednesday 25 December - Trading resumes at 23:00 GMT. New Years Eve: Tuesday 31 December - Trading stops at 22:00 GMT; Wednesday 1 January - Trading resumes at 23:00 GMT."
+    },
+    {
+      "id": "dukascopy-general-trading-hours",
+      "title": "General features - Trading Hours",
+      "url": "https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link",
+      "exact_text": "Market opens Sunday 21:00 GMT summer / 22:00 GMT winter and closes Friday 21:00 GMT summer / 22:00 GMT winter; XAU/USD trading break 21:00-22:00 summer / 22:00-23:00 winter."
+    },
+    {
+      "id": "dukascopy-jforex-trading-sessions",
+      "title": "Trading Sessions - Precious Metals",
+      "url": "https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions",
+      "exact_text": "XAU (Gold): America/New_York trading hours 18:00-17:00; XAG (Silver): America/New_York 18:00-17:00."
+    }
+  ],
+  "rows": [
+    {
+      "gap_id": 793,
+      "month": "2011-04",
+      "missing_start_utc": "2011-04-21T23:59:00Z",
+      "missing_end_inclusive_utc": "2011-04-21T23:59:00Z",
+      "unresolved_live_missing_minutes": 1,
+      "reviewed_official_notices": [
+        "dukascopy-opening-hours-christmas-new-year-2011-12-14"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "Official 2011 Christmas/New Year notice covers 23/25/26 December and 1/2 January, not 21 April 2011. No official Dukascopy notice matching XAU/USD at 2011-04-21 23:59 UTC was found."
+    },
+    {
+      "gap_id": 829,
+      "month": "2011-12",
+      "missing_start_utc": "2011-12-23T22:00:00Z",
+      "missing_end_inclusive_utc": "2011-12-25T23:59:00Z",
+      "unresolved_live_missing_minutes": 60,
+      "reviewed_official_notices": [
+        "dukascopy-opening-hours-christmas-new-year-2011-12-14"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "Notice closes Gold/Silver all day Monday 26 December 2011. The unresolved 60 minutes are Sunday 25 December 23:00-23:59 UTC, before that closure day; the notice does not close that XAU/USD window."
+    },
+    {
+      "gap_id": 831,
+      "month": "2012-01",
+      "missing_start_utc": "2012-01-01T23:07:00Z",
+      "missing_end_inclusive_utc": "2012-01-01T23:59:00Z",
+      "unresolved_live_missing_minutes": 53,
+      "reviewed_official_notices": [
+        "dukascopy-opening-hours-christmas-new-year-2011-12-14"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "Notice closes Gold/Silver all day Monday 2 January 2012. The unresolved 53 minutes are Sunday 1 January 23:07-23:59 UTC, before that closure day; the notice does not close that XAU/USD window."
+    },
+    {
+      "gap_id": 845,
+      "month": "2012-04",
+      "missing_start_utc": "2012-04-05T23:58:00Z",
+      "missing_end_inclusive_utc": "2012-04-05T23:59:00Z",
+      "unresolved_live_missing_minutes": 2,
+      "reviewed_official_notices": [
+        "dukascopy-trading-hours-easter-2012-04-05"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "Notice closes Gold/Silver all day Friday 6 April 2012. The unresolved 2 minutes are Thursday 5 April 23:58-23:59 UTC, before that closure day; the notice does not close that XAU/USD window."
+    },
+    {
+      "gap_id": 884,
+      "month": "2012-12",
+      "missing_start_utc": "2012-12-24T18:58:00Z",
+      "missing_end_inclusive_utc": "2012-12-25T23:59:00Z",
+      "unresolved_live_missing_minutes": 60,
+      "reviewed_official_notices": [
+        "dukascopy-holiday-trading-hours-2012-12-19"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "Notice says Gold/Silver stops 18:30 GMT 24 December and resumes 23:00 GMT 25 December. The documented closure is applied; the unresolved 60 minutes are 25 December 23:00-23:59 UTC, after the documented reopen, so no closure covers them."
+    },
+    {
+      "gap_id": 907,
+      "month": "2013-05",
+      "missing_start_utc": "2013-05-24T20:58:00Z",
+      "missing_end_inclusive_utc": "2013-05-25T23:59:00Z",
+      "unresolved_live_missing_minutes": 2,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 24 May 2013. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 908,
+      "month": "2013-05",
+      "missing_start_utc": "2013-05-31T20:40:00Z",
+      "missing_end_inclusive_utc": "2013-06-01T23:59:00Z",
+      "unresolved_live_missing_minutes": 20,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 31 May 2013. The 20 minutes are Friday 16:40-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 918,
+      "month": "2013-08",
+      "missing_start_utc": "2013-08-09T20:58:00Z",
+      "missing_end_inclusive_utc": "2013-08-10T23:59:00Z",
+      "unresolved_live_missing_minutes": 2,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 9 August 2013. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 922,
+      "month": "2013-09",
+      "missing_start_utc": "2013-09-06T20:58:00Z",
+      "missing_end_inclusive_utc": "2013-09-07T23:59:00Z",
+      "unresolved_live_missing_minutes": 2,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 6 September 2013. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 938,
+      "month": "2013-12",
+      "missing_start_utc": "2013-12-24T18:30:00Z",
+      "missing_end_inclusive_utc": "2013-12-25T23:59:00Z",
+      "unresolved_live_missing_minutes": 60,
+      "reviewed_official_notices": [
+        "dukascopy-holiday-trading-hours-2013-12-09"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "Notice says Gold/Silver stops 18:30 GMT 24 December and resumes 23:00 GMT 25 December. The documented closure is applied; the unresolved 60 minutes are 25 December 23:00-23:59 UTC, after the documented reopen, so no closure covers them."
+    },
+    {
+      "gap_id": 974,
+      "month": "2014-08",
+      "missing_start_utc": "2014-08-22T21:00:00Z",
+      "missing_end_inclusive_utc": "2014-08-24T23:59:00Z",
+      "unresolved_live_missing_minutes": 120,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 22-24 August 2014. The unresolved 120 minutes are Sunday 18:00-19:59 America/New_York after the regular Sunday reopen; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1021,
+      "month": "2015-06",
+      "missing_start_utc": "2015-06-30T21:00:00Z",
+      "missing_end_inclusive_utc": "2015-06-30T23:59:00Z",
+      "unresolved_live_missing_minutes": 120,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 30 June 2015. The unresolved 120 minutes are Tuesday 18:00-19:59 America/New_York after the regular daily break; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1116,
+      "month": "2017-04",
+      "missing_start_utc": "2017-04-21T20:58:00Z",
+      "missing_end_inclusive_utc": "2017-04-22T23:59:00Z",
+      "unresolved_live_missing_minutes": 2,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 21 April 2017. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1217,
+      "month": "2019-03",
+      "missing_start_utc": "2019-03-10T23:00:00Z",
+      "missing_end_inclusive_utc": "2019-03-10T23:59:00Z",
+      "unresolved_live_missing_minutes": 60,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 10 March 2019. The unresolved 60 minutes are Sunday 19:00-19:59 America/New_York after the regular Sunday reopen; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1224,
+      "month": "2019-04",
+      "missing_start_utc": "2019-04-22T23:59:00Z",
+      "missing_end_inclusive_utc": "2019-04-22T23:59:00Z",
+      "unresolved_live_missing_minutes": 1,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 22 April 2019. The minute is Monday 19:59 America/New_York inside the regular session; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1240,
+      "month": "2019-08",
+      "missing_start_utc": "2019-08-09T20:58:00Z",
+      "missing_end_inclusive_utc": "2019-08-10T23:59:00Z",
+      "unresolved_live_missing_minutes": 2,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 9 August 2019. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1270,
+      "month": "2020-02",
+      "missing_start_utc": "2020-02-18T23:59:00Z",
+      "missing_end_inclusive_utc": "2020-02-18T23:59:00Z",
+      "unresolved_live_missing_minutes": 1,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 18 February 2020. The minute is Tuesday 18:59 America/New_York inside the regular session; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1452,
+      "month": "2023-08",
+      "missing_start_utc": "2023-08-10T23:59:00Z",
+      "missing_end_inclusive_utc": "2023-08-10T23:59:00Z",
+      "unresolved_live_missing_minutes": 1,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 10 August 2023. The minute is Thursday 19:59 America/New_York inside the regular session; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1484,
+      "month": "2024-03",
+      "missing_start_utc": "2024-03-11T23:59:00Z",
+      "missing_end_inclusive_utc": "2024-03-11T23:59:00Z",
+      "unresolved_live_missing_minutes": 1,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 11 March 2024. The minute is Monday 19:59 America/New_York inside the regular session; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1515,
+      "month": "2024-10",
+      "missing_start_utc": "2024-10-09T23:06:00Z",
+      "missing_end_inclusive_utc": "2024-10-09T23:59:00Z",
+      "unresolved_live_missing_minutes": 54,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 9 October 2024. The 54 minutes are Wednesday 19:06-19:59 America/New_York inside the regular session; missing remains UNRESOLVED."
+    },
+    {
+      "gap_id": 1525,
+      "month": "2024-12",
+      "missing_start_utc": "2024-12-11T23:59:00Z",
+      "missing_end_inclusive_utc": "2024-12-11T23:59:00Z",
+      "unresolved_live_missing_minutes": 1,
+      "reviewed_official_notices": [
+        "dukascopy-general-trading-hours",
+        "dukascopy-jforex-trading-sessions"
+      ],
+      "documented_closure_covers_unresolved": false,
+      "decision": "UNRESOLVED",
+      "reason": "No official Dukascopy holiday notice matches 11 December 2024. The minute is Wednesday 18:59 America/New_York inside the regular session; missing remains UNRESOLVED."
+    }
+  ],
+  "summary": {
+    "runs": 21,
+    "unresolved_minutes": 625,
+    "newly_accepted_documented_closure_minutes": 0,
+    "unresolved_runs_after_review": 21,
+    "unresolved_minutes_after_review": 625,
+    "decision": "ALL 21 REMAIN UNRESOLVED; no undocumented closure accepted and no candle created or forward-filled."
+  }
+}

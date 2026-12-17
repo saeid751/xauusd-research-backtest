@@ -64,14 +64,155 @@ EXPECTED_REFERENCE_INCOMPLETE_TRANSITION_MONTHS = 1
 EXPECTED_REFERENCE_INCOMPLETE_LIVE_MONTHS = 45
 EXPECTED_REFERENCE_PRELAUNCH_MISSING_MINUTES = 4_183
 EXPECTED_REFERENCE_POSTLAUNCH_MISSING_MINUTES = 702
-EXPECTED_REFERENCE_POSTLAUNCH_CLOSURE_BOUNDARY_MINUTES = 237
-EXPECTED_REFERENCE_POSTLAUNCH_ACTIVE_SESSION_MINUTES = 465
+EXPECTED_REFERENCE_POSTLAUNCH_CLOSURE_BOUNDARY_MINUTES = 235
+EXPECTED_REFERENCE_POSTLAUNCH_ACTIVE_SESSION_MINUTES = 390
+EXPECTED_REFERENCE_POSTLAUNCH_SESSION_END_MINUTES = 77
+EXPECTED_REFERENCE_SESSION_END_RUNS = 77
+EXPECTED_REFERENCE_SESSION_END_MINUTES = 77
 EXPECTED_REFERENCE_APRIL_2011_MISSING_MINUTES = 1
 EXPECTED_REFERENCE_APRIL_2011_ACTIVE_SESSION_MINUTES = 1
 REGIME_PRE_LAUNCH = "PRE_LAUNCH_UNVERIFIED"
 REGIME_TRANSITION = "LAUNCH_TRANSITION"
 REGIME_LIVE = "LIVE_MODEL_KNOWN"
 LAUNCH_MONTH = "2011-04"
+CAUSE_PRE_LAUNCH = "PRE_LAUNCH_UNVERIFIED"
+CAUSE_CLOSURE_BOUNDARY = "DOCUMENTED_CLOSURE_BOUNDARY_MISSING"
+CAUSE_ACTIVE_SESSION = "ACTIVE_SESSION_MISSING"
+CAUSE_SESSION_END = "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+STATUS_SESSION_END = "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+
+DUKASCOPY_VOLUME_DEFINITION = {
+    "source_title": "Dukascopy Price feed FAQ",
+    "source_url": "https://www.dukascopy.com/wiki/en/faq/JForex/feed/",
+    "source_url_secondary": "https://www.dukascopy.com/wiki/en/faq/feed",
+    "quote": "How do you form the Volume data? We sum all the volumes of the Best Bid or Best Ask in the given period.",
+    "quote_secondary": "We only show the historical Best BID and Best ASK prices and their volumes.",
+    "meaning": (
+        "Volume in the Best Bid/Best Ask feed is the sum of top-of-book quote volume at the Best Bid or Best Ask "
+        "during the period. It is quote-side volume, not executed trade volume. BID and ASK files represent two "
+        "different order-book sides, so different Bid and Ask volume values are expected and are not an error."
+    ),
+    "executed_trade_volume": False,
+    "bid_ask_volume_difference_is_error": False,
+}
+
+DUKASCOPY_OFFICIAL_HOURS = {
+    "source_title": "Dukascopy General features - Trading Hours",
+    "source_url": "https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link",
+    "source_title_secondary": "Dukascopy JForex Trading Sessions",
+    "source_url_secondary": "https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions",
+    "quote": (
+        "Most instruments trade from market opening Sunday 21:00 GMT summer / 22:00 GMT winter until market close "
+        "Friday 21:00 GMT summer / 22:00 GMT winter; XAU/USD has a trading break 21:00-22:00 summer / 22:00-23:00 winter."
+    ),
+    "quote_secondary": "XAU (Gold): America/New_York trading hours 18:00-17:00; XAG (Silver): America/New_York 18:00-17:00.",
+    "interpretation": (
+        "The Friday session ends at 17:00 America/New_York (21:00 UTC in summer, 22:00 UTC in winter). "
+        "The minute 16:59-17:00 America/New_York is the last minute of the expected-open session, not a closure."
+    ),
+}
+
+OFFICIAL_NOTICE_SOURCES = [
+    {
+        "id": "dukascopy-opening-hours-christmas-new-year-2011-12-14",
+        "title": "Opening hours during Christmas and New Year",
+        "url": "https://www.dukascopy.com/swiss/english/about/ournews/-dbl199170",
+        "exact_text": (
+            "Friday 23 December 2011: Normal Market Closure at 22:00 GMT; "
+            "Sunday 25 December 2011: Normal Market Opening at 22:00 GMT; "
+            "Friday 30 December 2011: Normal Market Closure at 22:00 GMT; "
+            "Sunday 1st January 2012: Normal Market Opening at 22:00 GMT; "
+            "Gold and Silver (XAU/USD and XAG/USD) will remain closed all day on Monday 26 December 2011 and Monday 2 January 2012."
+        ),
+    },
+    {
+        "id": "dukascopy-trading-hours-easter-2012-04-05",
+        "title": "Trading hours during Easter 2012",
+        "url": "https://www.dukascopy.com/swiss/pt/about/ournews/trading-hours-during-easter-2012/",
+        "exact_text": (
+            "Friday 6 April 2012: Regular Market Closing at 21:00 GMT; "
+            "Sunday 8 April 2012: Regular Market Opening at 21:00 GMT; "
+            "Gold and Silver (XAU/USD and XAG/USD) will remain closed all day on Friday 6 April 2012."
+        ),
+    },
+    {
+        "id": "dukascopy-holiday-trading-hours-2012-12-19",
+        "title": "Holiday trading hours schedule",
+        "url": "https://www.dukascopy.com/europe/english/about/ournews/holiday-trading-hours-schedule-dbl199690",
+        "exact_text": (
+            "Gold and Silver X-mas week: Monday 24 December - Trading stops at 18:30 GMT; "
+            "Tuesday 25 December - Trading resumes at 23:00 GMT. New Years Eve: Monday 31 December - Trading stops at 22:00 GMT; "
+            "Tuesday 1 January - Trading resumes at 23:00 GMT."
+        ),
+    },
+    {
+        "id": "dukascopy-holiday-trading-hours-2013-12-09",
+        "title": "Holiday trading hours schedule",
+        "url": "https://www.dukascopy.com/swiss/english/about/ournews/holiday-trading-hours-schedule-dbl199995",
+        "exact_text": (
+            "Gold and Silver X-mas week: Tuesday 24 December - Trading stops at 18:30 GMT; "
+            "Wednesday 25 December - Trading resumes at 23:00 GMT. New Years Eve: Tuesday 31 December - Trading stops at 22:00 GMT; "
+            "Wednesday 1 January - Trading resumes at 23:00 GMT."
+        ),
+    },
+    {
+        "id": "dukascopy-general-trading-hours",
+        "title": "General features - Trading Hours",
+        "url": "https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link",
+        "exact_text": (
+            "Market opens Sunday 21:00 GMT summer / 22:00 GMT winter and closes Friday 21:00 GMT summer / 22:00 GMT winter; "
+            "XAU/USD trading break 21:00-22:00 summer / 22:00-23:00 winter."
+        ),
+    },
+    {
+        "id": "dukascopy-jforex-trading-sessions",
+        "title": "Trading Sessions - Precious Metals",
+        "url": "https://www.dukascopy.com/wiki/en/manuals/jforex4-desktop/trading-sessions",
+        "exact_text": "XAU (Gold): America/New_York trading hours 18:00-17:00; XAG (Silver): America/New_York 18:00-17:00.",
+    },
+]
+
+LIVE_GAP_NOTICE_REVIEW = {
+    793: {
+        "notices": ["dukascopy-opening-hours-christmas-new-year-2011-12-14"],
+        "reason": "Official 2011 Christmas/New Year notice covers 23/25/26 December and 1/2 January, not 21 April 2011. No official Dukascopy notice matching XAU/USD at 2011-04-21 23:59 UTC was found.",
+    },
+    829: {
+        "notices": ["dukascopy-opening-hours-christmas-new-year-2011-12-14"],
+        "reason": "Notice closes Gold/Silver all day Monday 26 December 2011. The unresolved 60 minutes are Sunday 25 December 23:00-23:59 UTC, before that closure day; the notice does not close that XAU/USD window.",
+    },
+    831: {
+        "notices": ["dukascopy-opening-hours-christmas-new-year-2011-12-14"],
+        "reason": "Notice closes Gold/Silver all day Monday 2 January 2012. The unresolved 53 minutes are Sunday 1 January 23:07-23:59 UTC, before that closure day; the notice does not close that XAU/USD window.",
+    },
+    845: {
+        "notices": ["dukascopy-trading-hours-easter-2012-04-05"],
+        "reason": "Notice closes Gold/Silver all day Friday 6 April 2012. The unresolved 2 minutes are Thursday 5 April 23:58-23:59 UTC, before that closure day; the notice does not close that XAU/USD window.",
+    },
+    884: {
+        "notices": ["dukascopy-holiday-trading-hours-2012-12-19"],
+        "reason": "Notice says Gold/Silver stops 18:30 GMT 24 December and resumes 23:00 GMT 25 December. The documented closure is applied; the unresolved 60 minutes are 25 December 23:00-23:59 UTC, after the documented reopen, so no closure covers them.",
+    },
+    938: {
+        "notices": ["dukascopy-holiday-trading-hours-2013-12-09"],
+        "reason": "Notice says Gold/Silver stops 18:30 GMT 24 December and resumes 23:00 GMT 25 December. The documented closure is applied; the unresolved 60 minutes are 25 December 23:00-23:59 UTC, after the documented reopen, so no closure covers them.",
+    },
+    907: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 24 May 2013. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."},
+    908: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 31 May 2013. The 20 minutes are Friday 16:40-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."},
+    918: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 9 August 2013. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."},
+    922: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 6 September 2013. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."},
+    974: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 22-24 August 2014. The unresolved 120 minutes are Sunday 18:00-19:59 America/New_York after the regular Sunday reopen; missing remains UNRESOLVED."},
+    1021: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 30 June 2015. The unresolved 120 minutes are Tuesday 18:00-19:59 America/New_York after the regular daily break; missing remains UNRESOLVED."},
+    1116: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 21 April 2017. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."},
+    1217: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 10 March 2019. The unresolved 60 minutes are Sunday 19:00-19:59 America/New_York after the regular Sunday reopen; missing remains UNRESOLVED."},
+    1224: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 22 April 2019. The minute is Monday 19:59 America/New_York inside the regular session; missing remains UNRESOLVED."},
+    1240: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 9 August 2019. The 2 minutes are Friday 16:58-16:59 America/New_York, inside the official Friday session ending 17:00; missing remains UNRESOLVED."},
+    1270: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 18 February 2020. The minute is Tuesday 18:59 America/New_York inside the regular session; missing remains UNRESOLVED."},
+    1452: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 10 August 2023. The minute is Thursday 19:59 America/New_York inside the regular session; missing remains UNRESOLVED."},
+    1484: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 11 March 2024. The minute is Monday 19:59 America/New_York inside the regular session; missing remains UNRESOLVED."},
+    1515: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 9 October 2024. The 54 minutes are Wednesday 19:06-19:59 America/New_York inside the regular session; missing remains UNRESOLVED."},
+    1525: {"notices": ["dukascopy-general-trading-hours", "dukascopy-jforex-trading-sessions"], "reason": "No official Dukascopy holiday notice matches 11 December 2024. The minute is Wednesday 18:59 America/New_York inside the regular session; missing remains UNRESOLVED."},
+}
 
 CATEGORY_HOLIDAY = "OFFICIAL_MARKET_HOLIDAY"
 CATEGORY_HALT = "TRADING_HALT_OR_SESSION_CHANGE"
@@ -169,6 +310,27 @@ def split_run_at_boundary(run_start: int, run_end: int, boundary_ms: int = LAUNC
     return [(run_start, boundary_ms), (boundary_ms, run_end)]
 
 
+def is_expected_open_at_session_end(start_ms: int, end_ms: int) -> bool:
+    """True for the single expected-open minute 16:59-17:00 America/New_York.
+
+    The session ends at 17:00 New York (official Dukascopy XAU/USD hours).
+    This minute is inside expected-open hours and must not be turned into a
+    closure or holiday.  It is reported with the independent status
+    EXPECTED_OPEN_MISSING_AT_SESSION_END and flagged as a possible data gap.
+    """
+    if end_ms - start_ms != ONE_MINUTE_MS:
+        return False
+    start_local = ms_to_dt(start_ms).astimezone(NEW_YORK)
+    end_local = ms_to_dt(end_ms).astimezone(NEW_YORK)
+    return (
+        start_local.hour == 16
+        and start_local.minute == 59
+        and end_local.hour == 17
+        and end_local.minute == 0
+        and start_local.date() == end_local.date()
+    )
+
+
 def month_final_status(regime: str, missing_count: int, causes: Counter[str] | dict[str, int]) -> str:
     if missing_count == 0:
         if regime == REGIME_PRE_LAUNCH:
@@ -179,12 +341,12 @@ def month_final_status(regime: str, missing_count: int, causes: Counter[str] | d
     if regime == REGIME_PRE_LAUNCH:
         return "INCOMPLETE_PRE_LAUNCH_UNVERIFIED"
     if regime == REGIME_TRANSITION:
-        if set(causes) == {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING"}:
+        if set(causes) == {CAUSE_CLOSURE_BOUNDARY}:
             return "INCOMPLETE_TRANSITION_CLOSURE_ONLY"
-        if "ACTIVE_SESSION_MISSING" in causes or "DOCUMENTED_CLOSURE_BOUNDARY_MISSING" in causes:
+        if ({CAUSE_ACTIVE_SESSION, CAUSE_CLOSURE_BOUNDARY, CAUSE_SESSION_END} & set(causes)):
             return "INCOMPLETE_TRANSITION_REQUIRES_RECOVERY"
         return "INCOMPLETE_TRANSITION_PRE_LAUNCH_UNVERIFIED"
-    if set(causes) == {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING"}:
+    if set(causes) == {CAUSE_CLOSURE_BOUNDARY}:
         return "INCOMPLETE_CLOSURE_ONLY"
     return "INCOMPLETE_REQUIRES_RECOVERY"
 
@@ -206,13 +368,15 @@ def aggregate_monthly_totals(monthly_rows: list[dict[str, Any]]) -> dict[str, An
         raise ValueError("pre-launch cause minutes do not sum to pre-launch missing minutes")
     if sum(post_causes.values()) != post_missing:
         raise ValueError("post-launch cause minutes do not sum to post-launch missing minutes")
-    if set(pre_causes) - {"PRE_LAUNCH_UNVERIFIED"}:
-        raise ValueError(f"unexpected pre-launch causes: {sorted(set(pre_causes) - {'PRE_LAUNCH_UNVERIFIED'})}")
-    if set(post_causes) - {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING", "ACTIVE_SESSION_MISSING"}:
+    if set(pre_causes) - {CAUSE_PRE_LAUNCH}:
+        raise ValueError(f"unexpected pre-launch causes: {sorted(set(pre_causes) - {CAUSE_PRE_LAUNCH})}")
+    allowed_post = {CAUSE_CLOSURE_BOUNDARY, CAUSE_ACTIVE_SESSION, CAUSE_SESSION_END}
+    if set(post_causes) - allowed_post:
         raise ValueError(f"unexpected post-launch causes: {sorted(set(post_causes))}")
-    post_closure = post_causes.get("DOCUMENTED_CLOSURE_BOUNDARY_MISSING", 0)
-    post_active = post_causes.get("ACTIVE_SESSION_MISSING", 0)
-    if post_closure + post_active != post_missing:
+    post_closure = post_causes.get(CAUSE_CLOSURE_BOUNDARY, 0)
+    post_active = post_causes.get(CAUSE_ACTIVE_SESSION, 0)
+    post_session_end = post_causes.get(CAUSE_SESSION_END, 0)
+    if post_closure + post_active + post_session_end != post_missing:
         raise ValueError("post-launch causes do not sum to post-launch missing minutes")
     total_causes: Counter[str] = Counter()
     total_causes.update(pre_causes)
@@ -232,8 +396,9 @@ def aggregate_monthly_totals(monthly_rows: list[dict[str, Any]]) -> dict[str, An
             "missing_expected_open_minutes": april["missing_expected_open_minutes"],
             "prelaunch_missing_expected_open_minutes": april["prelaunch_missing_expected_open_minutes"],
             "postlaunch_missing_expected_open_minutes": april["postlaunch_missing_expected_open_minutes"],
-            "postlaunch_active_session_missing_minutes": april["postlaunch_missing_cause_minutes"].get("ACTIVE_SESSION_MISSING", 0),
-            "postlaunch_closure_boundary_missing_minutes": april["postlaunch_missing_cause_minutes"].get("DOCUMENTED_CLOSURE_BOUNDARY_MISSING", 0),
+            "postlaunch_active_session_missing_minutes": april["postlaunch_missing_cause_minutes"].get(CAUSE_ACTIVE_SESSION, 0),
+            "postlaunch_closure_boundary_missing_minutes": april["postlaunch_missing_cause_minutes"].get(CAUSE_CLOSURE_BOUNDARY, 0),
+            "postlaunch_session_end_missing_minutes": april["postlaunch_missing_cause_minutes"].get(CAUSE_SESSION_END, 0),
             "missing_runs": april["missing_runs"],
             "postlaunch_missing_runs": april["postlaunch_missing_runs"],
             "final_status": april["final_status"],
@@ -255,17 +420,22 @@ def aggregate_monthly_totals(monthly_rows: list[dict[str, Any]]) -> dict[str, An
         "incomplete_live_closure_only_months": sum(
             1 for r in live_rows
             if r["missing_expected_open_minutes"] > 0
-            and set(r["missing_cause_minutes"]) == {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING"}
+            and set(r["missing_cause_minutes"]) == {CAUSE_CLOSURE_BOUNDARY}
         ),
         "incomplete_live_active_missing_months": sum(
             1 for r in live_rows
             if r["missing_expected_open_minutes"] > 0
-            and "ACTIVE_SESSION_MISSING" in r["missing_cause_minutes"]
+            and CAUSE_ACTIVE_SESSION in r["missing_cause_minutes"]
+        ),
+        "incomplete_live_session_end_months": sum(
+            1 for r in live_rows
+            if r["missing_expected_open_minutes"] > 0
+            and CAUSE_SESSION_END in r["missing_cause_minutes"]
         ),
         "incomplete_transition_active_missing_months": sum(
             1 for r in transition_rows
             if r["missing_expected_open_minutes"] > 0
-            and "ACTIVE_SESSION_MISSING" in r["missing_cause_minutes"]
+            and CAUSE_ACTIVE_SESSION in r["missing_cause_minutes"]
         ),
         "prelaunch_expected_open_minutes": sum(r["prelaunch_expected_open_minutes"] for r in monthly_rows),
         "prelaunch_observed_expected_open_minutes": sum(r["prelaunch_observed_expected_open_minutes"] for r in monthly_rows),
@@ -276,14 +446,21 @@ def aggregate_monthly_totals(monthly_rows: list[dict[str, Any]]) -> dict[str, An
         "missing_postlaunch_minutes": post_missing,
         "missing_postlaunch_closure_boundary_minutes": post_closure,
         "missing_postlaunch_active_session_minutes": post_active,
+        "missing_postlaunch_session_end_minutes": post_session_end,
+        "missing_postlaunch_expected_open_session_end_minutes": post_session_end,
+        "missing_session_end_minutes": post_session_end,
         "missing_live_minutes": sum(r["missing_expected_open_minutes"] for r in live_rows),
-        "missing_live_closure_boundary_minutes": sum(r["postlaunch_missing_cause_minutes"].get("DOCUMENTED_CLOSURE_BOUNDARY_MISSING", 0) for r in live_rows),
-        "missing_live_active_session_minutes": sum(r["postlaunch_missing_cause_minutes"].get("ACTIVE_SESSION_MISSING", 0) for r in live_rows),
+        "missing_live_closure_boundary_minutes": sum(r["postlaunch_missing_cause_minutes"].get(CAUSE_CLOSURE_BOUNDARY, 0) for r in live_rows),
+        "missing_live_active_session_minutes": sum(r["postlaunch_missing_cause_minutes"].get(CAUSE_ACTIVE_SESSION, 0) for r in live_rows),
+        "missing_live_session_end_minutes": sum(r["postlaunch_missing_cause_minutes"].get(CAUSE_SESSION_END, 0) for r in live_rows),
         "missing_transition_month_minutes": sum(r["missing_expected_open_minutes"] for r in transition_rows),
         "missing_transition_month_prelaunch_minutes": sum(r["prelaunch_missing_expected_open_minutes"] for r in transition_rows),
         "missing_transition_month_postlaunch_minutes": sum(r["postlaunch_missing_expected_open_minutes"] for r in transition_rows),
         "missing_transition_month_postlaunch_active_session_minutes": sum(
-            r["postlaunch_missing_cause_minutes"].get("ACTIVE_SESSION_MISSING", 0) for r in transition_rows
+            r["postlaunch_missing_cause_minutes"].get(CAUSE_ACTIVE_SESSION, 0) for r in transition_rows
+        ),
+        "missing_transition_month_postlaunch_session_end_minutes": sum(
+            r["postlaunch_missing_cause_minutes"].get(CAUSE_SESSION_END, 0) for r in transition_rows
         ),
         "missing_expected_open_by_cause": dict(total_causes),
         "missing_prelaunch_by_cause": dict(pre_causes),
@@ -924,14 +1101,18 @@ def build_monthly_row(month: str, year: int, window_start_ms: int, window_end_ms
             minutes = (seg_end - seg_start) // ONE_MINUTE_MS
             if seg_start < launch_ms:
                 phase = "pre_launch"
-                cause = "PRE_LAUNCH_UNVERIFIED"
+                cause = CAUSE_PRE_LAUNCH
                 closure = None
                 pre_run_count += 1
                 pre_causes[cause] += minutes
             else:
                 phase = "post_launch"
-                closure = model.is_adjacent_to_documented_closure(seg_start, seg_end)
-                cause = "DOCUMENTED_CLOSURE_BOUNDARY_MISSING" if closure else "ACTIVE_SESSION_MISSING"
+                if is_expected_open_at_session_end(seg_start, seg_end):
+                    closure = None
+                    cause = CAUSE_SESSION_END
+                else:
+                    closure = model.is_adjacent_to_documented_closure(seg_start, seg_end)
+                    cause = CAUSE_CLOSURE_BOUNDARY if closure else CAUSE_ACTIVE_SESSION
                 post_run_count += 1
                 post_causes[cause] += minutes
             run_causes[cause] += minutes
@@ -943,6 +1124,8 @@ def build_monthly_row(month: str, year: int, window_start_ms: int, window_end_ms
                 "phase": phase,
                 "cause": cause,
                 "adjacent_closure": closure,
+                "session_end_status": STATUS_SESSION_END if cause == CAUSE_SESSION_END else None,
+                "session_end_possible_data_gap": cause == CAUSE_SESSION_END,
                 "split_at_launch": len(segments) > 1,
             }
             run_records.append(rec)
@@ -1542,6 +1725,16 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
                     np.searchsorted(missing_all_ms, next_present) - np.searchsorted(missing_all_ms, missing_start)
                 ),
             }
+            local_missing_start = ms_to_dt(missing_start).astimezone(NEW_YORK)
+            is_session_end_expected_open = (
+                kind is not None
+                and gap["expected_open_missing_minutes"] == 1
+                and is_expected_open_at_session_end(missing_start, missing_start + ONE_MINUTE_MS)
+            )
+            gap["missing_start_new_york_local"] = local_missing_start.strftime("%Y-%m-%dT%H:%M:%S%z")
+            gap["session_end_expected_open_minutes"] = 1 if is_session_end_expected_open else 0
+            gap["session_end_status"] = STATUS_SESSION_END if is_session_end_expected_open else None
+            gap["session_end_possible_data_gap"] = bool(is_session_end_expected_open)
             all_gaps.append(gap)
             if kind is None:
                 # Minute-level partition of the gap.
@@ -1874,6 +2067,11 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             },
             "flat_positive_volume_samples": flat_positive_samples[:50],
             "verdict": "UNRESOLVED_VOLUME_SEMANTICS",
+            "volume_definition_verdict": "DOCUMENTED_BEST_BID_BEST_ASK_QUOTE_VOLUME",
+            "dukascopy_definition": DUKASCOPY_VOLUME_DEFINITION,
+            "bid_ask_volume_difference_is_error": False,
+            "volume_is_executed_trade_volume": False,
+            "warning_affects_price_only_readiness": False,
             "origin_assessment": (
                 "The 17 rows per side are 2015-07-20 09:16-09:32 UTC, consecutive, BID/ASK aligned, "
                 "with finite positive non-flat OHLC and volume exactly 0. Adjacent minutes have positive volume. "
@@ -1969,6 +2167,91 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             "PASS" if not validation_errors and all(validation_summary["checks"].values()) else "FAIL"
         )
 
+        # Independent 77-minute session-end expected-open discovery.
+        session_end_gaps = [g for g in all_gaps if g["session_end_status"] == STATUS_SESSION_END]
+        friday_session_end = sum(
+            1 for g in session_end_gaps
+            if ms_to_dt(g["last_present_ms"]).astimezone(NEW_YORK).weekday() == 4
+        )
+        session_end_rows = [
+            {
+                "gap_id": g["gap_id"],
+                "month": g["month"],
+                "last_present_utc": g["last_present_utc"],
+                "missing_start_utc": g["missing_start_utc"],
+                "missing_end_inclusive_utc": g["missing_end_inclusive_utc"],
+                "missing_start_new_york_local": g["missing_start_new_york_local"],
+                "missing_minutes": g["missing_minutes"],
+                "expected_open_missing_minutes": g["expected_open_missing_minutes"],
+                "model_closure_class": g["model_closure_class"],
+                "session_end_status": g["session_end_status"],
+                "session_end_possible_data_gap": g["session_end_possible_data_gap"],
+            }
+            for g in session_end_gaps
+        ]
+        session_end_summary = {
+            "status": STATUS_SESSION_END,
+            "possible_data_gap": True,
+            "is_holiday_or_closure": False,
+            "runs": len(session_end_gaps),
+            "minutes": int(sum(g["session_end_expected_open_minutes"] for g in session_end_gaps)),
+            "expected_open_minutes": int(sum(g["session_end_expected_open_minutes"] for g in session_end_gaps)),
+            "reference_expected_runs": EXPECTED_REFERENCE_SESSION_END_RUNS,
+            "reference_expected_minutes": EXPECTED_REFERENCE_SESSION_END_MINUTES,
+            "reference_match": (
+                len(session_end_gaps) == EXPECTED_REFERENCE_SESSION_END_RUNS
+                and sum(g["session_end_expected_open_minutes"] for g in session_end_gaps) == EXPECTED_REFERENCE_SESSION_END_MINUTES
+            ),
+            "friday_session_end_runs": friday_session_end,
+            "other_session_end_runs": len(session_end_gaps) - friday_session_end,
+            "tolerance_minutes": 2,
+            "why_two_minute_tolerance_accepted_them": (
+                "The live model accepts a gap as a regular closure when the closure window, expanded by +/-2 minutes, "
+                "covers the whole gap. The Friday weekend closure starts at 17:00 America/New_York. The last present row "
+                "is at 16:58 and the missing minute is 16:59-17:00. Expanding the closure start by 2 minutes moves it "
+                "to 16:58, so the model accepts the whole weekend gap and hides the one expected-open minute at 16:59. "
+                "The same mechanism accepts 2 Thursday 16:59 minutes immediately before documented Good Friday closures."
+            ),
+            "official_hours_evidence": DUKASCOPY_OFFICIAL_HOURS,
+            "rows": session_end_rows,
+        }
+
+        live_gap_review_rows: list[dict[str, Any]] = []
+        for g in classified_gaps:
+            if g["prelaunch_unverified"] or g["unresolved_live_missing_minutes"] <= 0:
+                continue
+            note = LIVE_GAP_NOTICE_REVIEW.get(g["gap_id"], {
+                "notices": ["dukascopy-general-trading-hours"],
+                "reason": "No official Dukascopy notice matching date/time/symbol XAU/USD was found for the unresolved minutes; kept UNRESOLVED.",
+            })
+            g["live_gap_review_decision"] = "UNRESOLVED"
+            g["live_gap_review_notices"] = note["notices"]
+            g["live_gap_review_reason"] = note["reason"]
+            live_gap_review_rows.append({
+                "gap_id": g["gap_id"],
+                "month": g["month"],
+                "missing_start_utc": g["missing_start_utc"],
+                "missing_end_inclusive_utc": g["missing_end_inclusive_utc"],
+                "unresolved_live_missing_minutes": g["unresolved_live_missing_minutes"],
+                "reviewed_official_notices": note["notices"],
+                "documented_closure_covers_unresolved": False,
+                "decision": "UNRESOLVED",
+                "reason": note["reason"],
+            })
+        live_gap_review = {
+            "reviewed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "official_notice_sources": OFFICIAL_NOTICE_SOURCES,
+            "rows": live_gap_review_rows,
+            "summary": {
+                "runs": len(live_gap_review_rows),
+                "unresolved_minutes": int(sum(r["unresolved_live_missing_minutes"] for r in live_gap_review_rows)),
+                "newly_accepted_documented_closure_minutes": 0,
+                "unresolved_runs_after_review": len(live_gap_review_rows),
+                "unresolved_minutes_after_review": int(sum(r["unresolved_live_missing_minutes"] for r in live_gap_review_rows)),
+                "decision": "ALL 21 REMAIN UNRESOLVED; no undocumented closure accepted and no candle created or forward-filled.",
+            },
+        }
+
         # Gap report JSON.
         gap_summary = {
             "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1996,6 +2279,8 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             "minute_partition_ok": partition_ok,
             "prelaunch_partition": prelaunch_partition,
             "live_partition": live_partition,
+            "session_end_expected_open": session_end_summary,
+            "live_gap_21_notice_review": live_gap_review,
             "categories": {
                 "official_market_holiday": CATEGORY_HOLIDAY,
                 "trading_halt_or_session_change": CATEGORY_HALT,
@@ -2023,6 +2308,30 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
         }
 
         monthly_totals = aggregate_monthly_totals(monthly_rows)
+        session_end_summary["reconciliation"] = {
+            "monthly_missing_expected_open_minutes": monthly_totals["missing_expected_open_minutes"],
+            "in_unclassified_812_expected_open_minutes": int(sum(g["expected_open_missing_minutes"] for g in classified_gaps)),
+            "in_model_accepted_session_end_gaps_minutes": monthly_totals["missing_session_end_minutes"],
+            "sum_of_both": int(sum(g["expected_open_missing_minutes"] for g in classified_gaps)) + monthly_totals["missing_session_end_minutes"],
+            "postlaunch_minutes": monthly_totals["missing_postlaunch_minutes"],
+            "postlaunch_active_session_minutes": monthly_totals["missing_postlaunch_active_session_minutes"],
+            "postlaunch_closure_boundary_minutes": monthly_totals["missing_postlaunch_closure_boundary_minutes"],
+            "postlaunch_session_end_minutes": monthly_totals["missing_postlaunch_session_end_minutes"],
+            "postlaunch_cause_sum": (
+                monthly_totals["missing_postlaunch_active_session_minutes"]
+                + monthly_totals["missing_postlaunch_closure_boundary_minutes"]
+                + monthly_totals["missing_postlaunch_session_end_minutes"]
+            ),
+            "no_double_counting": (
+                int(sum(g["expected_open_missing_minutes"] for g in classified_gaps))
+                + monthly_totals["missing_session_end_minutes"]
+                == monthly_totals["missing_expected_open_minutes"]
+                and monthly_totals["missing_postlaunch_active_session_minutes"]
+                + monthly_totals["missing_postlaunch_closure_boundary_minutes"]
+                + monthly_totals["missing_postlaunch_session_end_minutes"]
+                == monthly_totals["missing_postlaunch_minutes"]
+            ),
+        }
         april = monthly_totals.get("april_2011") or {}
         monthly_reference_check = {
             "expected_incomplete_months": EXPECTED_REFERENCE_INCOMPLETE_MONTHS,
@@ -2034,6 +2343,9 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             "expected_postlaunch_missing_minutes": EXPECTED_REFERENCE_POSTLAUNCH_MISSING_MINUTES,
             "expected_postlaunch_closure_boundary_minutes": EXPECTED_REFERENCE_POSTLAUNCH_CLOSURE_BOUNDARY_MINUTES,
             "expected_postlaunch_active_session_minutes": EXPECTED_REFERENCE_POSTLAUNCH_ACTIVE_SESSION_MINUTES,
+            "expected_postlaunch_session_end_minutes": EXPECTED_REFERENCE_POSTLAUNCH_SESSION_END_MINUTES,
+            "expected_session_end_runs": EXPECTED_REFERENCE_SESSION_END_RUNS,
+            "expected_session_end_minutes": EXPECTED_REFERENCE_SESSION_END_MINUTES,
             "expected_april_2011_missing_minutes": EXPECTED_REFERENCE_APRIL_2011_MISSING_MINUTES,
             "expected_april_2011_active_session_minutes": EXPECTED_REFERENCE_APRIL_2011_ACTIVE_SESSION_MINUTES,
             "incomplete_months_match": monthly_totals["incomplete_months"] == EXPECTED_REFERENCE_INCOMPLETE_MONTHS,
@@ -2045,13 +2357,22 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             "postlaunch_missing_minutes_match": monthly_totals["missing_postlaunch_minutes"] == EXPECTED_REFERENCE_POSTLAUNCH_MISSING_MINUTES,
             "postlaunch_closure_boundary_minutes_match": monthly_totals["missing_postlaunch_closure_boundary_minutes"] == EXPECTED_REFERENCE_POSTLAUNCH_CLOSURE_BOUNDARY_MINUTES,
             "postlaunch_active_session_minutes_match": monthly_totals["missing_postlaunch_active_session_minutes"] == EXPECTED_REFERENCE_POSTLAUNCH_ACTIVE_SESSION_MINUTES,
+            "postlaunch_session_end_minutes_match": monthly_totals["missing_postlaunch_session_end_minutes"] == EXPECTED_REFERENCE_POSTLAUNCH_SESSION_END_MINUTES,
+            "session_end_runs_match": len(session_end_gaps) == EXPECTED_REFERENCE_SESSION_END_RUNS,
+            "session_end_minutes_match": session_end_summary["minutes"] == EXPECTED_REFERENCE_SESSION_END_MINUTES,
+            "session_end_reconciliation_reconciles": session_end_summary.get("reconciliation", {}).get("no_double_counting") is True,
             "april_2011_missing_minutes_match": april.get("missing_expected_open_minutes") == EXPECTED_REFERENCE_APRIL_2011_MISSING_MINUTES,
             "april_2011_postlaunch_active_minutes_match": april.get("postlaunch_active_session_missing_minutes") == EXPECTED_REFERENCE_APRIL_2011_ACTIVE_SESSION_MINUTES,
             "april_2011_prelaunch_missing_minutes_zero": april.get("prelaunch_missing_expected_open_minutes") == 0,
             "april_2011_regime_transition": april.get("regime") == REGIME_TRANSITION and april.get("transition_month") is True,
             "pre_post_reconcile": monthly_totals["missing_prelaunch_minutes"] + monthly_totals["missing_postlaunch_minutes"] == monthly_totals["missing_expected_open_minutes"],
             "causes_reconcile": sum(monthly_totals["missing_expected_open_by_cause"].values()) == monthly_totals["missing_expected_open_minutes"],
-            "postlaunch_causes_reconcile": monthly_totals["missing_postlaunch_closure_boundary_minutes"] + monthly_totals["missing_postlaunch_active_session_minutes"] == monthly_totals["missing_postlaunch_minutes"],
+            "postlaunch_causes_reconcile": (
+                monthly_totals["missing_postlaunch_closure_boundary_minutes"]
+                + monthly_totals["missing_postlaunch_active_session_minutes"]
+                + monthly_totals["missing_postlaunch_session_end_minutes"]
+                == monthly_totals["missing_postlaunch_minutes"]
+            ),
             "incomplete_split_reconcile": (
                 monthly_totals["incomplete_prelaunch_months"]
                 + monthly_totals["incomplete_transition_months"]
@@ -2117,6 +2438,21 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
                 "prelaunch_geometry": "Pre-launch archive rows differ: sparse Sunday coverage and recurring daily 23:xx UTC holes; cannot certify as the live schedule.",
                 "launch_transition": "2011-04 is a mixed month: 2011-04-01..2011-04-10T21:59 UTC is pre-launch (UNVERIFIED); 2011-04-10T22:00..2011-04-30 is post-launch (live model); the missing minute on 2011-04-21 23:59 UTC is post-launch ACTIVE_SESSION_MISSING.",
             },
+            "session_end_expected_open": {
+                "status": STATUS_SESSION_END,
+                "possible_data_gap": True,
+                "runs": len(session_end_gaps),
+                "minutes": session_end_summary["minutes"],
+                "tolerance_acceptance_reason": session_end_summary["why_two_minute_tolerance_accepted_them"],
+                "official_hours_evidence": DUKASCOPY_OFFICIAL_HOURS,
+            },
+            "monthly_causes": {
+                "PRE_LAUNCH_UNVERIFIED": monthly_totals["missing_prelaunch_minutes"],
+                "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": monthly_totals["missing_postlaunch_closure_boundary_minutes"],
+                "ACTIVE_SESSION_MISSING": monthly_totals["missing_postlaunch_active_session_minutes"],
+                "EXPECTED_OPEN_MISSING_AT_SESSION_END": monthly_totals["missing_postlaunch_session_end_minutes"],
+            },
+            "dukascopy_volume_definition": DUKASCOPY_VOLUME_DEFINITION,
         }
 
         # --------------------------------------------------------------
@@ -2138,7 +2474,9 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             fields = ["gap_id", "month", "end_month", "year", "last_present_utc", "next_present_utc",
                       "missing_start_utc", "missing_end_inclusive_utc", "missing_minutes",
                       "crosses_month_boundary", "crosses_year_boundary", "prelaunch_unverified",
-                      "model_closure_class", "model_classified", "expected_open_missing_minutes"]
+                      "model_closure_class", "model_classified", "expected_open_missing_minutes",
+                      "missing_start_new_york_local", "session_end_expected_open_minutes",
+                      "session_end_status", "session_end_possible_data_gap"]
             writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
             writer.writeheader()
             for g in all_gaps:
@@ -2151,11 +2489,32 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
                       "live_regular_closure_minutes", "live_filler_rows_missing_minutes",
                       "archive_derived_closure_minutes", "us_holiday_fallback_minutes",
                       "prelaunch_unverified_minutes", "unresolved_live_missing_minutes",
-                      "partition_ok", "model_closure_class"]
+                      "partition_ok", "model_closure_class", "live_gap_review_decision",
+                      "live_gap_review_notices", "live_gap_review_reason"]
             writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
             writer.writeheader()
             for g in classified_gaps:
                 writer.writerow(g)
+        with (out_dir / "session_end_expected_open_77.csv").open("w", encoding="utf-8", newline="") as stream:
+            fields = ["gap_id", "month", "last_present_utc", "missing_start_utc",
+                      "missing_end_inclusive_utc", "missing_start_new_york_local", "missing_minutes",
+                      "expected_open_missing_minutes", "model_closure_class", "session_end_status",
+                      "session_end_possible_data_gap"]
+            writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
+            writer.writeheader()
+            for row in session_end_rows:
+                writer.writerow(row)
+        with (out_dir / "live_gap_21_notice_review.csv").open("w", encoding="utf-8", newline="") as stream:
+            fields = ["gap_id", "month", "missing_start_utc", "missing_end_inclusive_utc",
+                      "unresolved_live_missing_minutes", "reviewed_official_notices",
+                      "documented_closure_covers_unresolved", "decision", "reason"]
+            writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
+            writer.writeheader()
+            for row in live_gap_review_rows:
+                out = dict(row)
+                out["reviewed_official_notices"] = ";".join(row["reviewed_official_notices"])
+                writer.writerow(out)
+        write_json("live_gap_21_notice_review.json", live_gap_review)
         with (out_dir / "monthly_coverage.csv").open("w", encoding="utf-8", newline="") as stream:
             fields = ["month", "year", "regime", "transition_month", "launch_boundary_utc",
                       "window_start_utc", "window_end_exclusive_utc",
@@ -2211,14 +2570,25 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             "minute_partition": minute_totals,
             "prelaunch_verdict": provenance["verdict"],
             "volume_verdict": volume_report["verdict"],
+            "volume_definition_verdict": volume_report["volume_definition_verdict"],
             "readiness": {
                 "structural_integrity": "PASS" if validation_summary["verdict"] == "PASS" and raw_hash_comparison["all_files_unchanged"] else "FAIL",
                 "full_temporal_completeness": "BLOCKED",
                 "prelaunch_provenance": "UNVERIFIED_PRE_LAUNCH",
                 "volume_semantics": "WARNING_UNRESOLVED_2015_07",
+                "volume_definition": "DOCUMENTED_BEST_BID_BEST_ASK_QUOTE_VOLUME",
+                "volume_warning_affects_price_only_readiness": False,
                 "archive_ready_for_full_research_and_backtest": False,
                 "price_only_ready": False,
                 "volume_dependent_ready": False,
+                "price_only_blockers": [
+                    "Temporal completeness remains BLOCKED by unresolved gaps and 4,885 expected-open missing minutes in 127 incomplete months.",
+                    "Pre-2011 session/provenance remains UNVERIFIED_PRE_LAUNCH.",
+                ],
+                "volume_dependent_blockers": [
+                    "All price-only blockers apply.",
+                    "Volume in the Best Bid/Best Ask feed is documented as quote-side volume, not executed trade volume; 17 BID + 17 ASK zero-volume non-flat rows in 2015-07 remain UNRESOLVED_VOLUME_SEMANTICS.",
+                ],
                 "blockers": [
                     f"{len(classified_gaps)} gap runs ({unclassified_minutes:,} gap minutes) remain outside live-model regular closure classification; "
                     f"minute-level partition: {json.dumps(minute_totals)}",
@@ -2227,7 +2597,8 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
                     f"{monthly_totals['missing_prelaunch_minutes']:,} pre-launch + "
                     f"{monthly_totals['missing_postlaunch_minutes']:,} post-launch "
                     f"[{monthly_totals['missing_postlaunch_closure_boundary_minutes']:,} closure-boundary, "
-                    f"{monthly_totals['missing_postlaunch_active_session_minutes']:,} active-session]): "
+                    f"{monthly_totals['missing_postlaunch_active_session_minutes']:,} active-session, "
+                    f"{monthly_totals['missing_postlaunch_session_end_minutes']:,} expected-open-at-session-end]): "
                     f"{monthly_totals['incomplete_prelaunch_months']} pre-launch unverified + "
                     f"{monthly_totals['incomplete_transition_months']} launch-transition + "
                     f"{monthly_totals['incomplete_live_months']} later live-regime "

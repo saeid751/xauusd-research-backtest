@@ -3,9 +3,12 @@
 ## اجرای محلی (2026-12-17)
 - Python: `3.12.3`
 - کامپایل: `python3 -m compileall -q scripts tests market_sessions.py` — موفق (exit 0)
-- تست کامل: `python3 -W ignore -m unittest discover -s tests` — **Ran 214 tests in 20.024s — OK** (exit 0)
-- تست جدید ممیزی: `python3 -m pytest tests/test_audit_xauusd_complete_archive.py -q` — **23 passed** (exit 0)
-- تست‌های جدید این دور (۶ تست regression مرز آوریل ۲۰۱۱):
+- تست کامل: `python3 -W ignore -m unittest discover -s tests` — **Ran 216 tests in 20.851s — OK** (exit 0)
+- تست جدید ممیزی: `python3 -W ignore -m pytest tests/test_audit_xauusd_complete_archive.py -q` — **25 passed** (exit 0)
+- تست‌های جدید این دور (۲ تست regression کشف ۷۷ دقیقه انتهای سشن):
+  - تشخیص دقیقه ۱۶:۵۹–۱۷:۰۰ نیویورک (جمعه و پنجشنبه قبل از Good Friday) و رد کردن ۱۹:۵۹ و بازه دو دقیقه‌ای؛ تأیید پذیرش شکاف جمعه ۱۶:۵۹ توسط تلورانس ۲ دقیقه و رد آن با تلورانس ۰.
+  - ثبت دقیقه ۱۶:۵۹ به‌عنوان cause مستقل `EXPECTED_OPEN_MISSING_AT_SESSION_END` با `possible_data_gap=True` و reconcile جمع ماهانه.
+- تست‌های قبلی این ممیزی (۶ تست regression مرز آوریل ۲۰۱۱):
   - طبقه‌بندی رژیم ماه با timestamp دقیق `2011-04-10T22:00:00Z` (پیش/گذار/پس از launch).
   - شکستن run مفقود در مرز launch به دو فاز pre-launch و post-launch.
   - ماه ۲۰۱۱-۰۴ به‌عنوان `LAUNCH_TRANSITION`: دقیقه `2011-04-21T23:59:00Z` پس از launch، active-session؛ فاز pre-launch صفر مفقود.

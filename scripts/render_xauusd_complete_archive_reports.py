@@ -150,7 +150,7 @@ def build_01_validation(d: dict) -> None:
 - منبع: آرشیو موجود `XAUUSD_COMPLETE_DATA.tar.gz` (SHA-256 ثابت `{v['archive_sha256']}`)؛ بدون دانلود مجدد و بدون تغییر داده خام.
 - بازه: `{order['first_timestamp_utc']}` تا `{order['last_timestamp_utc']}`؛ ۲۸۳ ماه، ۵۶۶ فایل (۲۸۳ BID + ۲۸۳ ASK).
 - روش: اعتبارسنجی خط‌به‌خط سخت‌گیرانه با Python (بدون `dropna`، بدون مرتب‌سازی خودکار، بدون حذف تکرار، بدون اصلاح داده).
-- کد: `scripts/audit_xauusd_complete_archive.py`؛ تست واحد: `tests/test_audit_xauusd_complete_archive.py` (۲۳ تست PASS، شامل ۶ تست regression مرز launch آوریل ۲۰۱۱).
+- کد: `scripts/audit_xauusd_complete_archive.py`؛ تست واحد: `tests/test_audit_xauusd_complete_archive.py` (۲۵ تست PASS، شامل ۶ تست regression مرز launch آوریل ۲۰۱۱ و ۲ تست regression کشف ۷۷ دقیقه انتهای سشن).
 - جزئیات هر ۵۶۶ فایل: `data/ohlcv_validation.json` و `data/ohlcv_file_results.csv`.
 
 ## چک‌لیست کنترل‌ها
@@ -178,7 +178,7 @@ def build_01_validation(d: dict) -> None:
 - تطبیق timestamp در هر ۲۸۳ ماه: `{align['months_identical_timestamps']}/۲۸۳`؛ کل ردیف‌ها: BID `{n(order['rows_bid'])}` = ASK `{n(order['rows_ask'])}`؛ timestampهای فقط-BID/فقط-ASK: صفر.
 - Spread منفی در `open/high/low/close`: `{align['negative_spread_by_field']}`؛ spread منفی close: `{align['negative_spread_rows']}`؛ spread صفر close: `{n(align['zero_close_spread_rows'])}`.
 - میانگین spread کل: `{align['mean_close_spread_sum'] / align['mean_close_spread_months']:.6f}`؛ کمینه: `{align['min_close_spread']:.6f}`؛ بیشینه: `{align['max_close_spread']:.6f}`.
-- اختلاف Volume بین BID و ASK: `{n(align['volume_diff_rows'])}` ردیف. شرط مسئله «تطبیق دقیق Bid/Ask» برای قیمت و زمان است؛ Volume دو سمت نباید لزوماً یکسان باشد، بنابراین این مورد خطا نیست و فقط ثبت می‌شود.
+- اختلاف Volume بین BID و ASK: `{n(align['volume_diff_rows'])}` ردیف. طبق FAQ رسمی Dukascopy، Volume مجموع حجم‌های Best Bid یا Best Ask در دوره است (حجم سمت سفارش، نه executed trade volume). Bid و Ask دو سمت متفاوت دفتر سفارش‌اند؛ بنابراین اختلاف Volume بین دو سمت خطا نیست و فقط ثبت می‌شود.
 
 ## نکات مرزی (خطا نیستند)
 - Volume صفر غیرمسطح ۱۷+۱۷ ردیف ژوئیه ۲۰۱۵: جزئیات در `05_volume_2015_07.md`؛ مقدار خام دست‌نخورده است.
@@ -217,6 +217,25 @@ def build_02_gaps(d: dict) -> None:
     evidence_rows = "\n".join(
         f"| `{e['path'].split('/')[-1]}` | `{e['sha256']}` | {e['entries']} |"
         for e in g["evidence_files"]
+    )
+    se = g["session_end_expected_open"]
+    se_rec = se.get("reconciliation", {})
+    se_rows = "\n".join(
+        f"| {r['gap_id']} | {r['month']} | {r['last_present_utc']} | {r['missing_start_utc']} | "
+        f"{r['missing_start_new_york_local']} | {r['session_end_status']} | "
+        f"{'بله' if r['session_end_possible_data_gap'] else 'خیر'} | {r['model_closure_class']} |"
+        for r in se["rows"]
+    )
+    review = g["live_gap_21_notice_review"]
+    notice_rows = "\n".join(
+        f"| `{x['id']}` | {x['title']} | {x['url']} |"
+        for x in review["official_notice_sources"]
+    )
+    review_rows = "\n".join(
+        f"| {r['gap_id']} | {r['missing_start_utc']} | {r['missing_end_inclusive_utc']} | "
+        f"{r['unresolved_live_missing_minutes']} | {', '.join(r['reviewed_official_notices'])} | "
+        f"{r['decision']} | {r['reason']} |"
+        for r in review["rows"]
     )
     text = f"""# ۲) طبقه‌بندی ۸۱۲ شکاف حل‌نشده — ۶۹۷٬۰۲۰ دقیقه در هر سمت
 
@@ -260,6 +279,30 @@ def build_02_gaps(d: dict) -> None:
 |---:|---|---|---:|---:|---:|---:|---:|---:|
 {chr(10).join(live_rows)}
 
+### بازبینی اطلاعیه‌های رسمی Dukascopy برای هر ۲۱ شکاف زنده
+- جمع: **{review['summary']['runs']} ران / {n(review['summary']['unresolved_minutes'])} دقیقه حل‌نشده**؛ تعطیلی جدید مستندشده: **{review['summary']['newly_accepted_documented_closure_minutes']} دقیقه**؛ پس از بازبینی: **{review['summary']['unresolved_runs_after_review']} ران / {n(review['summary']['unresolved_minutes_after_review'])} دقیقه همچنان `UNRESOLVED`**.
+- قاعده: فقط تعطیلی‌ای پذیرفته می‌شود که تاریخ، ساعت و نماد XAU/USD در اطلاعیه رسمی Dukascopy منطبق باشد. هیچ شکافی با forward-fill پر یا کندل ساخته نشد.
+
+| شناسه اطلاعیه | عنوان | URL |
+|---|---|---|
+{notice_rows}
+
+| Gap ID | بازه حل‌نشده UTC | دقیقه حل‌نشده | اطلاعیه‌های بررسی‌شده | تصمیم | دلیل |
+|---:|---|---:|---|---|---|
+{review_rows}
+
+### ج) کشف جدید ۷۷ دقیقه expected-open در انتهای سشن — `EXPECTED_OPEN_MISSING_AT_SESSION_END`
+- **{se['runs']} ران / {n(se['minutes'])} دقیقه** در `gaps_all_1632.csv` دارای `model_classified=True` و `expected_open_missing_minutes=1` هستند؛ همه در جدول `data/session_end_expected_open_77.csv` و JSON `data/gap_classification.json` ثبت شده‌اند.
+- **چرا تلورانس ۲ دقیقه‌ای آن‌ها را پذیرفت:** مدل بستن عادی را با تلورانس ±۲ دقیقه گسترش می‌دهد. بسته‌شدن آخر هفته از ساعت ۱۷:۰۰ نیویورک شروع می‌شود؛ آخرین ردیف موجود ۱۶:۵۸ و دقیقه مفقود ۱۶:۵۹–۱۷:۰۰ نیویورک است. با تلورانس ۲ دقیقه، شروع پنجره بستن به ۱۶:۵۸ می‌رسد و کل شکاف آخر هفته پذیرفته می‌شود؛ در نتیجه دقیقه expected-open ۱۶:۵۹ پنهان می‌شود. همین مکانیزم ۲ دقیقه پنجشنبه ۱۶:۵۹ را پیش از بستن مستند Good Friday پذیرفته است.
+- **تطبیق با ساعات رسمی Dukascopy:** طبق صفحه رسمی Trading Hours و JForex Trading Sessions، XAU/USD از ۱۸:۰۰ تا ۱۷:۰۰ به وقت `America/New_York` باز است (جمعه ۱۷:۰۰ نیویورک = ۲۱:۰۰ UTC تابستان / ۲۲:۰۰ UTC زمستان). دقیقه ۱۶:۵۹–۱۷:۰۰ آخرین دقیقه expected-open است، نه تعطیلی.
+- **وضعیت مستقل:** همه ۷۷ دقیقه با وضعیت `{se['status']}` و `possible_data_gap=True` ثبت شدند؛ هیچ‌کدام بدون سند به تعطیلی تبدیل نشد. {se['friday_session_end_runs']} ران جمعه ۱۶:۵۹ و {se['other_session_end_runs']} ران پنجشنبه ۱۶:۵۹ قبل از Good Friday هستند.
+- **Reconcile بدون دوباره‌شماری:** missing expected-open ماهانه **{n(se_rec.get('monthly_missing_expected_open_minutes'))}** = expected-open داخل ۸۱۲ شکاف **{n(se_rec.get('in_unclassified_812_expected_open_minutes'))}** + این ۷۷ دقیقه **{n(se_rec.get('in_model_accepted_session_end_gaps_minutes'))}**؛ جمع **{n(se_rec.get('sum_of_both'))}** (`no_double_counting={se_rec.get('no_double_counting')}`).
+- **تفکیک post-launch پس از طبقه‌بندی جدید:** {n(se_rec.get('postlaunch_minutes'))} = {n(se_rec.get('postlaunch_active_session_minutes'))} active-session + {n(se_rec.get('postlaunch_closure_boundary_minutes'))} closure-boundary + {n(se_rec.get('postlaunch_session_end_minutes'))} `EXPECTED_OPEN_MISSING_AT_SESSION_END`؛ جمع علت‌ها {n(se_rec.get('postlaunch_cause_sum'))} (`no_double_counting={se_rec.get('no_double_counting')}`).
+
+| Gap ID | ماه | آخرین ردیف UTC | دقیقه مفقود UTC | زمان محلی NY | وضعیت | احتمال شکاف داده | مدل |
+|---:|---|---|---|---|---|---|---|
+{se_rows}
+
 ## ۱۰ شکاف طولانی‌تر از ۸۱۲
 | Gap ID | شروع مفقود UTC | ردیف بعدی UTC | دقیقه | دسته | پروفایل آخر هفته؟ |
 |---:|---|---|---:|---|---|
@@ -274,7 +317,7 @@ def build_02_gaps(d: dict) -> None:
 |---|---|---:|
 {evidence_rows}
 - فایل override جدید `data/calendar/xauusd_documented_overrides_2026-12-16.json` از شاخه fix کپی شد و `market_sessions.py` این شاخه دست‌نخورده ماند (مدل در اسکریپت audit خودکفا پیاده‌سازی شده است).
-- مدل زنده برای شناسایی ۸۲۰ شکاف پذیرفته‌شده از تلورانس ۲ دقیقه استفاده می‌کند؛ در ۷۷ ران از آن‌ها ۱ دقیقه expected-open (معمولاً جمعه ۲۰:۵۹ UTC) در شمارش ماهانه مفقود می‌ماند — به `03_monthly_coverage_127.md` مراجعه شود.
+- مدل زنده برای شناسایی ۸۲۰ شکاف پذیرفته‌شده از تلورانس ۲ دقیقه استفاده می‌کند؛ ۷۷ ران آن دارای ۱ دقیقه expected-open در ۱۶:۵۹ نیویورک هستند که اکنون با وضعیت مستقل `EXPECTED_OPEN_MISSING_AT_SESSION_END` و احتمال شکاف داده ثبت شده‌اند (بخش ج بالا و `03_monthly_coverage_127.md`).
 """
     write("02_gap_classification_812.md", text)
 
@@ -299,6 +342,8 @@ def build_03_monthly(d: dict) -> None:
         )
     closure_only = [r["month"] for r in incomplete if r["regime"] == "LIVE_MODEL_KNOWN" and set(r["missing_cause_minutes"]) == {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING"}]
     active_months = [r["month"] for r in incomplete if r["regime"] == "LIVE_MODEL_KNOWN" and "ACTIVE_SESSION_MISSING" in r["missing_cause_minutes"]]
+    session_end_months = [r["month"] for r in incomplete if "EXPECTED_OPEN_MISSING_AT_SESSION_END" in r["missing_cause_minutes"]]
+    recovery_live_months = [r["month"] for r in incomplete if r["regime"] == "LIVE_MODEL_KNOWN" and set(r["missing_cause_minutes"]) != {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING"}]
     transition_months = [r["month"] for r in m["months_detail"] if r["regime"] == "LAUNCH_TRANSITION"]
     transition_incomplete = [r for r in incomplete if r["regime"] == "LAUNCH_TRANSITION"]
     dst_months = [x for x in m["session_model"]["dst_transition_months"]]
@@ -317,17 +362,18 @@ def build_03_monthly(d: dict) -> None:
 | دقایق مفقود در زمان‌های مورد انتظار | **{n(totals['missing_expected_open_minutes'])}** در **{n(totals['missing_runs'])}** ران |
 | ماه‌های ناقص | **{totals['incomplete_months']}** = {totals['incomplete_prelaunch_months']} پیش از launch + {totals['incomplete_transition_months']} ماه گذار (۲۰۱۱-۰۴) + {totals['incomplete_live_months']} دوره زنده پس از گذار |
 | ماه‌های کامل expected-open | {totals['complete_months']} = {totals['complete_live_months']} دوره زنده + {totals['complete_prelaunch_months']} پیش از launch (که همچنان UNVERIFIED هستند) + {totals['complete_transition_months']} گذار |
-| ماه‌های ناقص دوره زنده (پس از گذار) | {totals['incomplete_live_active_missing_months']} ماه با active-session missing + {totals['incomplete_live_closure_only_months']} ماه فقط مرزیِ بستن مستند |
+| ماه‌های ناقص دوره زنده (پس از گذار) | {totals['incomplete_live_months']} ماه = {len(recovery_live_months)} ماه با active/session-end missing + {len(closure_only)} ماه فقط مرزیِ بستن مستند |
 | دقایق مفقود پیش از launch | {n(totals['missing_prelaunch_minutes'])} (UNVERIFIED، همه در ماه‌های خالص پیش از launch) |
-| دقایق مفقود پس از launch (شامل ماه گذار) | **{n(totals['missing_postlaunch_minutes'])}** = {n(totals['missing_postlaunch_active_session_minutes'])} active-session + {n(totals['missing_postlaunch_closure_boundary_minutes'])} مرز بستن مستند |
-| دقایق مفقود ماه‌های زنده پس از گذار | {n(totals['missing_live_minutes'])} = {n(totals['missing_live_active_session_minutes'])} active-session + {n(totals['missing_live_closure_boundary_minutes'])} مرز بستن مستند |
+| دقایق مفقود پس از launch (شامل ماه گذار) | **{n(totals['missing_postlaunch_minutes'])}** = {n(totals['missing_postlaunch_active_session_minutes'])} active-session + {n(totals['missing_postlaunch_closure_boundary_minutes'])} مرز بستن مستند + {n(totals['missing_postlaunch_session_end_minutes'])} expected-open-at-session-end |
+| دقایق مفقود ماه‌های زنده پس از گذار | {n(totals['missing_live_minutes'])} = {n(totals['missing_live_active_session_minutes'])} active-session + {n(totals['missing_live_closure_boundary_minutes'])} مرز بستن مستند + {n(totals['missing_live_session_end_minutes'])} expected-open-at-session-end |
 | ماه گذار ۲۰۱۱-۰۴ | expected {april['expected_open_minutes']:,} / observed {april['observed_expected_open_minutes']:,} / missing {april['missing_expected_open_minutes']:,}؛ پیش از launch: مفقود {april['prelaunch_missing_expected_open_minutes']}؛ پس از launch: مفقود {april['postlaunch_missing_expected_open_minutes']} ({april['postlaunch_active_session_missing_minutes']} active-session)؛ وضعیت `{april['final_status']}` |
 
-- مطابقت با مبنای ۲۰۲۶-۱۲-۱۶: تعداد ماه‌های ناقص `{m['reference_check']['incomplete_months_match']}`، مجموع مفقود `{m['reference_check']['missing_minutes_match']}` (۱۲۷ ماه، ۴٬۸۸۵ دقیقه)؛ تطبیق تفکیک: pre-launch `{m['reference_check']['prelaunch_missing_minutes_match']}` (۴٬۱۸۳)، post-launch `{m['reference_check']['postlaunch_missing_minutes_match']}` (۷۰۲)، closure-boundary `{m['reference_check']['postlaunch_closure_boundary_minutes_match']}` (۲۳۷)، active-session `{m['reference_check']['postlaunch_active_session_minutes_match']}` (۴۶۵) و آوریل ۲۰۱۱ `{m['reference_check']['april_2011_postlaunch_active_minutes_match']}` (۱ دقیقه active پس از launch).
+- مطابقت با مبنای ۲۰۲۶-۱۲-۱۶: تعداد ماه‌های ناقص `{m['reference_check']['incomplete_months_match']}`، مجموع مفقود `{m['reference_check']['missing_minutes_match']}` (۱۲۷ ماه، ۴٬۸۸۵ دقیقه)؛ تطبیق تفکیک جدید: pre-launch `{m['reference_check']['prelaunch_missing_minutes_match']}` (۴٬۱۸۳)، post-launch `{m['reference_check']['postlaunch_missing_minutes_match']}` (۷۰۲ = ۳۹۰ active-session + ۲۳۵ closure-boundary + ۷۷ expected-open-at-session-end)؛ هر سه تطبیق علت `True`: closure-boundary `{m['reference_check']['postlaunch_closure_boundary_minutes_match']}` (۲۳۵)، active-session `{m['reference_check']['postlaunch_active_session_minutes_match']}` (۳۹۰)، session-end `{m['reference_check']['postlaunch_session_end_minutes_match']}` (۷۷)؛ reconcile علت‌ها `{m['reference_check']['postlaunch_causes_reconcile']}` و آوریل ۲۰۱۱ `{m['reference_check']['april_2011_postlaunch_active_minutes_match']}` (۱ دقیقه active پس از launch).
 - همه ۲۸۳ ماه با expected/observed/missing و تفکیک فاز pre/post در `data/monthly_coverage.csv` و `data/monthly_coverage.json`؛ جدول زیر هر ۱۲۷ ماه ناقص را نشان می‌دهد.
 - ماه‌های `LAUNCH_TRANSITION`: {', '.join(transition_months)}؛ حسابداری رژیم در timestamp دقیق `2011-04-10T22:00:00Z` تفکیک شده و ۲۰۱۱-۰۴ ماه مختلط است.
-- ماه‌های `INCOMPLETE_CLOSURE_ONLY` (۶ ماه): {', '.join(closure_only)}.
-- ماه‌های دارای active-session missing در دوره زنده پس از گذار (۳۹ ماه): {', '.join(active_months)}؛ به‌علاوه ماه گذار ۲۰۱۱-۰۴ با ۱ دقیقه active-session missing پس از launch.
+- ماه‌های `INCOMPLETE_CLOSURE_ONLY` ({len(closure_only)} ماه): {', '.join(closure_only)}.
+- ماه‌های دارای active-session missing در دوره زنده پس از گذار ({len(active_months)} ماه): {', '.join(active_months)}؛ به‌علاوه ماه گذار ۲۰۱۱-۰۴ با ۱ دقیقه active-session missing پس از launch.
+- ماه‌های دارای `EXPECTED_OPEN_MISSING_AT_SESSION_END` ({len(session_end_months)} ماه): {', '.join(session_end_months)}.
 
 ## مدل ساعات معاملاتی، DST و تغییرات تاریخی
 - `GOLD_LIVE_LAUNCH_UTC = 2011-04-10T22:00:00Z`؛ مرز launch در timestamp دقیق اعمال شد: ماه‌های پیش از ۲۰۱۱-۰۴ خالص `PRE_LAUNCH_UNVERIFIED`، ماه ۲۰۱۱-۰۴ مختلط `LAUNCH_TRANSITION` (فاز pre از `2011-04-01T00:00:00Z` تا `2011-04-10T22:00:00Z` و فاز post از `2011-04-10T22:00:00Z` تا `2011-05-01T00:00:00Z`) و ماه‌های پس از آن `LIVE_MODEL_KNOWN`. در کل ۹۵ ماه خالص pre-launch + ۱ ماه transition + ۱۸۷ ماه live.
@@ -342,10 +388,10 @@ def build_03_monthly(d: dict) -> None:
 
 ## تطبیق ۸۱۲ شکاف با ۴٬۸۸۵ دقیقه مفقود ماهانه
 - دقایق expected-open مفقود داخل ۸۱۲ شکاف: **۴٬۸۰۸** = ۴٬۱۸۳ پیش از launch + ۶۲۵ پس از launch (در ۲۱ شکاف زنده).
-- دقایق expected-open مفقود داخل ۸۲۰ ران پذیرفته‌شده مدل (۷۷ ران با ۱ دقیقه مرزی جمعه ۲۰:۵۹ UTC که تلورانس ۲ دقیقه‌ای بستن را رد کرده‌اند): **۷۷**.
+- دقایق expected-open مفقود داخل ۸۲۰ ران پذیرفته‌شده مدل که در طبقه‌بندی قبلی پنهان بود: **۷۷** (۷۷ ران با ۱ دقیقه ۱۶:۵۹ نیویورک). اکنون همه با وضعیت مستقل `EXPECTED_OPEN_MISSING_AT_SESSION_END` ثبت شده‌اند و دیگر در active-session یا closure-boundary شمرده نمی‌شوند.
 - جمع: ۴٬۸۰۸ + ۷۷ = **۴٬۸۸۵**.
-- از ۴٬۸۸۵ دقیقه بر اساس timestamp/فاز واقعی: **{n(totals['missing_prelaunch_minutes'])}** پیش از launch (`PRE_LAUNCH_UNVERIFIED`)، **{n(totals['missing_postlaunch_minutes'])}** پس از launch = **{n(totals['missing_postlaunch_active_session_minutes'])}** active-session + **{n(totals['missing_postlaunch_closure_boundary_minutes'])}** مرز بستن مستند. دقیقه `2011-04-21T23:59:00Z` (ماه گذار ۲۰۱۱-۰۴) پس از launch است و در جمع active-session (۴۶۵) و post-launch (۷۰۲) محاسبه می‌شود؛ در جمع pre-launch صفر است.
-- از ۶۲۵ دقیقه حل‌نشده ۲۱ ران زنده: {n(rec['inside'].get('ACTIVE_SESSION_MISSING', 0))} active-session + {n(rec['inside'].get('DOCUMENTED_CLOSURE_BOUNDARY_MISSING', 0))} مرز بستن مستند. {n(sum(rec['outside_812'].values()))} دقیقه پس از launch بیرون از ۸۱۲ (پذیرفته‌شده مدل): {n(rec['outside_812'].get('ACTIVE_SESSION_MISSING', 0))} active-session + {n(rec['outside_812'].get('DOCUMENTED_CLOSURE_BOUNDARY_MISSING', 0))} مرز بستن.
+- از ۴٬۸۸۵ دقیقه بر اساس timestamp/فاز واقعی: **{n(totals['missing_prelaunch_minutes'])}** پیش از launch (`PRE_LAUNCH_UNVERIFIED`)، **{n(totals['missing_postlaunch_minutes'])}** پس از launch = **{n(totals['missing_postlaunch_active_session_minutes'])}** active-session + **{n(totals['missing_postlaunch_closure_boundary_minutes'])}** مرز بستن مستند + **{n(totals['missing_postlaunch_session_end_minutes'])}** `EXPECTED_OPEN_MISSING_AT_SESSION_END`. دقیقه `2011-04-21T23:59:00Z` (ماه گذار ۲۰۱۱-۰۴) پس از launch است و در جمع active-session (۳۹۰) و post-launch (۷۰۲) محاسبه می‌شود؛ در جمع pre-launch صفر است.
+- از ۶۲۵ دقیقه حل‌نشده ۲۱ ران زنده: {n(rec['inside'].get('ACTIVE_SESSION_MISSING', 0))} active-session + {n(rec['inside'].get('DOCUMENTED_CLOSURE_BOUNDARY_MISSING', 0))} مرز بستن مستند. {n(sum(rec['outside_812'].values()))} دقیقه پس از launch بیرون از ۸۱۲ (پذیرفته‌شده مدل): {n(rec['outside_812'].get('ACTIVE_SESSION_MISSING', 0))} active-session + {n(rec['outside_812'].get('DOCUMENTED_CLOSURE_BOUNDARY_MISSING', 0))} مرز بستن + {n(rec['outside_812'].get('EXPECTED_OPEN_MISSING_AT_SESSION_END', 0))} session-end؛ جمع هر سه ۷۷ دقیقه است.
 
 ## جدول ۱۲۷ ماه ناقص (expected / observed / missing در هر سمت؛ تفکیک فاز pre/post)
 | ماه | رژیم | فاز | Expected | Observed | Missing | Missing pre-launch | Missing post-launch | ران مفقود | علت مفقود (دقیقه) | وضعیت نهایی | گذار DST در ماه |
@@ -436,7 +482,16 @@ def build_05_volume(d: dict) -> None:
     text = f"""# ۵) بررسی ۱۷ ردیف Volume صفر با کندل غیرمسطح در ژوئیه ۲۰۱۵
 
 ## نتیجه
-**وضعیت: {vol['verdict']}** — منشأ این ۱۷ ردیف در هر سمت با شواهد آرشیو قابل تعیین نیست. هیچ مقدار Volume یا OHLC تغییر نکرد و داده خام دقیقاً حفظ شد.
+**وضعیت ردیف‌های ژوئیه ۲۰۱۵: {vol['verdict']}** — منشأ این ۱۷ ردیف در هر سمت با شواهد آرشیو قابل تعیین نیست. هیچ مقدار Volume یا OHLC تغییر نکرد و داده خام دقیقاً حفظ شد.
+**تعریف Volume طبق سند رسمی Dukascopy: {vol['volume_definition_verdict']}** — Volume به‌معنای executed trade volume نیست و اختلاف Volume بین BID و ASK به‌تنهایی خطا نیست.
+
+## تعریف رسمی Dukascopy از Volume در Best Bid / Best Ask
+- منبع اصلی: {vol['dukascopy_definition']['source_title']} — {vol['dukascopy_definition']['source_url']}
+- نقل رسمی: «{vol['dukascopy_definition']['quote']}»
+- منبع مکمل: {vol['dukascopy_definition']['source_url_secondary']} — «{vol['dukascopy_definition']['quote_secondary']}»
+- معنا: {vol['dukascopy_definition']['meaning']}
+- نتیجه‌گیری: Volume در این آرشیو **executed trade volume نیست**؛ حجم سمت سفارش (Best Bid یا Best Ask) است که در هر دقیقه تجمیع شده است. Bid و Ask دو سمت متفاوت دفتر سفارش‌اند؛ بنابراین اختلاف Volume این دو فایل به‌تنهایی خطا محسوب نمی‌شود.
+- هشدار Volume از آمادگی price-only جدا است: `volume_warning_affects_price_only_readiness={str(vol['warning_affects_price_only_readiness']).lower()}`؛ این ۱۷ ردیف فقط برای تحلیل‌های وابسته به Volume هشدار جداگانه‌اند و به‌تنهایی مبنای price-only را تعیین نمی‌کنند.
 
 ## دامنه دقیق
 - در کل آرشیو: **{vol['archive_total_zero_volume_nonflat_rows']}** ردیف Volume صفر غیرمسطح = **{vol['by_side']['BID']} BID + {vol['by_side']['ASK']} ASK**؛ فقط در فایل‌های `2015-07` (`{', '.join(vol['files_with_warning'])}`).
@@ -463,7 +518,7 @@ def build_05_volume(d: dict) -> None:
 
 ## اقدام
 - هیچ مقدار Volume یا OHLC تغییر نکرد؛ ردیف‌های خام عیناً حفظ شدند.
-- تأثیر: برای بک‌تست وابسته به Volume، ژوئیه ۲۰۱۵ (و به‌طور کلی هر تحلیل حجمی) قابل اتکا نیست؛ برای قیمت خالص نیز آرشیو به‌دلیل موارد دیگر هنوز آماده اعلام نمی‌شود.
+- تأثیر مستقل: برای بک‌تست وابسته به Volume، ژوئیه ۲۰۱۵ (و هر تحلیل حجمی) قابل اتکا نیست و `volume_dependent_ready=false` است. این هشدار به‌تنهایی `price_only_ready` را تعیین نمی‌کند؛ `price_only_ready` جداگانه به‌دلیل شکاف‌های زمانی حل‌نشده و `UNVERIFIED_PRE_LAUNCH` همچنان `false` است.
 """
     write("05_volume_2015_07.md", text)
 
@@ -495,7 +550,7 @@ def build_06_before_after(d: dict) -> None:
 
 ## بعد (این ممیزی)
 - کد جدید: `scripts/audit_xauusd_complete_archive.py` — استخراج امن آرشیو به temp، هش قبل/بعد همه ۵۷۰ فایل، بررسی manifest/SHA256SUMS/README، اعتبارسنجی خط‌به‌خط سخت‌گیرانه OHLCV، تطبیق دقیق Bid/Ask در هر چهار فیلد، مدل سشن با DST تاریخی و شواهد تاریخ‌دار، افراز دقیقه‌ای ۸۱۲ شکاف، حسابداری پوشش ماهانه با تقسیم رژیم در timestamp دقیق launch (`2011-04-10T22:00:00Z`)، ماه مختلط `LAUNCH_TRANSITION` برای ۲۰۱۱-۰۴، محاسبه جمع pre/post از timestamp و cause واقعی، و گزارش‌های تخصصی.
-- تست جدید: `tests/test_audit_xauusd_complete_archive.py` — ۲۳ تست واحد (همه PASS؛ شامل ۶ تست regression جدید برای مرز launch آوریل ۲۰۱۱ و تفکیک فاز pre/post).
+- تست جدید: `tests/test_audit_xauusd_complete_archive.py` — ۲۵ تست واحد (همه PASS؛ شامل ۶ تست regression مرز launch آوریل ۲۰۱۱ و ۲ تست regression کشف ۷۷ دقیقه انتهای سشن).
 - فایل شاهد جدید: `data/calendar/xauusd_documented_overrides_2026-12-16.json` (۳۲ ورودی، SHA-256 `{d['pre2011']['documented_overrides_sha256']}`)، کپی‌شده از شاخه fix؛ `market_sessions.py` و `validate_existing_data.py` دست‌نخورده ماندند.
 - نتایج بعد:
 | شاخص | قبل (گزارش مبنا) | بعد (این ممیزی) |
@@ -505,7 +560,7 @@ def build_06_before_after(d: dict) -> None:
 | تطبیق Bid/Ask | نسبت ≥۹۹٫۹۹٪ روی close | تطابق دقیق ۱۰٬۳۶۴٬۶۴۹ ردیف در ۲۸۳ ماه؛ ۰ spread منفی در ۴ فیلد؛ ۰ zero close spread |
 | کل شکاف‌ها | — | ۱٬۶۳۲ ران / ۲٬۰۳۵٬۱۹۰ دقیقه |
 | شکاف‌های حل‌نشده | ۸۱۲ ران / ۶۹۷٬۰۲۰ دقیقه | ۸۱۲ ران / ۶۹۷٬۰۲۰ دقیقه (مطابق) + افراز دقیق: ۶۷۷٬۳۴۳ نامشخص pre-launch + ۳٬۳۹۲ تعطیلات رسمی + ۱۵٬۶۶۰ بستن عادی + ۶۲۵ حل‌نشده زنده |
-| ماه‌های ناقص | ۱۲۷ ماه / ۴٬۸۸۵ دقیقه | ۱۲۷ ماه / ۴٬۸۸۵ دقیقه (مطابق) = ۸۱ pre-launch (۴٬۱۸۳ دقیقه) + ۱ transition ماه ۲۰۱۱-۰۴ (۱ دقیقه active پس از launch) + ۴۵ زنده (۷۰۱ دقیقه = ۳۹ active + ۶ closure-only)؛ جمع post-launch ۷۰۲ دقیقه = ۴۶۵ active + ۲۳۷ closure-boundary |
+| ماه‌های ناقص | ۱۲۷ ماه / ۴٬۸۸۵ دقیقه | ۱۲۷ ماه / ۴٬۸۸۵ دقیقه (مطابق) = ۸۱ pre-launch (۴٬۱۸۳ دقیقه) + ۱ transition ماه ۲۰۱۱-۰۴ (۱ دقیقه active پس از launch) + ۴۵ زنده (۷۰۱ دقیقه = ۴۰ recovery + ۵ closure-only)؛ جمع post-launch ۷۰۲ دقیقه = ۳۹۰ active + ۲۳۵ closure-boundary + ۷۷ `EXPECTED_OPEN_MISSING_AT_SESSION_END` |
 | سابقه ۲۰۰۳–۲۰۱۱ | بدون سند، qualification | صریحاً **UNVERIFIED_PRE_LAUNCH** (۹۶ ماه تقویمی = ۹۵ خالص pre + ۱ transition، ۱۹۲ فایل، ۳٬۵۱۹٬۷۱۵ ردیف/سمت) |
 | ۱۷ ردیف Volume صفر ژوئیه ۲۰۱۵ | ثبت‌شده به‌عنوان محدودیت | ۱۷+۱۷ ردیف مستند، **UNRESOLVED_VOLUME_SEMANTICS**، داده خام بدون تغییر |
 | SHA-256 آرشیو | `{s['archive_sha256_before']}` | `{s['archive_sha256_after']}` (یکسان) |
@@ -538,22 +593,22 @@ def build_errors(d: dict) -> None:
 ## ۲) هشدارها
 1. **۱۷+۱۷ ردیف Volume صفر با OHLC غیرمسطح در ۲۰۱۵-۰۷-۲۰ ۰۹:۱۶–۰۹:۳۲ UTC** در BID و ASK؛ `UNRESOLVED_VOLUME_SEMANTICS`؛ مقدار خام حفظ شد (جزئیات: `05_volume_2015_07.md`).
 2. **{n(v['flat_positive_volume_rows_bid'])} ردیف BID و {n(v['flat_positive_volume_rows_ask'])} ردیف ASK با OHLC مسطح و Volume مثبت**؛ در قواعد OHLCV خطا نیستند ولی قرارداد Volume با سند تأیید نشده است.
-3. **اختلاف Volume بین BID و ASK در {n(v['bid_ask_alignment']['volume_diff_rows'])} ردیف**؛ شرط مسئله فقط تطبیق قیمت/زمان است، بنابراین خطا شمرده نشد، ولی برای تحلیل Volume باید لحاظ شود.
+3. **اختلاف Volume بین BID و ASK در {n(v['bid_ask_alignment']['volume_diff_rows'])} ردیف**؛ طبق FAQ رسمی Dukascopy، Volume مجموع حجم‌های Best Bid یا Best Ask است (نه executed trade volume)؛ دو سمت دفتر سفارش‌اند، بنابراین این اختلاف خطا نیست.
 4. **۸۱۲ شکاف حل‌نشده مدل زنده / ۶۹۷٬۰۲۰ دقیقه**: ۶۷۷٬۳۴۳ دقیقه پیش از launch بدون سند و ۱۹٬۶۷۷ دقیقه در دوره زنده که ۶۲۵ دقیقه آن خارج از بستن مستند/مدل است (۲۱ ران). این ۶۲۵ دقیقه «احتمال شکاف استخراج» است ولی «شکاف واقعی از منبع» اثبات نشده — ماهیت واقعی نامشخص است.
-5. **۷۷ دقیقه expected-open در ۷۷ ران پذیرفته‌شده مدل** (مرز جمعه ۲۰:۵۹ UTC، تلورانس ۲ دقیقه‌ای بستن) در شمارش ماهانه مفقود است؛ در `03_monthly_coverage_127.md` تطبیق داده شد.
+5. **۷۷ دقیقه expected-open در ۷۷ ران پذیرفته‌شده مدل (۱۶:۵۹ نیویورک، آخرین دقیقه پیش از ۱۷:۰۰)** که تلورانس ۲ دقیقه‌ای آن‌ها را به‌عنوان بستن پذیرفته بود؛ اکنون با وضعیت مستقل `EXPECTED_OPEN_MISSING_AT_SESSION_END` و احتمال شکاف داده (`possible_data_gap=true`) ثبت شده و در reconcile ۴٬۸۸۵ بدون دوباره‌شماری منظور است.
 6. **پروفایل pre-2011 با مدل زنده یکسان نیست** (یکشنبه‌های ناقص، حفره‌های روزانه ۲۳:xx)؛ ماه‌های «کامل تحت مدل» pre-launch هم تأییدشده نیستند.
 
 ## ۳) موارد غیرقابل‌حل / مسدودکننده با دلیل و مدرک
 1. **۱۲۷ ماه ناقص، ۴٬۸۸۵ دقیقه expected-open مفقود در هر سمت (۶۳۶ ران)**:
    - ۸۱ ماه خالص پیش از launch، ۴٬۱۸۳ دقیقه (UNVERIFIED؛ همه timestampهای پیش از launch).
    - ۱ ماه گذار `2011-04`، ۱ دقیقه پس از launch = ۱ دقیقه active-session در `2011-04-21T23:59:00Z`؛ فاز پیش از launch این ماه ۰ دقیقه مفقود دارد؛ وضعیت `INCOMPLETE_TRANSITION_REQUIRES_RECOVERY`.
-   - ۴۵ ماه دوره زنده پس از گذار، ۷۰۱ دقیقه = ۴۶۴ دقیقه active-session + ۲۳۷ دقیقه مرز بستن مستند؛ شامل ۳۹ ماه با active-session missing و ۶ ماه فقط closure-boundary.
-   - جمع post-launch (گذار + زنده): ۷۰۲ دقیقه = ۴۶۵ active-session + ۲۳۷ closure-boundary؛ جمع کل: ۴٬۱۸۳ + ۷۰۲ = ۴٬۸۸۵ دقیقه.
+   - ۴۵ ماه دوره زنده پس از گذار، ۷۰۱ دقیقه = ۳۹۰ دقیقه active-session + ۲۳۵ دقیقه مرز بستن مستند + ۷۷ دقیقه `EXPECTED_OPEN_MISSING_AT_SESSION_END`؛ شامل ۴۰ ماه نیازمند recovery و ۵ ماه فقط closure-boundary.
+   - جمع post-launch (گذار + زنده): ۷۰۲ دقیقه = ۳۹۰ active-session + ۲۳۵ closure-boundary + ۷۷ `EXPECTED_OPEN_MISSING_AT_SESSION_END`؛ جمع کل: ۴٬۱۸۳ + ۷۰۲ = ۴٬۸۸۵ دقیقه.
    - دانلود مجدد/پرکردن مجاز نیست؛ رفع نیاز به داده/سند جدید دارد.
 2. **۶۷۷٬۳۴۳ دقیقه شکاف پیش از launch در ۷۹۱ ران** (۴۱۴ ران آخر هفته = ۶۷۵٬۸۰۰ دقیقه؛ ۳۷۷ ران حفره داخل روز = ۱٬۵۴۳ دقیقه): بدون سند رسمی pre-2011، نه تعطیلی قابل اثبات است نه شکاف واقعی؛ **UNVERIFIED**.
-3. **۶۲۵ دقیقه حل‌نشده در ۲۱ ران دوره زنده**: ۳۹۰ دقیقه active-session + ۲۳۵ دقیقه مرز بستن مستند طبق تفکیک ماهانه؛ هیچ سند tick/ارائه‌دهنده برای تشخیص «شکاف استخراج» از «شکاف واقعی منبع» وجود ندارد → **UNRESOLVED** (نه REAL_DATA_GAP قطعی).
+3. **۶۲۵ دقیقه حل‌نشده در ۲۱ ران دوره زنده**: ۳۹۰ دقیقه active-session + ۲۳۵ دقیقه مرز بستن مستند طبق تفکیک ماهانه؛ بازبینی اطلاعیه‌های رسمی Dukascopy هیچ تعطیلی منطبق جدیدی برای این ۲۱ بازه پیدا نکرد، بنابراین همه **UNRESOLVED** می‌مانند (نه REAL_DATA_GAP قطعی).
 4. **سابقه ۲۰۰۳–۲۰۱۱ (۹۶ ماه تقویمی = ۹۵ خالص pre-launch + ۱ ماه گذار ۲۰۱۱-۰۴، ۱۹۲ فایل، ۳٬۵۱۹٬۷۱۵ ردیف/سمت)**: منشأ فقط ادعای manifest است؛ ساعات/تعطیلات تاریخی سند معتبر ندارند؛ وضعیت **UNVERIFIED_PRE_LAUNCH**.
-5. **۱۷+۱۷ ردیف Volume صفر ژوئیه ۲۰۱۵**: منشأ/معنای Volume نامشخص؛ بدون سند Volume تغییر نکرد؛ **UNRESOLVED_VOLUME_SEMANTICS**.
+5. **۱۷+۱۷ ردیف Volume صفر ژوئیه ۲۰۱۵**: تعریف Volume طبق Dukascopy روشن است (حجم Best Bid/Best Ask، نه executed trade volume)، اما منشأ صفر بودن Volume همراه با OHLC غیرمسطح در این ۱۷ ردیف نامشخص است؛ مقدار خام تغییر نکرد؛ **UNRESOLVED_VOLUME_SEMANTICS**.
 6. **عدم امکان اثبات شکاف واقعی/استخراج** برای شکاف‌های حل‌نشده به‌دلیل نبود داده tick و سند ارائه‌دهنده.
 
 ## ۴) وضعیت آمادگی
@@ -561,11 +616,15 @@ def build_errors(d: dict) -> None:
 - `full_temporal_completeness`: **{s['readiness']['full_temporal_completeness']}**
 - `prelaunch_provenance`: **{s['readiness']['prelaunch_provenance']}**
 - `volume_semantics`: **{s['readiness']['volume_semantics']}**
+- `volume_definition`: **{s['readiness']['volume_definition']}**
+- `volume_warning_affects_price_only_readiness`: **{str(s['readiness']['volume_warning_affects_price_only_readiness']).lower()}**
 - `archive_ready_for_full_research_and_backtest`: **{str(s['readiness']['archive_ready_for_full_research_and_backtest']).lower()}**
 - `price_only_ready`: **{str(s['readiness']['price_only_ready']).lower()}**
 - `volume_dependent_ready`: **{str(s['readiness']['volume_dependent_ready']).lower()}**
+- موانع مستقل price-only: {'؛ '.join(s['readiness']['price_only_blockers'])}
+- موانع مستقل volume-dependent: {'؛ '.join(s['readiness']['volume_dependent_blockers'])}
 
-**نتیجه نهایی: آرشیو از نظر ساختار فایل‌ها و اعتبار OHLCV سالم است، اما برای مرحله بعدی تحقیق و بک‌تست «آماده» اعلام نمی‌شود؛ موانع زمانی/سندی/حجمی بالا باید ابتدا با سند یا منبع مجاز رفع شوند.**
+**نتیجه نهایی: آرشیو از نظر ساختار فایل‌ها و اعتبار OHLCV سالم است، اما بک‌تست شروع نمی‌شود تا زمانی که شکاف‌های زمانی حل یا با سند معتبر تعیین تکلیف شوند؛ price-only و volume-dependent جداگانه ارزیابی شده‌اند و هر دو آماده نیستند.**
 """
     write("errors_warnings_unresolved.md", text)
 
@@ -589,10 +648,10 @@ def build_summary(d: dict) -> None:
 
 ## نتیجه کلی
 - **کنترل ساختاری و OHLCV: PASS** — {n(v['rows_total'])} ردیف در ۵۶۶ فایل، ۰ خطای ساختاری، ۵۶۶/۵۶۶ هش مطابق manifest، Bid/Ask دقیقاً ۱۰٬۳۶۴٬۶۴۹ ردیف هم‌زمان و بدون spread منفی در ۴ فیلد.
-- **پوشش زمانی کامل: BLOCKED** — ۸۱۲ شکاف حل‌نشده / ۶۹۷٬۰۲۰ دقیقه در هر سمت؛ ۱۲۷ ماه ناقص / ۴٬۸۸۵ دقیقه expected-open مفقود = ۴٬۱۸۳ پیش از launch + ۷۰۲ پس از launch (۴۶۵ active-session + ۲۳۷ مرز بستن مستند)؛ ۸۱ ماه pre-launch + ۱ ماه گذار ۲۰۱۱-۰۴ + ۴۵ ماه زنده.
+- **پوشش زمانی کامل: BLOCKED** — ۸۱۲ شکاف حل‌نشده / ۶۹۷٬۰۲۰ دقیقه در هر سمت؛ ۱۲۷ ماه ناقص / ۴٬۸۸۵ دقیقه expected-open مفقود = ۴٬۱۸۳ پیش از launch + ۷۰۲ پس از launch (۳۹۰ active-session + ۲۳۵ مرز بستن مستند + ۷۷ `EXPECTED_OPEN_MISSING_AT_SESSION_END`)؛ ۸۱ ماه pre-launch + ۱ ماه گذار ۲۰۱۱-۰۴ + ۴۵ ماه زنده.
 - **ماه گذار ۲۰۱۱-۰۴: LAUNCH_TRANSITION** — تقسیم در `2011-04-10T22:00:00Z`؛ فاز پیش از launch مفقود ۰ دقیقه؛ ۱ دقیقه active-session مفقود در `2011-04-21T23:59:00Z` پس از launch.
 - **سابقه ۲۰۰۳–۲۰۱۱: UNVERIFIED_PRE_LAUNCH** — ۹۶ ماه تقویمی (۹۵ خالص pre-launch + ۱ ماه transition)، ۱۹۲ فایل، {n(p['rows_per_side'])} ردیف در هر سمت؛ بدون سند معتبر.
-- **۱۷+۱۷ ردیف Volume صفر غیرمسطح ژوئیه ۲۰۱۵: UNRESOLVED_VOLUME_SEMANTICS** — دست‌نخورده.
+- **۱۷+۱۷ ردیف Volume صفر غیرمسطح ژوئیه ۲۰۱۵: UNRESOLVED_VOLUME_SEMANTICS** — تعریف Volume طبق Dukascopy سند شد (Best Bid/Best Ask، نه executed trade volume)؛ ردیف‌ها دست‌نخورده و هشدار از price-only جدا گزارش شد.
 - **آمادگی مرحله بعد: اعلام نمی‌شود** (`archive_ready_for_full_research_and_backtest={str(s['readiness']['archive_ready_for_full_research_and_backtest']).lower()}`، `price_only_ready={str(s['readiness']['price_only_ready']).lower()}`، `volume_dependent_ready={str(s['readiness']['volume_dependent_ready']).lower()}`). فقط کنترل ساختاری PASS است؛ موانع زمانی/سندی/حجمی باز است.
 
 ## اعداد کلیدی
@@ -605,11 +664,11 @@ def build_summary(d: dict) -> None:
 | شکاف‌های حل‌نشده مدل | ۸۱۲ ران / ۶۹۷٬۰۲۰ دقیقه |
 | افراز ۶۹۷٬۰۲۰ | ۶۷۷٬۳۴۳ نامشخص pre-launch + ۳٬۳۹۲ تعطیلات رسمی + ۱۵٬۶۶۰ بستن عادی زنده + ۶۲۵ حل‌نشده زنده (۰ شکاف واقعی اثبات‌شده) |
 | ۲۸۳ ماه | expected {n(m['totals']['expected_open_minutes'])} / observed {n(m['totals']['observed_expected_open_minutes'])} / missing {n(m['totals']['missing_expected_open_minutes'])} در هر سمت |
-| ماه‌های ناقص | ۱۲۷ = ۸۱ pre-launch + ۱ transition (۲۰۱۱-۰۴) + ۴۵ زنده (۳۹ recovery + ۶ closure-only) |
-| تفکیک مفقودها | ۴٬۸۸۵ = ۴٬۱۸۳ پیش از launch + ۷۰۲ پس از launch (۴۶۵ active-session + ۲۳۷ closure-boundary) |
+| ماه‌های ناقص | ۱۲۷ = ۸۱ pre-launch + ۱ transition (۲۰۱۱-۰۴) + ۴۵ زنده (۴۰ recovery + ۵ closure-only) |
+| تفکیک مفقودها | ۴٬۸۸۵ = ۴٬۱۸۳ پیش از launch + ۷۰۲ پس از launch (۳۹۰ active-session + ۲۳۵ closure-boundary + ۷۷ `EXPECTED_OPEN_MISSING_AT_SESSION_END`) |
 | ماه گذار ۲۰۱۱-۰۴ | ۱ دقیقه مفقود = ۱ active-session پس از launch + ۰ پیش از launch؛ `INCOMPLETE_TRANSITION_REQUIRES_RECOVERY` |
 | ۲۰۰۳–۲۰۱۱ | {n(p['rows_per_side'])} ردیف/سمت، ۹۶ ماه تقویمی (۹۵ خالص pre + ۱ transition)، {p['verdict']} |
-| ژوئیه ۲۰۱۵ | ۱۷ ردیف در هر سمت، Volume=0 و OHLC غیرمسطح، `{vol['verdict']}` |
+| ژوئیه ۲۰۱۵ | ۱۷ ردیف در هر سمت، Volume=0 و OHLC غیرمسطح، `{vol['verdict']}`؛ تعریف Volume طبق Dukascopy مستند شد و اختلاف Bid/Ask Volume خطا نیست |
 
 ## گزارش‌های مستقل
 1. [اعتبارسنجی کامل OHLCV — ۵۶۶ فایل](01_ohlcv_validation.md)
@@ -626,6 +685,7 @@ def build_summary(d: dict) -> None:
 - پوشه: `reports/audits/xauusd_complete_archive_2026-12-17/data/`
   - `audit_run_summary.json`، `ohlcv_validation.json`، `ohlcv_file_results.csv`
   - `gap_classification.json`، `gaps_812.csv`، `gaps_all_1632.csv`
+  - `session_end_expected_open_77.csv`، `live_gap_21_notice_review.json`، `live_gap_21_notice_review.csv`
   - `monthly_coverage.json`، `monthly_coverage.csv`، `session_model_review.json`
   - `pre_2011_provenance.json`، `volume_2015_07.json`
   - `raw_sha256_before_after.json`، `raw_sha256_proof.csv`
