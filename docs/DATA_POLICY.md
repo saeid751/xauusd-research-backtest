@@ -46,6 +46,9 @@ logs/
 A monthly CSV is not accepted merely because it has a header and one row. Validation checks:
 - minimum row floor scaled to the requested fraction of the month (10,000 rows for a full month);
 - at least 99.5% coverage of the DST-aware expected XAUUSD tradable-session minutes and no missing expected-session run longer than 10 minutes;
+- these two temporal limits are enforced by `scripts/download_xauusd.py` before a downloaded or reused monthly CSV is accepted; a valid non-empty response with insufficient coverage or an overlong in-session gap is rejected;
+- the current historical session model is not certified before 2011-04-10 (the modeled live-session guard); files requested before that date remain temporally UNVERIFIED/BLOCKED and must not be certified using the later-session model by extrapolation;
+- Dukascopy-node extraction explicitly enables `--retry-on-empty`; this retries empty responses but does not replace temporal validation of partial non-empty responses;
 - zero-volume flat candles outside the modeled tradable session are retained because `-fl` explicitly requests Dukascopy flat candles; every such row must have exactly zero volume and identical Open/High/Low/Close values. Non-flat/positive-volume prints outside the session are preserved in raw bundles only when their full M1 interval is inside a documented Dukascopy/provider or modeled holiday closure, or they are an exact documented close-boundary minute. These rows are counted in the manifest and excluded from research bars. Any out-of-session print not covered by a documented closure/boundary blocks the monthly Release;
 - parseable, strictly increasing, unique UTC timestamps within the requested date range;
 - numeric, finite, positive OHLC values, valid high/low geometry, and numeric finite non-negative volume;
