@@ -32,7 +32,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from market_sessions import gap_report as session_gap_report, session_open_minute_series
+from market_sessions import (gap_report as session_gap_report, session_open_minute_series,\n                             is_documented_closed_minute, is_provider_break_boundary_minute,\n                             is_us_holiday_close_boundary)
 RAW = ROOT / "data" / "raw" / "dukascopy"
 PROCESSED = ROOT / "data" / "processed"
 REPORTS = ROOT / "reports" / "data_quality"
@@ -88,7 +88,7 @@ MAX_MISSING_SESSION_RUN_MINUTES = 10
 SESSION_CALENDAR_CERTIFIED_FROM = date(2011, 4, 10)
 
 
-def session_coverage_report(timestamps: pd.DatetimeIndex, start: date, end: date) -> dict:
+def session_coverage_report(timestamps: pd.DatetimeIndex, start: date, end: date,\n                            frame: pd.DataFrame | None = None) -> dict:
     """Measure observed M1 timestamps against the DST-aware expected XAUUSD session calendar."""
     if start < SESSION_CALENDAR_CERTIFIED_FROM:
         return {"status": "UNVERIFIED_PRELAUNCH",
@@ -110,19 +110,44 @@ def session_coverage_report(timestamps: pd.DatetimeIndex, start: date, end: date
         observed = observed.tz_convert("UTC")
     missing = expected.difference(observed)
     coverage = 1.0 - (len(missing) / len(expected))
+    unclassified_out_of_session = []
+    if frame is not None:
+        expected_set = set(expected)
+        prices = frame[OHLC].apply(pd.to_numeric, errors="coerce")
+        volumes = pd.to_numeric(frame["volume"], errors="coerce")
+        for position, timestamp in enumerate(observed):
+            if timestamp in expected_set:
+                continue
+            row_prices = prices.iloc[position]
+            zero_volume_flat = (
+                float(volumes.iloc[position]) == 0.0
+                and row_prices.nunique(dropna=False) == 1
+            )
+            if zero_volume_flat:
+                continue
+            if (is_documented_closed_minute(timestamp)
+                    or is_provider_break_boundary_minute(timestamp)
+                    or is_us_holiday_close_boundary(timestamp)):
+                continue
+            unclassified_out_of_session.append(timestamp.isoformat())
     longest = 0
     if len(missing):
         missing_series = pd.Series(missing)
         groups = missing_series.diff().ne(pd.Timedelta(minutes=1)).cumsum()
         longest = int(missing_series.groupby(groups).size().max())
-    passed = coverage >= SESSION_COVERAGE_MIN and longest <= MAX_MISSING_SESSION_RUN_MINUTES
+    passed = (coverage >= SESSION_COVERAGE_MIN
+              and longest <= MAX_MISSING_SESSION_RUN_MINUTES
+              and not unclassified_out_of_session)
     return {
         "status": "PASS" if passed else "BLOCKED",
         "detail": (f"coverage={coverage:.6%} (minimum {SESSION_COVERAGE_MIN:.3%}); "
-                   f"longest_missing_run={longest}m (maximum {MAX_MISSING_SESSION_RUN_MINUTES}m)"),
+                   f"longest_missing_run={longest}m (maximum {MAX_MISSING_SESSION_RUN_MINUTES}m); "
+                   f"unclassified_out_of_session_rows={len(unclassified_out_of_session)}"),
         "coverage": coverage, "expected_minutes": int(len(expected)),
         "missing_minutes": int(len(missing)),
         "longest_missing_run_minutes": longest,
+        "unclassified_out_of_session_rows": len(unclassified_out_of_session),
+        "unclassified_out_of_session_examples": unclassified_out_of_session[:20],
     }
 
 
@@ -182,7 +207,7 @@ def validate_csv_file(path: Path, min_rows: int | None = None,
         )
         if invalid.any():
             return False, f"OHLC invariant violations ({int(invalid.sum())})"
-        coverage = session_coverage_report(pd.DatetimeIndex(ts), expected_start, expected_end)
+        coverage = session_coverage_report(pd.DatetimeIndex(ts), expected_start, expected_end, frame=frame)
         if coverage["status"] != "PASS":
             return False, f"temporal validation {coverage['status']}: {coverage['detail']}"
         return True, f"{len(frame)} rows, {size} bytes; {coverage['detail']}"
