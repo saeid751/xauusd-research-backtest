@@ -32,7 +32,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from market_sessions import (gap_report as session_gap_report, session_open_minute_series,\n                             is_documented_closed_minute, is_provider_break_boundary_minute,\n                             is_us_holiday_close_boundary)
+from market_sessions import (
+    gap_report as session_gap_report,
+    session_open_minute_series,
+    is_documented_closed_minute,
+    is_provider_break_boundary_minute,
+    is_us_holiday_close_boundary,
+)
 RAW = ROOT / "data" / "raw" / "dukascopy"
 PROCESSED = ROOT / "data" / "processed"
 REPORTS = ROOT / "reports" / "data_quality"
@@ -88,7 +94,12 @@ MAX_MISSING_SESSION_RUN_MINUTES = 10
 SESSION_CALENDAR_CERTIFIED_FROM = date(2011, 4, 10)
 
 
-def session_coverage_report(timestamps: pd.DatetimeIndex, start: date, end: date,\n                            frame: pd.DataFrame | None = None) -> dict:
+def session_coverage_report(
+    timestamps: pd.DatetimeIndex,
+    start: date,
+    end: date,
+    frame: pd.DataFrame | None = None,
+) -> dict:
     """Measure observed M1 timestamps against the DST-aware expected XAUUSD session calendar."""
     if start < SESSION_CALENDAR_CERTIFIED_FROM:
         return {"status": "UNVERIFIED_PRELAUNCH",
