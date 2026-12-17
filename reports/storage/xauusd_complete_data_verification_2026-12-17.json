@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "verified_utc": "2026-12-17T01:24:42Z",
+  "archive_path": "/workspace/chats/3b58d5f04d7d532507bcbb08/release_assets/xauusd_complete_data/XAUUSD_COMPLETE_DATA.tar.gz",
+  "archive_bytes": 258702543,
+  "archive_sha256": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+  "source_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/data/output/xauusd_all",
+  "checks": {
+    "archive_sha256": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+    "archive_bytes": 258702543,
+    "sidecar_sha256_match": true,
+    "extracted_file_count": 570,
+    "missing_extracted_files": [],
+    "unexpected_extracted_files": [],
+    "metadata_checksums_ok": true,
+    "sha256sums_data_entries": 566,
+    "files_verified": 566,
+    "rows_bid_verified": 10364649,
+    "rows_ask_verified": 10364649,
+    "rows_total_verified": 20729298,
+    "bytes_verified": 1141732660,
+    "source_hash_matches": 566,
+    "source_row_matches": 566,
+    "month_count": 283,
+    "bid_ask_timestamp_parity_months_checked": 283,
+    "manifest_totals": {
+      "files": 566,
+      "bid_files": 283,
+      "ask_files": 283,
+      "rows_bid": 10364649,
+      "rows_ask": 10364649,
+      "rows_total": 20729298,
+      "bytes_total": 1141732660
+    },
+    "coverage": {
+      "first_month": "2003-05",
+      "last_month": "2026-11",
+      "months": 283,
+      "first_timestamp_utc": "2003-05-05T00:01:00Z",
+      "last_timestamp_utc": "2026-11-30T23:59:00Z",
+      "window_rule": "start inclusive, end exclusive; 2003-05 starts at 2003-05-05; 2026-12 partial excluded"
+    }
+  },
+  "errors": []
+}
