@@ -232,6 +232,39 @@ class TemporalValidationTests(unittest.TestCase):
             date(2010, 1, 1), date(2010, 2, 1))
         self.assertEqual(report["status"], "UNVERIFIED_PRELAUNCH")
 
+    def test_unclassified_nonflat_out_of_session_row_is_blocked(self):
+        start, end = date(2025, 1, 1), date(2025, 2, 1)
+        expected = module.session_open_minute_series(
+            pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
+        ).index
+        extra = pd.Timestamp("2025-01-06T22:30:00Z")
+        observed = expected.append(pd.DatetimeIndex([extra])).sort_values()
+        frame = pd.DataFrame({
+            "open": 2600.0, "high": 2601.0, "low": 2599.0,
+            "close": 2600.5, "volume": 1.0,
+        }, index=observed)
+        with patch.object(module, "is_documented_closed_minute", return_value=False), \
+             patch.object(module, "is_provider_break_boundary_minute", return_value=False), \
+             patch.object(module, "is_us_holiday_close_boundary", return_value=False):
+            report = module.session_coverage_report(observed, start, end, frame=frame)
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertEqual(report["unclassified_out_of_session_rows"], 1)
+
+    def test_documented_maintenance_break_print_is_classified_not_blocked(self):
+        start, end = date(2025, 1, 1), date(2025, 2, 1)
+        expected = module.session_open_minute_series(
+            pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
+        ).index
+        extra = pd.Timestamp("2025-01-06T22:30:00Z")
+        observed = expected.append(pd.DatetimeIndex([extra])).sort_values()
+        frame = pd.DataFrame({
+            "open": 2600.0, "high": 2601.0, "low": 2599.0,
+            "close": 2600.5, "volume": 1.0,
+        }, index=observed)
+        report = module.session_coverage_report(observed, start, end, frame=frame)
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["unclassified_out_of_session_rows"], 0)
+
 
 class BidAskOverlapTests(unittest.TestCase):
     def make_pair(self, ask_missing=0, negative_spread=False):
