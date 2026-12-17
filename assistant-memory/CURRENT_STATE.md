@@ -1,48 +1,50 @@
 # Current Working State
 
-**Last reviewed:** 2026-12-16 17:11 Asia/Tehran (13:41 UTC)  
-**Repository:** `saeid751/xauusd-research-backtest`  
-**Memory branch:** `assistant/persistent-memory-system`  
+**Last reviewed:** 2026-12-17 17:21 Asia/Tehran (13:51 UTC)  
+**Repository:** saeid751/xauusd-research-backtest  
+**Memory branch:** assistant/persistent-memory-system  
 **Main branch:** no changes made; no merge performed.
 
 ## Global priorities
 1. XAUUSD market monitoring and data correctness/research.
 2. Finish Iran equities acquisition, historical universe, persistence and full QA pipeline.
 3. Start crypto data/source pipeline only after Iran equities pipeline is operational and verified.
-4. Daily reports remain two-part: same-day market opportunities; empirical setup-research progress/results for all three markets.
+4. Daily report structure: (I) same-day markets/opportunities; (II) empirical profitable-setup project status for all three markets.
 
 ## Latest daily report
-- `assistant-memory/daily/2026-12-16.md`
-- Commit: `2a40e9e9b07ec84231ac28e99b9904249a3d3941`
-- Includes timestamped sources, explicit data limitations, NO TRADE decisions, project status and this run's access error.
+- assistant-memory/daily/2026-12-17.md
+- Commit: f96dbaaf3f01a1c2b89c903460fc50dc2cd4f31b
+- Timestamped market snapshots, explicit NO TRADE decisions, project progress and Deepnote API access blocker recorded.
 
 ## XAUUSD
-- Instrument: XAUUSD / Gold vs US Dollar, not XAUUSDT. User broker is LiteFinance MT5; Dukascopy is a distinct OTC historical feed.
-- Keep M1 BID/ASK separate, UTC canonical; derived timeframes require documented aggregation and QA.
-- Latest market snapshot 2026-12-16: Reuters spot $3,660.95 at 12:37 UTC, down 1.2% on the day. DXY reported 106.326 at 11:41 UTC; US 10Y around 4.84%. Strong dollar/inflation and rate-hike expectations are near-term headwinds.
-- Multi-timeframe OHLC candles were not available in this report run. W1/D1/H4/H1/M15/M5 indicators, PDH/PDL/PWH/PWL, session highs/lows, sweep/BOS/CHoCH/FVG/OB were not verified; no real annotated chart was available. NO TRADE.
-- Data gate: **BLOCKED** for formal backtest. The latest connected Deepnote inventory previously exposed only March 2025 BID/ASK sample files. Sample QA passed (36,780 rows each, timestamp match, OHLC/volume checks), but does not certify full archive.
-- Historical v18 calendar report recorded 702 expected-open missing M1 minutes and three closure/archive conflicts; it was not a fresh raw scan. Do not treat it as current full archive audit.
-- No new backtest, profitability metric, or OOS result on 2026-12-16. Baseline-first then ICT hypothesis remains unvalidated.
-- No new data extraction, transfer, publication, or raw-data modification performed.
+- Instrument XAUUSD / Gold vs US Dollar, not XAUUSDT. User broker LiteFinance MT5; Dukascopy is a distinct OTC historical feed.
+- 2026-12-17 Reuters spot snapshot: $3,679.65 at 10:43 UTC; +0.6% at that time after prior-session two-week low. Reuters attributes support to softer dollar/value buyers; higher 10Y yield and 83% Jan Fed hike pricing capped upside.
+- DXY observation 106.272 at 09:50 UTC (Yahoo Finance via Kaporal Intelligence); Investing daily derived snapshot ~106.33. US 10Y 4.937% daily snapshot; exact quote timestamp unavailable.
+- Multi-timeframe OHLC candles were not available. W1/D1/H4/H1/M15/M5 indicators, PDH/PDL/PWH/PWL, session highs/lows, sweep/BOS/CHoCH/FVG/OB remain unverified. No annotated live chart. NO TRADE.
+- Data gate remains BLOCKED for formal backtest. Last known connected Deepnote project only exposed March 2025 BID/ASK sample files. Sample QA passed (36,780 rows each, timestamp match, OHLC/volume checks), not a full archive certification.
+- Historical v18 calendar report recorded 702 expected-open missing M1 minutes and three closure/archive conflicts; not a fresh raw scan.
+- No new backtest or profitability/OOS metrics on 2026-12-17. Baseline-first then ICT hypothesis remains unvalidated.
+- No extraction, transfer, publication, or raw-data modification performed.
 
 ## Iran equities — current project priority
-- Source feasibility previously verified: TSETMC market-wide daily endpoint `/api/ClosingPrice/GetInstrmentsHistoryInDay/YYYYMMDD`; single-instrument endpoint previously returned 4,701 فولاد rows from 2007-03-11 through 2026-12-13.
-- Historical candidate instrument inventory: 3,530 unique IDs discovered; 1,358 preliminary بورس/فرابورس/پایه candidates. Not yet a validated historical universe.
-- Last verified extraction snapshot (2026-12-15): target calendar 7,498 candidate dates; 2,610 terminal PASS/NO_DATA (34.8%); 4,888 pending. Last run `a7235944-76d5-48a9-ae31-7a8ab274f4cd` ended `internal_error` at 2026-12-15 09:05 UTC: executor terminated before completion.
-- 2026-12-16 live Deepnote API read attempt failed with `FORBIDDEN: workspace plan doesn't include API v2`. Therefore today's run status/progress is **UNKNOWN**, not presumed stopped or failed. No paid upgrade requested or made.
-- Raw gzip/JSON archive and manifest remain in Deepnote project storage according to last verified inventory; not confirmed transferred to GitHub/Kaggle. No historical instrument master beyond a two-session probe, normalized per-symbol archive, corporate-action-adjusted series, or full independent file QA is verified.
-- Status: **INCOMPLETE / NOT BACKTEST READY**. Do not backtest until date/calendar reconciliation, every-file hash/schema/date/row/id validation in a fresh process, negative controls, instrument master rebuild/read-back, survivorship and corporate-action treatment all pass.
-- Next: regain supported read access to existing Deepnote project, inspect active runs/manifest first, resume one bounded chunk only if no run is active; never duplicate, overwrite raw data, transfer or upgrade paid without approval.
+- Source feasibility previously verified: TSETMC market-wide daily endpoint /api/ClosingPrice/GetInstrmentsHistoryInDay/YYYYMMDD; single-instrument endpoint returned 4,701 فولاد rows from 2007-03-11 through 2026-12-13.
+- Preliminary candidate instrument inventory: 3,530 unique IDs; 1,358 preliminary بورس/فرابورس/پایه candidates; not a validated historical universe.
+- Last verified extraction snapshot (2026-12-15): target calendar 7,498 candidate dates; 2,610 terminal PASS/NO_DATA (34.8%); 4,888 pending. Last run a7235944-76d5-48a9-ae31-7a8ab274f4cd ended internal_error at 2026-12-15 09:05 UTC: executor terminated before completion.
+- 2026-12-17 live Deepnote get_project and list_notebook_runs both failed with FORBIDDEN: workspace plan doesn't include API v2. Current run/Manifest state is UNKNOWN, not presumed stopped or failed. No paid upgrade requested or made.
+- Raw gzip/JSON archive and manifest remain in Deepnote project storage according to last verified inventory; not confirmed transferred to GitHub/Kaggle. Full file read-back/hash audit, historical instrument master, normalized per-symbol archive and corporate-action adjusted series are not verified.
+- Status INCOMPLETE / NOT BACKTEST READY. Do not backtest until date/calendar reconciliation, every-file hash/schema/date/row/id validation in a fresh process, negative controls, instrument master rebuild/read-back, survivorship and corporate-action treatment pass.
+- Next: regain supported read access to existing project, inspect active runs/manifest first, resume one bounded chunk only if no run is active. Never duplicate, overwrite raw data, transfer or upgrade paid without approval.
 
 ## Crypto
-- Pipeline status: **NOT_STARTED**. Begin only after Iran equities pipeline is operational and verified.
+- Pipeline NOT_STARTED. Begin only after Iran equities pipeline is operational and verified.
 - Future data design must identify exchange, spot/perpetual instrument, quote currency, listings/delistings, fees, funding, slippage and timezone. Never mix venue prices or use spot candles as perpetual fills.
+- 2026-12-17 snapshot from CoinDesk CC/CoinGecko at 13:28 UTC: BTC $45,512 (+3.76% 24h, -5.52% 7d); ETH $1,438 (+4.87% 24h, -2.23% 7d). Market cap $1.71T at 12:57 UTC; BTC dominance 53.4%; Fear & Greed 8 at 00:00 UTC. No verified multi-timeframe setups; NO TRADE.
 - No setup backtest or profitability result exists.
 
-## User portfolio context
-- Fund allocations (nominal): Atlas 5m, Tavan 3m, Ayar 2m, Daruno 3m, Avand 1m IRR-toman; total 14m toman.
-- Do not calculate portfolio market value or personal P/L without unit counts and acquisition prices. Daily prices/NAV/flows are market snapshots only.
+## Iran market and user portfolio
+- Tehran market closed on 2026-12-17 (Thursday); latest session 2026-12-16 / 25 Azar: TEDPIX 10,378,505 (+1.83%), equal-weight 3,239,561 (+2.00%), retail stock/right trading value 69.93T toman. No stock selection due incomplete breadth/sector flow evidence.
+- 2026-12-17 AlanChand snapshot 13:10 Tehran: 18k gold 25,197,380 toman/g; Emami coin 254,000,000 toman; reported coin bubble +1.90%, 18k gold −1.23%.
+- User nominal allocations: Atlas 5m, Tavan 3m, Ayar 2m, Daruno 3m, Avand 1m toman; total 14m. Do not calculate portfolio value or personal P/L without units and acquisition prices. Latest fund price/NAV snapshots are prior session (25 Azar), not today's executable quotes.
 
 ## Research methodology and decision gates
 - Run simple baselines before complex ICT/price-action variants.
@@ -52,6 +54,6 @@
 - Keep raw data immutable; no expensive downloads, paid upgrades, destructive changes, or main-branch merges without explicit approval.
 
 ## Persistent memory and automation
-- Read global protocol, START_HERE, CURRENT_STATE, DECISIONS and latest daily note at task start.
+- Read global protocol, START_HERE, README, CURRENT_STATE, DECISIONS and latest daily note at task start.
 - Current daily report automation is intended to remain active. This run did not create a duplicate automation or change the schedule.
 - Historical details and prior audits remain in prior daily notes, project reports and DECISIONS.md; this file is the current pointer/snapshot.
