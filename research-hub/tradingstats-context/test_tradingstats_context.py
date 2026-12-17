@@ -36,6 +36,13 @@ class ContextFeatureTests(unittest.TestCase):
         self.assertFalse(before.ib_range_ready.any())
         self.assertTrue(after.ib_range_ready.any())
 
+    def test_initial_balance_respects_winter_dst(self):
+        df = minute_frame("2026-12-01 14:00", "2026-12-01 17:30")
+        out = initial_balance(df, min_range_bars=55)
+        # December is EST: 09:30 New York = 14:30 UTC; IB ends 15:30 UTC.
+        self.assertFalse(out.loc["2026-12-01 15:29:00+00:00", "ib_range_ready"])
+        self.assertTrue(out.loc["2026-12-01 15:30:00+00:00", "ib_range_ready"])
+
     def test_london_range_is_frozen_before_monitor_window(self):
         df = minute_frame("2026-06-01 00:00", "2026-06-01 12:00")
         # London is BST: 08:00 local = 07:00 UTC.
