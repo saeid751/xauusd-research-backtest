@@ -373,6 +373,25 @@ def monthly_coverage(data: pd.DataFrame) -> dict:
     return {f"{y}-{m:02d}": int(n) for (y, m), n in per_month.items()}
 
 
+def bid_ask_overlap_report(bid: pd.DataFrame, ask: pd.DataFrame) -> dict:
+    """Enforce the documented BID/ASK timestamp-overlap and nonnegative-spread policy."""
+    aligned = ask[["close"]].join(
+        bid[["close"]], how="inner", lsuffix="_ask", rsuffix="_bid"
+    )
+    bid_rows, ask_rows, matched = len(bid), len(ask), len(aligned)
+    bid_ratio = matched / bid_rows if bid_rows else 0.0
+    ask_ratio = matched / ask_rows if ask_rows else 0.0
+    negative = int((aligned["close_ask"] - aligned["close_bid"] < 0).sum())
+    passed = bid_ratio >= 0.9999 and ask_ratio >= 0.9999 and negative == 0
+    return {
+        "status": "PASS" if passed else "BLOCKED",
+        "bid_rows": int(bid_rows), "ask_rows": int(ask_rows),
+        "matched_rows": int(matched),
+        "bid_overlap": bid_ratio, "ask_overlap": ask_ratio,
+        "minimum_overlap": 0.9999, "negative_spread_rows": negative,
+    }
+
+
 def resample_side(data: pd.DataFrame, side: str) -> dict:
     """Build raw M1 plus session-filtered research timeframes.
 
@@ -526,11 +545,13 @@ def main() -> int:
             side_frames["bid"][["close"]], how="inner", lsuffix="_ask", rsuffix="_bid")
         aligned["close_spread"] = aligned["close_ask"] - aligned["close_bid"]
         aligned.to_parquet(PROCESSED / "xauusd_spread_m1.parquet", compression="zstd")
-        manifest["bid_ask_overlap"] = {
-            "rows": int(len(aligned)),
+        manifest["bid_ask_overlap"] = bid_ask_overlap_report(
+            side_frames["bid"], side_frames["ask"]
+        )
+        manifest["bid_ask_overlap"].update({
             "mean_close_spread": float(aligned["close_spread"].mean()) if len(aligned) else None,
             "median_close_spread": float(aligned["close_spread"].median()) if len(aligned) else None,
-            "negative_spread_rows": int((aligned["close_spread"] < 0).sum())}
+        })
 
     real_missing = [m for m in missing_files]
     side_quality_failures = []
@@ -551,6 +572,11 @@ def main() -> int:
                 "side": side, "error": "invalid OHLC rows found in raw archive",
                 "count": stats["invalid_rows_removed"],
             })
+    if manifest.get("bid_ask_overlap", {}).get("status") == "BLOCKED":
+        side_quality_failures.append({
+            "error": "BID/ASK overlap or spread policy failed",
+            "details": manifest["bid_ask_overlap"],
+        })
     manifest["side_quality_failures"] = side_quality_failures
     if failures or real_missing or side_quality_failures:
         manifest["status"] = "PARTIAL"
