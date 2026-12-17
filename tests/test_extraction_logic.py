@@ -145,10 +145,14 @@ class ImportedManifestTests(unittest.TestCase):
 
             bid_file = bid_dir / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
             rows = ["timestamp,open,high,low,close,volume"]
-            base_ms = 1735689600000
-            for i in range(10_000):
-                price = 2600 + i / 10
-                rows.append(f"{base_ms + i * 60000},{price},{price + 0.2},{price - 0.2},{price + 0.1},1")
+            expected = module.session_open_minute_series(
+                pd.Timestamp("2025-01-01", tz="UTC"),
+                pd.Timestamp("2025-02-01", tz="UTC"),
+            ).index
+            for i, timestamp in enumerate(expected):
+                base_ms = timestamp.value // 1_000_000
+                price = 2600 + i / 10_000
+                rows.append(f"{base_ms},{price},{price + 0.2},{price - 0.2},{price + 0.1},1")
             bid_file.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
             monthly_dir = root / "monthly" / "xauusd-raw-2025-01" / "reports" / "data_quality"
