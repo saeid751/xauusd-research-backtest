@@ -38,7 +38,7 @@ Workflow: `Extraction regression tests`
 Workflow file: `.github/workflows/test-extraction.yml`  
 Run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/49991287717
 
-The workflow was triggered by the code/test commits. Both Python matrix jobs terminated as failures before executing any workflow step: the GitHub job-step API returned an empty step list for both jobs. A retry was requested; at the time this report was prepared, no test output or successful runner execution had been obtained. Therefore **CI is NOT PASS**, and the added tests have not yet been executed by GitHub Actions. The failure cannot be attributed to the code without a runner log; it appears to be a job-start/runner-level failure, but that diagnosis remains provisional.
+The workflow was triggered by the code/test commits. Both Python matrix jobs terminated as failures before executing any workflow step: the GitHub job-step API returned an empty step list for both jobs. A retry (attempt 2) was also requested and completed as failure. The job-step API returned an empty step list for both jobs on the retry as well. No test output or successful runner execution was obtained. Therefore **CI is NOT PASS**, and the added tests have not been executed by GitHub Actions. The failure cannot be attributed to the code without a runner log; it appears to be a job-start/runner-level failure, but that diagnosis remains provisional.
 
 ## Current decision
 
