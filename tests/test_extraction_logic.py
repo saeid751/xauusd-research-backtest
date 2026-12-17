@@ -233,6 +233,33 @@ class TemporalValidationTests(unittest.TestCase):
         self.assertEqual(report["status"], "UNVERIFIED_PRELAUNCH")
 
 
+class BidAskOverlapTests(unittest.TestCase):
+    def make_pair(self, ask_missing=0, negative_spread=False):
+        index = pd.date_range("2025-01-06T00:00:00Z", periods=10_000, freq="min")
+        bid = pd.DataFrame({"close": 2600.0}, index=index)
+        ask_index = index[:-ask_missing] if ask_missing else index
+        ask_close = 2599.0 if negative_spread else 2601.0
+        ask = pd.DataFrame({"close": ask_close}, index=ask_index)
+        return bid, ask
+
+    def test_exactly_9999_percent_bid_ask_overlap_passes(self):
+        bid, ask = self.make_pair(ask_missing=1)
+        result = module.bid_ask_overlap_report(bid, ask)
+        self.assertEqual(result["status"], "PASS")
+        self.assertAlmostEqual(result["ask_overlap"], 0.9999)
+
+    def test_bid_ask_overlap_below_9999_percent_is_blocked(self):
+        bid, ask = self.make_pair(ask_missing=2)
+        result = module.bid_ask_overlap_report(bid, ask)
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_negative_ask_bid_spread_is_blocked(self):
+        bid, ask = self.make_pair(negative_spread=True)
+        result = module.bid_ask_overlap_report(bid, ask)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["negative_spread_rows"], 10_000)
+
+
 class RetryOnEmptyTests(unittest.TestCase):
     def test_cli_explicitly_enables_empty_response_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
