@@ -83,8 +83,53 @@ def minimum_expected_rows(path: Path) -> int:
     return max(100, math.ceil(MIN_FULL_MONTH_ROWS * requested_days / month_days))
 
 
-def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, str]:
-    """Fully parse and validate one raw M1 CSV; a header plus one row is never enough."""
+SESSION_COVERAGE_MIN = 0.995
+MAX_MISSING_SESSION_RUN_MINUTES = 10
+SESSION_CALENDAR_CERTIFIED_FROM = date(2011, 4, 10)
+
+
+def session_coverage_report(timestamps: pd.DatetimeIndex, start: date, end: date) -> dict:
+    """Measure observed M1 timestamps against the DST-aware expected XAUUSD session calendar."""
+    if start < SESSION_CALENDAR_CERTIFIED_FROM:
+        return {"status": "UNVERIFIED_PRELAUNCH",
+                "detail": f"session calendar is not certified before {SESSION_CALENDAR_CERTIFIED_FROM.isoformat()}",
+                "coverage": None, "expected_minutes": 0, "missing_minutes": None,
+                "longest_missing_run_minutes": None}
+    expected = session_open_minute_series(
+        pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
+    ).index
+    if len(expected) == 0:
+        return {"status": "BLOCKED_NO_EXPECTED_SESSION",
+                "detail": "requested window contains no expected tradable-session minutes",
+                "coverage": None, "expected_minutes": 0, "missing_minutes": 0,
+                "longest_missing_run_minutes": 0}
+    observed = pd.DatetimeIndex(timestamps)
+    if observed.tz is None:
+        observed = observed.tz_localize("UTC")
+    else:
+        observed = observed.tz_convert("UTC")
+    missing = expected.difference(observed)
+    coverage = 1.0 - (len(missing) / len(expected))
+    longest = 0
+    if len(missing):
+        missing_series = pd.Series(missing)
+        groups = missing_series.diff().ne(pd.Timedelta(minutes=1)).cumsum()
+        longest = int(missing_series.groupby(groups).size().max())
+    passed = coverage >= SESSION_COVERAGE_MIN and longest <= MAX_MISSING_SESSION_RUN_MINUTES
+    return {
+        "status": "PASS" if passed else "BLOCKED",
+        "detail": (f"coverage={coverage:.6%} (minimum {SESSION_COVERAGE_MIN:.3%}); "
+                   f"longest_missing_run={longest}m (maximum {MAX_MISSING_SESSION_RUN_MINUTES}m)"),
+        "coverage": coverage, "expected_minutes": int(len(expected)),
+        "missing_minutes": int(len(missing)),
+        "longest_missing_run_minutes": longest,
+    }
+
+
+def validate_csv_file(path: Path, min_rows: int | None = None,
+                      expected_start: date | None = None,
+                      expected_end: date | None = None) -> tuple[bool, str]:
+    """Validate structure AND expected-session completeness; hashes/row floors alone are insufficient."""
     if not path.is_file():
         return False, "file does not exist"
     try:
@@ -109,10 +154,15 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
         if ts.duplicated().any():
             return False, "duplicate timestamps found"
         match = re.search(r"-(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})\.csv$", path.name)
-        if match:
-            start, end = (pd.Timestamp(date.fromisoformat(x), tz="UTC") for x in match.groups())
-            if (ts < start).any() or (ts >= end).any():
-                return False, "timestamps fall outside the requested [from, to) range"
+        if expected_start is None or expected_end is None:
+            if not match:
+                return False, "cannot determine requested [from, to) dates for session validation"
+            parsed_start, parsed_end = (date.fromisoformat(x) for x in match.groups())
+            expected_start = expected_start or parsed_start
+            expected_end = expected_end or parsed_end
+        start_ts, end_ts = pd.Timestamp(expected_start, tz="UTC"), pd.Timestamp(expected_end, tz="UTC")
+        if (ts < start_ts).any() or (ts >= end_ts).any():
+            return False, "timestamps fall outside the requested [from, to) range"
         prices = frame[OHLC].apply(pd.to_numeric, errors="coerce")
         if prices.isna().any().any():
             return False, "OHLC contains non-numeric or missing values"
@@ -132,7 +182,10 @@ def validate_csv_file(path: Path, min_rows: int | None = None) -> tuple[bool, st
         )
         if invalid.any():
             return False, f"OHLC invariant violations ({int(invalid.sum())})"
-        return True, f"{len(frame)} rows, {size} bytes"
+        coverage = session_coverage_report(pd.DatetimeIndex(ts), expected_start, expected_end)
+        if coverage["status"] != "PASS":
+            return False, f"temporal validation {coverage['status']}: {coverage['detail']}"
+        return True, f"{len(frame)} rows, {size} bytes; {coverage['detail']}"
     except (OSError, ValueError, pd.errors.ParserError) as exc:
         return False, f"cannot parse CSV: {exc}"
 
@@ -146,7 +199,7 @@ def _run_cli(side: str, a: date, b: date, workdir: Path) -> subprocess.Completed
            "-from", a.isoformat(), "-to", b.isoformat(), "-t", "m1",
            "-p", side, "-f", "csv", "-v", "-fl", "-utc", "0", "-dir", str(workdir),
            "--cache", "--cache-path", str(RAW / ".cache"),
-           "--retries", "3", "--rate-limit-retries", "3",
+           "--retries", "3", "--rate-limit-retries", "3", "--retry-on-empty",
            "--batch-size", "5", "--batch-pause", "1500"]
     return subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True)
 
@@ -161,7 +214,7 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
         if result.stdout:
             logging.info(result.stdout[-2000:])
         csv_outputs = sorted(workdir.glob("*.csv"))
-        produced = [p for p in csv_outputs if is_valid_file(p)]
+        produced = [p for p in csv_outputs if validate_csv_file(p, expected_start=a, expected_end=b)[0]]
         # Never accept a partial or malformed CSV from a failed CLI process.
         if produced and result.returncode == 0:
             if len(produced) != 1 or len(csv_outputs) != 1:
