@@ -113,6 +113,23 @@ class ForceDownloadTests(unittest.TestCase):
         self.assertEqual(detail, "fresh")
         attempt.assert_called_once()
 
+    def test_invalid_existing_raw_file_is_not_replaced_without_force(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "existing.csv"
+            original = b"immutable original raw bytes"
+            target.write_bytes(original)
+            with patch.object(module, "expected_file", return_value=target), \
+                 patch.object(module, "validate_csv_file", return_value=(False, "temporal gap")), \
+                 patch.object(module, "attempt_download") as attempt:
+                status, detail = module.download_month(
+                    "bid", date(2025, 1, 1), date(2025, 2, 1), 2, 0,
+                    force_download=False,
+                )
+            self.assertEqual(status, module.STATUS_FAILED)
+            self.assertIn("left untouched", detail)
+            self.assertEqual(target.read_bytes(), original)
+            attempt.assert_not_called()
+
 
 class ImportedManifestTests(unittest.TestCase):
     def test_no_data_month_is_preserved_in_no_download_build(self):
