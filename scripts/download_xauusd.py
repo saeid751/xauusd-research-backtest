@@ -254,8 +254,14 @@ def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
 def download_month(side: str, a: date, b: date, retries: int, delay: float,
                    force_download: bool = False) -> tuple[str, str]:
     target = expected_file(side, a, b)
-    if is_valid_file(target) and not force_download:
-        return STATUS_REUSED, f"existing {target.stat().st_size} bytes"
+    if target.exists() and not force_download:
+        valid, detail = validate_csv_file(target)
+        if valid:
+            return STATUS_REUSED, f"existing {target.stat().st_size} bytes; {detail}"
+        return STATUS_FAILED, (
+            f"existing raw file is invalid and was left untouched: {detail}; "
+            "explicit --force-download is required for a separately authorized replacement"
+        )
     last = (STATUS_FAILED, "not attempted")
     for attempt in range(1, retries + 1):
         logging.info("Downloading %s %s to %s (attempt %d/%d)", side, a, b, attempt, retries)
