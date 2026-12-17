@@ -205,21 +205,77 @@ def initial_balance(
 def london_breakout(
     frame: pd.DataFrame,
     *,
-    timezone: str = "Europe/London",
-    asia_start: str = "00:00",
-    asia_end: str = "07:00",
-    monitor_start: str = "08:00",
-    monitor_end: str = "11:00",
+    timezone: str = "America/New_York",
+    pre_london_start: str = "20:00",
+    pre_london_end: str = "02:00",
+    monitor_end: str = "08:00",
     min_range_bars: int = 240,
 ) -> pd.DataFrame:
-    """London-window context relative to a completed London-local Asia range."""
-    data = _prepare(frame)
-    return _range_context(
-        data, timezone=timezone, range_start=asia_start, range_end=asia_end,
-        monitor_start=monitor_start, monitor_end=monitor_end,
-        min_range_bars=min_range_bars, prefix="london",
-    )
+    """First close-confirmed break of the 20:00-02:00 ET pre-London range.
 
+    The overnight range is assigned to the following ET calendar date. It is
+    frozen at 02:00 ET; break/re-entry context is observed from 02:00 to 08:00.
+    This mirrors the TradingStats pre-London-range concept, not a trade signal.
+    """
+    data = _prepare(frame)
+    if not (pre_london_end < monitor_end and pre_london_start > pre_london_end):
+        raise ValueError("Expected an overnight range such as 20:00-02:00 and monitor end after 02:00")
+    if min_range_bars < 1:
+        raise ValueError("min_range_bars must be positive")
+    atr = _atr_prior(data, 14)
+    local = data.index.tz_convert(timezone)
+    clock = pd.Series(local.strftime("%H:%M"), index=data.index)
+    local_day = pd.Series(local.strftime("%Y-%m-%d"), index=data.index)
+    next_day = (pd.to_datetime(local_day) + pd.Timedelta(days=1)).dt.strftime("%Y-%m-%d")
+    # Bars from 20:00 onward belong to the following day's pre-London range.
+    session_day = local_day.where(clock < pre_london_start, next_day)
+    in_range = (clock >= pre_london_start) | (clock < pre_london_end)
+    monitor = (clock >= pre_london_end) & (clock < monitor_end)
+    out = pd.DataFrame(index=data.index)
+    out["london_range_ready"] = False
+    out["london_range_high"] = np.nan
+    out["london_range_low"] = np.nan
+    out["london_range_width_atr"] = np.nan
+    out["london_breakout_up"] = False
+    out["london_breakout_down"] = False
+    out["london_reentry_after_up"] = False
+    out["london_reentry_after_down"] = False
+    out["london_distance_to_high_atr"] = np.nan
+    out["london_distance_to_low_atr"] = np.nan
+    out["london_range_bar_count"] = 0
+    for key in pd.unique(session_day):
+        positions = np.flatnonzero(session_day.to_numpy() == key)
+        range_positions = positions[in_range.iloc[positions].to_numpy()]
+        monitor_positions = positions[monitor.iloc[positions].to_numpy()]
+        if len(range_positions) < min_range_bars or len(monitor_positions) == 0:
+            continue
+        rh = float(data.high.iloc[range_positions].max())
+        rl = float(data.low.iloc[range_positions].min())
+        for p in monitor_positions:
+            current_atr = atr.iloc[p]
+            out.iloc[p, out.columns.get_loc("london_range_ready")] = True
+            out.iloc[p, out.columns.get_loc("london_range_high")] = rh
+            out.iloc[p, out.columns.get_loc("london_range_low")] = rl
+            out.iloc[p, out.columns.get_loc("london_range_bar_count")] = len(range_positions)
+            if pd.notna(current_atr) and current_atr > 0:
+                out.iloc[p, out.columns.get_loc("london_range_width_atr")] = (rh - rl) / current_atr
+                out.iloc[p, out.columns.get_loc("london_distance_to_high_atr")] = (data.close.iloc[p] - rh) / current_atr
+                out.iloc[p, out.columns.get_loc("london_distance_to_low_atr")] = (data.close.iloc[p] - rl) / current_atr
+        up_seen = False
+        down_seen = False
+        for p in monitor_positions:
+            close = float(data.close.iloc[p])
+            if close > rh and not up_seen:
+                out.at[data.index[p], "london_breakout_up"] = True
+                up_seen = True
+            elif close < rl and not down_seen:
+                out.at[data.index[p], "london_breakout_down"] = True
+                down_seen = True
+            if up_seen and rl <= close <= rh:
+                out.at[data.index[p], "london_reentry_after_up"] = True
+            if down_seen and rl <= close <= rh:
+                out.at[data.index[p], "london_reentry_after_down"] = True
+    return out
 
 def build_context_features(
     frame: pd.DataFrame,
