@@ -37,7 +37,7 @@ class ContextFeatureTests(unittest.TestCase):
         self.assertTrue(after.ib_range_ready.any())
 
     def test_london_range_is_frozen_before_monitor_window(self):
-        df = minute_frame("2026-05-31 23:00", "2026-06-01 10:00")
+        df = minute_frame("2026-06-01 00:00", "2026-06-01 12:00")
         # London is BST: 08:00 local = 07:00 UTC.
         df.loc["2026-06-01 07:01:00+00:00", ["open", "high", "low", "close"]] = [2001, 2002, 2001, 2002]
         out = london_breakout(df, min_range_bars=400)
