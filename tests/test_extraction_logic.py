@@ -269,6 +269,21 @@ class TemporalValidationTests(unittest.TestCase):
         self.assertEqual(report["status"], "PASS")
         self.assertEqual(report["unclassified_out_of_session_rows"], 0)
 
+    def test_zero_volume_flat_out_of_session_candle_is_preserved(self):
+        start, end = date(2025, 1, 1), date(2025, 2, 1)
+        expected = module.session_open_minute_series(
+            pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
+        ).index
+        extra = pd.Timestamp("2025-01-04T12:00:00Z")
+        observed = expected.append(pd.DatetimeIndex([extra])).sort_values()
+        frame = pd.DataFrame({
+            "open": 2600.0, "high": 2600.0, "low": 2600.0,
+            "close": 2600.0, "volume": 0.0,
+        }, index=observed)
+        report = module.session_coverage_report(observed, start, end, frame=frame)
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["unclassified_out_of_session_rows"], 0)
+
 
 class BidAskOverlapTests(unittest.TestCase):
     def make_pair(self, ask_missing=0, negative_spread=False):
