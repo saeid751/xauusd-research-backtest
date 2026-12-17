@@ -2,8 +2,9 @@
   "generated_utc": "2026-12-17T01:33:00Z",
   "archive_name": "XAUUSD_COMPLETE_DATA.tar.gz",
   "branch": "data/xauusd-complete-archive-2026-12-17",
-  "remote_branch_note": "Git integration had the remote branch at chat HEAD 3d53de24; the archive script and reports were added to that branch through the GitHub file API and the release tag was updated to the resulting commit.",
-  "base_commit": "d240e4fd2cd44d322dd16173fae893a542a4e6d1",
+  "remote_branch_note": "Branch work started from local commit d240e4fd and was rebased onto remote branch head 3d53de24 to push as a fast-forward; release tag was updated to the final branch tip.",
+  "base_commit": "3d53de2451b4ee88d08747de97109fb823b523e7",
+  "worktree_origin_commit": "d240e4fd2cd44d322dd16173fae893a542a4e6d1",
   "github_release": {
     "owner": "saeid751",
     "repo": "xauusd-research-backtest",
