@@ -37,12 +37,23 @@ class ContextFeatureTests(unittest.TestCase):
         self.assertTrue(after.ib_range_ready.any())
 
     def test_london_range_is_frozen_before_monitor_window(self):
-        df = minute_frame("2026-06-01 00:00", "2026-06-01 11:00")
+        df = minute_frame("2026-05-31 23:00", "2026-06-01 10:00")
         # London is BST: 08:00 local = 07:00 UTC.
         df.loc["2026-06-01 07:01:00+00:00", ["open", "high", "low", "close"]] = [2001, 2002, 2001, 2002]
         out = london_breakout(df, min_range_bars=400)
         self.assertTrue(out.loc["2026-06-01 07:00:00+00:00", "london_range_ready"])
         self.assertTrue(out.loc["2026-06-01 07:01:00+00:00", "london_breakout_up"])
+
+    def test_future_bars_do_not_change_past_reversion_features(self):
+        df = minute_frame("2026-06-01 12:00", "2026-06-01 13:00")
+        baseline = reversion_grader(df, atr_period=5)
+        changed = df.copy()
+        changed.iloc[40:, :] = changed.iloc[40:, :] * 1.5
+        altered = reversion_grader(changed, atr_period=5)
+        pd.testing.assert_series_equal(
+            baseline.retrace_from_relevant_extreme_atr.iloc[:40],
+            altered.retrace_from_relevant_extreme_atr.iloc[:40],
+        )
 
     def test_incomplete_initial_balance_stays_unavailable(self):
         df = minute_frame("2026-06-01 13:30", "2026-06-01 14:00")
