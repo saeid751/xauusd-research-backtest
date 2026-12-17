@@ -59,6 +59,19 @@ EXPECTED_REFERENCE_UNCLASSIFIED_RUNS = 812
 EXPECTED_REFERENCE_UNCLASSIFIED_MINUTES = 697_020
 EXPECTED_REFERENCE_INCOMPLETE_MONTHS = 127
 EXPECTED_REFERENCE_MISSING_EXPECTED_OPEN = 4_885
+EXPECTED_REFERENCE_INCOMPLETE_PRELAUNCH_MONTHS = 81
+EXPECTED_REFERENCE_INCOMPLETE_TRANSITION_MONTHS = 1
+EXPECTED_REFERENCE_INCOMPLETE_LIVE_MONTHS = 45
+EXPECTED_REFERENCE_PRELAUNCH_MISSING_MINUTES = 4_183
+EXPECTED_REFERENCE_POSTLAUNCH_MISSING_MINUTES = 702
+EXPECTED_REFERENCE_POSTLAUNCH_CLOSURE_BOUNDARY_MINUTES = 237
+EXPECTED_REFERENCE_POSTLAUNCH_ACTIVE_SESSION_MINUTES = 465
+EXPECTED_REFERENCE_APRIL_2011_MISSING_MINUTES = 1
+EXPECTED_REFERENCE_APRIL_2011_ACTIVE_SESSION_MINUTES = 1
+REGIME_PRE_LAUNCH = "PRE_LAUNCH_UNVERIFIED"
+REGIME_TRANSITION = "LAUNCH_TRANSITION"
+REGIME_LIVE = "LIVE_MODEL_KNOWN"
+LAUNCH_MONTH = "2011-04"
 
 CATEGORY_HOLIDAY = "OFFICIAL_MARKET_HOLIDAY"
 CATEGORY_HALT = "TRADING_HALT_OR_SESSION_CHANGE"
@@ -138,6 +151,145 @@ def month_window_ts(month: str) -> tuple[pd.Timestamp, pd.Timestamp]:
     start = pd.Timestamp(year=year, month=mon, day=1, tz="UTC")
     end = start + pd.offsets.MonthBegin(1)
     return start, end
+
+
+def month_regime_for_window(start_ms: int, end_ms: int, launch_ms: int = LAUNCH_MS) -> str:
+    """Classify a calendar window relative to the exact launch timestamp."""
+    if end_ms <= launch_ms:
+        return REGIME_PRE_LAUNCH
+    if start_ms >= launch_ms:
+        return REGIME_LIVE
+    return REGIME_TRANSITION
+
+
+def split_run_at_boundary(run_start: int, run_end: int, boundary_ms: int = LAUNCH_MS) -> list[tuple[int, int]]:
+    """Split a missing-minute run at the launch boundary when it crosses it."""
+    if run_end <= boundary_ms or run_start >= boundary_ms:
+        return [(run_start, run_end)]
+    return [(run_start, boundary_ms), (boundary_ms, run_end)]
+
+
+def month_final_status(regime: str, missing_count: int, causes: Counter[str] | dict[str, int]) -> str:
+    if missing_count == 0:
+        if regime == REGIME_PRE_LAUNCH:
+            return "COMPLETE_PRE_LAUNCH_UNVERIFIED"
+        if regime == REGIME_TRANSITION:
+            return "COMPLETE_LAUNCH_TRANSITION"
+        return "COMPLETE_VERIFIED_LIVE_REGIME"
+    if regime == REGIME_PRE_LAUNCH:
+        return "INCOMPLETE_PRE_LAUNCH_UNVERIFIED"
+    if regime == REGIME_TRANSITION:
+        if set(causes) == {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING"}:
+            return "INCOMPLETE_TRANSITION_CLOSURE_ONLY"
+        if "ACTIVE_SESSION_MISSING" in causes or "DOCUMENTED_CLOSURE_BOUNDARY_MISSING" in causes:
+            return "INCOMPLETE_TRANSITION_REQUIRES_RECOVERY"
+        return "INCOMPLETE_TRANSITION_PRE_LAUNCH_UNVERIFIED"
+    if set(causes) == {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING"}:
+        return "INCOMPLETE_CLOSURE_ONLY"
+    return "INCOMPLETE_REQUIRES_RECOVERY"
+
+
+def aggregate_monthly_totals(monthly_rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate monthly rows by actual pre-launch/post-launch timestamps and causes."""
+    incomplete = [r for r in monthly_rows if r["missing_expected_open_minutes"] > 0]
+    pre_missing = sum(r["prelaunch_missing_expected_open_minutes"] for r in monthly_rows)
+    post_missing = sum(r["postlaunch_missing_expected_open_minutes"] for r in monthly_rows)
+    total_missing = sum(r["missing_expected_open_minutes"] for r in monthly_rows)
+    if pre_missing + post_missing != total_missing:
+        raise ValueError("pre-launch + post-launch missing minutes do not sum to total missing")
+    pre_causes: Counter[str] = Counter()
+    post_causes: Counter[str] = Counter()
+    for row in monthly_rows:
+        pre_causes.update(row.get("prelaunch_missing_cause_minutes", {}))
+        post_causes.update(row.get("postlaunch_missing_cause_minutes", {}))
+    if sum(pre_causes.values()) != pre_missing:
+        raise ValueError("pre-launch cause minutes do not sum to pre-launch missing minutes")
+    if sum(post_causes.values()) != post_missing:
+        raise ValueError("post-launch cause minutes do not sum to post-launch missing minutes")
+    if set(pre_causes) - {"PRE_LAUNCH_UNVERIFIED"}:
+        raise ValueError(f"unexpected pre-launch causes: {sorted(set(pre_causes) - {'PRE_LAUNCH_UNVERIFIED'})}")
+    if set(post_causes) - {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING", "ACTIVE_SESSION_MISSING"}:
+        raise ValueError(f"unexpected post-launch causes: {sorted(set(post_causes))}")
+    post_closure = post_causes.get("DOCUMENTED_CLOSURE_BOUNDARY_MISSING", 0)
+    post_active = post_causes.get("ACTIVE_SESSION_MISSING", 0)
+    if post_closure + post_active != post_missing:
+        raise ValueError("post-launch causes do not sum to post-launch missing minutes")
+    total_causes: Counter[str] = Counter()
+    total_causes.update(pre_causes)
+    total_causes.update(post_causes)
+    live_rows = [r for r in monthly_rows if r["regime"] == REGIME_LIVE]
+    transition_rows = [r for r in monthly_rows if r["regime"] == REGIME_TRANSITION]
+    april_rows = [r for r in monthly_rows if r["month"] == LAUNCH_MONTH]
+    april_summary = None
+    if len(april_rows) == 1:
+        april = april_rows[0]
+        april_summary = {
+            "month": april["month"],
+            "regime": april["regime"],
+            "transition_month": april["transition_month"],
+            "expected_open_minutes": april["expected_open_minutes"],
+            "observed_expected_open_minutes": april["observed_expected_open_minutes"],
+            "missing_expected_open_minutes": april["missing_expected_open_minutes"],
+            "prelaunch_missing_expected_open_minutes": april["prelaunch_missing_expected_open_minutes"],
+            "postlaunch_missing_expected_open_minutes": april["postlaunch_missing_expected_open_minutes"],
+            "postlaunch_active_session_missing_minutes": april["postlaunch_missing_cause_minutes"].get("ACTIVE_SESSION_MISSING", 0),
+            "postlaunch_closure_boundary_missing_minutes": april["postlaunch_missing_cause_minutes"].get("DOCUMENTED_CLOSURE_BOUNDARY_MISSING", 0),
+            "missing_runs": april["missing_runs"],
+            "postlaunch_missing_runs": april["postlaunch_missing_runs"],
+            "final_status": april["final_status"],
+            "missing_cause_minutes": april["missing_cause_minutes"],
+        }
+    return {
+        "expected_open_minutes": sum(r["expected_open_minutes"] for r in monthly_rows),
+        "observed_expected_open_minutes": sum(r["observed_expected_open_minutes"] for r in monthly_rows),
+        "missing_expected_open_minutes": total_missing,
+        "missing_runs": sum(r["missing_runs"] for r in monthly_rows),
+        "incomplete_months": len(incomplete),
+        "complete_months": len(monthly_rows) - len(incomplete),
+        "incomplete_prelaunch_months": sum(1 for r in incomplete if r["regime"] == REGIME_PRE_LAUNCH),
+        "incomplete_transition_months": sum(1 for r in incomplete if r["regime"] == REGIME_TRANSITION),
+        "incomplete_live_months": sum(1 for r in incomplete if r["regime"] == REGIME_LIVE),
+        "complete_prelaunch_months": sum(1 for r in monthly_rows if r["regime"] == REGIME_PRE_LAUNCH and r["missing_expected_open_minutes"] == 0),
+        "complete_transition_months": sum(1 for r in monthly_rows if r["regime"] == REGIME_TRANSITION and r["missing_expected_open_minutes"] == 0),
+        "complete_live_months": sum(1 for r in monthly_rows if r["regime"] == REGIME_LIVE and r["missing_expected_open_minutes"] == 0),
+        "incomplete_live_closure_only_months": sum(
+            1 for r in live_rows
+            if r["missing_expected_open_minutes"] > 0
+            and set(r["missing_cause_minutes"]) == {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING"}
+        ),
+        "incomplete_live_active_missing_months": sum(
+            1 for r in live_rows
+            if r["missing_expected_open_minutes"] > 0
+            and "ACTIVE_SESSION_MISSING" in r["missing_cause_minutes"]
+        ),
+        "incomplete_transition_active_missing_months": sum(
+            1 for r in transition_rows
+            if r["missing_expected_open_minutes"] > 0
+            and "ACTIVE_SESSION_MISSING" in r["missing_cause_minutes"]
+        ),
+        "prelaunch_expected_open_minutes": sum(r["prelaunch_expected_open_minutes"] for r in monthly_rows),
+        "prelaunch_observed_expected_open_minutes": sum(r["prelaunch_observed_expected_open_minutes"] for r in monthly_rows),
+        "postlaunch_expected_open_minutes": sum(r["postlaunch_expected_open_minutes"] for r in monthly_rows),
+        "postlaunch_observed_expected_open_minutes": sum(r["postlaunch_observed_expected_open_minutes"] for r in monthly_rows),
+        "missing_prelaunch_minutes": pre_missing,
+        "missing_prelaunch_unverified_minutes": pre_missing,
+        "missing_postlaunch_minutes": post_missing,
+        "missing_postlaunch_closure_boundary_minutes": post_closure,
+        "missing_postlaunch_active_session_minutes": post_active,
+        "missing_live_minutes": sum(r["missing_expected_open_minutes"] for r in live_rows),
+        "missing_live_closure_boundary_minutes": sum(r["postlaunch_missing_cause_minutes"].get("DOCUMENTED_CLOSURE_BOUNDARY_MISSING", 0) for r in live_rows),
+        "missing_live_active_session_minutes": sum(r["postlaunch_missing_cause_minutes"].get("ACTIVE_SESSION_MISSING", 0) for r in live_rows),
+        "missing_transition_month_minutes": sum(r["missing_expected_open_minutes"] for r in transition_rows),
+        "missing_transition_month_prelaunch_minutes": sum(r["prelaunch_missing_expected_open_minutes"] for r in transition_rows),
+        "missing_transition_month_postlaunch_minutes": sum(r["postlaunch_missing_expected_open_minutes"] for r in transition_rows),
+        "missing_transition_month_postlaunch_active_session_minutes": sum(
+            r["postlaunch_missing_cause_minutes"].get("ACTIVE_SESSION_MISSING", 0) for r in transition_rows
+        ),
+        "missing_expected_open_by_cause": dict(total_causes),
+        "missing_prelaunch_by_cause": dict(pre_causes),
+        "missing_postlaunch_by_cause": dict(post_causes),
+        "april_2011": april_summary,
+    }
 
 
 def _nth_weekday(year: int, month: int, weekday: int, occurrence: int) -> date:
@@ -738,6 +890,129 @@ def verify_metadata(root: Path, pre_hashes: dict[str, dict[str, Any]], archive_n
     return meta, manifest_records
 
 
+def build_monthly_row(month: str, year: int, window_start_ms: int, window_end_ms: int,
+                      expected_ms: np.ndarray, present_mask: np.ndarray, model: "SessionModel",
+                      launch_ms: int = LAUNCH_MS) -> dict[str, Any]:
+    """Build one monthly coverage row with exact launch-boundary phase accounting."""
+    expected_ms = np.asarray(expected_ms, dtype=np.int64)
+    present_mask = np.asarray(present_mask, dtype=bool)
+    if len(expected_ms) != len(present_mask):
+        raise ValueError("expected_ms and present_mask must have the same length")
+    if len(expected_ms) and np.any(np.diff(expected_ms) <= 0):
+        raise ValueError("expected_ms must be strictly increasing")
+    missing_ms = expected_ms[~present_mask]
+    expected_count = int(len(expected_ms))
+    missing_count = int(len(missing_ms))
+    observed_expected = expected_count - missing_count
+    pre_expected = int((expected_ms < launch_ms).sum())
+    post_expected = expected_count - pre_expected
+    pre_missing = int((missing_ms < launch_ms).sum())
+    post_missing = missing_count - pre_missing
+    pre_observed = pre_expected - pre_missing
+    post_observed = post_expected - post_missing
+
+    runs = split_runs_ms(missing_ms)
+    run_records: list[dict[str, Any]] = []
+    run_causes: Counter[str] = Counter()
+    pre_causes: Counter[str] = Counter()
+    post_causes: Counter[str] = Counter()
+    pre_run_count = 0
+    post_run_count = 0
+    for run_start, run_end in runs:
+        segments = split_run_at_boundary(run_start, run_end, launch_ms)
+        for seg_start, seg_end in segments:
+            minutes = (seg_end - seg_start) // ONE_MINUTE_MS
+            if seg_start < launch_ms:
+                phase = "pre_launch"
+                cause = "PRE_LAUNCH_UNVERIFIED"
+                closure = None
+                pre_run_count += 1
+                pre_causes[cause] += minutes
+            else:
+                phase = "post_launch"
+                closure = model.is_adjacent_to_documented_closure(seg_start, seg_end)
+                cause = "DOCUMENTED_CLOSURE_BOUNDARY_MISSING" if closure else "ACTIVE_SESSION_MISSING"
+                post_run_count += 1
+                post_causes[cause] += minutes
+            run_causes[cause] += minutes
+            rec = {
+                "month": month,
+                "start_utc": ms_to_iso(seg_start),
+                "end_exclusive_utc": ms_to_iso(seg_end),
+                "missing_minutes": int(minutes),
+                "phase": phase,
+                "cause": cause,
+                "adjacent_closure": closure,
+                "split_at_launch": len(segments) > 1,
+            }
+            run_records.append(rec)
+
+    regime = month_regime_for_window(window_start_ms, window_end_ms, launch_ms)
+    transition_month = regime == REGIME_TRANSITION
+    if transition_month:
+        segment_defs = [
+            ("pre_launch", REGIME_PRE_LAUNCH, window_start_ms, launch_ms,
+             pre_expected, pre_observed, pre_missing, pre_run_count, pre_causes),
+            ("post_launch", REGIME_LIVE, launch_ms, window_end_ms,
+             post_expected, post_observed, post_missing, post_run_count, post_causes),
+        ]
+    elif regime == REGIME_PRE_LAUNCH:
+        segment_defs = [
+            ("pre_launch", REGIME_PRE_LAUNCH, window_start_ms, window_end_ms,
+             pre_expected, pre_observed, pre_missing, pre_run_count, pre_causes),
+        ]
+    else:
+        segment_defs = [
+            ("post_launch", REGIME_LIVE, window_start_ms, window_end_ms,
+             post_expected, post_observed, post_missing, post_run_count, post_causes),
+        ]
+    regime_segments = [
+        {
+            "phase": phase,
+            "regime": seg_regime,
+            "start_utc": ms_to_iso(seg_start),
+            "end_exclusive_utc": ms_to_iso(seg_end),
+            "expected_open_minutes": seg_expected,
+            "observed_expected_open_minutes": seg_observed,
+            "missing_expected_open_minutes": seg_missing,
+            "missing_runs": seg_runs,
+            "missing_cause_minutes": dict(seg_causes),
+        }
+        for phase, seg_regime, seg_start, seg_end, seg_expected, seg_observed, seg_missing, seg_runs, seg_causes in segment_defs
+    ]
+    final_status = month_final_status(regime, missing_count, run_causes)
+    return {
+        "month": month,
+        "year": year,
+        "regime": regime,
+        "transition_month": transition_month,
+        "launch_boundary_utc": ms_to_iso(launch_ms),
+        "window_start_utc": ms_to_iso(window_start_ms),
+        "window_end_exclusive_utc": ms_to_iso(window_end_ms),
+        "expected_open_minutes": expected_count,
+        "observed_expected_open_minutes": observed_expected,
+        "missing_expected_open_minutes": missing_count,
+        "prelaunch_expected_open_minutes": pre_expected,
+        "prelaunch_observed_expected_open_minutes": pre_observed,
+        "prelaunch_missing_expected_open_minutes": pre_missing,
+        "prelaunch_missing_runs": pre_run_count,
+        "postlaunch_expected_open_minutes": post_expected,
+        "postlaunch_observed_expected_open_minutes": post_observed,
+        "postlaunch_missing_expected_open_minutes": post_missing,
+        "postlaunch_missing_runs": post_run_count,
+        "missing_runs": len(runs),
+        "coverage_ratio": round(observed_expected / expected_count, 9) if expected_count else None,
+        "completeness_status": "COMPLETE_EXPECTED_OPEN" if missing_count == 0 else "INCOMPLETE_EXPECTED_OPEN",
+        "final_status": final_status,
+        "missing_cause_minutes": dict(run_causes),
+        "prelaunch_missing_cause_minutes": dict(pre_causes),
+        "postlaunch_missing_cause_minutes": dict(post_causes),
+        "regime_segments": regime_segments,
+        "dst_transitions": dst_transitions_for_month(year, int(month[5:])),
+        "missing_run_details": run_records,
+    }
+
+
 # ----------------------------------------------------------------------
 # Strict OHLCV validation
 # ----------------------------------------------------------------------
@@ -1202,10 +1477,6 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
         monthly_rows: list[dict[str, Any]] = []
         monthly_missing_parts: list[np.ndarray] = []
         monthly_missing_runs_all: list[dict[str, Any]] = []
-        expected_total = 0
-        observed_expected_total = 0
-        missing_total = 0
-        missing_runs_total = 0
         for month in months:
             year, mon = int(month[:4]), int(month[5:])
             m_start, m_end = month_window_ts(month)
@@ -1224,58 +1495,11 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
                 present_mask = (pos < len(observed)) & (observed[pos_clip] == expected_ms)
             else:
                 present_mask = np.zeros(len(expected_ms), dtype=bool)
-            missing_ms = expected_ms[~present_mask]
-            monthly_missing_parts.append(missing_ms)
-            expected_count = int(len(expected_ms))
-            missing_count = int(len(missing_ms))
-            observed_expected = expected_count - missing_count
-            runs = split_runs_ms(missing_ms)
-            run_records: list[dict[str, Any]] = []
-            run_causes: Counter[str] = Counter()
-            for run_start, run_end in runs:
-                minutes = (run_end - run_start) // ONE_MINUTE_MS
-                if run_start < LAUNCH_MS:
-                    cause = "PRE_LAUNCH_UNVERIFIED"
-                    closure = None
-                else:
-                    closure = model.is_adjacent_to_documented_closure(run_start, run_end)
-                    if closure:
-                        cause = "DOCUMENTED_CLOSURE_BOUNDARY_MISSING"
-                    else:
-                        cause = "ACTIVE_SESSION_MISSING"
-                run_causes[cause] += minutes
-                rec = {
-                    "month": month,
-                    "start_utc": ms_to_iso(run_start),
-                    "end_exclusive_utc": ms_to_iso(run_end),
-                    "missing_minutes": int(minutes),
-                    "cause": cause,
-                    "adjacent_closure": closure,
-                }
-                run_records.append(rec)
-                monthly_missing_runs_all.append(rec)
-            regime = "PRE_LAUNCH_UNVERIFIED" if window_start < GOLD_LIVE_LAUNCH_UTC else "LIVE_MODEL_KNOWN"
-            dst = dst_transitions_for_month(year, mon)
-            monthly_rows.append({
-                "month": month,
-                "year": year,
-                "regime": regime,
-                "window_start_utc": ms_to_iso(window_start_ms),
-                "window_end_exclusive_utc": ms_to_iso(month_end_ms),
-                "expected_open_minutes": expected_count,
-                "observed_expected_open_minutes": observed_expected,
-                "missing_expected_open_minutes": missing_count,
-                "missing_runs": len(runs),
-                "coverage_ratio": round(observed_expected / expected_count, 9) if expected_count else None,
-                "completeness_status": "COMPLETE_EXPECTED_OPEN" if missing_count == 0 else "INCOMPLETE_EXPECTED_OPEN",
-                "missing_cause_minutes": dict(run_causes),
-                "dst_transitions": dst,
-                "missing_run_details": run_records,
-            })
-            expected_total += expected_count
-            observed_expected_total += observed_expected
-            missing_total += missing_count
-            missing_runs_total += len(runs)
+            monthly_missing_parts.append(expected_ms[~present_mask])
+            row = build_monthly_row(month, year, window_start_ms, month_end_ms,
+                                    expected_ms, present_mask, model)
+            monthly_rows.append(row)
+            monthly_missing_runs_all.extend(row["missing_run_details"])
 
         missing_all_ms = np.sort(np.concatenate(monthly_missing_parts)) if monthly_missing_parts else np.array([], dtype=np.int64)
 
@@ -1479,22 +1703,37 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
         # --------------------------------------------------------------
         # Pre-2011 provenance statistics
         # --------------------------------------------------------------
-        prelaunch_months = [r for r in monthly_rows if r["regime"] == "PRE_LAUNCH_UNVERIFIED"]
-        prelaunch_month_set = {r["month"] for r in prelaunch_months}
-        prelaunch_files = [r for r in file_results if r["month"] in prelaunch_month_set]
+        provenance_months = [r for r in monthly_rows if r["month"] <= LAUNCH_MONTH]
+        prelaunch_only_months = [r for r in provenance_months if r["regime"] == REGIME_PRE_LAUNCH]
+        transition_months = [r for r in provenance_months if r["regime"] == REGIME_TRANSITION]
+        provenance_month_set = {r["month"] for r in provenance_months}
+        prelaunch_files = [r for r in file_results if r["month"] in provenance_month_set]
         prelaunch_by_year: dict[str, dict[str, Any]] = {}
-        for r in prelaunch_months:
+        for r in provenance_months:
             y = str(r["year"])
             entry = prelaunch_by_year.setdefault(y, {
-                "year": r["year"], "months": 0, "bid_files": 0, "rows_per_side": 0,
-                "bytes_per_side": 0, "incomplete_months": 0, "missing_expected_open_minutes": 0,
-                "missing_runs": 0, "zero_volume_flat_rows_per_side": 0,
-                "zero_volume_nonflat_rows_per_side": 0, "active_rows_per_side": 0,
-                "sunday_rows_per_side": 0, "saturday_rows_per_side": 0,
+                "year": r["year"], "months": 0, "pure_prelaunch_months": 0, "transition_months": 0,
+                "bid_files": 0, "rows_per_side": 0, "bytes_per_side": 0,
+                "incomplete_months": 0, "incomplete_prelaunch_months": 0, "incomplete_transition_months": 0,
+                "missing_expected_open_minutes": 0, "missing_prelaunch_minutes": 0,
+                "missing_postlaunch_minutes": 0, "missing_runs": 0,
+                "zero_volume_flat_rows_per_side": 0, "zero_volume_nonflat_rows_per_side": 0,
+                "active_rows_per_side": 0, "sunday_rows_per_side": 0, "saturday_rows_per_side": 0,
             })
             entry["months"] += 1
-            entry["incomplete_months"] += 1 if r["missing_expected_open_minutes"] else 0
+            if r["regime"] == REGIME_PRE_LAUNCH:
+                entry["pure_prelaunch_months"] += 1
+            elif r["regime"] == REGIME_TRANSITION:
+                entry["transition_months"] += 1
+            is_incomplete = bool(r["missing_expected_open_minutes"])
+            entry["incomplete_months"] += 1 if is_incomplete else 0
+            if is_incomplete and r["regime"] == REGIME_PRE_LAUNCH:
+                entry["incomplete_prelaunch_months"] += 1
+            if is_incomplete and r["regime"] == REGIME_TRANSITION:
+                entry["incomplete_transition_months"] += 1
             entry["missing_expected_open_minutes"] += r["missing_expected_open_minutes"]
+            entry["missing_prelaunch_minutes"] += r["prelaunch_missing_expected_open_minutes"]
+            entry["missing_postlaunch_minutes"] += r["postlaunch_missing_expected_open_minutes"]
             entry["missing_runs"] += r["missing_runs"]
         for fr in prelaunch_files:
             y = str(int(fr["month"][:4]))
@@ -1535,16 +1774,30 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             })
         override_dates = [x["start"].isoformat() for x in model.documented_closures if x["start"] is not None]
         provenance = {
-            "months": len(prelaunch_months),
-            "month_range": [prelaunch_months[0]["month"], prelaunch_months[-1]["month"]],
+            "months": len(provenance_months),
+            "calendar_month_range": [provenance_months[0]["month"], provenance_months[-1]["month"]],
+            "month_range": [provenance_months[0]["month"], provenance_months[-1]["month"]],
+            "pure_prelaunch_months": len(prelaunch_only_months),
+            "transition_months": len(transition_months),
+            "prelaunch_month_range": [prelaunch_only_months[0]["month"], prelaunch_only_months[-1]["month"]],
+            "transition_months_list": [r["month"] for r in transition_months],
+            "pre_launch_phase_end_utc": GOLD_LIVE_LAUNCH_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "files": len(prelaunch_files),
             "rows_per_side": int(sum(r["rows_per_side"] for r in prelaunch_by_year.values())),
             "bytes_per_side": int(sum(r["bytes_per_side"] for r in prelaunch_by_year.values())),
             "first_timestamp_utc": monthly_rows[0]["window_start_utc"],
             "last_timestamp_utc": ms_to_iso(int(bid_ts_all[bid_ts_all < LAUNCH_MS][-1])),
-            "missing_expected_open_minutes_per_side": int(sum(r["missing_expected_open_minutes"] for r in prelaunch_months)),
-            "incomplete_months": int(sum(1 for r in prelaunch_months if r["missing_expected_open_minutes"])),
-            "complete_months": int(sum(1 for r in prelaunch_months if not r["missing_expected_open_minutes"])),
+            "missing_prelaunch_minutes_per_side": int(sum(r["prelaunch_missing_expected_open_minutes"] for r in provenance_months)),
+            "missing_prelaunch_unverified_minutes_per_side": int(sum(r["prelaunch_missing_expected_open_minutes"] for r in provenance_months)),
+            "missing_postlaunch_minutes_per_side": int(sum(r["postlaunch_missing_expected_open_minutes"] for r in provenance_months)),
+            "missing_postlaunch_active_session_minutes_per_side": int(sum(
+                r["postlaunch_missing_cause_minutes"].get("ACTIVE_SESSION_MISSING", 0) for r in provenance_months
+            )),
+            "missing_expected_open_minutes_per_side": int(sum(r["missing_expected_open_minutes"] for r in provenance_months)),
+            "incomplete_months": int(sum(1 for r in provenance_months if r["missing_expected_open_minutes"])),
+            "incomplete_prelaunch_months": int(sum(1 for r in prelaunch_only_months if r["missing_expected_open_minutes"])),
+            "incomplete_transition_months": int(sum(1 for r in transition_months if r["missing_expected_open_minutes"])),
+            "complete_months": int(sum(1 for r in provenance_months if not r["missing_expected_open_minutes"])),
             "gap_runs": len(prelaunch_gaps),
             "gap_minutes": int(sum(g["missing_minutes"] for g in prelaunch_gaps)),
             "weekly_profile_gap_runs": sub_weekly_runs,
@@ -1554,7 +1807,7 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             "documented_overrides_file": str(model.overrides_path),
             "documented_overrides_sha256": model.overrides_sha256,
             "launch_guard_utc": GOLD_LIVE_LAUNCH_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "launch_guard_note": "Conservative first full scheduled live-product session after Dukascopy's 2011-04-08 launch date, as used by the project session model.",
+            "launch_guard_note": "Exact launch boundary 2011-04-10T22:00:00Z; 2011-04 is split into pre-launch and post-launch phases, with the single 2011-04-21 23:59 UTC missing minute classified as post-launch ACTIVE_SESSION_MISSING.",
             "source_manifest_provider": manifest.get("provider"),
             "source_manifest_coverage": manifest.get("coverage"),
             "verdict": "UNVERIFIED_PRE_LAUNCH",
@@ -1562,6 +1815,7 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
                 "No dated external document in this project specifies pre-2011 XAU/USD session hours or feed provenance.",
                 "The dated Dukascopy provider-break calendar starts at 2018-07-04 (query_window_start_utc); the dated override evidence starts in 2011.",
                 "The archive shows a different pre-launch row profile (incomplete Sunday coverage, recurring daily 23:xx UTC holes) from the documented live schedule; it cannot be certified as the live schedule.",
+                "April 2011 is a mixed LAUNCH_TRANSITION month: the pre-launch phase has 0 missing expected-open minutes, and the one 2011-04-21 23:59 UTC missing minute is post-launch ACTIVE_SESSION_MISSING.",
                 "All raw files are byte-consistent with the manifest and UTC timestamps are structurally valid, but structural integrity does not prove historical session semantics.",
             ],
         }
@@ -1768,69 +2022,60 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             "all_gap_runs": all_gaps,
         }
 
+        monthly_totals = aggregate_monthly_totals(monthly_rows)
+        april = monthly_totals.get("april_2011") or {}
+        monthly_reference_check = {
+            "expected_incomplete_months": EXPECTED_REFERENCE_INCOMPLETE_MONTHS,
+            "expected_incomplete_prelaunch_months": EXPECTED_REFERENCE_INCOMPLETE_PRELAUNCH_MONTHS,
+            "expected_incomplete_transition_months": EXPECTED_REFERENCE_INCOMPLETE_TRANSITION_MONTHS,
+            "expected_incomplete_live_months": EXPECTED_REFERENCE_INCOMPLETE_LIVE_MONTHS,
+            "expected_missing_expected_open_minutes": EXPECTED_REFERENCE_MISSING_EXPECTED_OPEN,
+            "expected_prelaunch_missing_minutes": EXPECTED_REFERENCE_PRELAUNCH_MISSING_MINUTES,
+            "expected_postlaunch_missing_minutes": EXPECTED_REFERENCE_POSTLAUNCH_MISSING_MINUTES,
+            "expected_postlaunch_closure_boundary_minutes": EXPECTED_REFERENCE_POSTLAUNCH_CLOSURE_BOUNDARY_MINUTES,
+            "expected_postlaunch_active_session_minutes": EXPECTED_REFERENCE_POSTLAUNCH_ACTIVE_SESSION_MINUTES,
+            "expected_april_2011_missing_minutes": EXPECTED_REFERENCE_APRIL_2011_MISSING_MINUTES,
+            "expected_april_2011_active_session_minutes": EXPECTED_REFERENCE_APRIL_2011_ACTIVE_SESSION_MINUTES,
+            "incomplete_months_match": monthly_totals["incomplete_months"] == EXPECTED_REFERENCE_INCOMPLETE_MONTHS,
+            "incomplete_prelaunch_months_match": monthly_totals["incomplete_prelaunch_months"] == EXPECTED_REFERENCE_INCOMPLETE_PRELAUNCH_MONTHS,
+            "incomplete_transition_months_match": monthly_totals["incomplete_transition_months"] == EXPECTED_REFERENCE_INCOMPLETE_TRANSITION_MONTHS,
+            "incomplete_live_months_match": monthly_totals["incomplete_live_months"] == EXPECTED_REFERENCE_INCOMPLETE_LIVE_MONTHS,
+            "missing_minutes_match": monthly_totals["missing_expected_open_minutes"] == EXPECTED_REFERENCE_MISSING_EXPECTED_OPEN,
+            "prelaunch_missing_minutes_match": monthly_totals["missing_prelaunch_minutes"] == EXPECTED_REFERENCE_PRELAUNCH_MISSING_MINUTES,
+            "postlaunch_missing_minutes_match": monthly_totals["missing_postlaunch_minutes"] == EXPECTED_REFERENCE_POSTLAUNCH_MISSING_MINUTES,
+            "postlaunch_closure_boundary_minutes_match": monthly_totals["missing_postlaunch_closure_boundary_minutes"] == EXPECTED_REFERENCE_POSTLAUNCH_CLOSURE_BOUNDARY_MINUTES,
+            "postlaunch_active_session_minutes_match": monthly_totals["missing_postlaunch_active_session_minutes"] == EXPECTED_REFERENCE_POSTLAUNCH_ACTIVE_SESSION_MINUTES,
+            "april_2011_missing_minutes_match": april.get("missing_expected_open_minutes") == EXPECTED_REFERENCE_APRIL_2011_MISSING_MINUTES,
+            "april_2011_postlaunch_active_minutes_match": april.get("postlaunch_active_session_missing_minutes") == EXPECTED_REFERENCE_APRIL_2011_ACTIVE_SESSION_MINUTES,
+            "april_2011_prelaunch_missing_minutes_zero": april.get("prelaunch_missing_expected_open_minutes") == 0,
+            "april_2011_regime_transition": april.get("regime") == REGIME_TRANSITION and april.get("transition_month") is True,
+            "pre_post_reconcile": monthly_totals["missing_prelaunch_minutes"] + monthly_totals["missing_postlaunch_minutes"] == monthly_totals["missing_expected_open_minutes"],
+            "causes_reconcile": sum(monthly_totals["missing_expected_open_by_cause"].values()) == monthly_totals["missing_expected_open_minutes"],
+            "postlaunch_causes_reconcile": monthly_totals["missing_postlaunch_closure_boundary_minutes"] + monthly_totals["missing_postlaunch_active_session_minutes"] == monthly_totals["missing_postlaunch_minutes"],
+            "incomplete_split_reconcile": (
+                monthly_totals["incomplete_prelaunch_months"]
+                + monthly_totals["incomplete_transition_months"]
+                + monthly_totals["incomplete_live_months"]
+            ) == monthly_totals["incomplete_months"],
+        }
         monthly_json = {
             "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "archive": str(archive),
             "archive_sha256": archive_sha_before,
             "months": len(monthly_rows),
-            "totals": {
-                "expected_open_minutes": expected_total,
-                "observed_expected_open_minutes": observed_expected_total,
-                "missing_expected_open_minutes": missing_total,
-                "missing_runs": missing_runs_total,
-                "incomplete_months": sum(1 for r in monthly_rows if r["missing_expected_open_minutes"] > 0),
-                "complete_months": sum(1 for r in monthly_rows if r["missing_expected_open_minutes"] == 0),
-                "incomplete_prelaunch_months": sum(
-                    1 for r in monthly_rows
-                    if r["missing_expected_open_minutes"] > 0 and r["regime"] == "PRE_LAUNCH_UNVERIFIED"
-                ),
-                "incomplete_live_months": sum(
-                    1 for r in monthly_rows
-                    if r["missing_expected_open_minutes"] > 0 and r["regime"] == "LIVE_MODEL_KNOWN"
-                ),
-                "incomplete_live_closure_only_months": sum(
-                    1 for r in monthly_rows
-                    if r["missing_expected_open_minutes"] > 0 and r["regime"] == "LIVE_MODEL_KNOWN"
-                    and set(r["missing_cause_minutes"]) == {"DOCUMENTED_CLOSURE_BOUNDARY_MISSING"}
-                ),
-                "incomplete_live_active_missing_months": sum(
-                    1 for r in monthly_rows
-                    if r["missing_expected_open_minutes"] > 0 and r["regime"] == "LIVE_MODEL_KNOWN"
-                    and "ACTIVE_SESSION_MISSING" in r["missing_cause_minutes"]
-                ),
-                "missing_prelaunch_unverified_minutes": sum(
-                    r["missing_expected_open_minutes"] for r in monthly_rows
-                    if r["regime"] == "PRE_LAUNCH_UNVERIFIED"
-                ),
-                "missing_live_minutes": sum(
-                    r["missing_expected_open_minutes"] for r in monthly_rows
-                    if r["regime"] == "LIVE_MODEL_KNOWN"
-                ),
-                "missing_live_closure_boundary_minutes": sum(
-                    r["missing_cause_minutes"].get("DOCUMENTED_CLOSURE_BOUNDARY_MISSING", 0)
-                    for r in monthly_rows if r["regime"] == "LIVE_MODEL_KNOWN"
-                ),
-                "missing_live_active_session_minutes": sum(
-                    r["missing_cause_minutes"].get("ACTIVE_SESSION_MISSING", 0)
-                    for r in monthly_rows if r["regime"] == "LIVE_MODEL_KNOWN"
-                ),
-                "missing_active_session_minutes_all_regimes": sum(
-                    r["missing_cause_minutes"].get("ACTIVE_SESSION_MISSING", 0)
-                    for r in monthly_rows
-                ),
-                "missing_expected_open_by_cause": dict(Counter({
-                    cause: sum(r["missing_cause_minutes"].get(cause, 0) for r in monthly_rows)
-                    for cause in ("PRE_LAUNCH_UNVERIFIED", "DOCUMENTED_CLOSURE_BOUNDARY_MISSING", "ACTIVE_SESSION_MISSING")
-                })),
+            "launch_boundary": {
+                "utc": GOLD_LIVE_LAUNCH_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "month": LAUNCH_MONTH,
+                "month_regime": REGIME_TRANSITION,
+                "prelaunch_regime": REGIME_PRE_LAUNCH,
+                "postlaunch_regime": REGIME_LIVE,
+                "rule": "Months before 2011-04 are PRE_LAUNCH_UNVERIFIED; 2011-04 is LAUNCH_TRANSITION split at 2011-04-10T22:00:00Z; months from 2011-05 are LIVE_MODEL_KNOWN.",
             },
-            "reference_check": {
-                "expected_incomplete_months": EXPECTED_REFERENCE_INCOMPLETE_MONTHS,
-                "expected_missing_expected_open_minutes": EXPECTED_REFERENCE_MISSING_EXPECTED_OPEN,
-                "incomplete_months_match": sum(1 for r in monthly_rows if r["missing_expected_open_minutes"] > 0) == EXPECTED_REFERENCE_INCOMPLETE_MONTHS,
-                "missing_minutes_match": missing_total == EXPECTED_REFERENCE_MISSING_EXPECTED_OPEN,
-            },
+            "totals": monthly_totals,
+            "reference_check": monthly_reference_check,
             "session_model": {
                 "launch_guard_utc": GOLD_LIVE_LAUNCH_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "launch_boundary_accounting": "Exact launch timestamp split; 2011-04 is LAUNCH_TRANSITION with separate pre-launch and post-launch expected/observed/missing counts.",
                 "timezone": "America/New_York with historical US DST rules via zoneinfo",
                 "regular_hours": "Sunday 18:00 through Friday 17:00 America/New_York; Mon-Fri 17:00-18:00 maintenance break",
                 "evidence_files": model.evidence_files,
@@ -1845,6 +2090,7 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
 
         session_model_report = {
             "launch_guard_utc": GOLD_LIVE_LAUNCH_UTC.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "launch_boundary_accounting": "Months are split at exact timestamp 2011-04-10T22:00:00Z; 2011-04 is LAUNCH_TRANSITION with separate pre-launch and post-launch counts.",
             "dst_handling": "America/New_York ZoneInfo; automatic DST shifts: pre-2007 first Sunday April / last Sunday October; 2007+ second Sunday March / first Sunday November.",
             "dst_validation": {
                 "pre_2007_transitions_detected": [
@@ -1858,14 +2104,18 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
                 "all_transition_months_count": sum(1 for r in monthly_rows if r["dst_transitions"]),
             },
             "historical_regime_split": {
-                "prelaunch_months": sum(1 for r in monthly_rows if r["regime"] == "PRE_LAUNCH_UNVERIFIED"),
-                "live_model_known_months": sum(1 for r in monthly_rows if r["regime"] == "LIVE_MODEL_KNOWN"),
-                "prelaunch_months_list": [r["month"] for r in monthly_rows if r["regime"] == "PRE_LAUNCH_UNVERIFIED"],
+                "prelaunch_months": sum(1 for r in monthly_rows if r["regime"] == REGIME_PRE_LAUNCH),
+                "transition_months": sum(1 for r in monthly_rows if r["regime"] == REGIME_TRANSITION),
+                "live_model_known_months": sum(1 for r in monthly_rows if r["regime"] == REGIME_LIVE),
+                "prelaunch_months_list": [r["month"] for r in monthly_rows if r["regime"] == REGIME_PRE_LAUNCH],
+                "transition_months_list": [r["month"] for r in monthly_rows if r["regime"] == REGIME_TRANSITION],
+                "prelaunch_month_range": ["2003-05", "2011-03"],
             },
             "historical_hours_changes": {
                 "evidence": "Dated provider breaks start 2018-07-04; dated holiday/session overrides start 2011; no dated pre-2011 session schedule exists in the repository.",
                 "live_weekly_geometry": "Sunday 18:00 NY -> Friday 17:00 NY plus weekday 17:00-18:00 NY break; observed archive filler rows match this live geometry after launch.",
                 "prelaunch_geometry": "Pre-launch archive rows differ: sparse Sunday coverage and recurring daily 23:xx UTC holes; cannot certify as the live schedule.",
+                "launch_transition": "2011-04 is a mixed month: 2011-04-01..2011-04-10T21:59 UTC is pre-launch (UNVERIFIED); 2011-04-10T22:00..2011-04-30 is post-launch (live model); the missing minute on 2011-04-21 23:59 UTC is post-launch ACTIVE_SESSION_MISSING.",
             },
         }
 
@@ -1907,16 +2157,24 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             for g in classified_gaps:
                 writer.writerow(g)
         with (out_dir / "monthly_coverage.csv").open("w", encoding="utf-8", newline="") as stream:
-            fields = ["month", "year", "regime", "window_start_utc", "window_end_exclusive_utc",
+            fields = ["month", "year", "regime", "transition_month", "launch_boundary_utc",
+                      "window_start_utc", "window_end_exclusive_utc",
                       "expected_open_minutes", "observed_expected_open_minutes",
-                      "missing_expected_open_minutes", "missing_runs", "coverage_ratio",
-                      "completeness_status", "missing_cause_minutes", "dst_transitions"]
+                      "missing_expected_open_minutes",
+                      "prelaunch_expected_open_minutes", "prelaunch_observed_expected_open_minutes",
+                      "prelaunch_missing_expected_open_minutes", "prelaunch_missing_runs",
+                      "postlaunch_expected_open_minutes", "postlaunch_observed_expected_open_minutes",
+                      "postlaunch_missing_expected_open_minutes", "postlaunch_missing_runs",
+                      "missing_runs", "coverage_ratio", "completeness_status", "final_status",
+                      "missing_cause_minutes", "prelaunch_missing_cause_minutes",
+                      "postlaunch_missing_cause_minutes", "regime_segments", "dst_transitions"]
             writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
             writer.writeheader()
             for r in monthly_rows:
                 out = dict(r)
-                out["missing_cause_minutes"] = json.dumps(r["missing_cause_minutes"], sort_keys=True)
-                out["dst_transitions"] = json.dumps(r["dst_transitions"])
+                for key in ("missing_cause_minutes", "prelaunch_missing_cause_minutes",
+                            "postlaunch_missing_cause_minutes", "regime_segments", "dst_transitions"):
+                    out[key] = json.dumps(r[key], sort_keys=True)
                 writer.writerow(out)
         with (out_dir / "ohlcv_file_results.csv").open("w", encoding="utf-8", newline="") as stream:
             fields = ["file", "month", "side", "bytes", "rows", "sha256", "first_timestamp_utc",
@@ -1946,6 +2204,7 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
             "validation_error_counts": dict(global_error_counts),
             "gap_reference_check": gap_summary["reference_check"],
             "monthly_reference_check": monthly_json["reference_check"],
+            "monthly_totals": monthly_totals,
             "minute_partition_ok": gap_summary["minute_partition_ok"],
             "live_partition": live_partition,
             "prelaunch_partition": prelaunch_partition,
@@ -1963,11 +2222,17 @@ def run_audit(archive: Path, out_dir: Path, calendar_dir: Path,
                 "blockers": [
                     f"{len(classified_gaps)} gap runs ({unclassified_minutes:,} gap minutes) remain outside live-model regular closure classification; "
                     f"minute-level partition: {json.dumps(minute_totals)}",
-                    f"{monthly_json['totals']['incomplete_months']} months incomplete expected-open coverage ({missing_total:,} expected-open minutes per side): "
-                    f"{monthly_json['totals']['incomplete_prelaunch_months']} pre-launch unverified + "
-                    f"{monthly_json['totals']['incomplete_live_months']} live-regime "
-                    f"({monthly_json['totals']['incomplete_live_active_missing_months']} with active-session missing, "
-                    f"{monthly_json['totals']['incomplete_live_closure_only_months']} closure-boundary only)",
+                    f"{monthly_totals['incomplete_months']} months incomplete expected-open coverage "
+                    f"({monthly_totals['missing_expected_open_minutes']:,} expected-open minutes per side: "
+                    f"{monthly_totals['missing_prelaunch_minutes']:,} pre-launch + "
+                    f"{monthly_totals['missing_postlaunch_minutes']:,} post-launch "
+                    f"[{monthly_totals['missing_postlaunch_closure_boundary_minutes']:,} closure-boundary, "
+                    f"{monthly_totals['missing_postlaunch_active_session_minutes']:,} active-session]): "
+                    f"{monthly_totals['incomplete_prelaunch_months']} pre-launch unverified + "
+                    f"{monthly_totals['incomplete_transition_months']} launch-transition + "
+                    f"{monthly_totals['incomplete_live_months']} later live-regime "
+                    f"({monthly_totals['incomplete_live_active_missing_months']} with active-session missing, "
+                    f"{monthly_totals['incomplete_live_closure_only_months']} closure-boundary only)",
                     "Pre-2011 session/provenance remains UNVERIFIED_PRE_LAUNCH.",
                     "2015-07 BID and ASK each have 17 zero-volume non-flat rows; volume semantics unresolved and raw values preserved.",
                     "No independent provider tick/volume evidence is available; possible extraction gaps and source-side data gaps cannot be distinguished.",

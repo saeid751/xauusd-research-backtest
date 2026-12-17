@@ -341,5 +341,163 @@ class UtilityTests(unittest.TestCase):
             self.assertEqual(audit.parse_sha256sums(p), {"one.csv": "abc", "two.csv": "def"})
 
 
+class LaunchBoundaryRegressionTests(unittest.TestCase):
+    class _NoClosureModel:
+        def is_adjacent_to_documented_closure(self, start_ms, end_ms):
+            return None
+
+    @staticmethod
+    def _ms(text):
+        return audit.dt_to_ms(pd.Timestamp(text))
+
+    def test_month_regime_classification_uses_exact_launch_timestamp(self):
+        launch = self._ms("2011-04-10T22:00:00Z")
+        self.assertEqual(audit.month_regime_for_window(
+            self._ms("2011-03-01T00:00:00Z"), self._ms("2011-04-01T00:00:00Z"), launch), audit.REGIME_PRE_LAUNCH)
+        self.assertEqual(audit.month_regime_for_window(
+            self._ms("2011-04-01T00:00:00Z"), self._ms("2011-05-01T00:00:00Z"), launch), audit.REGIME_TRANSITION)
+        self.assertEqual(audit.month_regime_for_window(
+            self._ms("2011-05-01T00:00:00Z"), self._ms("2011-06-01T00:00:00Z"), launch), audit.REGIME_LIVE)
+        # A window ending exactly at launch is still pre-launch; starting exactly at launch is live.
+        self.assertEqual(audit.month_regime_for_window(launch - 60000, launch, launch), audit.REGIME_PRE_LAUNCH)
+        self.assertEqual(audit.month_regime_for_window(launch, launch + 60000, launch), audit.REGIME_LIVE)
+
+    def test_run_crossing_launch_is_split_into_pre_and_post_segments(self):
+        launch = self._ms("2011-04-10T22:00:00Z")
+        minute = audit.ONE_MINUTE_MS
+        self.assertEqual(
+            audit.split_run_at_boundary(launch - 2 * minute, launch + 3 * minute, launch),
+            [(launch - 2 * minute, launch), (launch, launch + 3 * minute)],
+        )
+        self.assertEqual(
+            audit.split_run_at_boundary(launch - 3 * minute, launch - minute, launch),
+            [(launch - 3 * minute, launch - minute)],
+        )
+        self.assertEqual(
+            audit.split_run_at_boundary(launch + 1 * minute, launch + 4 * minute, launch),
+            [(launch + 1 * minute, launch + 4 * minute)],
+        )
+
+    def test_april_2011_is_transition_and_missing_minute_is_postlaunch_active(self):
+        launch = self._ms("2011-04-10T22:00:00Z")
+        minute = audit.ONE_MINUTE_MS
+        start_ms, end_ms = audit.month_window_ms("2011-04")
+        expected = audit.np.asarray([
+            launch - 2 * minute,
+            launch - minute,
+            launch,
+            launch + minute,
+            self._ms("2011-04-21T23:59:00Z"),
+            self._ms("2011-04-22T00:00:00Z"),
+        ], dtype=audit.np.int64)
+        present = audit.np.asarray([True, True, True, True, False, True], dtype=bool)
+        row = audit.build_monthly_row("2011-04", 2011, start_ms, end_ms, expected, present,
+                                      self._NoClosureModel(), launch)
+        self.assertEqual(row["regime"], audit.REGIME_TRANSITION)
+        self.assertTrue(row["transition_month"])
+        self.assertEqual(row["launch_boundary_utc"], "2011-04-10T22:00:00Z")
+        self.assertEqual(row["expected_open_minutes"], 6)
+        self.assertEqual(row["observed_expected_open_minutes"], 5)
+        self.assertEqual(row["missing_expected_open_minutes"], 1)
+        self.assertEqual(row["prelaunch_expected_open_minutes"], 2)
+        self.assertEqual(row["prelaunch_observed_expected_open_minutes"], 2)
+        self.assertEqual(row["prelaunch_missing_expected_open_minutes"], 0)
+        self.assertEqual(row["postlaunch_expected_open_minutes"], 4)
+        self.assertEqual(row["postlaunch_observed_expected_open_minutes"], 3)
+        self.assertEqual(row["postlaunch_missing_expected_open_minutes"], 1)
+        self.assertEqual(row["missing_cause_minutes"], {"ACTIVE_SESSION_MISSING": 1})
+        self.assertEqual(row["prelaunch_missing_cause_minutes"], {})
+        self.assertEqual(row["postlaunch_missing_cause_minutes"], {"ACTIVE_SESSION_MISSING": 1})
+        self.assertEqual(row["final_status"], "INCOMPLETE_TRANSITION_REQUIRES_RECOVERY")
+        self.assertEqual(len(row["missing_run_details"]), 1)
+        missing = row["missing_run_details"][0]
+        self.assertEqual(missing["phase"], "post_launch")
+        self.assertEqual(missing["cause"], "ACTIVE_SESSION_MISSING")
+        self.assertFalse(missing["split_at_launch"])
+        self.assertEqual(missing["start_utc"], "2011-04-21T23:59:00Z")
+        self.assertEqual(len(row["regime_segments"]), 2)
+        pre_seg, post_seg = row["regime_segments"]
+        self.assertEqual(pre_seg["phase"], "pre_launch")
+        self.assertEqual(pre_seg["end_exclusive_utc"], "2011-04-10T22:00:00Z")
+        self.assertEqual(pre_seg["missing_expected_open_minutes"], 0)
+        self.assertEqual(post_seg["phase"], "post_launch")
+        self.assertEqual(post_seg["start_utc"], "2011-04-10T22:00:00Z")
+        self.assertEqual(post_seg["missing_expected_open_minutes"], 1)
+        self.assertEqual(post_seg["missing_cause_minutes"], {"ACTIVE_SESSION_MISSING": 1})
+        totals = audit.aggregate_monthly_totals([row])
+        self.assertEqual(totals["missing_prelaunch_minutes"], 0)
+        self.assertEqual(totals["missing_postlaunch_minutes"], 1)
+        self.assertEqual(totals["missing_postlaunch_active_session_minutes"], 1)
+        self.assertEqual(totals["missing_postlaunch_closure_boundary_minutes"], 0)
+        self.assertEqual(totals["april_2011"]["postlaunch_active_session_missing_minutes"], 1)
+        self.assertEqual(totals["april_2011"]["prelaunch_missing_expected_open_minutes"], 0)
+
+    def test_run_crossing_launch_splits_missing_causes_by_phase(self):
+        launch = self._ms("2011-04-10T22:00:00Z")
+        minute = audit.ONE_MINUTE_MS
+        start_ms, end_ms = audit.month_window_ms("2011-04")
+        expected = audit.np.asarray([
+            launch - 2 * minute, launch - minute, launch, launch + minute,
+        ], dtype=audit.np.int64)
+        present = audit.np.asarray([True, False, False, True], dtype=bool)
+        row = audit.build_monthly_row("2011-04", 2011, start_ms, end_ms, expected, present,
+                                      self._NoClosureModel(), launch)
+        self.assertEqual(row["prelaunch_missing_expected_open_minutes"], 1)
+        self.assertEqual(row["postlaunch_missing_expected_open_minutes"], 1)
+        self.assertEqual(row["prelaunch_missing_cause_minutes"], {"PRE_LAUNCH_UNVERIFIED": 1})
+        self.assertEqual(row["postlaunch_missing_cause_minutes"], {"ACTIVE_SESSION_MISSING": 1})
+        self.assertEqual(row["missing_runs"], 1)
+        self.assertEqual(len(row["missing_run_details"]), 2)
+        self.assertTrue(all(d["split_at_launch"] for d in row["missing_run_details"]))
+        self.assertEqual([d["phase"] for d in row["missing_run_details"]], ["pre_launch", "post_launch"])
+        self.assertEqual([d["missing_minutes"] for d in row["missing_run_details"]], [1, 1])
+        self.assertEqual(row["prelaunch_missing_runs"], 1)
+        self.assertEqual(row["postlaunch_missing_runs"], 1)
+        self.assertEqual(row["final_status"], "INCOMPLETE_TRANSITION_REQUIRES_RECOVERY")
+        totals = audit.aggregate_monthly_totals([row])
+        self.assertEqual(totals["missing_prelaunch_minutes"], 1)
+        self.assertEqual(totals["missing_postlaunch_minutes"], 1)
+        self.assertEqual(totals["missing_expected_open_minutes"], 2)
+        self.assertEqual(totals["incomplete_prelaunch_months"], 0)
+        self.assertEqual(totals["incomplete_transition_months"], 1)
+
+    def test_prelaunch_month_missing_is_counted_as_prelaunch_unverified(self):
+        launch = self._ms("2011-04-10T22:00:00Z")
+        minute = audit.ONE_MINUTE_MS
+        start_ms, end_ms = audit.month_window_ms("2011-03")
+        expected = audit.np.asarray([
+            self._ms("2011-03-01T00:00:00Z"), self._ms("2011-03-01T00:01:00Z"),
+        ], dtype=audit.np.int64)
+        present = audit.np.asarray([True, False], dtype=bool)
+        row = audit.build_monthly_row("2011-03", 2011, start_ms, end_ms, expected, present,
+                                      self._NoClosureModel(), launch)
+        self.assertEqual(row["regime"], audit.REGIME_PRE_LAUNCH)
+        self.assertFalse(row["transition_month"])
+        self.assertEqual(row["prelaunch_missing_expected_open_minutes"], 1)
+        self.assertEqual(row["postlaunch_missing_expected_open_minutes"], 0)
+        self.assertEqual(row["postlaunch_expected_open_minutes"], 0)
+        self.assertEqual(row["postlaunch_observed_expected_open_minutes"], 0)
+        self.assertEqual(row["missing_cause_minutes"], {"PRE_LAUNCH_UNVERIFIED": 1})
+        self.assertEqual(row["final_status"], "INCOMPLETE_PRE_LAUNCH_UNVERIFIED")
+        totals = audit.aggregate_monthly_totals([row])
+        self.assertEqual(totals["missing_prelaunch_minutes"], 1)
+        self.assertEqual(totals["missing_postlaunch_minutes"], 0)
+        self.assertEqual(totals["incomplete_prelaunch_months"], 1)
+        self.assertEqual(totals["incomplete_transition_months"], 0)
+        self.assertEqual(totals["incomplete_live_months"], 0)
+
+    def test_aggregate_rejects_unreconciled_phase_causes(self):
+        start_ms, end_ms = audit.month_window_ms("2020-01")
+        minute = audit.ONE_MINUTE_MS
+        expected = audit.np.asarray([self._ms("2020-01-02T00:00:00Z")], dtype=audit.np.int64)
+        present = audit.np.asarray([False], dtype=bool)
+        row = audit.build_monthly_row("2020-01", 2020, start_ms, end_ms, expected, present,
+                                      self._NoClosureModel())
+        self.assertEqual(row["final_status"], "INCOMPLETE_REQUIRES_RECOVERY")
+        row["prelaunch_missing_cause_minutes"] = {"PRE_LAUNCH_UNVERIFIED": 1}
+        with self.assertRaises(ValueError):
+            audit.aggregate_monthly_totals([row])
+
+
 if __name__ == "__main__":
     unittest.main()

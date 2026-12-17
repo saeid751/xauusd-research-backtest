@@ -6,7 +6,7 @@
 - منبع: آرشیو موجود `XAUUSD_COMPLETE_DATA.tar.gz` (SHA-256 ثابت `7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334`)؛ بدون دانلود مجدد و بدون تغییر داده خام.
 - بازه: `2003-05-05T00:01:00Z` تا `2026-11-30T23:59:00Z`؛ ۲۸۳ ماه، ۵۶۶ فایل (۲۸۳ BID + ۲۸۳ ASK).
 - روش: اعتبارسنجی خط‌به‌خط سخت‌گیرانه با Python (بدون `dropna`، بدون مرتب‌سازی خودکار، بدون حذف تکرار، بدون اصلاح داده).
-- کد: `scripts/audit_xauusd_complete_archive.py`؛ تست واحد: `tests/test_audit_xauusd_complete_archive.py` (۱۷ تست PASS).
+- کد: `scripts/audit_xauusd_complete_archive.py`؛ تست واحد: `tests/test_audit_xauusd_complete_archive.py` (۲۳ تست PASS، شامل ۶ تست regression مرز launch آوریل ۲۰۱۱).
 - جزئیات هر ۵۶۶ فایل: `data/ohlcv_validation.json` و `data/ohlcv_file_results.csv`.
 
 ## چک‌لیست کنترل‌ها

@@ -1,5 +1,6 @@
 {
   "launch_guard_utc": "2011-04-10T22:00:00Z",
+  "launch_boundary_accounting": "Months are split at exact timestamp 2011-04-10T22:00:00Z; 2011-04 is LAUNCH_TRANSITION with separate pre-launch and post-launch counts.",
   "dst_handling": "America/New_York ZoneInfo; automatic DST shifts: pre-2007 first Sunday April / last Sunday October; 2007+ second Sunday March / first Sunday November.",
   "dst_validation": {
     "pre_2007_transitions_detected": [
@@ -162,7 +163,8 @@
     "all_transition_months_count": 47
   },
   "historical_regime_split": {
-    "prelaunch_months": 96,
+    "prelaunch_months": 95,
+    "transition_months": 1,
     "live_model_known_months": 187,
     "prelaunch_months_list": [
       "2003-05",
@@ -259,13 +261,20 @@
       "2010-12",
       "2011-01",
       "2011-02",
-      "2011-03",
+      "2011-03"
+    ],
+    "transition_months_list": [
       "2011-04"
+    ],
+    "prelaunch_month_range": [
+      "2003-05",
+      "2011-03"
     ]
   },
   "historical_hours_changes": {
     "evidence": "Dated provider breaks start 2018-07-04; dated holiday/session overrides start 2011; no dated pre-2011 session schedule exists in the repository.",
     "live_weekly_geometry": "Sunday 18:00 NY -> Friday 17:00 NY plus weekday 17:00-18:00 NY break; observed archive filler rows match this live geometry after launch.",
-    "prelaunch_geometry": "Pre-launch archive rows differ: sparse Sunday coverage and recurring daily 23:xx UTC holes; cannot certify as the live schedule."
+    "prelaunch_geometry": "Pre-launch archive rows differ: sparse Sunday coverage and recurring daily 23:xx UTC holes; cannot certify as the live schedule.",
+    "launch_transition": "2011-04 is a mixed month: 2011-04-01..2011-04-10T21:59 UTC is pre-launch (UNVERIFIED); 2011-04-10T22:00..2011-04-30 is post-launch (live model); the missing minute on 2011-04-21 23:59 UTC is post-launch ACTIVE_SESSION_MISSING."
   }
 }
