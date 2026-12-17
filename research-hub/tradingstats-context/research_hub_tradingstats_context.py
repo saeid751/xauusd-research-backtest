@@ -66,38 +66,71 @@ def reversion_grader(
     timezone: str = "America/New_York",
     atr_period: int = 14,
     thresholds_atr: tuple[float, float, float] = (0.08, 0.15, 0.25),
+    meaningful_extreme_atr: float = 0.15,
 ) -> pd.DataFrame:
-    """Causal running-day-extreme retracement features, not a reversal signal.
+    """Causal, simplified session-extreme context features (not TradingStats' private grade).
 
-    Grade 0: below first threshold; 1/2/3: retracement from running high/low
-    reaches each configured ATR threshold. The day is New York-local.
+    The current implementation uses New York calendar dates as a provisional
+    XAUUSD grouping. It reports excursion from the day's first open, pullback
+    from running extremes, a 50%-of-excursion fade flag, and qualifying new
+    extremes. It does not reproduce the site's full 18:00-16:00 futures session
+    model or its proprietary multi-factor A+-F weights.
     """
     data = _prepare(frame)
     if tuple(sorted(thresholds_atr)) != thresholds_atr or any(x <= 0 for x in thresholds_atr):
         raise ValueError("thresholds_atr must be positive and ascending")
+    if meaningful_extreme_atr <= 0:
+        raise ValueError("meaningful_extreme_atr must be positive")
     atr = _atr_prior(data, atr_period)
-    _, day, _ = _local_parts(data.index, timezone)
+    local, day, _ = _local_parts(data.index, timezone)
     group = pd.Series(day, index=data.index)
     running_high = data.high.groupby(group).cummax()
     running_low = data.low.groupby(group).cummin()
-    from_high = (running_high - data.close) / atr
-    from_low = (data.close - running_low) / atr
-    # Side of the current running extreme: only one side is relevant per bar.
-    high_side = (running_high - data.close) <= (data.close - running_low)
+    day_open = data.open.groupby(group).transform("first")
+    previous_running_high = running_high.groupby(group).shift(1)
+    previous_running_low = running_low.groupby(group).shift(1)
+    high_increment = (data.high - previous_running_high).clip(lower=0)
+    low_increment = (previous_running_low - data.low).clip(lower=0)
+    high_increment_atr = high_increment / atr
+    low_increment_atr = low_increment / atr
+    high_excursion = (running_high - day_open).clip(lower=0)
+    low_excursion = (day_open - running_low).clip(lower=0)
+    high_pullback = (running_high - data.close).clip(lower=0)
+    low_pullback = (data.close - running_low).clip(lower=0)
+    high_fade_fraction = high_pullback.div(high_excursion.replace(0, np.nan))
+    low_fade_fraction = low_pullback.div(low_excursion.replace(0, np.nan))
+    from_high = high_pullback / atr
+    from_low = low_pullback / atr
+    high_side = high_pullback <= low_pullback
     retrace = pd.Series(np.where(high_side, from_high, from_low), index=data.index)
+    fade_fraction = pd.Series(np.where(high_side, high_fade_fraction, low_fade_fraction), index=data.index)
     grade = sum((retrace >= threshold).astype("int8") for threshold in thresholds_atr)
+    minutes = pd.Series(local.hour * 60 + local.minute, index=data.index)
     return pd.DataFrame({
         "atr_prior": atr,
         "ny_day": day,
+        "minutes_since_ny_midnight": minutes,
+        "day_open": day_open,
         "running_day_high": running_high,
         "running_day_low": running_low,
+        "high_excursion_atr": high_excursion / atr,
+        "low_excursion_atr": low_excursion / atr,
+        "new_high_increment_atr": high_increment_atr,
+        "new_low_increment_atr": low_increment_atr,
+        "qualified_new_high": high_increment_atr >= meaningful_extreme_atr,
+        "qualified_new_low": low_increment_atr >= meaningful_extreme_atr,
+        "retrace_from_running_high_atr": from_high,
+        "retrace_from_running_low_atr": from_low,
         "retrace_from_relevant_extreme_atr": retrace,
+        "retrace_fraction_of_open_to_extreme": fade_fraction,
+        "high_fade_50pct_reached": high_fade_fraction >= 0.5,
+        "low_fade_50pct_reached": low_fade_fraction >= 0.5,
         "reversion_grade": grade.astype("int8"),
         "reversion_threshold_1": thresholds_atr[0],
         "reversion_threshold_2": thresholds_atr[1],
         "reversion_threshold_3": thresholds_atr[2],
+        "meaningful_extreme_threshold_atr": meaningful_extreme_atr,
     }, index=data.index)
-
 
 def _range_context(
     data: pd.DataFrame,
