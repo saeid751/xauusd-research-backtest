@@ -5,7 +5,7 @@
 **نقش:** Context / Market-Condition Features فقط؛ نه ستاپ اصلی و نه سیگنال ورود  
 **شاخه:** `research/tradingstats-context-modules-2026-12-18`
 
-## تصمیم معماری
+**تصحیح روش‌شناسی:** تعریف دقیق مقاله Reversion، تفاوت دو variant لندن، و مرز پیاده‌سازی در [METHODOLOGY_CORRECTIONS_FA.md](METHODOLOGY_CORRECTIONS_FA.md) ثبت شده است. در صورت تعارض، سند تصحیح روش‌شناسی مرجع است.\n\n## تصمیم معماری
 
 سه مفهوم از TradingStats به‌صورت مستقل و قابل خاموش/روشن‌کردن پیاده‌سازی می‌شوند:
 
