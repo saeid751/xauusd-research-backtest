@@ -6,20 +6,12 @@ DataFrame from one explicitly selected price side (Bid or Ask).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
 import pandas as pd
 
 OHLC = ("open", "high", "low", "close")
-
-
-@dataclass(frozen=True)
-class SessionSpec:
-    timezone: str
-    start: str
-    end: str
 
 
 def _prepare(frame: pd.DataFrame) -> pd.DataFrame:
@@ -91,7 +83,7 @@ def reversion_grader(
     from_high = (running_high - data.close) / atr
     from_low = (data.close - running_low) / atr
     # Side of the current running extreme: only one side is relevant per bar.
-    high_side = (data.close - running_low) >= (running_high - data.close)
+    high_side = (running_high - data.close) <= (data.close - running_low)
     retrace = pd.Series(np.where(high_side, from_high, from_low), index=data.index)
     grade = sum((retrace >= threshold).astype("int8") for threshold in thresholds_atr)
     return pd.DataFrame({
@@ -123,7 +115,7 @@ def _range_context(
     if min_range_bars < 1:
         raise ValueError("min_range_bars must be positive")
     atr = _atr_prior(data, 14)
-    local, day, clock = _local_parts(data.index, timezone)
+    _, day, clock = _local_parts(data.index, timezone)
     clock = pd.Series(clock, index=data.index)
     day_s = pd.Series(day, index=data.index)
     in_range = (clock >= range_start) & (clock < range_end)
@@ -142,7 +134,6 @@ def _range_context(
     out[f"{prefix}_range_bar_count"] = 0
     for key in pd.unique(day_s):
         positions = np.flatnonzero(day_s.to_numpy() == key)
-        idx = data.index[positions]
         range_positions = positions[in_range.iloc[positions].to_numpy()]
         monitor_positions = positions[monitor.iloc[positions].to_numpy()]
         if len(range_positions) < min_range_bars or len(monitor_positions) == 0:
@@ -161,7 +152,6 @@ def _range_context(
                 out.iloc[out.index.get_loc(data.index[p]), out.columns.get_loc(f"{prefix}_distance_to_high_atr")] = (data.close.iloc[p] - rh) / current_atr
                 out.iloc[out.index.get_loc(data.index[p]), out.columns.get_loc(f"{prefix}_distance_to_low_atr")] = (data.close.iloc[p] - rl) / current_atr
         # First close-confirmed break and later close back inside the frozen range.
-        closes = data.close.iloc[monitor_positions]
         up_seen = False
         down_seen = False
         for p in monitor_positions:
@@ -187,7 +177,7 @@ def initial_balance(
     timezone: str = "America/New_York",
     start: str = "09:30",
     duration_minutes: int = 60,
-    monitor_minutes: tuple[int, int] = (0, 180),
+    monitor_minutes: int = 180,
     min_range_bars: int = 45,
 ) -> pd.DataFrame:
     """First-hour NY range context. Defaults are a research hypothesis for XAUUSD."""
@@ -197,7 +187,12 @@ def initial_balance(
     start_ts = pd.Timestamp(start)
     end = (start_ts + pd.Timedelta(minutes=duration_minutes)).strftime("%H:%M")
     monitor_start = end
-    monitor_end = (start_ts + pd.Timedelta(minutes=duration_minutes + monitor_minutes[1])).strftime("%H:%M")
+    if monitor_minutes < 1:
+        raise ValueError("monitor_minutes must be positive")
+    end_minutes = start_ts.hour * 60 + start_ts.minute + duration_minutes + monitor_minutes
+    if end_minutes >= 24 * 60:
+        raise ValueError("Initial Balance monitoring window must end before local midnight")
+    monitor_end = (start_ts + pd.Timedelta(minutes=duration_minutes + monitor_minutes)).strftime("%H:%M")
     if monitor_end <= monitor_start:
         raise ValueError("Monitoring window must be positive and fit within the same local day")
     return _range_context(
