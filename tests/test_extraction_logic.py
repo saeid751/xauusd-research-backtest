@@ -168,6 +168,63 @@ class ImportedManifestTests(unittest.TestCase):
             self.assertEqual(len(final_manifest["no_data_months"]), 1)
 
 
+class TemporalValidationTests(unittest.TestCase):
+    def make_month_file(self, root, missing_positions=()):
+        start, end = date(2025, 1, 1), date(2025, 2, 1)
+        expected = module.session_open_minute_series(
+            pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
+        ).index
+        keep = expected.delete(list(missing_positions)) if missing_positions else expected
+        frame = pd.DataFrame({
+            "timestamp": keep.asi8 // 1_000_000,
+            "open": 2600.0, "high": 2601.0, "low": 2599.0,
+            "close": 2600.5, "volume": 1.0,
+        })
+        path = root / "xauusd-m1-bid-2025-01-01-2025-02-01.csv"
+        frame.to_csv(path, index=False)
+        return path, expected
+
+    def test_complete_session_month_passes_temporal_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _ = self.make_month_file(Path(tmp))
+            valid, detail = module.validate_csv_file(path)
+            self.assertTrue(valid, detail)
+            self.assertIn("coverage=100.000000%", detail)
+
+    def test_valid_nonempty_csv_with_eleven_minute_session_gap_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _ = self.make_month_file(Path(tmp), range(100, 111))
+            valid, detail = module.validate_csv_file(path)
+            self.assertFalse(valid)
+            self.assertIn("longest_missing_run=11m", detail)
+
+    def test_valid_nonempty_csv_below_coverage_threshold_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, expected = self.make_month_file(Path(tmp), range(0, len(
+                module.session_open_minute_series(
+                    pd.Timestamp("2025-01-01", tz="UTC"),
+                    pd.Timestamp("2025-02-01", tz="UTC")).index), 100))
+            valid, detail = module.validate_csv_file(path)
+            self.assertFalse(valid)
+            self.assertIn("coverage=", detail)
+            self.assertIn("minimum 99.500%", detail)
+
+    def test_prelaunch_period_is_not_misrepresented_as_calendar_certified(self):
+        report = module.session_coverage_report(
+            pd.DatetimeIndex([pd.Timestamp("2010-01-04T10:00:00Z")]),
+            date(2010, 1, 1), date(2010, 2, 1))
+        self.assertEqual(report["status"], "UNVERIFIED_PRELAUNCH")
+
+
+class RetryOnEmptyTests(unittest.TestCase):
+    def test_cli_explicitly_enables_empty_response_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(module.subprocess, "run") as run:
+                module._run_cli("bid", date(2025, 1, 1), date(2025, 2, 1), Path(tmp))
+            command = run.call_args.args[0]
+            self.assertIn("--retry-on-empty", command)
+
+
 class GapReportTests(unittest.TestCase):
     def report(self, start, end):
         index = pd.DatetimeIndex([pd.Timestamp(start), pd.Timestamp(end)])
