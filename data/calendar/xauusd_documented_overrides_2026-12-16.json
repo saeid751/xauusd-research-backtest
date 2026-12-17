@@ -1,0 +1,356 @@
+{
+  "schema_version": 1,
+  "purpose": "Documented closures and provider-specific session boundaries. Each entry must cite an official exchange or data-provider source; archive-derived entries must state the exact BID/ASK last-minute evidence and must not be extrapolated to other years.",
+  "instrument": "XAUUSD",
+  "created_utc": "2026-12-09T22:20:00Z",
+  "scope_note": "Only windows listed here change the session model. Every other minute keeps the previous behaviour (regular session, US holiday proxy, provider breaks).",
+  "entries": [
+    {
+      "id": "dukascopy-thanksgiving-2015-boundary-print",
+      "type": "boundary_print",
+      "timestamp_utc": "2015-11-27T18:45:00Z",
+      "source": "Raw Dukascopy XAUUSD BID/ASK archive has a single M1 row at the exact CME Globex Metals early-close boundary. Retain the immutable raw row for audit only; exclude it from expected-open M1 bars, indicators and signals."
+    },
+    {
+      "id": "cme-independence-reopen-2018",
+      "type": "truncate_provider_break",
+      "provider_break_start_utc": "2018-07-04T18:00:00Z",
+      "corrected_end_utc": "2018-07-04T22:00:00Z",
+      "reason": "Independence Day 2018 is a partial session: metals halted for the holiday and reopened at 18:00 ET (22:00 UTC). The provider break window ended one hour too late, which contradicted real quotes.",
+      "source": "CME metals holiday rule: halt for the holiday, reopen 17:00 CT / 18:00 ET same evening"
+    },
+    {
+      "id": "cme-christmas-reopen-2018",
+      "type": "truncate_provider_break",
+      "provider_break_start_utc": "2018-12-24T18:45:00Z",
+      "corrected_end_utc": "2018-12-25T23:00:00Z",
+      "reason": "Christmas 2018: metals closed 13:45 ET on 24 December and reopened 18:00 ET on 25 December. The provider break declared the whole of 26 December closed, but 26 December is a normal trading day.",
+      "source": "CME ClearPort 2018: Christmas Day 25 December, reopen 25 December 18:00 ET for the next trade date"
+    },
+    {
+      "id": "cme-new-year-reopen-2019",
+      "type": "truncate_provider_break",
+      "provider_break_start_utc": "2019-01-01T00:00:00Z",
+      "corrected_end_utc": "2019-01-01T23:00:00Z",
+      "reason": "New Year 2019: metals reopened 18:00 ET on 1 January. The provider break declared 2 January closed, but it is a normal trading day.",
+      "source": "CME 2019 New Year holiday schedule: 1 January closed, reopen 17:00 CT / 23:00 UTC"
+    },
+    {
+      "id": "cme-thanksgiving-reopen-2021",
+      "type": "truncate_provider_break",
+      "provider_break_start_utc": "2021-11-25T17:59:00Z",
+      "corrected_end_utc": "2021-11-25T23:00:00Z",
+      "reason": "Thanksgiving 2021 is a partial session: metals halted for the holiday and reopened 18:00 ET the same evening. The provider break declared 26 November closed, but it was an early-close trading day.",
+      "source": "CME 2021 Thanksgiving schedule (updated 2021-11-23): halt 25 November, reopen, early close for metals on 26 November"
+    },
+    {
+      "id": "dukascopy-xauusd-christmas-2011",
+      "type": "close",
+      "start_utc": "2011-12-26T00:00:00Z",
+      "end_utc": "2011-12-26T22:00:00Z",
+      "reason": "Dated 2011 Dukascopy notice identifies Monday 26 December as a Gold/Silver holiday. Archive subset confirms the entire 00:00-21:59 UTC interval consists of flat zero-volume M1 rows; the first active quotes appear at the 22:00 boundary, which remains outside this closure window.",
+      "source": "https://www.dukascopy.com/swiss/english/about/ournews/-dbl199170"
+    },
+    {
+      "id": "dukascopy-xauusd-new-year-2012",
+      "type": "close",
+      "start_utc": "2012-01-02T00:00:00Z",
+      "end_utc": "2012-01-02T22:00:00Z",
+      "reason": "Dated 2011 Dukascopy notice identifies Monday 2 January 2012 as a Gold/Silver holiday. Archive subset confirms the entire 00:00-21:59 UTC interval consists of flat zero-volume M1 rows; the first active quotes appear at the 22:00 boundary, which remains outside this closure window.",
+      "source": "https://www.dukascopy.com/swiss/english/about/ournews/-dbl199170"
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2012",
+      "type": "close",
+      "start_utc": "2012-04-06T00:00:00Z",
+      "end_utc": "2012-04-07T00:00:00Z",
+      "reason": "Dukascopy's 2012 Easter notice states that XAU/USD and XAG/USD remain closed all day on Friday 6 April 2012. The override is limited to that UTC calendar day; it is not extended into Thursday or the Sunday reopen.",
+      "source": "https://www.dukascopy.com/swiss/pt/about/ournews/trading-hours-during-easter-2012/",
+      "archive_conflict": {
+        "status": "BLOCKED_CONFLICT",
+        "rows_inside_official_closure": {
+          "bid": 1258,
+          "ask": 1258
+        },
+        "nonflat_ohlc_rows": {
+          "bid": 582,
+          "ask": 514
+        },
+        "nonzero_volume_rows": {
+          "bid": 589,
+          "ask": 518
+        },
+        "observed_active_window_utc": {
+          "bid": [
+            "2012-04-06T00:01:00Z",
+            "2012-04-06T20:57:00Z"
+          ],
+          "ask": [
+            "2012-04-06T00:01:00Z",
+            "2012-04-06T20:57:00Z"
+          ]
+        },
+        "note": "The official notice says XAU/XAG were closed all day, but the raw M1 files contain active price candles during this UTC date. Preserve raw rows; exclude them from derived research bars under the documented closure and keep source provenance unresolved."
+      }
+    },
+    {
+      "id": "dukascopy-xauusd-christmas-2012",
+      "type": "close",
+      "start_utc": "2012-12-24T18:30:00Z",
+      "end_utc": "2012-12-25T23:00:00Z",
+      "reason": "Dukascopy's 2012 holiday schedule states that XAU/XAG trading stopped at 18:30 GMT on 24 December and resumed at 23:00 GMT on 25 December. This overrides the generic US-holiday proxy for the exact published window.",
+      "source": "https://www.dukascopy.com/europe/russian/about/ournews/holiday-trading-hours-schedule/",
+      "archive_conflict": {
+        "status": "BLOCKED_CONFLICT",
+        "rows_inside_official_closure": 28,
+        "nonflat_ohlc_rows": 20,
+        "nonzero_volume_rows": 28,
+        "window_observed_utc": [
+          "2012-12-24T18:30:00Z",
+          "2012-12-24T18:58:00Z"
+        ],
+        "note": "Raw archive contains active candles after the official 18:30 GMT close. Keep the documented closure conservative, but do not certify these source rows until feed provenance is reconciled."
+      }
+    },
+    {
+      "id": "dukascopy-xauusd-new-year-2013",
+      "type": "close",
+      "start_utc": "2012-12-31T22:00:00Z",
+      "end_utc": "2013-01-01T23:00:00Z",
+      "reason": "Dukascopy's 2012-12-19 holiday schedule specifies that Gold and Silver trading stops at 22:00 GMT on 31 December 2012 and resumes at 23:00 GMT on 1 January 2013.",
+      "source": "https://www.dukascopy.com/europe/english/about/ournews/holiday-trading-hours-schedule-dbl199690/",
+      "archive_conflict": {
+        "status": "BLOCKED_CONFLICT",
+        "rows_inside_official_closure": {
+          "bid": 1498,
+          "ask": 1498
+        },
+        "nonflat_ohlc_rows": {
+          "bid": 26,
+          "ask": 26
+        },
+        "nonzero_volume_rows": {
+          "bid": 26,
+          "ask": 26
+        },
+        "observed_active_window_utc": {
+          "bid": [
+            "2012-12-31T22:00:00Z",
+            "2012-12-31T23:57:00Z"
+          ],
+          "ask": [
+            "2012-12-31T22:00:00Z",
+            "2012-12-31T23:57:00Z"
+          ]
+        },
+        "note": "The raw M1 archive contains active price/volume observations after the published 22:00 GMT close and before the 23:00 GMT reopen. Preserve raw rows; exclude them from derived research bars and keep source provenance unresolved."
+      }
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2013",
+      "type": "close",
+      "start_utc": "2013-03-28T21:00:00Z",
+      "end_utc": "2013-03-31T22:00:00Z",
+      "reason": "Dukascopy's dated 2013 Easter schedule states Gold and Silver stop at 21:00 GMT on Thursday 28 March, remain closed on Friday 29 March, and resume at 22:00 GMT on Sunday 31 March. This exact year-specific window is not generalized to other Good Fridays.",
+      "source": "https://www.dukascopy.com/swiss/pt/about/ournews/easter-weekend-trading-hours-dbl199755/"
+    },
+    {
+      "id": "dukascopy-xauusd-thanksgiving-2013-friday-early-close",
+      "type": "close",
+      "start_utc": "2013-11-29T18:43:00Z",
+      "end_utc": "2013-12-01T23:00:00Z",
+      "reason": "Archive-derived XAUUSD early close on the Friday after US Thanksgiving. BID and ASK both end at 18:42 UTC on 29 November; the next active session begins 23:00 UTC on Sunday 1 December. This exact year/date is recorded only; no extrapolation.",
+      "source": "Dukascopy XAUUSD M1 archive: XAUUSD_2013-11_M1_BID.csv and XAUUSD_2013-11_M1_ASK.csv both have last observed M1 timestamp 2013-11-29T18:42:00Z; XAUUSD_2013-12_M1_BID.csv and XAUUSD_2013-12_M1_ASK.csv resume at the 2013-12-01 23:00 UTC session open. SHA-256: BID 5499cbe323fcdcae6248b11598df0f05a4e6800b321d3ab04d6ec46c0ef9bcd0; ASK fab7d9b975cf0006888f3793c497e4020e073d6c9510adb6bfde1d4432eb31f8. Next-session December files SHA-256: BID b297e255ecd97ed1de60afc8e23f71712cbe6c475de7e7199a420668c229b95b; ASK 714af4c65678a30e849ec2084bdea9a62f8448d59d25e58ce7ffb17455bc337e.",
+      "evidence": {
+        "last_bid_m1_utc": "2013-11-29T18:42:00Z",
+        "last_ask_m1_utc": "2013-11-29T18:42:00Z",
+        "next_sunday_session_open_utc": "2013-12-01T23:00:00Z",
+        "bid_file_sha256": "5499cbe323fcdcae6248b11598df0f05a4e6800b321d3ab04d6ec46c0ef9bcd0",
+        "ask_file_sha256": "fab7d9b975cf0006888f3793c497e4020e073d6c9510adb6bfde1d4432eb31f8",
+        "next_month_bid_file_sha256": "b297e255ecd97ed1de60afc8e23f71712cbe6c475de7e7199a420668c229b95b",
+        "next_month_ask_file_sha256": "714af4c65678a30e849ec2084bdea9a62f8448d59d25e58ce7ffb17455bc337e"
+      }
+    },
+    {
+      "id": "dukascopy-xauusd-christmas-2013",
+      "type": "close",
+      "start_utc": "2013-12-24T18:30:00Z",
+      "end_utc": "2013-12-25T23:00:00Z",
+      "reason": "Dukascopy's 2013 holiday schedule states that Gold and Silver trading stopped at 18:30 GMT on 24 December and resumed at 23:00 GMT on 25 December. This overrides the generic US-holiday proxy for the exact published window.",
+      "source": "https://www.dukascopy.com/europe/spanish/about/ournews/holiday-trading-hours-schedule-dbl199995"
+    },
+    {
+      "id": "dukascopy-xauusd-new-year-2013-2014",
+      "type": "close",
+      "start_utc": "2013-12-31T22:00:00Z",
+      "end_utc": "2014-01-01T23:00:00Z",
+      "reason": "Dukascopy's dated 2013 holiday schedule states trading stops at 22:00 GMT on 31 December and resumes at 23:00 GMT on 1 January. Archive subset contains 1,380 flat zero-volume rows during the Jan 1 closed interval and no active price movement.",
+      "source": "https://www.dukascopy.com/swiss/cz/about/ournews/holiday-trading-hours-schedule-dbl199995?p=DFT"
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2014",
+      "type": "close",
+      "start_utc": "2014-04-17T21:00:00Z",
+      "end_utc": "2014-04-20T22:00:00Z",
+      "reason": "Dukascopy's dated 2014 Easter schedule states Gold and Silver stop at 21:00 GMT on Thursday 17 April, remain closed on Friday 18 April, and resume at 22:00 GMT on Sunday 20 April. This exact year-specific window is not generalized to other Good Fridays.",
+      "source": "https://www.dukascopy.com/europe/english/about/ournews/easter-weekend-trading-hours-dbl200038/"
+    },
+    {
+      "id": "dukascopy-xauusd-thanksgiving-2014-friday-early-close",
+      "type": "close",
+      "start_utc": "2014-11-28T18:45:00Z",
+      "end_utc": "2014-11-30T23:00:00Z",
+      "source": "Dukascopy XAUUSD M1 archive: BID and ASK last observed minute 2014-11-28T18:44:00Z; no later minute rows on Friday. Files XAUUSD_2014-11_M1_BID.csv and XAUUSD_2014-11_M1_ASK.csv; both were included in the 697/697 SHA-256 archive verification.",
+      "evidence": {
+        "last_bid_m1_utc": "2014-11-28T18:44:00Z",
+        "last_ask_m1_utc": "2014-11-28T18:44:00Z",
+        "next_sunday_session_open_utc": "2014-11-30T23:00:00Z"
+      }
+    },
+    {
+      "id": "dukascopy-xauusd-christmas-eve-2014",
+      "type": "close",
+      "start_utc": "2014-12-24T18:45:00Z",
+      "end_utc": "2014-12-25T23:00:00Z",
+      "reason": "Archive-derived XAUUSD Christmas Eve early close. BID and ASK both end at 18:44 UTC on 24 December; the next session resumes at 23:00 UTC on Christmas Day. This exact year/date is recorded only; no extrapolation.",
+      "source": "Dukascopy XAUUSD M1 archive: XAUUSD_2014-12_M1_BID.csv and XAUUSD_2014-12_M1_ASK.csv both have last observed M1 timestamp 2014-12-24T18:44:00Z; both show the next session reopening at 2014-12-25 23:00 UTC. SHA-256: BID 3f47692cd44904f181cb521541caf8565cd853a2872739ed7efa49e8e2e9dade; ASK 6f012427c11d9e8ffe00d9d026409c1b3e33b502482e5c1f9fd72296730e0105.",
+      "evidence": {
+        "last_bid_m1_utc": "2014-12-24T18:44:00Z",
+        "last_ask_m1_utc": "2014-12-24T18:44:00Z",
+        "next_session_open_utc": "2014-12-25T23:00:00Z",
+        "bid_file_sha256": "3f47692cd44904f181cb521541caf8565cd853a2872739ed7efa49e8e2e9dade",
+        "ask_file_sha256": "6f012427c11d9e8ffe00d9d026409c1b3e33b502482e5c1f9fd72296730e0105"
+      }
+    },
+    {
+      "id": "dukascopy-xauusd-new-year-2014-2015-archive-derived",
+      "type": "close",
+      "start_utc": "2014-12-31T22:00:00Z",
+      "end_utc": "2015-01-01T23:00:00Z",
+      "reason": "Archive-derived exact New Year closure: verified Dec 2014 and Jan 2015 BID/ASK M1 files contain 1,380 flat zero-volume rows from 00:00 through 22:59 UTC on 1 January, with no active price movement. This single interval is documented from the archive and is not generalized to other years.",
+      "source": "XAUUSD_2014-12_M1_BID/ASK.csv and XAUUSD_2015-01_M1_BID/ASK.csv in the SHA-256-verified Kaggle archive."
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2015",
+      "type": "close",
+      "start_utc": "2015-04-02T21:00:00Z",
+      "end_utc": "2015-04-05T22:00:00Z",
+      "reason": "Dukascopy's dated 2015 Easter schedule states Gold and Silver stop at 21:00 GMT on Thursday 2 April, remain closed on Friday 3 April, and resume at 22:00 GMT on Sunday 5 April. This exact year-specific window is not generalized to other Good Fridays.",
+      "source": "https://www.dukascopy.com/europe/deutsch/about/ournews/easter-holiday-news"
+    },
+    {
+      "id": "dukascopy-thanksgiving-2015",
+      "type": "close",
+      "start_utc": "2015-11-27T18:45:00Z",
+      "end_utc": "2015-11-29T23:00:00Z",
+      "source": "Dukascopy XAUUSD M1 BID/ASK archive: 18:45 UTC row exists but is exactly at the CME Globex Metals early-close boundary; Dukascopy candle timestamps are bar start times, so this row is a boundary print, not a full trading minute. CME official 2015 Globex Thanksgiving schedule: https://www.cmegroup.com/tools-information/holiday-calendar/files/2015-thanksgiving-holiday-schedule.pdf",
+      "evidence": {
+        "last_bid_m1_utc": "2015-11-27T18:45:00Z",
+        "last_ask_m1_utc": "2015-11-27T18:45:00Z",
+        "boundary_print_utc": "2015-11-27T18:45:00Z",
+        "next_sunday_session_open_utc": "2015-11-29T23:00:00Z",
+        "cme_metals_early_close_utc": "2015-11-27T18:45:00Z"
+      }
+    },
+    {
+      "id": "dukascopy-xauusd-christmas-2015",
+      "type": "close",
+      "start_utc": "2015-12-24T18:30:00Z",
+      "end_utc": "2015-12-25T23:00:00Z",
+      "reason": "Dukascopy's 2015 Christmas/New Year notice documents the Gold/Silver 18:30 GMT close on 24 December and closure on 25 December. The archive gap audit has no expected-open gap after the 23:00 UTC reopen boundary on 25 December; the exact window is recorded for session filtering.",
+      "source": "https://www.dukascopy.com/swiss/english/about/ournews/market-closures-on-christmas-and-new-year"
+    },
+    {
+      "id": "dukascopy-xauusd-new-year-2016",
+      "type": "close",
+      "start_utc": "2015-12-31T23:00:00Z",
+      "end_utc": "2016-01-01T23:00:00Z",
+      "reason": "Dukascopy's 2015 holiday notice states that all markets remained closed on 1 January 2016. The exact expected-open gap from 23:00 UTC on 31 December through 17:59 UTC on 1 January is present in the M1 audit; the regular holiday proxy already excludes 13:00-18:00 ET on 1 January.",
+      "source": "https://www.dukascopy.com/swiss/english/about/ournews/market-closures-on-christmas-and-new-year"
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2016",
+      "type": "close",
+      "start_utc": "2016-03-24T21:00:00Z",
+      "end_utc": "2016-03-25T21:00:00Z",
+      "reason": "Dukascopy's dated 2016 Easter schedule explicitly marks Gold & Silver closed on Friday 25 March 2016. The Friday trade-date session begins at 18:00 ET on Thursday; this exact window removes only that documented Good Friday session and does not generalize to other years.",
+      "source": "https://www.dukascopy.com/swiss/cz/about/ournews/dst-and-easter-weekend/"
+    },
+    {
+      "id": "dukascopy-xauusd-thanksgiving-2016-friday-early-close",
+      "type": "close",
+      "start_utc": "2016-11-25T18:45:00Z",
+      "end_utc": "2016-11-27T23:00:00Z",
+      "source": "Dukascopy XAUUSD M1 archive: BID and ASK last observed minute 2016-11-25T18:44:00Z; no later minute rows on Friday. Files XAUUSD_2016-11_M1_BID.csv and XAUUSD_2016-11_M1_ASK.csv; both were included in the 697/697 SHA-256 archive verification.",
+      "evidence": {
+        "last_bid_m1_utc": "2016-11-25T18:44:00Z",
+        "last_ask_m1_utc": "2016-11-25T18:44:00Z",
+        "next_sunday_session_open_utc": "2016-11-27T23:00:00Z"
+      }
+    },
+    {
+      "id": "cme-christmas-2016-observed",
+      "type": "close",
+      "start_utc": "2016-12-25T23:00:00Z",
+      "end_utc": "2016-12-26T23:00:00Z",
+      "reason": "Christmas Day 2016 fell on Sunday; the observed closure was Monday 26 December. CME metals had no session that evening or day and reopened 18:00 ET on 26 December.",
+      "source": "CME holiday calendar 2016 (archived): Christmas Day Monday 26 December 2016, reopen 18:00 ET"
+    },
+    {
+      "id": "cme-new-year-2017-observed",
+      "type": "close",
+      "start_utc": "2017-01-01T23:00:00Z",
+      "end_utc": "2017-01-02T23:00:00Z",
+      "reason": "New Year's Day 2017 fell on Sunday; the observed closure was Monday 2 January 2017, with the metals session reopening 18:00 ET that day.",
+      "source": "CME holiday calendar 2016/2017 (archived): New Year's Day Monday 2 January 2017, reopen 18:00 ET"
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2017",
+      "type": "close",
+      "start_utc": "2017-04-13T21:00:00Z",
+      "end_utc": "2017-04-14T21:00:00Z",
+      "reason": "Dukascopy's dated 2017 Easter schedule explicitly marks Gold & Silver closed on Friday 14 April 2017. The Friday trade-date session begins at 18:00 ET on Thursday; this exact window removes only that documented Good Friday session and does not generalize to other years.",
+      "source": "https://www.dukascopy.com/europe/english/about/ournews/easter-weekend-market-closures-dbl200763"
+    },
+    {
+      "id": "cme-christmas-2017-observed",
+      "type": "close",
+      "start_utc": "2017-12-24T23:00:00Z",
+      "end_utc": "2017-12-25T23:00:00Z",
+      "reason": "Christmas 2017: Sunday evening session did not open; Monday 25 December was a full closure and metals reopened 18:00 ET that evening.",
+      "source": "CME 2017 holiday calendar (archived): Christmas 25 December closed, reopen 25 December 18:00 ET"
+    },
+    {
+      "id": "cme-new-year-2018-observed",
+      "type": "close",
+      "start_utc": "2017-12-31T23:00:00Z",
+      "end_utc": "2018-01-01T23:00:00Z",
+      "reason": "New Year 2018: the 18:00 ET session on Sunday 31 December did not open (CME states it does not open at 18:00 ET on 31 December) and the holiday session reopened 18:00 ET on 1 January.",
+      "source": "CME ClearPort/Globex holiday tables: does not open at 18:00 ET on 31 December; reopen 1 January 18:00 ET"
+    },
+    {
+      "id": "dukascopy-xauusd-good-friday-2018",
+      "type": "close",
+      "start_utc": "2018-03-29T21:00:00Z",
+      "end_utc": "2018-03-30T21:00:00Z",
+      "reason": "Dukascopy's dated 2018 Easter schedule explicitly marks Gold & Silver closed on Friday 30 March 2018. The Friday trade-date session begins at 18:00 ET on Thursday; this exact window removes only that documented Good Friday session and does not generalize to other years.",
+      "source": "https://www.dukascopy.com/swiss/sk/about/ournews/easter-weekend-market-closures-dbl200983/"
+    },
+    {
+      "id": "cme-new-year-eve-2018",
+      "type": "close",
+      "start_utc": "2018-12-31T23:00:00Z",
+      "end_utc": "2019-01-01T00:00:00Z",
+      "reason": "The 18:00 ET session on Monday 31 December 2018 did not open.",
+      "source": "CME ClearPort 2018 table: does not open at 18:00 ET on Monday 31 December 2018"
+    },
+    {
+      "id": "cme-thanksgiving-friday-2021",
+      "type": "close",
+      "start_utc": "2021-11-26T18:45:00Z",
+      "end_utc": "2021-11-26T21:00:00Z",
+      "reason": "Day after Thanksgiving 2021: metals early close at 13:45 ET.",
+      "source": "CME metals day-after-Thanksgiving early close 12:45 CT / 13:45 ET (2019 primary schedule; 2021 schedule lists 26 November as a metals early-close day)"
+    }
+  ]
+}

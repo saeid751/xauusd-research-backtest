@@ -1,0 +1,110 @@
+{
+  "generated_utc": "2026-12-17T02:50:16Z",
+  "elapsed_seconds": 198.974,
+  "archive": "/workspace/chats/3b58d5f04d7d532507bcbb08/release_assets/xauusd_complete_data/XAUUSD_COMPLETE_DATA.tar.gz",
+  "archive_sha256_before": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+  "archive_sha256_after": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+  "archive_unchanged": true,
+  "raw_files_unchanged": true,
+  "raw_files_checked": 570,
+  "structural_validation_verdict": "PASS",
+  "validation_error_total": 0,
+  "validation_error_counts": {},
+  "gap_reference_check": {
+    "expected_total_gap_runs": 1632,
+    "expected_total_gap_minutes": 2035190,
+    "expected_unclassified_gap_runs": 812,
+    "expected_unclassified_gap_minutes": 697020,
+    "total_runs_match": true,
+    "total_minutes_match": true,
+    "unclassified_runs_match": true,
+    "unclassified_minutes_match": true
+  },
+  "monthly_reference_check": {
+    "expected_incomplete_months": 127,
+    "expected_missing_expected_open_minutes": 4885,
+    "incomplete_months_match": true,
+    "missing_minutes_match": true
+  },
+  "minute_partition_ok": true,
+  "live_partition": {
+    "runs": 21,
+    "minutes": 19677,
+    "official_market_holiday_minutes": 3392,
+    "trading_halt_minutes": 0,
+    "normal_market_closure_live_minutes": 15660,
+    "of_which_live_filler_rows_normally_emitted": 3240,
+    "unresolved_live_missing_minutes": 625,
+    "expected_open_missing_minutes": 625,
+    "unresolved_expected_open_minutes": 625,
+    "gaps_with_official_holiday": 2,
+    "gaps_with_regular_closure": 9
+  },
+  "prelaunch_partition": {
+    "runs": 791,
+    "minutes": 677343,
+    "expected_open_missing_minutes": 4183,
+    "unknown_prelaunch_unverified_minutes": 677343
+  },
+  "minute_partition": {
+    "official_market_holiday": 3392,
+    "trading_halt_or_session_change": 0,
+    "normal_market_closure_live": 15660,
+    "of_which_live_filler_rows_normally_emitted": 3240,
+    "unknown_archive_derived_closure": 0,
+    "us_holiday_fallback_closure": 0,
+    "unknown_prelaunch_unverified": 677343,
+    "unresolved_live_missing_active_possible_extraction_or_source_gap": 625,
+    "real_data_gap_confirmed_at_source": 0
+  },
+  "prelaunch_verdict": "UNVERIFIED_PRE_LAUNCH",
+  "volume_verdict": "UNRESOLVED_VOLUME_SEMANTICS",
+  "readiness": {
+    "structural_integrity": "PASS",
+    "full_temporal_completeness": "BLOCKED",
+    "prelaunch_provenance": "UNVERIFIED_PRE_LAUNCH",
+    "volume_semantics": "WARNING_UNRESOLVED_2015_07",
+    "archive_ready_for_full_research_and_backtest": false,
+    "price_only_ready": false,
+    "volume_dependent_ready": false,
+    "blockers": [
+      "812 gap runs (697,020 gap minutes) remain outside live-model regular closure classification; minute-level partition: {\"official_market_holiday\": 3392, \"trading_halt_or_session_change\": 0, \"normal_market_closure_live\": 15660, \"of_which_live_filler_rows_normally_emitted\": 3240, \"unknown_archive_derived_closure\": 0, \"us_holiday_fallback_closure\": 0, \"unknown_prelaunch_unverified\": 677343, \"unresolved_live_missing_active_possible_extraction_or_source_gap\": 625, \"real_data_gap_confirmed_at_source\": 0}",
+      "127 months incomplete expected-open coverage (4,885 expected-open minutes per side): 82 pre-launch unverified + 45 live-regime (39 with active-session missing, 6 closure-boundary only)",
+      "Pre-2011 session/provenance remains UNVERIFIED_PRE_LAUNCH.",
+      "2015-07 BID and ASK each have 17 zero-volume non-flat rows; volume semantics unresolved and raw values preserved.",
+      "No independent provider tick/volume evidence is available; possible extraction gaps and source-side data gaps cannot be distinguished."
+    ]
+  },
+  "evidence_files": [
+    {
+      "path": "/workspace/chats/3b58d5f04d7d532507bcbb08/.worktrees/xauusd-complete-archive-audit-2026-12-17/data/calendar/dukascopy_xauusd_breaks_2016-12_2026-11.json",
+      "sha256": "49500fb18d562171c397e7bc9e3fbdc9f20902d00762a01f49457c89127c44ee",
+      "entries": 87
+    },
+    {
+      "path": "/workspace/chats/3b58d5f04d7d532507bcbb08/.worktrees/xauusd-complete-archive-audit-2026-12-17/data/calendar/dukascopy_xauusd_breaks_2017_manual.json",
+      "sha256": "b1f89db01d2b404d2365a652b1daaf37f7baf9a471f91f3bccff3598af36d67d",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/chats/3b58d5f04d7d532507bcbb08/.worktrees/xauusd-complete-archive-audit-2026-12-17/data/calendar/xauusd_documented_overrides_2026-12-16.json",
+      "sha256": "4f9f659c5956408e666b528895b942cad4bf1838879a65b026504ae47354f9d3",
+      "entries": 32
+    }
+  ],
+  "result_files": [
+    "audit_run_summary.json",
+    "gap_classification.json",
+    "gaps_812.csv",
+    "gaps_all_1632.csv",
+    "monthly_coverage.csv",
+    "monthly_coverage.json",
+    "ohlcv_file_results.csv",
+    "ohlcv_validation.json",
+    "pre_2011_provenance.json",
+    "raw_sha256_before_after.json",
+    "raw_sha256_proof.csv",
+    "session_model_review.json",
+    "volume_2015_07.json"
+  ]
+}
