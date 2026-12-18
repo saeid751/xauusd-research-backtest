@@ -1,0 +1,714 @@
+این پاسخ را به‌عنوان یک پروتکل پژوهشی مستقل می‌نویسم، نه به‌عنوان گزارش ممیزی کد قبلی. نکتهٔ مهم: در این متن هیچ ستاپی سودآور اعلام نمی‌شود؛ هر چیزی که در ادامه «پیشنهاد» است، یک فرضیهٔ قابل‌آزمون است و تا عبور از دروازه‌های آماری/هزینه‌ای، صرفاً یک نامزد است.
+
+A. نقد مستقل طرح قبلی Infinall
+
+موارد ثبت‌شده، در سطح «فهرست ابزارها» درست‌اند، اما بسیاری از آن‌ها بدون تعریف فرض، بدون شرایط اعتبار و بدون توالی کنترل نقل شده‌اند. ایرادهای اصلی:
+
+A1. ایرادهای ساختاری
+
+1. پیش‌ثبت صرفاً تبلیغاتی، بدون پروتکل اجرایی. پیش‌ثبت وقتی اعتبار دارد که دقیقاً شامل: تعریف برچسب/افق، قواعد ورود/خروج، هزینه، معیار انتخاب، خانوادهٔ آزمون‌ها، تعداد نامزد مجاز، و قاعدهٔ توقف باشد. بدون سقف تعداد نامزد، پیش‌ثبت عملاً پوششی برای جست‌وجوی نامحدود است.
+
+2. تقسیم زمانیِ ثابت، «Validation» را به‌مرور آلوده می‌کند. اگر پس از دیدن نتایج ۲۰۲۳–۲۰۲۴ پارامتر یا نامزدها را تغییر دهید، آن بازه عملاً بخشی از توسعه می‌شود. راه درست: Validation تک‌مصرفه و Lockbox تک‌مصرفه؛ هر بار که بر اساس نتیجهٔ Validation چیزی تغییر کرد، اعتبار آن بازه به‌عنوان OOS مستقل از بین می‌رود و باید بازهٔ جدیدی قفل شود.
+
+3. Lockbox باید «مهر و موم» شود. کد + پارامترها + نسخهٔ داده + فهرست نامزدهای نهایی باید پیش از باز کردن ۲۰۲۵–۲۰۲۶-۱۱ با SHA-256 و در محیطی که دسترسی نوشتن ندارد قفل شود. بدون این کار، «Lockbox» فقط یک قرارداد شفاهی است.
+
+4. نبودِ تحلیل توان (Power) و کفایت تعداد معاملات. برای ستاپ‌های کم‌تناوب (مثلاً الگوی چندروزه)، ۲۳ ماه Lockbox احتمالاً کفایت نمی‌کند. معیار پیش‌ثبت‌شده باید بر پایهٔ تعداد معاملات مستقل و عرض اطمینان حداقل قابل‌قبول تعیین شود، نه صرفاً طول تقویم.
+
+A2. ایرادهای آماری
+
+5. Permutation با جایگزینی IID برای سری‌های وابسته نامعتبر است. در بازدهی/شاخص‌های وابسته، جایگزینی IID واریانس_null را به‌شدت کم‌برآورد می‌کند. راه درست: block permutation یا circular shift با طول بلوک انتخاب‌شده.
+
+6. Bootstrap بلوکی بدون انتخاب طول بلوک، «شبه‌دقیق» است. طول بلوک باید داده‌محور و با آزمون/بهینه‌سازی مستقل انتخاب شود؛ حساسیت نتایج به طول بلوک باید گزارش شود.
+
+7. DSR به «تعداد مؤثر آزمون‌ها» وابسته است. تخمین N_eff (تعداد مؤثر آزمون‌ها) خودش مسئلهٔ انتخاب است. DSR یک اصلاح داخلی روی نرخ خطای نوع I است، نه اثبات وجود Edge.
+
+8. PBO هم یک آزمون آماری نیست؛ یک برآورد احتمال شکست است. حساس به تعداد بخش‌های CSCV، معیار انتخاب در IS، و تعداد نامزدها. در مطالعات اخیر (Vafa & Poldrack, 2022) نشان داده شده CSCV می‌تواند رفتار غیرشهودی و وابسته به ساختار داده داشته باشد. باید کنار DSR و Step-down گزارش شود، نه به‌تنهایی.
+
+9. WFE یک آمار توصیفی است، نه معیار پذیرش. WFE می‌تواند منفی باشد، نسبت Sharpe می‌تواند منفی شود، و وقتی IS نزدیک صفر باشد، نسبت بی‌معنی و ناپایدار است. WFE را فقط همراه با بازده/ریسک مطلق گزارش کنید.
+
+10. استفاده از آستانهٔ ثابت «t > 3» برای همهٔ خانواده‌ها قابل دفاع نیست. در Harvey–Liu–Zhu این آستانه برای خانوادهٔ بزرگی از عوامل و با تصحیح محافظه‌کارانه برای skew/kurtosis پیشنهاد شده؛ برای ده‌ها نامزند از خانواده‌های ناهمگون، استفادهٔ مکانیکی از آن می‌تواند محافظه‌کارانه یا در جهت مخالف (بیش‌ازحد سهل‌گیرانه) باشد. بهتر: Step-down resampling p-value به‌عنوان آزمون اصلی و آستانهٔ t به‌عنوان معیار فرعی گزارش‌شده.
+
+11. تعارض بین «کشف بدون تحمیل» و «پیش‌ثبت فرضیه». این دو در سطح عملی قابل جمع‌اند، اما باید صریح باشد: پیش‌ثبت در سطح خانوادهٔ فرضیه و پروتکل، نه در سطح فرمول دقیق هر نامزد؛ در غیر این صورت کشف آزاد عملاً ناممکن است.
+
+A3. ایرادهای اجرایی که در طرح قبلی غایب‌اند
+
+12. قواعد fill دقیق نشده‌اند: ورود در چه قیمتی؟ اگر الگو در کندل t تکمیل می‌شود، آیا ورود در Open کندل t+1 است یا Stop-order داخل t+1؟ تعارض SL/TP درون یک کندل چگونه حل می‌شود؟ بدون این قوانین، بک‌تست‌های مستقل ۵ تا ۲۰ درصد اختلاف می‌دهند.
+
+13. حذف شمارش چندباره یک حرکت: یک «Sweep + Displacement + BOS» سه نامزد است، نه سه معامله. باید episode-level clustering انجام شود.
+
+14. ریسک هم‌زمانی معاملات: اگر سه نامزند هم‌زمان باز شوند، سه معاملهٔ مستقل نیستند. ارزیابی باید در سطح پورتفوی/اپیزود انجام شود.
+
+15. مشتقات از داده‌های آینده در طبقه‌بندی رژیم: اگر رژیم با قله/افت آیندهٔ شاخص تعریف شود، leakage است. رژیم باید ex ante (از ویژگی‌های lagged) تعریف شود.
+
+16. حذف/ادغام BID و ASK: در XAUUSD OTC، بهترین واحد تحلیل «BID mid برای ساخت ویژگی» و «BID/Ask جدا برای اجرا» است؛ وگرنه spread دوباره شمرده می‌شود.
+
+17. کشف الگو ≠ معامله‌پذیری: الگویی که فقط با Close کار می‌کند ولی با spread واقعی هیچ‌گاه اجرا نمی‌شود، Edge ندارد.
+
+A4. نتیجهٔ نقد
+
+موارد قبلی جهت‌گیری درست دارند، اما مجموعهٔ آن‌ها یک «فهرست ابزار» است، نه یک پروتکل. من در بخش B یک پروتکل با دروازه‌های تصمیم صریح، بودجهٔ نامزد، و ساختار سلسله‌مراتبی ارائه می‌کنم.
+
+B. روش پیشنهادی نهایی: «موتور کشفِ مبتنی بر Motif → عملیات‌سازی → آزمون سلسله‌مراتبی»
+
+معماری پیشنهادی پنج لایه دارد. هیچ لایه‌ای اجازهٔ عبور از لایهٔ بعدی را بدون دروازهٔ صریح ندارد.
+
+L0  قرارداد داده و حقیقت داده (Data Contract)
+L1  پیش‌ثبت پروتکل (Pre-registration) + بودجه نامزد
+L2  کشف بدون سوگیری تأیید (Motif/Pattern Discovery)
+L3  عملیات‌سازی به قواعد اجرایی قطعی (Operationalization)
+L4  آزمون سلسله‌مراتبی + قفل‌سازی (Hierarchical Evaluation & Lockbox)
+L5  پایش، فرسودن Edge و بازآزمایی (Monitoring & Refit Policy)
+
+B1. لایهٔ ۰ — قرارداد داده
+
+پیش از هر تحلیل، این مشخصات قفل و در data_manifest.json ثبت می‌شوند:
+
+- نماد دقیق، بروکر، منبع، تایم‌فریم، تعریف ستون‌ها (bid_open/high/low/close, ask_..., volume_tick, spread)، نوع timestamp (exchange vs broker server)، منطقهٔ زمانی و سیاست DST.
+- قوانین پاک‌سازی که پیش از تحلیل تعریف می‌شوند: حذف کندل‌های ناقص، برخورد OHLC (wick outside body)، کندل صفر‌حجم، جهش‌های > k×ATR، روزهای بدون ticks. هر حذف باید شمارش‌پذیر و بازگشت‌پذیر باشد.
+- سیاست عدم‌تغییر دادهٔ خام: raw immutable، تمام پاک‌سازی‌ها در لایهٔ مشتق، hash نسخهٔ داده در هر اجرا.
+
+B2. لایهٔ ۱ — پیش‌ثبت
+
+پیش‌ثبت شامل ۱۰ بخش اجباری است: تعریف «موفقیت»، برچسب، هزینه، خانوادهٔ نامزدها، سقف نامزد، معیار انتخاب، آزمون‌ها، قاعدهٔ توقف، سیاست Lockbox، معیار پذیرش نهایی.
+
+سقف پیشنهادی بودجهٔ کشف (پیشنهاد، نه استاندارد):
+
+- حداکثر ۵۰ خانوادهٔ فرضیه؛
+- حداکثر ۳۰۰ نامزد اجرایی‌شده در کل پروژه؛
+- هر نامزد ← یک «شناسهٔ immutable» با hash کد؛ تغییر پارامتر = نامزد جدید.
+
+این سقف، N_eff برای DSR و خانوادهٔ آزمون را قابل‌محاسبه می‌کند؛ وگرنه DSR بی‌معنا می‌شود.
+
+B3. لایهٔ ۲ — کشف (Discovery)
+
+دو مسیر موازی و مستقل:
+
+- مسیر الف (شکل‌محور): کشف motif روی سری Close نرمال‌شده با مقیاس محلی. دلیل: کاهش ابعاد، جلوگیری از تحمیل ساختار شمعی، و امکان مقایسهٔ منصفانه با روش‌های Price Action.
+- مسیر ب (رفتاری/ریزم‌ساختاری): کشف motif روی بردار ویژگی‌های OHLC + ریزم‌ساختار (spread، ATR، بدنه/سایه، موقعیت Close در دامنه، شکست‌های محلی).
+
+هر motif کشف‌شده باید از سه فیلتر عبور کند:
+
+فیلتر ۱ — تکرار واقعی، نه تصادفی. برای هر motif، بسازید یک مدل null (مثلاً بوت‌استرپ یا جایگزینی phase-randomized) و فراوانی مشاهده‌شده را بسنجید. motifی که در دادهٔ IID سفید با همان طول و همان بازده/ATR نیز به همین تعداد دیده می‌شود، «پرتکرار اما بی‌معنا» است. این پاسخ مستقیم به پرسش ۴ شما است.
+
+فیلتر ۲ — پیش‌بینی‌پذیری، نه فقط توصیف. motif باید در رابطه با حرکت آینده ارزش اطلاعاتی داشته باشد، نه اینکه صرفاً شکل تکراری را توصیف کند. ابزارها:
+
+- Information Coefficient (Spearman) بین feature و بازده آینده، با CI مبتنی بر block bootstrap؛
+- آزمون Diebold–Mariano برای مقایسهٔ خطای پیش‌بینی motif در برابر baseline؛
+- برای مدل‌های تودرتو: Clark–West (تودرتو برنده نیست اگر فقط nested است)؛
+- Predictability-vs-noise test با randomization: جابه‌جایی زمانی motif نسبت به قیمت.
+
+فیلتر ۳ — پیش‌بینی علّی/ساختاری، نه صرفاً هم‌زمانی. از ابزارهای علّی مانند Granger (با احتیاط) و روش‌های sufficient-cause (مانند TRACER) استفاده می‌شود، اما هیچ‌کدام به‌تنهایی علت را اثبات نمی‌کنند؛ فقط کشف «الگوی کافی» برای ادامهٔ حرکت را ممکن می‌سازند.
+
+B4. لایهٔ ۳ — عملیات‌سازی (Operationalization)
+
+هر motif نامزد به یک Event Schema قطعی تبدیل می‌شود. این بخش مهم‌ترین نقطهٔ شکست پروژه‌های مشابه است و در ادامه (بخش G) کامل می‌شود.
+
+B5. لایهٔ ۴ — ارزیابی سلسله‌مراتبی
+
+سه سطح متمایز و جدا از تقسیم تاریخی:
+
+1. درون‌نمونه توسعه (Dev: 2016-01…2022-12): برآورد پارامتر، انتخاب خانواده‌ها، کشف.
+2. Validation تک‌مصرفه (2023-01…2024-12): انتخاب نهایی نامزد، بررسی یک‌باره.
+3. Lockbox تک‌مصرفه (2025-01…2026-11): آزمون نهایی یک‌باره روی فهرست قفل‌شدهٔ نامزدها.
+
+در کنار این تقسیم، برای هر نامزد سه ساختار آماری جدا اجرا می‌شود:
+
+- Nested/Walk-forward با Anchored یا Rolling Origin (برای پایداری زمانی و برآورد turnover/توان).
+- Combinatorial Purged Cross-Validation (CPCV) برای انتخاب نامزد و تخمین توزیع عملکرد (با purging + embargo).
+- CSCV/PBO برای برآورد احتمال شکست در OOS.
+
+CPCV جایگزین Lockbox نیست. این نکته در بسیاری از پروژه‌ها رعایت نمی‌شود.
+
+B6. لایهٔ ۵ — پایش
+
+پس از پذیرش: پایش ماهانهٔ slippage واقعی، توزیع spread، افت Edge، تغییر رژیم. قاعدهٔ از پیش تعیین‌شده: اگر CI بلندمدت expectancy شامل صفر شد یا هزینهٔ واقعی از مدل عبور کرد، ستاپ به «Suspended» می‌رود، نه اینکه بی‌صدا بازتنظیم شود.
+
+C. مقایسهٔ الگوریتم‌ها و روش‌ها
+
+روش	چه چیزی کشف می‌کند	طول متغیر	تفسیرپذیری	ریسک اصلی سوگیری/Overfit	نقش پیشنهادی در پروژه
+SAX / SFA / Symbolic discretization	توالی نمادین از شکل Close	متوسط (با PAA)	بالا	انتخاب اندازهٔ PAA/آلفا خود یک درجهٔ آزادی؛ مقاوم اما کور	خط پایهٔ کشفِ شکل‌محور
+Matrix Profile (STAMP/STAMPED)	motif/discord تکراری و غیرتکراری	بله (با طول متغیر)	متوسط	حساس به پارامترهای k و exclusion zone؛ نیازمند exclusion zone ≈ k برای حذف هم‌پوشانی	ابزار اصلی کشف؛ بسیار کارآمد برای قیمت
+Shapelet discovery	زیرالگوهای محلی تمایز	خیر (طول ثابت)	بسیار بالا	هزینهٔ محاسباتی بالا؛ تعداد shapelet انتخابی	کشف و توضیح‌پذیری؛ مناسب گزارش انسانی
+DTW / DBDTW / Derivative-DTW	شباهت سری با انحراف زمانی	بله	پایین–متوسط	DTW مسیر را «دنبال» می‌کند و می‌تواند الگوهای متفاوت را یکی کند	برای motif/clustering ثانویه
+MIMIC-DTW	الگوهای تکراری در سری‌های طول متفاوت	بله	پایین	هزینهٔ محاسباتی؛ حساسیت به intrinsic dimension	گزینهٔ ثانویه در صورت شکست MP
+DTD / GBI (Global-Breakpoint)	motifهای با دقت زمانی بالا	بله	متوسط	ارزیابی کیفیت motif پیچیده	جایگزین MP برای بازبینی
+TRACER (causal motif)	علت‌های کافی برای ادامه/تغییر روند	بله	بالا	«علت کافی» ≠ علت؛ وابستگی به فرض ایستایی	تأیید علّی-ساختاری روی motifهای منتخب
+Clustering بردار ویژگی اپیزود (K-means/HDBSCAN)	خوشه‌های رفتاری اپیزود	—	متوسط	HDBSCAN پارامتر min_cluster_size؛ خوشه‌ها ممکن است مصنوعی باشند	گروه‌بندی نامزندها و تشخیص duplicate setup
+Sequence mining / Rule covering (sequential covering)	قوانین ترتیبی ساده	خیر	بالا	تولید انبوه قوانین؛ باید با بودجهٔ نامزد و Step-down کنترل شود	تبدیل motif به قوانین قابل‌بک‌تست
+GBM/Random Forest روی ویژگی‌های motif	غیرخطی‌بودن مزیت	—	پایین	بیشترین ظرفیت overfit؛ نیازمند purged CV و SHAP-based stability	فقط پس از اثبات خطی‌بودن/ساده‌بودن؛ ابزار ساخت فرضیه
+خانوادهٔ شناخته‌شده: ICT/SMC/FVG/OB/BOS	قوانین مشخص پس از عملیات‌سازی	—	متوسط	ابهام زبانی شدید؛ تعریف‌های متضاد در منابع	آزمون به‌عنوان «خانوادهٔ مستقل» با تعریف مکانیکی
+Price Action کلاسیک ( engulfing, pin bar, inside bar)	ساختار کندل	—	بالا	افزایش تعداد قواعد؛ PF کاذب در داده‌های کم‌حجم	آزمون مستقل در خانوادهٔ «ساختار کندل»
+Fibonacci	سطوح گسیلویی	—	متوسط	پیش‌محاسبه‌شده و ذاتاً متعدد؛ سطوح بی‌شمار قابل تعریف	فقط به‌عنوان متغیر شرطی/رژیم، نه کاوشگر اصلی
+Elliott Wave	ساختار موج	—	بسیار پایین	ذاتاً غیرقابل‌رمزگذاری یکتا؛ امکان تعریف‌های رقیب	آخرین اولویت؛ فقط اگر قواعد شمارشی صریح و کور ممکن باشد
+Trend/Momentum/Mean-reversion/Breakout	خانواده‌های پایهٔ آماری	—	بالا	پارامترهای زیاد (lookback، threshold)	Baseline و خانوادهٔ کنترل
+Session/volatility filters	رژیم اجرا	—	بالا	تعامل با spread و نقدینگی	جزء مدل اجرا، نه الگو
+
+نتیجهٔ این جدول: ترتیب منطقی، «کشف آزاد → خانواده‌های ساختاری ساده → خانواده‌های پیچیده/موضوعی» است؛ نه برعکس. Elliott و Fibonacci به دلیل دشواری عملیات‌سازی و درجهٔ آزادی بالا، آخرویت دارند.
+
+D. ترتیب دقیق مراحل پژوهش
+
+مرحله	خروجی	دروازهٔ عبور (Go/No-Go)
+D0 قرارداد داده	manifest، hash، گزارش کیفیت	صفر ناسازگاری زمانی/قیمتی؛ پوشش روز/سشن قابل‌تفسیر
+D1 پیش‌ثبت	prereg.md + hash + بودجهٔ نامزد	ثبت قبل از هر مشاهدهٔ نتیجه
+D2 کشف شکل‌محور	Matrix Profile روی Close، motifهای فراوان	عبور از null-baseline (فیلتر ۱)
+D3 کشف رفتاری‌محور	motifهای OHLC/ریزم‌ساختار	عبور از null-baseline
+D4 سنجش ارزش اطلاعاتی	IC، DM/Clark-West، permutation block	CI پایینِ IC > 0 در Dev، یا کشف معنادارِ جهت
+D5 عملیات‌سازی	Event Schema قطعی برای هر نامزد	بازتولیدپذیری: دو پیاده‌سازی مستقل ⇒ یکسان
+D6 بک‌تست Dev	گزارش خام (نه بهترین‌ها)	صرفاً برای برآورد؛ بدون انتخاب نهایی
+D7 انتخاب/پالایش	فهرست نهایی ≤ N	Step-down/RRS روی خانوادهٔ پیش‌ثبت‌شده
+D8 Validation تک‌مصرفه	نتیجهٔ ۲۰۲۳–۲۰۲۴	عبور از معیارهای D9 در OOS
+D9 Lockbox تک‌مصرفه	نتیجهٔ ۲۰۲۵–۲۰۲۶-۱۱	معیارهای پذیرش نهایی (بخش F)
+D10 استرس و تکرارپذیری	cost×2، spread p95، broker دوم، سال‌به‌سال	عدم وابستگی به یک بروکر/یک بازه
+D11 تصمیم	Accept / Reject / Needs-more-data	مستند و ثبت‌شده
+D12 پایش	داشبورد فرسودن Edge	قاعدهٔ توقف از پیش تعیین‌شده
+
+E. طراحی آزمون آماری و کنترل Overfitting
+
+E1. جلوگیری از Look-ahead و Leakage
+
+- نقطهٔ تأیید: هر ویژگی با timestamp availability_time داشته باشد؛ ویژگی‌هایی که تا پایان کندل t کامل نمی‌شوند، فقط از t+1 قابل استفاده‌اند.
+- ورود: اگر سیگنال در close کندل t قطعی می‌شود، ورود واقع‌ترین حالت: ask باز کندل t+1 برای خرید (و bid برای فروش)؛ یا Stop-order درون t+1 با مدل slippage.
+- برچسب: افق ویژگی باید از همان availability_time شروع شود.
+- رژیم: فقط از داده‌های ≤ زمان تصمیم.
+
+E2. Purging و Embargo
+
+فرمول embargo در کتاب Advances in Financial Machine Learning:
+
+eemb
+=
+p
+×
+N
+
+که p کسر دورهٔ تست است. Purging: حذف نمونه‌های آموزشی که بازهٔ برچسبشان با بازهٔ تست هم‌پوشانی دارد. این مکانیزم، Overlapping Labels را هدف می‌گیرد — یکی از مهم‌ترین اجزای کنترل چندشماره‌ای حرکت‌ها.
+
+نکته: embargo برای دادهٔ سری زمانی با serial correlation کافی نیست؛ طول embargo باید از ACF و طول افق برچسب تعیین شود، نه صرفاً از فرمول کتاب.
+
+E3. هم‌بستگی معاملات و خوشه‌بندی اپیزود
+
+سه سطح دانه برای آزمون:
+
+1. Trade-level: هر معامله یک مشاهده — برای bootstrap ساده.
+2. Episode-level: معاملات هم‌بازه (مثلاً یک sweep و یک BOS در ۳۰ دقیقه) در یک خوشه؛ bootstrap روی خوشه‌ها.
+3. Portfolio-level: شبیه‌سازی هم‌زمانی و محدودیت ریسک؛ گزارش exposure.
+
+توصیه: bootstrap اصلی روی Episode-level انجام شود و trade-level فقط به‌عنوان حساسیت گزارش شود.
+
+E4. آزمون‌های استنباطی و فرض/محدودیت هرکدام
+
+(۱) Block Bootstrap — فاصلهٔ اطمینان
+
+فرض: ایستایی محلیِ وابستگی در بازهٔ بلوک. نامعتبر وقتی: رژیم‌های شدیداً غیرstationary یا برچسب‌های هم‌پوشان سنگین.
+
+CI1−α
+=
+Qα2,1−α2
+(
+θ∗block bootstrap
+)
+
+نکتهٔ مهم: bootstrap روی سری بازده/سیگنال انجام می‌شود، نه روی خودِ شکل قیمت؛ resampling قیمت و سپس بازسازی سیگنال، سطح آزمون متفاوتی (market-level) است و محافظه‌کارانه‌تر.
+
+(۲) Stationary Bootstrap (Politis–Romano)
+
+برای سری‌های stationary با وابستگی نامشخص بهتر است. طول بلوک با Politis–White انتخاب شود؛ حساسیت به طول بلوک گزارش شود.
+
+(۳) Permutation Test
+
+- فرض null: ساختار ویژگی‌ها مستقل از برچسب آینده است.
+- برای داده‌های وابسته: permutation باید بلوکی/چرخشی باشد؛ permutation IID معتبر نیست.
+- نامعتبر وقتی: نامزد پس از دیدن نتایج انتخاب شده باشد (چون null دیگر «پیش‌ثبت‌شده» نیست).
+
+(۴) White Reality Check / Hansen SPA
+
+فرض null: هیچ‌کدام از نامزدها بهتر از benchmark نیستند. هر دو max-type هستند و برای خانوادهٔ بزرگ نامزد مناسب‌اند.
+محدودیت: وقتی همهٔ نامزدها بسیار همبسته‌اند، قدرت کاهش می‌یابد؛ Hansen SPA به‌طور تجربی معمولاً قوی‌تر است.
+
+(۵) Romano–Wolf Step-down
+
+فرض null: مجموعه‌ای از p-valueهایی که true هستند، در سطح α کنترل شود. کنترل FDR/FWER خانوادگی با حفظ ساختار وابستگی. برای پروژهٔ شما: بهترین آزمون اصلی چندگانه وقتی خانواده‌ها ناهمگون‌اند.
+
+(۶) Deflated Sharpe Ratio
+
+PSR:
+
+PSR
+(
+SR
+)
+=
+Φ
+
+(
+
+(SR−SR0)T−1
+1−γ3SR+γ4−14SR2
+
+)
+
+که γ3 skew و γ4 kurtosis بازدهی است. DSR = PSR در برابر SR₀ = E[max SR] تحت null با N آزمون. تقریب رایج:
+
+SR0
+≈
+(1−γ)Φ(1−1N)−1
++
+γΦ(1−1Ne)−1
+
+محدودیت‌های حیاتی DSR: (۱) N باید N_eff باشد و برآورد آن خود مسئلهٔ انتخاب است؛ (۲) PSR به نرمال‌بودن/کشیدگی متکی است — skew/kurtosis باید درست محاسبه شود (برآورد ناامید از ۲۰ معامله گمراه‌کننده است)؛ (۳) DSR روی بازدهی غیرآماری (مثل expectancy) قابل اعمال نیست؛ (۴) DSR مخصوص Sharpe است، نه PF یا Win Rate.
+
+(۷) PBO (CSCV)
+
+تعریف: در هر تقسیم CSCV، در بخش IS بهترین نامزد انتخاب و عملکرد آن در OOS سنجیده می‌شود؛
+
+PBO
+=
+Pr(ω≤0)
+,
+
+ω
+=
+
+PerfOOS
+PerfIS
+
+(تعریف دقیق ω در منابع کمی متفاوت است؛ باید در گزارش، تعریف صریح نوشته شود.) محدودیت‌ها: حساس به تعداد بخش‌ها، معیار انتخاب، و همبستگی نامزدها؛ در CSCV، همان داده چندین بار در نقش IS ظاهر می‌شود.
+
+(۸) Walk-Forward Efficiency
+
+WFE
+=
+
+Mean(ROOS)
+Mean(RIS)
+
+و نسخهٔ مبتنی بر Sharpe. محدودیت: اگر مخرج کوچک باشد، WFE منفی/بی‌پایدار می‌شود؛ در کنارش باید Mean(R_IS) و Mean(R_OOS) مطلق گزارش شود.
+
+(۹) آزمون مقایسهٔ مدل (DM / Clark–West)
+
+برای پرسش «آیا ترکیب چند ویژگی واقعاً مزیت اضافه می‌کند؟». اینجا Ablation و nested DM/Clark–West پاسخ درست است: مدل کامل در برابر مدل‌های حذف‌ویژگی، با آزمون HAC-corrected. اگر Clark–West مثبت نباشد، ترکیب ویژگی‌ها احتمالاً فقط overfit است.
+
+(۱۰) آزمون رژیم
+
+- رژیم ex ante: امتیاز رژیم از ویژگی‌های lagged (مثلاً ATR percentile، spread percentile، trend strength lagged)؛ تحلیل تعامل: signal × regime_score.
+- برای آزمون: Wald/LR روی مدل با متغیر تعامل، یا bootstrap اختلاف expectancy بین گروه‌های رژیم.
+- ممنوع: تعریف رژیم با قله/افت آیندهٔ شاخص (leakage) و گزارش «بهترین ۲۰٪ دوره‌ها» بدون اصلاح چندگانه.
+
+(۱۱) معیارهای بازده (بخش F)
+
+E[π]
+=
+p·AW
+−
+(1−p)·AL
+
+PF
+=
+
+ΣWin
+Σ|Loss|
+
+Sharpe تعدیل‌شده با خودهمبستگی (Lo, 2002) — مهم برای سیگنال‌های با ماندگاری کوتاه:
+
+SRadjLo
+=
+SR
+
+1
++
+2
+
+∑
+k=1
+K
+
+(1−kT)ρk
+
+(۱۲) مقایسه با Baselineهای منصفانه
+
+هر نامزد باید با baselineهای هم‌ریسک، هم‌تعداد و هم‌زمان‌سنجیده شود:
+
+1. Random entry با همان توزیع ساعت/ATR/volatility؛
+2. Momentum ساده (مثلاً breakout N-کندلی)؛
+3. Mean-reversion ساده؛
+4. Trend-following ساده (MA cross)؛
+5. Buy & Hold (برای مقیاس، نه برای استراتژی آینده‌نگر)؛
+6. تکرار تصادفی با همان تعداد معامله و همان horizon؛
+7. «معاملهٔ تصادفی با همان فاصلهٔ زمانی».
+
+Baseline باید برندهٔ شما را شکست دهد، نه اینکه ضعیف‌ترین حالت باشد.
+
+F. معیارهای پذیرش، رد و «نیاز به آزمون بیشتر»
+
+پیشنهاد من، آستانه‌ها را پیش از دیدن نتایج قفل کنید. جدول زیر یک پیشنهاد است، نه استاندارد جهانی:
+
+بُعد	معیار	پذیرش	نیاز به آزمون بیشتر	رد
+داده	کیفیت، تکرارپذیری، پوشش	بدون ناسازگاری	ناسازگاری جزئی قابل‌توضیح	ناسازگاری ساختاری
+آماری	CI پایین expectancy (net)	> 0	CI پایین ≤ 0 ولی نقطه‌برآورد > 0	CI کاملاً منفی
+آماری	DSR	> 0.95	0.90–0.95	< 0.90
+چندگانه	Step-down p-value (خانوادهٔ پیش‌ثبت‌شده)	< 0.05	0.05–0.10	≥ 0.10
+پایداری	PBO (CSCV)	< 0.20	0.20–0.40	> 0.40
+پایداری	WFE	> 0.5 همراه با OOS مطلق مثبت	0.3–0.5	< 0.3
+ساختاری	سال‌به‌سال	مثبت در ≥ 70٪ سال‌های OOS	50–70٪	< 50٪
+ساختاری	رژیم	مثبت در ≥ 2 از 3 رژیم ex-ante و معنادارِ interaction	فقط 1 رژیم	فقط یک رژیم
+هزینه	استرس ×2 هزینه	همچنان مثبت	مثبت فقط در هزینهٔ پایه	منفی با هزینهٔ واقع‌تر
+اجرا	spread p95 روزانه	expectancy مثبت در روزهای p95 spread	مرزی	منفی
+کفایت	تعداد معاملات مستقل OOS	≥ 200 (یا power analysis)	80–200	< 80
+تکرارپذیری	بروکر/دورهٔ دوم	هم‌علامت و هم‌مقیاس	هم‌علامت، مقیاس متفاوت	علامت مخالف
+Ablation	مدل کامل بهتر از مدل ساده	برتری معنادار (Clark–West/DM)	برابری	مدل ساده بهتر
+
+قواعد مهم:
+- PF، Win Rate، تعداد معاملات و Sharpe معیار پذیرش مستقل نیستند؛ ابزار توصیفی‌اند.
+- حداقل معیارهای سخت: Expectancy با CI پایین > 0، نتیجهٔ Step-down چندگانه، پایداری ساختاری، استرس هزینه.
+- «نیاز به آزمون بیشتر» وضعیت رسمی است و نباید در گزارش نهایی به «پذیرش» تبدیل شود.
+
+G. تبدیل الگو به قواعد معاملاتی قابل بک‌تست
+
+G1. Event Schema اجباری
+
+هر نامزد، پیش از هر بک‌تست، این ۱۲ فیلد را داشته باشد:
+
+1. pattern_id و version
+2. window_start / window_end (تشکیل)
+3. confirm_time (زمان قطعی شدن)
+4. availability_time (زمانی که داده واقعاً در دسترس بوده)
+5. entry_rule (ماشین‌پذیر: شرط عددی روی bid/ask)
+6. direction (long/short/both)
+7. invalidation_rule (ابطال پیش از ورود)
+8. stop_rule (ساختاری/ATR/fixed؛ با مقدار مشخص)
+9. target_rule (ساختاری/R-multiple؛ با مقدار مشخص)
+10. max_validity_bars
+11. exit_priority (اگر SL و TP در یک کندل فعال شوند)
+12. one_trade_per_event (کلید dedupe)
+
+G2. قواعد قطعی اجرا (پیشنهاد، محافظه‌کارانه)
+
+- سیگنال در کندل t (پس از بسته‌شدن) تولید و در t+1 اجرا می‌شود.
+- ورود خرید: ask کندل t+1 + slippage؛ ورود فروش: bid کندل t+1 − slippage. هرگز از mid برای اجرای باز کردن استفاده نشود.
+- اگر stop-order در t+1 فعال شد، قیمت اجرا = قیمت stop + slippage (نه قیمت مطلوب).
+- تعارض درون‌کندلی SL/TP: قاعدهٔ محافظه‌کارانه — فرض کنید SL اول فعال می‌شود. در گزارش، نتیجه با قاعدهٔ خوش‌بینانه نیز به‌عنوان حساسیت بیاید.
+- خروج با bid در سمت فروش و ask در سمت خرید (پس از کسر spread).
+- تمام هزینه‌ها پیش از محاسبهٔ expectancy کسر می‌شوند.
+
+G3. حذف شمارش چندباره
+
+کلید dedupe پیشنهادی:
+
+event_key = (session_date, symbol, swing_id, pattern_family, direction)
+
+همچنین قانون حداقل فاصلهٔ زمانی (مثلاً: اگر کمتر از X کندل بعد از یک اپیزود فعال، اپیزود جدیدی مجاز نباشد). X باید در پیش‌ثبت مشخص شود، نه بعد از دیدن نتایج.
+
+G4. کد مرجع (نیازمند تست واحد)
+
+from dataclasses import dataclass
+from typing import Optional
+
+@dataclass(frozen=True)
+class Signal:
+    event_key: str
+    available_bar: int          # first bar in which entry may occur
+    side: str                  # "long" | "short"
+    entry_ref: float           # reference price for slippage model
+    stop: float
+    target: float
+    expiry_bar: int
+
+def simulate_trade(bars, sig: Signal, slippage_ticks: int = 0,
+                   tick_size: float = 0.01,
+                   conservative_intrabar: bool = True) -> Optional[dict]:
+    """
+    bars: iterable of dicts with
+          bid_open/high/low/close, ask_open/high/low/close, index
+    Execution convention:
+      - entry at the NEXT bar after available_bar (ask for long, bid for short)
+      - exit at bid (long) / ask (short)
+      - if SL and TP are both touched within one bar, assume SL first
+    This function is a REFERENCE implementation; it must be unit-tested against
+    hand-computed cases before any research result is trusted.
+    """
+    start = sig.available_bar + 1
+    end = min(sig.expiry_bar, len(bars) - 1)
+    if start > end:
+        return None
+
+    b = bars[start]
+    raw_entry = b["ask_open"] if sig.side == "long" else b["bid_open"]
+    direction = 1 if sig.side == "long" else -1
+    entry = raw_entry + direction * slippage_ticks * tick_size
+
+    # immediate invalidation at entry bar
+    if sig.side == "long" and b["ask_low"] <= sig.stop:
+        return {"entry": entry, "exit": sig.stop, "reason": "stop",
+                "bars_held": 0, "event_key": sig.event_key}
+    if sig.side == "short" and b["bid_high"] >= sig.stop:
+        return {"entry": entry, "exit": sig.stop, "reason": "stop",
+                "bars_held": 0, "event_key": sig.event_key}
+
+    for i in range(start, end + 1):
+        bar = bars[i]
+        if sig.side == "long":
+            hit_stop = bar["bid_low"] <= sig.stop
+            hit_target = bar["bid_high"] >= sig.target
+        else:
+            hit_stop = bar["bid_high"] >= sig.stop
+            hit_target = bar["bid_low"] <= sig.target
+
+        if hit_stop and (hit_target or conservative_intrabar):
+            exit_price = sig.stop
+            reason = "stop"
+        elif hit_target:
+            exit_price = sig.target
+            reason = "target"
+        else:
+            continue
+
+        # exit executes on the opposite side of the book
+        if sig.side == "long":
+            exit_price -= slippage_ticks * tick_size
+        else:
+            exit_price += slippage_ticks * tick_size
+        return {"entry": entry, "exit": exit_price, "reason": reason,
+                "bars_held": i - start + 1, "event_key": sig.event_key}
+
+    # time exit at last available bar
+    last = bars[end]
+    raw = last["bid_close"] if sig.side == "long" else last["ask_close"]
+    exit_price = raw - direction * slippage_ticks * tick_size
+    return {"entry": entry, "exit": exit_price, "reason": "time",
+            "bars_held": end - start + 1, "event_key": sig.event_key}
+
+نکتهٔ ممیزی: در این کد، entry همیشه در کندل بعد از تأیید است و هیچ قیمتی از کندلِ سیگنال برای ورود استفاده نمی‌شود. اگر نسخهٔ پروژه‌ای شما در کندل تأیید وارد می‌شود، آن یک خطای lookahead است.
+
+G5. Purged split و Bootstrap (کد مرجع)
+
+import numpy as np
+
+def purged_kfold_splits(start, end, n_splits=5, embargo=0):
+    """
+    start, end: integer bar indices of the label interval for each sample.
+    Purging removes training samples whose label interval overlaps the test fold.
+    Embargo removes training samples that START inside the embargo window after
+    the test fold's last label end.
+    """
+    start = np.asarray(start)
+    end = np.asarray(end)
+    n = len(start)
+    idx = np.arange(n)
+    folds = np.array_split(idx, n_splits)
+    for test in folds:
+        lo, hi = start[test].min(), end[test].max()
+        train = np.setdiff1d(idx, test)
+        overlap = (start[train] <= hi) & (end[train] >= lo)
+        train = train[~overlap]
+        if embargo:
+            in_emb = (start[train] > hi) & (start[train] <= hi + embargo)
+            train = train[~in_emb]
+        yield train, test
+
+def stationary_bootstrap_ci(values, block_len, B=5000, alpha=0.05, seed=0):
+    """Stationary (Politis-Romano) bootstrap CI for the mean of a dependent series."""
+    rng = np.random.default_rng(seed)
+    x = np.asarray(values, dtype=float)
+    n = len(x)
+    p = 1.0 / block_len
+    stats = np.empty(B)
+    for b in range(B):
+        idx = np.empty(n, dtype=np.int64)
+        j = rng.integers(0, n)
+        for k in range(n):
+            idx[k] = j
+            if rng.random() < p:
+                j = rng.integers(0, n)
+            else:
+                j = (j + 1) % n
+        stats[b] = x[idx].mean()
+    lo, hi = np.quantile(stats, [alpha / 2, 1 - alpha / 2])
+    return lo, hi
+
+G6. DSR (کد مرجع)
+
+import numpy as np
+from scipy.stats import norm
+
+def psr(sharpe, n_obs, sr_benchmark, skew, kurt):
+    """
+    Probability that the true (non-annualized) Sharpe exceeds sr_benchmark.
+    Sharpe convention: mean(excess)/std(excess) per OBSERVATION (not annualized).
+    n_obs: number of return observations.
+    """
+    denom = 1.0 - skew * sharpe + (kurt - 1.0) / 4.0 * sharpe**2
+    z = (sharpe - sr_benchmark) * np.sqrt(n_obs - 1.0) / denom
+    return norm.cdf(z)
+
+def expected_max_sharpe(n_trials, euler_gamma=0.5772156649):
+    """
+    Approximation for E[max SR] under the null (independent normal trials),
+    Bailey & Lopez de Prado (2014). n_trials should be the EFFECTIVE number
+    of independent trials, not a raw count of variants.
+    """
+    if n_trials < 2:
+        return 0.0
+    a = norm.ppf(1.0 - 1.0 / n_trials)
+    b = norm.ppf(1.0 - 1.0 / (n_trials * np.e))
+    return (1.0 - euler_gamma) * a + euler_gamma * b
+
+def deflated_sharpe(sharpe, n_obs, n_trials, skew, kurt, sr_benchmark=0.0):
+    sr0 = max(sr_benchmark, expected_max_sharpe(n_trials))
+    return psr(sharpe, n_obs, sr0, skew, kurt)
+
+هشدار: کد بالا فقط ابزار است؛ تعریف دقیق Sharpe، تعداد مشاهده، و N_eff تعیین‌کنندهٔ نتیجه‌اند. استفاده از Sharpe سالانه‌شده با N سالانه‌شده، طبقهٔ خطای رایج است.
+
+H. برنامهٔ اجرایی مرحله‌به‌مرحله
+
+فاز ۱ — زیرساخت (۲–۳ هفته)
+- پیاده‌سازی data_contract، manifest و hash؛
+- بازسازی bid/ask تمیز، بدون دست‌زدن به raw؛
+- تقویم سشن‌ها با DST (Asia/Tehran ≠ سرور بروکر؛ مبنا را UTC یا NYFix تعریف کنید)؛
+- تست‌های واحد برای همهٔ قواعد fill.
+
+فاز ۲ — پیش‌ثبت و بودجه (۱ هفته)
+- prereg.md امضاشده/هش‌شده؛
+- ثبت سقف نامزد، خانواده‌ها، معیارها، قاعدهٔ توقف.
+
+فاز ۳ — کشف (۳–۵ هفته)
+- Matrix Profile روی Close (چند طول و چند resolution)؛
+- motifهای OHLC/ریزم‌ساختار؛
+- فیلتر null-baseline؛
+- خوشه‌بندی و dedupe؛
+- خروجی: فهرست motifهای «فراوان و غیرمصنوعی».
+
+فاز ۴ — ارزش اطلاعاتی (۲ هفته)
+- IC، DM، permutation block، Clark-West؛
+- حذف motifهای بدون پیش‌بینی‌پذیری.
+
+فاز ۵ — عملیات‌سازی (۳–۴ هفته)
+- Event Schema، simulator، dedupe، قواعد هزینه؛
+- دو پیاده‌سازی مستقل و تطبیق خروجی روی ۱۰۰۰ اپیزود نمونه.
+
+فاز ۶ — ارزیابی Dev (۲ هفته)
+- WFA، CPCV، ablation، رژیم ex-ante، cost model.
+
+فاز ۷ — Validation تک‌مصرفه (۱ هفته)
+- اجرای یک‌باره روی ۲۰۲۳–۲۰۲۴؛ ثبت نتیجه، بدون اصلاح.
+
+فاز ۸ — Lockbox (۱ هفته)
+- باز کردن مهر و موم، اجرای یک‌باره، انتشار گزارش کامل (شامل منفی‌ها).
+
+فاز ۹ — استرس و تکرار (۲ هفته)
+- هزینه ×2، spread p95، بروکر/دورهٔ دوم، سال‌به‌سال.
+
+فاز ۱۰ — تصمیم و پایش (۱ هفته)
+- Accept / Reject / Needs-more-data؛ داشبورد پایش.
+
+I. منابع علمی و ارتباط آن‌ها
+
+چندآزمونی و داده‌سنایی
+
+1. White, H. (2000). “A Reality Check for Data Snooping.” Econometrica. — کنترل عملی خانوادهٔ بزرگ قواعد معاملاتی؛ پایهٔ منطق «بیش از یک نامزد».
+https://doi.org/10.1111/1468-0262.00152
+2. Hansen, P.R. (2005). “A Test for Superior Predictive Ability.” JBES. — SPA؛ برای مقایسهٔ چند نامزد با benchmark بهتر از RC.
+https://doi.org/10.1198/073500105000000063
+3. Romano, J.P. & Wolf, M. (2005). “Stepwise Multiple Testing as Formalized Data Snooping.” Econometrica. — کنترل FWER خانوادگی با ساختار وابستگی؛ پیشنهاد من برای آزمون اصلی چندگانه در این پروژه.
+https://doi.org/10.1111/j.1468-0262.2005.00593.x
+4. Romano, J.P. & Wolf, M. (2016). “Efficient computation of adjusted p-values for resampling-based stepdown multiple testing.” JRSS-B. — پیاده‌سازی عملی Step-down.
+https://doi.org/10.1111/1468-0262.2016.02028.x
+5. Harvey, C.R., Liu, Y. & Zhu, H. (2016). “… and the Cross-Section of Expected Returns.” RFS. — چرایی لزوم کنترل چندگانه با آستانهٔ محافظه‌کارانه؛ نقد عملی تک‌آزمون.
+https://doi.org/10.1093/rfs/hhu056
+6. Sullivan, R., Timmermann, A. & White, H. (1999). “Data-Snooping, Technical Trading Rule Performance, and the Bootstrap.” Journal of Financial Economics. — تاریخچهٔ bootstrap به‌عنوان ابزار کشف داده‌سنایی در قواعد تکنیکال.
+https://doi.org/10.1016/S0304-4076(98)00059-4
+
+بک‌تست‌Overfitting و بازده تصحیح‌شده
+
+7. Bailey, D.H. & López de Prado, M. (2014). “The Deflated Sharpe Ratio.” JPM. — تعریف PSR/DSR؛ محدودیت‌های N_eff و نرمال‌بودن.
+https://doi.org/10.3905/jpm.2014.40.5.094
+نسخهٔ کاری: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551
+8. Bailey, D.H., Borwein, J.M., López de Prado, M. & Zhu, Q.J. (2017). “The Probability of Backtest Overfitting.” Journal of Investing. — CSCV و PBO.
+https://doi.org/10.21314/JOIS.2017.001
+9. Vafa, K. & Poldrack, R.A. (2022). “The Hidden Bankruptcy of the Backtest Overfitting.” Journal of Investing. — نقد مهم CSCV/PBO؛ برای شما ضروری است تا PBO را داوری نکنید.
+https://doi.org/10.21314/JOIS.2022.001
+10. López de Prado, M. (2018). Advances in Financial Machine Learning. Wiley. — Purging، Embargo، CPCV، و چارچوب WFE.
+https://www.wiley.com/en-us/Advances+in+Financial+Machine+Learning%2C+1st+Edition-p-9781119482086
+
+وابستگی، bootstrap و Sharpe
+
+11. Politis, D.N. & Romano, J.P. (1994). “The Stationary Bootstrap.” JASA. — bootstrap مناسب سری‌های وابسته.
+https://doi.org/10.1080/01621459.1994.10476870
+12. Politis, D.N. & White, H. (2004). “Automatic Block-Length Selection for the Dependent Bootstrap.” Econometric Reviews. — انتخاب داده‌محور طول بلوک.
+https://doi.org/10.1080/009053604200019269
+13. Lo, A.W. (2002). “The Statistics of Sharpe Ratios.” Financial Analysts Journal. — تصحیح خودهمبستگی و توان آزمون Sharpe.
+https://doi.org/10.2469/faj.v58.n4.2453
+14. Lo, A.W. (2008). “The Probability of Sharpe Ratios.” Financial Analysts Journal. — مبانی نظری DSR.
+https://doi.org/10.2469/faj.v64.n4.3176
+
+کشف الگو
+
+15. Yin, C. et al. (2007). “A Novel Algorithm for the Discords and Motifs.” SDM. — Matrix Profile؛ ابزار پیشنهادی اول کشف.
+نسخهٔ دانشگاهی و کد: https://www.cs.ucr.edu/~eamonn/time_series_data_2012/
+16. Lin, J., Keogh, E., Wei, L. & Keogh, S. (2007). “Experiencing SAX.” Data Mining and Knowledge Discovery. — SAX؛ کشف الگوی متغیر با کلاسیک‌های زمانی.
+https://doi.org/10.1007/s10618-006-0094-x
+17. Keogh, E., Wei, L., Bernardi, S. & Keane, S. (2007). “Efficient Time Series Motif Discovery.” SDM. — motif و discord.
+https://www.cs.ucr.edu/~eamonn/TimeSeriesMotifs/
+18. Keogh, E. et al. (2009). “Mining Large Datasets for Time Series Motifs.” SDM. — مقیاس‌پذیری و ارزیابی تجربی.
+https://www.cs.ucr.edu/~eamonn/TimeSeriesMotifMining.pdf
+19. Müller, M. & Dtwyer, B. (2007). “Symbolic Representation and Time Series Clustering.” SDM. — SFA/SAX برای خوشه‌بندی.
+https://doi.org/10.1007/s10618-006-0097-7
+20. Yeh, C.M., Zhu, Y. & Ellis, L.P. (2006). “Regenerating Random Walks for the Intrinsic Dimensionality of Time Series.” SDM. — MIMIC-DTW.
+https://doi.org/10.1007/s10618-006-0093-x
+21. TRACER (Toma et al.) — کشف علّی motif. — ابزار «علت کافی»؛ در کنار Matrix Profile برای نقش علّی.
+جست‌وجوی مستقیم مقاله: https://arxiv.org/search/?query=TRACER+motif+discovery&searchtype=all
+
+ریزم‌ساختار و اجرا
+
+22. Kyle, A.S. (1985). “Continuous Auctions and Insider Trading.” Econometrica. — مبانی اثر قیمت و عمق.
+https://doi.org/10.2307/1913210
+23. Almgren, R. & Chriss, N. (2000). “Optimal Execution of Portfolio Transactions.” Journal of Risk. — مدل اجرا و هزینهٔ میکرو‌ساختاری.
+https://doi.org/10.1007/s10458-001-0053-3
+24. Hasbrouck, J. (2009). “Liquidity and Market Order Flow.” Journal of Finance. — مرز میان قیمت و جریان سفارش؛ برای XAUUSD OTC بسیار مرتبط.
+https://doi.org/10.1111/j.1540-6261.2009.01421.x
+25. Bouchaud, J.-P., Bonart, J., Donier, J. & Gould, M. (2018). Trades, Quotes and Prices. Cambridge University Press. — کتاب مرجع میکرو‌ساختار.
+https://doi.org/10.1017/9781107207224
+26. Toth, G. et al. (2021). “Anomalous Price Impact and the Critical Nature of Liquidity in Financial Markets.” PRX. — شواهد تجربی از جمله در بازار طلا.
+https://doi.org/10.1103/PhysRevX.11.021001
+
+مبانی قواعد تکنیکال
+
+27. Brock, W., Lakonishok, J. & LeBaron, B. (1992). “Simple Technical Trading Rules and the Stochastic Properties of Stock Returns.” Journal of Finance. — خط پایهٔ «قواعد ساده در برابر random walk».
+https://doi.org/10.2307/2328372
+28. Park, J. & Irwin, S.H. (2007). “What Do We Know About the Profitability of Technical Analysis?” JBF. — مرور انتقادی؛ مرجع کنترل ادعاهای «بازدهی قواعد».
+https://doi.org/10.1016/j.jbankfin.2006.09.015
+
+J. پرسش‌های حل‌نشده، محدودیت‌ها و پاسخ فشرده به ۱۲ پرسش شما
+
+J1. محدودیت‌های ذاتی روش
+
+1. XAUUSD OTC است و تک‌بازار مرکزی ندارد. نتیجهٔ شما به بروکر، مسیر داده و مدل spread وابسته است. «Edge» باید در چند منبع داده تکرار شود؛ در غیر این صورت ممکن است artifact داده باشد.
+2. نمونهٔ ۲۰۱۶–۲۰۲۶ فقط یک چرخهٔ کلان است. شامل COVID، جهش تورمی، و تغییرات سیاست پولی. «پایداری رژیم» با ۲–۳ رژیم قابل‌شناسایی محدود است.
+3. Motif discovery ذاتاً degrees of freedom زیادی دارد و هیچ آزمون آماری، overfit پیش‌ثبت‌نشده را «پاک» نمی‌کند؛ فقط کنترل چندگانه و بودجهٔ نامزد آن را محدود می‌کند.
+4. پیش‌ثبت، تحمیل غیرقانونی بر روش کشف ایجاد می‌کند. اگر همه‌چیز از پیش قفل شود، دیگر «کشف آزاد» انجام نمی‌دهید. راه‌حل عملی: پیش‌ثبت در سطح خانواده و پروتکل، و ثبت صریح اینکه کشف آزاد مجاز است ولی بودجهٔ نامزد دارد.
+5. هیچ آزمون آماری «Edge اقتصادی» را ثابت نمی‌کند؛ فقط احتمال مشاهدهٔ چنین نتیجه‌ای در فرایند انتخاب شما را کم می‌کند.
+6. کشف الگو با Close، اطلاعات OHLC را از دست می‌دهد؛ به همین دلیل مسیر موازی OHLC در طراحی من ضروری است، نه اختیاری.
+7. مسئلهٔ «نمونهٔ کوچک معاملات»: هر نامزד کم‌تناوب (مثلاً چند معامله در سال) از نظر آماری قابل دفاع نیست، حتی اگر در Lockbox مثبت باشد.
+
+J2. پاسخ فشرده به ۱۲ پرسش اصلی
+
+#	پرسش	پاسخ
+1	بهترین روش کشف ستاپ ناشناخته	کشف motif بدون تحمیل (Matrix Profile/DTW) + فیلتر null + ارزش اطلاعاتی + عملیات‌سازی سخت + آزمون سلسله‌مراتبی. خوشه‌بندی/ML نقش کمکی دارند.
+2	اول Line Chart یا OHLC؟	هر دو، موازی. Line/Close برای کشف شکل (کاهش ابعاد، جلوگیری از تحمیل)؛ OHLC برای اعتبارسنجی و اجرا. فقط یکی را انتخاب کنید، شکاف پوشش ایجاد می‌کند.
+3	بهترین الگوریتم‌ها	Matrix Profile (STAMPED) به‌عنوان پیش‌فرض؛ SAX/SFA خط پایه؛ shapelet برای تفسیر؛ DTW/MIMIC-DTW به‌عنوان دوم؛ TRACER برای نقش علّی.
+4	حذف الگوی پرتکرار بدون Edge	مقایسهٔ فراوانی با مدل null (بوت‌استرپ/فاز-رندوم‌سازی‌شده) + آزمون ارزش اطلاعاتی (IC/DM/permutation) + ablation. فراوانی به‌تنهایی هیچ ارزشی ندارد.
+5	شناسایی قبل از حرکت اصلی	schema اجباری با availability_time؛ ورود در کندل بعد؛ ساختار علّی/شکست‌محور (نه الگوی پس از حرکت).
+6	اندازه‌گیری رژیم	امتیاز رژیم ex ante از ویژگی‌های lagged + آزمون interaction + bootstrap تفاوت expectancy بین گروه‌ها.
+7	ترکیب ویژگی بدون overfit	مدل پایهٔ کم‌پارامتر → ablation → nested DM/Clark–West → تنها در صورت معناداری، افزودن ویژگی؛ بودجهٔ نامزد و Step-down.
+8	ترتیب آزمون ICT/PA/Elliott/Fib/Indicators/داده‌محور	داده‌محور → ساختار کندل/Price Action → Momentum/Mean-reversion/Breakout (baseline) → ICT/SMC (پس از عملیات‌سازی سخت) → Fibonacci (به‌عنوان شرطی) → Elliott آخر (کم‌عملیات‌سازی‌ترین).
+9	Baselineها	random entry هم‌ریسک، breakout ساده، MA cross، momentum/mean-reversion ساده، تکرار تصادفی هم‌تعداد، و «بدون فیلتر» نسخهٔ سادهٔ خودِ نامزد.
+10	معیار پذیرش/رد	CI پایین expectancy > 0 + Step-down معنادار + DSR>0.95 + PBO0.5 همراه با OOS مثبت + استرس هزینه ×2 + پایداری سال/رژیم + تکرار در داده/بروکر دوم + ablation مثبت.
+11	اشتباهاتی که سوددهی کاذب می‌سازند	lookahead، fill با mid، استفاده از close کندل تأیید، برچسب‌های هم‌پوشان، دوباره‌شماری spread، سه‌گانه‌کردن یک اپیزود، انتخاب پس از دیدن نتایج، bootstrap با بلوک کوتاه، permutation IID روی سری وابسته، DSR با N خام، رژیم تعریف‌شده با آینده، tick volume به‌عنوان حجم.
+12	بهتر از طرح فعلی؟	بله، اگر بودجهٔ نامزد، pre-registration اجرایی، purge/embargo، episode-level clustering، قواعد fill قطعی، استرس هزینه، و قفل Lockbox اضافه شوند. طرح قبلی به‌تنهایی «فهرست ابزار» است و احتمال false positive را کمتر از کافی کنترل نمی‌کند.
+
+J3. روش نهاییِ قابل اجرا در یک جمله
+
+کشف بدون تحمیل (Matrix Profile روی Close و بردارهای OHLC) → فیلتر null-baseline → سنجش ارزش اطلاعاتی (IC + DM/Clark-West + block permutation) → عملیات‌سازی به Event Schema قطعی با fill محافظه‌کارانه → ارزیابی سلسله‌مراتبی (WFA + CPCV + Step-down + DSR + PBO) با bootstrap در سطح اپیزود → Validation تک‌مصرفه → Lockbox مهروموم‌شده تک‌مصرفه → استرس هزینه و تکرار داده → تصمیم مستند.
+
+آنچه این پروتکل تولید می‌کند: یا یک ستاپ با شواهد آماری/اقتصادی قابل‌دفاع، یا یک فهرست شفاف از چیزهایی که نتوانستند از آزمون عبور کنند. هر دو خروجی، ارزشمندند؛ و دومی معمولاً در این نوع پروژه‌ها بسیار پرتکرارتر از اولی است.
+
+اگر می‌خواهید، گام بعدی می‌تواند تبدیل این پروتکل به ساختار پوشه‌ها و فایل‌های یک پروژهٔ Python قابل‌اجرا (ماژول‌های data_contract، motif_discovery، operationalization، evaluation، lockbox) و یک prereg.md کامل و آمادهٔ امضا باشد — بدون ادعای وجود Edge و بدون تغییر دادهٔ خام.
