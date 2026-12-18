@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Download XAUUSD M1 bid/ask history and build validated multi-timeframe Parquet files.
+
+Design rules (see docs/DATA_POLICY.md):
+  * one request per calendar month, per side, so a failure stays local to that month;
+  * a month that genuinely has no data (before the instrument's history) is reported
+    as NO_DATA and does not abort the run;
+  * transient errors are retried with exponential backoff;
+  * a 0-byte / header-only file is never accepted as data;
+  * months already present with a valid file are reused, never re-downloaded;
+  * gaps are reported instead of being filled.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import shutil
+import subprocess
+import sys
+import time
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw" / "dukascopy"
+PROCESSED = ROOT / "data" / "processed"
+REPORTS = ROOT / "reports" / "data_quality"
+LOGS = ROOT / "logs"
+TIMEFRAMES = {"M1": None, "M5": "5min", "M15": "15min", "H1": "1h",
+              "H4": "4h", "D1": "1D", "W1": "W-MON"}
+OHLC = ["open", "high", "low", "close"]
+
+MIN_VALID_BYTES = 200      # a single M1 day is ~800 B; anything smaller is not data
+STATUS_OK = "DOWNLOADED"
+STATUS_REUSED = "REUSED_EXISTING"
+STATUS_NO_DATA = "NO_DATA"
+STATUS_FAILED = "FAILED"
+
+
+def month_ranges(start: date, end: date):
+    y, m = start.year, start.month
+    while date(y, m, 1) < end:
+        first = date(y, m, 1)
+        nxt = date(y + (m == 12), 1 if m == 12 else m + 1, 1)
+        a, b = max(first, start), min(nxt, end)
+        if a < b:
+            yield a, b
+        y, m = nxt.year, nxt.month
+
+
+def setup_logging():
+    LOGS.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                        handlers=[logging.FileHandler(LOGS / "download_xauusd.log", encoding="utf-8"),
+                                  logging.StreamHandler(sys.stdout)])
+
+
+def expected_file(side: str, a: date, b: date) -> Path:
+    return RAW / side / f"xauusd-m1-{side}-{a.isoformat()}-{b.isoformat()}.csv"
+
+
+def is_valid_file(path: Path) -> bool:
+    """A file counts as data only if it is big enough and parses with an OHLC header."""
+    if not path.exists() or path.stat().st_size < MIN_VALID_BYTES:
+        return False
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
+            header = fh.readline().strip().lower().replace(" ", "")
+            has_row = bool(fh.readline().strip())
+    except OSError:
+        return False
+    return has_row and all(col in header for col in ("timestamp", "open", "high", "low", "close"))
+
+
+def _run_cli(side: str, a: date, b: date, workdir: Path) -> subprocess.CompletedProcess:
+    cmd = ["npx", "--yes", "dukascopy-node", "-i", "xauusd",
+           "-from", a.isoformat(), "-to", b.isoformat(), "-t", "m1",
+           "-p", side, "-f", "csv", "-v", "-dir", str(workdir),
+           "--cache", "--cache-path", str(RAW / ".cache"),
+           "--retries", "3", "--batch-pause", "1500",
+           "--retry-on-empty", "--no-fail-after-retries"]
+    return subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True)
+
+
+def attempt_download(side: str, a: date, b: date) -> tuple[str, str]:
+    """One attempt. Returns (status, detail) with status in DOWNLOADED / NO_DATA / FAILED."""
+    workdir = RAW / ".tmp" / f"{side}-{a.isoformat()}"
+    shutil.rmtree(workdir, ignore_errors=True)
+    workdir.mkdir(parents=True, exist_ok=True)
+    try:
+        result = _run_cli(side, a, b, workdir)
+        if result.stdout:
+            logging.info(result.stdout[-2000:])
+        produced = [p for p in sorted(workdir.glob("*.csv")) if is_valid_file(p)]
+        if produced:
+            target = expected_file(side, a, b)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists():
+                target.unlink()
+            produced[0].replace(target)
+            return STATUS_OK, f"{target.stat().st_size} bytes"
+        combined = f"{result.stdout}\n{result.stderr}".lower()
+        empty_markers = ("empty dataset", "no data", "empty response")
+        if any(m in combined for m in empty_markers) or result.returncode == 0:
+            return STATUS_NO_DATA, "provider returned no rows for this window"
+        return STATUS_FAILED, (result.stderr or result.stdout or "unknown CLI failure")[-500:]
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+def download_month(side: str, a: date, b: date, retries: int, delay: float) -> tuple[str, str]:
+    target = expected_file(side, a, b)
+    if is_valid_file(target):
+        return STATUS_REUSED, f"existing {target.stat().st_size} bytes"
+    last = (STATUS_FAILED, "not attempted")
+    for attempt in range(1, retries + 1):
+        logging.info("Downloading %s %s to %s (attempt %d/%d)", side, a, b, attempt, retries)
+        status, detail = attempt_download(side, a, b)
+        if status in (STATUS_OK, STATUS_REUSED):
+            logging.info("OK %s %s-%s: %s", side, a, b, detail)
+            return status, detail
+        last = (status, detail)
+        if status == STATUS_NO_DATA:
+            logging.warning("No data for %s %s-%s: %s", side, a, b, detail)
+            if attempt < retries:
+                time.sleep(delay)
+            continue
+        logging.error("Attempt %d failed for %s %s-%s: %s", attempt, side, a, b, detail)
+        if attempt < retries:
+            backoff = delay * (2 ** (attempt - 1))
+            logging.info("Retrying in %.1fs", backoff)
+            time.sleep(backoff)
+    return last
+
+
+def read_side(side: str):
+    files = sorted((RAW / side).glob("*.csv"))
+    frames, failures = [], []
+    for path in files:
+        size = path.stat().st_size
+        if size == 0:
+            failures.append({"file": str(path), "error": "zero-byte file ignored"})
+            continue
+        if size < MIN_VALID_BYTES:
+            failures.append({"file": str(path), "error": f"file too small ({size} bytes)"})
+            continue
+        try:
+            frame = pd.read_csv(path)
+            required = {"timestamp", *OHLC}
+            if frame.empty or not required.issubset(frame.columns):
+                failures.append({"file": str(path), "error": "required columns missing or no rows"})
+                continue
+            frame["timestamp"] = pd.to_datetime(frame["timestamp"], unit="ms", utc=True, errors="coerce")
+            for col in OHLC + (["volume"] if "volume" in frame.columns else []):
+                frame[col] = pd.to_numeric(frame[col], errors="coerce")
+            frame = frame.dropna(subset=["timestamp"] + OHLC)
+            keep = ["timestamp"] + OHLC + (["volume"] if "volume" in frame.columns else [])
+            frames.append(frame[keep])
+        except Exception as exc:  # noqa: BLE001 - reported, never silently dropped
+            failures.append({"file": str(path), "error": repr(exc)})
+    if not frames:
+        return None, {"side": side, "files_found": len(files), "read_failures": failures, "rows": 0}
+    data = pd.concat(frames, ignore_index=True).sort_values("timestamp")
+    duplicates = int(data.duplicated("timestamp").sum())
+    data = data.drop_duplicates("timestamp", keep="last").set_index("timestamp").sort_index()
+    invalid = ((data[OHLC] <= 0).any(axis=1)
+               | (data["high"] < data[["open", "close", "low"]].max(axis=1))
+               | (data["low"] > data[["open", "close", "high"]].min(axis=1))
+               | (data["high"] < data["low"]))
+    invalid_count = int(invalid.sum())
+    if invalid_count:
+        REPORTS.mkdir(parents=True, exist_ok=True)
+        data.loc[invalid].to_csv(REPORTS / f"xauusd_{side}_invalid_rows.csv")
+        data = data.loc[~invalid]
+    stats = {"side": side, "files_found": len(files), "read_failures": failures,
+             "duplicates_removed": duplicates, "invalid_rows_removed": invalid_count,
+             "rows": int(len(data)), "first_timestamp_utc": data.index.min().isoformat(),
+             "last_timestamp_utc": data.index.max().isoformat()}
+    return data, stats
+
+
+def gap_report(index: pd.DatetimeIndex) -> dict:
+    """Missing-minute runs derived from timestamp diffs (no minute grid, so multi-year spans stay cheap).
+
+    Runs that start in a weekend or last 12h+ (holiday, month end, or a real archive gap such as the
+    2003->2025 hole) are counted separately from unexplained intra-session gaps.
+    """
+    if len(index) < 2:
+        return {"missing_runs": 0, "unexpected_runs": 0, "unexpected_minutes": 0, "longest_unexpected": []}
+    series = pd.Series(pd.DatetimeIndex(index))
+    diff_seconds = series.diff().dt.total_seconds()
+    mask = diff_seconds > 60
+    starts = series.shift(1)[mask]
+    ends = series[mask]
+    gaps = [(s, e, max(int(sec // 60) - 1, 1)) for s, e, sec in zip(starts, ends, diff_seconds[mask])]
+
+    def expected_closure(s: pd.Timestamp, e: pd.Timestamp, minutes: int) -> bool:
+        if minutes >= 12 * 60:
+            return True
+        # weekend: Friday 21:00 UTC until Sunday 22:00 UTC
+        if s.dayofweek == 4 and s.hour >= 21:
+            return True
+        return s.dayofweek >= 5
+
+    unexpected = [(s, e, m) for s, e, m in gaps if not expected_closure(s, e, m)]
+    longest = sorted(unexpected, key=lambda r: r[2], reverse=True)[:10]
+    return {"missing_runs": len(gaps), "unexpected_runs": len(unexpected),
+            "unexpected_minutes": sum(m for _, _, m in unexpected),
+            "longest_unexpected": [{"from": s.isoformat(), "to": e.isoformat(), "minutes": m}
+                                   for s, e, m in longest]}
+
+
+def monthly_coverage(data: pd.DataFrame) -> dict:
+    per_month = data.groupby([data.index.year, data.index.month]).size()
+    return {f"{y}-{m:02d}": int(n) for (y, m), n in per_month.items()}
+
+
+def resample_side(data: pd.DataFrame, side: str) -> dict:
+    outputs = {}
+    for tf, rule in TIMEFRAMES.items():
+        if rule is None:
+            bars = data.copy()
+        else:
+            agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
+            if "volume" in data.columns:
+                agg["volume"] = "sum"
+            bars = data.resample(rule, label="left", closed="left", origin="start_day").agg(agg)
+            bars = bars.dropna(subset=OHLC)
+        path = PROCESSED / f"xauusd_{side}_{tf.lower()}.parquet"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        bars.to_parquet(path, index=True, compression="zstd")
+        outputs[tf] = {"rows": int(len(bars)), "file": str(path.relative_to(ROOT))}
+    return outputs
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--start", default="2015-01-01")
+    parser.add_argument("--end", default=datetime.now(timezone.utc).date().isoformat(),
+                        help="Exclusive UTC date; defaults to today (current day never included)")
+    parser.add_argument("--sides", nargs="+", choices=["bid", "ask"], default=["bid", "ask"])
+    parser.add_argument("--no-download", action="store_true", help="Only rebuild outputs from existing raw files")
+    parser.add_argument("--retries", type=int, default=3, help="Attempts per month (default 3)")
+    parser.add_argument("--retry-delay", type=float, default=5.0, help="Base backoff seconds")
+    parser.add_argument("--strict", action="store_true",
+                        help="Exit 2 if any month FAILED (NO_DATA months never fail the run)")
+    args = parser.parse_args()
+    start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
+    if start >= end:
+        parser.error("--start must be earlier than --end")
+    setup_logging()
+    RAW.mkdir(parents=True, exist_ok=True)
+    REPORTS.mkdir(parents=True, exist_ok=True)
+
+    ranges = list(month_ranges(start, end))
+    months, failures = [], []
+    if not args.no_download:
+        if shutil.which("npx") is None:
+            raise SystemExit("npx not found: run in a Node.js/npm environment")
+        for a, b in ranges:
+            for side in args.sides:
+                status, detail = download_month(side, a, b, args.retries, args.retry_delay)
+                entry = {"side": side, "from": a.isoformat(), "to": b.isoformat(),
+                         "status": status, "detail": detail}
+                months.append(entry)
+                if status == STATUS_FAILED:
+                    failures.append(entry)
+
+    missing_files, no_data_months = [], []
+    for a, b in ranges:
+        for side in args.sides:
+            path = expected_file(side, a, b)
+            if not is_valid_file(path):
+                if any(m["side"] == side and m["from"] == a.isoformat() and m["status"] == STATUS_NO_DATA
+                       for m in months):
+                    no_data_months.append({"side": side, "from": a.isoformat(), "to": b.isoformat()})
+                else:
+                    missing_files.append({"side": side, "from": a.isoformat(),
+                                          "to": b.isoformat(), "expected_file": str(path.relative_to(ROOT))})
+
+    manifest = {"instrument": "XAUUSD", "provider": "Dukascopy via dukascopy-node",
+                "requested_start_utc": start.isoformat(), "requested_end_exclusive_utc": end.isoformat(),
+                "month_attempts": months, "failed_months": failures,
+                "no_data_months": no_data_months, "missing_monthly_files": missing_files,
+                "generated_at_utc": datetime.now(timezone.utc).isoformat(), "sides": {}}
+
+    side_frames = {}
+    for side in args.sides:
+        frame, stats = read_side(side)
+        if frame is None:
+            manifest["sides"][side] = stats
+            logging.error("No usable raw %s data found", side)
+            continue
+        stats["timeframes"] = resample_side(frame, side)
+        stats["monthly_rows"] = monthly_coverage(frame)
+        stats["gap_analysis"] = gap_report(frame.index)
+        manifest["sides"][side] = stats
+        side_frames[side] = frame
+
+    if "bid" in side_frames and "ask" in side_frames:
+        aligned = side_frames["ask"][["close"]].join(
+            side_frames["bid"][["close"]], how="inner", lsuffix="_ask", rsuffix="_bid")
+        aligned["close_spread"] = aligned["close_ask"] - aligned["close_bid"]
+        aligned.to_parquet(PROCESSED / "xauusd_spread_m1.parquet", compression="zstd")
+        manifest["bid_ask_overlap"] = {
+            "rows": int(len(aligned)),
+            "mean_close_spread": float(aligned["close_spread"].mean()) if len(aligned) else None,
+            "median_close_spread": float(aligned["close_spread"].median()) if len(aligned) else None,
+            "negative_spread_rows": int((aligned["close_spread"] < 0).sum())}
+
+    real_missing = [m for m in missing_files]
+    if failures or real_missing:
+        manifest["status"] = "PARTIAL"
+    elif no_data_months:
+        manifest["status"] = "COMPLETE_WITH_NO_DATA_WINDOWS"
+    else:
+        manifest["status"] = "DOWNLOADED_PENDING_REVIEW"
+    (REPORTS / "xauusd_data_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    logging.info("Manifest: %s", REPORTS / "xauusd_data_manifest.json")
+    logging.info("status=%s failed=%d missing=%d no_data=%d",
+                 manifest["status"], len(failures), len(real_missing), len(no_data_months))
+    if args.strict and (failures or real_missing):
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
