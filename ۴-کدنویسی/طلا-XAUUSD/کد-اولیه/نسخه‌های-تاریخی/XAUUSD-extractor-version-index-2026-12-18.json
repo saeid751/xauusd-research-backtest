@@ -1,0 +1,179 @@
+{
+  "market": "XAUUSD",
+  "artifact": "historical extractor versions",
+  "created_at_utc": "2026-12-18",
+  "count": 17,
+  "storage_folder": "۴-کدنویسی/طلا-XAUUSD/کد-اولیه/نسخه‌های-تاریخی/",
+  "versions": [
+    {
+      "commit": "eff0ca7bb3bb217bfa3b67d0a5781497fa6dd683",
+      "date": "2026-12-05T20:01:21Z",
+      "blob": "3eea94d6700a5ee945fc88d896d56da165998b09",
+      "sha256": "9c86e6e5d1f6ed772b39409a0f427a2512afe1603698e589d8d231912c518ee6",
+      "bytes": 8302,
+      "lines": 169,
+      "file": "../download_xauusd__20261205__eff0ca7.py",
+      "message": "Add resumable XAUUSD bid ask historical data pipeline"
+    },
+    {
+      "commit": "90153dee19d54570e75bb8d8ffab83c8f601c701",
+      "date": "2026-12-05T20:01:35Z",
+      "blob": "e0a966e1da3307c15b354f09eefbc0836d47a1a1",
+      "sha256": "3ad4dca0f45c00c96788edf4938e77516f6c587d86ac31cb48835d6d957aada7",
+      "bytes": 8295,
+      "lines": 169,
+      "file": "download_xauusd__20261205T200135Z__90153de.py",
+      "message": "Align downloader flags with documented CLI and UTC end date"
+    },
+    {
+      "commit": "9f438b10cba1b419b9fb2770b44f1d90d70f02e7",
+      "date": "2026-12-05T20:02:13Z",
+      "blob": "63e55f090161cf0e35773391bcad7f3e428079f1",
+      "sha256": "a5b7ae04732c7a4baefae4e6eb1d12418206e71df204b70997956974a19a6545",
+      "bytes": 8958,
+      "lines": 181,
+      "file": "download_xauusd__20261205T200213Z__9f438b1.py",
+      "message": "Add expected-month coverage checks to data manifest"
+    },
+    {
+      "commit": "abdff1d496509b4e9a4a32ee5880dd8967a998f1",
+      "date": "2026-12-05T20:02:18Z",
+      "blob": "6e0b3b1c5c7abf754773ed8549f7604b4c73dceb",
+      "sha256": "d15c1427bfb54735b6b30787263a31b5a04d55925e4112c69b289fff5c467c29",
+      "bytes": 8941,
+      "lines": 181,
+      "file": "download_xauusd__20261205T200218Z__abdff1d.py",
+      "message": "Use documented default Dukascopy CSV naming for coverage checks"
+    },
+    {
+      "commit": "392094b230a7130f072c61ce945d9f6273161d1a",
+      "date": "2026-12-05T22:28:38Z",
+      "blob": "ddf4e008d38e869479eb4cdab26fb0ed3da79212",
+      "sha256": "57cf3d4b767f949128ecc2d8fcf045774e2368f6afaba7421f10d65e30b4c08b",
+      "bytes": 15530,
+      "lines": 333,
+      "file": "download_xauusd__20261205T222838Z__392094b.py",
+      "message": "fix(data): rewrite downloader with retries, NO_DATA handling and gap reporting"
+    },
+    {
+      "commit": "a52a33c9d9d814bbab20c8134e532a1e5949ba68",
+      "date": "2026-12-07T22:43:35Z",
+      "blob": "539955b94de449d5bad83dc13e53308e084fd1d4",
+      "sha256": "5b2d0938ba14b6a67b41125856ea918ca08ad15933f0e2c1cc1e69a18961253a",
+      "bytes": 24524,
+      "lines": 492,
+      "file": "download_xauusd__20261207T224335Z__a52a33c.py",
+      "message": "fix: restore robust XAUUSD downloader and strengthen raw CSV validation"
+    },
+    {
+      "commit": "2a0b1f634bfe2ba0ec83f87c2911f8b5c99a4dfa",
+      "date": "2026-12-07T22:46:56Z",
+      "blob": "912ace4b34b0ccc79dd5e8d56095e58d31ac4d49",
+      "sha256": "73b461ca3bef7e9b6c66f04d17c9d58e6394f4cdb0e895c6cc8b976f32b53a81",
+      "bytes": 24754,
+      "lines": 496,
+      "file": "download_xauusd__20261207T224656Z__2a0b1f6.py",
+      "message": "fix: validate timestamps and retain malformed download diagnostics"
+    },
+    {
+      "commit": "0d8b80e98c49a19bd25910c698169bd7ec0df32c",
+      "date": "2026-12-07T22:47:10Z",
+      "blob": "d6c6058604f4059887a7f3b403bd20e7941a3d30",
+      "sha256": "65051c3a42d8ce44a399c76459435b0bbebc73af71279cc9104b7dd5dd4d3c5f",
+      "bytes": 24758,
+      "lines": 496,
+      "file": "download_xauusd__20261207T224710Z__0d8b80e.py",
+      "message": "fix: preserve partial CSV failure wording in diagnostics"
+    },
+    {
+      "commit": "f72607cfc4ba84e287f18350be395c6a819e5079",
+      "date": "2026-12-07T22:50:15Z",
+      "blob": "7dcb4465eff360bd13171f5e9ac88521c3d80f38",
+      "sha256": "73a7d1610fc42d7054eced6128100a10d49231c79da0961b014ea6c24bf7697a",
+      "bytes": 25092,
+      "lines": 501,
+      "file": "download_xauusd__20261207T225015Z__f72607c.py",
+      "message": "fix: require valid volume column in Dukascopy raw M1 files"
+    },
+    {
+      "commit": "09433e945674b8050a19d15e92f02cee7aa569d0",
+      "date": "2026-12-07T23:01:20Z",
+      "blob": "a8f6faa9bf4eba97e6700cd0c0de18c2e7f21699",
+      "sha256": "614194bc6b699c0620df6da973eb55d24e2bd5804ee39f682fc580031288814b",
+      "bytes": 25085,
+      "lines": 501,
+      "file": "download_xauusd__20261207T230120Z__09433e9.py",
+      "message": "fix: enforce CSV timestamp range validation"
+    },
+    {
+      "commit": "b120d4d8d5dd0fff142b40002d51be3a732ad02b",
+      "date": "2026-12-10T14:55:35Z",
+      "blob": "764148b8611d9fdfbc2aa4c08db9f49b8acbfae7",
+      "sha256": "dcf9faf16f342cc138b901c7ac45458093bed9f8e01c82a85799fc2eb790df38",
+      "bytes": 25625,
+      "lines": 507,
+      "file": "download_xauusd__20261210T145535Z__b120d4d.py",
+      "message": "Add explicit scoped force-download for failed months"
+    },
+    {
+      "commit": "fe53dd430ad8cb7f9ca8e423e1a302adeaad2ef2",
+      "date": "2026-12-10T21:53:59Z",
+      "blob": "fac898fd12e7f648701075c3187bb3dbe1239ce3",
+      "sha256": "a5c4ff1a19e1d88d059169f296dd2eaf947ed08dd27074da9ac600e5b4dac9b7",
+      "bytes": 26341,
+      "lines": 520,
+      "file": "download_xauusd__20261210T215359Z__fe53dd4.py",
+      "message": "fix: exclude out-of-session rows from derived timeframes"
+    },
+    {
+      "commit": "59af9519be760550925651d7a32b79e0a2a70edf",
+      "date": "2026-12-17T06:18:30Z",
+      "blob": "82f8a648b8c6f5fed60464f25fdbf1d95b978770",
+      "sha256": "1b15c23aea55a6ab126a5cdc30bc4e02b9562eaae2477ed3c5cc2663b0db1c31",
+      "bytes": 29248,
+      "lines": 573,
+      "file": "download_xauusd__20261217T061830Z__59af951.py",
+      "message": "fix: enforce DST-aware XAUUSD extraction coverage"
+    },
+    {
+      "commit": "968f9bfc7428b424048ce832766aedf0ece5bd7f",
+      "date": "2026-12-17T06:19:25Z",
+      "blob": "68886d566e6c8fda14a5a5bb19df39add56f608d",
+      "sha256": "8fad52272d470299ad41b0eceea5899374e0e7d6acd06bc423123fc7909908f6",
+      "bytes": 29537,
+      "lines": 579,
+      "file": "download_xauusd__20261217T061925Z__968f9bf.py",
+      "message": "fix: never auto-replace an invalid existing raw month"
+    },
+    {
+      "commit": "b8480eac2fc216bfe4fb49243a10ba1e8999d34b",
+      "date": "2026-12-17T06:20:10Z",
+      "blob": "9ab3df70cca20c44f53baa7ff881f205dd7c1ef6",
+      "sha256": "c866d1a36c4f1f1868dbd2a7270078cfd000b0f58adc3812451484e01886c760",
+      "bytes": 30700,
+      "lines": 605,
+      "file": "download_xauusd__20261217T062010Z__b8480ea.py",
+      "message": "fix: enforce BID ASK timestamp overlap policy"
+    },
+    {
+      "commit": "37d49b7f3b0d2d0629b88d24628904523f504b16",
+      "date": "2026-12-17T06:21:31Z",
+      "blob": "64bf85be81bc7c34a02008a29195e6d100541574",
+      "sha256": "346b5e1c9febfb83c6eec0e7107191cf612b7f6e35cdbc535b287b9c06a52610",
+      "bytes": 32153,
+      "lines": 630,
+      "file": "download_xauusd__20261217T062131Z__37d49b7.py",
+      "message": "fix: reject unclassified out-of-session extraction rows"
+    },
+    {
+      "commit": "8989ab8f5bb502a085514ffab28fe41f6fb51ec8",
+      "date": "2026-12-17T06:22:58Z",
+      "blob": "fb4ea2e1a55c2ddb7077939c4062e7c8209cb494",
+      "sha256": "b081c59dce67f589e6f537ee0d685547601b3023aa8dbbe1c613d73ea9a87ede",
+      "bytes": 32106,
+      "lines": 641,
+      "file": "download_xauusd__20261217T062258Z__8989ab8.py",
+      "message": "fix: correct Python line breaks in session validator"
+    }
+  ]
+}
