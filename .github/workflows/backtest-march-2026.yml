@@ -1,0 +1,81 @@
+name: March 2026 single-month backtest
+# Includes independent SMA, FVG, sweep-MSS, and combined sequence research runs; fixture coverage is CI-gated.
+
+on:
+  push:
+    branches: [fix/extraction-qc-and-backtest-review]
+  pull_request:
+    branches: [main]
+    paths:
+      - "backtest_march_2026.py"
+      - "research/ict_fvg_march_2026.py"
+      - "research/ict_sweep_mss_march_2026.py"
+      - "research/ict_sweep_mss_fvg_march_2026.py"
+      - "tests/test_ict_sweep_mss_fvg_backtest.py"
+      - "tests/test_ict_sweep_mss_backtest.py"
+      - "tests/test_ict_fvg_backtest.py"
+      - "tests/test_ict_sweep_mss_backtest.py"
+      - "data/xauusd/2026/03/**"
+      - ".github/workflows/backtest-march-2026.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  march-2026-backtest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full Git history and data blobs
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify source blobs and run March 2026 backtest
+        run: python backtest_march_2026.py
+
+      - name: Run ICT FVG retest backtest on the same verified Git blobs
+        run: python research/ict_fvg_march_2026.py
+
+      - name: Run liquidity sweep to micro-MSS backtest on the same verified Git blobs
+        run: python research/ict_sweep_mss_march_2026.py
+
+      - name: Run sweep MSS FVG sequence backtest on the same verified Git blobs
+        run: python research/ict_sweep_mss_fvg_march_2026.py
+
+      - name: Publish backtest report
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-march-2026-backtest-report
+          path: backtest_march_2026_report.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish ICT FVG trade-level report
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-march-2026-ict-fvg-report
+          path: ict_fvg_march_2026_report.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish liquidity sweep and MSS trade-level report
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-march-2026-ict-sweep-mss-report
+          path: ict_sweep_mss_march_2026_report.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish sweep MSS FVG trade-level report
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-march-2026-ict-sweep-mss-fvg-report
+          path: ict_sweep_mss_fvg_march_2026_report.json
+          if-no-files-found: error
+          retention-days: 90

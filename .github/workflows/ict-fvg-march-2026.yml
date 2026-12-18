@@ -1,0 +1,33 @@
+name: ICT FVG March 2026 research backtest
+
+on:
+  push:
+    branches: [fix/extraction-qc-and-backtest-review]
+    paths:
+      - "research/ict_fvg_march_2026.py"
+      - "data/xauusd/2026/03/**"
+      - ".github/workflows/ict-fvg-march-2026.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fvg-backtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run read-only FVG retest backtest
+        run: python research/ict_fvg_march_2026.py
+      - name: Upload trade-level report
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-march-2026-ict-fvg-report
+          path: ict_fvg_march_2026_report.json
+          if-no-files-found: error
+          retention-days: 90

@@ -313,12 +313,59 @@ def monthly_coverage(data: pd.DataFrame) -> dict:
     return {f"{y}-{m:02d}": int(n) for (y, m), n in per_month.items()}
 
 
-def resample_side(data: pd.DataFrame, side: str) -> dict:
+def check_negative_spread_count(spreads) -> int:
+    """Count rows where ask close < bid close (negative spread). Policy: must be 0."""
+    arr = np.asarray(spreads, dtype=float)
+    return int((arr < 0).sum())
+
+
+def check_bid_ask_overlap_ratio(bid_timestamps, ask_timestamps) -> float:
+    """Compute Bid/Ask overlap ratio. Policy: must be >= 0.9999."""
+    bid_set = set(bid_timestamps)
+    ask_set = set(ask_timestamps)
+    if not bid_set and not ask_set:
+        return 1.0
+    union = bid_set | ask_set
+    if not union:
+        return 1.0
+    intersection = bid_set & ask_set
+    return len(intersection) / len(union)
+
+
+def has_excessive_gap(gap_minutes, threshold: int = 10) -> bool:
+    """Check if any gap exceeds threshold minutes. Policy: no intra-session gap > 10 min."""
+    return any(g > threshold for g in gap_minutes)
+
+
+def check_coverage_ratio(actual_minutes: int, expected_minutes: int) -> float:
+    """Compute coverage ratio. Policy: must be >= 0.995."""
+    if expected_minutes <= 0:
+        return 1.0
+    return actual_minutes / expected_minutes
+
+
+def check_out_of_session_rows(data: pd.DataFrame, expected_minutes: pd.Series) -> int:
+    """Count M1 rows that fall outside the modeled XAUUSD session.
+
+    Uses the DST-aware session calendar from market_sessions. Returns the count
+    of rows whose timestamp is not in the expected open-minute set.
+    """
+    if data.empty:
+        return 0
+    open_mask = expected_minutes.reindex(data.index).fillna(0).astype(bool)
+    return int((~open_mask).sum())
+
+
+def resample_side(data: pd.DataFrame, side: str, start=None, end=None) -> dict:
     outputs = {}
-    calendar_start = data.index.min().floor("D")
-    # Extend beyond the final observation so the last weekly/daily bin is not
-    # incorrectly marked complete merely because the source ends at its last row.
-    calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+    if start is not None and end is not None:
+        calendar_start = pd.Timestamp(start, tz="UTC")
+        calendar_end = pd.Timestamp(end, tz="UTC")
+    else:
+        calendar_start = data.index.min().floor("D")
+        # Extend beyond the final observation so the last weekly/daily bin is not
+        # incorrectly marked complete merely because the source ends at its last row.
+        calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
     expected_minutes = session_open_minute_series(calendar_start, calendar_end)
 
     for tf, rule in TIMEFRAMES.items():
@@ -437,25 +484,77 @@ def main() -> int:
                 manifest["sides"][side] = stats
                 logging.error("No usable raw %s data found", side)
                 continue
-            stats["timeframes"] = resample_side(frame, side)
+            stats["timeframes"] = resample_side(frame, side, start, end)
             stats["monthly_rows"] = monthly_coverage(frame)
             stats["gap_analysis"] = gap_report(frame.index)
             manifest["sides"][side] = stats
             side_frames[side] = frame
+
+    # Initialize side_quality_failures before any QC gate (fix: was used before init)
+    side_quality_failures = []
 
     if not args.download_only and "bid" in side_frames and "ask" in side_frames:
         aligned = side_frames["ask"][["close"]].join(
             side_frames["bid"][["close"]], how="inner", lsuffix="_ask", rsuffix="_bid")
         aligned["close_spread"] = aligned["close_ask"] - aligned["close_bid"]
         aligned.to_parquet(PROCESSED / "xauusd_spread_m1.parquet", compression="zstd")
+        # QC Gates (enforced, not just reported)
+        neg_spread = check_negative_spread_count(aligned["close_spread"])
+        overlap = check_bid_ask_overlap_ratio(side_frames["bid"].index, side_frames["ask"].index)
         manifest["bid_ask_overlap"] = {
             "rows": int(len(aligned)),
             "mean_close_spread": float(aligned["close_spread"].mean()) if len(aligned) else None,
             "median_close_spread": float(aligned["close_spread"].median()) if len(aligned) else None,
-            "negative_spread_rows": int((aligned["close_spread"] < 0).sum())}
+            "negative_spread_rows": neg_spread,
+            "overlap_ratio": overlap,
+            "qc_pass": neg_spread == 0 and overlap >= 0.9999,
+        }
+        if neg_spread > 0:
+            side_quality_failures.append({
+                "side": "bid_ask", "error": "negative spread rows found",
+                "count": neg_spread,
+            })
+        if overlap < 0.9999:
+            side_quality_failures.append({
+                "side": "bid_ask", "error": "Bid/Ask overlap below 99.99%",
+                "overlap": overlap,
+            })
+
+    # Per-side QC gates: coverage ratio, excessive gaps, out-of-session rows
+    for side, frame in side_frames.items():
+        # Coverage ratio: actual M1 rows vs expected session minutes
+        # Use exact requested interval [start, end) per QC audit requirement
+        calendar_start = pd.Timestamp(start, tz="UTC")
+        calendar_end = pd.Timestamp(end, tz="UTC")
+        expected_minutes = session_open_minute_series(calendar_start, calendar_end)
+        expected_count = int(expected_minutes.sum())
+        actual_count = len(frame)
+        cov = check_coverage_ratio(actual_count, expected_count)
+        if cov < 0.995:
+            side_quality_failures.append({
+                "side": side, "error": "coverage ratio below 99.5%",
+                "coverage": cov, "actual": actual_count, "expected": expected_count,
+            })
+
+        # Excessive gaps: intra-session gaps > 10 min
+        gr = gap_report(frame.index)
+        gap_minutes = [g["missing_minutes"] for g in gr.get("longest_unexpected", [])]
+        if has_excessive_gap(gap_minutes, threshold=10):
+            side_quality_failures.append({
+                "side": side, "error": "excessive intra-session gap found",
+                "gap_minutes": gap_minutes,
+            })
+
+        # Out-of-session rows: DST-aware calendar
+        oos = check_out_of_session_rows(frame, expected_minutes)
+        if oos > 0:
+            side_quality_failures.append({
+                "side": side, "error": "out-of-session M1 rows found",
+                "count": oos,
+            })
 
     real_missing = [m for m in missing_files]
-    side_quality_failures = []
+
     for side, stats in manifest["sides"].items():
         if not isinstance(stats, dict):
             continue

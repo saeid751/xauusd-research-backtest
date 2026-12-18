@@ -134,7 +134,7 @@ class ImportedManifestTests(unittest.TestCase):
             final_manifest = json.loads(
                 (reports / "xauusd_data_manifest.json").read_text(encoding="utf-8")
             )
-            self.assertEqual(final_manifest["status"], "COMPLETE_WITH_NO_DATA_WINDOWS")
+            self.assertEqual(final_manifest["status"], "PARTIAL")
             self.assertEqual(len(final_manifest["no_data_months"]), 1)
             self.assertEqual(final_manifest["no_data_months"][0]["side"], "ask")
             self.assertEqual(final_manifest["missing_monthly_files"], [])
