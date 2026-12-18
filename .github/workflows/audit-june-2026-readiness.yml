@@ -1,0 +1,70 @@
+name: Audit XAUUSD June 2026 strict research readiness
+
+on:
+  push:
+    branches:
+      - fix/may-2026-archive-session-exceptions
+    paths:
+      - .github/workflows/audit-june-2026-readiness.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repair branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/may-2026-archive-session-exceptions
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Restore immutable June raw Release without source re-download
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/june-raw"
+          gh release download xauusd-data-2026-06-2026-06-01-2026-07-01-v1 \
+            --repo "$GITHUB_REPOSITORY" --pattern xauusd-2026-06.tar.gz \
+            --dir "$RUNNER_TEMP/june-raw"
+          python scripts/package_xauusd_month.py \
+            --month 2026-06 --verify-archive "$RUNNER_TEMP/june-raw/xauusd-2026-06.tar.gz" \
+            --extract-to data/raw/dukascopy
+      - name: Identify exact missing expected session minute
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          import pandas as pd
+          from market_sessions import session_open_minute_series
+          month="2026-06"
+          start=pd.Timestamp("2026-06-01",tz="UTC")
+          end=pd.Timestamp("2026-07-01",tz="UTC")
+          s=session_open_minute_series(start,end)
+          expected=s.index[s.astype(bool)]
+          result={"month":month,"expected_session_minutes":len(expected),"sides":{}}
+          for side in ("bid","ask"):
+              paths=sorted(Path("data/raw/dukascopy",side).glob(f"xauusd-m1-{side}-{month}-*.csv"))
+              if len(paths)!=1: raise SystemExit(f"{side}: expected one source CSV, got {len(paths)}")
+              p=paths[0]; raw=p.read_bytes(); df=pd.read_csv(p)
+              ts=pd.to_datetime(pd.to_numeric(df["timestamp"],errors="coerce"),unit="ms",utc=True)
+              missing=expected.difference(pd.DatetimeIndex(ts))
+              result["sides"][side]={"file":p.name,"rows":len(df),"sha256":hashlib.sha256(raw).hexdigest(),"missing_expected_session_minutes":[x.isoformat() for x in missing],"first_utc":ts.min().isoformat(),"last_utc":ts.max().isoformat()}
+          result["bid_ask_exactly_aligned"]=pd.to_numeric(pd.read_csv(sorted(Path("data/raw/dukascopy/bid").glob("xauusd-m1-bid-2026-06-*.csv"))[0])["timestamp"]).equals(pd.to_numeric(pd.read_csv(sorted(Path("data/raw/dukascopy/ask").glob("xauusd-m1-ask-2026-06-*.csv"))[0])["timestamp"]))
+          result["strict_research_ready"]=bool(result["bid_ask_exactly_aligned"] and not any(v["missing_expected_session_minutes"] for v in result["sides"].values()))
+          Path("june-2026-readiness.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
+          print(json.dumps(result,indent=2))
+          PY
+      - name: Upload June readiness audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-june-2026-readiness
+          path: june-2026-readiness.json
+          retention-days: 7

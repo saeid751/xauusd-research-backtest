@@ -1,0 +1,81 @@
+name: Verify XAUUSD June 19 2026 missing minute from Dukascopy
+
+on:
+  push:
+    branches:
+      - fix/may-2026-archive-session-exceptions
+    paths:
+      - .github/workflows/verify-june-19-missing-minute.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xauusd-june-19-targeted-source-check
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repair branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/may-2026-archive-session-exceptions
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Download only June 19 2026 Bid from Dukascopy into temporary storage
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/targeted/bid" "$RUNNER_TEMP/cache"
+          npx --yes dukascopy-node@1.52.0 -i xauusd \
+            -from 2026-06-19 -to 2026-06-20 -t m1 -p bid -f csv -v -fl -utc 0 \
+            -dir "$RUNNER_TEMP/targeted/bid" --cache --cache-path "$RUNNER_TEMP/cache" \
+            --retries 3 --rate-limit-retries 3 --batch-size 5 --batch-pause 1500
+      - name: Download only June 19 2026 Ask from Dukascopy into temporary storage
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/targeted/ask"
+          npx --yes dukascopy-node@1.52.0 -i xauusd \
+            -from 2026-06-19 -to 2026-06-20 -t m1 -p ask -f csv -v -fl -utc 0 \
+            -dir "$RUNNER_TEMP/targeted/ask" --cache --cache-path "$RUNNER_TEMP/cache" \
+            --retries 3 --rate-limit-retries 3 --batch-size 5 --batch-pause 1500
+      - name: Check whether the missing minute exists in the independent one-day source response
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          import pandas as pd
+          missing_ms = int(pd.Timestamp("2026-06-19T16:59:00Z").timestamp() * 1000)
+          result = {"target_timestamp_utc": "2026-06-19T16:59:00Z", "sides": {}}
+          for side in ("bid", "ask"):
+              files = sorted(Path(__import__("os").environ["RUNNER_TEMP"], "targeted", side).glob("*.csv"))
+              if len(files) != 1:
+                  raise SystemExit(f"{side}: expected exactly one temporary CSV, found {len(files)}")
+              frame = pd.read_csv(files[0])
+              ts = pd.to_numeric(frame["timestamp"], errors="coerce")
+              result["sides"][side] = {
+                  "file": files[0].name,
+                  "rows": len(frame),
+                  "target_minute_present": bool((ts == missing_ms).any()),
+                  "rows_around_target": frame.loc[(ts >= missing_ms - 120000) & (ts <= missing_ms + 120000)].to_dict("records"),
+              }
+          result["both_sides_have_target_minute"] = all(v["target_minute_present"] for v in result["sides"].values())
+          print(json.dumps(result, indent=2))
+          Path("june-19-targeted-source-check.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+          PY
+      - name: Upload targeted source-check result
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-june-19-targeted-source-check
+          path: june-19-targeted-source-check.json
+          retention-days: 7

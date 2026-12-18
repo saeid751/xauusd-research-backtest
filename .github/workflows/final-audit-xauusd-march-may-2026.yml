@@ -1,0 +1,38 @@
+name: Final audit of published XAUUSD March-May 2026 Releases
+
+on:
+  push:
+    branches:
+      - audit/final-monthly-release-certification-2026-12-09
+      - fix/may-2026-archive-session-exceptions
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - fix/may-2026-archive-session-exceptions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xauusd-final-monthly-release-audit
+  cancel-in-progress: false
+
+jobs:
+  verify-published-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout audit code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify published Release metadata, downloads, archive safety and embedded CSV hashes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/verify_published_xauusd_releases.py

@@ -1,0 +1,37 @@
+{
+  "month": "2026-09",
+  "status": "SUPERSEDED",
+  "research_eligible": false,
+  "expected_session_minutes": 30120,
+  "missing_expected_session_minutes": 0,
+  "bid_ask_timestamp_alignment_ratio": 1,
+  "negative_in_session_spread_rows": 0,
+  "sides": {
+    "bid": {
+      "source_rows": 36720,
+      "source_sha256": "0ada33adc29887108a3e7360e61fa1045584829d1e42a811ae85aa23064a5f71",
+      "excluded_out_of_session_rows": 6600,
+      "excluded_flat_zero_volume_rows": 6511,
+      "excluded_nonflat_or_nonzero_volume_rows": 89,
+      "research_rows": 30120,
+      "research_sha256": "5fac0bf2b1279764cae7361fa589453e0657395cffbde8f3a64342bc2d2b079f"
+    },
+    "ask": {
+      "source_rows": 36720,
+      "source_sha256": "ea612b24c59d1ef3f820e6904b2f5896178b763574f119cfdf83831dba6dae5e",
+      "excluded_out_of_session_rows": 6600,
+      "excluded_flat_zero_volume_rows": 6511,
+      "excluded_nonflat_or_nonzero_volume_rows": 89,
+      "research_rows": 30120,
+      "research_sha256": "26810dbf11d9c1a09cb9562c379e7acfa307fdbc07867eeca98d2fd285231327"
+    }
+  },
+  "raw_release_tag": "xauusd-data-2026-09-2026-09-01-2026-10-01-v1",
+  "research_release_tag": "xauusd-research-session-2026-09-v1",
+  "research_asset": "xauusd-2026-09-session-research.tar.gz",
+  "research_asset_sha256": "3214fed7ecb584852a0798b51f9394c05e89483f770da31fcf4ea8e99b0be1ac",
+  "note": "This v1 dataset incorrectly excluded 89 in-session bars per side under the former generic holiday proxy. The official Dukascopy break starts at 18:29:59 UTC; use v2, which includes those bars and passes strict QC.",
+  "superseded_by_research_release": "xauusd-research-session-2026-09-v2",
+  "corrected_session_calendar_version": "dukascopy_xauusd_breaks_2026_v1",
+  "corrected_expected_session_minutes": 30209
+}

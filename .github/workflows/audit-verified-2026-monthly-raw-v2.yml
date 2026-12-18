@@ -1,0 +1,154 @@
+name: Audit verified 2026 monthly raw M1 v2 Releases
+
+on:
+  push:
+    branches:
+      - fix/may-2026-archive-session-exceptions
+    paths:
+      - .github/workflows/audit-verified-2026-monthly-raw-v2.yml
+      - scripts/audit_raw_m1_archive.py
+      - market_sessions.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xauusd-2026-monthly-raw-m1-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/may-2026-archive-session-exceptions
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Download and verify existing monthly v2 Releases from GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/xauusd-raw-v2"
+          declare -A END=(
+            ["2026-05"]="2026-06-01"
+            ["2026-06"]="2026-07-01"
+            ["2026-07"]="2026-08-01"
+            ["2026-08"]="2026-09-01"
+            ["2026-09"]="2026-10-01"
+            ["2026-10"]="2026-11-01"
+            ["2026-11"]="2026-12-01"
+          )
+          for MONTH in 2026-05 2026-06 2026-07 2026-08 2026-09 2026-10 2026-11; do
+            FROM="$MONTH-01"
+            TO="${END[$MONTH]}"
+            TAG="xauusd-data-$MONTH-$FROM-$TO-v2"
+            ASSET="xauusd-$MONTH-v2.tar.gz"
+            DIR="$RUNNER_TEMP/xauusd-raw-v2/$MONTH"
+            mkdir -p "$DIR"
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$DIR"
+            python scripts/package_xauusd_month.py \
+              --month "$MONTH" --verify-archive "$DIR/$ASSET" \
+              --extract-to data/raw/dukascopy
+            echo "Verified and restored $TAG without a Dukascopy download."
+          done
+      - name: Run read-only cross-month raw M1 audit
+        run: |
+          set -euo pipefail
+          python scripts/audit_raw_m1_archive.py --root "$GITHUB_WORKSPACE" --year 2026
+          mv reports/data_quality/full_archive_audit.json reports/data_quality/xauusd_2026_05_11_raw_m1_audit.json
+          mv reports/data_quality/full_archive_audit.md reports/data_quality/xauusd_2026_05_11_raw_m1_audit.md
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("reports/data_quality/xauusd_2026_05_11_raw_m1_audit.json")
+          d = json.loads(p.read_text(encoding="utf-8"))
+          d["scope_label"] = "2026-05 through 2026-11 monthly raw v2 Releases only"
+          d["complete_historical_archive_audited"] = False
+          d["months_included"] = [f"2026-{m:02d}" for m in range(5, 12)]
+          d["source_market_data_downloaded_from_dukascopy"] = False
+          p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          md = Path("reports/data_quality/xauusd_2026_05_11_raw_m1_audit.md")
+          body = md.read_text(encoding="utf-8")
+          note = (
+              "> Scope limitation: this audit covers only the seven verified monthly raw v2 Releases "
+              "from 2026-05 through 2026-11. It is not an audit of the complete multi-year archive. "
+              "The source assets were downloaded from this repository's GitHub Releases; no Dukascopy "
+              "market-data download was performed.\n\n"
+          )
+          md.write_text(note + body, encoding="utf-8")
+          print(json.dumps({
+              "scope": d["scope_label"],
+              "overall_status": d["overall_status"],
+              "bid_files": d["sides"]["bid"]["file_count_discovered"],
+              "ask_files": d["sides"]["ask"]["file_count_discovered"],
+              "bid_rows": d["sides"]["bid"]["summary"]["raw_rows"],
+              "ask_rows": d["sides"]["ask"]["summary"]["raw_rows"],
+              "common_unique_timestamps": d["bid_ask"]["common_unique_timestamps"],
+              "bid_only": len(d["bid_ask"]["bid_only"]),
+              "ask_only": len(d["bid_ask"]["ask_only"]),
+              "warnings": d["warnings"]
+          }, indent=2))
+          PY
+      - name: Enforce hard raw-integrity gates
+        run: |
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          d = json.loads(Path("reports/data_quality/xauusd_2026_05_11_raw_m1_audit.json").read_text())
+          hard = []
+          if d["errors"]:
+              hard.extend(d["errors"])
+          if len(d["bid_ask"]["bid_only"]) or len(d["bid_ask"]["ask_only"]):
+              hard.append("Bid/Ask Anti-Join is non-empty")
+          if d["sides"]["bid"]["file_count_discovered"] != 7 or d["sides"]["ask"]["file_count_discovered"] != 7:
+              hard.append("Expected exactly seven monthly CSV files per side")
+          keys = [
+              "invalid_timestamp_rows", "duplicate_excess_rows",
+              "conflicting_duplicate_timestamp_groups", "ohlc_missing_or_nonfinite_rows",
+              "ohlc_nonpositive_rows", "ohlc_high_below_required_max_rows",
+              "ohlc_low_above_required_min_rows", "ohlc_high_below_low_rows",
+              "non_minute_aligned_timestamp_rows", "out_of_order_rows_in_file_order"
+          ]
+          for side in ("bid", "ask"):
+              s = d["sides"][side]["summary"]
+              for key in keys:
+                  if s.get(key, 0):
+                      hard.append(f"{side}: {key}={s[key]}")
+              gaps = d["sides"][side]["gaps"]["session_calendar"]
+              if gaps["unexpected_over_threshold"]:
+                  hard.append(f"{side}: {gaps['unexpected_over_threshold']} unclassified gaps exceed the review threshold")
+          if hard:
+              print("\n".join(hard))
+              sys.exit(1)
+          print("PASS: seven-month raw integrity gates are clean; unclassified time gaps remain separately reported.")
+          PY
+      - name: Upload scoped audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-2026-05-11-raw-m1-audit
+          path: |
+            reports/data_quality/xauusd_2026_05_11_raw_m1_audit.json
+            reports/data_quality/xauusd_2026_05_11_raw_m1_audit.md
+          if-no-files-found: error
+      - name: Commit audit reports to working branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/data_quality/xauusd_2026_05_11_raw_m1_audit.json reports/data_quality/xauusd_2026_05_11_raw_m1_audit.md
+          if git diff --cached --quiet; then
+            echo "No report changes to commit."
+          else
+            git commit -m "Audit verified May-Nov 2026 raw M1 Releases"
+            git push origin HEAD:fix/may-2026-archive-session-exceptions
+          fi

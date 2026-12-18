@@ -1,0 +1,152 @@
+name: Repackage 2026 raw archives with official session calendar v2
+
+on:
+  push:
+    branches:
+      - fix/may-2026-archive-session-exceptions
+    paths:
+      - .github/workflows/repackage-2026-raw-archives-v2.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xauusd-2026-raw-manifest-v2
+  cancel-in-progress: false
+
+jobs:
+  repackage:
+    strategy:
+      fail-fast: false
+      matrix:
+        month: ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MONTH: ${{ matrix.month }}
+    steps:
+      - name: Checkout corrected calendar branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/may-2026-archive-session-exceptions
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Calculate canonical month range
+        id: dates
+        run: |
+          python - <<'PY'
+          import calendar, os
+          from datetime import date
+          month = os.environ["MONTH"]
+          year, number = map(int, month.split("-"))
+          end_year, end_month = (year + 1, 1) if number == 12 else (year, number + 1)
+          start = f"{year:04d}-{number:02d}-01"
+          end = f"{end_year:04d}-{end_month:02d}-01"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"from={start}\n")
+              f.write(f"to={end}\n")
+          PY
+      - name: Reuse existing v2 Release if already present
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          FROM="${{ steps.dates.outputs.from }}"
+          TO="${{ steps.dates.outputs.to }}"
+          TAG="xauusd-data-$MONTH-$FROM-$TO-v2"
+          ASSET="xauusd-$MONTH-v2.tar.gz"
+          mkdir -p "$RUNNER_TEMP/existing-v2"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$RUNNER_TEMP/existing-v2"
+            python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/existing-v2/$ASSET"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Existing v2 Release verified; no source download or overwrite." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore immutable v1 raw Release (no Dukascopy re-download)
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          FROM="${{ steps.dates.outputs.from }}"
+          TO="${{ steps.dates.outputs.to }}"
+          RAW_TAG="xauusd-data-$MONTH-$FROM-$TO-v1"
+          RAW_ASSET="xauusd-$MONTH.tar.gz"
+          mkdir -p "$RUNNER_TEMP/raw-v1"
+          gh release download "$RAW_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$RAW_ASSET" --dir "$RUNNER_TEMP/raw-v1"
+          python scripts/package_xauusd_month.py \
+            --month "$MONTH" --verify-archive "$RUNNER_TEMP/raw-v1/$RAW_ASSET" \
+            --extract-to data/raw/dukascopy
+      - name: Rebuild raw manifest using official 2026 calendar without changing CSV bytes
+        if: steps.existing.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          FROM="${{ steps.dates.outputs.from }}"
+          TO="${{ steps.dates.outputs.to }}"
+          mkdir -p dist
+          ASSET="xauusd-$MONTH-v2.tar.gz"
+          python scripts/package_xauusd_month.py \
+            --month "$MONTH" --raw-root data/raw/dukascopy \
+            --output "dist/$ASSET"
+          python scripts/package_xauusd_month.py \
+            --month "$MONTH" --verify-archive "dist/$ASSET"
+          python - <<'PY'
+          import json, tarfile, os
+          month=os.environ["MONTH"]
+          with tarfile.open(f"dist/xauusd-{month}-v2.tar.gz","r:gz") as archive:
+              manifest=json.load(archive.extractfile("manifest.json"))
+          print(json.dumps({
+              "month":month,
+              "status":manifest["status"],
+              "research_eligible":manifest["research_eligible"],
+              "strict_research_eligible":manifest["strict_research_eligible"],
+              "research_readiness":manifest["research_readiness"],
+              "session_calendar_version":manifest["session_calendar_version"],
+              "bid_rows":manifest["files"]["bid"]["rows"],
+              "ask_rows":manifest["files"]["ask"]["rows"],
+              "bid_missing_expected_minutes":manifest["files"]["bid"]["missing_expected_open_minutes"],
+              "ask_missing_expected_minutes":manifest["files"]["ask"]["missing_expected_open_minutes"],
+              "bid_out_of_session_nonflat":manifest["files"]["bid"]["out_of_session_nonflat_or_nonzero_volume_rows"],
+              "ask_out_of_session_nonflat":manifest["files"]["ask"]["out_of_session_nonflat_or_nonzero_volume_rows"]
+          },indent=2))
+          PY
+      - name: Publish immutable raw v2 Release
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          FROM="${{ steps.dates.outputs.from }}"
+          TO="${{ steps.dates.outputs.to }}"
+          TAG="xauusd-data-$MONTH-$FROM-$TO-v2"
+          ASSET="xauusd-$MONTH-v2.tar.gz"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v2 Release appeared during this run; refusing to overwrite." >&2
+            exit 1
+          fi
+          gh release create "$TAG" "dist/$ASSET" --repo "$GITHUB_REPOSITORY" --draft \
+            --title "XAUUSD $MONTH raw M1 Bid/Ask archive v2 — official session calendar" \
+            --notes "Repackaged from the immutable v1 raw Bid/Ask CSVs; no Dukascopy market data was re-downloaded and no raw CSV bytes were changed. Manifest QC and strict research readiness were recalculated using the archived official Dukascopy XAU/USD 2026 Trading Breaks API schedule. v1 remains immutable."
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+      - name: Re-download and verify raw v2 Release
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          FROM="${{ steps.dates.outputs.from }}"
+          TO="${{ steps.dates.outputs.to }}"
+          TAG="xauusd-data-$MONTH-$FROM-$TO-v2"
+          ASSET="xauusd-$MONTH-v2.tar.gz"
+          mkdir -p "$RUNNER_TEMP/published-v2"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$RUNNER_TEMP/published-v2"
+          python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/published-v2/$ASSET"

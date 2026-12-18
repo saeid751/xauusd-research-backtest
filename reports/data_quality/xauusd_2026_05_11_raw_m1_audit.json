@@ -1,0 +1,1541 @@
+{
+  "audit_name": "xauusd_raw_m1_archive_audit",
+  "version": "1.0.0",
+  "generated_utc": "2026-12-09T07:38:10.393162+00:00",
+  "root": "/home/runner/work/xauusd-research-backtest/xauusd-research-backtest",
+  "input": "data/raw/dukascopy/{bid,ask}/*.csv",
+  "monthly_year_filter": 2026,
+  "source_csvs_modified": false,
+  "timestamp_policy": "numeric values are Unix epoch milliseconds; timestamps normalized to UTC; naive datetime strings assumed UTC and counted",
+  "deduplication_policy": "Source rows are preserved. A deterministic representative is used only for timestamp-set comparison after duplicate/conflict counts are recorded.",
+  "sides": {
+    "bid": {
+      "directory": "/home/runner/work/xauusd-research-backtest/xauusd-research-backtest/data/raw/dukascopy/bid",
+      "file_count_discovered": 7,
+      "file_count_readable": 7,
+      "file_reports": [
+        {
+          "file": "data/raw/dukascopy/bid/xauusd-m1-bid-2026-05-01-2026-06-01.csv",
+          "status": "OK",
+          "bytes": 2068697,
+          "sha256": "3e99864f7578d25c94ca2b25ea02baf9d1610c135b15e56827a2153434ec492a",
+          "raw_rows": 36540,
+          "valid_timestamp_rows": 36540,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-05-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-05-31T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36537,
+              "timestamp_raw": 1780271700000,
+              "timestamp_utc": "2026-05-31T23:55:00+00:00",
+              "open": 4543.995,
+              "high": 4544.475,
+              "low": 4543.465,
+              "close": 4543.815
+            },
+            {
+              "source_row_number": 36538,
+              "timestamp_raw": 1780271760000,
+              "timestamp_utc": "2026-05-31T23:56:00+00:00",
+              "open": 4543.805,
+              "high": 4544.065,
+              "low": 4542.055,
+              "close": 4542.665
+            },
+            {
+              "source_row_number": 36539,
+              "timestamp_raw": 1780271820000,
+              "timestamp_utc": "2026-05-31T23:57:00+00:00",
+              "open": 4542.635,
+              "high": 4543.335,
+              "low": 4542.275,
+              "close": 4542.855
+            },
+            {
+              "source_row_number": 36540,
+              "timestamp_raw": 1780271880000,
+              "timestamp_utc": "2026-05-31T23:58:00+00:00",
+              "open": 4542.815,
+              "high": 4542.885,
+              "low": 4540.765,
+              "close": 4540.765
+            },
+            {
+              "source_row_number": 36541,
+              "timestamp_raw": 1780271940000,
+              "timestamp_utc": "2026-05-31T23:59:00+00:00",
+              "open": 4540.785,
+              "high": 4540.795,
+              "low": 4539.335,
+              "close": 4539.335
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/bid/xauusd-m1-bid-2026-06-01-2026-07-01.csv",
+          "status": "OK",
+          "bytes": 2073719,
+          "sha256": "4b0221ed79424227e3206e1a3a33470b652dcc2c6db355a8debcdf6db9e856e8",
+          "raw_rows": 36479,
+          "valid_timestamp_rows": 36479,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-06-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-06-30T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36476,
+              "timestamp_raw": 1782863700000,
+              "timestamp_utc": "2026-06-30T23:55:00+00:00",
+              "open": 4007.055,
+              "high": 4007.105,
+              "low": 4006.185,
+              "close": 4006.185
+            },
+            {
+              "source_row_number": 36477,
+              "timestamp_raw": 1782863760000,
+              "timestamp_utc": "2026-06-30T23:56:00+00:00",
+              "open": 4006.145,
+              "high": 4006.295,
+              "low": 4005.685,
+              "close": 4005.835
+            },
+            {
+              "source_row_number": 36478,
+              "timestamp_raw": 1782863820000,
+              "timestamp_utc": "2026-06-30T23:57:00+00:00",
+              "open": 4005.895,
+              "high": 4005.965,
+              "low": 4004.925,
+              "close": 4005.355
+            },
+            {
+              "source_row_number": 36479,
+              "timestamp_raw": 1782863880000,
+              "timestamp_utc": "2026-06-30T23:58:00+00:00",
+              "open": 4005.375,
+              "high": 4006.125,
+              "low": 4004.915,
+              "close": 4006.045
+            },
+            {
+              "source_row_number": 36480,
+              "timestamp_raw": 1782863940000,
+              "timestamp_utc": "2026-06-30T23:59:00+00:00",
+              "open": 4005.945,
+              "high": 4006.285,
+              "low": 4005.455,
+              "close": 4005.485
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/bid/xauusd-m1-bid-2026-07-01-2026-08-01.csv",
+          "status": "OK",
+          "bytes": 2145617,
+          "sha256": "7846a2b52d13db685331341c8b21c84c446cee71a581c12d09044d09efb2ce4b",
+          "raw_rows": 37739,
+          "valid_timestamp_rows": 37739,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-07-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-07-31T20:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 37736,
+              "timestamp_raw": 1785531300000,
+              "timestamp_utc": "2026-07-31T20:55:00+00:00",
+              "open": 4046.025,
+              "high": 4046.305,
+              "low": 4043.547,
+              "close": 4045.195
+            },
+            {
+              "source_row_number": 37737,
+              "timestamp_raw": 1785531360000,
+              "timestamp_utc": "2026-07-31T20:56:00+00:00",
+              "open": 4045.335,
+              "high": 4046.695,
+              "low": 4041.78,
+              "close": 4043.125
+            },
+            {
+              "source_row_number": 37738,
+              "timestamp_raw": 1785531420000,
+              "timestamp_utc": "2026-07-31T20:57:00+00:00",
+              "open": 4043.085,
+              "high": 4044.665,
+              "low": 4041.225,
+              "close": 4043.565
+            },
+            {
+              "source_row_number": 37739,
+              "timestamp_raw": 1785531480000,
+              "timestamp_utc": "2026-07-31T20:58:00+00:00",
+              "open": 4043.395,
+              "high": 4044.135,
+              "low": 4035.085,
+              "close": 4042.025
+            },
+            {
+              "source_row_number": 37740,
+              "timestamp_raw": 1785531540000,
+              "timestamp_utc": "2026-07-31T20:59:00+00:00",
+              "open": 4041.885,
+              "high": 4043.975,
+              "low": 4041.885,
+              "close": 4043.235
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/bid/xauusd-m1-bid-2026-08-01-2026-09-01.csv",
+          "status": "OK",
+          "bytes": 2079550,
+          "sha256": "74ce60177795a1c9654daa1c99b6e31409f4e334e1cceed54c3da6cdec62ee39",
+          "raw_rows": 36720,
+          "valid_timestamp_rows": 36720,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-08-02T00:00:00+00:00",
+          "last_timestamp_utc": "2026-08-31T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36717,
+              "timestamp_raw": 1788220500000,
+              "timestamp_utc": "2026-08-31T23:55:00+00:00",
+              "open": 4450.545,
+              "high": 4451.515,
+              "low": 4449.735,
+              "close": 4449.735
+            },
+            {
+              "source_row_number": 36718,
+              "timestamp_raw": 1788220560000,
+              "timestamp_utc": "2026-08-31T23:56:00+00:00",
+              "open": 4449.585,
+              "high": 4449.845,
+              "low": 4448.275,
+              "close": 4449.655
+            },
+            {
+              "source_row_number": 36719,
+              "timestamp_raw": 1788220620000,
+              "timestamp_utc": "2026-08-31T23:57:00+00:00",
+              "open": 4449.565,
+              "high": 4451.055,
+              "low": 4449.265,
+              "close": 4450.865
+            },
+            {
+              "source_row_number": 36720,
+              "timestamp_raw": 1788220680000,
+              "timestamp_utc": "2026-08-31T23:58:00+00:00",
+              "open": 4450.815,
+              "high": 4451.215,
+              "low": 4450.095,
+              "close": 4450.595
+            },
+            {
+              "source_row_number": 36721,
+              "timestamp_raw": 1788220740000,
+              "timestamp_utc": "2026-08-31T23:59:00+00:00",
+              "open": 4450.605,
+              "high": 4452.185,
+              "low": 4450.575,
+              "close": 4451.865
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/bid/xauusd-m1-bid-2026-09-01-2026-10-01.csv",
+          "status": "OK",
+          "bytes": 2086014,
+          "sha256": "0ada33adc29887108a3e7360e61fa1045584829d1e42a811ae85aa23064a5f71",
+          "raw_rows": 36720,
+          "valid_timestamp_rows": 36720,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-09-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-09-30T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36717,
+              "timestamp_raw": 1790812500000,
+              "timestamp_utc": "2026-09-30T23:55:00+00:00",
+              "open": 4155.705,
+              "high": 4155.835,
+              "low": 4154.745,
+              "close": 4154.805
+            },
+            {
+              "source_row_number": 36718,
+              "timestamp_raw": 1790812560000,
+              "timestamp_utc": "2026-09-30T23:56:00+00:00",
+              "open": 4154.835,
+              "high": 4155.355,
+              "low": 4154.575,
+              "close": 4155.015
+            },
+            {
+              "source_row_number": 36719,
+              "timestamp_raw": 1790812620000,
+              "timestamp_utc": "2026-09-30T23:57:00+00:00",
+              "open": 4154.985,
+              "high": 4155.595,
+              "low": 4154.885,
+              "close": 4155.125
+            },
+            {
+              "source_row_number": 36720,
+              "timestamp_raw": 1790812680000,
+              "timestamp_utc": "2026-09-30T23:58:00+00:00",
+              "open": 4155.115,
+              "high": 4155.875,
+              "low": 4155.035,
+              "close": 4155.775
+            },
+            {
+              "source_row_number": 36721,
+              "timestamp_raw": 1790812740000,
+              "timestamp_utc": "2026-09-30T23:59:00+00:00",
+              "open": 4155.795,
+              "high": 4156.475,
+              "low": 4155.615,
+              "close": 4155.675
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/bid/xauusd-m1-bid-2026-10-01-2026-11-01.csv",
+          "status": "OK",
+          "bytes": 2075970,
+          "sha256": "4970b66773258849efd503d37d4426bad0f7a65989d0524ded0840cae56e1719",
+          "raw_rows": 36540,
+          "valid_timestamp_rows": 36540,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-10-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-10-30T20:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36537,
+              "timestamp_raw": 1793393700000,
+              "timestamp_utc": "2026-10-30T20:55:00+00:00",
+              "open": 3876.388,
+              "high": 3876.988,
+              "low": 3875.137,
+              "close": 3875.228
+            },
+            {
+              "source_row_number": 36538,
+              "timestamp_raw": 1793393760000,
+              "timestamp_utc": "2026-10-30T20:56:00+00:00",
+              "open": 3875.128,
+              "high": 3875.803,
+              "low": 3874.638,
+              "close": 3875.538
+            },
+            {
+              "source_row_number": 36539,
+              "timestamp_raw": 1793393820000,
+              "timestamp_utc": "2026-10-30T20:57:00+00:00",
+              "open": 3875.543,
+              "high": 3876.228,
+              "low": 3875.328,
+              "close": 3875.428
+            },
+            {
+              "source_row_number": 36540,
+              "timestamp_raw": 1793393880000,
+              "timestamp_utc": "2026-10-30T20:58:00+00:00",
+              "open": 3875.328,
+              "high": 3875.945,
+              "low": 3874.853,
+              "close": 3875.165
+            },
+            {
+              "source_row_number": 36541,
+              "timestamp_raw": 1793393940000,
+              "timestamp_utc": "2026-10-30T20:59:00+00:00",
+              "open": 3875.165,
+              "high": 3875.375,
+              "low": 3874.378,
+              "close": 3874.585
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/bid/xauusd-m1-bid-2026-11-01-2026-12-01.csv",
+          "status": "OK",
+          "bytes": 2070183,
+          "sha256": "bbc9891e5bf5412eb87fcc000fe6de98ce5411075d85c07bf7021154698e5c3e",
+          "raw_rows": 36825,
+          "valid_timestamp_rows": 36825,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-11-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-11-30T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36822,
+              "timestamp_raw": 1796082900000,
+              "timestamp_utc": "2026-11-30T23:55:00+00:00",
+              "open": 3620.19,
+              "high": 3621.445,
+              "low": 3619.87,
+              "close": 3620.74
+            },
+            {
+              "source_row_number": 36823,
+              "timestamp_raw": 1796082960000,
+              "timestamp_utc": "2026-11-30T23:56:00+00:00",
+              "open": 3620.745,
+              "high": 3620.82,
+              "low": 3619.786,
+              "close": 3619.835
+            },
+            {
+              "source_row_number": 36824,
+              "timestamp_raw": 1796083020000,
+              "timestamp_utc": "2026-11-30T23:57:00+00:00",
+              "open": 3619.835,
+              "high": 3620.375,
+              "low": 3619.24,
+              "close": 3620.106
+            },
+            {
+              "source_row_number": 36825,
+              "timestamp_raw": 1796083080000,
+              "timestamp_utc": "2026-11-30T23:58:00+00:00",
+              "open": 3620.105,
+              "high": 3620.475,
+              "low": 3619.206,
+              "close": 3619.676
+            },
+            {
+              "source_row_number": 36826,
+              "timestamp_raw": 1796083140000,
+              "timestamp_utc": "2026-11-30T23:59:00+00:00",
+              "open": 3619.666,
+              "high": 3619.965,
+              "low": 3619.086,
+              "close": 3619.665
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "raw_rows": 257563,
+        "valid_timestamp_rows": 257563,
+        "invalid_timestamp_rows": 0,
+        "unique_timestamps": 257563,
+        "duplicate_excess_rows": 0,
+        "duplicate_timestamp_groups": 0,
+        "conflicting_duplicate_timestamp_groups": 0,
+        "duplicate_timestamp_groups_across_files": 0,
+        "duplicate_excess_rows_across_files": 0,
+        "ohlc_missing_or_nonfinite_rows": 0,
+        "ohlc_nonpositive_rows": 0,
+        "ohlc_high_below_required_max_rows": 0,
+        "ohlc_low_above_required_min_rows": 0,
+        "ohlc_high_below_low_rows": 0,
+        "non_minute_aligned_timestamp_rows": 0,
+        "first_timestamp_utc": "2026-05-01T00:00:00+00:00",
+        "last_timestamp_utc": "2026-11-30T23:59:00+00:00",
+        "out_of_order_rows_in_file_order": 0
+      },
+      "naive_datetime_text_rows_assumed_utc": 0,
+      "gaps": {
+        "gaps_over_10_minutes": 31,
+        "gaps_over_1_hour": 31,
+        "gaps_over_1_day": 31,
+        "max_gap_hours": 31.033333333333335,
+        "largest_gaps": [
+          {
+            "from_utc": "2026-06-19T16:58:00+00:00",
+            "to_utc": "2026-06-21T00:00:00+00:00",
+            "duration_minutes": 1862.0
+          },
+          {
+            "from_utc": "2026-07-03T16:58:00+00:00",
+            "to_utc": "2026-07-05T00:00:00+00:00",
+            "duration_minutes": 1862.0
+          },
+          {
+            "from_utc": "2026-11-27T19:44:00+00:00",
+            "to_utc": "2026-11-29T00:00:00+00:00",
+            "duration_minutes": 1696.0
+          },
+          {
+            "from_utc": "2026-05-01T20:59:00+00:00",
+            "to_utc": "2026-05-03T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-05-08T20:59:00+00:00",
+            "to_utc": "2026-05-10T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-05-15T20:59:00+00:00",
+            "to_utc": "2026-05-17T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-05-22T20:59:00+00:00",
+            "to_utc": "2026-05-24T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-05-29T20:59:00+00:00",
+            "to_utc": "2026-05-31T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-06-05T20:59:00+00:00",
+            "to_utc": "2026-06-07T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-06-12T20:59:00+00:00",
+            "to_utc": "2026-06-14T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-06-26T20:59:00+00:00",
+            "to_utc": "2026-06-28T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-07-10T20:59:00+00:00",
+            "to_utc": "2026-07-12T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-07-17T20:59:00+00:00",
+            "to_utc": "2026-07-19T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-07-24T20:59:00+00:00",
+            "to_utc": "2026-07-26T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-07-31T20:59:00+00:00",
+            "to_utc": "2026-08-02T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-08-07T20:59:00+00:00",
+            "to_utc": "2026-08-09T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-08-14T20:59:00+00:00",
+            "to_utc": "2026-08-16T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-08-21T20:59:00+00:00",
+            "to_utc": "2026-08-23T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-08-28T20:59:00+00:00",
+            "to_utc": "2026-08-30T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-09-04T20:59:00+00:00",
+            "to_utc": "2026-09-06T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-09-11T20:59:00+00:00",
+            "to_utc": "2026-09-13T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-09-18T20:59:00+00:00",
+            "to_utc": "2026-09-20T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-09-25T20:59:00+00:00",
+            "to_utc": "2026-09-27T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-02T20:59:00+00:00",
+            "to_utc": "2026-10-04T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-09T20:59:00+00:00",
+            "to_utc": "2026-10-11T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-16T20:59:00+00:00",
+            "to_utc": "2026-10-18T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-23T20:59:00+00:00",
+            "to_utc": "2026-10-25T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-30T20:59:00+00:00",
+            "to_utc": "2026-11-01T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-11-06T21:59:00+00:00",
+            "to_utc": "2026-11-08T00:00:00+00:00",
+            "duration_minutes": 1561.0
+          },
+          {
+            "from_utc": "2026-11-13T21:59:00+00:00",
+            "to_utc": "2026-11-15T00:00:00+00:00",
+            "duration_minutes": 1561.0
+          },
+          {
+            "from_utc": "2026-11-20T21:59:00+00:00",
+            "to_utc": "2026-11-22T00:00:00+00:00",
+            "duration_minutes": 1561.0
+          }
+        ],
+        "classification": "CALENDAR_CLASSIFIED",
+        "session_calendar": {
+          "missing_runs": 31,
+          "expected_closure_runs": 31,
+          "unexpected_runs": 0,
+          "unexpected_over_threshold": 0,
+          "unexpected_minutes": 0,
+          "review_threshold_minutes": 10,
+          "longest_unexpected": []
+        }
+      }
+    },
+    "ask": {
+      "directory": "/home/runner/work/xauusd-research-backtest/xauusd-research-backtest/data/raw/dukascopy/ask",
+      "file_count_discovered": 7,
+      "file_count_readable": 7,
+      "file_reports": [
+        {
+          "file": "data/raw/dukascopy/ask/xauusd-m1-ask-2026-05-01-2026-06-01.csv",
+          "status": "OK",
+          "bytes": 2068667,
+          "sha256": "692a98a00652feaaa1b76114d56b7ab8b411bdca33890f1106465fd10d5a61f2",
+          "raw_rows": 36540,
+          "valid_timestamp_rows": 36540,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-05-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-05-31T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36537,
+              "timestamp_raw": 1780271700000,
+              "timestamp_utc": "2026-05-31T23:55:00+00:00",
+              "open": 4544.745,
+              "high": 4545.235,
+              "low": 4544.215,
+              "close": 4544.575
+            },
+            {
+              "source_row_number": 36538,
+              "timestamp_raw": 1780271760000,
+              "timestamp_utc": "2026-05-31T23:56:00+00:00",
+              "open": 4544.555,
+              "high": 4544.782,
+              "low": 4542.815,
+              "close": 4543.415
+            },
+            {
+              "source_row_number": 36539,
+              "timestamp_raw": 1780271820000,
+              "timestamp_utc": "2026-05-31T23:57:00+00:00",
+              "open": 4543.385,
+              "high": 4544.085,
+              "low": 4543.035,
+              "close": 4543.605
+            },
+            {
+              "source_row_number": 36540,
+              "timestamp_raw": 1780271880000,
+              "timestamp_utc": "2026-05-31T23:58:00+00:00",
+              "open": 4543.575,
+              "high": 4543.635,
+              "low": 4541.515,
+              "close": 4541.515
+            },
+            {
+              "source_row_number": 36541,
+              "timestamp_raw": 1780271940000,
+              "timestamp_utc": "2026-05-31T23:59:00+00:00",
+              "open": 4541.545,
+              "high": 4541.545,
+              "low": 4540.055,
+              "close": 4540.055
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/ask/xauusd-m1-ask-2026-06-01-2026-07-01.csv",
+          "status": "OK",
+          "bytes": 2073660,
+          "sha256": "0d039c918867519fc461ace3523db717b58b3951d2be0e01264897e741e8f406",
+          "raw_rows": 36479,
+          "valid_timestamp_rows": 36479,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-06-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-06-30T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36476,
+              "timestamp_raw": 1782863700000,
+              "timestamp_utc": "2026-06-30T23:55:00+00:00",
+              "open": 4007.725,
+              "high": 4007.775,
+              "low": 4006.855,
+              "close": 4006.855
+            },
+            {
+              "source_row_number": 36477,
+              "timestamp_raw": 1782863760000,
+              "timestamp_utc": "2026-06-30T23:56:00+00:00",
+              "open": 4006.815,
+              "high": 4006.995,
+              "low": 4006.365,
+              "close": 4006.535
+            },
+            {
+              "source_row_number": 36478,
+              "timestamp_raw": 1782863820000,
+              "timestamp_utc": "2026-06-30T23:57:00+00:00",
+              "open": 4006.585,
+              "high": 4006.665,
+              "low": 4005.635,
+              "close": 4006.065
+            },
+            {
+              "source_row_number": 36479,
+              "timestamp_raw": 1782863880000,
+              "timestamp_utc": "2026-06-30T23:58:00+00:00",
+              "open": 4006.085,
+              "high": 4006.825,
+              "low": 4005.645,
+              "close": 4006.735
+            },
+            {
+              "source_row_number": 36480,
+              "timestamp_raw": 1782863940000,
+              "timestamp_utc": "2026-06-30T23:59:00+00:00",
+              "open": 4006.645,
+              "high": 4006.985,
+              "low": 4006.145,
+              "close": 4006.185
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/ask/xauusd-m1-ask-2026-07-01-2026-08-01.csv",
+          "status": "OK",
+          "bytes": 2145519,
+          "sha256": "72c751ad61dd874ba44405d251f14bea9ab788660de9c17740f5bed58b832c43",
+          "raw_rows": 37739,
+          "valid_timestamp_rows": 37739,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-07-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-07-31T20:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 37736,
+              "timestamp_raw": 1785531300000,
+              "timestamp_utc": "2026-07-31T20:55:00+00:00",
+              "open": 4047.375,
+              "high": 4048.375,
+              "low": 4045.935,
+              "close": 4046.615
+            },
+            {
+              "source_row_number": 37737,
+              "timestamp_raw": 1785531360000,
+              "timestamp_utc": "2026-07-31T20:56:00+00:00",
+              "open": 4048.545,
+              "high": 4048.545,
+              "low": 4043.635,
+              "close": 4044.645
+            },
+            {
+              "source_row_number": 37738,
+              "timestamp_raw": 1785531420000,
+              "timestamp_utc": "2026-07-31T20:57:00+00:00",
+              "open": 4044.645,
+              "high": 4050.795,
+              "low": 4043.555,
+              "close": 4045.553
+            },
+            {
+              "source_row_number": 37739,
+              "timestamp_raw": 1785531480000,
+              "timestamp_utc": "2026-07-31T20:58:00+00:00",
+              "open": 4044.915,
+              "high": 4051.235,
+              "low": 4044.225,
+              "close": 4048.695
+            },
+            {
+              "source_row_number": 37740,
+              "timestamp_raw": 1785531540000,
+              "timestamp_utc": "2026-07-31T20:59:00+00:00",
+              "open": 4048.555,
+              "high": 4051.095,
+              "low": 4048.555,
+              "close": 4049.905
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/ask/xauusd-m1-ask-2026-08-01-2026-09-01.csv",
+          "status": "OK",
+          "bytes": 2079316,
+          "sha256": "58074b6b004dcff9b0550904b93f5469099389b6f245b0c265bda78e42ebf100",
+          "raw_rows": 36720,
+          "valid_timestamp_rows": 36720,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-08-02T00:00:00+00:00",
+          "last_timestamp_utc": "2026-08-31T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36717,
+              "timestamp_raw": 1788220500000,
+              "timestamp_utc": "2026-08-31T23:55:00+00:00",
+              "open": 4451.295,
+              "high": 4452.175,
+              "low": 4450.495,
+              "close": 4450.505
+            },
+            {
+              "source_row_number": 36718,
+              "timestamp_raw": 1788220560000,
+              "timestamp_utc": "2026-08-31T23:56:00+00:00",
+              "open": 4450.345,
+              "high": 4450.615,
+              "low": 4448.915,
+              "close": 4450.415
+            },
+            {
+              "source_row_number": 36719,
+              "timestamp_raw": 1788220620000,
+              "timestamp_utc": "2026-08-31T23:57:00+00:00",
+              "open": 4450.315,
+              "high": 4451.825,
+              "low": 4449.905,
+              "close": 4451.465
+            },
+            {
+              "source_row_number": 36720,
+              "timestamp_raw": 1788220680000,
+              "timestamp_utc": "2026-08-31T23:58:00+00:00",
+              "open": 4451.585,
+              "high": 4451.965,
+              "low": 4450.765,
+              "close": 4451.265
+            },
+            {
+              "source_row_number": 36721,
+              "timestamp_raw": 1788220740000,
+              "timestamp_utc": "2026-08-31T23:59:00+00:00",
+              "open": 4451.375,
+              "high": 4452.945,
+              "low": 4451.235,
+              "close": 4452.605
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/ask/xauusd-m1-ask-2026-09-01-2026-10-01.csv",
+          "status": "OK",
+          "bytes": 2085957,
+          "sha256": "ea612b24c59d1ef3f820e6904b2f5896178b763574f119cfdf83831dba6dae5e",
+          "raw_rows": 36720,
+          "valid_timestamp_rows": 36720,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-09-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-09-30T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36717,
+              "timestamp_raw": 1790812500000,
+              "timestamp_utc": "2026-09-30T23:55:00+00:00",
+              "open": 4156.615,
+              "high": 4156.635,
+              "low": 4155.655,
+              "close": 4155.695
+            },
+            {
+              "source_row_number": 36718,
+              "timestamp_raw": 1790812560000,
+              "timestamp_utc": "2026-09-30T23:56:00+00:00",
+              "open": 4155.695,
+              "high": 4156.145,
+              "low": 4155.425,
+              "close": 4155.775
+            },
+            {
+              "source_row_number": 36719,
+              "timestamp_raw": 1790812620000,
+              "timestamp_utc": "2026-09-30T23:57:00+00:00",
+              "open": 4155.905,
+              "high": 4156.485,
+              "low": 4155.775,
+              "close": 4156.005
+            },
+            {
+              "source_row_number": 36720,
+              "timestamp_raw": 1790812680000,
+              "timestamp_utc": "2026-09-30T23:58:00+00:00",
+              "open": 4156.005,
+              "high": 4156.735,
+              "low": 4155.905,
+              "close": 4156.675
+            },
+            {
+              "source_row_number": 36721,
+              "timestamp_raw": 1790812740000,
+              "timestamp_utc": "2026-09-30T23:59:00+00:00",
+              "open": 4156.675,
+              "high": 4157.225,
+              "low": 4156.475,
+              "close": 4156.565
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/ask/xauusd-m1-ask-2026-10-01-2026-11-01.csv",
+          "status": "OK",
+          "bytes": 2076133,
+          "sha256": "de819bf3b000a82bf4781da8bd5088fad64a3322ffe6e3ae0ba26a967eccf39e",
+          "raw_rows": 36540,
+          "valid_timestamp_rows": 36540,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-10-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-10-30T20:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36537,
+              "timestamp_raw": 1793393700000,
+              "timestamp_utc": "2026-10-30T20:55:00+00:00",
+              "open": 3877.169,
+              "high": 3877.803,
+              "low": 3875.915,
+              "close": 3875.915
+            },
+            {
+              "source_row_number": 36538,
+              "timestamp_raw": 1793393760000,
+              "timestamp_utc": "2026-10-30T20:56:00+00:00",
+              "open": 3875.896,
+              "high": 3876.635,
+              "low": 3875.427,
+              "close": 3876.355
+            },
+            {
+              "source_row_number": 36539,
+              "timestamp_raw": 1793393820000,
+              "timestamp_utc": "2026-10-30T20:57:00+00:00",
+              "open": 3876.355,
+              "high": 3877.196,
+              "low": 3875.977,
+              "close": 3876.208
+            },
+            {
+              "source_row_number": 36540,
+              "timestamp_raw": 1793393880000,
+              "timestamp_utc": "2026-10-30T20:58:00+00:00",
+              "open": 3876.099,
+              "high": 3876.735,
+              "low": 3875.679,
+              "close": 3875.838
+            },
+            {
+              "source_row_number": 36541,
+              "timestamp_raw": 1793393940000,
+              "timestamp_utc": "2026-10-30T20:59:00+00:00",
+              "open": 3875.943,
+              "high": 3876.352,
+              "low": 3875.097,
+              "close": 3875.855
+            }
+          ]
+        },
+        {
+          "file": "data/raw/dukascopy/ask/xauusd-m1-ask-2026-11-01-2026-12-01.csv",
+          "status": "OK",
+          "bytes": 2072081,
+          "sha256": "43aea8cadbbb0a931e4db6bdb963e1c92d30a7131b5b3ba766354ff54a3811c3",
+          "raw_rows": 36825,
+          "valid_timestamp_rows": 36825,
+          "invalid_timestamp_rows": 0,
+          "timestamp_parse_mode": "epoch_ms_utc",
+          "naive_datetime_text_rows_assumed_utc": 0,
+          "offset_aware_datetime_text_rows_normalized_to_utc": 0,
+          "first_timestamp_utc": "2026-11-01T00:00:00+00:00",
+          "last_timestamp_utc": "2026-11-30T23:59:00+00:00",
+          "out_of_order_rows_in_file_order": 0,
+          "duplicate_excess_rows_within_file": 0,
+          "duplicate_timestamp_groups_within_file": 0,
+          "conflicting_duplicate_timestamp_groups_within_file": 0,
+          "ohlc_missing_or_nonfinite_rows": 0,
+          "ohlc_nonpositive_rows": 0,
+          "ohlc_high_below_required_max_rows": 0,
+          "ohlc_low_above_required_min_rows": 0,
+          "ohlc_high_below_low_rows": 0,
+          "non_minute_aligned_timestamp_rows": 0,
+          "last_rows_in_physical_file_order": [
+            {
+              "source_row_number": 36822,
+              "timestamp_raw": 1796082900000,
+              "timestamp_utc": "2026-11-30T23:55:00+00:00",
+              "open": 3620.745,
+              "high": 3621.978,
+              "low": 3620.385,
+              "close": 3621.285
+            },
+            {
+              "source_row_number": 36823,
+              "timestamp_raw": 1796082960000,
+              "timestamp_utc": "2026-11-30T23:56:00+00:00",
+              "open": 3621.315,
+              "high": 3621.385,
+              "low": 3620.295,
+              "close": 3620.432
+            },
+            {
+              "source_row_number": 36824,
+              "timestamp_raw": 1796083020000,
+              "timestamp_utc": "2026-11-30T23:57:00+00:00",
+              "open": 3620.428,
+              "high": 3620.925,
+              "low": 3619.745,
+              "close": 3620.675
+            },
+            {
+              "source_row_number": 36825,
+              "timestamp_raw": 1796083080000,
+              "timestamp_utc": "2026-11-30T23:58:00+00:00",
+              "open": 3620.705,
+              "high": 3621.035,
+              "low": 3619.785,
+              "close": 3620.245
+            },
+            {
+              "source_row_number": 36826,
+              "timestamp_raw": 1796083140000,
+              "timestamp_utc": "2026-11-30T23:59:00+00:00",
+              "open": 3620.265,
+              "high": 3620.525,
+              "low": 3619.635,
+              "close": 3620.185
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "raw_rows": 257563,
+        "valid_timestamp_rows": 257563,
+        "invalid_timestamp_rows": 0,
+        "unique_timestamps": 257563,
+        "duplicate_excess_rows": 0,
+        "duplicate_timestamp_groups": 0,
+        "conflicting_duplicate_timestamp_groups": 0,
+        "duplicate_timestamp_groups_across_files": 0,
+        "duplicate_excess_rows_across_files": 0,
+        "ohlc_missing_or_nonfinite_rows": 0,
+        "ohlc_nonpositive_rows": 0,
+        "ohlc_high_below_required_max_rows": 0,
+        "ohlc_low_above_required_min_rows": 0,
+        "ohlc_high_below_low_rows": 0,
+        "non_minute_aligned_timestamp_rows": 0,
+        "first_timestamp_utc": "2026-05-01T00:00:00+00:00",
+        "last_timestamp_utc": "2026-11-30T23:59:00+00:00",
+        "out_of_order_rows_in_file_order": 0
+      },
+      "naive_datetime_text_rows_assumed_utc": 0,
+      "gaps": {
+        "gaps_over_10_minutes": 31,
+        "gaps_over_1_hour": 31,
+        "gaps_over_1_day": 31,
+        "max_gap_hours": 31.033333333333335,
+        "largest_gaps": [
+          {
+            "from_utc": "2026-06-19T16:58:00+00:00",
+            "to_utc": "2026-06-21T00:00:00+00:00",
+            "duration_minutes": 1862.0
+          },
+          {
+            "from_utc": "2026-07-03T16:58:00+00:00",
+            "to_utc": "2026-07-05T00:00:00+00:00",
+            "duration_minutes": 1862.0
+          },
+          {
+            "from_utc": "2026-11-27T19:44:00+00:00",
+            "to_utc": "2026-11-29T00:00:00+00:00",
+            "duration_minutes": 1696.0
+          },
+          {
+            "from_utc": "2026-05-01T20:59:00+00:00",
+            "to_utc": "2026-05-03T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-05-08T20:59:00+00:00",
+            "to_utc": "2026-05-10T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-05-15T20:59:00+00:00",
+            "to_utc": "2026-05-17T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-05-22T20:59:00+00:00",
+            "to_utc": "2026-05-24T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-05-29T20:59:00+00:00",
+            "to_utc": "2026-05-31T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-06-05T20:59:00+00:00",
+            "to_utc": "2026-06-07T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-06-12T20:59:00+00:00",
+            "to_utc": "2026-06-14T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-06-26T20:59:00+00:00",
+            "to_utc": "2026-06-28T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-07-10T20:59:00+00:00",
+            "to_utc": "2026-07-12T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-07-17T20:59:00+00:00",
+            "to_utc": "2026-07-19T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-07-24T20:59:00+00:00",
+            "to_utc": "2026-07-26T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-07-31T20:59:00+00:00",
+            "to_utc": "2026-08-02T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-08-07T20:59:00+00:00",
+            "to_utc": "2026-08-09T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-08-14T20:59:00+00:00",
+            "to_utc": "2026-08-16T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-08-21T20:59:00+00:00",
+            "to_utc": "2026-08-23T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-08-28T20:59:00+00:00",
+            "to_utc": "2026-08-30T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-09-04T20:59:00+00:00",
+            "to_utc": "2026-09-06T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-09-11T20:59:00+00:00",
+            "to_utc": "2026-09-13T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-09-18T20:59:00+00:00",
+            "to_utc": "2026-09-20T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-09-25T20:59:00+00:00",
+            "to_utc": "2026-09-27T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-02T20:59:00+00:00",
+            "to_utc": "2026-10-04T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-09T20:59:00+00:00",
+            "to_utc": "2026-10-11T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-16T20:59:00+00:00",
+            "to_utc": "2026-10-18T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-23T20:59:00+00:00",
+            "to_utc": "2026-10-25T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-10-30T20:59:00+00:00",
+            "to_utc": "2026-11-01T00:00:00+00:00",
+            "duration_minutes": 1621.0
+          },
+          {
+            "from_utc": "2026-11-06T21:59:00+00:00",
+            "to_utc": "2026-11-08T00:00:00+00:00",
+            "duration_minutes": 1561.0
+          },
+          {
+            "from_utc": "2026-11-13T21:59:00+00:00",
+            "to_utc": "2026-11-15T00:00:00+00:00",
+            "duration_minutes": 1561.0
+          },
+          {
+            "from_utc": "2026-11-20T21:59:00+00:00",
+            "to_utc": "2026-11-22T00:00:00+00:00",
+            "duration_minutes": 1561.0
+          }
+        ],
+        "classification": "CALENDAR_CLASSIFIED",
+        "session_calendar": {
+          "missing_runs": 31,
+          "expected_closure_runs": 31,
+          "unexpected_runs": 0,
+          "unexpected_over_threshold": 0,
+          "unexpected_minutes": 0,
+          "review_threshold_minutes": 10,
+          "longest_unexpected": []
+        }
+      }
+    }
+  },
+  "bid_ask": {
+    "common_unique_timestamps": 257563,
+    "bid_only": [],
+    "ask_only": []
+  },
+  "monthly": [
+    {
+      "month": "2026-05",
+      "bid": {
+        "rows_with_valid_timestamp": 36540,
+        "unique_timestamps": 36540,
+        "duplicate_excess_rows": 0
+      },
+      "ask": {
+        "rows_with_valid_timestamp": 36540,
+        "unique_timestamps": 36540,
+        "duplicate_excess_rows": 0
+      },
+      "bid_only_timestamps": 0,
+      "ask_only_timestamps": 0
+    },
+    {
+      "month": "2026-06",
+      "bid": {
+        "rows_with_valid_timestamp": 36479,
+        "unique_timestamps": 36479,
+        "duplicate_excess_rows": 0
+      },
+      "ask": {
+        "rows_with_valid_timestamp": 36479,
+        "unique_timestamps": 36479,
+        "duplicate_excess_rows": 0
+      },
+      "bid_only_timestamps": 0,
+      "ask_only_timestamps": 0
+    },
+    {
+      "month": "2026-07",
+      "bid": {
+        "rows_with_valid_timestamp": 37739,
+        "unique_timestamps": 37739,
+        "duplicate_excess_rows": 0
+      },
+      "ask": {
+        "rows_with_valid_timestamp": 37739,
+        "unique_timestamps": 37739,
+        "duplicate_excess_rows": 0
+      },
+      "bid_only_timestamps": 0,
+      "ask_only_timestamps": 0
+    },
+    {
+      "month": "2026-08",
+      "bid": {
+        "rows_with_valid_timestamp": 36720,
+        "unique_timestamps": 36720,
+        "duplicate_excess_rows": 0
+      },
+      "ask": {
+        "rows_with_valid_timestamp": 36720,
+        "unique_timestamps": 36720,
+        "duplicate_excess_rows": 0
+      },
+      "bid_only_timestamps": 0,
+      "ask_only_timestamps": 0
+    },
+    {
+      "month": "2026-09",
+      "bid": {
+        "rows_with_valid_timestamp": 36720,
+        "unique_timestamps": 36720,
+        "duplicate_excess_rows": 0
+      },
+      "ask": {
+        "rows_with_valid_timestamp": 36720,
+        "unique_timestamps": 36720,
+        "duplicate_excess_rows": 0
+      },
+      "bid_only_timestamps": 0,
+      "ask_only_timestamps": 0
+    },
+    {
+      "month": "2026-10",
+      "bid": {
+        "rows_with_valid_timestamp": 36540,
+        "unique_timestamps": 36540,
+        "duplicate_excess_rows": 0
+      },
+      "ask": {
+        "rows_with_valid_timestamp": 36540,
+        "unique_timestamps": 36540,
+        "duplicate_excess_rows": 0
+      },
+      "bid_only_timestamps": 0,
+      "ask_only_timestamps": 0
+    },
+    {
+      "month": "2026-11",
+      "bid": {
+        "rows_with_valid_timestamp": 36825,
+        "unique_timestamps": 36825,
+        "duplicate_excess_rows": 0
+      },
+      "ask": {
+        "rows_with_valid_timestamp": 36825,
+        "unique_timestamps": 36825,
+        "duplicate_excess_rows": 0
+      },
+      "bid_only_timestamps": 0,
+      "ask_only_timestamps": 0
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "overall_status": "PASS",
+  "not_checked": [
+    "M5/M15/H1/H4/D1/W1 reconciliation",
+    "Parquet-to-CSV row-level reconciliation",
+    "external Dukascopy source completeness"
+  ],
+  "scope_label": "2026-05 through 2026-11 monthly raw v2 Releases only",
+  "complete_historical_archive_audited": false,
+  "months_included": [
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
+    "2026-11"
+  ],
+  "source_market_data_downloaded_from_dukascopy": false
+}

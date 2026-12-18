@@ -1,4 +1,4 @@
-name: XAUUSD monthly extraction and durable archive
+name: XAUUSD monthly extraction and durable raw archive
 
 # Raw M1 Bid/Ask are stored as checksum-verified monthly GitHub Release assets.
 # Actions artifacts are not used as the canonical archive.
@@ -18,13 +18,20 @@ on:
         type: boolean
         default: false
       publish_release:
-        description: "Explicitly allow publishing a validated monthly GitHub Release"
+        description: "Explicitly allow publishing an immutable monthly raw-data Release"
         type: boolean
         default: false
       build:
         description: "Restore verified monthly releases and rebuild Parquet timeframes"
         type: boolean
         default: false
+      build_session_dataset:
+        description: "Build and publish a separate session-only research dataset (single month only; raw Release is never changed)"
+        type: boolean
+        default: false
+      artifact_run_id:
+        description: "Optional prior Actions run ID containing a validated monthly bundle"
+        required: false
 
 permissions:
   contents: read
@@ -185,6 +192,7 @@ jobs:
     needs: [plan, extract]
     if: ${{ inputs.run_extraction && inputs.publish_release && needs.extract.result == 'success' }}
     permissions:
+      actions: read
       contents: write
     strategy:
       fail-fast: false
@@ -197,6 +205,12 @@ jobs:
       group: xauusd-publish-${{ matrix.label }}
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies for post-publish verification
+        run: python -m pip install -r requirements.txt
       - name: Check existing Release state
         id: release
         env:
@@ -230,9 +244,17 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: xauusd-month-bundle-${{ matrix.label }}
+          run-id: ${{ inputs.artifact_run_id || github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/bundle
 
-      - name: Publish validated monthly Release
+      - name: Verify downloaded bundle before publication
+        if: steps.release.outputs.exists != 'true'
+        env:
+          MONTH: ${{ matrix.label }}
+        run: python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/bundle/xauusd-$MONTH.tar.gz"
+
+      - name: Publish immutable monthly raw Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MONTH: ${{ matrix.label }}
@@ -255,16 +277,32 @@ jobs:
             gh release create "$TAG" "$RUNNER_TEMP/bundle/xauusd-$MONTH.tar.gz" \
               --draft --target "$GITHUB_SHA" \
               --title "XAUUSD $MONTH M1 Bid Ask archive" \
-              --notes "Validated monthly archive. The attached bundle contains Bid, Ask and a manifest with row counts, UTC bounds, byte sizes, SHA-256 checksums and Bid/Ask spread checks."
+              --notes "Immutable raw monthly archive. The attached bundle preserves source Bid and Ask CSVs byte-for-byte and includes row counts, UTC bounds, byte sizes, SHA-256 checksums, Bid/Ask spread checks, session-exception counts, and a research_eligible flag. If manifest status is RAW_ARCHIVED_REVIEW_REQUIRED, the data are archived but are NOT certified for strategy research."
             gh release edit "$TAG" --draft=false
             echo "Published durable Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Re-download and verify the published Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONTH: ${{ matrix.label }}
+          FROM_DATE: ${{ matrix.from }}
+          TO_DATE: ${{ matrix.to }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="xauusd-data-${MONTH}-${FROM_DATE}-${TO_DATE}-v1"
+          ASSET="xauusd-${MONTH}.tar.gz"
+          mkdir -p "$RUNNER_TEMP/published"
+          gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/published"
+          python scripts/package_xauusd_month.py --month "$MONTH" --verify-archive "$RUNNER_TEMP/published/$ASSET"
+          echo "Published Release re-downloaded and checksum/session-manifest verified: $TAG" >> "$GITHUB_STEP_SUMMARY"
+
   build:
     needs: [plan]
-    if: ${{ inputs.build }}
+    if: ${{ inputs.build || inputs.build_session_dataset }}
     permissions:
-      contents: read
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -284,18 +322,75 @@ jobs:
         run: |
           python scripts/restore_xauusd_release_range.py             --start "$START" --end "$END" --raw-root data/raw/dukascopy
       - name: Rebuild timeframes from verified raw M1
+        if: ${{ inputs.build && !inputs.build_session_dataset }}
         env:
           START: ${{ inputs.start }}
           END: ${{ inputs.end }}
         run: |
           python scripts/download_xauusd.py             --no-download --start "$START" --end "$END"             --sides bid ask --strict
       - name: Independent archive certification
+        if: ${{ inputs.build && !inputs.build_session_dataset }}
         env:
           START: ${{ inputs.start }}
           END: ${{ inputs.end }}
         run: |
           python scripts/validate_existing_data.py             --start "$START" --end "$END" --sides bid ask --strict
+      - name: Build session-only research dataset from immutable raw Release
+        if: ${{ inputs.build_session_dataset }}
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from datetime import date
+          start = date.fromisoformat(os.environ["START"])
+          end = date.fromisoformat(os.environ["END"])
+          if start.day != 1 or (end.year, end.month) != ((start.year + (start.month == 12)), (1 if start.month == 12 else start.month + 1)) or end.day != 1:
+              raise SystemExit("Session-only publication requires exactly one complete calendar month.")
+          PY
+          MONTH="${START:0:7}"
+          mkdir -p dist reports/data_quality
+          python scripts/build_xauusd_research_session_dataset.py \
+            --month "$MONTH" --raw-root data/raw/dukascopy \
+            --output "dist/xauusd-research-session-$MONTH.tar.gz" \
+            --report "reports/data_quality/xauusd-$MONTH-session-research_qc.md"
+          python scripts/build_xauusd_research_session_dataset.py \
+            --month "$MONTH" --verify-archive "dist/xauusd-research-session-$MONTH.tar.gz"
+
+      - name: Publish or verify immutable session-only research Release
+        if: ${{ inputs.build_session_dataset }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          START: ${{ inputs.start }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          MONTH="${START:0:7}"
+          TAG="xauusd-research-session-$MONTH-v1"
+          ASSET="xauusd-research-session-$MONTH.tar.gz"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/existing-session"
+            gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/existing-session"
+            python scripts/build_xauusd_research_session_dataset.py \
+              --month "$MONTH" --verify-archive "$RUNNER_TEMP/existing-session/$ASSET"
+            echo "Existing immutable session-only Release verified; no overwrite performed: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh release create "$TAG" "dist/$ASSET" --draft \
+              --title "XAUUSD $MONTH session-only research dataset" \
+              --notes "Derived research-only dataset. Original raw monthly Release remains immutable and unchanged. All timestamps outside the documented DST-aware XAUUSD trading-session calendar are excluded. The attached manifest contains source and derived SHA-256 checksums, exact expected-session coverage, Bid/Ask alignment and QC status."
+            gh release edit "$TAG" --draft=false
+            mkdir -p "$RUNNER_TEMP/published-session"
+            gh release download "$TAG" --pattern "$ASSET" --dir "$RUNNER_TEMP/published-session"
+            python scripts/build_xauusd_research_session_dataset.py \
+              --month "$MONTH" --verify-archive "$RUNNER_TEMP/published-session/$ASSET"
+            echo "Published, re-downloaded and verified session-only research Release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Upload small audit reports (not raw data)
+        if: ${{ inputs.build }}
         uses: actions/upload-artifact@v4
         with:
           name: xauusd-audit-${{ inputs.start }}-${{ inputs.end }}

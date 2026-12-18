@@ -69,6 +69,10 @@ class RawM1AuditTest(unittest.TestCase):
                 report["sides"]["bid"]["summary"]["conflicting_duplicate_timestamp_groups"],
                 1,
             )
+            largest_bid_gap = report["sides"]["bid"]["gaps"]["largest_gaps"][0]
+            self.assertEqual(largest_bid_gap["from_utc"], "2026-12-02T23:59:00+00:00")
+            self.assertEqual(largest_bid_gap["to_utc"], "2026-12-03T23:59:00+00:00")
+            self.assertEqual(report["sides"]["bid"]["gaps"]["session_calendar"]["unexpected_runs"], 1)
             self.assertEqual(before, after, "source CSVs must remain byte-identical")
 
 

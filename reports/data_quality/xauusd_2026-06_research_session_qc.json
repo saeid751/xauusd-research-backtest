@@ -1,0 +1,35 @@
+{
+  "month": "2026-06",
+  "status": "QC_PASSED",
+  "research_eligible": true,
+  "session_calendar_version": "dukascopy_xauusd_breaks_2026_v1",
+  "expected_session_minutes": 30119,
+  "missing_expected_session_minutes": 0,
+  "bid_ask_timestamp_alignment_ratio": 1,
+  "negative_in_session_spread_rows": 0,
+  "sides": {
+    "bid": {
+      "source_rows": 36479,
+      "source_sha256": "4b0221ed79424227e3206e1a3a33470b652dcc2c6db355a8debcdf6db9e856e8",
+      "excluded_out_of_session_rows": 6360,
+      "excluded_flat_zero_volume_rows": 6360,
+      "excluded_nonflat_or_nonzero_volume_rows": 0,
+      "research_rows": 30119,
+      "research_sha256": "03ce0ce5616e6e1cb349dee059d8e160095987ab190e0421096b6f4d27c23370"
+    },
+    "ask": {
+      "source_rows": 36479,
+      "source_sha256": "0d039c918867519fc461ace3523db717b58b3951d2be0e01264897e741e8f406",
+      "excluded_out_of_session_rows": 6360,
+      "excluded_flat_zero_volume_rows": 6360,
+      "excluded_nonflat_or_nonzero_volume_rows": 0,
+      "research_rows": 30119,
+      "research_sha256": "3b25975064f2b5741ebc1fa5c8a6bc3555e23e2415d3f7720002c5233b57b7b4"
+    }
+  },
+  "raw_release_tag": "xauusd-data-2026-06-2026-06-01-2026-07-01-v1",
+  "research_release_tag": "xauusd-research-session-2026-06-v1",
+  "research_asset": "xauusd-2026-06-session-research.tar.gz",
+  "research_asset_sha256": "7674fe1d9d4252e3fb3ed6cf01226e2a7fa0a6d36621948038b25fbb7a7e84d0",
+  "note": "Official Dukascopy 2026 break calendar explains the 16:59:59 UTC Juneteenth boundary; the 16:59 M1 slot is not expected to be open."
+}

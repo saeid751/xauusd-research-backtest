@@ -49,13 +49,13 @@ python scripts/audit_raw_m1_archive.py --root /absolute/path/to/xauusd-research-
 - `PASS` means no detected issues in the checks implemented by this script; it does not prove that Dukascopy has no additional source data.
 - `PASS_WITH_WARNINGS` means the script completed but found items requiring review (for example duplicates, unmatched Bid/Ask timestamps, invalid OHLC, or unclassified gaps).
 - `FAIL` means one or both sides have no CSV files, or one or more discovered files could not be read or lacked required columns.
-- A gap is measured, not automatically classified as a weekend, holiday, market closure, or provider outage. A trading calendar is required for that classification.
+- Every gap is measured and classified against the session calendar. For 2026, use the archived official Dukascopy XAU/USD break schedule; outside 2026, the documented OPM calendar proxy is used. Any `UNCLASSIFIED` gap remains a review item. Gap endpoints must correspond to the actual adjacent source timestamps.
 - The timestamp-set comparison uses one deterministic representative per timestamp only after all duplicate and OHLC-conflict statistics are recorded. The source CSVs remain unchanged.
 - Monthly figures count rows with valid timestamps; invalid-timestamp rows are reported separately and are not silently included in a calendar month.
 
 ## Explicit scope limits
 
-This script audits raw M1 Bid/Ask CSVs only. It does **not** yet certify:
+This script audits raw M1 Bid/Ask CSVs and classifies observed gaps against the configured session calendar. It does **not** yet certify:
 
 - M5/M15/H1/H4/D1/W1 aggregation against raw M1;
 - Parquet-to-CSV row-level equivalence;
