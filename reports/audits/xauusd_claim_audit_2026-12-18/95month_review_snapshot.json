@@ -1,0 +1,29 @@
+{
+  "summary": {
+    "v3_manifest_month_count": 142,
+    "bid_sha256_match": 142,
+    "ask_sha256_match": 142,
+    "bid_ask_timestamp_matched_pairs": 142,
+    "bid_total_rows": 5192118,
+    "ask_total_rows": 5192118,
+    "stage2_incomplete_count": 44,
+    "not_verified_in_dataset": 95,
+    "not_verified_review_list_length": 96,
+    "not_verified_range_start": "2003-05",
+    "not_verified_range_end": "2011-03",
+    "review_list_range_note": "The pre-launch NOT_VERIFIED review list in scripts/xauusd_not_verified_95_review.py has 96 months (2003-05 to 2011-04). The CLEAN V3 dataset has NOT_VERIFIED = 95 months (2003-05 to 2011-03) because 2011-04 is INCOMPLETE in that dataset."
+  },
+  "bid_ask_totals": {
+    "bid_total_rows": 5192118,
+    "ask_total_rows": 5192118
+  },
+  "bid_ask_timestamp_matched_pairs": 142,
+  "v3_manifest_month_count": 142,
+  "not_verified_range": {
+    "month_count": 96,
+    "started_at": "2003-05",
+    "ended_at": "2011-04",
+    "source": "scripts/xauusd_not_verified_95_review.py ALL_NOT_VERIFIED list",
+    "dataset_note": "The CLEAN V3 dataset carries NOT_VERIFIED = 95 months for 2003-05 to 2011-03. Month 2011-04 is INCOMPLETE in that dataset and is not counted as NOT_VERIFIED."
+  }
+}
