@@ -355,3 +355,16 @@ Baselineهای لازم: No Trade، Random Entry همسان، Randomized Pattern
 - Tracker: `research-hub/setup-discovery-tracker.md`
 - Experiment Register: `research-hub/experiment-register.md`
 - فهرست بازیابی‌شده نظرات AI و محدودیت بازیابی متن اصلی: `research-hub/setup-discovery-method/model-reviews/RECOVERED_AI_REVIEW_INVENTORY_2026-12-15.md`
+
+
+## 18. الحاقیه بازیابی متن‌های اصلی — 2026-12-18
+
+جست‌وجوی مجدد Library سه متن کاملِ مشاوره مستقل XAUUSD را پیدا کرد. متن استخراج‌شده هر سه، بدون بازنویسی تحلیلی در مسیر `research-hub/setup-discovery-method/model-reviews/raw/` ذخیره شده است:
+
+1. `2026-12-15_unattributed-consultation-01_original.txt` — منبع Library: `Pasted text(8).txt`، 46,318 بایت گزارش‌شده، 30,132 نویسه متن استخراج‌شده.
+2. `2026-12-15_unattributed-consultation-02_original.txt` — منبع Library: `Pasted text(9).txt`، 55,540 بایت گزارش‌شده، 37,612 نویسه متن استخراج‌شده.
+3. `2026-12-15_unattributed-consultation-03_original.txt` — منبع Library: `Pasted text(10).txt`، 63,504 بایت گزارش‌شده، 39,810 نویسه متن استخراج‌شده.
+
+برای هرکدام فایل metadata مستقل نیز ذخیره شده است. خواندن Files برای هر سه `has_more=false` و بدون هشدار بود. بااین‌حال نام ارائه‌دهنده/مدل در خود فایل‌ها به‌طور قابل اتکا مشخص نیست؛ بنابراین هر سه `UNATTRIBUTED` هستند و نباید به Infinall، Perplexity، DeepSeek یا مدل دیگری نسبت داده شوند.
+
+این سه فایل، پاسخ جدید ایمیلی نیستند؛ اسناد متنی بازیابی‌شده از Library هستند. جست‌وجوی Gmail تا زمان این الحاقیه، ایمیل حاوی پاسخ جدید و قابل انتساب به مدل دیگر پیدا نکرد.
