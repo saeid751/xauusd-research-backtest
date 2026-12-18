@@ -33,7 +33,21 @@ def inspect(path: Path, month: str) -> dict:
         pd.Timestamp(f"{month}-01", tz="UTC"),
         pd.Timestamp((pd.Period(month) + 1).start_time, tz="UTC"),
     )
-    outside = ~pd.DatetimeIndex(ts).isin(expected.index[expected.astype(bool)])
+    expected_open = expected.index[expected.astype(bool)]
+    present = pd.DatetimeIndex(ts)
+    missing_expected = expected_open.difference(present)
+    missing_runs = []
+    if len(missing_expected):
+        run_start = previous = missing_expected[0]
+        for stamp in missing_expected[1:]:
+            if stamp - previous != pd.Timedelta(minutes=1):
+                missing_runs.append({"from_utc": run_start.isoformat(), "to_utc": previous.isoformat(),
+                                     "minutes": int((previous-run_start)/pd.Timedelta(minutes=1))+1})
+                run_start = stamp
+            previous = stamp
+        missing_runs.append({"from_utc": run_start.isoformat(), "to_utc": previous.isoformat(),
+                             "minutes": int((previous-run_start)/pd.Timedelta(minutes=1))+1})
+    outside = ~present.isin(expected_open)
     rows = []
     for pos in range(len(frame)):
         if not bool(outside[pos]):
@@ -74,6 +88,9 @@ def inspect(path: Path, month: str) -> dict:
     return {
         "file": path.name,
         "rows_total": int(len(frame)),
+        "expected_session_minutes": int(len(expected_open)),
+        "missing_expected_session_minutes": int(len(missing_expected)),
+        "missing_expected_runs": missing_runs[:100],
         "out_of_session_rows": len(rows),
         "flat_zero_volume_rows": sum(r["flat_zero_volume"] for r in rows),
         "nonflat_or_nonzero_volume_rows": sum(not r["flat_zero_volume"] for r in rows),

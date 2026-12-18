@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "source": "Dukascopy Bank SA official US Thanksgiving trading-hours notice",
+  "source_url": "https://www.dukascopy.com/swiss/english/about/ournews/us-thanksgiving-holiday-trading-hours-dbl200902/",
+  "instrument": "XAU/USD",
+  "instrument_id": 2482,
+  "calendar_scope": "single_closure",
+  "entries": [
+    {
+      "id": "manual-2017-thanksgiving-early-close",
+      "start_utc": "2017-11-24T18:45:00Z",
+      "end_utc": "2017-11-26T23:00:00Z",
+      "reason": "Thanksgiving early close; Gold/Silver stop 18:45 GMT Friday and reopen 23:00 GMT Sunday"
+    }
+  ]
+}

@@ -21,7 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from market_sessions import gap_report, session_open_minute_series
+from market_sessions import (
+    gap_report, session_open_minute_series,
+    is_provider_break_start_timestamp, is_us_holiday_close_boundary,
+)
 
 OHLC = ["open", "high", "low", "close"]
 MIN_FULL_MONTH_ROWS = 10_000
@@ -115,19 +118,26 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
     # Preserve them, but never let non-flat or positive-volume bars extend the
     # modeled tradable session.
     outside_flat_zero_volume_rows = 0
+    outside_boundary_rows = 0
     if outside_session_rows:
         outside_prices = prices.loc[outside_mask]
         outside_volume = volume.loc[outside_mask]
         flat_rows = outside_prices.nunique(axis=1).eq(1)
         zero_volume_rows = outside_volume.eq(0)
-        valid_outside = flat_rows & zero_volume_rows
+        boundary_rows = pd.Series(
+            [is_provider_break_start_timestamp(value) or is_us_holiday_close_boundary(value)
+             for value in timestamp_index[outside_mask]],
+            index=outside_prices.index,
+        )
+        valid_outside = (flat_rows & zero_volume_rows) | boundary_rows
         invalid_outside = int((~valid_outside).sum())
         if invalid_outside:
             raise ValueError(
-                f"{path.name}: {invalid_outside} out-of-session rows are not "
-                "zero-volume flat candles"
+                f"{path.name}: {invalid_outside} out-of-session rows are neither "
+                "zero-volume flat candles nor exact documented close-boundary prints"
             )
-        outside_flat_zero_volume_rows = int(valid_outside.sum())
+        outside_flat_zero_volume_rows = int((flat_rows & zero_volume_rows).sum())
+        outside_boundary_rows = int(boundary_rows.sum())
     bad = (
         (prices["high"] < prices[["open", "close", "low"]].max(axis=1))
         | (prices["low"] > prices[["open", "close", "high"]].min(axis=1))
@@ -154,6 +164,7 @@ def inspect_csv(path: Path, month: str, side: str, min_rows: int = MIN_FULL_MONT
         "session_coverage_ratio": float(coverage),
         "out_of_session_rows": outside_session_rows,
         "out_of_session_flat_zero_volume_rows": outside_flat_zero_volume_rows,
+        "out_of_session_documented_boundary_rows": outside_boundary_rows,
         "gap_analysis": gap_stats,
     }
     return frame, details
@@ -219,6 +230,7 @@ def build_manifest(month: str, raw_root: Path, min_rows: int) -> tuple[dict, dic
             "spread_close_max": float(spread.max()),
         },
         "status": "QC_PASSED",
+        "research_eligible": True,
     }
     return manifest, files
 
@@ -301,6 +313,8 @@ def verify_bundle(bundle: Path, month: str, min_rows: int) -> tuple[dict, dict[s
         raise ValueError("Bid/Ask negative spread count does not match manifest")
     if manifest.get("status") != "QC_PASSED":
         raise ValueError("bundle is not marked QC_PASSED")
+    if manifest.get("research_eligible") is not True:
+        raise ValueError("bundle is not research_eligible")
     return manifest, members
 
 
