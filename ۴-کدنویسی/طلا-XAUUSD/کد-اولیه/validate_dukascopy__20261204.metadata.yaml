@@ -1,0 +1,12 @@
+market: XAUUSD
+version_type: original_validation_helper
+source_file: validate_dukascopy.py
+source_created_at_utc: 2026-12-04T21:25:35Z
+recovered_at_utc_date: 2026-12-18
+source_sha256: 625f0e3485b248eef0d4ef27a7c3fd2baae8c90039fa68557f1138464aa0249c
+source_bytes: 1750
+line_count: 67
+execution_status: NOT_EXECUTED_DURING_THIS_AUDIT
+modifications: NONE
+stored_copy_path: ۴-کدنویسی/طلا-XAUUSD/کد-اولیه/validate_dukascopy__20261204.py
+role: early local CSV validation helper, not a downloader
