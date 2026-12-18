@@ -60,7 +60,7 @@
 
 
 ## Daily update — 2026-12-18 16:43 Asia/Tehran
-- Daily report: `assistant-memory/daily/2026-12-18.md` (written to `assistant/persistent-memory-system`; independent read-back pending at time of this state update).
+- Daily report: `assistant-memory/daily/2026-12-18.md` (written to `assistant/persistent-memory-system`; independent read-back completed successfully; file SHA `f5b971e360d95ac055c3c231246d4ff87c1cbcbd`).
 - XAUUSD: Reuters spot snapshot $3,654.38 at 09:31 UTC, down 1.1%; second consecutive weekly decline risk. DXY 106.11 at 11:42 UTC; 10Y 4.972% in WSJ Friday report, exact quote time unavailable. No synchronized OHLC for W1/D1/H4/H1/M15/M5; all derived levels/indicators and ICT structure unverified; NO TRADE.
 - Iran: Friday closed. Sources conflict on latest trading date: BourseEye says 25 Azar; Tindex shows a 26 Azar snapshot (87.53% positive, net retail inflow 5,265bn toman). Treat 26 Azar figures as secondary pending TSETMC reconciliation. Gold 18k 24,968,840 toman/g and Emami 253.5m toman at AlanChand 15:05 Tehran; reported bubbles -1.63% and +2.21%. Fund prices mostly 25 Azar; NAV timestamps are not synchronized across all five funds. No personal P/L calculation without units/cost basis. No stock recommendation.
 - Crypto: CUNEX/CoinMarketCap snapshot 11:10 UTC BTC $44,663.76 (-2.14% 24h), ETH $1,445.19 (+0.83%), total market cap $1.66T, 24h volume $68.51B, BTC dominance 54.1%. Subsequent reports show BTC below $44,500; snapshots differ by venue/time. OHLC and derivatives data not adequate for 20-asset technical screening; NO TRADE.
