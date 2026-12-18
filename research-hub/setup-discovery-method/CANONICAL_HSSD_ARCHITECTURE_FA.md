@@ -368,3 +368,51 @@ Baselineهای لازم: No Trade، Random Entry همسان، Randomized Pattern
 برای هرکدام فایل metadata مستقل نیز ذخیره شده است. خواندن Files برای هر سه `has_more=false` و بدون هشدار بود. بااین‌حال نام ارائه‌دهنده/مدل در خود فایل‌ها به‌طور قابل اتکا مشخص نیست؛ بنابراین هر سه `UNATTRIBUTED` هستند و نباید به Infinall، Perplexity، DeepSeek یا مدل دیگری نسبت داده شوند.
 
 این سه فایل، پاسخ جدید ایمیلی نیستند؛ اسناد متنی بازیابی‌شده از Library هستند. جست‌وجوی Gmail تا زمان این الحاقیه، ایمیل حاوی پاسخ جدید و قابل انتساب به مدل دیگر پیدا نکرد.
+
+
+## 19. نمونه قرارداد ثبت رویداد و منشأ داده
+
+نمونه زیر فقط Schema است؛ مقدارهای `null` عمداً خالی‌اند و در اجرای واقعی باید از داده، کد و نسخه پژوهش پر شوند. هیچ قیمت یا نتیجه فرضی به‌عنوان مشاهده واقعی ثبت نمی‌شود.
+
+```yaml
+schema_version: "1.0"
+event:
+  event_id: null
+  event_cluster_id: null
+  signal_time_utc: null
+  confirmation_time_utc: null
+  decision_time_utc: null
+  earliest_executable_time_utc: null
+  signal_price_side: null
+entry:
+  order_type: "market"
+  timing_rule: "NEXT_EXECUTABLE_M1_OPEN"
+  price_side_long: "ASK"
+  price_side_short: "BID"
+  delay_m1_bars: 0
+stop:
+  rule_id: null
+  price: null
+  distance_atr: null
+target:
+  multiple_r: null
+  price: null
+holding:
+  max_minutes: 240
+  flatten_ny_time: "16:00"
+regime:
+  trend: null
+  volatility: null
+  session: null
+  spread_percentile: null
+provenance:
+  git_sha: null
+  config_sha256: null
+  dataset_sha256: null
+  feature_version: null
+  training_cutoff: null
+  execution_model_version: null
+  registered_at_utc: null
+```
+
+برای سیگنال M15، زمان تأیید برابر زمان بسته‌شدن کندل است؛ ورود پیش از آن ممنوع است. `delay_m1_bars=0` فقط وقتی مجاز است که ترتیب منطقی تأیید و ارسال سفارش رعایت شده باشد؛ سناریوهای تأخیر یک و دو کندل M1 باید به‌صورت آزمایش‌های مستقل ثبت شوند. قیمت و مقدارهای regime/provenance فقط از داده و artifactهای واقعی همان Run پر می‌شوند.
