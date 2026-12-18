@@ -1,0 +1,23 @@
+market: TSETMC
+version_type: original_recovered
+source_file: IranMarket_Extract_Daily.ps1
+source_created_at_utc: 2026-12-03T13:34:59.354089Z
+recovered_at_utc_date: 2026-12-18
+source_file_id: file_00000000d4988210b15e7670b1004286
+source_version_id: "1"
+source_bytes: 5564
+source_sha256: 047f1cf1a66758e81661e1dfec3b018e9bb74379640687725a8457ec4fe612bc
+encoding: UTF-8 with BOM
+line_count: 182
+stored_copy_path: ۴-کدنویسی/بورس-ایران/کد-اولیه/IranMarket_Extract_Daily__20261203__sha256-047f1cf1a667.ps1
+execution_status: NOT_EXECUTED
+modifications: NONE
+known_findings:
+  - Historical endpoint uses Top=2000, limiting returned history.
+  - No explicit User-Agent or Accept headers.
+  - Validation checks insCode, unique dEven, and non-null pClosing only.
+  - No complete OHLC, volume, chronological order, expected calendar coverage, or gap validation.
+  - API object is re-serialized with ConvertTo-Json rather than preserving exact response bytes.
+  - No persistent SHA-256 manifest or per-request provenance record.
+  - Set-Clipboard is used; user preference forbids clipboard operations.
+  - Existing invalid files are reported and skipped, but no quarantine/recovery workflow exists.
