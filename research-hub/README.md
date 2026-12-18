@@ -56,3 +56,13 @@ Large raw data files belong in a versioned data archive or release/object storag
 ## Current repository
 
 This hub lives in `saeid751/xauusd-research-backtest`. The current default branch is `main`. The repository connection currently reports write permission, but large binary Release uploads and cloud-workspace file transfer must be verified separately.
+
+
+## XAUUSD setup discovery — canonical architecture
+
+- [معماری مرجع تلفیقی HSSD](setup-discovery-method/CANONICAL_HSSD_ARCHITECTURE_FA.md)
+- [روش اجرایی و فهرست خانواده‌های ستاپ](setup-discovery-method/README.md)
+- [سیاست آرشیو اصل نظرهای AI](setup-discovery-method/model-reviews/RAW_REVIEW_ARCHIVE_POLICY_FA.md)
+- [گزارش بازیابی متن‌های اصلی](setup-discovery-method/model-reviews/RAW_REVIEW_RECOVERY_LOG_2026-12-18.md)
+
+این اسناد در شاخه پژوهشی مستقل نگهداری می‌شوند؛ هیچ تغییری در `main` اعمال نشده است.
