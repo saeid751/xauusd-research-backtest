@@ -1,0 +1,18 @@
+{
+  "review_list_96": {
+    "start": "2003-05",
+    "end": "2011-04",
+    "count": 96,
+    "source": "scripts/xauusd_not_verified_95_review.py ALL_NOT_VERIFIED"
+  },
+  "dataset_clean_not_verified": {
+    "count": 95,
+    "start": "2003-05",
+    "end": "2011-03"
+  },
+  "key_fact": "Month 2011-04 is INCOMPLETE in the CLEAN dataset, so it is not counted as NOT_VERIFIED there.",
+  "checks": {
+    "raw_prelaunch_review_list_96": true,
+    "raw_prelaunch_96_equals_clean_not_verified": false
+  }
+}
