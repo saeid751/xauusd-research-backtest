@@ -1,0 +1,99 @@
+{
+  "market": "CRYPTO",
+  "artifact": "historical extractor and validation code versions",
+  "created_at_utc": "2026-12-18",
+  "count": 9,
+  "storage_folder": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/",
+  "versions": [
+    {
+      "path": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/monthly_binance_extractor__20261216T043049Z__874f29b.py",
+      "blob": "81f43a7e31f98cfb619d2ef9a6ff18e6a3fdca8c",
+      "sha256": "c0ef4695b3eb47edcdb6e232aee1429a5b9011a35db0593e8c5606c1008e0cde",
+      "bytes": 14285,
+      "lines": 237,
+      "source_commit": "874f29bb4549968708ff164ee0aa89ea2a905b4e",
+      "date": "2026-12-16T04:30:49Z",
+      "role": "monthly Spot and USD-M Futures M1 archive extractor"
+    },
+    {
+      "path": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/extract_core_month__20261215T225538Z__3d53de2.py",
+      "blob": "0c59e34457c017e956be3d7fb14e6eaa9e6137d3",
+      "sha256": "6db73488f39beee82cdf8eaa317a3382309eec63873846ec4b1ab50d9abb2740",
+      "bytes": 14878,
+      "lines": 309,
+      "source_commit": "3d53de2451b4ee88d08747de97109fb823b523e7",
+      "date": "2026-12-15T22:55:38Z",
+      "role": "legacy Nov 2026 Spot monthly extraction and timeframe builder"
+    },
+    {
+      "path": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/pilot_binance_m1_daily__20261214T211311Z__b26a576.py",
+      "blob": "49dcd7f64ebeeeed405c4bc3300b86e11f7cc2c9",
+      "sha256": "94ec6d8b141640947148f735af08ab556252c921d8b136571aef3f0d4f0d23a3",
+      "bytes": 14263,
+      "lines": 316,
+      "source_commit": "b26a576089217c09972f30652e9eba8f4dddb157",
+      "date": "2026-12-14T21:13:11Z",
+      "role": "first checksum-verified daily M1 pilot"
+    },
+    {
+      "path": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/pilot_binance_m1_daily__20261214T211724Z__e9a2b32.py",
+      "blob": "ad0ac62acb7510a0266c99b7fa28098c738993cb",
+      "sha256": "6241c80232683bf635dc8b4e9d7b4a0889f41032d0900d9aeb940a22537abe0b",
+      "bytes": 12245,
+      "lines": 273,
+      "source_commit": "e9a2b321f01d0c24caab1366ba82301eb66bb26c",
+      "date": "2026-12-14T21:17:24Z",
+      "role": "intermediate pilot revision with runtime provenance"
+    },
+    {
+      "path": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/pilot_binance_m1_daily__20261214T212558Z__933fc3b.py",
+      "blob": "49dcd7f64ebeeeed405c4bc3300b86e11f7cc2c9",
+      "sha256": "94ec6d8b141640947148f735af08ab556252c921d8b136571aef3f0d4f0d23a3",
+      "bytes": 14263,
+      "lines": 316,
+      "source_commit": "933fc3b79a7b22ad311c2084f1f0c1112acf2311",
+      "date": "2026-12-14T21:25:58Z",
+      "role": "final pilot hardening revision; blob identical to first pilot snapshot"
+    },
+    {
+      "path": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/binance_spot_rest_anomaly_crosscheck__20261216T043507Z__0987515.py",
+      "blob": "97e252c960af008b18a69802374117c91e3c0912",
+      "sha256": "35111d548a6ca349536f8c01a53cc171f9e940a6608d10ba40f06cd6ccb2fd5a",
+      "bytes": 4724,
+      "lines": 93,
+      "source_commit": "098751567ad343a203bb1925a670a020e138a90e",
+      "date": "2026-12-16T04:35:07Z",
+      "role": "Spot REST cross-check for historical timestamp anomalies"
+    },
+    {
+      "path": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/test_monthly_binance_extractor__20261216T043052Z__07deab4.py",
+      "blob": "fa492d50b9396a33fe4d49971827cc02d70eb243",
+      "sha256": "a629f304857eee63d8b52ea4608c2d7994b19b91fdc26d35d9954da58165210c",
+      "bytes": 4347,
+      "lines": 68,
+      "source_commit": "07deab40466a6baafd6749e9eee1d0a86f72bd10",
+      "date": "2026-12-16T04:30:52Z",
+      "role": "monthly parser unit tests"
+    },
+    {
+      "path": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/test_crypto_pilot_validation__20261214T212558Z__933fc3b.py",
+      "blob": "5f58e27decb491b4eb77a5c2313d3714c1750ac4",
+      "sha256": "87cd0e1996c2996be24164bf4ec0a3d3f1e7977c9b4c18cb0d6cfc9980fcbedb",
+      "bytes": 3926,
+      "lines": 84,
+      "source_commit": "933fc3b79a7b22ad311c2084f1f0c1112acf2311",
+      "date": "2026-12-14T21:25:58Z",
+      "role": "daily pilot validation unit tests"
+    },
+    {
+      "path": "۴-کدنویسی/رمزارز/کد-اولیه/نسخه‌های-تاریخی/test_binance_spot_rest_anomaly_crosscheck__20261216T043509Z__3be1bd5.py",
+      "blob": "cc27e43375547a6dd9b4a3db9dc6eb69d15d3994",
+      "sha256": "138946445daa26c9701ca2f3a4c41c629d14b43d423389ce2c305d03168f4121",
+      "bytes": 1137,
+      "lines": 21,
+      "source_commit": "3be1bd57b0fe6c739b01d60d35d809f40f293042",
+      "date": "2026-12-16T04:35:09Z",
+      "role": "REST cross-check unit tests"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Research Hub — Multi-Market Quant Research
 
-**Status date:** 2026-12-06  
+**Status date:** 2026-12-15  
 **Purpose:** A reusable, evidence-based research framework for historical market data, strategy research, backtesting, and cross-market expansion.
 
 This hub is the durable project memory. Record decisions, data lineage, experiments, model reviews, failures, and reusable lessons here so future markets do not repeat already validated setup work.
@@ -21,6 +21,11 @@ This hub is the durable project memory. Record decisions, data lineage, experime
 - [Lessons learned](lessons-learned.md) — mistakes, validated decisions, and reusable operational rules.
 - [Market roadmap](market-roadmap.md) — XAUUSD first, then Dow Jones, EURUSD, Nasdaq, Iran equities, and crypto.
 - [Experiment register](experiment-register.md) — strategy hypotheses, test status, metrics, and evidence.
+- [Method-family review](method-reviews/2026-12-15-method-family-review.md) — individual review of the method catalogue and the user's combined multi-timeframe hypothesis.
+- [Discovery-engine critical findings](method-reviews/2026-12-15-discovery-engine-critical-findings.md) — seven additional requirements: unique-event statistics, dual discovery tracks, delayed-entry robustness, negative controls, path-aware bootstrap, OTC volume semantics, and sealed validation governance.
+- [Independent protocol audit](method-reviews/2026-12-15-independent-protocol-audit.md) — code defects in the supplied simulator/statistical helpers, project-specific conflicts, and corrections required before implementation.
+- [User-submitted HSSD architecture report (2026-12-17)](method-reviews/2026-12-17-user-gpt-xauusd-hssd-architecture-report.md) — full preserved 30-section report; design proposal, not a profitability result.
+- [GPT-6 critical review and project reconciliation (2026-12-17)](method-reviews/2026-12-17-gpt6-critical-review-and-project-reconciliation-fa.md) — independent technical critique, crosswalk to prior work, critical simulator/statistics gates, and recommended next actions.
 
 ## Status vocabulary
 
@@ -51,3 +56,13 @@ Large raw data files belong in a versioned data archive or release/object storag
 ## Current repository
 
 This hub lives in `saeid751/xauusd-research-backtest`. The current default branch is `main`. The repository connection currently reports write permission, but large binary Release uploads and cloud-workspace file transfer must be verified separately.
+
+
+## XAUUSD setup discovery — canonical architecture
+
+- [معماری مرجع تلفیقی HSSD](setup-discovery-method/CANONICAL_HSSD_ARCHITECTURE_FA.md)
+- [روش اجرایی و فهرست خانواده‌های ستاپ](setup-discovery-method/README.md)
+- [سیاست آرشیو اصل نظرهای AI](setup-discovery-method/model-reviews/RAW_REVIEW_ARCHIVE_POLICY_FA.md)
+- [گزارش بازیابی متن‌های اصلی](setup-discovery-method/model-reviews/RAW_REVIEW_RECOVERY_LOG_2026-12-18.md)
+
+این اسناد در شاخه پژوهشی مستقل نگهداری می‌شوند؛ هیچ تغییری در `main` اعمال نشده است.

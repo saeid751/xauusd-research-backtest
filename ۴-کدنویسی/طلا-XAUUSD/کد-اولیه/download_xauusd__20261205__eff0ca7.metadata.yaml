@@ -1,0 +1,23 @@
+market: XAUUSD
+version_type: first_repository_extractor
+source_path: scripts/download_xauusd.py
+source_commit: eff0ca7bb3bb217bfa3b67d0a5781497fa6dd683
+source_commit_date_utc: 2026-12-05T20:01:21Z
+source_blob_sha: 3eea94d6700a5ee945fc88d896d56da165998b09
+source_sha256: 9c86e6e5d1f6ed772b39409a0f427a2512afe1603698e589d8d231912c518ee6
+source_line_count: 169
+source_bytes: 8302
+recovered_at_utc_date: 2026-12-18
+execution_status: NOT_EXECUTED_DURING_THIS_AUDIT
+modifications: NONE
+stored_copy_path: ۴-کدنویسی/طلا-XAUUSD/کد-اولیه/download_xauusd__20261205__eff0ca7.py
+known_findings:
+  - Existing files are reused solely when size exceeds 100 bytes; no content/date/schema validation.
+  - CSVs are silently deduplicated and invalid OHLC rows dropped.
+  - No completeness, expected-session coverage, or gap gate before Parquet output.
+  - No explicit UTC flag in Dukascopy CLI invocation.
+  - Resampling omits MN1.
+  - Derived Parquet paths can be overwritten.
+  - subprocess has no timeout.
+  - Bid/Ask comparison uses close only and inner join; no full side-alignment gate.
+  - Default start date is 2015-01-01 rather than full available history.
