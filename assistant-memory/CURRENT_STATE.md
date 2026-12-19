@@ -77,3 +77,5 @@
 - Crypto: CoinGecko Dec 19 page snapshot BTC $46,942.05 (+5.6% 24h), ETH $1,574.87 (+10.3%); 24h ranges BTC 43,848.93–47,178.59 and ETH 1,420.40–1,586.39. Aggregated market cap snapshots vary by timestamp/provider. No venue-consistent OHLC/derivatives dataset for 20-asset technical screening; NO TRADE.
 - Research: XAUUSD remains BLOCKED; no new backtest or OOS statistics. Iran pipeline remains INCOMPLETE / NOT BACKTEST READY; last known progress 2,610/7,498 (34.8%) is historical snapshot only, and current run/manifest status is UNKNOWN because no live Deepnote run/manifest read was available in this run. Crypto pipeline NOT_STARTED pending Iran pipeline.
 - No raw data changed, no large downloads, payments, paid upgrade, or main-branch changes. Sunday historical study is due 20 Dec; do not report metrics unless actual reproducible backtest is run.
+
+- تکمیل بررسی زنده Deepnote در 2026-12-19: دو فراخوانی مستقیم get_project و list_notebook_runs با پیام دقیق `FORBIDDEN: Your workspace plan doesn't include API v2` رد شدند؛ run/manifest همچنان UNKNOWN، بدون اجرای تکراری یا ارتقای پولی.
