@@ -79,3 +79,13 @@
 - No raw data changed, no large downloads, payments, paid upgrade, or main-branch changes. Sunday historical study is due 20 Dec; do not report metrics unless actual reproducible backtest is run.
 
 - تکمیل بررسی زنده Deepnote در 2026-12-19: دو فراخوانی مستقیم get_project و list_notebook_runs با پیام دقیق `FORBIDDEN: Your workspace plan doesn't include API v2` رد شدند؛ run/manifest همچنان UNKNOWN، بدون اجرای تکراری یا ارتقای پولی.
+
+
+## Daily update — 2026-12-20 17:09 Asia/Tehran
+- Daily report: assistant-memory/daily/2026-12-20.md; committed to assistant/persistent-memory-system.
+- XAUUSD: Reuters last Spot snapshot remains Friday 18 Dec $3,657.16 at 19:03 UTC; DXY 106.29 close 18 Dec; US 10Y 4.978% in WSJ Friday report. Sunday gold perpetual snapshot $3,655.55 at 05:11 UTC is a separate thinly traded instrument, not Spot/LiteFinance. Spot scheduled to reopen 23:00 UTC (02:30 Tehran Monday) per Swiftedge; recheck then. No six-timeframe OHLC or annotated chart; NO TRADE.
+- Iran: 29 Azar index snapshot at 09:49:26 Tehran showed TEDPIX 10,568,602 (-0.41%), turnover 43.22T toman. BourseEye 08:49 showed stale/contradictory zero-trade figures; Tindex 29 Azar retail-flow aggregate not independently reconciled. Final close/flow unknown; no stock pick. 18k gold 25,098,110 and Emami 252.5m toman at AlanChand 08:15; alternate sources later morning differed. Fund prices/NAV/flows all last verified 28 Azar, not today's quotes; no personal P/L without units and cost basis.
+- Crypto: CoinGecko-derived snapshot 20 Dec 07:21 UTC BTC $46,621.53 (-1.16% 24h), ETH $1,551.72 (-1.18%), total market cap $1.72T, volume $38.81B, BTC dominance 54.1%, Fear & Greed 13. Binance spot aggregator 06:14 UTC gave BTC $46,660.56 and ETH $1,552.18. These are stale vs report time; no unified venue OHLC/derivatives for 20-asset scan; NO TRADE.
+- Sunday historical study: hypotheses and pre-registration design documented (session sweep→displacement→FVG/OB retest; compare to baseline; Romano–Wolf, DSR/PBO/WFE/LCB, lockbox). No actual backtest was run because full raw archive/validated OHLC was not accessible. No N, expectancy, PF, drawdown, MAE/MFE, cost or OOS statistics are claimed.
+- Iran equities pipeline remains INCOMPLETE / NOT BACKTEST READY. Fresh get_project and list_notebook_runs calls again returned FORBIDDEN: workspace plan doesn't include API v2; run/manifest UNKNOWN. Last stored snapshot remains historical only: 2,610/7,498 terminal (34.8%), 4,888 pending; run a7235944-76d5-48a9-ae31-7a8ab274f4cd had internal_error on 15 Dec.
+- Crypto pipeline NOT_STARTED pending Iran pipeline verification. No raw-data mutation, large download, paid upgrade, or main-branch change. No new durable research decision was made; DECISIONS.md unchanged.
