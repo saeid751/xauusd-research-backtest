@@ -2,8 +2,20 @@
 
 **Track:** B — strategy hypothesis research and setup discovery  
 **Status:** SPECIFICATION_IN_PROGRESS / PROFITABILITY_TEST_BLOCKED  
-**Reference branch:** `research/setup-discovery-method`  
-**Updated:** 2026-12-08
+**Canonical architecture branch:** `research/canonical-xauusd-edge-architecture-2026-12-18`  
+**Decision-record branch:** `research/confirm-hssd-user-approved-2026-12-20`  
+**Updated:** 2026-12-20
+
+## Latest decision — 2026-12-20
+
+- **User approval:** The user explicitly approved the hybrid, intelligent discovery architecture and the scope of all valid method families and testable combinations.
+- **Approved architecture:** XAUUSD-HSSD — Regime-Aware Hybrid Statistical Setup Discovery.
+- **Decision record:** [2026-12-20 user approval](setup-discovery-method/decisions/2026-12-20-user-approval-hssd-fa.md).
+- **Canonical technical specification:** [CANONICAL_HSSD_ARCHITECTURE_FA.md](setup-discovery-method/CANONICAL_HSSD_ARCHITECTURE_FA.md).
+- **Discovery tracks:** Known-Hypothesis, Shape-first, and Path-aware; independent discovery followed by common execution and statistical evaluation.
+- **Important boundary:** This is approval of the research architecture, not evidence that any setup is profitable. No setup is thereby VALIDATED.
+- **Execution order:** Follow the canonical specification's G0–G13 gates. Data integrity, Validation/Lockbox independence, Bid/Ask simulator correctness, and causality/leakage checks precede formal profitability backtests.
+- **Status note:** The historical stage log below is retained. Its dated evidence and pending-review references are historical snapshots and must be refreshed from current repository evidence before treating them as current.
 
 ## Purpose
 Discover repeatable, statistically defensible XAUUSD edges. Test each setup independently before testing pre-registered combinations. AI opinions are review inputs, never evidence of profitability.
