@@ -1,0 +1,2615 @@
+{
+  "schema_version": 1,
+  "dataset": "XAUUSD_STRUCTURALLY_VERIFIED_PRE_LAUNCH_RAW",
+  "generated_utc": "2026-12-21",
+  "instrument": "XAUUSD",
+  "provider": "Dukascopy historical M1 BID/ASK",
+  "time_standard": "UTC",
+  "classification": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+  "scope": {
+    "first_month": "2003-05",
+    "last_month": "2011-03",
+    "months": 95,
+    "files": 190
+  },
+  "source_archive": {
+    "branch": "data/xauusd-complete-archive-2026-12-17",
+    "manifest_path": "reports/storage/xauusd_complete_data_manifest_2026-12-17.json",
+    "manifest_blob_sha": "8dfabaaa0e68257c9076baac752b393048d831c7",
+    "release_tag": "xauusd-complete-data-2026-12-17",
+    "archive_asset": "XAUUSD_COMPLETE_DATA.tar.gz",
+    "archive_sha256": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334"
+  },
+  "audit_source": {
+    "branch": "evidence/xauusd-95-month-audit-20261221",
+    "report_path": "evidence/xauusd_not_verified_95_repair_report.json",
+    "report_blob_sha": "028ebb8dec5f2cfdb3c76bcb93905eeec4b30540",
+    "months": 95,
+    "status_counts": {
+      "NOT_VERIFIED_STRUCTURAL_PASS": 95
+    }
+  },
+  "crosscheck": {
+    "expected_files": 190,
+    "matched_files": 190,
+    "missing_files": 0,
+    "sha256_mismatches": 0,
+    "result": "PASS"
+  },
+  "totals": {
+    "bid_rows": 3484616,
+    "ask_rows": 3484616,
+    "bytes": 365562382
+  },
+  "backtest_eligibility": {
+    "eligible": false,
+    "reason": "Pre-live-launch historical session calendar and data provenance have not been independently established. Structural validation does not certify complete expected-open minute coverage."
+  },
+  "months": [
+    {
+      "month": "2003-05",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2003-05_M1_BID.csv",
+        "rows": 27757,
+        "bytes": 1373911,
+        "sha256": "21e04de50b8f63ca6bb4005839ef9f0ead339a33d3641f955993d0ab673f3de3",
+        "first_timestamp_utc": "2003-05-05T00:01:00Z",
+        "last_timestamp_utc": "2003-05-30T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2003-05_M1_ASK.csv",
+        "rows": 27757,
+        "bytes": 1373516,
+        "sha256": "23333125f882c043fd874f6ba28139ba586023ed7fbc53ac10ca4f4d0337af06",
+        "first_timestamp_utc": "2003-05-05T00:01:00Z",
+        "last_timestamp_utc": "2003-05-30T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2003-06",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2003-06_M1_BID.csv",
+        "rows": 30752,
+        "bytes": 1518856,
+        "sha256": "98ba90bc4b3f46fb2c136ae0fca74046c7b0e8759eb750114f371a59917839b1",
+        "first_timestamp_utc": "2003-06-02T00:00:00Z",
+        "last_timestamp_utc": "2003-06-30T23:58:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2003-06_M1_ASK.csv",
+        "rows": 30752,
+        "bytes": 1519152,
+        "sha256": "800c2f5ddf059f2743990ddd615d621d686466b52589fc08c1bc25f8ff4b48e3",
+        "first_timestamp_utc": "2003-06-02T00:00:00Z",
+        "last_timestamp_utc": "2003-06-30T23:58:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2003-07",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2003-07_M1_BID.csv",
+        "rows": 34856,
+        "bytes": 1724235,
+        "sha256": "3be1f5d8511ff7b83f4290809eb4dfe71c2d6e7b412c84a3b152e5a79cdb0a57",
+        "first_timestamp_utc": "2003-07-01T00:00:00Z",
+        "last_timestamp_utc": "2003-07-31T23:50:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2003-07_M1_ASK.csv",
+        "rows": 34856,
+        "bytes": 1723175,
+        "sha256": "0048c5a06a6e7bb8c7a946a19cbd7e605bdbc34d2a67c8557e9bef7a1fb4ee12",
+        "first_timestamp_utc": "2003-07-01T00:00:00Z",
+        "last_timestamp_utc": "2003-07-31T23:50:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2003-08",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2003-08_M1_BID.csv",
+        "rows": 35920,
+        "bytes": 1791387,
+        "sha256": "7f07aa7a947c9fd5a586ecfb0d50ba3a735a09e90647372f98bd8c6f9ec1982a",
+        "first_timestamp_utc": "2003-08-01T00:00:00Z",
+        "last_timestamp_utc": "2003-08-31T23:58:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2003-08_M1_ASK.csv",
+        "rows": 35920,
+        "bytes": 1791149,
+        "sha256": "32c57b438867470f5670dbed11e357e8dd82ad35a330027d57c11a47b260355c",
+        "first_timestamp_utc": "2003-08-01T00:00:00Z",
+        "last_timestamp_utc": "2003-08-31T23:58:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2003-09",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2003-09_M1_BID.csv",
+        "rows": 36673,
+        "bytes": 1837287,
+        "sha256": "f587c9f05ecfb7cf4428188ee7d34b6ca3ef2d694841eb48d5d5de12db1b85dd",
+        "first_timestamp_utc": "2003-09-01T00:00:00Z",
+        "last_timestamp_utc": "2003-09-30T23:57:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2003-09_M1_ASK.csv",
+        "rows": 36673,
+        "bytes": 1831510,
+        "sha256": "3614bd7249188b20dba9f7dc50f8667d5df734ca71fc0e02933ee64bb1f95c7b",
+        "first_timestamp_utc": "2003-09-01T00:00:00Z",
+        "last_timestamp_utc": "2003-09-30T23:57:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2003-10",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2003-10_M1_BID.csv",
+        "rows": 37969,
+        "bytes": 1903188,
+        "sha256": "b04604ac678dd3cc3122b2478052c856a2831c4ccf573940cc308ebf988aef7b",
+        "first_timestamp_utc": "2003-10-01T00:00:00Z",
+        "last_timestamp_utc": "2003-10-31T21:41:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2003-10_M1_ASK.csv",
+        "rows": 37969,
+        "bytes": 1898045,
+        "sha256": "a6296595d408cac93aae0c6113edbcd93f02dd9b9e5f2623db8e02afb30f66e0",
+        "first_timestamp_utc": "2003-10-01T00:00:00Z",
+        "last_timestamp_utc": "2003-10-31T21:41:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2003-11",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2003-11_M1_BID.csv",
+        "rows": 35487,
+        "bytes": 1776259,
+        "sha256": "13099320683e9faf54a38f0c647274176e37de2942293ca40d4e4dead547e814",
+        "first_timestamp_utc": "2003-11-02T00:00:00Z",
+        "last_timestamp_utc": "2003-11-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2003-11_M1_ASK.csv",
+        "rows": 35487,
+        "bytes": 1775376,
+        "sha256": "5c9e073caf2cb88255ac518181a411e281cddf8297d065a3b8e8919936e95f3f",
+        "first_timestamp_utc": "2003-11-02T00:00:00Z",
+        "last_timestamp_utc": "2003-11-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2003-12",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2003-12_M1_BID.csv",
+        "rows": 38295,
+        "bytes": 1917072,
+        "sha256": "d8e70cf329b10d2779ce0c6b8c0ae667a31a4f3665d0aaa738ada13354fc01d0",
+        "first_timestamp_utc": "2003-12-01T00:00:00Z",
+        "last_timestamp_utc": "2003-12-31T23:49:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2003-12_M1_ASK.csv",
+        "rows": 38295,
+        "bytes": 1916526,
+        "sha256": "1d51c6c316c6c7271a54554052df5cfb2bd50ccb34ff3834631033de99f55fd6",
+        "first_timestamp_utc": "2003-12-01T00:00:00Z",
+        "last_timestamp_utc": "2003-12-31T23:49:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-01",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-01_M1_BID.csv",
+        "rows": 36748,
+        "bytes": 1842588,
+        "sha256": "bb87a02c21798284bd23bcf7152ce27a40145ce4e74845b56c798d7012d6c3b2",
+        "first_timestamp_utc": "2004-01-01T00:00:00Z",
+        "last_timestamp_utc": "2004-01-30T21:57:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-01_M1_ASK.csv",
+        "rows": 36748,
+        "bytes": 1843640,
+        "sha256": "74b3714211eae1f59ca9cd4d3e1277b72d51d89efdd2b14894ec209f174492f8",
+        "first_timestamp_utc": "2004-01-01T00:00:00Z",
+        "last_timestamp_utc": "2004-01-30T21:57:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-02",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-02_M1_BID.csv",
+        "rows": 35463,
+        "bytes": 1780042,
+        "sha256": "99fce26297a6989df282693e52afcca0b311af9bb75043ac1482cc61110c772c",
+        "first_timestamp_utc": "2004-02-01T00:00:00Z",
+        "last_timestamp_utc": "2004-02-29T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-02_M1_ASK.csv",
+        "rows": 35463,
+        "bytes": 1780382,
+        "sha256": "6602b91af0f16a1f9c9ce4cb5eb477664126ce6266551b372df549b9825aafb9",
+        "first_timestamp_utc": "2004-02-01T00:00:00Z",
+        "last_timestamp_utc": "2004-02-29T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-03",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-03_M1_BID.csv",
+        "rows": 38372,
+        "bytes": 1945396,
+        "sha256": "8573fd6aabcf590c83d25b1d94bb066e4b257120c403e37d7a67551ffd652181",
+        "first_timestamp_utc": "2004-03-01T00:00:00Z",
+        "last_timestamp_utc": "2004-03-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-03_M1_ASK.csv",
+        "rows": 38372,
+        "bytes": 1945439,
+        "sha256": "1344b254606ef28ddf7d8a941c6fcc2375be36fa157eefaff7a6c1da8ff39acc",
+        "first_timestamp_utc": "2004-03-01T00:00:00Z",
+        "last_timestamp_utc": "2004-03-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-04",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-04_M1_BID.csv",
+        "rows": 36527,
+        "bytes": 1842031,
+        "sha256": "0bb425e4f4c8c2cec96af6a0062d5baa6a75745e19db3973eddea4dfd5d1bb07",
+        "first_timestamp_utc": "2004-04-01T00:00:00Z",
+        "last_timestamp_utc": "2004-04-30T20:49:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-04_M1_ASK.csv",
+        "rows": 36527,
+        "bytes": 1840726,
+        "sha256": "76f8a85918fd2d20432d03fda34fe8f0dccc39ab0b4247945dbdc499d6de03c2",
+        "first_timestamp_utc": "2004-04-01T00:00:00Z",
+        "last_timestamp_utc": "2004-04-30T20:49:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-05",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-05_M1_BID.csv",
+        "rows": 36653,
+        "bytes": 1847840,
+        "sha256": "89f1c19a45afc732fdb074dd7842def5c7cb1366c60f88a2b67b86847f54e596",
+        "first_timestamp_utc": "2004-05-02T00:00:00Z",
+        "last_timestamp_utc": "2004-05-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-05_M1_ASK.csv",
+        "rows": 36653,
+        "bytes": 1837176,
+        "sha256": "0cc2a17b88ade9a4e0e2df6b2f4b755b0a2ac0d447c637ca469bebb29b59a013",
+        "first_timestamp_utc": "2004-05-02T00:00:00Z",
+        "last_timestamp_utc": "2004-05-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-06",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-06_M1_BID.csv",
+        "rows": 36579,
+        "bytes": 1848389,
+        "sha256": "d6699cf7c8fc6a46569dde8c06c38568c72aa3b95239f35e6aee7da362c13ad0",
+        "first_timestamp_utc": "2004-06-01T00:00:00Z",
+        "last_timestamp_utc": "2004-06-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-06_M1_ASK.csv",
+        "rows": 36579,
+        "bytes": 1842602,
+        "sha256": "74a15d3c4396f3ac7559d37f6917d0ba61def54cfa885f6547ec70e512c1ba52",
+        "first_timestamp_utc": "2004-06-01T00:00:00Z",
+        "last_timestamp_utc": "2004-06-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-07",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-07_M1_BID.csv",
+        "rows": 36507,
+        "bytes": 1842084,
+        "sha256": "e3170a3dc9641e225d5281be9119f8bde9f06c43b07839916b622da41afe5f75",
+        "first_timestamp_utc": "2004-07-01T00:00:00Z",
+        "last_timestamp_utc": "2004-07-30T20:56:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-07_M1_ASK.csv",
+        "rows": 36507,
+        "bytes": 1841804,
+        "sha256": "70dbbd7abd2063870e80cee48f4d9883286ee7a5a0266256171cbc322736a182",
+        "first_timestamp_utc": "2004-07-01T00:00:00Z",
+        "last_timestamp_utc": "2004-07-30T20:56:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-08",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-08_M1_BID.csv",
+        "rows": 38127,
+        "bytes": 1922960,
+        "sha256": "ead07e49e868e2b39d962e23a294aea2f31d6d3f6879d49d055047a7b5649e66",
+        "first_timestamp_utc": "2004-08-01T00:00:00Z",
+        "last_timestamp_utc": "2004-08-31T23:58:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-08_M1_ASK.csv",
+        "rows": 38127,
+        "bytes": 1917427,
+        "sha256": "3ccdc63f47eaee33cd6bd409b3692a6fc9ebfd888e3700cb8091d1349cea5b73",
+        "first_timestamp_utc": "2004-08-01T00:00:00Z",
+        "last_timestamp_utc": "2004-08-31T23:58:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-09",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-09_M1_BID.csv",
+        "rows": 36693,
+        "bytes": 1857929,
+        "sha256": "284cba0bbc9e8fd37309bf107aad048172c8d13738ce754fc35dee5a9dbd3258",
+        "first_timestamp_utc": "2004-09-01T00:00:00Z",
+        "last_timestamp_utc": "2004-09-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-09_M1_ASK.csv",
+        "rows": 36693,
+        "bytes": 1852439,
+        "sha256": "610e213e55f85bb3c65bcd6c337cabaa915ba9d6a071ea6cd4e6a941b5a16d91",
+        "first_timestamp_utc": "2004-09-01T00:00:00Z",
+        "last_timestamp_utc": "2004-09-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-10",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-10_M1_BID.csv",
+        "rows": 36426,
+        "bytes": 1837438,
+        "sha256": "0b887629d2aab811de4c37d74d1ae4eb82e7ca517d2bce09467f0100d5a2261a",
+        "first_timestamp_utc": "2004-10-01T00:00:00Z",
+        "last_timestamp_utc": "2004-10-31T23:54:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-10_M1_ASK.csv",
+        "rows": 36426,
+        "bytes": 1833442,
+        "sha256": "dc6299b0fe771c5a78ae20ff6f0772ac6245c09c840419fddbfdcc9e95c7d225",
+        "first_timestamp_utc": "2004-10-01T00:00:00Z",
+        "last_timestamp_utc": "2004-10-31T23:54:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-11",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-11_M1_BID.csv",
+        "rows": 36934,
+        "bytes": 1869125,
+        "sha256": "09ee803f0ed8b9988f25d10267441d347444d928580c32decb5dbdcb88f7d72d",
+        "first_timestamp_utc": "2004-11-01T00:00:00Z",
+        "last_timestamp_utc": "2004-11-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-11_M1_ASK.csv",
+        "rows": 36934,
+        "bytes": 1868995,
+        "sha256": "276c5dfacaaa38f1891ef89bd05f977aeb86609856271bd17de92e0af3c5f1d6",
+        "first_timestamp_utc": "2004-11-01T00:00:00Z",
+        "last_timestamp_utc": "2004-11-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2004-12",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2004-12_M1_BID.csv",
+        "rows": 38203,
+        "bytes": 1922088,
+        "sha256": "0f304e07e69b6dc79f97d2d9046775f347a6915167194f30d7a599706d4d4c78",
+        "first_timestamp_utc": "2004-12-01T00:00:00Z",
+        "last_timestamp_utc": "2004-12-31T21:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2004-12_M1_ASK.csv",
+        "rows": 38203,
+        "bytes": 1927586,
+        "sha256": "014838807291fbecf1c9185b56abae78ffeb46c1825907fe70f5fe139e3329b0",
+        "first_timestamp_utc": "2004-12-01T00:00:00Z",
+        "last_timestamp_utc": "2004-12-31T21:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-01",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-01_M1_BID.csv",
+        "rows": 36908,
+        "bytes": 1852754,
+        "sha256": "dc09b086270ecc2157edc55df9bb35644f2294bedbc715337d28ffd6186875bf",
+        "first_timestamp_utc": "2005-01-02T00:00:00Z",
+        "last_timestamp_utc": "2005-01-31T23:58:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-01_M1_ASK.csv",
+        "rows": 36908,
+        "bytes": 1863393,
+        "sha256": "b911523384f608a337c13fe2f7e058a904bbb12a12ca5fff3c88077d6b8a1bd8",
+        "first_timestamp_utc": "2005-01-02T00:00:00Z",
+        "last_timestamp_utc": "2005-01-31T23:58:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-02",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-02_M1_BID.csv",
+        "rows": 34015,
+        "bytes": 1725409,
+        "sha256": "ac120cd3190347b14cedce6dcd243b216176aa86a7180e3bd5a2ad9e9ac65ca7",
+        "first_timestamp_utc": "2005-02-01T00:00:00Z",
+        "last_timestamp_utc": "2005-02-28T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-02_M1_ASK.csv",
+        "rows": 34015,
+        "bytes": 1725442,
+        "sha256": "44d36354390c9167772dd96b31eca17a57c7bb530ea1ec0a1804d2c6aa7af452",
+        "first_timestamp_utc": "2005-02-01T00:00:00Z",
+        "last_timestamp_utc": "2005-02-28T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-03",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-03_M1_BID.csv",
+        "rows": 38287,
+        "bytes": 1943867,
+        "sha256": "b62268537a89293eb92d312276abf1678b162340493f2f80293ac97de7ea484d",
+        "first_timestamp_utc": "2005-03-01T00:00:00Z",
+        "last_timestamp_utc": "2005-03-31T23:58:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-03_M1_ASK.csv",
+        "rows": 38287,
+        "bytes": 1938624,
+        "sha256": "44be6a79bcd10f49521466b8a99f50b6106c6c30257c6015817bcc52e5080be1",
+        "first_timestamp_utc": "2005-03-01T00:00:00Z",
+        "last_timestamp_utc": "2005-03-31T23:58:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-04",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-04_M1_BID.csv",
+        "rows": 35108,
+        "bytes": 1784601,
+        "sha256": "1fc1d2131ba559aafcce9f06b8e9ca6765b20ee26a9a6ddec2049f7079fd4523",
+        "first_timestamp_utc": "2005-04-01T00:00:00Z",
+        "last_timestamp_utc": "2005-04-29T20:49:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-04_M1_ASK.csv",
+        "rows": 35108,
+        "bytes": 1784942,
+        "sha256": "bf04cb15b25b08a17ed0c2dc13a89b7aa15144ebc2a6ddac19c91ff2c6e2983d",
+        "first_timestamp_utc": "2005-04-01T00:00:00Z",
+        "last_timestamp_utc": "2005-04-29T20:49:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-05",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-05_M1_BID.csv",
+        "rows": 38119,
+        "bytes": 1934350,
+        "sha256": "0168af8782b01d30b7476cc604513e895bda2212981cbbffcee53e6d65e0bf37",
+        "first_timestamp_utc": "2005-05-01T00:00:00Z",
+        "last_timestamp_utc": "2005-05-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-05_M1_ASK.csv",
+        "rows": 38119,
+        "bytes": 1939689,
+        "sha256": "b16fd03cf458afc0c18fa525dac6f1dc111f450fd1d26bed7d2b77240b2158cc",
+        "first_timestamp_utc": "2005-05-01T00:00:00Z",
+        "last_timestamp_utc": "2005-05-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-06",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-06_M1_BID.csv",
+        "rows": 36710,
+        "bytes": 1891079,
+        "sha256": "b03a3f962b4978652735018dd10eb6ea19ccf4ddc49113d7b5ebed7743d3f9eb",
+        "first_timestamp_utc": "2005-06-01T00:00:00Z",
+        "last_timestamp_utc": "2005-06-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-06_M1_ASK.csv",
+        "rows": 36710,
+        "bytes": 1885946,
+        "sha256": "20ea67bb32a4c177ec1416aea1fae6f74b6cb669e8d3420f7e09dbffc5db6ffa",
+        "first_timestamp_utc": "2005-06-01T00:00:00Z",
+        "last_timestamp_utc": "2005-06-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-07",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-07_M1_BID.csv",
+        "rows": 36521,
+        "bytes": 1875208,
+        "sha256": "db1bfec4f0f3f3eb30f5b838d61e48f85e5170f5948fbde95d1496e44b463875",
+        "first_timestamp_utc": "2005-07-01T00:00:00Z",
+        "last_timestamp_utc": "2005-07-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-07_M1_ASK.csv",
+        "rows": 36521,
+        "bytes": 1880231,
+        "sha256": "310293fa65bc5e312014659eb669aa8a3260823b2265df4a9d4ab4aa5193406c",
+        "first_timestamp_utc": "2005-07-01T00:00:00Z",
+        "last_timestamp_utc": "2005-07-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-08",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-08_M1_BID.csv",
+        "rows": 38142,
+        "bytes": 1979334,
+        "sha256": "2bdd722fa5c966f0a8da926f5b159bbf22d359d271b8aabfd7a28c0f5ca0adda",
+        "first_timestamp_utc": "2005-08-01T00:00:00Z",
+        "last_timestamp_utc": "2005-08-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-08_M1_ASK.csv",
+        "rows": 38142,
+        "bytes": 1979372,
+        "sha256": "5782b19099e1fce0054c78757fc12a81a16cb30a2b5119b46328bf4cf6d8a6f7",
+        "first_timestamp_utc": "2005-08-01T00:00:00Z",
+        "last_timestamp_utc": "2005-08-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-09",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-09_M1_BID.csv",
+        "rows": 36536,
+        "bytes": 1902401,
+        "sha256": "e0dfeba8a318cf5445cbfcd7ff9c78946f40cf0f37f59438a84b02e93b15de7d",
+        "first_timestamp_utc": "2005-09-01T00:00:00Z",
+        "last_timestamp_utc": "2005-09-30T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-09_M1_ASK.csv",
+        "rows": 36536,
+        "bytes": 1896275,
+        "sha256": "fb5a06b758f09878ae00d2cb7a813480bfa7e49631e577c5f9dc32e09ffce246",
+        "first_timestamp_utc": "2005-09-01T00:00:00Z",
+        "last_timestamp_utc": "2005-09-30T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-10",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-10_M1_BID.csv",
+        "rows": 36705,
+        "bytes": 1904499,
+        "sha256": "8d6f0aa2d7b806a15ad8dfca438c199a733d3de5c445f1f5c76f480d4936d785",
+        "first_timestamp_utc": "2005-10-02T00:00:00Z",
+        "last_timestamp_utc": "2005-10-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-10_M1_ASK.csv",
+        "rows": 36705,
+        "bytes": 1903948,
+        "sha256": "8626def121cdd2df57d997a2518b1256605107ca44a1c4f511329af16e5ff50d",
+        "first_timestamp_utc": "2005-10-02T00:00:00Z",
+        "last_timestamp_utc": "2005-10-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-11",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-11_M1_BID.csv",
+        "rows": 36948,
+        "bytes": 1918559,
+        "sha256": "b33ea0ad890b939ae413a4c9b957637fecc8787246b88d1ada164e4ba8f56eff",
+        "first_timestamp_utc": "2005-11-01T00:00:00Z",
+        "last_timestamp_utc": "2005-11-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-11_M1_ASK.csv",
+        "rows": 36948,
+        "bytes": 1918193,
+        "sha256": "c2b591857545656620bede65d244e2442e71312e5e7e23d9b0994ed0c920ed25",
+        "first_timestamp_utc": "2005-11-01T00:00:00Z",
+        "last_timestamp_utc": "2005-11-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2005-12",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2005-12_M1_BID.csv",
+        "rows": 36832,
+        "bytes": 1916500,
+        "sha256": "55628b003809b25243be956cd72bcb7eb95a557f9e15f6ff8531218c91ef53d2",
+        "first_timestamp_utc": "2005-12-01T00:00:00Z",
+        "last_timestamp_utc": "2005-12-30T21:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2005-12_M1_ASK.csv",
+        "rows": 36832,
+        "bytes": 1904723,
+        "sha256": "67489c41f52bc278b806e10ef8a46f586c5a2460bd415b7dbc7db10f27271c05",
+        "first_timestamp_utc": "2005-12-01T00:00:00Z",
+        "last_timestamp_utc": "2005-12-30T21:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-01",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-01_M1_BID.csv",
+        "rows": 38385,
+        "bytes": 1976036,
+        "sha256": "6f375499283913c32d0a68a37799c7681ff6a9d7603d2fcc9e4eb91605c03a75",
+        "first_timestamp_utc": "2006-01-01T00:00:00Z",
+        "last_timestamp_utc": "2006-01-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-01_M1_ASK.csv",
+        "rows": 38385,
+        "bytes": 1975695,
+        "sha256": "6dd0ab4be08041bbe4d87bef1b1b11567bcc5bf6bb0959b1df05c2e403d7c161",
+        "first_timestamp_utc": "2006-01-01T00:00:00Z",
+        "last_timestamp_utc": "2006-01-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-02",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-02_M1_BID.csv",
+        "rows": 34076,
+        "bytes": 1764005,
+        "sha256": "81a11ada2afc726991df26ad4af85e29717372f6e6a6cf8ff3ab608142951821",
+        "first_timestamp_utc": "2006-02-01T00:00:00Z",
+        "last_timestamp_utc": "2006-02-28T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-02_M1_ASK.csv",
+        "rows": 34076,
+        "bytes": 1771435,
+        "sha256": "cb0344ea5c006710bd3e1c39bca5374848e58713e8a092cdd6e1a4a73a447026",
+        "first_timestamp_utc": "2006-02-01T00:00:00Z",
+        "last_timestamp_utc": "2006-02-28T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-03",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-03_M1_BID.csv",
+        "rows": 38264,
+        "bytes": 1980397,
+        "sha256": "d662333a1ed98f95ba029284ac4c010930a2e9ae859ebbfed903cf0cb91a7f7b",
+        "first_timestamp_utc": "2006-03-01T00:00:00Z",
+        "last_timestamp_utc": "2006-03-31T21:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-03_M1_ASK.csv",
+        "rows": 38264,
+        "bytes": 1982129,
+        "sha256": "bdc338ea44bbc156da0cfedc7ed827fe32e6922ab90a8cd9181ea6fb09ff909d",
+        "first_timestamp_utc": "2006-03-01T00:00:00Z",
+        "last_timestamp_utc": "2006-03-31T21:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-04",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-04_M1_BID.csv",
+        "rows": 35269,
+        "bytes": 1815410,
+        "sha256": "37ec336f358a051084a0fa0287f507f076878cfa60dd93b5257d517d2b00da84",
+        "first_timestamp_utc": "2006-04-02T00:00:00Z",
+        "last_timestamp_utc": "2006-04-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-04_M1_ASK.csv",
+        "rows": 35269,
+        "bytes": 1823321,
+        "sha256": "85f1050d25dd283cf4b42fc8d7b230433eaca352ba71a6927d9c07d080c60526",
+        "first_timestamp_utc": "2006-04-02T00:00:00Z",
+        "last_timestamp_utc": "2006-04-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-05",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-05_M1_BID.csv",
+        "rows": 38145,
+        "bytes": 1971952,
+        "sha256": "795765e16045abfab5d65be9267d2b54b7cbaaab9a69162c217015143dc9a763",
+        "first_timestamp_utc": "2006-05-01T00:00:00Z",
+        "last_timestamp_utc": "2006-05-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-05_M1_ASK.csv",
+        "rows": 38145,
+        "bytes": 1971634,
+        "sha256": "f97b703d4d047412a58888686adb0e447f9c98aafb50ff5dcd97b15e551e0f03",
+        "first_timestamp_utc": "2006-05-01T00:00:00Z",
+        "last_timestamp_utc": "2006-05-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-06",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-06_M1_BID.csv",
+        "rows": 36540,
+        "bytes": 1910303,
+        "sha256": "2da9e5e8a66489934ffd31bd2228105495e975a70751efdd8c68183df0efa7a6",
+        "first_timestamp_utc": "2006-06-01T00:00:00Z",
+        "last_timestamp_utc": "2006-06-30T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-06_M1_ASK.csv",
+        "rows": 36540,
+        "bytes": 1909501,
+        "sha256": "b733c8413d7934723bd6d86475ee42303369ea2182e27687a26c16ed40f80410",
+        "first_timestamp_utc": "2006-06-01T00:00:00Z",
+        "last_timestamp_utc": "2006-06-30T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-07",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-07_M1_BID.csv",
+        "rows": 36712,
+        "bytes": 1905870,
+        "sha256": "5d8968190f35f146cc75aac1e0be7da509c529861ebd29f123b0a0ad2160690b",
+        "first_timestamp_utc": "2006-07-02T00:00:00Z",
+        "last_timestamp_utc": "2006-07-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-07_M1_ASK.csv",
+        "rows": 36712,
+        "bytes": 1910171,
+        "sha256": "b983a6753a5d89ece14b782fe7962232254036098f586f14350d11c6541a5cdf",
+        "first_timestamp_utc": "2006-07-02T00:00:00Z",
+        "last_timestamp_utc": "2006-07-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-08",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-08_M1_BID.csv",
+        "rows": 38160,
+        "bytes": 1997974,
+        "sha256": "1b4a9f307e75db8d7260a6a9b54bc7debc1ec86d6f4f04edb959ae71c5646728",
+        "first_timestamp_utc": "2006-08-01T00:00:00Z",
+        "last_timestamp_utc": "2006-08-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-08_M1_ASK.csv",
+        "rows": 38160,
+        "bytes": 1997298,
+        "sha256": "3ce9995267723037ccc9e739d5402cb769bed78328835466e5036db588d2862d",
+        "first_timestamp_utc": "2006-08-01T00:00:00Z",
+        "last_timestamp_utc": "2006-08-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-09",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-09_M1_BID.csv",
+        "rows": 35097,
+        "bytes": 1832252,
+        "sha256": "6bbdb4536f4392074cfe2ceb3bf4b761607c8cd63e2a4ded8c44132510582f7c",
+        "first_timestamp_utc": "2006-09-01T00:00:00Z",
+        "last_timestamp_utc": "2006-09-29T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-09_M1_ASK.csv",
+        "rows": 35097,
+        "bytes": 1831249,
+        "sha256": "e47c816b623e5c307a85c1f8d16f29e85f9f13b1e3f6b7afc69f4869fb0012fa",
+        "first_timestamp_utc": "2006-09-01T00:00:00Z",
+        "last_timestamp_utc": "2006-09-29T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-10",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-10_M1_BID.csv",
+        "rows": 38151,
+        "bytes": 1986496,
+        "sha256": "296375863e6dc86cabd6edd9e340a28240ce57f745acc5604690a577be16ed6d",
+        "first_timestamp_utc": "2006-10-01T00:00:00Z",
+        "last_timestamp_utc": "2006-10-31T23:58:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-10_M1_ASK.csv",
+        "rows": 38151,
+        "bytes": 1985790,
+        "sha256": "ae1d6e73d532346a1d929f15a92d0a4c874757cf0b6790a9ca5a8261166d4727",
+        "first_timestamp_utc": "2006-10-01T00:00:00Z",
+        "last_timestamp_utc": "2006-10-31T23:58:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-11",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-11_M1_BID.csv",
+        "rows": 36950,
+        "bytes": 1930992,
+        "sha256": "9581b289e2a36581e27e8a8dbcc23ebca39722dd110e53f39be099aa875318cb",
+        "first_timestamp_utc": "2006-11-01T00:00:00Z",
+        "last_timestamp_utc": "2006-11-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-11_M1_ASK.csv",
+        "rows": 36950,
+        "bytes": 1930367,
+        "sha256": "bf51d49d2667e02820f63438eb120a31bda1f5f973bf1883593d2dd7dd1ad8d0",
+        "first_timestamp_utc": "2006-11-01T00:00:00Z",
+        "last_timestamp_utc": "2006-11-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2006-12",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2006-12_M1_BID.csv",
+        "rows": 36823,
+        "bytes": 1900909,
+        "sha256": "7bf594957cb105e14931c131c2c0aa78771e5868c5db55eae1f461a73b679068",
+        "first_timestamp_utc": "2006-12-01T00:00:00Z",
+        "last_timestamp_utc": "2006-12-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2006-12_M1_ASK.csv",
+        "rows": 36823,
+        "bytes": 1900609,
+        "sha256": "15fdf883869c9e5435d8cb80d5bc4066ae47df845c4a9b36af991b0e6f53f4ca",
+        "first_timestamp_utc": "2006-12-01T00:00:00Z",
+        "last_timestamp_utc": "2006-12-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-01",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-01_M1_BID.csv",
+        "rows": 38396,
+        "bytes": 2007848,
+        "sha256": "f9a107776a9b45388d7ca6e2d766cf71bebbcf3ebc4b6fd80c4c6e6a7425c373",
+        "first_timestamp_utc": "2007-01-01T00:00:00Z",
+        "last_timestamp_utc": "2007-01-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-01_M1_ASK.csv",
+        "rows": 38396,
+        "bytes": 2007856,
+        "sha256": "6653e153227874050986e750adbca526ebb49aaf27316ef340b20d3a53247383",
+        "first_timestamp_utc": "2007-01-01T00:00:00Z",
+        "last_timestamp_utc": "2007-01-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-02",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-02_M1_BID.csv",
+        "rows": 34076,
+        "bytes": 1770178,
+        "sha256": "68d6bb0dfee824417aac011e9f1727b1aa4d6df0b54f290cc9b8e796ee14992c",
+        "first_timestamp_utc": "2007-02-01T00:00:00Z",
+        "last_timestamp_utc": "2007-02-28T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-02_M1_ASK.csv",
+        "rows": 34076,
+        "bytes": 1770834,
+        "sha256": "1782fb3ddfb062aa350f4b2094d49322ed41c6062329e1db6b1223f0cb95d305",
+        "first_timestamp_utc": "2007-02-01T00:00:00Z",
+        "last_timestamp_utc": "2007-02-28T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-03",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-03_M1_BID.csv",
+        "rows": 36660,
+        "bytes": 1911766,
+        "sha256": "306661daac8ef8134387d55d0e6aa0b5120d3a33529a392f250e3119542424d3",
+        "first_timestamp_utc": "2007-03-01T00:00:00Z",
+        "last_timestamp_utc": "2007-03-30T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-03_M1_ASK.csv",
+        "rows": 36660,
+        "bytes": 1917508,
+        "sha256": "ede95c711f0dee01e9a55b1e39cf19340a3aa437c4b02258463389db90fa3ac3",
+        "first_timestamp_utc": "2007-03-01T00:00:00Z",
+        "last_timestamp_utc": "2007-03-30T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-04",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-04_M1_BID.csv",
+        "rows": 36712,
+        "bytes": 1893327,
+        "sha256": "858a5dbac6e591c978df03f4b9e88dc3065b4cad54bd1215b2cf9b36a27a5ed7",
+        "first_timestamp_utc": "2007-04-01T00:00:00Z",
+        "last_timestamp_utc": "2007-04-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-04_M1_ASK.csv",
+        "rows": 36712,
+        "bytes": 1893622,
+        "sha256": "a8a3ea7687958ae294ebed189c52a331d03e13e8c4476cc490553b34b82aca4a",
+        "first_timestamp_utc": "2007-04-01T00:00:00Z",
+        "last_timestamp_utc": "2007-04-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-05",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-05_M1_BID.csv",
+        "rows": 38153,
+        "bytes": 1988468,
+        "sha256": "f7023cac95dc1791a4803c40de81c52f0664f9a9d78768a95a4676e78d2daf95",
+        "first_timestamp_utc": "2007-05-01T00:00:00Z",
+        "last_timestamp_utc": "2007-05-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-05_M1_ASK.csv",
+        "rows": 38153,
+        "bytes": 1988776,
+        "sha256": "ed4a3876c66e8e63dac486b8662f37252233ee64d940fc9e56e9fc4baf2f7f80",
+        "first_timestamp_utc": "2007-05-01T00:00:00Z",
+        "last_timestamp_utc": "2007-05-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-06",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-06_M1_BID.csv",
+        "rows": 35085,
+        "bytes": 1812398,
+        "sha256": "343415ac6302cb8521c60303a58e33fb51718c715c55d94a064d975bda133ddc",
+        "first_timestamp_utc": "2007-06-01T00:00:00Z",
+        "last_timestamp_utc": "2007-06-29T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-06_M1_ASK.csv",
+        "rows": 35085,
+        "bytes": 1818004,
+        "sha256": "4248dd1cbf997e8715915a6c29e6fe2b00e84ce978b9f55cfbd939b1a125c722",
+        "first_timestamp_utc": "2007-06-01T00:00:00Z",
+        "last_timestamp_utc": "2007-06-29T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-07",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-07_M1_BID.csv",
+        "rows": 38155,
+        "bytes": 1973367,
+        "sha256": "740a8808675eb46e373180512623bdfbdc35e59eaedfc2f019c09706e881b6b7",
+        "first_timestamp_utc": "2007-07-01T00:00:00Z",
+        "last_timestamp_utc": "2007-07-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-07_M1_ASK.csv",
+        "rows": 38155,
+        "bytes": 1973607,
+        "sha256": "e932b210123395d484d1d4ac3e4e6e27ac8c00be7bf622db700563f5e6eede0c",
+        "first_timestamp_utc": "2007-07-01T00:00:00Z",
+        "last_timestamp_utc": "2007-07-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-08",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-08_M1_BID.csv",
+        "rows": 37971,
+        "bytes": 1983104,
+        "sha256": "16bce6c8855d2e679190e568c27867f87abe0b18261f19f8b79b8a023ef8faa9",
+        "first_timestamp_utc": "2007-08-01T00:00:00Z",
+        "last_timestamp_utc": "2007-08-31T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-08_M1_ASK.csv",
+        "rows": 37971,
+        "bytes": 1978077,
+        "sha256": "0f095ff01778f1d86feb35a242c8434d513c6a131380535840e9595cf224abff",
+        "first_timestamp_utc": "2007-08-01T00:00:00Z",
+        "last_timestamp_utc": "2007-08-31T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-09",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-09_M1_BID.csv",
+        "rows": 35277,
+        "bytes": 1833790,
+        "sha256": "e3b66d7993c6747eaa05cea82262ee6800551d9479ad1c92eeddfa936a6ef716",
+        "first_timestamp_utc": "2007-09-02T00:00:00Z",
+        "last_timestamp_utc": "2007-09-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-09_M1_ASK.csv",
+        "rows": 35277,
+        "bytes": 1834024,
+        "sha256": "cd884274ee4af4d51ed2dbc6a9bc31574380963af4a84d59f180693f94c4c708",
+        "first_timestamp_utc": "2007-09-02T00:00:00Z",
+        "last_timestamp_utc": "2007-09-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-10",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-10_M1_BID.csv",
+        "rows": 38157,
+        "bytes": 1996663,
+        "sha256": "10f16816b92bb6fe2c19b0f0beda5401d1ca01eda725e9bc7d4e955248fbb62a",
+        "first_timestamp_utc": "2007-10-01T00:00:00Z",
+        "last_timestamp_utc": "2007-10-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-10_M1_ASK.csv",
+        "rows": 38157,
+        "bytes": 1996616,
+        "sha256": "94fd690c78035b734dcf63bd205f644c31e815e111562ad75838afaf2ad2b18a",
+        "first_timestamp_utc": "2007-10-01T00:00:00Z",
+        "last_timestamp_utc": "2007-10-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-11",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-11_M1_BID.csv",
+        "rows": 36779,
+        "bytes": 1932147,
+        "sha256": "0043ba52a99e518ef0fe1cf9d9cd88b9f5fe3cc76174d86e9905b8506e7b7321",
+        "first_timestamp_utc": "2007-11-01T00:00:00Z",
+        "last_timestamp_utc": "2007-11-30T21:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-11_M1_ASK.csv",
+        "rows": 36779,
+        "bytes": 1926579,
+        "sha256": "774909a5750171a0261ab201166a9bd3d3d0009f8efa0b2d2c69b5d572cbcd11",
+        "first_timestamp_utc": "2007-11-01T00:00:00Z",
+        "last_timestamp_utc": "2007-11-30T21:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2007-12",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2007-12_M1_BID.csv",
+        "rows": 36956,
+        "bytes": 1927641,
+        "sha256": "990ca20efe9f346af4e04c7d2d5351420903871b77e38beb5582045e3b2ebb04",
+        "first_timestamp_utc": "2007-12-02T00:00:00Z",
+        "last_timestamp_utc": "2007-12-31T23:57:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2007-12_M1_ASK.csv",
+        "rows": 36956,
+        "bytes": 1927313,
+        "sha256": "35fa32cd904a0a38a9d350ea4fbefa292086a48bbd4dba877d69c88673443f94",
+        "first_timestamp_utc": "2007-12-02T00:00:00Z",
+        "last_timestamp_utc": "2007-12-31T23:57:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-01",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-01_M1_BID.csv",
+        "rows": 38395,
+        "bytes": 2002895,
+        "sha256": "500e4399a593c85df06cddb18d214f5cbcc75e4a9e613dd816149350029a991c",
+        "first_timestamp_utc": "2008-01-01T00:00:00Z",
+        "last_timestamp_utc": "2008-01-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-01_M1_ASK.csv",
+        "rows": 38395,
+        "bytes": 2003090,
+        "sha256": "c89d97d0daba0ed546c5c834c4a46821464aaaaf09e0b18380bd2249bb577847",
+        "first_timestamp_utc": "2008-01-01T00:00:00Z",
+        "last_timestamp_utc": "2008-01-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-02",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-02_M1_BID.csv",
+        "rows": 35399,
+        "bytes": 1852295,
+        "sha256": "c5bd5ed668f8dff5942ac9f5e649fab417ce6a6ffb5b7cca9d48ff4be5cc21bc",
+        "first_timestamp_utc": "2008-02-01T00:00:00Z",
+        "last_timestamp_utc": "2008-02-29T21:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-02_M1_ASK.csv",
+        "rows": 35399,
+        "bytes": 1852418,
+        "sha256": "878cb3b1df9633bf64ad60847c2afccc1e9fe23291480a32afb1b2e6cba8bfb3",
+        "first_timestamp_utc": "2008-02-01T00:00:00Z",
+        "last_timestamp_utc": "2008-02-29T21:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-03",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-03_M1_BID.csv",
+        "rows": 36777,
+        "bytes": 1931826,
+        "sha256": "be909df1e1dac5834b42d07bf93fbc06364430912bfb23969581697ac57bfe50",
+        "first_timestamp_utc": "2008-03-02T00:00:00Z",
+        "last_timestamp_utc": "2008-03-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-03_M1_ASK.csv",
+        "rows": 36777,
+        "bytes": 1921282,
+        "sha256": "9afcca7f424acbf443d9aa8461d3c38b0b04ca5b66b33700ca0a69e184a9e6d1",
+        "first_timestamp_utc": "2008-03-02T00:00:00Z",
+        "last_timestamp_utc": "2008-03-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-04",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-04_M1_BID.csv",
+        "rows": 36718,
+        "bytes": 1928383,
+        "sha256": "68d206444f9d1e6e080bd95136b9aac3893c54abd3828997660886e439c4614f",
+        "first_timestamp_utc": "2008-04-01T00:00:00Z",
+        "last_timestamp_utc": "2008-04-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-04_M1_ASK.csv",
+        "rows": 36718,
+        "bytes": 1928233,
+        "sha256": "621f2eab88f3c7ebf1d4c1232f2e14edf7e773495c28a560965f083fb31cc275",
+        "first_timestamp_utc": "2008-04-01T00:00:00Z",
+        "last_timestamp_utc": "2008-04-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-05",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-05_M1_BID.csv",
+        "rows": 36538,
+        "bytes": 1912915,
+        "sha256": "4420eedb1667f14d8b9ef524c584d8dbf09b41e5188d7f4bc9189413f3a03cc8",
+        "first_timestamp_utc": "2008-05-01T00:00:00Z",
+        "last_timestamp_utc": "2008-05-30T20:58:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-05_M1_ASK.csv",
+        "rows": 36538,
+        "bytes": 1912568,
+        "sha256": "731b9555239b365b1758fbdd6aeb14cad528520aaf43b0b3bed15a462fbfa189",
+        "first_timestamp_utc": "2008-05-01T00:00:00Z",
+        "last_timestamp_utc": "2008-05-30T20:58:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-06",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-06_M1_BID.csv",
+        "rows": 36719,
+        "bytes": 1914316,
+        "sha256": "d2a10f4398a9101f1c546459df24c035ec679ae74a3fb66378b31c7c15719712",
+        "first_timestamp_utc": "2008-06-01T00:00:00Z",
+        "last_timestamp_utc": "2008-06-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-06_M1_ASK.csv",
+        "rows": 36719,
+        "bytes": 1908700,
+        "sha256": "018351c790136143fb1cb4ae735fea96eded5a3e204205b6364023b98c20dbc5",
+        "first_timestamp_utc": "2008-06-01T00:00:00Z",
+        "last_timestamp_utc": "2008-06-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-07",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-07_M1_BID.csv",
+        "rows": 38151,
+        "bytes": 2003702,
+        "sha256": "26ddcf2671c14190fb34b813b1353e10f3bcc140329164159c7577c4a4a2b8c0",
+        "first_timestamp_utc": "2008-07-01T00:00:00Z",
+        "last_timestamp_utc": "2008-07-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-07_M1_ASK.csv",
+        "rows": 38151,
+        "bytes": 2003880,
+        "sha256": "40f6a2bc8011ce715321766331be9dcd99e041b9c7f9abf3c38b265527ec715f",
+        "first_timestamp_utc": "2008-07-01T00:00:00Z",
+        "last_timestamp_utc": "2008-07-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-08",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-08_M1_BID.csv",
+        "rows": 36539,
+        "bytes": 1912524,
+        "sha256": "dca7bd9eec7040840e183dc16025e09a585aedffdab7ef30b7d3d8884f0be36e",
+        "first_timestamp_utc": "2008-08-01T00:00:00Z",
+        "last_timestamp_utc": "2008-08-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-08_M1_ASK.csv",
+        "rows": 36539,
+        "bytes": 1912306,
+        "sha256": "4d9fea76ad9ffaaf2b8e4c71a3c429bac8b16b1b7290423c91f103d5c06625b0",
+        "first_timestamp_utc": "2008-08-01T00:00:00Z",
+        "last_timestamp_utc": "2008-08-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-09",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-09_M1_BID.csv",
+        "rows": 36720,
+        "bytes": 1925082,
+        "sha256": "f2b1dbce68db5e6bb32e53fbaa05327ae37234410f54d3cd11e0341a877c353a",
+        "first_timestamp_utc": "2008-09-01T00:00:00Z",
+        "last_timestamp_utc": "2008-09-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-09_M1_ASK.csv",
+        "rows": 36720,
+        "bytes": 1925015,
+        "sha256": "9edfc7e61260eaaa3ec3f19e89f9459c62e56ffbd6faf0bcc1891977639f7bb4",
+        "first_timestamp_utc": "2008-09-01T00:00:00Z",
+        "last_timestamp_utc": "2008-09-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-10",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-10_M1_BID.csv",
+        "rows": 37979,
+        "bytes": 1998092,
+        "sha256": "f0ca33f604a416cf1d95ccdb9bafe38700214d75d0e3f5e2b473bebd7bf5838f",
+        "first_timestamp_utc": "2008-10-01T00:00:00Z",
+        "last_timestamp_utc": "2008-10-31T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-10_M1_ASK.csv",
+        "rows": 37979,
+        "bytes": 1998097,
+        "sha256": "8d0be831d63f6318e01d54f144837466e768f135ad7d0832c238ef8984ccebcf",
+        "first_timestamp_utc": "2008-10-01T00:00:00Z",
+        "last_timestamp_utc": "2008-10-31T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-11",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-11_M1_BID.csv",
+        "rows": 35518,
+        "bytes": 1851627,
+        "sha256": "982c632890b5624c499b595d917219de29148bf8cc62d0d4c0382e8a1bfe94fb",
+        "first_timestamp_utc": "2008-11-02T00:00:00Z",
+        "last_timestamp_utc": "2008-11-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-11_M1_ASK.csv",
+        "rows": 35518,
+        "bytes": 1845872,
+        "sha256": "fdb1270aa4babdfa6bb3eea3ee019a3b883055652a14697094e2e37a4d58852b",
+        "first_timestamp_utc": "2008-11-02T00:00:00Z",
+        "last_timestamp_utc": "2008-11-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2008-12",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2008-12_M1_BID.csv",
+        "rows": 38397,
+        "bytes": 2007979,
+        "sha256": "05e4127f3bdc6239a5ec259c4b2b2bf3a0d2f1ef2ea1766b1355782dc93c2ed8",
+        "first_timestamp_utc": "2008-12-01T00:00:00Z",
+        "last_timestamp_utc": "2008-12-31T23:56:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2008-12_M1_ASK.csv",
+        "rows": 38397,
+        "bytes": 2008068,
+        "sha256": "f38c148fa4ed39d00dfa5a9d341508868730095ed77414754edb2a15ebd119fb",
+        "first_timestamp_utc": "2008-12-01T00:00:00Z",
+        "last_timestamp_utc": "2008-12-31T23:56:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-01",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-01_M1_BID.csv",
+        "rows": 36840,
+        "bytes": 1920706,
+        "sha256": "cbca4ac57642021818e52836cd9fe0bcf414d42c2baf6cb505a1f61a58bcb4fa",
+        "first_timestamp_utc": "2009-01-01T00:00:00Z",
+        "last_timestamp_utc": "2009-01-30T21:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-01_M1_ASK.csv",
+        "rows": 36840,
+        "bytes": 1914952,
+        "sha256": "2e3addbb3d9882a29d5fcd68844af1d610542cc1a7a46cd5e26ab47a1225e40f",
+        "first_timestamp_utc": "2009-01-01T00:00:00Z",
+        "last_timestamp_utc": "2009-01-30T21:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-02",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-02_M1_BID.csv",
+        "rows": 34080,
+        "bytes": 1788618,
+        "sha256": "1749e7969039a179c0699140b36dfaa229a1839e117fcb2870eaa3bbcdacafbc",
+        "first_timestamp_utc": "2009-02-01T00:00:00Z",
+        "last_timestamp_utc": "2009-02-27T21:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-02_M1_ASK.csv",
+        "rows": 34080,
+        "bytes": 1777496,
+        "sha256": "50f1b1e301ac974d4ce74580947edb6c75a0cc00efd11f45c34c7cec8cb4d544",
+        "first_timestamp_utc": "2009-02-01T00:00:00Z",
+        "last_timestamp_utc": "2009-02-27T21:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-03",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-03_M1_BID.csv",
+        "rows": 38219,
+        "bytes": 2003429,
+        "sha256": "b58c8f9f04fe5213501ff30b5c0d51cc8aa6f65c52040e93857551ea7f8580a3",
+        "first_timestamp_utc": "2009-03-01T00:00:00Z",
+        "last_timestamp_utc": "2009-03-31T23:58:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-03_M1_ASK.csv",
+        "rows": 38219,
+        "bytes": 2003791,
+        "sha256": "b3e28e4105a233035cc90509b64aa167e5da7e2e38a310e31609e975ed9b2de6",
+        "first_timestamp_utc": "2009-03-01T00:00:00Z",
+        "last_timestamp_utc": "2009-03-31T23:58:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-04",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-04_M1_BID.csv",
+        "rows": 36718,
+        "bytes": 1925070,
+        "sha256": "69004dc8b949a54f71f7e68d92fc0fa36f23d8729fdfbd754d3815e89df016c9",
+        "first_timestamp_utc": "2009-04-01T00:00:00Z",
+        "last_timestamp_utc": "2009-04-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-04_M1_ASK.csv",
+        "rows": 36718,
+        "bytes": 1925270,
+        "sha256": "8edd898868a45d745f8c0afc4116781bdb8ad6904b383e1dbcc58c9f913fcae5",
+        "first_timestamp_utc": "2009-04-01T00:00:00Z",
+        "last_timestamp_utc": "2009-04-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-05",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-05_M1_BID.csv",
+        "rows": 36537,
+        "bytes": 1907015,
+        "sha256": "16d66e47295607db2da2db274f1b9902511706d4777197478f01093e021457f8",
+        "first_timestamp_utc": "2009-05-01T00:00:00Z",
+        "last_timestamp_utc": "2009-05-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-05_M1_ASK.csv",
+        "rows": 36537,
+        "bytes": 1896260,
+        "sha256": "b14d8333d8be57245aa5583b6b4fe2d34ad886f229b9eda590dd107de4f53c4d",
+        "first_timestamp_utc": "2009-05-01T00:00:00Z",
+        "last_timestamp_utc": "2009-05-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-06",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-06_M1_BID.csv",
+        "rows": 36718,
+        "bytes": 1930361,
+        "sha256": "aa973686b9ee036b8daf1b7108b675c06fe6a4aad356035f1092568a8a735990",
+        "first_timestamp_utc": "2009-06-01T00:00:00Z",
+        "last_timestamp_utc": "2009-06-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-06_M1_ASK.csv",
+        "rows": 36718,
+        "bytes": 1930506,
+        "sha256": "c0decb6c57370180cb035850ab46fe26b6bea80f075d5ea6881de33c8557b1c1",
+        "first_timestamp_utc": "2009-06-01T00:00:00Z",
+        "last_timestamp_utc": "2009-06-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-07",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-07_M1_BID.csv",
+        "rows": 37978,
+        "bytes": 1995739,
+        "sha256": "2b4aa0732daaebda7750cf99f4ee12d56dd2f0c5b24e0ec20243e6713ff65fba",
+        "first_timestamp_utc": "2009-07-01T00:00:00Z",
+        "last_timestamp_utc": "2009-07-31T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-07_M1_ASK.csv",
+        "rows": 37978,
+        "bytes": 1995525,
+        "sha256": "dd10dfa2d6e0b7a4087cd27d181efb26309e9aaf3645dc7676e736443c936830",
+        "first_timestamp_utc": "2009-07-01T00:00:00Z",
+        "last_timestamp_utc": "2009-07-31T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-08",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-08_M1_BID.csv",
+        "rows": 36717,
+        "bytes": 1922043,
+        "sha256": "2f80bfed7358b075799a9b4c10c7fc6f9426ad6329b4c4686531475e2bbdba03",
+        "first_timestamp_utc": "2009-08-02T00:00:00Z",
+        "last_timestamp_utc": "2009-08-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-08_M1_ASK.csv",
+        "rows": 36717,
+        "bytes": 1922035,
+        "sha256": "e4aa8bddeaf06b6e7c947adac296c2b4daf9927d3053ac2cd932f574fce214a3",
+        "first_timestamp_utc": "2009-08-02T00:00:00Z",
+        "last_timestamp_utc": "2009-08-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-09",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-09_M1_BID.csv",
+        "rows": 36717,
+        "bytes": 1970107,
+        "sha256": "e90cf4d2af6e4241ae1e7bdf285a13c8d775219f88caa360cb4686110ab235e9",
+        "first_timestamp_utc": "2009-09-01T00:00:00Z",
+        "last_timestamp_utc": "2009-09-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-09_M1_ASK.csv",
+        "rows": 36717,
+        "bytes": 1992903,
+        "sha256": "b293b8e5d820dbe91a8cc328d7a729300e80a9f575e088dedd72f68c0e00fb02",
+        "first_timestamp_utc": "2009-09-01T00:00:00Z",
+        "last_timestamp_utc": "2009-09-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-10",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-10_M1_BID.csv",
+        "rows": 36539,
+        "bytes": 2063750,
+        "sha256": "d1b9ece2c8baac55cbcb593f1ea13c10ae63bfb3323d6788dec7b3e8c5f2c11d",
+        "first_timestamp_utc": "2009-10-01T00:00:00Z",
+        "last_timestamp_utc": "2009-10-30T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-10_M1_ASK.csv",
+        "rows": 36539,
+        "bytes": 2064373,
+        "sha256": "5b8098aadc183d43727f9366d1cd3763990c895116a1d25535d9aaf8131cb146",
+        "first_timestamp_utc": "2009-10-01T00:00:00Z",
+        "last_timestamp_utc": "2009-10-30T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-11",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-11_M1_BID.csv",
+        "rows": 36954,
+        "bytes": 2076942,
+        "sha256": "c101e5d573fbd47b1f4f5c4b92886236e389e647d80d6028c3e5d32a5686becb",
+        "first_timestamp_utc": "2009-11-01T00:00:00Z",
+        "last_timestamp_utc": "2009-11-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-11_M1_ASK.csv",
+        "rows": 36954,
+        "bytes": 2076611,
+        "sha256": "180596a20e3222445b58ea9d15d8679240de0bb50aa0bd6fe065ba140d825805",
+        "first_timestamp_utc": "2009-11-01T00:00:00Z",
+        "last_timestamp_utc": "2009-11-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2009-12",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2009-12_M1_BID.csv",
+        "rows": 38397,
+        "bytes": 2168369,
+        "sha256": "70ec8b8d43f07d621a05ec589819017db5bf18dabfd2335472bdf7d1e63a216e",
+        "first_timestamp_utc": "2009-12-01T00:00:00Z",
+        "last_timestamp_utc": "2009-12-31T23:56:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2009-12_M1_ASK.csv",
+        "rows": 38397,
+        "bytes": 2168727,
+        "sha256": "7174a78236dd70500419aced1f59067282f72e454a8ce4da115c8eb37b9cdea4",
+        "first_timestamp_utc": "2009-12-01T00:00:00Z",
+        "last_timestamp_utc": "2009-12-31T23:56:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-01",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-01_M1_BID.csv",
+        "rows": 36838,
+        "bytes": 2044085,
+        "sha256": "4594eeb45161491eac114df17c578217c562a6be2eb096356d5be06319b1b1a6",
+        "first_timestamp_utc": "2010-01-01T00:00:00Z",
+        "last_timestamp_utc": "2010-01-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-01_M1_ASK.csv",
+        "rows": 36838,
+        "bytes": 2066422,
+        "sha256": "b9326416e414c25057f7b5b5180d75ed4f255ec5a2931f9e8fa2a6931b52f2d7",
+        "first_timestamp_utc": "2010-01-01T00:00:00Z",
+        "last_timestamp_utc": "2010-01-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-02",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-02_M1_BID.csv",
+        "rows": 34079,
+        "bytes": 1925098,
+        "sha256": "1d5356197cfaef98bb6b2f959d35b277ce763b95f597e0755dfc66ef761dd566",
+        "first_timestamp_utc": "2010-02-01T00:00:00Z",
+        "last_timestamp_utc": "2010-02-28T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-02_M1_ASK.csv",
+        "rows": 34079,
+        "bytes": 1925373,
+        "sha256": "5af75fd259030c5f2910d06c075241aaa3a283277074eaafeac0a01e688fc018",
+        "first_timestamp_utc": "2010-02-01T00:00:00Z",
+        "last_timestamp_utc": "2010-02-28T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-03",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-03_M1_BID.csv",
+        "rows": 38280,
+        "bytes": 2167665,
+        "sha256": "4b9248e776791a82019be02e8dd5b55a8e9cf57715e8cde58fd4fa8244b92f69",
+        "first_timestamp_utc": "2010-03-01T00:00:00Z",
+        "last_timestamp_utc": "2010-03-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-03_M1_ASK.csv",
+        "rows": 38280,
+        "bytes": 2168065,
+        "sha256": "afe97a38c1133e85ee1e19b0fa2a6e86be4942d34ed1c6b57713109055544e8a",
+        "first_timestamp_utc": "2010-03-01T00:00:00Z",
+        "last_timestamp_utc": "2010-03-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-04",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-04_M1_BID.csv",
+        "rows": 36539,
+        "bytes": 2065519,
+        "sha256": "be18de7a06dd641b8779c4cf777bbb3018e0bc74d8ddb9ecee18dcdfe1c61571",
+        "first_timestamp_utc": "2010-04-01T00:00:00Z",
+        "last_timestamp_utc": "2010-04-30T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-04_M1_ASK.csv",
+        "rows": 36539,
+        "bytes": 2065700,
+        "sha256": "e83e85219e059ee7befa1fb5eddf2b4c1f9771b38c938abd3dbc1a04dd239d03",
+        "first_timestamp_utc": "2010-04-01T00:00:00Z",
+        "last_timestamp_utc": "2010-04-30T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-05",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-05_M1_BID.csv",
+        "rows": 36720,
+        "bytes": 2070753,
+        "sha256": "459e0689eff599a1d6bf0b4d1864ec6d5ad189aaacd41d0ac057e52df710be71",
+        "first_timestamp_utc": "2010-05-02T00:00:00Z",
+        "last_timestamp_utc": "2010-05-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-05_M1_ASK.csv",
+        "rows": 36720,
+        "bytes": 2065984,
+        "sha256": "40ba54c31dbfa8dd1c3a2ae4bd511e0bf5ff4abbf074422854fdf70b2118d609",
+        "first_timestamp_utc": "2010-05-02T00:00:00Z",
+        "last_timestamp_utc": "2010-05-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-06",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-06_M1_BID.csv",
+        "rows": 36719,
+        "bytes": 2078684,
+        "sha256": "e62ad4fcded622971a451c25f4058287236b1a5b50c115c2ff9b1fbd3f5616fa",
+        "first_timestamp_utc": "2010-06-01T00:00:00Z",
+        "last_timestamp_utc": "2010-06-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-06_M1_ASK.csv",
+        "rows": 36719,
+        "bytes": 2079154,
+        "sha256": "f3d5b20fd893ba4885578da25df30a98bad61e1c9329a3337f9847a171c5bc7d",
+        "first_timestamp_utc": "2010-06-01T00:00:00Z",
+        "last_timestamp_utc": "2010-06-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-07",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-07_M1_BID.csv",
+        "rows": 36540,
+        "bytes": 2062262,
+        "sha256": "dff8b8435c09555f03541a52340bab7cfd58b0846a75c7f17288b12110abae67",
+        "first_timestamp_utc": "2010-07-01T00:00:00Z",
+        "last_timestamp_utc": "2010-07-30T20:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-07_M1_ASK.csv",
+        "rows": 36540,
+        "bytes": 2067820,
+        "sha256": "76178b8f4cb88b658e02f3f84d86eacdddfa80d95e2704b1ab05e727a1d10392",
+        "first_timestamp_utc": "2010-07-01T00:00:00Z",
+        "last_timestamp_utc": "2010-07-30T20:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-08",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-08_M1_BID.csv",
+        "rows": 38159,
+        "bytes": 2142661,
+        "sha256": "86590617615bfe0ba44d84b46507e3d3e431644e25cefcd25cb6c333d71b9937",
+        "first_timestamp_utc": "2010-08-01T00:00:00Z",
+        "last_timestamp_utc": "2010-08-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-08_M1_ASK.csv",
+        "rows": 38159,
+        "bytes": 2148709,
+        "sha256": "0512853490993a898f3b4afc9435552a55acdf8b0b4d34f691eb380255f2cd00",
+        "first_timestamp_utc": "2010-08-01T00:00:00Z",
+        "last_timestamp_utc": "2010-08-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-09",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-09_M1_BID.csv",
+        "rows": 36720,
+        "bytes": 2078993,
+        "sha256": "45111a0a5219e7085e090d35f6d094f33b6cd4cbdc12b1b6345896393cf3c259",
+        "first_timestamp_utc": "2010-09-01T00:00:00Z",
+        "last_timestamp_utc": "2010-09-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-09_M1_ASK.csv",
+        "rows": 36720,
+        "bytes": 2079277,
+        "sha256": "329a57370a9e09c2c932d4ca5ec7088607e38883075a453ee3a6941da7d91fe1",
+        "first_timestamp_utc": "2010-09-01T00:00:00Z",
+        "last_timestamp_utc": "2010-09-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-10",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-10_M1_BID.csv",
+        "rows": 36540,
+        "bytes": 2056628,
+        "sha256": "d3e8908195191b2af700f7cbfccc4a2164a6d83a5727863e05ef36ea86db072e",
+        "first_timestamp_utc": "2010-10-01T00:00:00Z",
+        "last_timestamp_utc": "2010-10-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-10_M1_ASK.csv",
+        "rows": 36540,
+        "bytes": 2063336,
+        "sha256": "eccb1c1aeec0dcd83a6b3263813c41a583a7ae6739195d0707c06b4aece3d9a1",
+        "first_timestamp_utc": "2010-10-01T00:00:00Z",
+        "last_timestamp_utc": "2010-10-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-11",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-11_M1_BID.csv",
+        "rows": 36899,
+        "bytes": 2080851,
+        "sha256": "28f78ed2ea4488080acad878a983343ba119f15fe8e6de94660957a8d311b893",
+        "first_timestamp_utc": "2010-11-01T00:00:00Z",
+        "last_timestamp_utc": "2010-11-30T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-11_M1_ASK.csv",
+        "rows": 36899,
+        "bytes": 2082093,
+        "sha256": "a184bc463a874ef9d079f4c18ce770c16fb171f676af926c2dc91262edee4ded",
+        "first_timestamp_utc": "2010-11-01T00:00:00Z",
+        "last_timestamp_utc": "2010-11-30T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2010-12",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2010-12_M1_BID.csv",
+        "rows": 38278,
+        "bytes": 2142342,
+        "sha256": "ae0e9dc5139144de1b4eec4ec94cf63631cc879afd21af5c4cc152c576c5f65a",
+        "first_timestamp_utc": "2010-12-01T00:00:00Z",
+        "last_timestamp_utc": "2010-12-31T21:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2010-12_M1_ASK.csv",
+        "rows": 38278,
+        "bytes": 2142693,
+        "sha256": "6dc102969ca558f42fac26b51253737f08d66f524c7cd45724c6228f624aec9f",
+        "first_timestamp_utc": "2010-12-01T00:00:00Z",
+        "last_timestamp_utc": "2010-12-31T21:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2011-01",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2011-01_M1_BID.csv",
+        "rows": 36960,
+        "bytes": 2056472,
+        "sha256": "066cb11c61af4f52283db13db956394a6baf1c3976d6c40d2063b4e7530e80d6",
+        "first_timestamp_utc": "2011-01-02T00:00:00Z",
+        "last_timestamp_utc": "2011-01-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2011-01_M1_ASK.csv",
+        "rows": 36960,
+        "bytes": 2059968,
+        "sha256": "ac0dd18aea5934055eef501613a138b327a52ec23e02058a553a97fa44146e11",
+        "first_timestamp_utc": "2011-01-02T00:00:00Z",
+        "last_timestamp_utc": "2011-01-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2011-02",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2011-02_M1_BID.csv",
+        "rows": 34080,
+        "bytes": 1915365,
+        "sha256": "27e36d23c56c4dc9bd6fadd8b77f6e90c22a2bb6ad1b5a7828a52ed93ea5809e",
+        "first_timestamp_utc": "2011-02-01T00:00:00Z",
+        "last_timestamp_utc": "2011-02-28T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2011-02_M1_ASK.csv",
+        "rows": 34080,
+        "bytes": 1918961,
+        "sha256": "01429ca280bb738852c17d4734b0a3ca9f05bc56fc97b3f13b7e66b9aa0e022e",
+        "first_timestamp_utc": "2011-02-01T00:00:00Z",
+        "last_timestamp_utc": "2011-02-28T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    },
+    {
+      "month": "2011-03",
+      "status": "STRUCTURAL_PASS_COVERAGE_UNVERIFIED",
+      "bid": {
+        "path": "bid/XAUUSD_2011-03_M1_BID.csv",
+        "rows": 38280,
+        "bytes": 2152148,
+        "sha256": "ee9e2ada96666dbac9bd6209017ca80462761ad86432cc0e8baf89278f279e28",
+        "first_timestamp_utc": "2011-03-01T00:00:00Z",
+        "last_timestamp_utc": "2011-03-31T23:59:00Z"
+      },
+      "ask": {
+        "path": "ask/XAUUSD_2011-03_M1_ASK.csv",
+        "rows": 38280,
+        "bytes": 2152679,
+        "sha256": "73f1af3469bf0887675fda60c22190aef1fa62cc0135fb33f57cc7289406f28b",
+        "first_timestamp_utc": "2011-03-01T00:00:00Z",
+        "last_timestamp_utc": "2011-03-31T23:59:00Z"
+      },
+      "audit": {
+        "status": "NOT_VERIFIED_STRUCTURAL_PASS",
+        "timestamp_parity": "PASS",
+        "sha256_match": "PASS",
+        "structural_errors": 0,
+        "warnings": []
+      }
+    }
+  ]
+}
