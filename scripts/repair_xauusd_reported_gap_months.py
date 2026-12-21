@@ -34,6 +34,12 @@ SCOPE = ROOT / "XAUUSD_BACKTEST_READY_2026-12-21" / "QA_REPORTS" / "xauusd_incom
 REPORT_DIR = ROOT / "reports" / "data_quality"
 RAW = ROOT / "data" / "raw" / "dukascopy"
 SIDES = ("bid", "ask")
+EXPECTED_SOURCE_SHA256 = {
+    "scripts/download_xauusd.py": "a8f6faa9bf4eba97e6700cd0c0de18c2e7f21699",
+    "scripts/validate_existing_data.py": "d0d01ec0c5bbe85845def8894e6853932747cc0a",
+    "market_sessions.py": "0f1dd9cf4f39add4a9af559a798a43ad2244fc5f",
+}
+EXPECTED_SCOPE_SHA256 = "c0cb119a730afdabf3745a618206838dc6c747d8"
 OHLC = ("open", "high", "low", "close")
 REQUIRED = ("timestamp", "open", "high", "low", "close", "volume")
 
@@ -319,6 +325,12 @@ def main() -> int:
     args = parser.parse_args()
     if not SCOPE.is_file():
         raise SystemExit(f"Missing committed repair scope JSON: {SCOPE}")
+    if sha256(SCOPE) != EXPECTED_SCOPE_SHA256:
+        raise SystemExit("Repair scope SHA-256 mismatch; refusing to run against an unknown audit scope")
+    for rel, expected in EXPECTED_SOURCE_SHA256.items():
+        source = ROOT / rel
+        if not source.is_file() or sha256(source) != expected:
+            raise SystemExit(f"Project source mismatch for {rel}; fetch the exact project files from the repair branch before running")
     if not RAW.is_dir():
         raise SystemExit(f"Raw archive directory not found: {RAW}")
     if args.retries < 1 or args.retry_delay < 0:
