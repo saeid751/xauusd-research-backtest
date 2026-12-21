@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repair only the 40 post-launch XAUUSD months listed in the committed QA scope.
+"""Repair the 40 recovery and 3 closure-probe XAUUSD months in the committed QA scope.
 
 Run from repository root:
   python scripts/repair_xauusd_reported_gap_months.py
@@ -280,22 +280,38 @@ def process_month(mod, independent, item: dict, args, results: list[dict]):
             )
         record["resolved_target_minutes"] = len(expected_targets)
         record["final_rows"] = len(bid_idx)
-        record["status"] = "VALIDATED_NOT_APPLIED" if not args.apply else "APPLIED"
-        if args.apply:
+        added_total = sum(record["added_rows"].values())
+        audit_root = Path(td) / "audit_raw"
+        for side in SIDES:
+            audit_file = audit_root / side / f"xauusd-m1-{side}-{a.isoformat()}-{b.isoformat()}.csv"
+            write_csv(final_frames[side], audit_file)
+        independent.RAW = audit_root
+        independent_report = independent.audit(a, b, SIDES)
+        independent_problems = independent.certification_errors(independent_report, SIDES)
+        record["independent_validation"] = {
+            "certification": "BLOCKED" if independent_problems else "NO_BLOCKERS_FOUND",
+            "blockers": independent_problems,
+            "bid_ask_alignment": independent_report.get("bid_ask_alignment"),
+            "bid_gap_analysis": independent_report.get("sides", {}).get("bid", {}).get("gap_analysis"),
+            "ask_gap_analysis": independent_report.get("sides", {}).get("ask", {}).get("gap_analysis"),
+        }
+        if independent_problems:
+            raise RuntimeError(f"{month}: merged candidate failed independent validation; canonical raw files were not changed: {independent_problems}")
+        record["status"] = "ALREADY_RESOLVED" if added_total == 0 else ("VALIDATED_NOT_APPLIED" if not args.apply else "APPLIED")
+        if args.apply and added_total:
             backup_dir = RAW / ".repair_backups" / month
             atomic_install_pair(staged_pairs, backup_dir, mod.validate_csv_file)
-            independent_report = independent.audit(a, b, SIDES)
-            independent_problems = independent.certification_errors(independent_report, SIDES)
-            record["independent_validation"] = {
-                "certification": "BLOCKED" if independent_problems else "NO_BLOCKERS_FOUND",
-                "blockers": independent_problems,
-                "bid_ask_alignment": independent_report.get("bid_ask_alignment"),
-                "bid_gap_analysis": independent_report.get("sides", {}).get("bid", {}).get("gap_analysis"),
-                "ask_gap_analysis": independent_report.get("sides", {}).get("ask", {}).get("gap_analysis"),
+            independent.RAW = RAW
+            post_report = independent.audit(a, b, SIDES)
+            post_problems = independent.certification_errors(post_report, SIDES)
+            record["post_install_independent_validation"] = {
+                "certification": "BLOCKED" if post_problems else "NO_BLOCKERS_FOUND",
+                "blockers": post_problems,
+                "bid_ask_alignment": post_report.get("bid_ask_alignment"),
             }
-            if independent_problems:
+            if post_problems:
                 rollback_from_verified_backups(staged_pairs, backup_dir, record["original"])
-                raise RuntimeError(f"{month}: independent archive validator blocked certification; original BID/ASK restored: {independent_problems}")
+                raise RuntimeError(f"{month}: post-install independent validation failed; original BID/ASK restored: {post_problems}")
             for side in SIDES:
                 target = RAW / side / f"xauusd-m1-{side}-{a.isoformat()}-{b.isoformat()}.csv"
                 ok, why = mod.validate_csv_file(target)
@@ -370,7 +386,7 @@ def main() -> int:
         "scope_file": str(SCOPE.relative_to(ROOT)),
         "mode": "APPLY_WITH_VERIFIED_BACKUPS" if args.apply else "DOWNLOAD_AND_VALIDATE_ONLY",
         "months_requested": len(items),
-        "months_passed": sum(x["status"] in ("VALIDATED_NOT_APPLIED", "APPLIED") for x in results),
+        "months_passed": sum(x["status"] in ("ALREADY_RESOLVED", "VALIDATED_NOT_APPLIED", "APPLIED") for x in results),
         "months_blocked": len(failures),
         "raw_files_modified": bool(args.apply and any(x["status"] == "APPLIED" for x in results)),
         "results": results,
