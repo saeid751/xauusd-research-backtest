@@ -1,0 +1,1814 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-21",
+  "purpose": "Exact, non-destructive recovery scope for XAUUSD monthly raw M1 BID/ASK; prevent repeating the 95-month structural audit.",
+  "source_refs": {
+    "v2_manifest": {
+      "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/manifest.json",
+      "sha": "ef48780cd26c71a16dd11310eab43524135913d0"
+    },
+    "monthly_audit": {
+      "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_audit_report_v2.json",
+      "sha": "52fc269661172907dc1dffc1de3d4819255f306d"
+    },
+    "coverage_audit": {
+      "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/monthly_coverage.json",
+      "sha": "109d4358339bb2b9a9d171096315052e64d0320f"
+    },
+    "canonical_raw_archive_release": "https://github.com/saeid751/xauusd-research-backtest/releases/tag/xauusd-complete-data-2026-12-17",
+    "canonical_raw_archive_sha256": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334"
+  },
+  "baseline": {
+    "classification_counts": {
+      "PASS": 142,
+      "PASS_WITH_FLAGS": 1,
+      "QUARANTINED": 2,
+      "INCOMPLETE": 44,
+      "NOT_VERIFIED": 95
+    },
+    "backtest_ready_pass_months": 142,
+    "source_archive_months": 283,
+    "source_archive_files": 566
+  },
+  "groups": {
+    "recovery_required_count": 40,
+    "recovery_required": [
+      {
+        "month": "2011-04",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 1
+        },
+        "rows": {
+          "bid": 35099,
+          "ask": 35099
+        },
+        "sha256": {
+          "bid": "e783fa1b7516c4c1ec6e5de136ceec727612dd9a31e04b1f3256ed728c6205d0",
+          "ask": "cf6ed53ac000884f6375369447560875056d7a555716ec284166c3694653911e"
+        },
+        "first_timestamp_utc": {
+          "bid": "2011-04-01T00:00:00Z",
+          "ask": "2011-04-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2011-04-29T20:59:00Z",
+          "ask": "2011-04-29T20:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2011-04-21T23:59:00Z",
+            "end_exclusive_utc": "2011-04-22T00:00:00Z",
+            "minutes": 1,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2011-11",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 36899,
+          "ask": 36899
+        },
+        "sha256": {
+          "bid": "63a61cc25436cfb690e91794241c9945867443610eb2e0477c60c2f60814bfe0",
+          "ask": "01200abe689a57bc204096392f952836ad6b51c231e661af9726763a48bcdfed"
+        },
+        "first_timestamp_utc": {
+          "bid": "2011-11-01T00:00:00Z",
+          "ask": "2011-11-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2011-11-30T23:59:00Z",
+          "ask": "2011-11-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2011-11-25T21:59:00Z",
+            "end_exclusive_utc": "2011-11-25T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2013-05",
+        "missing_expected_open_minutes": 22,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 22
+        },
+        "rows": {
+          "bid": 37958,
+          "ask": 37958
+        },
+        "sha256": {
+          "bid": "afef612a38494dfcd94b4af8101a39babb7cb101cd3a5c558175343efde3924d",
+          "ask": "f3dd3c5966bd94dbce69cb1eae38d358c3a68c232bd51fde79585e1917728f5d"
+        },
+        "first_timestamp_utc": {
+          "bid": "2013-05-01T00:00:00Z",
+          "ask": "2013-05-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2013-05-31T20:39:00Z",
+          "ask": "2013-05-31T20:39:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2013-05-24T20:58:00Z",
+            "end_exclusive_utc": "2013-05-24T21:00:00Z",
+            "minutes": 2,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          },
+          {
+            "start_utc": "2013-05-31T20:40:00Z",
+            "end_exclusive_utc": "2013-05-31T21:00:00Z",
+            "minutes": 20,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2013-07",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 38159,
+          "ask": 38159
+        },
+        "sha256": {
+          "bid": "0f712b5a78d718e2e32e64720f105f864a42aae7f620f293e822545383d99dc0",
+          "ask": "e0c809c1549011a1854f50c3273b2889468902e6e25fbf89d3bc281d65ccba05"
+        },
+        "first_timestamp_utc": {
+          "bid": "2013-07-01T00:00:00Z",
+          "ask": "2013-07-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2013-07-31T23:59:00Z",
+          "ask": "2013-07-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2013-07-12T20:59:00Z",
+            "end_exclusive_utc": "2013-07-12T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2013-08",
+        "missing_expected_open_minutes": 2,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 2
+        },
+        "rows": {
+          "bid": 36538,
+          "ask": 36538
+        },
+        "sha256": {
+          "bid": "747573381b2141364a33c5d2fa6e9fcd4afb3055fb2b998c68b1322c6eb4c789",
+          "ask": "6a1683a4be4481560777d48c9b3d013d1a4238aaa293c28bf65b2c74f480474d"
+        },
+        "first_timestamp_utc": {
+          "bid": "2013-08-01T00:00:00Z",
+          "ask": "2013-08-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2013-08-30T20:59:00Z",
+          "ask": "2013-08-30T20:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2013-08-09T20:58:00Z",
+            "end_exclusive_utc": "2013-08-09T21:00:00Z",
+            "minutes": 2,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2013-09",
+        "missing_expected_open_minutes": 2,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 2
+        },
+        "rows": {
+          "bid": 36718,
+          "ask": 36718
+        },
+        "sha256": {
+          "bid": "ccb825a76666cc969805297118720bcdda47f9cec4e0d8f5c77752041ea3a98c",
+          "ask": "eba3351a0045bfc29dcff8a7bb0012940c3f6fa9304928a669bd6d1737f4493f"
+        },
+        "first_timestamp_utc": {
+          "bid": "2013-09-01T00:00:00Z",
+          "ask": "2013-09-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2013-09-30T23:59:00Z",
+          "ask": "2013-09-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2013-09-06T20:58:00Z",
+            "end_exclusive_utc": "2013-09-06T21:00:00Z",
+            "minutes": 2,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2014-08",
+        "missing_expected_open_minutes": 120,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 120
+        },
+        "rows": {
+          "bid": 35100,
+          "ask": 35100
+        },
+        "sha256": {
+          "bid": "ce52493e333353e0663b5afa17d7c6779ecf8f6160eff3f7b6cbda4e648f000b",
+          "ask": "aba1738ed4d0aa8336c8fa2f60a004e76752afbec97c32765dffe0cca822df74"
+        },
+        "first_timestamp_utc": {
+          "bid": "2014-08-01T00:00:00Z",
+          "ask": "2014-08-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2014-08-31T23:59:00Z",
+          "ask": "2014-08-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2014-08-24T22:00:00Z",
+            "end_exclusive_utc": "2014-08-25T00:00:00Z",
+            "minutes": 120,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2015-06",
+        "missing_expected_open_minutes": 120,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 120
+        },
+        "rows": {
+          "bid": 36540,
+          "ask": 36540
+        },
+        "sha256": {
+          "bid": "841a2359d3d725c9276a9b8189bef87d2d36e98af651c775f1c8cf4336159fff",
+          "ask": "9f8d57fc05b09e0e3e571f80329650b97077f70925abec0dd2428e549101e411"
+        },
+        "first_timestamp_utc": {
+          "bid": "2015-06-01T00:00:00Z",
+          "ask": "2015-06-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2015-06-30T20:59:00Z",
+          "ask": "2015-06-30T20:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2015-06-30T22:00:00Z",
+            "end_exclusive_utc": "2015-07-01T00:00:00Z",
+            "minutes": 120,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2015-09",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 36719,
+          "ask": 36719
+        },
+        "sha256": {
+          "bid": "938a34e303f8a929d3470f88bad75973ef72b15a2b5654545e75f65be48970aa",
+          "ask": "6868e167318153c4cddf2fc29787366ad9c6a7eed3e99ab7192ed9d817cd9336"
+        },
+        "first_timestamp_utc": {
+          "bid": "2015-09-01T00:00:00Z",
+          "ask": "2015-09-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2015-09-30T23:59:00Z",
+          "ask": "2015-09-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2015-09-18T20:59:00Z",
+            "end_exclusive_utc": "2015-09-18T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2015-10",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 36539,
+          "ask": 36539
+        },
+        "sha256": {
+          "bid": "0c6678f6e9a38670f8c1e942fe63caa6e10dcae2f5d6a2a5438f8802f7adbc91",
+          "ask": "be391a1f4462daac9af6ba0cadca97395deb43483f5fbc6835a3b91df9395209"
+        },
+        "first_timestamp_utc": {
+          "bid": "2015-10-01T00:00:00Z",
+          "ask": "2015-10-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2015-10-30T20:58:00Z",
+          "ask": "2015-10-30T20:58:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2015-10-30T20:59:00Z",
+            "end_exclusive_utc": "2015-10-30T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2016-06",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 36719,
+          "ask": 36719
+        },
+        "sha256": {
+          "bid": "e0558e2bf456bf45338c444b0657f88619190a319c97b71117deaf7b5f7aac01",
+          "ask": "4093f3be1338647eb6adaac6e878124da7d6a2c3233a7f6cb9e522bc209a24e2"
+        },
+        "first_timestamp_utc": {
+          "bid": "2016-06-01T00:00:00Z",
+          "ask": "2016-06-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2016-06-30T23:59:00Z",
+          "ask": "2016-06-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2016-06-24T20:59:00Z",
+            "end_exclusive_utc": "2016-06-24T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2017-04",
+        "missing_expected_open_minutes": 2,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 2
+        },
+        "rows": {
+          "bid": 33838,
+          "ask": 33838
+        },
+        "sha256": {
+          "bid": "165d50b235eb8e8348bced8b1359c6ccc40df73ac3056f9db02e3c699d78f00c",
+          "ask": "f5ab3d2b392c697972e9cb1bb03d0c933da72bc15f316b070d159c29ca20ef22"
+        },
+        "first_timestamp_utc": {
+          "bid": "2017-04-02T00:00:00Z",
+          "ask": "2017-04-02T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2017-04-30T23:59:00Z",
+          "ask": "2017-04-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2017-04-21T20:58:00Z",
+            "end_exclusive_utc": "2017-04-21T21:00:00Z",
+            "minutes": 2,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2017-05",
+        "missing_expected_open_minutes": 2,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 2
+        },
+        "rows": {
+          "bid": 38158,
+          "ask": 38158
+        },
+        "sha256": {
+          "bid": "cce272be29cf25c19b3ceb2e0a9164e439d2150b2d26c5e9cff9585eb454ac89",
+          "ask": "499a7e39f9007afaf4fe3b19c696b239e614caaeaaf5b74305ba4b94eea59c7c"
+        },
+        "first_timestamp_utc": {
+          "bid": "2017-05-01T00:00:00Z",
+          "ask": "2017-05-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2017-05-31T23:59:00Z",
+          "ask": "2017-05-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2017-05-05T20:59:00Z",
+            "end_exclusive_utc": "2017-05-05T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-05-12T20:59:00Z",
+            "end_exclusive_utc": "2017-05-12T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2017-06",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 36539,
+          "ask": 36539
+        },
+        "sha256": {
+          "bid": "a3df0d60969edc9ced9caf3016f2ce4d6429145ea74a05901de9aabe884d6f11",
+          "ask": "cbc5bb76561b93564de6c6d504493431a23c7e8aa23e9e9c017f89ff9b86ed4d"
+        },
+        "first_timestamp_utc": {
+          "bid": "2017-06-01T00:00:00Z",
+          "ask": "2017-06-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2017-06-30T20:59:00Z",
+          "ask": "2017-06-30T20:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2017-06-23T20:59:00Z",
+            "end_exclusive_utc": "2017-06-23T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2017-07",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 36719,
+          "ask": 36719
+        },
+        "sha256": {
+          "bid": "c5df0791dab63923062cf6aa3b9e9b18cf85bb307ac52be43c7232ad8646596b",
+          "ask": "64acfe81e3eb6e0b51866e32d8928eeff5fbf69ed9c07326138a1034e2484069"
+        },
+        "first_timestamp_utc": {
+          "bid": "2017-07-02T00:00:00Z",
+          "ask": "2017-07-02T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2017-07-31T23:59:00Z",
+          "ask": "2017-07-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2017-07-07T20:59:00Z",
+            "end_exclusive_utc": "2017-07-07T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2017-08",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 38159,
+          "ask": 38159
+        },
+        "sha256": {
+          "bid": "5a2874726e04242562c5a2a690c479960bfcc72a4ce17e5cf75809508bba7bf9",
+          "ask": "8de87a3f566db6423e48dd045bc931b92ee89099d12948496d7981a839441413"
+        },
+        "first_timestamp_utc": {
+          "bid": "2017-08-01T00:00:00Z",
+          "ask": "2017-08-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2017-08-31T23:59:00Z",
+          "ask": "2017-08-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2017-08-18T20:59:00Z",
+            "end_exclusive_utc": "2017-08-18T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2017-09",
+        "missing_expected_open_minutes": 2,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 2
+        },
+        "rows": {
+          "bid": 35098,
+          "ask": 35098
+        },
+        "sha256": {
+          "bid": "b4f81d42ab406539cbc0aa93c749b75eb66d28f3b8984e754c591d812bc8829e",
+          "ask": "78500307575d057f26959629eaff46eb0c14d9082ab62c2d24a38896df441d26"
+        },
+        "first_timestamp_utc": {
+          "bid": "2017-09-01T00:00:00Z",
+          "ask": "2017-09-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2017-09-29T20:59:00Z",
+          "ask": "2017-09-29T20:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2017-09-08T20:59:00Z",
+            "end_exclusive_utc": "2017-09-08T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-09-22T20:59:00Z",
+            "end_exclusive_utc": "2017-09-22T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2017-10",
+        "missing_expected_open_minutes": 4,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+        },
+        "rows": {
+          "bid": 38156,
+          "ask": 38156
+        },
+        "sha256": {
+          "bid": "79685cc0ef3bce49233e95ae56dc44399d93dec0e9b3f7eab62fe84820c884d3",
+          "ask": "b371582eabc504d7730436df3aba2e7361d31fdc30e87d60c01dcd4e9072e25c"
+        },
+        "first_timestamp_utc": {
+          "bid": "2017-10-01T00:00:00Z",
+          "ask": "2017-10-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2017-10-31T23:59:00Z",
+          "ask": "2017-10-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2017-10-06T20:59:00Z",
+            "end_exclusive_utc": "2017-10-06T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-10-13T20:59:00Z",
+            "end_exclusive_utc": "2017-10-13T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-10-20T20:59:00Z",
+            "end_exclusive_utc": "2017-10-20T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-10-27T20:59:00Z",
+            "end_exclusive_utc": "2017-10-27T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2017-11",
+        "missing_expected_open_minutes": 2,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 2
+        },
+        "rows": {
+          "bid": 36703,
+          "ask": 36703
+        },
+        "sha256": {
+          "bid": "d3ea4690a0f12de516c9f017ade4cb07a2c60693efcc796ec11f0c753cf85b92",
+          "ask": "65719074916abb01bfdb78da4c2bd2e5fb62c6584fb33a34f4b34d59f48ff63d"
+        },
+        "first_timestamp_utc": {
+          "bid": "2017-11-01T00:00:00Z",
+          "ask": "2017-11-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2017-11-30T23:59:00Z",
+          "ask": "2017-11-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2017-11-10T21:59:00Z",
+            "end_exclusive_utc": "2017-11-10T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-11-17T21:59:00Z",
+            "end_exclusive_utc": "2017-11-17T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2017-12",
+        "missing_expected_open_minutes": 5,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 5
+        },
+        "rows": {
+          "bid": 33955,
+          "ask": 33955
+        },
+        "sha256": {
+          "bid": "12fd6376a716c8cf81c5e0ce29d71c63e82a72f49c826cd363c8c7fde5cf29a9",
+          "ask": "a95c0c78a104970e6f237bab4ad4bce0811e27c552cd28d1c8c48b4e3ff15dea"
+        },
+        "first_timestamp_utc": {
+          "bid": "2017-12-01T00:00:00Z",
+          "ask": "2017-12-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2017-12-29T21:58:00Z",
+          "ask": "2017-12-29T21:58:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2017-12-01T21:59:00Z",
+            "end_exclusive_utc": "2017-12-01T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-12-08T21:59:00Z",
+            "end_exclusive_utc": "2017-12-08T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-12-15T21:59:00Z",
+            "end_exclusive_utc": "2017-12-15T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-12-22T21:59:00Z",
+            "end_exclusive_utc": "2017-12-22T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2017-12-29T21:59:00Z",
+            "end_exclusive_utc": "2017-12-29T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-01",
+        "missing_expected_open_minutes": 3,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 3
+        },
+        "rows": {
+          "bid": 38397,
+          "ask": 38397
+        },
+        "sha256": {
+          "bid": "cb095e93b002e9adc5181cc3abb6f1f63f8d3a13842d82e98915c0ed3dff005c",
+          "ask": "8f0c57e75d835ac0617fc8f0ed2ac885e42564c77f3d1f271522669ae33ba72c"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-01-01T00:00:00Z",
+          "ask": "2018-01-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-01-31T23:59:00Z",
+          "ask": "2018-01-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-01-05T21:59:00Z",
+            "end_exclusive_utc": "2018-01-05T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-01-12T21:59:00Z",
+            "end_exclusive_utc": "2018-01-12T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-01-19T21:59:00Z",
+            "end_exclusive_utc": "2018-01-19T22:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-03",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 35219,
+          "ask": 35219
+        },
+        "sha256": {
+          "bid": "723c791c5da5436a215742a5dedbfd2bb9363d077bfdbf8bdc1ef0cbf466c05a",
+          "ask": "b0ea67b6d2faded46c2316350ec431aa6ad102b55a69ec660fc64640f999203c"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-03-01T00:00:00Z",
+          "ask": "2018-03-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-03-29T20:58:00Z",
+          "ask": "2018-03-29T20:58:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-03-29T20:59:00Z",
+            "end_exclusive_utc": "2018-03-29T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-04",
+        "missing_expected_open_minutes": 3,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 3
+        },
+        "rows": {
+          "bid": 36717,
+          "ask": 36717
+        },
+        "sha256": {
+          "bid": "e85a84c23701a3fbf9139754419b445f7848536793d349774276c0735550740b",
+          "ask": "d09b8441e014eeca9e5c1e4e6692a7ad26ac8ebd1bfe03eea453322898eea03b"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-04-01T00:00:00Z",
+          "ask": "2018-04-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-04-30T23:59:00Z",
+          "ask": "2018-04-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-04-13T20:59:00Z",
+            "end_exclusive_utc": "2018-04-13T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-04-20T20:59:00Z",
+            "end_exclusive_utc": "2018-04-20T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-04-27T20:59:00Z",
+            "end_exclusive_utc": "2018-04-27T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-05",
+        "missing_expected_open_minutes": 4,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+        },
+        "rows": {
+          "bid": 38156,
+          "ask": 38156
+        },
+        "sha256": {
+          "bid": "36c3d079c1e1cb5fe90a7c68bcd26fa9998c28e053a9038aa25e7ee2f056334b",
+          "ask": "adb9ffef4dfd722237d1e7417a99d1e6f4601b1435d0a1a2213cdb0764e91efb"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-05-01T00:00:00Z",
+          "ask": "2018-05-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-05-31T23:59:00Z",
+          "ask": "2018-05-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-05-04T20:59:00Z",
+            "end_exclusive_utc": "2018-05-04T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-05-11T20:59:00Z",
+            "end_exclusive_utc": "2018-05-11T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-05-18T20:59:00Z",
+            "end_exclusive_utc": "2018-05-18T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-05-25T20:59:00Z",
+            "end_exclusive_utc": "2018-05-25T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-06",
+        "missing_expected_open_minutes": 4,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+        },
+        "rows": {
+          "bid": 35096,
+          "ask": 35096
+        },
+        "sha256": {
+          "bid": "412fbdfe1145661908f35e1fbb39a43900f5d46e9d5a6dc8e89dd935da2848cb",
+          "ask": "727aea65d48d53d143ddc512e4591b467feeb37e920ac2d486ff7fc88d465f60"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-06-01T00:00:00Z",
+          "ask": "2018-06-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-06-29T20:58:00Z",
+          "ask": "2018-06-29T20:58:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-06-08T20:59:00Z",
+            "end_exclusive_utc": "2018-06-08T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-06-15T20:59:00Z",
+            "end_exclusive_utc": "2018-06-15T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-06-22T20:59:00Z",
+            "end_exclusive_utc": "2018-06-22T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-06-29T20:59:00Z",
+            "end_exclusive_utc": "2018-06-29T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-07",
+        "missing_expected_open_minutes": 4,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+        },
+        "rows": {
+          "bid": 38156,
+          "ask": 38156
+        },
+        "sha256": {
+          "bid": "0529a58f1092830e19b0f024f771cbbda8be66f9a52597300c634a342e130570",
+          "ask": "98ee6c4423899feca0ac73ecfceb5eb540fe113b1d4a169b2db8c321c035964c"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-07-01T00:00:00Z",
+          "ask": "2018-07-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-07-31T23:59:00Z",
+          "ask": "2018-07-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-07-06T20:59:00Z",
+            "end_exclusive_utc": "2018-07-06T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-07-13T20:59:00Z",
+            "end_exclusive_utc": "2018-07-13T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-07-20T20:59:00Z",
+            "end_exclusive_utc": "2018-07-20T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-07-27T20:59:00Z",
+            "end_exclusive_utc": "2018-07-27T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-08",
+        "missing_expected_open_minutes": 5,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 5
+        },
+        "rows": {
+          "bid": 37975,
+          "ask": 37975
+        },
+        "sha256": {
+          "bid": "badff037c7b847223bcd695b7e9ab731665b158efdbd57cebfafcf84570b97ea",
+          "ask": "c8c408586c12b3ca185a4584506954e584f13716dcb1a33ffa0eb2e14119803a"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-08-01T00:00:00Z",
+          "ask": "2018-08-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-08-31T20:58:00Z",
+          "ask": "2018-08-31T20:58:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-08-03T20:59:00Z",
+            "end_exclusive_utc": "2018-08-03T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-08-10T20:59:00Z",
+            "end_exclusive_utc": "2018-08-10T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-08-17T20:59:00Z",
+            "end_exclusive_utc": "2018-08-17T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-08-24T20:59:00Z",
+            "end_exclusive_utc": "2018-08-24T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-08-31T20:59:00Z",
+            "end_exclusive_utc": "2018-08-31T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-09",
+        "missing_expected_open_minutes": 4,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+        },
+        "rows": {
+          "bid": 35276,
+          "ask": 35276
+        },
+        "sha256": {
+          "bid": "21895ae66425b50e1f25efd5b34e07258cda60727135be8a23294de075e28b3e",
+          "ask": "56f6c02717a2bb2c923cdb9966f83cc09d2c8f9b6c63ba0e9c10b628c6038ec5"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-09-02T00:00:00Z",
+          "ask": "2018-09-02T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-09-30T23:59:00Z",
+          "ask": "2018-09-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-09-07T20:59:00Z",
+            "end_exclusive_utc": "2018-09-07T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-09-14T20:59:00Z",
+            "end_exclusive_utc": "2018-09-14T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-09-21T20:59:00Z",
+            "end_exclusive_utc": "2018-09-21T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-09-28T20:59:00Z",
+            "end_exclusive_utc": "2018-09-28T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-10",
+        "missing_expected_open_minutes": 4,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+        },
+        "rows": {
+          "bid": 38156,
+          "ask": 38156
+        },
+        "sha256": {
+          "bid": "f6c6589ea8629ac3d23224717f669b97267582ccfd3624ef9999daccd2c6aef8",
+          "ask": "3756955fe66879a2b84657ac6768626272a1f20962156f3dfa13e33f776d62d3"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-10-01T00:00:00Z",
+          "ask": "2018-10-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-10-31T23:59:00Z",
+          "ask": "2018-10-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-10-05T20:59:00Z",
+            "end_exclusive_utc": "2018-10-05T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-10-12T20:59:00Z",
+            "end_exclusive_utc": "2018-10-12T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-10-19T20:59:00Z",
+            "end_exclusive_utc": "2018-10-19T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2018-10-26T20:59:00Z",
+            "end_exclusive_utc": "2018-10-26T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2018-11",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+        },
+        "rows": {
+          "bid": 36584,
+          "ask": 36584
+        },
+        "sha256": {
+          "bid": "53fb55c29cb0252425326d5172013ea23d766ab9452058b73041ab22654c8b88",
+          "ask": "712e0aeab955577e1fe201af1b66ff4f0aafb34dfd9b43c973871affce5f24a3"
+        },
+        "first_timestamp_utc": {
+          "bid": "2018-11-01T00:00:00Z",
+          "ask": "2018-11-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2018-11-30T21:59:00Z",
+          "ask": "2018-11-30T21:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2018-11-02T20:59:00Z",
+            "end_exclusive_utc": "2018-11-02T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2019-04",
+        "missing_expected_open_minutes": 5,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4,
+          "ACTIVE_SESSION_MISSING": 1
+        },
+        "rows": {
+          "bid": 35275,
+          "ask": 35275
+        },
+        "sha256": {
+          "bid": "bd490c30b603236849f6e5144dddfe9dbbd3888af5f73cd8e3d65000033b93b2",
+          "ask": "6e2cfc6de2cd7082c79fddc1a5ba949dfe17399646de234cc72f45307a4fb9cf"
+        },
+        "first_timestamp_utc": {
+          "bid": "2019-04-01T00:00:00Z",
+          "ask": "2019-04-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2019-04-30T23:59:00Z",
+          "ask": "2019-04-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2019-04-05T20:59:00Z",
+            "end_exclusive_utc": "2019-04-05T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-04-12T20:59:00Z",
+            "end_exclusive_utc": "2019-04-12T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-04-18T20:59:00Z",
+            "end_exclusive_utc": "2019-04-18T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-04-22T23:59:00Z",
+            "end_exclusive_utc": "2019-04-23T00:00:00Z",
+            "minutes": 1,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          },
+          {
+            "start_utc": "2019-04-26T20:59:00Z",
+            "end_exclusive_utc": "2019-04-26T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2019-05",
+        "missing_expected_open_minutes": 5,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 5
+        },
+        "rows": {
+          "bid": 37975,
+          "ask": 37975
+        },
+        "sha256": {
+          "bid": "4f7ec74da81d460104b11b651ac1bc3446daebbf3c82c31063b8e8e3c312a89a",
+          "ask": "045bbb3bbb85cab537aa237c2b9a4e3e8076d6dae40ee37a53d63ba14c452e9f"
+        },
+        "first_timestamp_utc": {
+          "bid": "2019-05-01T00:00:00Z",
+          "ask": "2019-05-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2019-05-31T20:58:00Z",
+          "ask": "2019-05-31T20:58:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2019-05-03T20:59:00Z",
+            "end_exclusive_utc": "2019-05-03T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-05-10T20:59:00Z",
+            "end_exclusive_utc": "2019-05-10T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-05-17T20:59:00Z",
+            "end_exclusive_utc": "2019-05-17T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-05-24T20:59:00Z",
+            "end_exclusive_utc": "2019-05-24T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-05-31T20:59:00Z",
+            "end_exclusive_utc": "2019-05-31T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2019-06",
+        "missing_expected_open_minutes": 3,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 3
+        },
+        "rows": {
+          "bid": 35277,
+          "ask": 35277
+        },
+        "sha256": {
+          "bid": "1e05b79e79f709dbd658035019594b4e74b4f19877eb3ead3287407d08041eca",
+          "ask": "c03853024f98491d53a69ead62e86eed81eec33b0c740bbf6d99f98bdfbb4613"
+        },
+        "first_timestamp_utc": {
+          "bid": "2019-06-02T00:00:00Z",
+          "ask": "2019-06-02T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2019-06-30T23:59:00Z",
+          "ask": "2019-06-30T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2019-06-07T20:59:00Z",
+            "end_exclusive_utc": "2019-06-07T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-06-14T20:59:00Z",
+            "end_exclusive_utc": "2019-06-14T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-06-28T20:59:00Z",
+            "end_exclusive_utc": "2019-06-28T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2019-07",
+        "missing_expected_open_minutes": 4,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+        },
+        "rows": {
+          "bid": 38156,
+          "ask": 38156
+        },
+        "sha256": {
+          "bid": "ffa8bcbdf6759f9fdfbd41034cfce63be82ac0ce46a7cf89fc188e79c09d3c52",
+          "ask": "97e40af2af4506b2edf68f8396682f738a07889baa5da56ccc74e8957d0dfae2"
+        },
+        "first_timestamp_utc": {
+          "bid": "2019-07-01T00:00:00Z",
+          "ask": "2019-07-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2019-07-31T23:59:00Z",
+          "ask": "2019-07-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2019-07-05T20:59:00Z",
+            "end_exclusive_utc": "2019-07-05T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-07-12T20:59:00Z",
+            "end_exclusive_utc": "2019-07-12T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-07-19T20:59:00Z",
+            "end_exclusive_utc": "2019-07-19T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-07-26T20:59:00Z",
+            "end_exclusive_utc": "2019-07-26T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2019-08",
+        "missing_expected_open_minutes": 4,
+        "missing_cause_minutes": {
+          "EXPECTED_OPEN_MISSING_AT_SESSION_END": 2,
+          "ACTIVE_SESSION_MISSING": 2
+        },
+        "rows": {
+          "bid": 36536,
+          "ask": 36536
+        },
+        "sha256": {
+          "bid": "0b6e3af62e445cd21c2efe421fd6ba1c517988ac7c979f9ac3153981914b4ddf",
+          "ask": "e9c58537a295a502fcbd0120bb929b453d25f167b8d715bed19318cba73bf148"
+        },
+        "first_timestamp_utc": {
+          "bid": "2019-08-01T00:00:00Z",
+          "ask": "2019-08-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2019-08-30T20:59:00Z",
+          "ask": "2019-08-30T20:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2019-08-02T20:59:00Z",
+            "end_exclusive_utc": "2019-08-02T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          },
+          {
+            "start_utc": "2019-08-09T20:58:00Z",
+            "end_exclusive_utc": "2019-08-09T21:00:00Z",
+            "minutes": 2,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          },
+          {
+            "start_utc": "2019-08-16T20:59:00Z",
+            "end_exclusive_utc": "2019-08-16T21:00:00Z",
+            "minutes": 1,
+            "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+            "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END"
+          }
+        ]
+      },
+      {
+        "month": "2020-02",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 1
+        },
+        "rows": {
+          "bid": 34079,
+          "ask": 34079
+        },
+        "sha256": {
+          "bid": "8c25f602a22bf37b4fa413e05d17993d7f6367aff733e4456a22f0b19d1a7e16",
+          "ask": "dbf74b527008636a92b7469b9c3b053c3c1be49ecfa330f24c8d1bcf36d4f8e3"
+        },
+        "first_timestamp_utc": {
+          "bid": "2020-02-02T00:00:00Z",
+          "ask": "2020-02-02T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2020-02-28T21:59:00Z",
+          "ask": "2020-02-28T21:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2020-02-18T23:59:00Z",
+            "end_exclusive_utc": "2020-02-19T00:00:00Z",
+            "minutes": 1,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2023-08",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 1
+        },
+        "rows": {
+          "bid": 38159,
+          "ask": 38159
+        },
+        "sha256": {
+          "bid": "355a0b3510977253ea981cc3bf727fe2c782238c47bb36a9642530cd4936e63a",
+          "ask": "36e0280256b0c387b5c0e8e649b16bcfa0d05afd247bbc79071935866f2f5cf8"
+        },
+        "first_timestamp_utc": {
+          "bid": "2023-08-01T00:00:00Z",
+          "ask": "2023-08-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2023-08-31T23:59:00Z",
+          "ask": "2023-08-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2023-08-10T23:59:00Z",
+            "end_exclusive_utc": "2023-08-11T00:00:00Z",
+            "minutes": 1,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2024-03",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 1
+        },
+        "rows": {
+          "bid": 35218,
+          "ask": 35218
+        },
+        "sha256": {
+          "bid": "c8f6855bb32e21a5cad18f3a3d9729f277f851c07b9b829793f7f5d6af471c8f",
+          "ask": "33bc677b7693113642a4fae6ce3e8cb8543f3e31f5d88b8e4ff6bf88404612db"
+        },
+        "first_timestamp_utc": {
+          "bid": "2024-03-01T00:00:00Z",
+          "ask": "2024-03-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2024-03-31T23:59:00Z",
+          "ask": "2024-03-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2024-03-11T23:59:00Z",
+            "end_exclusive_utc": "2024-03-12T00:00:00Z",
+            "minutes": 1,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2024-10",
+        "missing_expected_open_minutes": 54,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 54
+        },
+        "rows": {
+          "bid": 38106,
+          "ask": 38106
+        },
+        "sha256": {
+          "bid": "1bbff502a3e2b2b2f9b05a952514659eb1ac9e9db0c3da19311a99387168677d",
+          "ask": "b0ff29869ee28a79d99c8eeea4ed3353e0d424ab887911a42bfa048f594bbad6"
+        },
+        "first_timestamp_utc": {
+          "bid": "2024-10-01T00:00:00Z",
+          "ask": "2024-10-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2024-10-31T23:59:00Z",
+          "ask": "2024-10-31T23:59:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2024-10-09T23:06:00Z",
+            "end_exclusive_utc": "2024-10-10T00:00:00Z",
+            "minutes": 54,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      },
+      {
+        "month": "2024-12",
+        "missing_expected_open_minutes": 1,
+        "missing_cause_minutes": {
+          "ACTIVE_SESSION_MISSING": 1
+        },
+        "rows": {
+          "bid": 37962,
+          "ask": 37962
+        },
+        "sha256": {
+          "bid": "9b3f376bc9ad6b257e7aa42acc432800a527377301c2ea00ce2e5f11d08a2fdf",
+          "ask": "952176a8bcf8379d23be18357c2d610cc6e76d75dad4947bd5275733c9ef2a9c"
+        },
+        "first_timestamp_utc": {
+          "bid": "2024-12-01T00:00:00Z",
+          "ask": "2024-12-01T00:00:00Z"
+        },
+        "last_timestamp_utc": {
+          "bid": "2024-12-31T21:58:00Z",
+          "ask": "2024-12-31T21:58:00Z"
+        },
+        "runs": [
+          {
+            "start_utc": "2024-12-11T23:59:00Z",
+            "end_exclusive_utc": "2024-12-12T00:00:00Z",
+            "minutes": 1,
+            "cause": "ACTIVE_SESSION_MISSING",
+            "session_end_status": null
+          }
+        ]
+      }
+    ],
+    "closure_boundary_review_count": 3,
+    "closure_boundary_review": [
+      {
+        "month": "2012-01",
+        "missing_expected_open_minutes": 53,
+        "missing_cause_minutes": {
+          "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 53
+        },
+        "runs": [
+          {
+            "start_utc": "2012-01-01T23:07:00Z",
+            "end_exclusive_utc": "2012-01-02T00:00:00Z",
+            "minutes": 53,
+            "adjacent_closure": {
+              "kind": "official_holiday_window",
+              "start_utc": "2012-01-02T00:00:00Z",
+              "end_utc": "2012-01-02T22:00:00Z"
+            }
+          }
+        ],
+        "classification_note": "Do not promote automatically: a run merely adjacent to a holiday window is not proof that the missing minutes were closed. Confirm exact XAU/USD close/reopen timestamps against dated provider notice."
+      },
+      {
+        "month": "2012-04",
+        "missing_expected_open_minutes": 2,
+        "missing_cause_minutes": {
+          "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 2
+        },
+        "runs": [
+          {
+            "start_utc": "2012-04-05T23:58:00Z",
+            "end_exclusive_utc": "2012-04-06T00:00:00Z",
+            "minutes": 2,
+            "adjacent_closure": {
+              "kind": "official_holiday_window",
+              "start_utc": "2012-04-06T00:00:00Z",
+              "end_utc": "2012-04-07T00:00:00Z"
+            }
+          }
+        ],
+        "classification_note": "Do not promote automatically: a run merely adjacent to a holiday window is not proof that the missing minutes were closed. Confirm exact XAU/USD close/reopen timestamps against dated provider notice."
+      },
+      {
+        "month": "2013-12",
+        "missing_expected_open_minutes": 60,
+        "missing_cause_minutes": {
+          "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 60
+        },
+        "runs": [
+          {
+            "start_utc": "2013-12-25T23:00:00Z",
+            "end_exclusive_utc": "2013-12-26T00:00:00Z",
+            "minutes": 60,
+            "adjacent_closure": {
+              "kind": "official_holiday_window",
+              "start_utc": "2013-12-24T18:30:00Z",
+              "end_utc": "2013-12-25T23:00:00Z"
+            }
+          }
+        ],
+        "classification_note": "Do not promote automatically: a run merely adjacent to a holiday window is not proof that the missing minutes were closed. Confirm exact XAU/USD close/reopen timestamps against dated provider notice."
+      }
+    ],
+    "quarantined_version_conflicts": [
+      {
+        "month": "2012-12",
+        "reason": "original month is incomplete (60 expected-open minutes in 1 runs: {'DOCUMENTED_CLOSURE_BOUNDARY_MISSING': 60}) and a second quarantine/corrected copy adds undocumented rows (version conflict)",
+        "canonical_rows": {
+          "bid": 35216,
+          "ask": 35216
+        },
+        "canonical_sha256": {
+          "bid": "5d45dc0670348a9d658d9ebc37d30e977c8e2799384d286990b25838c6808e22",
+          "ask": "8f243be508148698f5c7e2dc8112b41753f0271b556df6ce248ecfd68fd7cd54"
+        }
+      },
+      {
+        "month": "2019-03",
+        "reason": "original month is incomplete (63 expected-open minutes in 4 runs: {'ACTIVE_SESSION_MISSING': 60, 'EXPECTED_OPEN_MISSING_AT_SESSION_END': 3}) and a second quarantine/corrected copy adds undocumented rows (version conflict)",
+        "canonical_rows": {
+          "bid": 36597,
+          "ask": 36597
+        },
+        "canonical_sha256": {
+          "bid": "51bbbb8f91406b4abc467cf00dfa01276b469a049cffc35ee9b036c2aeb5dc8e",
+          "ask": "e07070b1bcbaa791ad576c9e860acd302519a7670c5cc391eddbd1c0580a7f61"
+        }
+      }
+    ],
+    "pass_with_flags": [
+      {
+        "month": "2015-07",
+        "reason": "complete expected-open coverage and valid OHLCV; warning retained: zero Volume with non-flat OHLC (BID=17, ASK=17 rows at 2015-07-20T09:16Z..09:32Z) — volume semantics unresolved; flat OHLC positive quote-volume rows are informational"
+      }
+    ],
+    "partial_month": [
+      {
+        "month": "2026-12",
+        "reason": "partial month in progress: data ends 2026-12-10T19:45:00Z (12581 BID / 12586 ASK rows); 5 ASK-only timestamps; not a complete month",
+        "rows": {
+          "bid": 12581,
+          "ask": 12586
+        },
+        "sha256": {
+          "bid": "78260e50f409930113d6501f57a7345c2fee7e2f11788b8790a1a004cc250541",
+          "ask": "c56cd6705d1a4fa531b0933246925470cc42efb72968e4bf11f7d35a5b68beef"
+        }
+      }
+    ]
+  },
+  "safety_rules": [
+    "Never overwrite or delete canonical raw CSVs during diagnosis.",
+    "For each recovery month, fetch BID and ASK independently to temporary paths; do not download all months or the 258 MB archive again.",
+    "Compare candidate timestamps against canonical timestamps and expected-open minutes; preserve any existing timestamp/row that is not proven wrong.",
+    "Do not merge candidate candles until both sides pass schema, chronology, uniqueness, OHLC geometry, price positivity, BID/ASK timestamp parity, and exact monthly bounds.",
+    "A changed source hash alone is not proof of improvement. Report added/removed timestamps, changed OHLCV rows, and source provenance.",
+    "Closure-only status requires exact documented close/reopen intervals; adjacency to a holiday window is insufficient.",
+    "After accepted recovery, rebuild derived timeframes from the final canonical M1 source and run full read-back, hash, and manifest checks."
+  ],
+  "official_calendar_evidence": [
+    {
+      "month": "2012-01",
+      "url": "https://www.dukascopy.com/swiss/english/about/ournews/-dbl199170/",
+      "claim": "Gold and Silver closed all day on Monday 2 January 2012; does not by itself prove the missing 53 minutes on Sunday 1 January before 00:00 UTC were closed."
+    },
+    {
+      "month": "2012-04",
+      "url": "https://www.dukascopy.com/europe/deutsch/about/ournews/trading-hours-during-easter-2012/",
+      "claim": "Gold and Silver closed all day Friday 6 April 2012; exact prior close minute still needs reconciliation with the observed 2-minute gap."
+    },
+    {
+      "month": "2013-12",
+      "url": "https://www.dukascopy.com/swiss/english/full-news/holiday-trading-hours-schedule-dbl199995/",
+      "claim": "Gold/Silver stop 24 Dec 18:30 GMT and resume 25 Dec 23:00 GMT; observed 60-minute gap starts at 25 Dec 23:00, i.e. at the stated reopen time, so it is not proven closure."
+    }
+  ],
+  "findings": {
+    "coverage_audit_expected_missing_minutes": 4885,
+    "prelaunch_unverified_missing_minutes": 4183,
+    "postlaunch_missing_minutes": 702,
+    "postlaunch_active_session_missing_minutes": 390,
+    "postlaunch_session_end_missing_minutes": 77,
+    "postlaunch_documented_closure_boundary_minutes": 235,
+    "april_2011_transition_gap_minutes": 1,
+    "note": "These are expected-open minutes under the audit's session model, not proof every minute is a provider data defect. V2 manifest has its own calendar correction for 2011-12; do not reuse stale coverage classification for that month."
+  },
+  "execution_status": {
+    "raw_files_modified": false,
+    "redownload_performed": false,
+    "manifest_promoted": false,
+    "reason": "This ChatGPT session has GitHub metadata/file APIs but no connected Freebuff workspace, no mounted raw archive, and no supported binary release-asset download/readback path. Therefore raw candle recovery cannot be truthfully claimed here."
+  }
+}
