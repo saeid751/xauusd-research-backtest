@@ -70,9 +70,15 @@ def sha256(path: Path) -> str:
 
 
 def git_blob_sha1(path: Path) -> str:
-    """GitHub fetch_file 'sha' values are Git blob SHA-1, not file SHA-256."""
+    """Read the committed blob id; GitHub file 'sha' is a Git blob SHA-1."""
+    rel = path.relative_to(ROOT).as_posix()
+    changed = subprocess.run(
+        ["git", "diff", "--quiet", "HEAD", "--", rel], cwd=ROOT, check=False
+    ).returncode
+    if changed != 0:
+        raise RuntimeError(f"Tracked project file has local modifications: {rel}")
     return subprocess.check_output(
-        ["git", "hash-object", str(path)], cwd=ROOT, text=True
+        ["git", "rev-parse", f"HEAD:{rel}"], cwd=ROOT, text=True
     ).strip()
 
 
