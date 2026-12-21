@@ -151,7 +151,7 @@ def download_candidate(mod, side: str, a: date, b: date, temp_raw: Path, retries
     raise RuntimeError(f"{side} {a:%Y-%m}: download failed after {retries} attempts: {last}")
 
 
-def atomic_install_pair(pairs: list[tuple[Path, Path]], backup_dir: Path):
+def atomic_install_pair(pairs: list[tuple[Path, Path]], backup_dir: Path, validator):
     """Install BID and ASK as a pair; rollback already-installed side on failure."""
     backup_dir.mkdir(parents=True, exist_ok=True)
     backups: dict[Path, Path | None] = {}
@@ -171,9 +171,11 @@ def atomic_install_pair(pairs: list[tuple[Path, Path]], backup_dir: Path):
             target.parent.mkdir(parents=True, exist_ok=True)
             os.replace(staged, target)
             installed.append(target)
-        for target, _ in pairs:
             if not target.is_file():
                 raise RuntimeError(f"installed file missing: {target}")
+            ok, why = validator(target)
+            if not ok:
+                raise RuntimeError(f"post-install validation failed for {target}: {why}")
     except Exception:
         for target in reversed(installed):
             backup = backups.get(target)
@@ -191,6 +193,7 @@ def process_month(mod, item: dict, args, results: list[dict]):
     y, m = map(int, month.split("-"))
     a = date(y, m, 1)
     b = date(y + (m == 12), 1 if m == 12 else m + 1, 1)
+    mod.RAW = RAW
     expected_targets = target_timestamps_ms(item)
     record = {
         "month": month,
@@ -206,7 +209,7 @@ def process_month(mod, item: dict, args, results: list[dict]):
         stage_root = Path(td) / "staged"
         candidates, staged_pairs, final_frames = {}, [], {}
         for side in SIDES:
-            target = mod.expected_file(side, a, b)
+            target = RAW / side / f"xauusd-m1-{side}-{a.isoformat()}-{b.isoformat()}.csv"
             if not target.is_file():
                 raise RuntimeError(f"{month} {side}: canonical raw file missing: {target}")
             old = read_csv(target)
@@ -251,9 +254,9 @@ def process_month(mod, item: dict, args, results: list[dict]):
         record["status"] = "VALIDATED_NOT_APPLIED" if not args.apply else "APPLIED"
         if args.apply:
             backup_dir = RAW / ".repair_backups" / month
-            atomic_install_pair(staged_pairs, backup_dir)
+            atomic_install_pair(staged_pairs, backup_dir, mod.validate_csv_file)
             for side in SIDES:
-                target = mod.expected_file(side, a, b)
+                target = RAW / side / f"xauusd-m1-{side}-{a.isoformat()}-{b.isoformat()}.csv"
                 ok, why = mod.validate_csv_file(target)
                 if not ok:
                     raise RuntimeError(f"{month} {side}: post-install validation failed: {why}")
