@@ -19,6 +19,7 @@ import json
 import logging
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -37,14 +38,21 @@ OHLC = ("open", "high", "low", "close")
 REQUIRED = ("timestamp", "open", "high", "low", "close", "volume")
 
 
-def load_downloader():
-    p = ROOT / "scripts" / "download_xauusd.py"
-    spec = importlib.util.spec_from_file_location("xauusd_downloader_for_repair", p)
+def load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
-        raise RuntimeError(f"Cannot import existing downloader: {p}")
+        raise RuntimeError(f"Cannot import project module: {path}")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def load_downloader():
+    return load_module("xauusd_downloader_for_repair", ROOT / "scripts" / "download_xauusd.py")
+
+
+def load_independent_validator():
+    return load_module("xauusd_independent_validator_for_repair", ROOT / "scripts" / "validate_existing_data.py")
 
 
 def sha256(path: Path) -> str:
@@ -188,7 +196,22 @@ def atomic_install_pair(pairs: list[tuple[Path, Path]], backup_dir: Path, valida
         raise
 
 
-def process_month(mod, item: dict, args, results: list[dict]):
+def rollback_from_verified_backups(pairs: list[tuple[Path, Path]], backup_dir: Path, original: dict):
+    for target, _ in pairs:
+        side = target.parent.name
+        digest = original[side]["sha256"]
+        backup = backup_dir / f"{target.name}.{digest}.bak"
+        if not backup.is_file() or sha256(backup) != digest:
+            raise RuntimeError(f"cannot safely roll back {target}: verified backup missing")
+        restore = target.with_name(target.name + ".rollback.tmp")
+        shutil.copy2(backup, restore)
+        if sha256(restore) != digest:
+            restore.unlink(missing_ok=True)
+            raise RuntimeError(f"rollback copy checksum failed for {target}")
+        os.replace(restore, target)
+
+
+def process_month(mod, independent, item: dict, args, results: list[dict]):
     month = item["month"]
     y, m = map(int, month.split("-"))
     a = date(y, m, 1)
@@ -255,6 +278,18 @@ def process_month(mod, item: dict, args, results: list[dict]):
         if args.apply:
             backup_dir = RAW / ".repair_backups" / month
             atomic_install_pair(staged_pairs, backup_dir, mod.validate_csv_file)
+            independent_report = independent.audit(a, b, SIDES)
+            independent_problems = independent.certification_errors(independent_report, SIDES)
+            record["independent_validation"] = {
+                "certification": "BLOCKED" if independent_problems else "NO_BLOCKERS_FOUND",
+                "blockers": independent_problems,
+                "bid_ask_alignment": independent_report.get("bid_ask_alignment"),
+                "bid_gap_analysis": independent_report.get("sides", {}).get("bid", {}).get("gap_analysis"),
+                "ask_gap_analysis": independent_report.get("sides", {}).get("ask", {}).get("gap_analysis"),
+            }
+            if independent_problems:
+                rollback_from_verified_backups(staged_pairs, backup_dir, record["original"])
+                raise RuntimeError(f"{month}: independent archive validator blocked certification; original BID/ASK restored: {independent_problems}")
             for side in SIDES:
                 target = RAW / side / f"xauusd-m1-{side}-{a.isoformat()}-{b.isoformat()}.csv"
                 ok, why = mod.validate_csv_file(target)
@@ -280,6 +315,7 @@ def main() -> int:
     parser.add_argument("--months", nargs="*", help="optional subset, e.g. 2013-05 2014-08")
     parser.add_argument("--retries", type=int, default=3)
     parser.add_argument("--retry-delay", type=float, default=5.0)
+    parser.add_argument("--skip-tests", action="store_true", help="skip the repository regression suite (not recommended)")
     args = parser.parse_args()
     if not SCOPE.is_file():
         raise SystemExit(f"Missing committed repair scope JSON: {SCOPE}")
@@ -298,12 +334,16 @@ def main() -> int:
             parser.error(f"months not in approved recovery list: {sorted(unknown)}")
         items = [x for x in items if x["month"] in wanted]
 
+    if not args.skip_tests:
+        logging.info("Running repository regression suite before any network download")
+        subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], cwd=ROOT, check=True)
     mod = load_downloader()
+    independent = load_independent_validator()
     results: list[dict] = []
     failures = []
     for item in items:
         try:
-            process_month(mod, item, args, results)
+            process_month(mod, independent, item, args, results)
         except Exception as exc:
             failures.append({"month": item["month"], "error": repr(exc)})
             results.append({"month": item["month"], "status": "BLOCKED", "error": repr(exc)})
