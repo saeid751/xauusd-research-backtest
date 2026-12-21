@@ -1,0 +1,51 @@
+{
+  "title": "XAUUSD pre-launch 95-month raw archive cross-check",
+  "generated_utc": "2026-12-21",
+  "scope": "2003-05..2011-03",
+  "classification": "NOT_VERIFIED_STRUCTURAL_PASS",
+  "raw_archive": {
+    "release_tag": "xauusd-complete-data-2026-12-17",
+    "asset": "XAUUSD_COMPLETE_DATA.tar.gz",
+    "bytes": 258702543,
+    "sha256": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+    "manifest_path": "reports/storage/xauusd_complete_data_manifest_2026-12-17.json",
+    "manifest_blob_sha": "8dfabaaa0e68257c9076baac752b393048d831c7"
+  },
+  "structural_audit": {
+    "report_path": "evidence/xauusd_not_verified_95_repair_report.json",
+    "months": 95,
+    "status_counts": {
+      "NOT_VERIFIED_STRUCTURAL_PASS": 95
+    },
+    "bid_rows": 3484616,
+    "ask_rows": 3484616,
+    "download_requested": false,
+    "apply_requested": false
+  },
+  "crosscheck": {
+    "expected_files": 190,
+    "archive_manifest_matches": 190,
+    "missing_files": 0,
+    "sha256_mismatches": 0,
+    "result": "PASS"
+  },
+  "historical_coverage": {
+    "regime": "PRE_LAUNCH_UNVERIFIED",
+    "live_session_model_complete_months": 14,
+    "live_session_model_incomplete_months": 81,
+    "missing_expected_open_minutes_under_live_model": 4183,
+    "interpretation": "The live session model is not validated for the pre-launch period. These missing minutes are not proven data defects and must not trigger blind redownload."
+  },
+  "storage_decision": {
+    "raw_files_already_present_in_canonical_archive": true,
+    "duplicate_copy_required": false,
+    "promote_to_backtest_PASS": false,
+    "keep_separate_label": "NOT_VERIFIED_STRUCTURAL_PASS"
+  },
+  "actions_not_performed": [
+    "No raw source file was deleted or replaced.",
+    "No Dukascopy re-download was run.",
+    "No PASS/Backtest-ready manifest was modified."
+  ],
+  "next_step": "Validate authoritative pre-2011 historical trading hours/provenance. Separately compare confirmed post-launch active-session gaps against a fresh Dukascopy export before any replacement."
+}
