@@ -61,7 +61,7 @@ A safe repair implementation must:
 4. Compare staged BID and ASK timestamp sets exactly; report BID-only/ASK-only timestamps and row-level differences.
 5. Compare old and new files; retain old originals byte-for-byte and record both hashes. Do not merge rows blindly.
 6. Promote only a fully validated pair (or explicitly documented side-specific recovery) atomically, after all gates pass.
-7. For 2012-01/2012-04/2013-12, resolve official closure evidence before downloading.
+7. For 2012-01/2012-04/2013-12, perform fresh provider comparison because their missing intervals are outside the cited closure windows; separately resolve the 2012-04 raw-vs-official-notice conflict.
 8. For 2012-12 and 2019-03, resolve the undocumented alternate-copy provenance conflict before promotion.
 9. Rebuild derived Parquet/timeframes only after raw M1 gates pass, then perform independent read-back and fingerprint/manifest verification.
 10. Update a new non-main branch only; preserve V2 and canonical raw originals until a new package passes.
