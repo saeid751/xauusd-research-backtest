@@ -326,7 +326,10 @@ def main() -> int:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     scope = json.loads(SCOPE.read_text(encoding="utf-8"))
-    items = scope["groups"]["recovery_required"]
+    # Probe the three closure-boundary cases too. If Dukascopy returns the
+    # missing minutes they can be repaired; if not, the month remains blocked
+    # and must be reconciled with the provider's exact historical calendar.
+    items = scope["groups"]["recovery_required"] + scope["groups"]["closure_boundary_review"]
     if args.months:
         wanted = set(args.months)
         unknown = wanted - {x["month"] for x in items}
@@ -364,7 +367,7 @@ def main() -> int:
             "No synthetic or forward-filled candle was created.",
             "Existing candle values are never silently overwritten; any overlap conflict blocks that month.",
             "A month is not certified merely because this repair script passed; run the independent archive validator and rebuild all derived timeframes.",
-            "The 3 closure-boundary months, 2 quarantined version conflicts, 95 pre-launch months and 2026-12 partial are deliberately outside this repair batch."
+            "The 2 quarantined version conflicts, 95 pre-launch months, PASS_WITH_FLAGS month and 2026-12 partial are deliberately outside this repair batch. Three closure-boundary months are probed, but are only repaired if the provider actually returns every flagged minute."
         ]
     }
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
