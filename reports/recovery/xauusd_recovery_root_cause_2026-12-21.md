@@ -42,7 +42,7 @@ The coverage report has 283 month records and identifies the following post-laun
 5. **PASS_WITH_FLAGS**:
    2015-07 has complete expected-open coverage, but 17 BID and 17 ASK rows have zero Volume with non-flat OHLC (2015-07-20 09:16–09:32 UTC). Price fields may be structurally usable, but the volume semantic remains unresolved; do not silently relabel PASS.
 
-The 95 pre-launch months are not part of this recovery list and must not be redownloaded merely because the live session model cannot certify their historical trading hours.
+5. **Current-month partial (not a historical defect)**:\n   2026-12 has data only through 2026-12-10 19:45 UTC (12,581 BID / 12,586 ASK rows; 5 ASK-only timestamps). It is incomplete as a calendar month, but it is outside the stated backtest lockbox/data cutoff of 2026-11. Keep it excluded from the backtest package; complete it only when the intended research cutoff is extended beyond 2026-11.\n\nThe 95 pre-launch months are not part of this recovery list and must not be redownloaded merely because the live session model cannot certify their historical trading hours.
 
 ## Confirmed downloader defect (root cause)
 In `scripts/download_xauusd.py`:
@@ -55,7 +55,7 @@ This is the principal code-path defect that explains why repeated "download agai
 
 ## Required repair design (not yet executed)
 A safe repair implementation must:
-1. Build an explicit allowlist from the 39 ordinary incomplete months plus 2011-04, with BID and ASK handled independently.
+1. Build an explicit allowlist from the 39 ordinary incomplete months plus 2011-04, with BID and ASK handled independently. Keep 2026-12 out of the historical repair queue while the approved research cutoff remains 2026-11.
 2. Download each side/month into a separate staging directory (never the canonical raw archive).
 3. Validate provider output structurally, month boundaries, strict timestamp order, duplicates, OHLC, volume, and expected-open coverage.
 4. Compare staged BID and ASK timestamp sets exactly; report BID-only/ASK-only timestamps and row-level differences.
