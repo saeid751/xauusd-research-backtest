@@ -1,0 +1,2158 @@
+{
+ "status": "BACKTEST_READY",
+ "generated_at_utc": "2026-12-21T02:07:00Z",
+ "scope": {
+  "dataset": "XAUUSD_RESEARCH_CLEAN_V2",
+  "months": "2011-05..2026-11 non-contiguous (142 PASS months)",
+  "parquet_files": 284
+ },
+ "package": {
+  "path": "XAUUSD_BACKTEST_READY_2026-12-21",
+  "files": 352,
+  "total_bytes": 346583515
+ },
+ "github": {
+  "repository": "saeid751/xauusd-research-backtest",
+  "branch": "storage/xauusd-backtest-ready-2026-12-21",
+  "commit": "c38018d62a5cb41677f3a0e2a14af2c394436c50",
+  "verification": "remote tip equals local commit; full tree/blob read-back by Git blob hash; manifest.json blob sha ef48780cd26c71a16dd11310eab43524135913d0 and BACKTEST_READY_STATUS.json blob sha d2247e5b997af228a93edf135f4bd5453a6e0027 match local; 286/286 SHA256SUMS entries recomputed from Git blobs OK",
+  "data_bytes_sha_listed": 340944209,
+  "full_tree_bytes_incl_sha256sums": 340971913
+ },
+ "kaggle": {
+  "ref": "kbpl751/xauusd-backtest-ready-20261221",
+  "url": "https://www.kaggle.com/datasets/kbpl751/xauusd-backtest-ready-20261221",
+  "version": 1,
+  "isPrivate": true,
+  "archive": {
+   "name": "XAUUSD_BACKTEST_READY_2026-12-21.tar.gz",
+   "bytes": 264467504,
+   "sha256": "1c2607cbcc68d8300b9f4a6614eb20ba2c29f3ac6349e05e76eb9317487cb1eb",
+   "note": "auto-expanded by Kaggle into 352 individual files"
+  },
+  "inventory": "352 remote files, 346,583,515 bytes; names and sizes identical to staging (remote_only=[], local_only=[], size_diff=[])",
+  "readback": {
+   "method": "per-file download via https://www.kaggle.com/api/v1/datasets/download/kbpl751/xauusd-backtest-ready-20261221?fileName=<encoded>; SHA256 and size compared to staging bytes",
+   "files_downloaded": 352,
+   "files_ok": 352,
+   "files_bad": 0,
+   "total_bytes": 346583515,
+   "cross_check_vs_SHA256SUMS": "286/286 entries match (0 mismatch)",
+   "completed_at_utc": "2026-12-21T02:06:00Z"
+  }
+ },
+ "per_file_sha256": [
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/APPROVAL/2026-12-21_user_backtest_approval.md",
+   "size": 2730,
+   "sha256": "95e819a0acab8591e82a04df4c63cd81415bdbb4bbecf7872e0ac41b533006c3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/APPROVAL/BACKTEST_READY_STATUS.json",
+   "size": 16454,
+   "sha256": "9ddb6999bcdc29c5a796ab1596d2c33527fbae1a9e797438e109139e4b55283a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/APPROVAL/QC_PARAMETERS.json",
+   "size": 3194,
+   "sha256": "061c2db69dd9e5a68caa8fdc98cd91ca77b5fa3f3fce35b0ad361068096053e3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_claim_audit_2026-12-18/95month_review_snapshot.json",
+   "size": 7472,
+   "sha256": "71e4bd6ceb96132ad83bcbc17f74fbe22d735fd28426dfdcc2784fbb3e5749e2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_claim_audit_2026-12-18/verification_checks.md",
+   "size": 4500,
+   "sha256": "e55f731d9c25adcaf7ed99937385a751263835f07705decc5df000de89dc2080",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/calendar_evidence/dukascopy_xauusd_breaks_2016-12_2026-11.json",
+   "size": 14419,
+   "sha256": "49500fb18d562171c397e7bc9e3fbdc9f20902d00762a01f49457c89127c44ee",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/calendar_evidence/dukascopy_xauusd_breaks_2017_manual.json",
+   "size": 591,
+   "sha256": "b1f89db01d2b404d2365a652b1daaf37f7baf9a471f91f3bccff3598af36d67d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/calendar_evidence/xauusd_documented_overrides.json",
+   "size": 5135,
+   "sha256": "50478f06ea5ca5d5a872e713fe0827f82bfe472a8ac3e2fd494fce2bfa8cf7bc",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/calendar_evidence/xauusd_documented_overrides_2026-12-16.json",
+   "size": 21475,
+   "sha256": "4f9f659c5956408e666b528895b942cad4bf1838879a65b026504ae47354f9d3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/monthly_audit_report.csv",
+   "size": 175915,
+   "sha256": "2eb4289b52409d0c73bcdb78ca2da87f4d195220481570c9ee2f253e4c193158",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/monthly_audit_report.json",
+   "size": 894323,
+   "sha256": "6e0bb650b82d6c34a0eb136750b66eb3cf4873afb67c79bf8331a6cfd1e95a9f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/monthly_audit_report.md",
+   "size": 135165,
+   "sha256": "664ff8fe792cb512ff97eb738058fba4faf855974612cc9c810022cec98d0477",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/raw_sha256_before.json",
+   "size": 86718,
+   "sha256": "4a875decdbb79b56b60b4b1dff6a1b84fa5938855031edce90a675122ec95119",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/raw_sha256_proof.json",
+   "size": 686,
+   "sha256": "bc8e1e0be8a1a0de211b23cd231baf95fa2dbf7ec34305e51c98c137cc9ea182",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/readback_verification.json",
+   "size": 462,
+   "sha256": "3fe7e82a3acfaebd8dfecc5963492c803bcf0f28c57bf9339628e6293fbf6346",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/readiness_report.json",
+   "size": 32096,
+   "sha256": "2f832a21370aa22750f62fc6861b1d60e04eb0061c70063fcfa8c9a7d8d4507c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/readiness_report.md",
+   "size": 4731,
+   "sha256": "60b3303081185838bd34a74f1b3920dc37f3d76a2b7bb6dfe0f2c8dc8e547934",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/audit_run_summary.json",
+   "size": 10329,
+   "sha256": "1d13fe82b6baea431f5a0132591596db1d5a1bbaf40448f6d2df5bd80c943d36",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/gaps_812.csv",
+   "size": 175852,
+   "sha256": "3430e97edb8f24b18f8bc1af86dc7abb2ce66aa89ea7449b1f96f47ee89cc9ed",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/gaps_all_1632.csv",
+   "size": 292590,
+   "sha256": "83b11aba96d66cf99bf6cc99897caa9deddbf3b91a47fd70437a5aa9942583b0",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/monthly_coverage.json",
+   "size": 1027881,
+   "sha256": "4d4e086ce6b079b5016f0a0235c58a26887d10799b1eafd83b97a92d553bf631",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/ohlcv_file_results.csv",
+   "size": 116527,
+   "sha256": "6776f8540953f718639b9a5355f58fb5b103b584a5564aaebfd27261cbc25d9d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/raw_sha256_before_after.json",
+   "size": 199881,
+   "sha256": "c0d521021fdd3d56cbf889a9e310171e022ed79b87a4ce57b8dc578e610ac484",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/volume_2015_07.json",
+   "size": 37477,
+   "sha256": "d149cd9dcdd06ba0b165abb880a57e87dbdcc78143f8010ecac61ee4b8883898",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_research_clean_2026-12-17/verification_checks.md",
+   "size": 3244,
+   "sha256": "ec824916db0521c55b02159f8fb563f0609a0a348dd145233a5bb8149b98f3fe",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/analysis_summary.json",
+   "size": 32505,
+   "sha256": "8a23fa0fd8d32e5e5e2f17feb096e6d120ec4da59851244006952230e22a6d83",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/boundary_months_review.json",
+   "size": 8505,
+   "sha256": "eddf1f18d26c32d0f62d6e4b16191d8b77aef098f3da5a3e58ed3c8ae6a7cd34",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/boundary_months_review.md",
+   "size": 6959,
+   "sha256": "742ca9224bbcc208cb1e113bc9242f4540bf9edf250bf9fe1e347ba223b7fe8c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_evidence_v2/dukascopy_xauusd_breaks_2016-12_2026-11.json",
+   "size": 14419,
+   "sha256": "49500fb18d562171c397e7bc9e3fbdc9f20902d00762a01f49457c89127c44ee",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_evidence_v2/dukascopy_xauusd_breaks_2017_manual.json",
+   "size": 591,
+   "sha256": "b1f89db01d2b404d2365a652b1daaf37f7baf9a471f91f3bccff3598af36d67d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_evidence_v2/xauusd_documented_overrides.json",
+   "size": 5135,
+   "sha256": "50478f06ea5ca5d5a872e713fe0827f82bfe472a8ac3e2fd494fce2bfa8cf7bc",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_evidence_v2/xauusd_documented_overrides_2026-12-16.json",
+   "size": 20992,
+   "sha256": "660133c8ba55a2dd96cc14524c8b842971adb6bbeb6f588c04c541ad6cd708ec",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_override_v2_diff.json",
+   "size": 2314,
+   "sha256": "b5db821d46cf09c600625f8572e96e2364c2d5b93ffaa0ccc5c5c1b72802b3f4",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/cli_verify_v2.txt",
+   "size": 466,
+   "sha256": "78294f70d2413c9bb4151792bf3dbee90bd137763f1f2be4cbd9011e13c58b22",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/git_state_before.json",
+   "size": 852,
+   "sha256": "cb47a7a3421093ebd092dfdfec49beba25f5a107465768524be15de66eec9000",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/git_status_before.txt",
+   "size": 42380,
+   "sha256": "45175e65848162205541299a470c2e98ce3e450462fa041b9d45269cd9adc208",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/incomplete_months_ranking.csv",
+   "size": 23557,
+   "sha256": "54d6683cf755c9403afbb2e705b5c2f9961f0d908fb8aba06bd86f69666c42d3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/incomplete_months_ranking.json",
+   "size": 90889,
+   "sha256": "137007d579d241bd8e7bc1c26bd907b89d8cf0e08b997b81245fbb8207459e45",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/incomplete_months_ranking.md",
+   "size": 6961,
+   "sha256": "8110e2d46602497b8b47f6e8f4f0bb8b57b484eace72d5407c6a7838d03bd2b1",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/month_list_reconciliation.csv",
+   "size": 26362,
+   "sha256": "979e9753edbddda2b94b253591f23b625c598df54171b242443c797e76898b96",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/month_list_reconciliation.json",
+   "size": 5347,
+   "sha256": "9640c075ff76f64f0d7cd8b591bc7beb7402a0460fc0c7c9fa978c6ea4be3986",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/month_list_reconciliation.md",
+   "size": 3579,
+   "sha256": "c0d49117b68d5b0c62d9740f9bd518735cadbd4a7fd8d40f27297b9ed21542f5",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_audit_report_v2.csv",
+   "size": 209729,
+   "sha256": "59dcd3ee913a7af94e898312cf5b572c388609fbd07a87fff9614018a909d485",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_audit_report_v2.json",
+   "size": 1064454,
+   "sha256": "949fa81f3469599f16bb9a009ef5a7f57ff0deffa5795cd3c45507ffa64ee726",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_audit_report_v2.md",
+   "size": 67506,
+   "sha256": "c0f25cc1b3d391dc8f110799d472df0b6326c8de088d0fafb028dff5bc3b9946",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_change_log.csv",
+   "size": 134936,
+   "sha256": "bae954d79c9fd218fda250d4919db510beab7f02e189f6bffac73860f1e2683a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_change_log.json",
+   "size": 206522,
+   "sha256": "452df3ac7adcc5eb173eb43a13ac3979b7d772334441cf943d7935869326da31",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_change_log.md",
+   "size": 60557,
+   "sha256": "5f550a28f112ca18e3648ce07fc37e23b596c5779314082dbd2e46bc7abe7059",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/quarantine_review_2012_12_2019_03.json",
+   "size": 4534,
+   "sha256": "8a0d1b8eb5ef90b3dabcf8b44d055a7ab7ce124a650bdc086e9f79756ca5b8aa",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/quarantine_review_2012_12_2019_03.md",
+   "size": 2173,
+   "sha256": "31e347f553981f203f0a81cba905b9b9ebbc7dbd3598a9663723174b29ccc697",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_archive_baselines_before.json",
+   "size": 339,
+   "sha256": "7f6c8aed150feb40c35e6cdedc354cbba696ba5fcb1f2e40d6ff42f01c816c5a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_m1_sha256_before.json",
+   "size": 79316,
+   "sha256": "58924831092d5cab19ab8dc326ab464ae133b3d95ad2510c60675c04ddc7cec7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_quarantine_sha256_before.json",
+   "size": 78982,
+   "sha256": "284eeb01662e4ee545c7d8dd4f0148fd4b03e9b03d1b19100f16a9a92ce89aac",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_sha256_proof.json",
+   "size": 1078,
+   "sha256": "7398ccb7387d8705eef23a4b663f251719b784ddf694794b2f6dba2ab391fe2b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_tars_sha256_before.json",
+   "size": 16437,
+   "sha256": "a3976f8dda81b6eb1349e635539feb9ac2050e5acc2ab1c6c1aebfd58fd76f9e",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/readback_verification_v2.json",
+   "size": 465,
+   "sha256": "5cc27bfb1d4ce800c20437252625a8ab5c83e8001c1ef48a082ae5ef144a3df3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/source_search_2011_04.json",
+   "size": 12491,
+   "sha256": "b455309a33510f496576bc6f11bad85313fab7d53da8ba85dac25087ea010c67",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/source_search_2011_04.md",
+   "size": 3792,
+   "sha256": "bf1434ae06f86275d9c835d1d190f9ace8ea71713d3fbdf95c255629f457f15b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/test_discover_full.txt",
+   "size": 84718,
+   "sha256": "25b004d1eb709c793e9b6f2572ac0854a55441ff95126a8daa4aa6dabadf2a25",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/test_regression_related.txt",
+   "size": 6168,
+   "sha256": "6721f3a0e1641e349f8879400884d778a5e13332e6f7bb41baa3a6d41ca558a3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/test_summary.json",
+   "size": 1858,
+   "sha256": "fa6f0d539128159d53a49d60fb20ef08633c227b55327e63ac3351dee7ee54dd",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/v1_baseline.json",
+   "size": 408,
+   "sha256": "8c7ca44b0ec7ee069d1ac7042abe6942fcd638930370f1097d9b80a2775c4c8a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/verification_checks.md",
+   "size": 6146,
+   "sha256": "dce9ce0a41adc5683dca921cd9a8534526fc41458a8b4ac446d8a5483ae10354",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/volume_rule_review.json",
+   "size": 4893,
+   "sha256": "df7e6583ee2cc6ad9c85bc5500ae2060a67a006e5ccf98267f0be9a18d9b64a2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/QA_REPORTS/xauusd_staged_repair_2026-12-18/volume_rule_review.md",
+   "size": 2440,
+   "sha256": "731b478323bd84ebf3b262755ca6c371555be41fd036cfb51d82ec765f16361f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/README.md",
+   "size": 2203,
+   "sha256": "b233720a19bb0eaeddfd170875a7720364aaddf6e0d05eaa29bdcd240658229b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/SHA256SUMS.txt",
+   "size": 27704,
+   "sha256": "01206e9c9f0e4b381ec8bdf7b8a271b7ac5f81d933ee738e8e502ccc63645d48",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/manifest.json",
+   "size": 309600,
+   "sha256": "eb759807a1f28ad68a584c321f135a0a7ff9994d369e64a2b9dee52b631a469f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=05/ask.parquet",
+   "size": 1434815,
+   "sha256": "05c97d7ab7dc1feca71f48c88c12bda6f62ce574dc052bb5782bfb91fc7fc47d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=05/bid.parquet",
+   "size": 1429102,
+   "sha256": "0ca18bc79fe2e86793e4ac3b7895b105e21a42683cb24e67543da5249e546896",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=06/ask.parquet",
+   "size": 1348861,
+   "sha256": "15f3505a6a02af3e18371c72f5881e01ddb12ab15041bb5d781db88844fe8494",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=06/bid.parquet",
+   "size": 1344803,
+   "sha256": "80afe2c67bf43265aadef35feb0445ca050ab7018f3abe3da9890b97a9e98872",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=07/ask.parquet",
+   "size": 1387090,
+   "sha256": "580278267baea32fdbd1fb06182c18552c1a34073088fc4bf66840ec747d91c9",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=07/bid.parquet",
+   "size": 1381927,
+   "sha256": "bc529e949efa7037cacc36991a266e0072e65c6a52a4588aaa6bbd07c63b38a2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=08/ask.parquet",
+   "size": 1581187,
+   "sha256": "b52aa4712e89c99942fdc6f03d0161fcc6ac1d7b7183f72d77048299204377e8",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=08/bid.parquet",
+   "size": 1556326,
+   "sha256": "8a69e21d9caead550fde2e6fb2597068a73381bbb17a28341ba08d09fb439d14",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=09/ask.parquet",
+   "size": 1519108,
+   "sha256": "c7f0b23caecc399557c23b3362d854a1f659d7d707b3bcdeab8ae11b3fb38c8b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=09/bid.parquet",
+   "size": 1497635,
+   "sha256": "e2d3e49825c0fff2e0122e4c0e09395455d2a585ebbb298692929f2bc53a5c90",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=10/ask.parquet",
+   "size": 1435927,
+   "sha256": "4d6465ab9f7e936827d4698b2a61d9bcd9fe00cbd6bbc3daceaf07662971e00b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=10/bid.parquet",
+   "size": 1437445,
+   "sha256": "ab9f3423b5d75a017c8852138c60aea26af5af83a2d825e2414c97ff48aa0419",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=12/ask.parquet",
+   "size": 1425804,
+   "sha256": "042a1ce40ca622ffefc3c3a9e32493ee074329ba263bb6586c1201fc20051502",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2011/month=12/bid.parquet",
+   "size": 1418445,
+   "sha256": "2b2bb7d24ceb5addecb3723590499d476df8bd9a9122e1ab4fb856ad15eb308a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=02/ask.parquet",
+   "size": 1260224,
+   "sha256": "426c42b8d0fee1d42a1eddc94beb07fdfabef363a6b117e2ae2480b23aa64f2c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=02/bid.parquet",
+   "size": 1239016,
+   "sha256": "1f2cae6c00fbdc148cbc32768b15563fce7544a602b3112b13d22f34b00e37b6",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=03/ask.parquet",
+   "size": 1322361,
+   "sha256": "eb33f94a298f7bff9f961e4481548845b0f4cceea78f813d1dedfcd724af6ccb",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=03/bid.parquet",
+   "size": 1295722,
+   "sha256": "bcb8d002efb9b5d0c741b2027ad8f9d38f1713cf8f602c985d1484901a4db21d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=05/ask.parquet",
+   "size": 1397281,
+   "sha256": "de5b8ef1e8fd69d21eda9839af0405872cb3df501d0e52727f79ddccd1653cdd",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=05/bid.parquet",
+   "size": 1380807,
+   "sha256": "27de13cd8dbe130e7ee91b705fa15f2b747092a8070a778d7c0bdd9837a150c4",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=06/ask.parquet",
+   "size": 1259135,
+   "sha256": "8a9dde0a1afdbefce34b224da28b6c50dacc4227b04d3cfc64f7b0f3a73f958f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=06/bid.parquet",
+   "size": 1227607,
+   "sha256": "867da798426306922022c3ad5ef266f5cd823dbe6a05d17332c07aac07680baa",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=07/ask.parquet",
+   "size": 1312180,
+   "sha256": "b56b303bfa76bf3623b640e932ca3f3da616584efeb6433ec81a96cc6fc1bacc",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=07/bid.parquet",
+   "size": 1284830,
+   "sha256": "f87140ba6cb55617a849d795a4480fd9f296555e4777c65cf3e65f5bd48734fd",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=08/ask.parquet",
+   "size": 1320665,
+   "sha256": "1f2c147bd6636d82cb8f2b10c6f8bb401ad92c60cb6987c25cc04379b037f84b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=08/bid.parquet",
+   "size": 1290259,
+   "sha256": "7770c626ef652cdbf7cd2f5db85bcfb5feb881bb20a6dd0d5b93b9b7bb5ea8ff",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=09/ask.parquet",
+   "size": 1174615,
+   "sha256": "a47d465c6b5a06215ad6b252d5fa2814a4f9561378f93f64c6f848ec90a17ed3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=09/bid.parquet",
+   "size": 1140355,
+   "sha256": "88dfbade389b4a3c6ab77de17bb780bb02c277da288a46ade169de88abe49454",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=10/ask.parquet",
+   "size": 1257417,
+   "sha256": "6a5b3ab7ba7b422c93773ef5cbe31aee198c61c3319195c0c90c218ee460bec7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=10/bid.parquet",
+   "size": 1253395,
+   "sha256": "ac973776bebf588d7f1050f8be3ade236f321e38bc25ab54cf7ebef77a3c0107",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=11/ask.parquet",
+   "size": 1134149,
+   "sha256": "3a0d43d0c3d59b61b16f0c85c570ff32ca1ef78db22685d1dc9e96a1b0516d55",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2012/month=11/bid.parquet",
+   "size": 1094526,
+   "sha256": "4a9ce0122664f46676672213f4c29941502e3eca1ff3ac103f947dc68c8c0a44",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=01/ask.parquet",
+   "size": 1207242,
+   "sha256": "a0855d61196c2fac5866d5e9332e50167ac5d23c8282b63ae54c494db9031a4f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=01/bid.parquet",
+   "size": 1171437,
+   "sha256": "85308dc3c11bc3261a746abaa6a06d4a36750db5fa270f32bd12d4715901cc0b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=02/ask.parquet",
+   "size": 1191021,
+   "sha256": "9a83f9a4b781d013632db8dc4d31ecb0aea1bbf7ac3f4853c2fb6b3f72c37840",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=02/bid.parquet",
+   "size": 1152845,
+   "sha256": "c6d8451109e6b33a0fe350ecfccf236420239d8593fbdf7b5ea0d1b407e8f021",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=03/ask.parquet",
+   "size": 1141439,
+   "sha256": "0ebd6c7ef82300c12b32788263e1ced2cf24d5462f2d9745204ae26e3e28a0ef",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=03/bid.parquet",
+   "size": 1109309,
+   "sha256": "1256deb9dc379dd7454e2e61c384ed56ce99f89fb1c57ddd749e9c3b77fd6222",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=04/ask.parquet",
+   "size": 1276517,
+   "sha256": "b6cc43146196eba8d902b3bf9c92a3d4650b47390bfb578f587ad345382244ce",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=04/bid.parquet",
+   "size": 1272602,
+   "sha256": "3deb81b26b53328e133c73b9486a84b93c887afaca3ff4a28c556f6611ff3707",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=06/ask.parquet",
+   "size": 1242642,
+   "sha256": "9fde38bc7c0b5e768fea95917acd754508f4d2cf755c4374f610abf537cebf38",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=06/bid.parquet",
+   "size": 1228004,
+   "sha256": "e6e0dee9ed3e0f53ca734a7266958a0e8f4d5ab6a61e668c364db05829f1edc2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=10/ask.parquet",
+   "size": 1249781,
+   "sha256": "3935b90b663a4f203afa1f8d8269481e58a4699c57da05fae37ef826f45fa07f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=10/bid.parquet",
+   "size": 1264859,
+   "sha256": "e893f7110a688ab3151b5b8eb1cce726158738806ef6fc06b2249e073f3f1f55",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=11/ask.parquet",
+   "size": 1107585,
+   "sha256": "8508233d9a077e5a0ba4022aabfc639bfe67754a638cb7c6f0174524829fd3be",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2013/month=11/bid.parquet",
+   "size": 1115345,
+   "sha256": "d752654f685c5eabdc6d2c5c024de9ca85b57fc2555c8888b7e1c302380363eb",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=01/ask.parquet",
+   "size": 1190087,
+   "sha256": "1ff0984f345e030094ede0dd8a30eddc470891dea04a026e93296c0e1c4f6036",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=01/bid.parquet",
+   "size": 1194736,
+   "sha256": "abbd125dcca9f0a6e02292593865213d985c76a77b49570e32c24cca6d72c8c9",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=02/ask.parquet",
+   "size": 1132440,
+   "sha256": "8829fe418639241df81a62a738511d13cea0402bff6d7e83f85f57d7e75752ee",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=02/bid.parquet",
+   "size": 1117451,
+   "sha256": "d53ec60c943644523a336db80cabd6d47e3a7e00bb0ad12bcf082e4ce8e28662",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=03/ask.parquet",
+   "size": 1252432,
+   "sha256": "9d6ecd9725d9b22854f1543061e480f661b72cc5cab410f7fca83f93f72faf3b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=03/bid.parquet",
+   "size": 1254613,
+   "sha256": "0d93986690af8baae26d082fcfc9f04cb8a67beaad2805a696e461215dda395b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=04/ask.parquet",
+   "size": 1181767,
+   "sha256": "750b4c4c1ebf29d4f66e2bde1d26c17d8dec6eff2ce4fa2f2e724fe698746130",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=04/bid.parquet",
+   "size": 1183826,
+   "sha256": "9f88821ac63652ffd0bf98cdb83ef378a4e6e4041959252a33445d5c414e5b41",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=05/ask.parquet",
+   "size": 1208330,
+   "sha256": "345c31c7e46c456093f3588dc78f9f4f5606f820cb3fd7d6044ed4087f268898",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=05/bid.parquet",
+   "size": 1205397,
+   "sha256": "18bad4fd9b65f5b5b0b04e90c2ad63bd3f7de38866c17d956dad397193ffc5d2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=06/ask.parquet",
+   "size": 1211126,
+   "sha256": "2f4cd4ec65896cbdef9576023e1705728e81475517ca001ba6d5cd6caa7ab328",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=06/bid.parquet",
+   "size": 1213319,
+   "sha256": "335fb19d6fdf66c6614002883358f33bba0e9ea4ed0122846d22de6fc5761738",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=07/ask.parquet",
+   "size": 1282564,
+   "sha256": "9741ed1983a72d5ae23bc5d8a141f8725a96ab2526d6699e88fed8c468bb69c7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=07/bid.parquet",
+   "size": 1277873,
+   "sha256": "c156d496ef96c8e5e78131499f36359b15c6fcd2ccaa7b08fefcd07148fb0879",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=09/ask.parquet",
+   "size": 1302416,
+   "sha256": "c330db3b96547ec7c488d91cc5729ff2364e0a0f243165e66ea81a053619b0a9",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=09/bid.parquet",
+   "size": 1307712,
+   "sha256": "a77a3df5ddf2e599320cc689852f36d7f60b3ad5ace1e5330aa6d130c1ad77bc",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=10/ask.parquet",
+   "size": 1343795,
+   "sha256": "95dddff7eb75222062d7f22fd3de2b6a7d1b7022e9c076d18bd772cfee4aaa31",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=10/bid.parquet",
+   "size": 1345870,
+   "sha256": "ea744be6d92f8d3304663f5603f042234f3419b3f4a1111b8244d54f77701d16",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=11/ask.parquet",
+   "size": 1222519,
+   "sha256": "0a910cf9f665aab53156df669ae528a4259d4b474e400a3c2ae5ef32b533995e",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=11/bid.parquet",
+   "size": 1224004,
+   "sha256": "7aadde3ad98fd70641c1feb9c47f3a2d5c6d3dffafdc990b6cad2cb4ca0add55",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=12/ask.parquet",
+   "size": 1275361,
+   "sha256": "3b3f12fc0e3b20876df0718bff5ae3ccf81e3b7ce820b15835b70ee6371afd17",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2014/month=12/bid.parquet",
+   "size": 1284395,
+   "sha256": "a46febbb3dd8c64a0ad921de66154418212cd6d508741d5a7a2b2cb3d655b741",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=01/ask.parquet",
+   "size": 1326754,
+   "sha256": "0313c4ad9bd7f5960905d45dca44f1600e2a52e41191bf88562ef06c1073a731",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=01/bid.parquet",
+   "size": 1302625,
+   "sha256": "d472d20cec5eb4f9cf4ad08f95b4d58271d6120065c5645ec3d168194bce8de7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=02/ask.parquet",
+   "size": 1209202,
+   "sha256": "1d1acc22f5fa92cc7eb59be085f00d74583cdeb6c45595d30abfabd3213131d0",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=02/bid.parquet",
+   "size": 1209746,
+   "sha256": "4471c39c120032f602cf12ed52fb8227f81229ee43de04f9f1c6fd464e2ff3e6",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=03/ask.parquet",
+   "size": 1309762,
+   "sha256": "9d124c66dc7cb3598ba6fc81bacc5de9a6ce896800eb03eadf3c3a00261ca98e",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=03/bid.parquet",
+   "size": 1321697,
+   "sha256": "14a462bb67de38bbeb1829d4b510ed33e137b3a88a67a33d02bde7fd6bac1b6f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=04/ask.parquet",
+   "size": 1188972,
+   "sha256": "978569b08438d776ec2498233c195bd91d007f22381f85ab82236f8497050ec3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=04/bid.parquet",
+   "size": 1167862,
+   "sha256": "b10a6f573a66d9324fadbefd3b0bcc47c5f1da290974ebf330f5eae522491436",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=05/ask.parquet",
+   "size": 1183522,
+   "sha256": "28244f9f7c8642e5603666ada6ff1fbfeccd7d99eda678086f0e81f5737e741d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=05/bid.parquet",
+   "size": 1176218,
+   "sha256": "a11fc3cb85a0acb920262029c384585be4f330e2c5117d1d7950bc4e4c6bbbcf",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=08/ask.parquet",
+   "size": 1173887,
+   "sha256": "c17705fd41e20da503261230c13e402cdb03e466f64f5754ecd27a654051e948",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=08/bid.parquet",
+   "size": 1179468,
+   "sha256": "5a6e1c3dc12c84056539d95ec981312be7e08c421d1c58834f608d8ca74a5cd6",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=11/ask.parquet",
+   "size": 1162294,
+   "sha256": "63e2ac17f519665ebe5cf5f06c78d46d75b85f018907acf1474815b689e4ee70",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=11/bid.parquet",
+   "size": 1153886,
+   "sha256": "49d1516bc51810f7717c5053b9f1f67f118c3d9e3755ded35b91dc3dda306c09",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=12/ask.parquet",
+   "size": 1132081,
+   "sha256": "fa0f336202b75ac5ae5b8cd8d48cf9d9b9548c63367e410c262babed2d67ecfc",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2015/month=12/bid.parquet",
+   "size": 1140669,
+   "sha256": "462c12c302f0d9903a6626b0056316005890edcb43c9859ea202488ffbcbb53a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=01/ask.parquet",
+   "size": 1164920,
+   "sha256": "c12a7d8b2355051719ad1c52bdf5ff31f0528c479b9722e053ef6c65735b244a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=01/bid.parquet",
+   "size": 1158358,
+   "sha256": "080d1c01081ebe5c83de977a61e961a90aa151754062699a09530efe9ca92140",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=02/ask.parquet",
+   "size": 1259169,
+   "sha256": "d73695443c502ee754109f4c8212248873c32f2eca21dcf157a1a0a0b5a42fd7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=02/bid.parquet",
+   "size": 1241007,
+   "sha256": "3f9ca765c5909b74ec005b383d311cf7aebe8ec4ba37725316a2041cce641ca5",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=03/ask.parquet",
+   "size": 1264173,
+   "sha256": "377290cd3e902dd1002e3e661df6ccf5b85022d40fbae465ab0aa3546d9eab0b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=03/bid.parquet",
+   "size": 1250481,
+   "sha256": "aa23146f83df2261539377bb144b088f099260e8bb53d609bd1ca0cfd04bb979",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=04/ask.parquet",
+   "size": 1175548,
+   "sha256": "63253b69e05f57f939c13d6048458646c151cab711a1231bf242812e590374d8",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=04/bid.parquet",
+   "size": 1165574,
+   "sha256": "53081a286fd693868e71b3fc8ee00c2e39a2adda70a3f1979a04cb8a5420a24a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=05/ask.parquet",
+   "size": 1289014,
+   "sha256": "351cf00190eb39a1196e64b2f2b451cb38abc4c438cc99aeb350ec9bd5871f3f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=05/bid.parquet",
+   "size": 1290742,
+   "sha256": "ffd2ce8a3719b97bfa2a4eba180dbf11813c715a4deec3189cda902c6b2b5e3f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=07/ask.parquet",
+   "size": 1187571,
+   "sha256": "283623c8ecb9fe89cb1b51cf25f3f91b7fb34095313802561bed5d447c9a089c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=07/bid.parquet",
+   "size": 1175409,
+   "sha256": "1aafec4bba4e245671573d4c5b569a561e8e050b61c7e85c427c024db17f8bd6",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=08/ask.parquet",
+   "size": 1216914,
+   "sha256": "97990ce6e19f12546e564a358368b60ea53a7d526118b596c94dd261f9ba9220",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=08/bid.parquet",
+   "size": 1199266,
+   "sha256": "0612e86f54e7ed2ee9a42718cabef637458b2d42d6e2701d34b5a11f99a108c0",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=09/ask.parquet",
+   "size": 1146796,
+   "sha256": "cdd128c7ea79e2998f23f288405b0d64f5620badf2d1107dd98002900f5c4353",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=09/bid.parquet",
+   "size": 1140151,
+   "sha256": "a96fa76ec3bf8f41546abc349baaf1c1a45161a436f4ef0509f28a9edeba8bbe",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=10/ask.parquet",
+   "size": 1103728,
+   "sha256": "8663fca8f81a66c6c7b46e816c03835badc8077532ac04dc616244a21704e211",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=10/bid.parquet",
+   "size": 1110759,
+   "sha256": "09db1d50f96d162e7ca3e7ce15e70400101049970f920a4ebd023c6a0fc455f1",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=11/ask.parquet",
+   "size": 1252157,
+   "sha256": "6e3bd4fcc8cf7767f6a3767e88b398c2d7f514529bace8cf4091198a805fc5b6",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=11/bid.parquet",
+   "size": 1257313,
+   "sha256": "e8d3d03899644d3d8846ba06217424660b8a0634e76edf60099ff80d9945e931",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=12/ask.parquet",
+   "size": 1123552,
+   "sha256": "5f0210ac712cd68742dc0637af19aafc583987f9b53ef0fa01c6f5c9097af75e",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2016/month=12/bid.parquet",
+   "size": 1128942,
+   "sha256": "b8f348349dde5f4f963cf1a170bcdd0b293d108f9772871981457489af1184e2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2017/month=01/ask.parquet",
+   "size": 1163530,
+   "sha256": "982cd3738f96249d1a79d9660d5de90a2c9a6ad88faee650b59d66c3530d601a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2017/month=01/bid.parquet",
+   "size": 1150990,
+   "sha256": "9802eec5e35157518f3e43a377f9b303ae94af16485380e7432089ae516b4327",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2017/month=02/ask.parquet",
+   "size": 1054208,
+   "sha256": "ff62d56a73d3770e6ba19a6fd429c9448c4d433bee28fc5a02792b9f708f057e",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2017/month=02/bid.parquet",
+   "size": 1058920,
+   "sha256": "fc48dfdbeb1e67ae3e7c5e5e22f40ae62bce4272702ae3bb566a60e3f5915815",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2017/month=03/ask.parquet",
+   "size": 1189951,
+   "sha256": "dca3c111696ebe09fc2d7e31c7f8d8ecdbc3ad75ffff4b0dd2a9f5bbbecc82eb",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2017/month=03/bid.parquet",
+   "size": 1205468,
+   "sha256": "f0e67ec1d0bcd4a1a17a4db8c57cb28061f64f03272707c4089019aa1b57aa76",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2018/month=02/ask.parquet",
+   "size": 1110941,
+   "sha256": "9726140e72b1489e3b2c2d1dc6cbe35300b57ef22430dcbe51e82cc3a5828659",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2018/month=02/bid.parquet",
+   "size": 1112247,
+   "sha256": "cfb6b862123eb6bf56ac9cefa040ce3b452b3738332e0fd8381f3a5ce8e0ec3d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2018/month=12/ask.parquet",
+   "size": 1008898,
+   "sha256": "50b763ede422ff6e4fda9341c8ffc2986b39dce7c06f55697ef7a82828bbfe54",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2018/month=12/bid.parquet",
+   "size": 1003945,
+   "sha256": "4dbe1ed92985d13d589e388ff275b6e7483aed095cd8b6c3f7059445c98c5f8f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=01/ask.parquet",
+   "size": 1036382,
+   "sha256": "2dd5219bf95652f9b9940bd8afc9b1507f79c4f8416c7c75670fb45e8975a9dc",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=01/bid.parquet",
+   "size": 1043154,
+   "sha256": "262ebb299c3632fa2fa453024c488035757da8f18e2b69fd1764ab86778a9864",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=02/ask.parquet",
+   "size": 942235,
+   "sha256": "db2c5245629dd37a8eaa48a450395375fc1614726122590c9253ee5a2e84b700",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=02/bid.parquet",
+   "size": 931952,
+   "sha256": "7f96e000f551021ba3516acf355a9d6c2a2ba7b15c7fc179af295fc8cc903a5f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=09/ask.parquet",
+   "size": 1088863,
+   "sha256": "e136ebe8aba32658548484c831fd65bfd78f10d18d6b36765edd82dfc85d3f54",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=09/bid.parquet",
+   "size": 1089992,
+   "sha256": "0a52ec39c3d29d299315f272ff6b5d935c80f824134407fc1b1eb34695da7fbb",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=10/ask.parquet",
+   "size": 1105188,
+   "sha256": "1e21c93408617e8c9d8c7b4e70fba0de7cd6331fc7ff2736fc1901509f50cd8b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=10/bid.parquet",
+   "size": 1100533,
+   "sha256": "98c2fa3ae18b769ecacf6762bb275e567541c77b5bce18d35e79811ffcf420a4",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=11/ask.parquet",
+   "size": 1003935,
+   "sha256": "db857874445f5f83d81f642881dcc77088fad47f5ae32825179cc205e69b5223",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=11/bid.parquet",
+   "size": 1011396,
+   "sha256": "969a2413ec6e86dc588a99d5b36439f61f43cd32d3a38d589e96a3136ab33137",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=12/ask.parquet",
+   "size": 1046550,
+   "sha256": "079b5d0ca69dda23bead5650331c31f33b32857419f2b5f0ace15490d28673aa",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2019/month=12/bid.parquet",
+   "size": 1047867,
+   "sha256": "b20aa17f81be911b55fcb2ee40b3e8bcfb952cc93cf8301043f0c9053000d212",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=01/ask.parquet",
+   "size": 1130966,
+   "sha256": "ace3c6e4dfeca6a421a17928a9299e5981be65807ae0423b186ff78e98fefdc3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=01/bid.parquet",
+   "size": 1120908,
+   "sha256": "af0f13359b89b8718208626f19eea19d213c686b1b1684e38ad3ed929e383aeb",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=03/ask.parquet",
+   "size": 1309476,
+   "sha256": "d2c2ebd7c529b3adba8b4d45750b08311e16fd29d6edb40bc7ad2cf726f0d2ac",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=03/bid.parquet",
+   "size": 1323351,
+   "sha256": "412bf1fe9db07080d4250a9b4eb9568d6ac6dc23ed053a8d61aa8a6c060e7bb8",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=04/ask.parquet",
+   "size": 1132366,
+   "sha256": "c704fd86de22f66e8b56ddeda3281e691fa4980db88b9e794564e2c7af7aa36b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=04/bid.parquet",
+   "size": 1135496,
+   "sha256": "5ca2e3c244a1f22e2b6fa137676521a9e9467c337f2dbe74feff54e88f4dd468",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=05/ask.parquet",
+   "size": 1109443,
+   "sha256": "d96295ca41408e68c03978727c1b421a0ae31f9b65706ac9d57eaa7ff61ed3f2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=05/bid.parquet",
+   "size": 1110815,
+   "sha256": "fb05a9bbb13f99f70442fc1b08be6dbda35f6a02b1c40912ff05e44a4afe7054",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=06/ask.parquet",
+   "size": 1156036,
+   "sha256": "9088c66ceef84a6b226bca723a00b4c068b03b6caaee766ca50c6f9b8cd3f16c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=06/bid.parquet",
+   "size": 1156693,
+   "sha256": "d2462d2280b793ea9dca9d4a1abe996dbfb9c98e127311bb0c1b2055ec608411",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=07/ask.parquet",
+   "size": 1222911,
+   "sha256": "c0bde572d19e917b49cdd09589e64f0241f9f5e0513f3e5ed85b614976f071b3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=07/bid.parquet",
+   "size": 1223300,
+   "sha256": "4c40dbabfd37256861551a8a5c6889bd139d101eb7f689127d81de5b7ba1eb0b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=08/ask.parquet",
+   "size": 1231033,
+   "sha256": "621e2b239a02a7c18741c2e82ac27b4c8cd265b8c5d851160ca6190036910e58",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=08/bid.parquet",
+   "size": 1222665,
+   "sha256": "49789d1007b61121404d69ef1a4d0cb62a72b0abf345eb4d3bb39b87b67e6fbc",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=09/ask.parquet",
+   "size": 1191266,
+   "sha256": "02c79154ca3455c7bafbb72ae6989f84ddc718d3110d512d82dc8e2da3131840",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=09/bid.parquet",
+   "size": 1203576,
+   "sha256": "5c09b10ef8bfad3f1f7c8462d59cd0cb927587e7039964a6da7bbc4c2a025f1f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=10/ask.parquet",
+   "size": 1088006,
+   "sha256": "ebc740390bf2ef3f98602cc3114c89e8c2845957818699171de241e376c55312",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=10/bid.parquet",
+   "size": 1105312,
+   "sha256": "2c5c265b60c38a92a95b220d711effd057738142892317b70c2382ca2c7057a8",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=11/ask.parquet",
+   "size": 1180559,
+   "sha256": "281f1af160f5ac50e243fa6b3be5181f8d91df8e07cdaa4ae4c86c20a860b6b4",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=11/bid.parquet",
+   "size": 1189799,
+   "sha256": "e05c797cd0d21650dad4188c313c2150782425898d9d61b50fe363b717bd55a7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=12/ask.parquet",
+   "size": 1166010,
+   "sha256": "4f1838fc41735474e649d5f0ac787404f4437aa209aeb1164b9d04c56ba47886",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2020/month=12/bid.parquet",
+   "size": 1160255,
+   "sha256": "bf55eb63c728e8fed28947dbc784b227b1f2ffe62b5e777fd98a6ec25b2b9e8f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=01/ask.parquet",
+   "size": 1164968,
+   "sha256": "c1df4e41abc1427fdca0296a8acf02261348f457d3cda44fb335877cae4aeaa8",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=01/bid.parquet",
+   "size": 1160885,
+   "sha256": "cfa97743469f8d61cc18cabe635d0622132cb9eddcb9123071a8a13b72bb1f74",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=02/ask.parquet",
+   "size": 1168479,
+   "sha256": "5b9c81113ff73ab388016ac0f7a49f0664d47a4c25e22e35fcdb2cf379a1c5e4",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=02/bid.parquet",
+   "size": 1134818,
+   "sha256": "93371a5aac99c317fcf0f37d21d1bc5ba7eea8b2e2cd22d4a0d2b961e1362725",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=03/ask.parquet",
+   "size": 1284236,
+   "sha256": "bd94e58453bd71a9e469bb5289f67f81c398e6a0934b2b9e79cd2a725b295c79",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=03/bid.parquet",
+   "size": 1271088,
+   "sha256": "a438ece3c4572d6c7d6fa9223fd5f7921681bbddd7390090a63efa5dbe64fab3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=04/ask.parquet",
+   "size": 1103514,
+   "sha256": "049af3be079ddc8675fd9ee51fca8cf2048207e570020a6f907bde1be91c1fcd",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=04/bid.parquet",
+   "size": 1092116,
+   "sha256": "b439f1c652483330262883820a44d066e989f62176f13dff8dda16654f051498",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=05/ask.parquet",
+   "size": 1172645,
+   "sha256": "bada93d3a3a7641fdcae7758bf9ab6af46f6458fdead84e0fd5f03deb50ad3f5",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=05/bid.parquet",
+   "size": 1175838,
+   "sha256": "2f03ff54a1504c681f40a869f442c3ad7081e1a32e097d01acecb4527fa74274",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=06/ask.parquet",
+   "size": 1154083,
+   "sha256": "eed477648292cdf8d3881e72166968ecfdf2c4b917d557409f24eb488f563f95",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=06/bid.parquet",
+   "size": 1141773,
+   "sha256": "2fb5a4b2c63e22cc8797420056e14aa145425f689acda4dd1f9f5866550838d2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=07/ask.parquet",
+   "size": 1040183,
+   "sha256": "b3bd6c6dd5208ee6436e89f960c371cddc4e72c6d69b481672ac5c4ab6658c5d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=07/bid.parquet",
+   "size": 1041834,
+   "sha256": "4eaa7faa52070c96891826c0c5d41245361b00aef2edc43d4d25135358910497",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=08/ask.parquet",
+   "size": 1154378,
+   "sha256": "4e34fbd0ef32babf04af39de6c6418b8161c919eb365c48bae20121ce3f15ac4",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=08/bid.parquet",
+   "size": 1138020,
+   "sha256": "ebb229103fd0f5d208d8e908bcda6471c797e54d272f3927b5a30aec6e420c98",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=09/ask.parquet",
+   "size": 1177939,
+   "sha256": "dac15439e510f0e05858c4af1e097788aa08764eee525ef8c083ffdf87d17fe0",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=09/bid.parquet",
+   "size": 1196950,
+   "sha256": "d07d31427b5685ff945987c30a296fcfa2e358f87ed560012a0d90e154da7192",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=10/ask.parquet",
+   "size": 1087421,
+   "sha256": "e6989471961c1b947ace103417681628bbb87c03b5dba57f258866f42923436c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=10/bid.parquet",
+   "size": 1098150,
+   "sha256": "27bb02c9b5a858de6f0554bfc11d71d8e605cf23a0e43a884f35f3a2a9430d8a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=11/ask.parquet",
+   "size": 1156358,
+   "sha256": "15accc69f4ffa0f99d2ec245e39efacc5320efcaa72505dac72933d8c2814edf",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=11/bid.parquet",
+   "size": 1151612,
+   "sha256": "f09237f07e61badfeed8af4ff5fb0f7e0a01e93bc4fdbf04c4abd0f04475f2ea",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=12/ask.parquet",
+   "size": 1110490,
+   "sha256": "726cde5719dc4adcce97a1b03b8aabdcbf30d75a0477cbcdbb10efc0fc7f5237",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2021/month=12/bid.parquet",
+   "size": 1107492,
+   "sha256": "bcbef528390a75733e209ca7a6229f7b60f4dc4c2e872968ab1395d71d5d59b2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=01/ask.parquet",
+   "size": 1117877,
+   "sha256": "9abaceca05f07915c6b46d805c6df5cd210698a285bc4e6c9b4c47db404c80a8",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=01/bid.parquet",
+   "size": 1100076,
+   "sha256": "ba0e1d20eaf2da3077c231a5f7be98ccdfe5ab3248d090d312d99080a627b81d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=02/ask.parquet",
+   "size": 1116032,
+   "sha256": "39e5adb2012f6470f41cd6b355c2247be3dc989253b182fb78d0659ed8816213",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=02/bid.parquet",
+   "size": 1104264,
+   "sha256": "f0b5f98d3fffc36e61b50982e34f50720feb1fadb2828e5c45b696fd359f42fb",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=03/ask.parquet",
+   "size": 1281954,
+   "sha256": "575e38b47300b77cea8216a268f59c20042b5ea6f95d3d93cd53715182901e42",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=03/bid.parquet",
+   "size": 1297064,
+   "sha256": "bff1f61fdc73675d9ea94f18bee0cdf23a8c810f3d2723f8a93ba720afee56b7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=04/ask.parquet",
+   "size": 1123314,
+   "sha256": "4340ad5086b31abd944533d321fb7b8767b2a3ab03f4855f3de175d9d93a0c15",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=04/bid.parquet",
+   "size": 1125467,
+   "sha256": "26344ea4863bd9173c1e19f00e3fcb1e814d6e2734f2b6c5028cdf63dcb69bf0",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=05/ask.parquet",
+   "size": 1222075,
+   "sha256": "9a2ad9f5d783483386673f53265adf0be46883714ae5fefdd17c269fc1125a51",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=05/bid.parquet",
+   "size": 1211943,
+   "sha256": "391c7ac1e86ed9e14ce87b7598548cc8e550802e0f27fbfc1deec21450161438",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=06/ask.parquet",
+   "size": 1169518,
+   "sha256": "655475865e6a6755d7754f5d0372fcffab498ce3d1def68ceb88b16c25e7f5e4",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=06/bid.parquet",
+   "size": 1163954,
+   "sha256": "98eec3030817b5128a4fc123b082f530427602165d120dbb6fadf0e9840dd84f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=07/ask.parquet",
+   "size": 1188382,
+   "sha256": "7fc93bf2e4ee55f9dac9f8ff0a015f49c70adfc0da22bd399b8369dbe1f8a345",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=07/bid.parquet",
+   "size": 1175293,
+   "sha256": "3ed1780929fa98327ad63a08348816f940e862d597b35f4dbee0440d46eb917f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=08/ask.parquet",
+   "size": 1221103,
+   "sha256": "c92b93c3c5ba2c4b96775729480c2a27280b27d1674394d0799fd2baa13c5540",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=08/bid.parquet",
+   "size": 1228454,
+   "sha256": "7b2bdd11431eeaf40053e5eb7f703bcfde9ddd300bf85decf95150f2a6d25a5f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=09/ask.parquet",
+   "size": 1210091,
+   "sha256": "e6ca990ed07c9e1df18025ad5e0b021da69ce798e402294a5e40cd21fbc7c461",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=09/bid.parquet",
+   "size": 1234615,
+   "sha256": "ea0b3c9b0e3fd4aea3d1b62413f600ed4f9f03ebd45976fe421e6479a2df02c7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=10/ask.parquet",
+   "size": 1171485,
+   "sha256": "187458593666809735be240e0863fe1b70796793b4fac5b95b624faa93171903",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=10/bid.parquet",
+   "size": 1182740,
+   "sha256": "249c91f94cbdefdd9a6b5f015ee776224cf01201e1716fdfa9c90a21eaf32fe6",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=11/ask.parquet",
+   "size": 1151806,
+   "sha256": "2408d094a687c1aaf83b255958828baeed41eea9e89e1cc595bc2123955dd23c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=11/bid.parquet",
+   "size": 1160166,
+   "sha256": "1d9f2cca9dc8f4061d29d45bdf126cc2c7aa3c5d69df0190a3263e1c54bcab29",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=12/ask.parquet",
+   "size": 1063124,
+   "sha256": "26d8a2bccd88d19046673a173e820b22dae0f9fd7d97cb5eaf2b2cd94ceb0f73",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2022/month=12/bid.parquet",
+   "size": 1076334,
+   "sha256": "e497599aff79cda88f67f944f3cb289ed2627f6079921d518c806984762a1e5d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=01/ask.parquet",
+   "size": 1118568,
+   "sha256": "530fcd10562b0e8c4322e64418920190fcbb9b08c9de894a200472a88b57da9d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=01/bid.parquet",
+   "size": 1119875,
+   "sha256": "47108289b5b3f99cb9cc3a00c4e5de16d25fd9976b0571ead449d0f0db20a70d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=02/ask.parquet",
+   "size": 1052056,
+   "sha256": "88840257676ceccc2a6e683c8dd5495f558489b7bcc1525a62a8888ffdcdddca",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=02/bid.parquet",
+   "size": 1041279,
+   "sha256": "968d368fb4aff1422e938feec113c3b85e45f67c8d19368b7f5c6525cd68ec1c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=03/ask.parquet",
+   "size": 1230133,
+   "sha256": "a5c6e876f82451f17dfdf39a38d1f34b361fc481792488ed5b03f932a40356fe",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=03/bid.parquet",
+   "size": 1228832,
+   "sha256": "d3005de698a397fa9e0f50a8caf4771dd0a11ae9287e634967a0b165e663d7d9",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=04/ask.parquet",
+   "size": 996946,
+   "sha256": "9cd17b61245138de197d7d9b941096da41b22821e4d7f22e2a14939cb4422ece",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=04/bid.parquet",
+   "size": 1004672,
+   "sha256": "1f032d60bc1bcc9e001c4e648c0468cbf490ec4c55701eb2a0108d66d0b582b0",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=05/ask.parquet",
+   "size": 1156758,
+   "sha256": "6af633cb549583b23737f90119244203d82a5618f0a37e486c6f6dc7149a6b80",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=05/bid.parquet",
+   "size": 1218632,
+   "sha256": "98d80ce2f17bb78bef80e389104c0e1c30904a28d2b63fa083c0c375858fd074",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=06/ask.parquet",
+   "size": 1079168,
+   "sha256": "48c46d0287a5884e9f5dd34a0708937481cf5094da4831eaff58b5a85479ebff",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=06/bid.parquet",
+   "size": 1072967,
+   "sha256": "b778e426e5f04503f2bab1a42160247614e02b598736ae305372297564dad9dc",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=07/ask.parquet",
+   "size": 1059332,
+   "sha256": "0d973bd7ab8b0594025f375fb9cd4170f8e8949a3c46941937a80b21e070ebe9",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=07/bid.parquet",
+   "size": 1056358,
+   "sha256": "a94533165a66b790f6ccf7d56e7b00ef98791a9f889f5b181ca2f45442a237d7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=09/ask.parquet",
+   "size": 1003942,
+   "sha256": "3b3cc95ac752f6efad709da1306096a61f50916a3c0cd5aa21f670e74c25c5a3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=09/bid.parquet",
+   "size": 997073,
+   "sha256": "25965f47e94d4afdb4633820fb6d0455d8eebc428b4aed77b7fa899e6ebedc15",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=10/ask.parquet",
+   "size": 1161408,
+   "sha256": "92db10a3609961292afd318331c5a9ef29f3e81d21ee0668efc07bfef15de29b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=10/bid.parquet",
+   "size": 1163304,
+   "sha256": "d366ac53c3b22b27aa5ba19668b0f15e59f96df55690db38d56970b18b14f3e0",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=11/ask.parquet",
+   "size": 1081711,
+   "sha256": "09235680c2b17ea33440cc8c9c59dfb7f001c22b42baecce0a41324a6a859bbb",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=11/bid.parquet",
+   "size": 1071829,
+   "sha256": "78626b62c829c3a96e37ff7b95445175c9c2dd2256dca4cd7bda48ef9a941dee",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=12/ask.parquet",
+   "size": 1021427,
+   "sha256": "884e71016fe6f53d64959af777619395c656516d2418fbeaadfb4b5532a5cadf",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2023/month=12/bid.parquet",
+   "size": 1018738,
+   "sha256": "9b45e24ec9f0a8e088e8ad2834564d9e8555ba65a25ad0e5e7e1735e9376630f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=01/ask.parquet",
+   "size": 1092925,
+   "sha256": "d95ff45bce44895b9be849e241ae8640c375208827bae9e9b3025d26cd02b38d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=01/bid.parquet",
+   "size": 1078999,
+   "sha256": "34abd02015c32e86570738323ecd212039c8d8a59f28351ba833c02137cd874f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=02/ask.parquet",
+   "size": 995378,
+   "sha256": "98fa4e0f06560c1a6ffc88d0ee22f26cb6e40cc70c2b6616c9696948dea40050",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=02/bid.parquet",
+   "size": 983679,
+   "sha256": "df6cc275c6db1c6549089f1b630fe2d66f0cdea6de46b850cfd5fb599f21ef16",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=04/ask.parquet",
+   "size": 1229559,
+   "sha256": "f79fc40f6ec28df0a178bd952319897ee2e53d6bfed97d4a71a4d36f71d94238",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=04/bid.parquet",
+   "size": 1226125,
+   "sha256": "85306626318e03a0c717de6c826b715f4342540e879ef3a371d6b00fbab20e83",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=05/ask.parquet",
+   "size": 1259033,
+   "sha256": "30674cd050570b9469f66de85ec171b50125e1e878be9076c5cc4b9f1d2e8afb",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=05/bid.parquet",
+   "size": 1254344,
+   "sha256": "3683327a44f06dcb08835943af0e82fc0f7a3d945b4043f1d697cd09e54fc1a9",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=06/ask.parquet",
+   "size": 1087923,
+   "sha256": "5a5f40d41e0c1958733c9759d86e2cd2f8b8bb7f3fcb4fb884498ad31615b4a2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=06/bid.parquet",
+   "size": 1087609,
+   "sha256": "959492f7a06c6e758bbff657a7619447dab36e4870f1c19960bed702db69c063",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=07/ask.parquet",
+   "size": 1258914,
+   "sha256": "fab2d058c9d85f902de4fb03915cad6f589c4f34a585521dd9e40e164045f3ae",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=07/bid.parquet",
+   "size": 1275723,
+   "sha256": "4d6e16337dbcd2b655750717812a80727882e5ef1c77e58a458891c3fabee252",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=08/ask.parquet",
+   "size": 1235537,
+   "sha256": "8095b65e02f362079d6177b0a5ef650796eb11dff3298e380868a71276aaee68",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=08/bid.parquet",
+   "size": 1220581,
+   "sha256": "361d6b5dc8e8ab2feb7f015364f345ce1c4edfb6916224490f47333eb8278b8c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=09/ask.parquet",
+   "size": 1222739,
+   "sha256": "cd18afb5c2fc1d9ca79f22184f594cf1084bb101a12c93bce6357ebfcf70df6e",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=09/bid.parquet",
+   "size": 1224824,
+   "sha256": "95dfa22aa5ce3d59e86f089b4182323097c045c61be0668c12def67b12ea718b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=11/ask.parquet",
+   "size": 1213192,
+   "sha256": "c885d2b87c6acf8440075c8ad533977a49b9c31fa71eca91f42248b5d8375786",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2024/month=11/bid.parquet",
+   "size": 1222257,
+   "sha256": "8cddfabe9ff4c3cf7aef10e220745ffaf13ed922e08424b0e51e028c8d52beaf",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=01/ask.parquet",
+   "size": 1266849,
+   "sha256": "0929263a6a3086d4cf5ab5e9ab15a37f14bb084f7039e55e65634aba4b3fe783",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=01/bid.parquet",
+   "size": 1261134,
+   "sha256": "1cf977b43bf73c6752c3b2a61bb4f26be319dc3139c978f8545d917d1acf0b5f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=02/ask.parquet",
+   "size": 1103405,
+   "sha256": "e91f026f4f0b050d02f07201f6dfc3a57815715aeeb91a0fe54c50469038ca2b",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=02/bid.parquet",
+   "size": 1097392,
+   "sha256": "7f17a6ea4168fbea432ccfb45dc3cb220e57e528acb9c634383a11127a578d57",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=03/ask.parquet",
+   "size": 1201413,
+   "sha256": "e0efd522032a94fe37299cf4d6a800585a874716d571c482fbd503f400748b84",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=03/bid.parquet",
+   "size": 1208604,
+   "sha256": "df4a285988f1d3f1afa60adee54744384496c4da48fd9e6b223db0ce0d44c5d5",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=04/ask.parquet",
+   "size": 1256069,
+   "sha256": "63ad83a6754ae66b0dde3438cbad8dd1c500fa5bd836f7450534f87f697b12f7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=04/bid.parquet",
+   "size": 1264182,
+   "sha256": "52952814f6c14d73e92d7f6703e403dd1d380215fb780d868f5765974d3cd54d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=05/ask.parquet",
+   "size": 1227167,
+   "sha256": "c16bae6cb607147573e26d4ac5297f6a1bf55f75ec4a08cbc85765862809f477",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=05/bid.parquet",
+   "size": 1227114,
+   "sha256": "4cb1be89291c344760e353a734eff78bd2bd63678b24ba037bae289deed8eda1",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=06/ask.parquet",
+   "size": 1165186,
+   "sha256": "384eeaea60fd5f0afdd7a8e156d0de92e93601eef4eaf63ea415e8238fdb4aa8",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=06/bid.parquet",
+   "size": 1168532,
+   "sha256": "840268ce2e72b05e9f0ffeae54aa9e73fdd3b9278db09a27235fa383514cd008",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=07/ask.parquet",
+   "size": 1184096,
+   "sha256": "f72745381f2c7cd96410d7281d39402665fd08ae1c861969b78627ea2e725b35",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=07/bid.parquet",
+   "size": 1189386,
+   "sha256": "124d52f8b1997eb20dba79d162f054dc65db7d4f8274a016192e432e5d559e73",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=08/ask.parquet",
+   "size": 1130230,
+   "sha256": "2bb6ba29229d7d94da9a5606872636a1e217200ba4f9e1efa6af53572d786bb8",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=08/bid.parquet",
+   "size": 1141339,
+   "sha256": "ed92b56fd5037c36cbcfbbc3aed24953890fe13ee86e5ec5ef6e0afa407207f7",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=09/ask.parquet",
+   "size": 1277979,
+   "sha256": "ba9d39652d806a748ac928d38b2aecb7699967ce3ad375eaea8452fe27ca1729",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=09/bid.parquet",
+   "size": 1267978,
+   "sha256": "351a3f12a6754ca9159f94413932041b196b659663092e9620227cd8f1ab6b73",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=10/ask.parquet",
+   "size": 1417820,
+   "sha256": "6e487bb3c5edd6cf2f058918bdfb600314d23beee617adea4c6af43bc98aa1b0",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=10/bid.parquet",
+   "size": 1412698,
+   "sha256": "7bf20f1b20e95f4d9ac43a2b8ded61113a356434b4ad99f7a38bd4c49aeb3f8a",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=11/ask.parquet",
+   "size": 1223552,
+   "sha256": "636e5dba5c40fe08e8c25d2378235217946682d222e5c3c8802924a0a089cb07",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=11/bid.parquet",
+   "size": 1221214,
+   "sha256": "c921e82762be8373416472efab761cf154b1b6c75f7fb0ea8a263b1f7a79e3a2",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=12/ask.parquet",
+   "size": 1314415,
+   "sha256": "06e24e0e28e21532851ac25b98e90eb47f68a32e1e22b51f3d3c731324126475",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2025/month=12/bid.parquet",
+   "size": 1298127,
+   "sha256": "62886bd5a7a66dce391a998eb99ffa3f36b351a0af0b5931c878ff52020d2877",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=01/ask.parquet",
+   "size": 1369666,
+   "sha256": "8bb9eb1743ed1b7bb72c50c9e4647bc00caed1588bd29f40d921adad13ece343",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=01/bid.parquet",
+   "size": 1379032,
+   "sha256": "7faed5622aad4264b66e4efe5ff3e7a0b42b7a39dd0f6de46ad594c2c3b429be",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=02/ask.parquet",
+   "size": 1263598,
+   "sha256": "c23421aaf2d23bdeb0bbef797fc1766cf2f4e915ad01ec862ba1fa091a9d725e",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=02/bid.parquet",
+   "size": 1258170,
+   "sha256": "120b917adfb69b875d23d53da47a243a31d30d2ff1f20322f4bd00df11eae19d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=03/ask.parquet",
+   "size": 1451377,
+   "sha256": "4021ac6c11716f29828bda6f064e73ab852a574bde774d6a7c7d0d8ba10a7b7e",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=03/bid.parquet",
+   "size": 1431093,
+   "sha256": "c9d6ccc4f5d69316c1e6d479f52c9d7aea7cfb1f005cdf881c50a0b36cd7ae11",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=04/ask.parquet",
+   "size": 1244467,
+   "sha256": "4997c001fd1715a9e2bebca42f7d5ee05495b19e21d26ed08a7301d7ecaed6e3",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=04/bid.parquet",
+   "size": 1238337,
+   "sha256": "f98a9d5ca61236dbfd89e28a76cd553dc04463eb3c5f49172c4ebe0603568c18",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=05/ask.parquet",
+   "size": 1240500,
+   "sha256": "09ba39a689737d107220a63e366457ec45c7068fdab6ce3ba57b743ff1953189",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=05/bid.parquet",
+   "size": 1240108,
+   "sha256": "36e7e7772e71eabc347ff00ee237f841a2dbdb3728ecf3e1ba7029996c2332ff",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=06/ask.parquet",
+   "size": 1320368,
+   "sha256": "3ad040130f38373fabda821367ecc6a14d2c9b9cd347dfbd8868d041f99dd26f",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=06/bid.parquet",
+   "size": 1330400,
+   "sha256": "ea48d62c6910fc6932caf21e2485eaf64a097877e462290b699ef16a5d696227",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=07/ask.parquet",
+   "size": 1192162,
+   "sha256": "5840cceb11a252e94c4eb8756e8a5a197125b7627f8bd45ffcfa552d1449e316",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=07/bid.parquet",
+   "size": 1191774,
+   "sha256": "32e5243a1523aba6bf78530ab9b2db01c92e685ac4aeed24c78c116056993fc9",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=08/ask.parquet",
+   "size": 1255053,
+   "sha256": "a394543d93e0e062d043005abfb7953951abff4d3f8af754d26bf556d4e65ba1",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=08/bid.parquet",
+   "size": 1257181,
+   "sha256": "3454b64eee27d47f40c9a5b56f16725b5dc0688b901fa3af849a3c7a1ced6314",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=09/ask.parquet",
+   "size": 1277374,
+   "sha256": "75a8e46e3e41a09fbda4a85e9bbf3849758905701a02f2424e077f696b87b86c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=09/bid.parquet",
+   "size": 1265125,
+   "sha256": "7f3615be8a2aef52e6ac7a8561960e691ff6ba4bc8a2b791a75edf1ca451c159",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=10/ask.parquet",
+   "size": 1263750,
+   "sha256": "b6b56188ed384f2f29d3f85d806f6a1cf533f00b3de6dd335f3fbbec587d01c1",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=10/bid.parquet",
+   "size": 1261053,
+   "sha256": "473b986cb3c71c2b0b4bd3d26c04e7572c3d7e3ff4358d5702391957a27dd81c",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=11/ask.parquet",
+   "size": 1429426,
+   "sha256": "aeaa80b2beefb49c5711a1bf8cc0c0416157c4a51c17452e5e5d36843f988d6d",
+   "readback_ok": true
+  },
+  {
+   "path": "XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2/year=2026/month=11/bid.parquet",
+   "size": 1436505,
+   "sha256": "362b88620d15b92bb6ab889660de3fdf6ce218286201fc0f47a4f724eec05988",
+   "readback_ok": true
+  }
+ ]
+}
