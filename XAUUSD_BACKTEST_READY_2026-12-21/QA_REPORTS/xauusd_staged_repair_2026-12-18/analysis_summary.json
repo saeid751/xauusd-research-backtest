@@ -1,0 +1,1501 @@
+{
+ "summary_v2": {
+  "total_unique_months": 284,
+  "first_month": "2003-05",
+  "last_month": "2026-12",
+  "counts": {
+   "PASS": 142,
+   "PASS_WITH_FLAGS": 1,
+   "QUARANTINED": 2,
+   "INCOMPLETE": 44,
+   "NOT_VERIFIED": 95
+  },
+  "pass_months": [
+   "2011-05",
+   "2011-06",
+   "2011-07",
+   "2011-08",
+   "2011-09",
+   "2011-10",
+   "2011-12",
+   "2012-02",
+   "2012-03",
+   "2012-05",
+   "2012-06",
+   "2012-07",
+   "2012-08",
+   "2012-09",
+   "2012-10",
+   "2012-11",
+   "2013-01",
+   "2013-02",
+   "2013-03",
+   "2013-04",
+   "2013-06",
+   "2013-10",
+   "2013-11",
+   "2014-01",
+   "2014-02",
+   "2014-03",
+   "2014-04",
+   "2014-05",
+   "2014-06",
+   "2014-07",
+   "2014-09",
+   "2014-10",
+   "2014-11",
+   "2014-12",
+   "2015-01",
+   "2015-02",
+   "2015-03",
+   "2015-04",
+   "2015-05",
+   "2015-08",
+   "2015-11",
+   "2015-12",
+   "2016-01",
+   "2016-02",
+   "2016-03",
+   "2016-04",
+   "2016-05",
+   "2016-07",
+   "2016-08",
+   "2016-09",
+   "2016-10",
+   "2016-11",
+   "2016-12",
+   "2017-01",
+   "2017-02",
+   "2017-03",
+   "2018-02",
+   "2018-12",
+   "2019-01",
+   "2019-02",
+   "2019-09",
+   "2019-10",
+   "2019-11",
+   "2019-12",
+   "2020-01",
+   "2020-03",
+   "2020-04",
+   "2020-05",
+   "2020-06",
+   "2020-07",
+   "2020-08",
+   "2020-09",
+   "2020-10",
+   "2020-11",
+   "2020-12",
+   "2021-01",
+   "2021-02",
+   "2021-03",
+   "2021-04",
+   "2021-05",
+   "2021-06",
+   "2021-07",
+   "2021-08",
+   "2021-09",
+   "2021-10",
+   "2021-11",
+   "2021-12",
+   "2022-01",
+   "2022-02",
+   "2022-03",
+   "2022-04",
+   "2022-05",
+   "2022-06",
+   "2022-07",
+   "2022-08",
+   "2022-09",
+   "2022-10",
+   "2022-11",
+   "2022-12",
+   "2023-01",
+   "2023-02",
+   "2023-03",
+   "2023-04",
+   "2023-05",
+   "2023-06",
+   "2023-07",
+   "2023-09",
+   "2023-10",
+   "2023-11",
+   "2023-12",
+   "2024-01",
+   "2024-02",
+   "2024-04",
+   "2024-05",
+   "2024-06",
+   "2024-07",
+   "2024-08",
+   "2024-09",
+   "2024-11",
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08",
+   "2025-09",
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11"
+  ],
+  "pass_with_flags_months": [
+   "2015-07"
+  ],
+  "quarantined_months": [
+   "2012-12",
+   "2019-03"
+  ],
+  "incomplete_months": [
+   "2011-04",
+   "2011-11",
+   "2012-01",
+   "2012-04",
+   "2013-05",
+   "2013-07",
+   "2013-08",
+   "2013-09",
+   "2013-12",
+   "2014-08",
+   "2015-06",
+   "2015-09",
+   "2015-10",
+   "2016-06",
+   "2017-04",
+   "2017-05",
+   "2017-06",
+   "2017-07",
+   "2017-08",
+   "2017-09",
+   "2017-10",
+   "2017-11",
+   "2017-12",
+   "2018-01",
+   "2018-03",
+   "2018-04",
+   "2018-05",
+   "2018-06",
+   "2018-07",
+   "2018-08",
+   "2018-09",
+   "2018-10",
+   "2018-11",
+   "2019-04",
+   "2019-05",
+   "2019-06",
+   "2019-07",
+   "2019-08",
+   "2020-02",
+   "2023-08",
+   "2024-03",
+   "2024-10",
+   "2024-12",
+   "2026-12"
+  ],
+  "not_verified_months": [
+   "2003-05",
+   "2003-06",
+   "2003-07",
+   "2003-08",
+   "2003-09",
+   "2003-10",
+   "2003-11",
+   "2003-12",
+   "2004-01",
+   "2004-02",
+   "2004-03",
+   "2004-04",
+   "2004-05",
+   "2004-06",
+   "2004-07",
+   "2004-08",
+   "2004-09",
+   "2004-10",
+   "2004-11",
+   "2004-12",
+   "2005-01",
+   "2005-02",
+   "2005-03",
+   "2005-04",
+   "2005-05",
+   "2005-06",
+   "2005-07",
+   "2005-08",
+   "2005-09",
+   "2005-10",
+   "2005-11",
+   "2005-12",
+   "2006-01",
+   "2006-02",
+   "2006-03",
+   "2006-04",
+   "2006-05",
+   "2006-06",
+   "2006-07",
+   "2006-08",
+   "2006-09",
+   "2006-10",
+   "2006-11",
+   "2006-12",
+   "2007-01",
+   "2007-02",
+   "2007-03",
+   "2007-04",
+   "2007-05",
+   "2007-06",
+   "2007-07",
+   "2007-08",
+   "2007-09",
+   "2007-10",
+   "2007-11",
+   "2007-12",
+   "2008-01",
+   "2008-02",
+   "2008-03",
+   "2008-04",
+   "2008-05",
+   "2008-06",
+   "2008-07",
+   "2008-08",
+   "2008-09",
+   "2008-10",
+   "2008-11",
+   "2008-12",
+   "2009-01",
+   "2009-02",
+   "2009-03",
+   "2009-04",
+   "2009-05",
+   "2009-06",
+   "2009-07",
+   "2009-08",
+   "2009-09",
+   "2009-10",
+   "2009-11",
+   "2009-12",
+   "2010-01",
+   "2010-02",
+   "2010-03",
+   "2010-04",
+   "2010-05",
+   "2010-06",
+   "2010-07",
+   "2010-08",
+   "2010-09",
+   "2010-10",
+   "2010-11",
+   "2010-12",
+   "2011-01",
+   "2011-02",
+   "2011-03"
+  ],
+  "included_in_v2": 142,
+  "included_months_v2": [
+   "2011-05",
+   "2011-06",
+   "2011-07",
+   "2011-08",
+   "2011-09",
+   "2011-10",
+   "2011-12",
+   "2012-02",
+   "2012-03",
+   "2012-05",
+   "2012-06",
+   "2012-07",
+   "2012-08",
+   "2012-09",
+   "2012-10",
+   "2012-11",
+   "2013-01",
+   "2013-02",
+   "2013-03",
+   "2013-04",
+   "2013-06",
+   "2013-10",
+   "2013-11",
+   "2014-01",
+   "2014-02",
+   "2014-03",
+   "2014-04",
+   "2014-05",
+   "2014-06",
+   "2014-07",
+   "2014-09",
+   "2014-10",
+   "2014-11",
+   "2014-12",
+   "2015-01",
+   "2015-02",
+   "2015-03",
+   "2015-04",
+   "2015-05",
+   "2015-08",
+   "2015-11",
+   "2015-12",
+   "2016-01",
+   "2016-02",
+   "2016-03",
+   "2016-04",
+   "2016-05",
+   "2016-07",
+   "2016-08",
+   "2016-09",
+   "2016-10",
+   "2016-11",
+   "2016-12",
+   "2017-01",
+   "2017-02",
+   "2017-03",
+   "2018-02",
+   "2018-12",
+   "2019-01",
+   "2019-02",
+   "2019-09",
+   "2019-10",
+   "2019-11",
+   "2019-12",
+   "2020-01",
+   "2020-03",
+   "2020-04",
+   "2020-05",
+   "2020-06",
+   "2020-07",
+   "2020-08",
+   "2020-09",
+   "2020-10",
+   "2020-11",
+   "2020-12",
+   "2021-01",
+   "2021-02",
+   "2021-03",
+   "2021-04",
+   "2021-05",
+   "2021-06",
+   "2021-07",
+   "2021-08",
+   "2021-09",
+   "2021-10",
+   "2021-11",
+   "2021-12",
+   "2022-01",
+   "2022-02",
+   "2022-03",
+   "2022-04",
+   "2022-05",
+   "2022-06",
+   "2022-07",
+   "2022-08",
+   "2022-09",
+   "2022-10",
+   "2022-11",
+   "2022-12",
+   "2023-01",
+   "2023-02",
+   "2023-03",
+   "2023-04",
+   "2023-05",
+   "2023-06",
+   "2023-07",
+   "2023-09",
+   "2023-10",
+   "2023-11",
+   "2023-12",
+   "2024-01",
+   "2024-02",
+   "2024-04",
+   "2024-05",
+   "2024-06",
+   "2024-07",
+   "2024-08",
+   "2024-09",
+   "2024-11",
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08",
+   "2025-09",
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11"
+  ],
+  "promoted_months": [
+   {
+    "month": "2011-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2011-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2011-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2011-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2011-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2011-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2011-12",
+    "from": "INCOMPLETE",
+    "to": "PASS",
+    "rule_v2_change": "calendar_closure_correction_INCOMPLETE_to_PASS; flat_quote_volume_informational"
+   },
+   {
+    "month": "2012-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2012-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2012-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2012-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2012-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2012-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2012-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2012-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2012-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2013-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2013-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2013-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2013-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2013-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2013-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2013-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2014-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2015-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2015-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2015-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2015-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2015-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2015-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2015-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2015-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2016-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2017-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2017-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2017-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2018-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2018-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2019-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2019-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2019-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2019-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2019-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2019-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2020-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2021-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2022-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-10",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2023-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2024-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2024-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2024-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2024-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2024-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2024-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2024-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2024-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2024-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-01",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-04",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-06",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-09",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-11",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2025-12",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2026-02",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2026-03",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2026-05",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2026-07",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   },
+   {
+    "month": "2026-08",
+    "from": "PASS_WITH_FLAGS",
+    "to": "PASS",
+    "rule_v2_change": "volume_rule_correction_PASS_WITH_FLAGS_to_PASS"
+   }
+  ],
+  "volume_rule_promoted_months": [
+   "2011-05",
+   "2011-06",
+   "2011-07",
+   "2011-08",
+   "2011-09",
+   "2011-10",
+   "2012-02",
+   "2012-03",
+   "2012-05",
+   "2012-06",
+   "2012-07",
+   "2012-08",
+   "2012-09",
+   "2012-10",
+   "2012-11",
+   "2013-01",
+   "2013-02",
+   "2013-03",
+   "2013-04",
+   "2013-06",
+   "2013-10",
+   "2013-11",
+   "2014-01",
+   "2014-02",
+   "2014-03",
+   "2014-04",
+   "2014-05",
+   "2014-06",
+   "2014-07",
+   "2014-09",
+   "2014-10",
+   "2014-11",
+   "2014-12",
+   "2015-01",
+   "2015-02",
+   "2015-03",
+   "2015-04",
+   "2015-05",
+   "2015-08",
+   "2015-11",
+   "2015-12",
+   "2016-01",
+   "2016-02",
+   "2016-03",
+   "2016-04",
+   "2016-05",
+   "2016-07",
+   "2016-08",
+   "2016-09",
+   "2016-10",
+   "2016-11",
+   "2016-12",
+   "2017-01",
+   "2017-02",
+   "2017-03",
+   "2018-02",
+   "2018-12",
+   "2019-01",
+   "2019-02",
+   "2019-09",
+   "2019-10",
+   "2019-11",
+   "2019-12",
+   "2020-01",
+   "2020-03",
+   "2020-04",
+   "2020-05",
+   "2020-06",
+   "2020-07",
+   "2020-08",
+   "2020-09",
+   "2020-10",
+   "2020-11",
+   "2020-12",
+   "2021-01",
+   "2021-02",
+   "2021-03",
+   "2021-04",
+   "2021-05",
+   "2021-06",
+   "2021-07",
+   "2021-08",
+   "2021-09",
+   "2021-10",
+   "2021-11",
+   "2021-12",
+   "2022-01",
+   "2022-02",
+   "2022-03",
+   "2022-04",
+   "2022-05",
+   "2022-06",
+   "2022-07",
+   "2022-08",
+   "2022-09",
+   "2022-10",
+   "2022-11",
+   "2022-12",
+   "2023-01",
+   "2023-02",
+   "2023-03",
+   "2023-04",
+   "2023-05",
+   "2023-06",
+   "2023-07",
+   "2023-09",
+   "2023-10",
+   "2023-11",
+   "2023-12",
+   "2024-01",
+   "2024-02",
+   "2024-04",
+   "2024-05",
+   "2024-06",
+   "2024-07",
+   "2024-08",
+   "2024-09",
+   "2024-11",
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08",
+   "2025-09",
+   "2025-11",
+   "2025-12",
+   "2026-02",
+   "2026-03",
+   "2026-05",
+   "2026-07",
+   "2026-08"
+  ],
+  "closure_promoted_months": [
+   "2011-12"
+  ],
+  "v1_counts_from_report": {
+   "PASS": 7,
+   "PASS_WITH_FLAGS": 135,
+   "QUARANTINED": 2,
+   "INCOMPLETE": 45,
+   "NOT_VERIFIED": 95
+  }
+ },
+ "reaudit_2011_12": {
+  "status_before_v2_rule": "PASS_WITH_FLAGS",
+  "warnings": [
+   "flat OHLC with positive volume: BID=115, ASK=117 rows (documented quote-volume caveat)"
+  ],
+  "coverage": {
+   "month": "2011-12",
+   "year": 2011,
+   "regime": "LIVE_MODEL_KNOWN",
+   "transition_month": false,
+   "launch_boundary_utc": "2011-04-10T22:00:00Z",
+   "window_start_utc": "2011-12-01T00:00:00Z",
+   "window_end_exclusive_utc": "2012-01-01T00:00:00Z",
+   "expected_open_minutes": 28920,
+   "observed_expected_open_minutes": 28920,
+   "missing_expected_open_minutes": 0,
+   "prelaunch_expected_open_minutes": 0,
+   "prelaunch_observed_expected_open_minutes": 0,
+   "prelaunch_missing_expected_open_minutes": 0,
+   "prelaunch_missing_runs": 0,
+   "postlaunch_expected_open_minutes": 28920,
+   "postlaunch_observed_expected_open_minutes": 28920,
+   "postlaunch_missing_expected_open_minutes": 0,
+   "postlaunch_missing_runs": 0,
+   "missing_runs": 0,
+   "coverage_ratio": 1.0,
+   "completeness_status": "COMPLETE_EXPECTED_OPEN",
+   "final_status": "COMPLETE_VERIFIED_LIVE_REGIME",
+   "missing_cause_minutes": {},
+   "prelaunch_missing_cause_minutes": {},
+   "postlaunch_missing_cause_minutes": {},
+   "regime_segments": [
+    {
+     "phase": "post_launch",
+     "regime": "LIVE_MODEL_KNOWN",
+     "start_utc": "2011-12-01T00:00:00Z",
+     "end_exclusive_utc": "2012-01-01T00:00:00Z",
+     "expected_open_minutes": 28920,
+     "observed_expected_open_minutes": 28920,
+     "missing_expected_open_minutes": 0,
+     "missing_runs": 0,
+     "missing_cause_minutes": {}
+    }
+   ],
+   "dst_transitions": []
+  },
+  "bid_error_total": 0,
+  "ask_error_total": 0,
+  "identical_timestamps": true,
+  "negative_spread_rows": 0
+ },
+ "source_search_conclusion": "No existing copy in the workspace contains 2011-04-21T23:59:00Z for BID or ASK; all M1 copies are byte-identical to the source archive; derived timeframe parquet files are not an independent M1 source. Therefore 2011-04 stays INCOMPLETE; 0 rows added.",
+ "boundary_decisions": [
+  {
+   "month": "2011-12",
+   "decision": "CORRECTED_WITH_OFFICIAL_DOC: status INCOMPLETE -> PASS",
+   "status_after": "PASS"
+  },
+  {
+   "month": "2012-01",
+   "decision": "NOT_PROMOTED: official holiday extension introduces active-row conflict",
+   "status_after": "INCOMPLETE"
+  },
+  {
+   "month": "2012-04",
+   "decision": "NOT_PROMOTED: archive conflict on official Good Friday closure",
+   "status_after": "INCOMPLETE"
+  },
+  {
+   "month": "2012-12",
+   "decision": "NOT_PROMOTED: missing after documented reopen + undocumented quarantine version",
+   "status_after": "QUARANTINED"
+  },
+  {
+   "month": "2013-12",
+   "decision": "NOT_PROMOTED: missing after documented reopen",
+   "status_after": "INCOMPLETE"
+  }
+ ],
+ "ranking_count": 44,
+ "quarantine_decisions": [
+  {
+   "month": "2012-12",
+   "decision": "KEEP_QUARANTINED; do not merge undocumented rows; 0 rows added"
+  },
+  {
+   "month": "2019-03",
+   "decision": "KEEP_QUARANTINED; do not merge undocumented rows; 0 rows added"
+  }
+ ]
+}

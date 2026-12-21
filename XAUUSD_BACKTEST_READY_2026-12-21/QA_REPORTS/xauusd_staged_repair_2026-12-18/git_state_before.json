@@ -1,0 +1,25 @@
+{
+ "captured_utc": "2026-12-18T00:39:22Z",
+ "branch_before": "infra/multi-market-cloud-runner-2026-12-15",
+ "head_before": "c01bec1e35adcacf6b101ba2e5f987a2c76ad2c4",
+ "status_counts": {
+  "M": 4,
+  "D": 771,
+  "??": 65
+ },
+ "tracked_changes_non_delete": [
+  "M XAUUSD_FINAL_DATA/04_AUDIT_AND_MANIFEST/FINAL_REPORT.json",
+  " M XAUUSD_FINAL_DATA/04_AUDIT_AND_MANIFEST/FINAL_REPORT.md",
+  " M scripts/download_xauusd.py",
+  " M scripts/kaggle_rest_upload.py"
+ ],
+ "untracked_count": 65,
+ "protocol": {
+  "requested_path": "docs/ASSISTANT_GLOBAL_WORK_PROTOCOL_FA.md",
+  "requested_branch": "docs/assistant-global-work-protocol",
+  "local_branch_exists": false,
+  "file_found_in_workspace": false,
+  "remote_fetch_result": "failed: could not read Username for https://github.com (no credentials/network in sandbox)",
+  "git_log_all_for_file": "empty"
+ }
+}

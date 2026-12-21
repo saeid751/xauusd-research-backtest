@@ -1,0 +1,757 @@
+{
+ "generated_utc": "2026-12-18T00:11:47Z",
+ "dataset": "XAUUSD_RESEARCH_CLEAN",
+ "dataset_status": "READY_FOR_BACKTEST_ON_VERIFIED_MONTHS",
+ "total_unique_months_audited": 284,
+ "classification_counts": {
+  "PASS": 7,
+  "PASS_WITH_FLAGS": 135,
+  "QUARANTINED": 2,
+  "INCOMPLETE": 45,
+  "NOT_VERIFIED": 95
+ },
+ "clean_dataset_months": 142,
+ "clean_dataset_first_month": "2011-05",
+ "clean_dataset_last_month": "2026-11",
+ "continuous_range": false,
+ "excluded_month_count": 142,
+ "readback_ok": true,
+ "readback_errors": [],
+ "readback_checked_months": 142,
+ "readback_rows_bid": 5194459,
+ "readback_rows_ask": 5194459,
+ "dataset_total_rows": {
+  "bid": 5194459,
+  "ask": 5194459,
+  "total": 10388918
+ },
+ "dataset_fingerprint_sha256": "595fde58e70ec9915314d4878a925c7aac1bab20da5ea8eef11997bbd1d833dd",
+ "months_missing_between_clean_months": true,
+ "excluded_months": [
+  {
+   "month": "2003-05",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 682 expected-open minutes in 20 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 682})"
+  },
+  {
+   "month": "2003-06",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 688 expected-open minutes in 24 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 688})"
+  },
+  {
+   "month": "2003-07",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 597 expected-open minutes in 26 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 597})"
+  },
+  {
+   "month": "2003-08",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 560 expected-open minutes in 17 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 560})"
+  },
+  {
+   "month": "2003-09",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 47 expected-open minutes in 15 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 47})"
+  },
+  {
+   "month": "2003-10",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 71 expected-open minutes in 8 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 71})"
+  },
+  {
+   "month": "2003-11",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 33 expected-open minutes in 3 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 33})"
+  },
+  {
+   "month": "2003-12",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 105 expected-open minutes in 12 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 105})"
+  },
+  {
+   "month": "2004-01",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 92 expected-open minutes in 17 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 92})"
+  },
+  {
+   "month": "2004-02",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 57 expected-open minutes in 9 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 57})"
+  },
+  {
+   "month": "2004-03",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 28 expected-open minutes in 4 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 28})"
+  },
+  {
+   "month": "2004-04",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 73 expected-open minutes in 12 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 73})"
+  },
+  {
+   "month": "2004-05",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 67 expected-open minutes in 13 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 67})"
+  },
+  {
+   "month": "2004-06",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 141 expected-open minutes in 6 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 141})"
+  },
+  {
+   "month": "2004-07",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 33 expected-open minutes in 16 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 33})"
+  },
+  {
+   "month": "2004-08",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 33 expected-open minutes in 15 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 33})"
+  },
+  {
+   "month": "2004-09",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 27 expected-open minutes in 12 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 27})"
+  },
+  {
+   "month": "2004-10",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 114 expected-open minutes in 16 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 114})"
+  },
+  {
+   "month": "2004-11",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 26 expected-open minutes in 12 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 26})"
+  },
+  {
+   "month": "2004-12",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 73 expected-open minutes in 13 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 73})"
+  },
+  {
+   "month": "2005-01",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 52 expected-open minutes in 20 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 52})"
+  },
+  {
+   "month": "2005-02",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 65 expected-open minutes in 13 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 65})"
+  },
+  {
+   "month": "2005-03",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 113 expected-open minutes in 18 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 113})"
+  },
+  {
+   "month": "2005-04",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 52 expected-open minutes in 15 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 52})"
+  },
+  {
+   "month": "2005-05",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 41 expected-open minutes in 12 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 41})"
+  },
+  {
+   "month": "2005-06",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 10 expected-open minutes in 8 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 10})"
+  },
+  {
+   "month": "2005-07",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 19 expected-open minutes in 9 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 19})"
+  },
+  {
+   "month": "2005-08",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 18 expected-open minutes in 9 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 18})"
+  },
+  {
+   "month": "2005-09",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 4 expected-open minutes in 3 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 4})"
+  },
+  {
+   "month": "2005-10",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 15 expected-open minutes in 5 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 15})"
+  },
+  {
+   "month": "2005-11",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 12 expected-open minutes in 5 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 12})"
+  },
+  {
+   "month": "2005-12",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 8 expected-open minutes in 5 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 8})"
+  },
+  {
+   "month": "2006-01",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 15 expected-open minutes in 10 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 15})"
+  },
+  {
+   "month": "2006-02",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 4 expected-open minutes in 4 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 4})"
+  },
+  {
+   "month": "2006-03",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 16 expected-open minutes in 9 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 16})"
+  },
+  {
+   "month": "2006-04",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 11 expected-open minutes in 5 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 11})"
+  },
+  {
+   "month": "2006-05",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 15 expected-open minutes in 7 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 15})"
+  },
+  {
+   "month": "2006-06",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2006-07",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 8 expected-open minutes in 6 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 8})"
+  },
+  {
+   "month": "2006-08",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2006-09",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 3 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2006-10",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 9 expected-open minutes in 6 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 9})"
+  },
+  {
+   "month": "2006-11",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 10 expected-open minutes in 7 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 10})"
+  },
+  {
+   "month": "2006-12",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 17 expected-open minutes in 8 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 17})"
+  },
+  {
+   "month": "2007-01",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 4 expected-open minutes in 2 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 4})"
+  },
+  {
+   "month": "2007-02",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 4 expected-open minutes in 4 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 4})"
+  },
+  {
+   "month": "2007-03",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2007-04",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 8 expected-open minutes in 6 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 8})"
+  },
+  {
+   "month": "2007-05",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 7 expected-open minutes in 5 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 7})"
+  },
+  {
+   "month": "2007-06",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 15 expected-open minutes in 9 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 15})"
+  },
+  {
+   "month": "2007-07",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 5 expected-open minutes in 3 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 5})"
+  },
+  {
+   "month": "2007-08",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 9 expected-open minutes in 4 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 9})"
+  },
+  {
+   "month": "2007-09",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 3 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2007-10",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 2 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2007-11",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2007-12",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 4 expected-open minutes in 2 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 4})"
+  },
+  {
+   "month": "2008-01",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 5 expected-open minutes in 3 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 5})"
+  },
+  {
+   "month": "2008-02",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2008-03",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 3 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2008-04",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 2 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 2})"
+  },
+  {
+   "month": "2008-05",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 2 expected-open minutes in 2 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 2})"
+  },
+  {
+   "month": "2008-06",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2008-07",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 3 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2008-08",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2008-09",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2008-10",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2008-11",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 2 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 2})"
+  },
+  {
+   "month": "2008-12",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2009-01",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2009-02",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2009-03",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2009-04",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 2 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 2})"
+  },
+  {
+   "month": "2009-05",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 2 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2009-06",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 2 expected-open minutes in 2 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 2})"
+  },
+  {
+   "month": "2009-07",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2009-08",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 3 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2009-09",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 2 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2009-10",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2009-11",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 6 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 6})"
+  },
+  {
+   "month": "2009-12",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 3 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 3})"
+  },
+  {
+   "month": "2010-01",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2010-02",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2010-03",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2010-04",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2010-05",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2010-06",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2010-07",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2010-08",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2010-09",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2010-10",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2010-11",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2010-12",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; under the live session model, 1 expected-open minutes in 1 runs are missing ({'PRE_LAUNCH_UNVERIFIED': 1})"
+  },
+  {
+   "month": "2011-01",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2011-02",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2011-03",
+   "status": "NOT_VERIFIED",
+   "reason": "pre-2011 historical session/provenance is not verified; structurally complete under the live session model"
+  },
+  {
+   "month": "2011-04",
+   "status": "INCOMPLETE",
+   "reason": "launch transition month (2011-04-10T22:00Z): 1 expected-open minute(s) missing after launch in 1 run(s) ({'ACTIVE_SESSION_MISSING': 1}); pre-launch phase is unverified"
+  },
+  {
+   "month": "2011-11",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2011-12",
+   "status": "INCOMPLETE",
+   "reason": "60 expected-open minutes missing in 1 run(s) ({'DOCUMENTED_CLOSURE_BOUNDARY_MISSING': 60})"
+  },
+  {
+   "month": "2012-01",
+   "status": "INCOMPLETE",
+   "reason": "53 expected-open minutes missing in 1 run(s) ({'DOCUMENTED_CLOSURE_BOUNDARY_MISSING': 53})"
+  },
+  {
+   "month": "2012-04",
+   "status": "INCOMPLETE",
+   "reason": "2 expected-open minutes missing in 1 run(s) ({'DOCUMENTED_CLOSURE_BOUNDARY_MISSING': 2})"
+  },
+  {
+   "month": "2012-12",
+   "status": "QUARANTINED",
+   "reason": "original month is incomplete (60 expected-open minutes in 1 runs: {'DOCUMENTED_CLOSURE_BOUNDARY_MISSING': 60}) and a second quarantine/corrected copy adds undocumented rows (version conflict)"
+  },
+  {
+   "month": "2013-05",
+   "status": "INCOMPLETE",
+   "reason": "22 expected-open minutes missing in 2 run(s) ({'ACTIVE_SESSION_MISSING': 22})"
+  },
+  {
+   "month": "2013-07",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2013-08",
+   "status": "INCOMPLETE",
+   "reason": "2 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 2})"
+  },
+  {
+   "month": "2013-09",
+   "status": "INCOMPLETE",
+   "reason": "2 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 2})"
+  },
+  {
+   "month": "2013-12",
+   "status": "INCOMPLETE",
+   "reason": "60 expected-open minutes missing in 1 run(s) ({'DOCUMENTED_CLOSURE_BOUNDARY_MISSING': 60})"
+  },
+  {
+   "month": "2014-08",
+   "status": "INCOMPLETE",
+   "reason": "120 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 120})"
+  },
+  {
+   "month": "2015-06",
+   "status": "INCOMPLETE",
+   "reason": "120 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 120})"
+  },
+  {
+   "month": "2015-09",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2015-10",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2016-06",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2017-04",
+   "status": "INCOMPLETE",
+   "reason": "2 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 2})"
+  },
+  {
+   "month": "2017-05",
+   "status": "INCOMPLETE",
+   "reason": "2 expected-open minutes missing in 2 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 2})"
+  },
+  {
+   "month": "2017-06",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2017-07",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2017-08",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2017-09",
+   "status": "INCOMPLETE",
+   "reason": "2 expected-open minutes missing in 2 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 2})"
+  },
+  {
+   "month": "2017-10",
+   "status": "INCOMPLETE",
+   "reason": "4 expected-open minutes missing in 4 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 4})"
+  },
+  {
+   "month": "2017-11",
+   "status": "INCOMPLETE",
+   "reason": "2 expected-open minutes missing in 2 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 2})"
+  },
+  {
+   "month": "2017-12",
+   "status": "INCOMPLETE",
+   "reason": "5 expected-open minutes missing in 5 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 5})"
+  },
+  {
+   "month": "2018-01",
+   "status": "INCOMPLETE",
+   "reason": "3 expected-open minutes missing in 3 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 3})"
+  },
+  {
+   "month": "2018-03",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2018-04",
+   "status": "INCOMPLETE",
+   "reason": "3 expected-open minutes missing in 3 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 3})"
+  },
+  {
+   "month": "2018-05",
+   "status": "INCOMPLETE",
+   "reason": "4 expected-open minutes missing in 4 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 4})"
+  },
+  {
+   "month": "2018-06",
+   "status": "INCOMPLETE",
+   "reason": "4 expected-open minutes missing in 4 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 4})"
+  },
+  {
+   "month": "2018-07",
+   "status": "INCOMPLETE",
+   "reason": "4 expected-open minutes missing in 4 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 4})"
+  },
+  {
+   "month": "2018-08",
+   "status": "INCOMPLETE",
+   "reason": "5 expected-open minutes missing in 5 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 5})"
+  },
+  {
+   "month": "2018-09",
+   "status": "INCOMPLETE",
+   "reason": "4 expected-open minutes missing in 4 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 4})"
+  },
+  {
+   "month": "2018-10",
+   "status": "INCOMPLETE",
+   "reason": "4 expected-open minutes missing in 4 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 4})"
+  },
+  {
+   "month": "2018-11",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 1})"
+  },
+  {
+   "month": "2019-03",
+   "status": "QUARANTINED",
+   "reason": "original month is incomplete (63 expected-open minutes in 4 runs: {'ACTIVE_SESSION_MISSING': 60, 'EXPECTED_OPEN_MISSING_AT_SESSION_END': 3}) and a second quarantine/corrected copy adds undocumented rows (version conflict)"
+  },
+  {
+   "month": "2019-04",
+   "status": "INCOMPLETE",
+   "reason": "5 expected-open minutes missing in 5 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 4, 'ACTIVE_SESSION_MISSING': 1})"
+  },
+  {
+   "month": "2019-05",
+   "status": "INCOMPLETE",
+   "reason": "5 expected-open minutes missing in 5 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 5})"
+  },
+  {
+   "month": "2019-06",
+   "status": "INCOMPLETE",
+   "reason": "3 expected-open minutes missing in 3 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 3})"
+  },
+  {
+   "month": "2019-07",
+   "status": "INCOMPLETE",
+   "reason": "4 expected-open minutes missing in 4 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 4})"
+  },
+  {
+   "month": "2019-08",
+   "status": "INCOMPLETE",
+   "reason": "4 expected-open minutes missing in 3 run(s) ({'EXPECTED_OPEN_MISSING_AT_SESSION_END': 2, 'ACTIVE_SESSION_MISSING': 2})"
+  },
+  {
+   "month": "2020-02",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 1})"
+  },
+  {
+   "month": "2023-08",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 1})"
+  },
+  {
+   "month": "2024-03",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 1})"
+  },
+  {
+   "month": "2024-10",
+   "status": "INCOMPLETE",
+   "reason": "54 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 54})"
+  },
+  {
+   "month": "2024-12",
+   "status": "INCOMPLETE",
+   "reason": "1 expected-open minutes missing in 1 run(s) ({'ACTIVE_SESSION_MISSING': 1})"
+  },
+  {
+   "month": "2026-12",
+   "status": "INCOMPLETE",
+   "reason": "partial month in progress: data ends 2026-12-10T19:45:00Z (12581 BID / 12586 ASK rows); 5 ASK-only timestamps; not a complete month"
+  }
+ ],
+ "limitations": [
+  "Clean months are non-contiguous: 45 INCOMPLETE months, 2 QUARANTINED months and 95 NOT_VERIFIED pre-2011 months are excluded.",
+  "Backtest must use the ordered set of clean months and must not treat gaps across excluded months as continuous price action.",
+  "2015-07 is PASS_WITH_FLAGS: price-only use is allowed; volume-dependent analysis is not reliable for that month.",
+  "135 PASS_WITH_FLAGS months contain flat OHLC rows with positive quote-volume; volume field is quote-side, not executed trade volume.",
+  "2026-12 is partial and excluded. Global protocol file docs/ASSISTANT_GLOBAL_WORK_PROTOCOL_FA.md was not available locally."
+ ],
+ "meta": {
+  "branch": "infra/multi-market-cloud-runner-2026-12-15",
+  "head": "2ca7e68296bbdbe80066ffdee0a8daa8cc464c13",
+  "source_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/XAUUSD_FINAL_DATA/01_ORIGINAL_ARCHIVE",
+  "evidence_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/reports/audits/xauusd_research_clean_2026-12-17/source_audit",
+  "quarantine_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/XAUUSD_FINAL_DATA/03_UNRESOLVED_QUARANTINE",
+  "dataset_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/XAUUSD_RESEARCH_CLEAN"
+ }
+}

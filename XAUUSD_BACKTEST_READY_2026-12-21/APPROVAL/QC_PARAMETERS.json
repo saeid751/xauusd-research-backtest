@@ -1,0 +1,80 @@
+{
+  "dataset": "XAUUSD_RESEARCH_CLEAN_V2",
+  "version": "v2",
+  "generated_utc": "2026-12-18T00:57:58Z",
+  "instrument": "XAUUSD",
+  "provider": "Dukascopy (historical M1 archive; dukascopy-node@1.52.0)",
+  "time_standard": "UTC",
+  "selection_policy": {
+    "included_statuses": [
+      "PASS"
+    ],
+    "excluded_statuses": [
+      "PASS_WITH_FLAGS",
+      "QUARANTINED",
+      "INCOMPLETE",
+      "NOT_VERIFIED"
+    ],
+    "note": "Only PASS months enter V2. PASS_WITH_FLAGS (2015-07) is excluded by the PASS-only policy. Previous V1 (PASS + PASS_WITH_FLAGS, 142 months) is preserved unchanged at XAUUSD_RESEARCH_CLEAN.",
+    "rule_v2_changes": [
+      "Flat OHLC + positive quote-volume rows are informational, not a warning (documented Dukascopy quote-volume definition); 134 months promoted PASS_WITH_FLAGS->PASS.",
+      "2011-12 documented holiday closure start corrected to 2011-12-25T23:00Z per Dukascopy official notice + XAU session hours; expected-open coverage complete; INCOMPLETE->PASS; 0 data rows added."
+    ]
+  },
+  "classification_counts": {
+    "PASS": 142,
+    "PASS_WITH_FLAGS": 1,
+    "QUARANTINED": 2,
+    "INCOMPLETE": 44,
+    "NOT_VERIFIED": 95
+  },
+  "dataset_status_counts": {
+    "PASS": 142
+  },
+  "total_rows": {
+    "bid": 5192118,
+    "ask": 5192118,
+    "total": 10384236
+  },
+  "columns": [
+    "timestamp_utc",
+    "timestamp_ms",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume"
+  ],
+  "parquet_schema": {
+    "engine": "pyarrow",
+    "compression": "snappy",
+    "layout": "year=YYYY/month=MM/{bid,ask}.parquet"
+  },
+  "rule_v2_changes": [
+    "Flat OHLC + positive quote-volume rows are informational, not a warning (documented Dukascopy quote-volume definition); 134 months promoted PASS_WITH_FLAGS->PASS.",
+    "2011-12 documented holiday closure start corrected to 2011-12-25T23:00Z per Dukascopy official notice + XAU session hours; expected-open coverage complete; INCOMPLETE->PASS; 0 data rows added."
+  ],
+  "source_archive": {
+    "path": "XAUUSD_FINAL_DATA/01_ORIGINAL_ARCHIVE",
+    "frozen_audited_tar_path": "release_assets/xauusd_complete_data/XAUUSD_COMPLETE_DATA.tar.gz",
+    "frozen_audited_tar_sha256": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+    "verified_source_m1_files": 566,
+    "note": "566 full-month M1 CSVs (2003-05..2026-11) match the audited tar manifest hashes; 2026-12 partial excluded."
+  },
+  "previous_dataset": {
+    "path": "XAUUSD_RESEARCH_CLEAN",
+    "preserved_unchanged": true,
+    "included_months_count": 142,
+    "included_statuses": [
+      "PASS",
+      "PASS_WITH_FLAGS"
+    ],
+    "dataset_fingerprint_sha256": "595fde58e70ec9915314d4878a925c7aac1bab20da5ea8eef11997bbd1d833dd"
+  },
+  "dataset_fingerprint_sha256": "6995aaa4a175a8be2c0829f89fd2c1852f4be46295298d6aeaf854c1e0f6544c",
+  "included_months_count": 142,
+  "included_months_first": "2011-05",
+  "included_months_last": "2026-11",
+  "included_months_non_contiguous": true,
+  "excluded_reason_summary": "Excluded months are not in the dataset folder and are not BACKTEST_READY: PASS_WITH_FLAGS=1 (2015-07), QUARANTINED=2 (2012-12, 2019-03), INCOMPLETE=44, NOT_VERIFIED=95. No unapproved month is included."
+}

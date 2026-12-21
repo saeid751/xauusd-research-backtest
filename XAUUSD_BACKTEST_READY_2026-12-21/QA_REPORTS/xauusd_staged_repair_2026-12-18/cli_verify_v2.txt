@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "generated_utc": "2026-12-18T01:00:09Z",
+ "dataset_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/XAUUSD_RESEARCH_CLEAN_V2",
+ "checked_months": 142,
+ "included_months_expected": 142,
+ "checked_rows_bid": 5192118,
+ "checked_rows_ask": 5192118,
+ "checked_parquet_files": 284,
+ "sha256sums_all_match": true,
+ "sha256sums_entries": 286,
+ "dataset_fingerprint_sha256": "6995aaa4a175a8be2c0829f89fd2c1852f4be46295298d6aeaf854c1e0f6544c",
+ "errors": []
+}

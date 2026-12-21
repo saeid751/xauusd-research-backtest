@@ -1,0 +1,133 @@
+{
+ "generated_utc": "2026-12-18T00:57:42Z",
+ "months": [
+  {
+   "month": "2012-12",
+   "original_rows_bid": 35216,
+   "quarantine_rows_bid": 35269,
+   "original_rows_ask": 35216,
+   "quarantine_rows_ask": 35269,
+   "added_rows_bid": 53,
+   "added_rows_ask": 53,
+   "removed_rows_bid": 0,
+   "added_first_utc": "2012-12-25T23:06:00Z",
+   "added_last_utc": "2012-12-25T23:59:00Z",
+   "added_sequence_gaps_utc": [
+    "2012-12-25T23:43:00Z..2012-12-25T23:45:00Z"
+   ],
+   "common_rows_bid": 35216,
+   "common_rows_identical_full_row": 27971,
+   "original_missing_expected_open_minutes": 60,
+   "original_missing_runs": [
+    {
+     "month": "2012-12",
+     "start_utc": "2012-12-25T23:00:00Z",
+     "end_exclusive_utc": "2012-12-26T00:00:00Z",
+     "missing_minutes": 60,
+     "phase": "post_launch",
+     "cause": "DOCUMENTED_CLOSURE_BOUNDARY_MISSING",
+     "adjacent_closure": {
+      "kind": "official_holiday_window",
+      "start_utc": "2012-12-24T18:30:00Z",
+      "end_utc": "2012-12-25T23:00:00Z"
+     },
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "still_missing_if_quarantine_used": 7,
+   "still_missing_sample_utc": [
+    "2012-12-25T23:00:00Z",
+    "2012-12-25T23:01:00Z",
+    "2012-12-25T23:02:00Z",
+    "2012-12-25T23:03:00Z",
+    "2012-12-25T23:04:00Z",
+    "2012-12-25T23:05:00Z",
+    "2012-12-25T23:44:00Z"
+   ],
+   "quarantine_bid_structural_errors": 0,
+   "quarantine_ask_structural_errors": 0,
+   "documented_correction_basis": false,
+   "evidence_note": "XAUUSD_FINAL_DATA/04_AUDIT_AND_MANIFEST/README_FINAL_MERGE_STATUS.md marks the corrected layer BLOCKED: added rows have no documented correction basis or source provenance in the workspace.",
+   "decision": "KEEP_QUARANTINED; do not merge undocumented rows; 0 rows added"
+  },
+  {
+   "month": "2019-03",
+   "original_rows_bid": 36597,
+   "quarantine_rows_bid": 36657,
+   "original_rows_ask": 36597,
+   "quarantine_rows_ask": 36657,
+   "added_rows_bid": 60,
+   "added_rows_ask": 60,
+   "removed_rows_bid": 0,
+   "added_first_utc": "2019-03-10T23:00:00Z",
+   "added_last_utc": "2019-03-10T23:59:00Z",
+   "added_sequence_gaps_utc": [],
+   "common_rows_bid": 36597,
+   "common_rows_identical_full_row": 28697,
+   "original_missing_expected_open_minutes": 63,
+   "original_missing_runs": [
+    {
+     "month": "2019-03",
+     "start_utc": "2019-03-10T23:00:00Z",
+     "end_exclusive_utc": "2019-03-11T00:00:00Z",
+     "missing_minutes": 60,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-03",
+     "start_utc": "2019-03-15T20:59:00Z",
+     "end_exclusive_utc": "2019-03-15T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-03",
+     "start_utc": "2019-03-22T20:59:00Z",
+     "end_exclusive_utc": "2019-03-22T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-03",
+     "start_utc": "2019-03-29T20:59:00Z",
+     "end_exclusive_utc": "2019-03-29T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "still_missing_if_quarantine_used": 3,
+   "still_missing_sample_utc": [
+    "2019-03-15T20:59:00Z",
+    "2019-03-22T20:59:00Z",
+    "2019-03-29T20:59:00Z"
+   ],
+   "quarantine_bid_structural_errors": 0,
+   "quarantine_ask_structural_errors": 0,
+   "documented_correction_basis": false,
+   "evidence_note": "XAUUSD_FINAL_DATA/04_AUDIT_AND_MANIFEST/README_FINAL_MERGE_STATUS.md marks the corrected layer BLOCKED: added rows have no documented correction basis or source provenance in the workspace.",
+   "decision": "KEEP_QUARANTINED; do not merge undocumented rows; 0 rows added"
+  }
+ ]
+}

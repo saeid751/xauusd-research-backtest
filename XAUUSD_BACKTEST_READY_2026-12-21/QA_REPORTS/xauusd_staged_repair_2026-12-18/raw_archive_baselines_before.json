@@ -1,0 +1,10 @@
+{
+ "release_assets/xauusd_complete_data/XAUUSD_COMPLETE_DATA.tar.gz": {
+  "sha256": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+  "bytes": 258702543
+ },
+ "release_assets/xauusd_all/xauusd_all_part_001.zip": {
+  "sha256": "4e8aaf08f2612e9e88ac50af165ba4f9fd3c798e667454b75377d48814ddecba",
+  "bytes": 1254697140
+ }
+}

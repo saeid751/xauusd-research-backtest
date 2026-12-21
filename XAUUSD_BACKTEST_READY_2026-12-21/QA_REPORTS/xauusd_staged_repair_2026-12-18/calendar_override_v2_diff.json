@@ -1,0 +1,36 @@
+{
+ "generated_utc": "2026-12-18T00:57:27Z",
+ "calendar_dir": "/workspace/chats/3b58d5f04d7d532507bcbb08/reports/audits/xauusd_staged_repair_2026-12-18/calendar_evidence_v2",
+ "changes": [
+  {
+   "file": "xauusd_documented_overrides_2026-12-16.json",
+   "id": "dukascopy-xauusd-christmas-2011",
+   "before": {
+    "id": "dukascopy-xauusd-christmas-2011",
+    "type": "close",
+    "start_utc": "2011-12-26T00:00:00Z",
+    "end_utc": "2011-12-26T22:00:00Z",
+    "reason": "Dated 2011 Dukascopy notice identifies Monday 26 December as a Gold/Silver holiday. Archive subset confirms the entire 00:00-21:59 UTC interval consists of flat zero-volume M1 rows; the first active quotes appear at the 22:00 boundary, which remains outside this closure window.",
+    "source": "https://www.dukascopy.com/swiss/english/about/ournews/-dbl199170"
+   },
+   "after": {
+    "id": "dukascopy-xauusd-christmas-2011",
+    "type": "close",
+    "start_utc": "2011-12-25T23:00:00Z",
+    "end_utc": "2011-12-26T22:00:00Z",
+    "reason": "V2 correction: dated 2011 Dukascopy notice states Gold and Silver (XAU/USD and XAG/USD) remain closed all day on Monday 26 December 2011. Dukascopy XAU/USD session hours (18:00-17:00 America/New_York; winter 23:00-22:00 UTC, daily break 22:00-23:00 UTC) mean the Monday trading session starts Sunday 25 December 23:00 UTC. The archived date also has no rows Sunday 23:00-23:59, flat zero-volume filler Monday 00:00-21:59, and active quotes resume at the 22:00 UTC closure boundary. Therefore the closed window is 2011-12-25T23:00Z..2011-12-26T22:00Z. No raw row changed.",
+    "source": "https://www.dukascopy.com/swiss/english/about/ournews/-dbl199170",
+    "v2_correction": {
+     "previous_start_utc": "2011-12-26T00:00:00Z",
+     "new_start_utc": "2011-12-25T23:00:00Z",
+     "end_utc": "2011-12-26T22:00:00Z",
+     "basis_notice": "dukascopy-opening-hours-christmas-new-year-2011-12-14",
+     "basis_hours": "dukascopy-jforex-trading-sessions + dukascopy-general-trading-hours"
+    }
+   },
+   "source_file_sha256": "4f9f659c5956408e666b528895b942cad4bf1838879a65b026504ae47354f9d3",
+   "corrected_file_sha256": "660133c8ba55a2dd96cc14524c8b842971adb6bbeb6f588c04c541ad6cd708ec"
+  }
+ ],
+ "note": "Only the documented 2011-12 holiday closure start was corrected; no other calendar entry changed."
+}

@@ -1,0 +1,502 @@
+{
+ "generated_utc": "2026-12-18T00:57:38Z",
+ "target_minute_utc": "2011-04-21T23:59:00Z",
+ "target_minute_ms": 1303430340000,
+ "candidates": [
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.41",
+    "1502.419",
+    "1502.048",
+    "1502.12",
+    "0.02264"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "0"
+   ],
+   "sha256": "e783fa1b7516c4c1ec6e5de136ceec727612dd9a31e04b1f3256ed728c6205d0",
+   "bytes": 1976958,
+   "location": "source_archive",
+   "side": "BID",
+   "path": "XAUUSD_FINAL_DATA/01_ORIGINAL_ARCHIVE/XAUUSD_2011-04_M1_BID.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.41",
+    "1502.419",
+    "1502.048",
+    "1502.12",
+    "0.02264"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "0"
+   ],
+   "sha256": "e783fa1b7516c4c1ec6e5de136ceec727612dd9a31e04b1f3256ed728c6205d0",
+   "bytes": 1976958,
+   "location": "quarantine",
+   "side": "BID",
+   "path": "XAUUSD_FINAL_DATA/03_UNRESOLVED_QUARANTINE/XAUUSD_2011-04_M1_BID.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.41",
+    "1502.419",
+    "1502.048",
+    "1502.12",
+    "0.02264"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "0"
+   ],
+   "sha256": "e783fa1b7516c4c1ec6e5de136ceec727612dd9a31e04b1f3256ed728c6205d0",
+   "bytes": 1976958,
+   "location": "worktree_copy_1",
+   "side": "BID",
+   "path": ".worktrees/fix-xauusd-gap/data/output/xauusd_all/XAUUSD_2011-04_M1_BID.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.41",
+    "1502.419",
+    "1502.048",
+    "1502.12",
+    "0.02264"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "0"
+   ],
+   "sha256": "e783fa1b7516c4c1ec6e5de136ceec727612dd9a31e04b1f3256ed728c6205d0",
+   "bytes": 1976958,
+   "location": "worktree_copy_2",
+   "side": "BID",
+   "path": ".worktrees/xauusd-complete-archive-audit-2026-12-17/data/output/xauusd_all/XAUUSD_2011-04_M1_BID.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.41",
+    "1502.419",
+    "1502.048",
+    "1502.12",
+    "0.02264"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "0"
+   ],
+   "sha256": "e783fa1b7516c4c1ec6e5de136ceec727612dd9a31e04b1f3256ed728c6205d0",
+   "bytes": 1976958,
+   "location": "worktree_copy_3",
+   "side": "BID",
+   "path": ".worktrees/xauusd-complete-data-2026-12-17/data/output/xauusd_all/XAUUSD_2011-04_M1_BID.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.41",
+    "1502.419",
+    "1502.048",
+    "1502.12",
+    "0.02264"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "0"
+   ],
+   "sha256": "e783fa1b7516c4c1ec6e5de136ceec727612dd9a31e04b1f3256ed728c6205d0",
+   "bytes": 1976958,
+   "location": "release_zip",
+   "side": "BID",
+   "path": "xauusd_all_part_001.zip:xauusd_all/XAUUSD_2011-04_M1_BID.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.41",
+    "1502.419",
+    "1502.048",
+    "1502.12",
+    "0.02264"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "1501.996",
+    "0"
+   ],
+   "sha256": "e783fa1b7516c4c1ec6e5de136ceec727612dd9a31e04b1f3256ed728c6205d0",
+   "bytes": 1976958,
+   "location": "frozen_complete_tar",
+   "side": "BID",
+   "path": "XAUUSD_COMPLETE_DATA.tar.gz:XAUUSD_COMPLETE_DATA/bid/XAUUSD_2011-04_M1_BID.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.914",
+    "1502.914",
+    "1502.604",
+    "1502.68",
+    "0.016048"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "0"
+   ],
+   "sha256": "cf6ed53ac000884f6375369447560875056d7a555716ec284166c3694653911e",
+   "bytes": 1977678,
+   "location": "source_archive",
+   "side": "ASK",
+   "path": "XAUUSD_FINAL_DATA/01_ORIGINAL_ARCHIVE/XAUUSD_2011-04_M1_ASK.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.914",
+    "1502.914",
+    "1502.604",
+    "1502.68",
+    "0.016048"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "0"
+   ],
+   "sha256": "cf6ed53ac000884f6375369447560875056d7a555716ec284166c3694653911e",
+   "bytes": 1977678,
+   "location": "quarantine",
+   "side": "ASK",
+   "path": "XAUUSD_FINAL_DATA/03_UNRESOLVED_QUARANTINE/XAUUSD_2011-04_M1_ASK.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.914",
+    "1502.914",
+    "1502.604",
+    "1502.68",
+    "0.016048"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "0"
+   ],
+   "sha256": "cf6ed53ac000884f6375369447560875056d7a555716ec284166c3694653911e",
+   "bytes": 1977678,
+   "location": "worktree_copy_1",
+   "side": "ASK",
+   "path": ".worktrees/fix-xauusd-gap/data/output/xauusd_all/XAUUSD_2011-04_M1_ASK.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.914",
+    "1502.914",
+    "1502.604",
+    "1502.68",
+    "0.016048"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "0"
+   ],
+   "sha256": "cf6ed53ac000884f6375369447560875056d7a555716ec284166c3694653911e",
+   "bytes": 1977678,
+   "location": "worktree_copy_2",
+   "side": "ASK",
+   "path": ".worktrees/xauusd-complete-archive-audit-2026-12-17/data/output/xauusd_all/XAUUSD_2011-04_M1_ASK.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.914",
+    "1502.914",
+    "1502.604",
+    "1502.68",
+    "0.016048"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "0"
+   ],
+   "sha256": "cf6ed53ac000884f6375369447560875056d7a555716ec284166c3694653911e",
+   "bytes": 1977678,
+   "location": "worktree_copy_3",
+   "side": "ASK",
+   "path": ".worktrees/xauusd-complete-data-2026-12-17/data/output/xauusd_all/XAUUSD_2011-04_M1_ASK.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.914",
+    "1502.914",
+    "1502.604",
+    "1502.68",
+    "0.016048"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "0"
+   ],
+   "sha256": "cf6ed53ac000884f6375369447560875056d7a555716ec284166c3694653911e",
+   "bytes": 1977678,
+   "location": "release_zip",
+   "side": "ASK",
+   "path": "xauusd_all_part_001.zip:xauusd_all/XAUUSD_2011-04_M1_ASK.csv"
+  },
+  {
+   "rows": 35099,
+   "has_target_timestamp": false,
+   "target_row": null,
+   "prev_row": [
+    "1303430280000",
+    "1502.914",
+    "1502.914",
+    "1502.604",
+    "1502.68",
+    "0.016048"
+   ],
+   "next_row": [
+    "1303430400000",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "1502.772",
+    "0"
+   ],
+   "sha256": "cf6ed53ac000884f6375369447560875056d7a555716ec284166c3694653911e",
+   "bytes": 1977678,
+   "location": "frozen_complete_tar",
+   "side": "ASK",
+   "path": "XAUUSD_COMPLETE_DATA.tar.gz:XAUUSD_COMPLETE_DATA/ask/XAUUSD_2011-04_M1_ASK.csv"
+  }
+ ],
+ "derived_parquet_checked": [
+  {
+   "file": "XAUUSD_2011-04_M5_BID.parquet",
+   "rows": 5496,
+   "derived_timeframe": "M5",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_M5_ASK.parquet",
+   "rows": 5496,
+   "derived_timeframe": "M5",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_M15_BID.parquet",
+   "rows": 1832,
+   "derived_timeframe": "M15",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_M15_ASK.parquet",
+   "rows": 1832,
+   "derived_timeframe": "M15",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_H1_BID.parquet",
+   "rows": 458,
+   "derived_timeframe": "H1",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_H1_ASK.parquet",
+   "rows": 458,
+   "derived_timeframe": "H1",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_H4_BID.parquet",
+   "rows": 124,
+   "derived_timeframe": "H4",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_H4_ASK.parquet",
+   "rows": 124,
+   "derived_timeframe": "H4",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_D1_BID.parquet",
+   "rows": 24,
+   "derived_timeframe": "D1",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_D1_ASK.parquet",
+   "rows": 24,
+   "derived_timeframe": "D1",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_W1_BID.parquet",
+   "rows": 4,
+   "derived_timeframe": "W1",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_W1_ASK.parquet",
+   "rows": 4,
+   "derived_timeframe": "W1",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_MN1_BID.parquet",
+   "rows": 1,
+   "derived_timeframe": "MN1",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  },
+  {
+   "file": "XAUUSD_2011-04_MN1_ASK.parquet",
+   "rows": 1,
+   "derived_timeframe": "MN1",
+   "independent_m1_source": false,
+   "exact_target_timestamp_in_index": false,
+   "note": "derived aggregate; cannot recover exact missing M1 OHLC/volume"
+  }
+ ],
+ "monthly_tar_2011_04_present": [],
+ "qa_kaggle_subset_present": false,
+ "data_processed_scope": "data/processed M1 parquet is only 2025-12-17 sample, not 2011-04",
+ "any_copy_has_target_bid": false,
+ "any_copy_has_target_ask": false,
+ "distinct_sha256_per_side": {
+  "BID": [
+   "e783fa1b7516c4c1ec6e5de136ceec727612dd9a31e04b1f3256ed728c6205d0"
+  ],
+  "ASK": [
+   "cf6ed53ac000884f6375369447560875056d7a555716ec284166c3694653911e"
+  ]
+ },
+ "conclusion": "No existing copy in the workspace contains 2011-04-21T23:59:00Z for BID or ASK; all M1 copies are byte-identical to the source archive; derived timeframe parquet files are not an independent M1 source. Therefore 2011-04 stays INCOMPLETE; 0 rows added.",
+ "action": "NO_RECOVERY_SOURCE; keep INCOMPLETE; 0 rows added",
+ "status_before": "INCOMPLETE",
+ "status_after": "INCOMPLETE"
+}

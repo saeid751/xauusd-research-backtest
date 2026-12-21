@@ -1,0 +1,50 @@
+{
+ "generated_utc": "2026-12-18T01:00:09Z",
+ "direct_unittest": {
+  "command": "python3 -m unittest tests.test_xauusd_staged_repair tests.test_xauusd_research_clean -v",
+  "ran": 13,
+  "status": "OK",
+  "new_tests": 9,
+  "existing_v1_tests": 4
+ },
+ "related_regression": {
+  "command": "python3 -m unittest tests.test_audit_xauusd_flat_archive tests.test_strict_archive_audit tests.test_archive_coverage_gate tests.test_xauusd_quarantine tests.test_xauusd_m1_calendar_evidence -v",
+  "ran": 17,
+  "status": "OK",
+  "log": "test_regression_related.txt"
+ },
+ "cli_verify_v2": {
+  "command": "python3 scripts/xauusd_staged_repair.py verify --dataset-dir XAUUSD_RESEARCH_CLEAN_V2 --report-dir reports/audits/xauusd_staged_repair_2026-12-18",
+  "exit_code": 0,
+  "ok": true,
+  "checked_months": 142,
+  "checked_parquet_files": 284,
+  "checked_rows_bid": 5192118,
+  "checked_rows_ask": 5192118,
+  "sha256sums_entries": 286,
+  "errors": [],
+  "log": "cli_verify_v2.txt"
+ },
+ "sha256sums_system_checks": {
+  "v2": {"ok": 286, "failed": 0, "exit_code": 0},
+  "v1": {"ok": 286, "failed": 0, "exit_code": 0}
+ },
+ "discover_full": {
+  "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+  "ran": 246,
+  "status": "FAILED",
+  "failures": 7,
+  "errors": 3,
+  "preexisting": true,
+  "preexisting_evidence": "same 10 test names in /tmp/xauusd_research_clean_unittest_discover.log (237 tests baseline); causes: missing data/xauusd/2025/01/STATUS.json (1 error), missing reports/execution/xauusd_ten_year_plan.json (2 errors + 1 failure), and market_sessions calendar data missing/unloaded (6 failures)",
+  "new_test_failures": 0,
+  "log": "test_discover_full.txt"
+ },
+ "raw_sha256_proof": {
+  "raw_data_untouched": true,
+  "v1_dataset_preserved_unchanged": true,
+  "m1_files_checked": 570,
+  "quarantine_files_checked": 568,
+  "monthly_tars_checked": 121
+ }
+}

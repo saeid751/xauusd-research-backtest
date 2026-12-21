@@ -1,0 +1,640 @@
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/download_xauusd.py:466: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/download_xauusd.py:466: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+........../workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_audit_xauusd_flat_archive.py:53: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  shifted.index = shifted.index + pd.Timedelta(minutes=1)
+.................../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/backtest_xauusd_range.py:122: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  end = (frame.index.max() + pd.Timedelta(minutes=1)).ceil("min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+......./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/backtest_xauusd_range.py:219: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  last = (end - pd.Timedelta(nanoseconds=1)).normalize().replace(day=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/backtest_xauusd_range.py:219: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  last = (end - pd.Timedelta(nanoseconds=1)).normalize().replace(day=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/backtest_xauusd_range.py:219: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  last = (end - pd.Timedelta(nanoseconds=1)).normalize().replace(day=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/backtest_xauusd_range.py:219: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  last = (end - pd.Timedelta(nanoseconds=1)).normalize().replace(day=1)
+.................................../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/backtest_xauusd_range.py:122: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  end = (frame.index.max() + pd.Timedelta(minutes=1)).ceil("min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_csv_timestamp_range.py:17: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "timestamp": int((first + pd.Timedelta(minutes=offset)).timestamp() * 1000),
+./workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_csv_timestamp_range.py:17: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "timestamp": int((first + pd.Timedelta(minutes=offset)).timestamp() * 1000),
+................./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/diagnose_xauusd_session_rows.py:43: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  if stamp - previous != pd.Timedelta(minutes=1):
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/diagnose_xauusd_session_rows.py:45: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "minutes": int((previous-run_start)/pd.Timedelta(minutes=1))+1})
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/diagnose_xauusd_session_rows.py:49: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "minutes": int((previous-run_start)/pd.Timedelta(minutes=1))+1})
+....../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+.../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/download_xauusd.py:466: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+2026-12-18 00:59:09,329 ERROR No usable raw ask data found
+2026-12-18 00:59:09,330 INFO Manifest: /tmp/tmptwk7iua_/reports/data_quality/xauusd_data_manifest.json
+2026-12-18 00:59:09,330 INFO status=COMPLETE_WITH_NO_DATA_WINDOWS failed=0 missing=0 no_data=1
+2026-12-18 00:59:09,330 ERROR Strict validation failed: failures=0 missing=0 no_data=1 quality=0
+.......usage: freebuff_xauusd_yearly.py [-h] --start START --end END
+                                 [--sides {bid,ask} [{bid,ask} ...]]
+                                 [--retries RETRIES]
+                                 [--retry-delay RETRY_DELAY] [--plan-only]
+                                 [--confirm-download]
+freebuff_xauusd_yearly.py: error: No download started. Re-run with --confirm-download only after reviewing the plan.
+..usage: freebuff_xauusd_yearly.py [-h] --start START --end END
+                                 [--sides {bid,ask} [{bid,ask} ...]]
+                                 [--retries RETRIES]
+                                 [--retry-delay RETRY_DELAY] [--plan-only]
+                                 [--confirm-download]
+freebuff_xauusd_yearly.py: error: XAUUSD M1 history begins on 2003-05-05; earlier data is only available for D1/MN1, not this M1 pipeline.
+.....E........Instrument: XAUUSD | range: [2025-01-01, 2026-01-01) UTC | sides: bid,ask
+Months: 12
+  2025-01-01 -> 2025-02-01 (end exclusive)
+  2025-02-01 -> 2025-03-01 (end exclusive)
+  2025-03-01 -> 2025-04-01 (end exclusive)
+  2025-04-01 -> 2025-05-01 (end exclusive)
+  2025-05-01 -> 2025-06-01 (end exclusive)
+  2025-06-01 -> 2025-07-01 (end exclusive)
+  2025-07-01 -> 2025-08-01 (end exclusive)
+  2025-08-01 -> 2025-09-01 (end exclusive)
+  2025-09-01 -> 2025-10-01 (end exclusive)
+  2025-10-01 -> 2025-11-01 (end exclusive)
+  2025-11-01 -> 2025-12-01 (end exclusive)
+  2025-12-01 -> 2026-01-01 (end exclusive)
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:275: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ts.to_pydatetime(), (ts + pd.Timedelta(minutes=1)).to_pydatetime(),
+F../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+FFF/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:186: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = minute_start + pd.Timedelta(minutes=1)
+F/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+F/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+.../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:186: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = minute_start + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:275: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ts.to_pydatetime(), (ts + pd.Timedelta(minutes=1)).to_pydatetime(),
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:186: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = minute_start + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:275: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ts.to_pydatetime(), (ts + pd.Timedelta(minutes=1)).to_pydatetime(),
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:186: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = minute_start + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:275: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ts.to_pydatetime(), (ts + pd.Timedelta(minutes=1)).to_pydatetime(),
+...../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:486: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M1": pd.Timedelta(minutes=1),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:487: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M5": pd.Timedelta(minutes=5),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:488: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M15": pd.Timedelta(minutes=15),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:489: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M30": pd.Timedelta(minutes=30),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:490: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "H1": pd.Timedelta(hours=1),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:491: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "H4": pd.Timedelta(hours=4),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:492: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "D1": pd.Timedelta(days=1),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:481: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  return nxt - pd.Timedelta(microseconds=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:527: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  if not (pd.Timedelta(0) <= gap <= pd.Timedelta(microseconds=999)):
+../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:486: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M1": pd.Timedelta(minutes=1),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:487: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M5": pd.Timedelta(minutes=5),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:488: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M15": pd.Timedelta(minutes=15),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:489: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M30": pd.Timedelta(minutes=30),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:490: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "H1": pd.Timedelta(hours=1),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:491: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "H4": pd.Timedelta(hours=4),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:492: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "D1": pd.Timedelta(days=1),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:481: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  return nxt - pd.Timedelta(microseconds=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:527: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  if not (pd.Timedelta(0) <= gap <= pd.Timedelta(microseconds=999)):
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:486: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M1": pd.Timedelta(minutes=1),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:487: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M5": pd.Timedelta(minutes=5),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:488: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M15": pd.Timedelta(minutes=15),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:489: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "M30": pd.Timedelta(minutes=30),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:490: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "H1": pd.Timedelta(hours=1),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:491: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "H4": pd.Timedelta(hours=4),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:492: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "D1": pd.Timedelta(days=1),
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:481: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  return nxt - pd.Timedelta(microseconds=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:527: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  if not (pd.Timedelta(0) <= gap <= pd.Timedelta(microseconds=999)):
+............../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:466: UserWarning: Converting to Period representation will drop timezone information.
+  return t.to_period("M").start_time.tz_localize("UTC")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:481: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  return nxt - pd.Timedelta(microseconds=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_multi_market_infra.py:143: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  pd.Timestamp("2026-12-01", tz="UTC") - pd.Timedelta(microseconds=1),
+.../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:463: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = t - pd.Timedelta(days=t.dayofweek)
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:476: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  nxt = start + pd.Timedelta(days=7)
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/multi_market_infra.py:481: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  return nxt - pd.Timedelta(microseconds=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_multi_market_infra.py:134: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  pd.Timestamp("2026-11-02 00:00", tz="UTC") - pd.Timedelta(microseconds=1),
+..../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+./workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+.../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/download_xauusd.py:466: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/download_xauusd.py:466: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+....../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+../workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+.EFE......../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/download_xauusd.py:466: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  calendar_end = data.index.max().ceil("D") + pd.Timedelta(days=8)
+/workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:334: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta(minutes=1)
+................/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:912: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  window_end = index[-1] + pd.Timedelta("1min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:913: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta("1min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:912: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  window_end = index[-1] + pd.Timedelta("1min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:913: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta("1min")
+../workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:912: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  window_end = index[-1] + pd.Timedelta("1min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:913: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta("1min")
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:912: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  window_end = index[-1] + pd.Timedelta("1min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:913: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta("1min")
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:912: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  window_end = index[-1] + pd.Timedelta("1min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:913: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta("1min")
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:912: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  window_end = index[-1] + pd.Timedelta("1min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:913: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta("1min")
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:912: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  window_end = index[-1] + pd.Timedelta("1min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:913: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta("1min")
+./workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:912: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  window_end = index[-1] + pd.Timedelta("1min")
+/workspace/chats/3b58d5f04d7d532507bcbb08/scripts/audit_xauusd_complete_archive.py:913: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  minute_end = index + pd.Timedelta("1min")
+.....
+======================================================================
+ERROR: test_january_2025_git_samples_remain_explicitly_invalid (test_january_2025_status.January2025StatusTests.test_january_2025_git_samples_remain_explicitly_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_january_2025_status.py", line 9, in test_january_2025_git_samples_remain_explicitly_invalid
+    status = json.loads(path.read_text(encoding="utf-8"))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/chats/3b58d5f04d7d532507bcbb08/data/xauusd/2025/01/STATUS.json'
+
+======================================================================
+ERROR: test_each_month_has_required_fields (test_ten_year_plan_report.TenYearPlanReportTests.test_each_month_has_required_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_ten_year_plan_report.py", line 24, in test_each_month_has_required_fields
+    data = json.loads(PLAN.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/chats/3b58d5f04d7d532507bcbb08/reports/execution/xauusd_ten_year_plan.json'
+
+======================================================================
+ERROR: test_unique_months (test_ten_year_plan_report.TenYearPlanReportTests.test_unique_months)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_ten_year_plan_report.py", line 17, in test_unique_months
+    data = json.loads(PLAN.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/chats/3b58d5f04d7d532507bcbb08/reports/execution/xauusd_ten_year_plan.json'
+
+======================================================================
+FAIL: test_documented_holiday_closure_minutes_are_classified (test_market_sessions.GoldSessionCalendarTests.test_documented_holiday_closure_minutes_are_classified)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_market_sessions.py", line 110, in test_documented_holiday_closure_minutes_are_classified
+    self.assertTrue(is_documented_closed_minute(pd.Timestamp("2019-11-29T18:45:00Z")))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_official_2017_thanksgiving_early_close_is_excluded (test_market_sessions.GoldSessionCalendarTests.test_official_2017_thanksgiving_early_close_is_excluded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_market_sessions.py", line 94, in test_official_2017_thanksgiving_early_close_is_excluded
+    self.assertEqual(int(expected.sum()), 0)
+AssertionError: 195 != 0
+
+======================================================================
+FAIL: test_official_provider_calendar_is_loaded_for_2018_through_2026 (test_market_sessions.GoldSessionCalendarTests.test_official_provider_calendar_is_loaded_for_2018_through_2026)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_market_sessions.py", line 68, in test_official_provider_calendar_is_loaded_for_2018_through_2026
+    self.assertEqual(len(DUKASCOPY_XAUUSD_BREAKS_2026), 88)
+AssertionError: 0 != 88
+
+======================================================================
+FAIL: test_only_exact_documented_close_boundary_timestamps_are_flagged (test_market_sessions.GoldSessionCalendarTests.test_only_exact_documented_close_boundary_timestamps_are_flagged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_market_sessions.py", line 100, in test_only_exact_documented_close_boundary_timestamps_are_flagged
+    self.assertTrue(is_provider_break_start_timestamp(pd.Timestamp("2017-11-24T18:45:00Z")))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_provider_break_boundary_minute_with_second_59_is_recognized (test_market_sessions.GoldSessionCalendarTests.test_provider_break_boundary_minute_with_second_59_is_recognized)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_market_sessions.py", line 103, in test_provider_break_boundary_minute_with_second_59_is_recognized
+    self.assertTrue(is_provider_break_boundary_minute(pd.Timestamp("2026-11-26T19:29:00Z")))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_provider_calendar_uses_exact_2025_mlk_break (test_market_sessions.GoldSessionCalendarTests.test_provider_calendar_uses_exact_2025_mlk_break)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_market_sessions.py", line 163, in test_provider_calendar_uses_exact_2025_mlk_break
+    self.assertEqual(int(expected.sum()), 1229)
+AssertionError: 1140 != 1229
+
+======================================================================
+FAIL: test_file_exists_and_120_months (test_ten_year_plan_report.TenYearPlanReportTests.test_file_exists_and_120_months)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_ten_year_plan_report.py", line 11, in test_file_exists_and_120_months
+    self.assertTrue(PLAN.exists(), "plan report missing")
+AssertionError: False is not true : plan report missing
+
+----------------------------------------------------------------------
+Ran 246 tests in 43.933s
+
+FAILED (failures=7, errors=3)
+{
+  "schema_version": 1,
+  "instrument": "XAUUSD",
+  "month": "2017-01",
+  "start_utc_inclusive": "2017-01-01",
+  "end_utc_exclusive": "2017-02-01",
+  "status": "QC_FAILED_QUARANTINE",
+  "research_eligible": false,
+  "purpose": "Preserve source bytes for audit; not approved for strategy research or backtesting.",
+  "sides": {
+    "bid": {
+      "archive_name": "raw/bid/xauusd-m1-bid-2017-01-01-2017-02-01.csv",
+      "bytes": 77,
+      "sha256": "5c4e35ddf37b948d1c2227d95098a9c0a5d31f465270fdc47538925d4ae98e62",
+      "rows": 1,
+      "first_timestamp_ms": 1483228800000,
+      "last_timestamp_ms": 1483228800000,
+      "timestamp_sequence_sha256": "e26b893ae26f98e77c0b640481841728b1d7b7090b3f1d6e7ac649c3d8340f3c",
+      "strictly_increasing_unique": true,
+      "bad_ohlc_rows": 0
+    },
+    "ask": {
+      "archive_name": "raw/ask/xauusd-m1-ask-2017-01-01-2017-02-01.csv",
+      "bytes": 77,
+      "sha256": "5c4e35ddf37b948d1c2227d95098a9c0a5d31f465270fdc47538925d4ae98e62",
+      "rows": 1,
+      "first_timestamp_ms": 1483228800000,
+      "last_timestamp_ms": 1483228800000,
+      "timestamp_sequence_sha256": "e26b893ae26f98e77c0b640481841728b1d7b7090b3f1d6e7ac649c3d8340f3c",
+      "strictly_increasing_unique": true,
+      "bad_ohlc_rows": 0
+    }
+  },
+  "bid_ask_timestamps_aligned": true,
+  "diagnostics": {
+    "status": "QC_FAILED"
+  },
+  "certification": "FAILED_OR_NOT_CERTIFIED"
+}
+{
+  "status": "QUARANTINE_ARCHIVE_VERIFIED",
+  "research_eligible": false,
+  "month": "2017-01",
+  "sides": {
+    "bid": {
+      "archive_name": "raw/bid/xauusd-m1-bid-2017-01-01-2017-02-01.csv",
+      "bytes": 77,
+      "sha256": "5c4e35ddf37b948d1c2227d95098a9c0a5d31f465270fdc47538925d4ae98e62",
+      "rows": 1,
+      "first_timestamp_ms": 1483228800000,
+      "last_timestamp_ms": 1483228800000,
+      "timestamp_sequence_sha256": "e26b893ae26f98e77c0b640481841728b1d7b7090b3f1d6e7ac649c3d8340f3c",
+      "strictly_increasing_unique": true,
+      "bad_ohlc_rows": 0
+    },
+    "ask": {
+      "archive_name": "raw/ask/xauusd-m1-ask-2017-01-01-2017-02-01.csv",
+      "bytes": 77,
+      "sha256": "5c4e35ddf37b948d1c2227d95098a9c0a5d31f465270fdc47538925d4ae98e62",
+      "rows": 1,
+      "first_timestamp_ms": 1483228800000,
+      "last_timestamp_ms": 1483228800000,
+      "timestamp_sequence_sha256": "e26b893ae26f98e77c0b640481841728b1d7b7090b3f1d6e7ac649c3d8340f3c",
+      "strictly_increasing_unique": true,
+      "bad_ohlc_rows": 0
+    }
+  }
+}

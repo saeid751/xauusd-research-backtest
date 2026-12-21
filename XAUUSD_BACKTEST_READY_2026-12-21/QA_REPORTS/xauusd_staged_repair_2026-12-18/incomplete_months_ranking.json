@@ -1,0 +1,2618 @@
+{
+ "generated_utc": "2026-12-18T00:57:40Z",
+ "incomplete_count": 44,
+ "ranking_order": "ascending missing expected-open minutes; partial month last; no new data source available in existing versions",
+ "rows": [
+  {
+   "month": "2011-04",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2011-04",
+     "start_utc": "2011-04-21T23:59:00Z",
+     "end_exclusive_utc": "2011-04-22T00:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "launch_transition_active",
+   "cause_text": "ACTIVE_SESSION_MISSING=1",
+   "run_ranges": "2011-04-21T23:59:00Z..2011-04-22T00:00:00Z (1m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 1
+  },
+  {
+   "month": "2011-11",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2011-11",
+     "start_utc": "2011-11-25T21:59:00Z",
+     "end_exclusive_utc": "2011-11-25T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2011-11-25T21:59:00Z..2011-11-25T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 2
+  },
+  {
+   "month": "2013-07",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2013-07",
+     "start_utc": "2013-07-12T20:59:00Z",
+     "end_exclusive_utc": "2013-07-12T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2013-07-12T20:59:00Z..2013-07-12T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 3
+  },
+  {
+   "month": "2015-09",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2015-09",
+     "start_utc": "2015-09-18T20:59:00Z",
+     "end_exclusive_utc": "2015-09-18T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2015-09-18T20:59:00Z..2015-09-18T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 4
+  },
+  {
+   "month": "2015-10",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2015-10",
+     "start_utc": "2015-10-30T20:59:00Z",
+     "end_exclusive_utc": "2015-10-30T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2015-10-30T20:59:00Z..2015-10-30T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 5
+  },
+  {
+   "month": "2016-06",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2016-06",
+     "start_utc": "2016-06-24T20:59:00Z",
+     "end_exclusive_utc": "2016-06-24T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2016-06-24T20:59:00Z..2016-06-24T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 6
+  },
+  {
+   "month": "2017-06",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2017-06",
+     "start_utc": "2017-06-23T20:59:00Z",
+     "end_exclusive_utc": "2017-06-23T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2017-06-23T20:59:00Z..2017-06-23T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 7
+  },
+  {
+   "month": "2017-07",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2017-07",
+     "start_utc": "2017-07-07T20:59:00Z",
+     "end_exclusive_utc": "2017-07-07T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2017-07-07T20:59:00Z..2017-07-07T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 8
+  },
+  {
+   "month": "2017-08",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2017-08",
+     "start_utc": "2017-08-18T20:59:00Z",
+     "end_exclusive_utc": "2017-08-18T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2017-08-18T20:59:00Z..2017-08-18T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 9
+  },
+  {
+   "month": "2018-03",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-03",
+     "start_utc": "2018-03-29T20:59:00Z",
+     "end_exclusive_utc": "2018-03-29T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2018-03-29T20:59:00Z..2018-03-29T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 10
+  },
+  {
+   "month": "2018-11",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-11",
+     "start_utc": "2018-11-02T20:59:00Z",
+     "end_exclusive_utc": "2018-11-02T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=1",
+   "run_ranges": "2018-11-02T20:59:00Z..2018-11-02T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 11
+  },
+  {
+   "month": "2020-02",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2020-02",
+     "start_utc": "2020-02-18T23:59:00Z",
+     "end_exclusive_utc": "2020-02-19T00:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=1",
+   "run_ranges": "2020-02-18T23:59:00Z..2020-02-19T00:00:00Z (1m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 12
+  },
+  {
+   "month": "2023-08",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2023-08",
+     "start_utc": "2023-08-10T23:59:00Z",
+     "end_exclusive_utc": "2023-08-11T00:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=1",
+   "run_ranges": "2023-08-10T23:59:00Z..2023-08-11T00:00:00Z (1m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 13
+  },
+  {
+   "month": "2024-03",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2024-03",
+     "start_utc": "2024-03-11T23:59:00Z",
+     "end_exclusive_utc": "2024-03-12T00:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=1",
+   "run_ranges": "2024-03-11T23:59:00Z..2024-03-12T00:00:00Z (1m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 14
+  },
+  {
+   "month": "2024-12",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 1,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2024-12",
+     "start_utc": "2024-12-11T23:59:00Z",
+     "end_exclusive_utc": "2024-12-12T00:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=1",
+   "run_ranges": "2024-12-11T23:59:00Z..2024-12-12T00:00:00Z (1m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 15
+  },
+  {
+   "month": "2012-04",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 2,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 2
+   },
+   "missing_run_details": [
+    {
+     "month": "2012-04",
+     "start_utc": "2012-04-05T23:58:00Z",
+     "end_exclusive_utc": "2012-04-06T00:00:00Z",
+     "missing_minutes": 2,
+     "phase": "post_launch",
+     "cause": "DOCUMENTED_CLOSURE_BOUNDARY_MISSING",
+     "adjacent_closure": {
+      "kind": "official_holiday_window",
+      "start_utc": "2012-04-06T00:00:00Z",
+      "end_utc": "2012-04-07T00:00:00Z"
+     },
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "closure_boundary",
+   "cause_text": "DOCUMENTED_CLOSURE_BOUNDARY_MISSING=2",
+   "run_ranges": "2012-04-05T23:58:00Z..2012-04-06T00:00:00Z (2m,DOCUMENTED_CLOSURE_BOUNDARY_MISSING)",
+   "is_boundary_only": true,
+   "rank": 16
+  },
+  {
+   "month": "2013-08",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 2,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 2
+   },
+   "missing_run_details": [
+    {
+     "month": "2013-08",
+     "start_utc": "2013-08-09T20:58:00Z",
+     "end_exclusive_utc": "2013-08-09T21:00:00Z",
+     "missing_minutes": 2,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=2",
+   "run_ranges": "2013-08-09T20:58:00Z..2013-08-09T21:00:00Z (2m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 17
+  },
+  {
+   "month": "2013-09",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 2,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 2
+   },
+   "missing_run_details": [
+    {
+     "month": "2013-09",
+     "start_utc": "2013-09-06T20:58:00Z",
+     "end_exclusive_utc": "2013-09-06T21:00:00Z",
+     "missing_minutes": 2,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=2",
+   "run_ranges": "2013-09-06T20:58:00Z..2013-09-06T21:00:00Z (2m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 18
+  },
+  {
+   "month": "2017-04",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 2,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 2
+   },
+   "missing_run_details": [
+    {
+     "month": "2017-04",
+     "start_utc": "2017-04-21T20:58:00Z",
+     "end_exclusive_utc": "2017-04-21T21:00:00Z",
+     "missing_minutes": 2,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=2",
+   "run_ranges": "2017-04-21T20:58:00Z..2017-04-21T21:00:00Z (2m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 19
+  },
+  {
+   "month": "2017-05",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 2,
+   "missing_runs": 2,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 2
+   },
+   "missing_run_details": [
+    {
+     "month": "2017-05",
+     "start_utc": "2017-05-05T20:59:00Z",
+     "end_exclusive_utc": "2017-05-05T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-05",
+     "start_utc": "2017-05-12T20:59:00Z",
+     "end_exclusive_utc": "2017-05-12T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=2",
+   "run_ranges": "2017-05-05T20:59:00Z..2017-05-05T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-05-12T20:59:00Z..2017-05-12T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 20
+  },
+  {
+   "month": "2017-09",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 2,
+   "missing_runs": 2,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 2
+   },
+   "missing_run_details": [
+    {
+     "month": "2017-09",
+     "start_utc": "2017-09-08T20:59:00Z",
+     "end_exclusive_utc": "2017-09-08T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-09",
+     "start_utc": "2017-09-22T20:59:00Z",
+     "end_exclusive_utc": "2017-09-22T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=2",
+   "run_ranges": "2017-09-08T20:59:00Z..2017-09-08T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-09-22T20:59:00Z..2017-09-22T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 21
+  },
+  {
+   "month": "2017-11",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 2,
+   "missing_runs": 2,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 2
+   },
+   "missing_run_details": [
+    {
+     "month": "2017-11",
+     "start_utc": "2017-11-10T21:59:00Z",
+     "end_exclusive_utc": "2017-11-10T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-11",
+     "start_utc": "2017-11-17T21:59:00Z",
+     "end_exclusive_utc": "2017-11-17T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=2",
+   "run_ranges": "2017-11-10T21:59:00Z..2017-11-10T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-11-17T21:59:00Z..2017-11-17T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 22
+  },
+  {
+   "month": "2018-01",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 3,
+   "missing_runs": 3,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 3
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-01",
+     "start_utc": "2018-01-05T21:59:00Z",
+     "end_exclusive_utc": "2018-01-05T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-01",
+     "start_utc": "2018-01-12T21:59:00Z",
+     "end_exclusive_utc": "2018-01-12T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-01",
+     "start_utc": "2018-01-19T21:59:00Z",
+     "end_exclusive_utc": "2018-01-19T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=3",
+   "run_ranges": "2018-01-05T21:59:00Z..2018-01-05T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-01-12T21:59:00Z..2018-01-12T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-01-19T21:59:00Z..2018-01-19T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 23
+  },
+  {
+   "month": "2018-04",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 3,
+   "missing_runs": 3,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 3
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-04",
+     "start_utc": "2018-04-13T20:59:00Z",
+     "end_exclusive_utc": "2018-04-13T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-04",
+     "start_utc": "2018-04-20T20:59:00Z",
+     "end_exclusive_utc": "2018-04-20T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-04",
+     "start_utc": "2018-04-27T20:59:00Z",
+     "end_exclusive_utc": "2018-04-27T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=3",
+   "run_ranges": "2018-04-13T20:59:00Z..2018-04-13T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-04-20T20:59:00Z..2018-04-20T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-04-27T20:59:00Z..2018-04-27T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 24
+  },
+  {
+   "month": "2019-06",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 3,
+   "missing_runs": 3,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 3
+   },
+   "missing_run_details": [
+    {
+     "month": "2019-06",
+     "start_utc": "2019-06-07T20:59:00Z",
+     "end_exclusive_utc": "2019-06-07T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-06",
+     "start_utc": "2019-06-14T20:59:00Z",
+     "end_exclusive_utc": "2019-06-14T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-06",
+     "start_utc": "2019-06-28T20:59:00Z",
+     "end_exclusive_utc": "2019-06-28T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=3",
+   "run_ranges": "2019-06-07T20:59:00Z..2019-06-07T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-06-14T20:59:00Z..2019-06-14T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-06-28T20:59:00Z..2019-06-28T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 25
+  },
+  {
+   "month": "2017-10",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 4,
+   "missing_runs": 4,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+   },
+   "missing_run_details": [
+    {
+     "month": "2017-10",
+     "start_utc": "2017-10-06T20:59:00Z",
+     "end_exclusive_utc": "2017-10-06T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-10",
+     "start_utc": "2017-10-13T20:59:00Z",
+     "end_exclusive_utc": "2017-10-13T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-10",
+     "start_utc": "2017-10-20T20:59:00Z",
+     "end_exclusive_utc": "2017-10-20T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-10",
+     "start_utc": "2017-10-27T20:59:00Z",
+     "end_exclusive_utc": "2017-10-27T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=4",
+   "run_ranges": "2017-10-06T20:59:00Z..2017-10-06T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-10-13T20:59:00Z..2017-10-13T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-10-20T20:59:00Z..2017-10-20T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-10-27T20:59:00Z..2017-10-27T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 26
+  },
+  {
+   "month": "2018-05",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 4,
+   "missing_runs": 4,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-05",
+     "start_utc": "2018-05-04T20:59:00Z",
+     "end_exclusive_utc": "2018-05-04T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-05",
+     "start_utc": "2018-05-11T20:59:00Z",
+     "end_exclusive_utc": "2018-05-11T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-05",
+     "start_utc": "2018-05-18T20:59:00Z",
+     "end_exclusive_utc": "2018-05-18T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-05",
+     "start_utc": "2018-05-25T20:59:00Z",
+     "end_exclusive_utc": "2018-05-25T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=4",
+   "run_ranges": "2018-05-04T20:59:00Z..2018-05-04T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-05-11T20:59:00Z..2018-05-11T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-05-18T20:59:00Z..2018-05-18T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-05-25T20:59:00Z..2018-05-25T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 27
+  },
+  {
+   "month": "2018-06",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 4,
+   "missing_runs": 4,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-06",
+     "start_utc": "2018-06-08T20:59:00Z",
+     "end_exclusive_utc": "2018-06-08T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-06",
+     "start_utc": "2018-06-15T20:59:00Z",
+     "end_exclusive_utc": "2018-06-15T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-06",
+     "start_utc": "2018-06-22T20:59:00Z",
+     "end_exclusive_utc": "2018-06-22T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-06",
+     "start_utc": "2018-06-29T20:59:00Z",
+     "end_exclusive_utc": "2018-06-29T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=4",
+   "run_ranges": "2018-06-08T20:59:00Z..2018-06-08T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-06-15T20:59:00Z..2018-06-15T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-06-22T20:59:00Z..2018-06-22T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-06-29T20:59:00Z..2018-06-29T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 28
+  },
+  {
+   "month": "2018-07",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 4,
+   "missing_runs": 4,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-07",
+     "start_utc": "2018-07-06T20:59:00Z",
+     "end_exclusive_utc": "2018-07-06T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-07",
+     "start_utc": "2018-07-13T20:59:00Z",
+     "end_exclusive_utc": "2018-07-13T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-07",
+     "start_utc": "2018-07-20T20:59:00Z",
+     "end_exclusive_utc": "2018-07-20T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-07",
+     "start_utc": "2018-07-27T20:59:00Z",
+     "end_exclusive_utc": "2018-07-27T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=4",
+   "run_ranges": "2018-07-06T20:59:00Z..2018-07-06T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-07-13T20:59:00Z..2018-07-13T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-07-20T20:59:00Z..2018-07-20T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-07-27T20:59:00Z..2018-07-27T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 29
+  },
+  {
+   "month": "2018-09",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 4,
+   "missing_runs": 4,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-09",
+     "start_utc": "2018-09-07T20:59:00Z",
+     "end_exclusive_utc": "2018-09-07T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-09",
+     "start_utc": "2018-09-14T20:59:00Z",
+     "end_exclusive_utc": "2018-09-14T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-09",
+     "start_utc": "2018-09-21T20:59:00Z",
+     "end_exclusive_utc": "2018-09-21T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-09",
+     "start_utc": "2018-09-28T20:59:00Z",
+     "end_exclusive_utc": "2018-09-28T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=4",
+   "run_ranges": "2018-09-07T20:59:00Z..2018-09-07T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-09-14T20:59:00Z..2018-09-14T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-09-21T20:59:00Z..2018-09-21T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-09-28T20:59:00Z..2018-09-28T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 30
+  },
+  {
+   "month": "2018-10",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 4,
+   "missing_runs": 4,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-10",
+     "start_utc": "2018-10-05T20:59:00Z",
+     "end_exclusive_utc": "2018-10-05T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-10",
+     "start_utc": "2018-10-12T20:59:00Z",
+     "end_exclusive_utc": "2018-10-12T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-10",
+     "start_utc": "2018-10-19T20:59:00Z",
+     "end_exclusive_utc": "2018-10-19T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-10",
+     "start_utc": "2018-10-26T20:59:00Z",
+     "end_exclusive_utc": "2018-10-26T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=4",
+   "run_ranges": "2018-10-05T20:59:00Z..2018-10-05T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-10-12T20:59:00Z..2018-10-12T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-10-19T20:59:00Z..2018-10-19T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-10-26T20:59:00Z..2018-10-26T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 31
+  },
+  {
+   "month": "2019-07",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 4,
+   "missing_runs": 4,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4
+   },
+   "missing_run_details": [
+    {
+     "month": "2019-07",
+     "start_utc": "2019-07-05T20:59:00Z",
+     "end_exclusive_utc": "2019-07-05T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-07",
+     "start_utc": "2019-07-12T20:59:00Z",
+     "end_exclusive_utc": "2019-07-12T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-07",
+     "start_utc": "2019-07-19T20:59:00Z",
+     "end_exclusive_utc": "2019-07-19T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-07",
+     "start_utc": "2019-07-26T20:59:00Z",
+     "end_exclusive_utc": "2019-07-26T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=4",
+   "run_ranges": "2019-07-05T20:59:00Z..2019-07-05T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-07-12T20:59:00Z..2019-07-12T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-07-19T20:59:00Z..2019-07-19T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-07-26T20:59:00Z..2019-07-26T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 32
+  },
+  {
+   "month": "2019-08",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 4,
+   "missing_runs": 3,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 2,
+    "ACTIVE_SESSION_MISSING": 2
+   },
+   "missing_run_details": [
+    {
+     "month": "2019-08",
+     "start_utc": "2019-08-02T20:59:00Z",
+     "end_exclusive_utc": "2019-08-02T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-08",
+     "start_utc": "2019-08-09T20:58:00Z",
+     "end_exclusive_utc": "2019-08-09T21:00:00Z",
+     "missing_minutes": 2,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-08",
+     "start_utc": "2019-08-16T20:59:00Z",
+     "end_exclusive_utc": "2019-08-16T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session_and_session_end",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=2, ACTIVE_SESSION_MISSING=2",
+   "run_ranges": "2019-08-02T20:59:00Z..2019-08-02T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-08-09T20:58:00Z..2019-08-09T21:00:00Z (2m,ACTIVE_SESSION_MISSING); 2019-08-16T20:59:00Z..2019-08-16T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 33
+  },
+  {
+   "month": "2017-12",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 5,
+   "missing_runs": 5,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 5
+   },
+   "missing_run_details": [
+    {
+     "month": "2017-12",
+     "start_utc": "2017-12-01T21:59:00Z",
+     "end_exclusive_utc": "2017-12-01T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-12",
+     "start_utc": "2017-12-08T21:59:00Z",
+     "end_exclusive_utc": "2017-12-08T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-12",
+     "start_utc": "2017-12-15T21:59:00Z",
+     "end_exclusive_utc": "2017-12-15T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-12",
+     "start_utc": "2017-12-22T21:59:00Z",
+     "end_exclusive_utc": "2017-12-22T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2017-12",
+     "start_utc": "2017-12-29T21:59:00Z",
+     "end_exclusive_utc": "2017-12-29T22:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=5",
+   "run_ranges": "2017-12-01T21:59:00Z..2017-12-01T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-12-08T21:59:00Z..2017-12-08T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-12-15T21:59:00Z..2017-12-15T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-12-22T21:59:00Z..2017-12-22T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2017-12-29T21:59:00Z..2017-12-29T22:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 34
+  },
+  {
+   "month": "2018-08",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 5,
+   "missing_runs": 5,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 5
+   },
+   "missing_run_details": [
+    {
+     "month": "2018-08",
+     "start_utc": "2018-08-03T20:59:00Z",
+     "end_exclusive_utc": "2018-08-03T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-08",
+     "start_utc": "2018-08-10T20:59:00Z",
+     "end_exclusive_utc": "2018-08-10T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-08",
+     "start_utc": "2018-08-17T20:59:00Z",
+     "end_exclusive_utc": "2018-08-17T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-08",
+     "start_utc": "2018-08-24T20:59:00Z",
+     "end_exclusive_utc": "2018-08-24T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2018-08",
+     "start_utc": "2018-08-31T20:59:00Z",
+     "end_exclusive_utc": "2018-08-31T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=5",
+   "run_ranges": "2018-08-03T20:59:00Z..2018-08-03T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-08-10T20:59:00Z..2018-08-10T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-08-17T20:59:00Z..2018-08-17T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-08-24T20:59:00Z..2018-08-24T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2018-08-31T20:59:00Z..2018-08-31T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 35
+  },
+  {
+   "month": "2019-04",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 5,
+   "missing_runs": 5,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 4,
+    "ACTIVE_SESSION_MISSING": 1
+   },
+   "missing_run_details": [
+    {
+     "month": "2019-04",
+     "start_utc": "2019-04-05T20:59:00Z",
+     "end_exclusive_utc": "2019-04-05T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-04",
+     "start_utc": "2019-04-12T20:59:00Z",
+     "end_exclusive_utc": "2019-04-12T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-04",
+     "start_utc": "2019-04-18T20:59:00Z",
+     "end_exclusive_utc": "2019-04-18T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-04",
+     "start_utc": "2019-04-22T23:59:00Z",
+     "end_exclusive_utc": "2019-04-23T00:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-04",
+     "start_utc": "2019-04-26T20:59:00Z",
+     "end_exclusive_utc": "2019-04-26T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session_and_session_end",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=4, ACTIVE_SESSION_MISSING=1",
+   "run_ranges": "2019-04-05T20:59:00Z..2019-04-05T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-04-12T20:59:00Z..2019-04-12T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-04-18T20:59:00Z..2019-04-18T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-04-22T23:59:00Z..2019-04-23T00:00:00Z (1m,ACTIVE_SESSION_MISSING); 2019-04-26T20:59:00Z..2019-04-26T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 36
+  },
+  {
+   "month": "2019-05",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 5,
+   "missing_runs": 5,
+   "missing_cause_minutes": {
+    "EXPECTED_OPEN_MISSING_AT_SESSION_END": 5
+   },
+   "missing_run_details": [
+    {
+     "month": "2019-05",
+     "start_utc": "2019-05-03T20:59:00Z",
+     "end_exclusive_utc": "2019-05-03T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-05",
+     "start_utc": "2019-05-10T20:59:00Z",
+     "end_exclusive_utc": "2019-05-10T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-05",
+     "start_utc": "2019-05-17T20:59:00Z",
+     "end_exclusive_utc": "2019-05-17T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-05",
+     "start_utc": "2019-05-24T20:59:00Z",
+     "end_exclusive_utc": "2019-05-24T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    },
+    {
+     "month": "2019-05",
+     "start_utc": "2019-05-31T20:59:00Z",
+     "end_exclusive_utc": "2019-05-31T21:00:00Z",
+     "missing_minutes": 1,
+     "phase": "post_launch",
+     "cause": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "adjacent_closure": null,
+     "session_end_status": "EXPECTED_OPEN_MISSING_AT_SESSION_END",
+     "session_end_possible_data_gap": true,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "session_end_boundary",
+   "cause_text": "EXPECTED_OPEN_MISSING_AT_SESSION_END=5",
+   "run_ranges": "2019-05-03T20:59:00Z..2019-05-03T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-05-10T20:59:00Z..2019-05-10T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-05-17T20:59:00Z..2019-05-17T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-05-24T20:59:00Z..2019-05-24T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END); 2019-05-31T20:59:00Z..2019-05-31T21:00:00Z (1m,EXPECTED_OPEN_MISSING_AT_SESSION_END)",
+   "is_boundary_only": false,
+   "rank": 37
+  },
+  {
+   "month": "2013-05",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 22,
+   "missing_runs": 2,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 22
+   },
+   "missing_run_details": [
+    {
+     "month": "2013-05",
+     "start_utc": "2013-05-24T20:58:00Z",
+     "end_exclusive_utc": "2013-05-24T21:00:00Z",
+     "missing_minutes": 2,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    },
+    {
+     "month": "2013-05",
+     "start_utc": "2013-05-31T20:40:00Z",
+     "end_exclusive_utc": "2013-05-31T21:00:00Z",
+     "missing_minutes": 20,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=22",
+   "run_ranges": "2013-05-24T20:58:00Z..2013-05-24T21:00:00Z (2m,ACTIVE_SESSION_MISSING); 2013-05-31T20:40:00Z..2013-05-31T21:00:00Z (20m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 38
+  },
+  {
+   "month": "2012-01",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 53,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 53
+   },
+   "missing_run_details": [
+    {
+     "month": "2012-01",
+     "start_utc": "2012-01-01T23:07:00Z",
+     "end_exclusive_utc": "2012-01-02T00:00:00Z",
+     "missing_minutes": 53,
+     "phase": "post_launch",
+     "cause": "DOCUMENTED_CLOSURE_BOUNDARY_MISSING",
+     "adjacent_closure": {
+      "kind": "official_holiday_window",
+      "start_utc": "2012-01-02T00:00:00Z",
+      "end_utc": "2012-01-02T22:00:00Z"
+     },
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "closure_boundary",
+   "cause_text": "DOCUMENTED_CLOSURE_BOUNDARY_MISSING=53",
+   "run_ranges": "2012-01-01T23:07:00Z..2012-01-02T00:00:00Z (53m,DOCUMENTED_CLOSURE_BOUNDARY_MISSING)",
+   "is_boundary_only": true,
+   "rank": 39
+  },
+  {
+   "month": "2024-10",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 54,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 54
+   },
+   "missing_run_details": [
+    {
+     "month": "2024-10",
+     "start_utc": "2024-10-09T23:06:00Z",
+     "end_exclusive_utc": "2024-10-10T00:00:00Z",
+     "missing_minutes": 54,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=54",
+   "run_ranges": "2024-10-09T23:06:00Z..2024-10-10T00:00:00Z (54m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 40
+  },
+  {
+   "month": "2013-12",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 60,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "DOCUMENTED_CLOSURE_BOUNDARY_MISSING": 60
+   },
+   "missing_run_details": [
+    {
+     "month": "2013-12",
+     "start_utc": "2013-12-25T23:00:00Z",
+     "end_exclusive_utc": "2013-12-26T00:00:00Z",
+     "missing_minutes": 60,
+     "phase": "post_launch",
+     "cause": "DOCUMENTED_CLOSURE_BOUNDARY_MISSING",
+     "adjacent_closure": {
+      "kind": "official_holiday_window",
+      "start_utc": "2013-12-24T18:30:00Z",
+      "end_utc": "2013-12-25T23:00:00Z"
+     },
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "closure_boundary",
+   "cause_text": "DOCUMENTED_CLOSURE_BOUNDARY_MISSING=60",
+   "run_ranges": "2013-12-25T23:00:00Z..2013-12-26T00:00:00Z (60m,DOCUMENTED_CLOSURE_BOUNDARY_MISSING)",
+   "is_boundary_only": true,
+   "rank": 41
+  },
+  {
+   "month": "2014-08",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 120,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 120
+   },
+   "missing_run_details": [
+    {
+     "month": "2014-08",
+     "start_utc": "2014-08-24T22:00:00Z",
+     "end_exclusive_utc": "2014-08-25T00:00:00Z",
+     "missing_minutes": 120,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=120",
+   "run_ranges": "2014-08-24T22:00:00Z..2014-08-25T00:00:00Z (120m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 42
+  },
+  {
+   "month": "2015-06",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": 120,
+   "missing_runs": 1,
+   "missing_cause_minutes": {
+    "ACTIVE_SESSION_MISSING": 120
+   },
+   "missing_run_details": [
+    {
+     "month": "2015-06",
+     "start_utc": "2015-06-30T22:00:00Z",
+     "end_exclusive_utc": "2015-07-01T00:00:00Z",
+     "missing_minutes": 120,
+     "phase": "post_launch",
+     "cause": "ACTIVE_SESSION_MISSING",
+     "adjacent_closure": null,
+     "session_end_status": null,
+     "session_end_possible_data_gap": false,
+     "split_at_launch": false
+    }
+   ],
+   "quarantine_copy": "identical",
+   "quarantine_added_rows_per_side": 0,
+   "quarantine_added_first_utc": null,
+   "quarantine_added_last_utc": null,
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": null,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "active_session",
+   "cause_text": "ACTIVE_SESSION_MISSING=120",
+   "run_ranges": "2015-06-30T22:00:00Z..2015-07-01T00:00:00Z (120m,ACTIVE_SESSION_MISSING)",
+   "is_boundary_only": false,
+   "rank": 43
+  },
+  {
+   "month": "2026-12",
+   "status_before": "INCOMPLETE",
+   "status_after": "INCOMPLETE",
+   "missing_minutes": null,
+   "missing_runs": null,
+   "missing_cause_minutes": {},
+   "missing_run_details": [],
+   "quarantine_copy": "differs",
+   "quarantine_added_rows_per_side": 1519,
+   "quarantine_added_first_utc": "2026-12-03T23:59:00Z",
+   "quarantine_added_last_utc": "2026-12-11T21:59:00Z",
+   "quarantine_covers_missing_minutes_both_sides": 0,
+   "worktree_copies_identical": {
+    "worktree_1": true,
+    "worktree_2": true,
+    "worktree_3": true
+   },
+   "zip_copy_identical": {
+    "BID": true,
+    "ASK": true
+   },
+   "monthly_tar_copy_identical": true,
+   "recoverable_from_existing_versions": false,
+   "action": "NO_RECOVERY_SOURCE_IN_EXISTING_VERSIONS; BID/ASK simultaneous alignment requires both sides; 0 rows added; status unchanged",
+   "location_class": "partial_month_in_progress",
+   "cause_text": "PARTIAL_MONTH_IN_PROGRESS",
+   "run_ranges": "partial month ends 2026-12-10T19:45:00Z (12581 BID/12586 ASK rows); not a complete month",
+   "is_boundary_only": false,
+   "rank": 44
+  }
+ ]
+}

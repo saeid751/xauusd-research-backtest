@@ -1,0 +1,96 @@
+test_classifies_flat_suffixes_without_subfolders (tests.test_audit_xauusd_flat_archive.FlatArchiveAuditTests.test_classifies_flat_suffixes_without_subfolders) ... ok
+test_expected_ranges (tests.test_audit_xauusd_flat_archive.FlatArchiveAuditTests.test_expected_ranges) ... ok
+test_missing_months_block_backtest (tests.test_audit_xauusd_flat_archive.FlatArchiveAuditTests.test_missing_months_block_backtest) ... ok
+test_overlap_compares_timestamps_and_all_ohlcv (tests.test_audit_xauusd_flat_archive.FlatArchiveAuditTests.test_overlap_compares_timestamps_and_all_ohlcv) ... /workspace/chats/3b58d5f04d7d532507bcbb08/tests/test_audit_xauusd_flat_archive.py:53: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  shifted.index = shifted.index + pd.Timedelta(minutes=1)
+ok
+test_rejects_duplicate_source_month (tests.test_audit_xauusd_flat_archive.FlatArchiveAuditTests.test_rejects_duplicate_source_month) ... ok
+test_exact_bid_ask_timestamp_alignment_passes (tests.test_strict_archive_audit.StrictArchiveAuditTests.test_exact_bid_ask_timestamp_alignment_passes) ... ok
+test_invalid_ohlc_geometry_blocks_certification (tests.test_strict_archive_audit.StrictArchiveAuditTests.test_invalid_ohlc_geometry_blocks_certification) ... ok
+test_material_bid_ask_timestamp_mismatch_blocks_certification (tests.test_strict_archive_audit.StrictArchiveAuditTests.test_material_bid_ask_timestamp_mismatch_blocks_certification) ... /workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+ok
+test_missing_requested_month_blocks_certification (tests.test_strict_archive_audit.StrictArchiveAuditTests.test_missing_requested_month_blocks_certification) ... ok
+test_negligible_single_timestamp_asymmetry_is_reported_but_allowed (tests.test_strict_archive_audit.StrictArchiveAuditTests.test_negligible_single_timestamp_asymmetry_is_reported_but_allowed) ... /workspace/chats/3b58d5f04d7d532507bcbb08/market_sessions.py:291: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  start = end - pd.Timedelta(seconds=float(delta))
+ok
+test_112_month_source_fails_closed (tests.test_archive_coverage_gate.ExactArchiveCoverageGateTests.test_112_month_source_fails_closed) ... ok
+test_20_month_recovery_fails_closed (tests.test_archive_coverage_gate.ExactArchiveCoverageGateTests.test_20_month_recovery_fails_closed) ... ok
+test_duplicate_month_fails_closed (tests.test_archive_coverage_gate.ExactArchiveCoverageGateTests.test_duplicate_month_fails_closed) ... ok
+test_exact_120_month_source_passes (tests.test_archive_coverage_gate.ExactArchiveCoverageGateTests.test_exact_120_month_source_passes) ... ok
+test_exact_21_month_recovery_passes (tests.test_archive_coverage_gate.ExactArchiveCoverageGateTests.test_exact_21_month_recovery_passes) ... ok
+test_quarantine_is_hash_verified_and_never_research_eligible (tests.test_xauusd_quarantine.QuarantinePackageTests.test_quarantine_is_hash_verified_and_never_research_eligible) ... ok
+test_rejects_missing_side (tests.test_xauusd_quarantine.QuarantinePackageTests.test_rejects_missing_side) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.264s
+
+OK
+{
+  "schema_version": 1,
+  "instrument": "XAUUSD",
+  "month": "2017-01",
+  "start_utc_inclusive": "2017-01-01",
+  "end_utc_exclusive": "2017-02-01",
+  "status": "QC_FAILED_QUARANTINE",
+  "research_eligible": false,
+  "purpose": "Preserve source bytes for audit; not approved for strategy research or backtesting.",
+  "sides": {
+    "bid": {
+      "archive_name": "raw/bid/xauusd-m1-bid-2017-01-01-2017-02-01.csv",
+      "bytes": 77,
+      "sha256": "5c4e35ddf37b948d1c2227d95098a9c0a5d31f465270fdc47538925d4ae98e62",
+      "rows": 1,
+      "first_timestamp_ms": 1483228800000,
+      "last_timestamp_ms": 1483228800000,
+      "timestamp_sequence_sha256": "e26b893ae26f98e77c0b640481841728b1d7b7090b3f1d6e7ac649c3d8340f3c",
+      "strictly_increasing_unique": true,
+      "bad_ohlc_rows": 0
+    },
+    "ask": {
+      "archive_name": "raw/ask/xauusd-m1-ask-2017-01-01-2017-02-01.csv",
+      "bytes": 77,
+      "sha256": "5c4e35ddf37b948d1c2227d95098a9c0a5d31f465270fdc47538925d4ae98e62",
+      "rows": 1,
+      "first_timestamp_ms": 1483228800000,
+      "last_timestamp_ms": 1483228800000,
+      "timestamp_sequence_sha256": "e26b893ae26f98e77c0b640481841728b1d7b7090b3f1d6e7ac649c3d8340f3c",
+      "strictly_increasing_unique": true,
+      "bad_ohlc_rows": 0
+    }
+  },
+  "bid_ask_timestamps_aligned": true,
+  "diagnostics": {
+    "status": "QC_FAILED"
+  },
+  "certification": "FAILED_OR_NOT_CERTIFIED"
+}
+{
+  "status": "QUARANTINE_ARCHIVE_VERIFIED",
+  "research_eligible": false,
+  "month": "2017-01",
+  "sides": {
+    "bid": {
+      "archive_name": "raw/bid/xauusd-m1-bid-2017-01-01-2017-02-01.csv",
+      "bytes": 77,
+      "sha256": "5c4e35ddf37b948d1c2227d95098a9c0a5d31f465270fdc47538925d4ae98e62",
+      "rows": 1,
+      "first_timestamp_ms": 1483228800000,
+      "last_timestamp_ms": 1483228800000,
+      "timestamp_sequence_sha256": "e26b893ae26f98e77c0b640481841728b1d7b7090b3f1d6e7ac649c3d8340f3c",
+      "strictly_increasing_unique": true,
+      "bad_ohlc_rows": 0
+    },
+    "ask": {
+      "archive_name": "raw/ask/xauusd-m1-ask-2017-01-01-2017-02-01.csv",
+      "bytes": 77,
+      "sha256": "5c4e35ddf37b948d1c2227d95098a9c0a5d31f465270fdc47538925d4ae98e62",
+      "rows": 1,
+      "first_timestamp_ms": 1483228800000,
+      "last_timestamp_ms": 1483228800000,
+      "timestamp_sequence_sha256": "e26b893ae26f98e77c0b640481841728b1d7b7090b3f1d6e7ac649c3d8340f3c",
+      "strictly_increasing_unique": true,
+      "bad_ohlc_rows": 0
+    }
+  }
+}

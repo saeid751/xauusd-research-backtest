@@ -1,0 +1,320 @@
+{
+  "status": "BACKTEST_READY",
+  "approval_date": "2026-12-21",
+  "approved_dataset": "XAUUSD_RESEARCH_CLEAN_V2",
+  "approved_version": "v2",
+  "approved_range": {
+    "first_month": "2011-05",
+    "last_month": "2026-11",
+    "months_count": 142,
+    "contiguous": false,
+    "note": "Only the 142 PASS months listed in XAUUSD_RESEARCH_CLEAN_V2/manifest.json are approved. Months are non-contiguous; backtests must not treat excluded months as continuous price action."
+  },
+  "approved_files": {
+    "parquet_count": 284,
+    "parquet_pattern": "XAUUSD_RESEARCH_CLEAN_V2/year=YYYY/month=MM/{bid,ask}.parquet",
+    "metadata_files": [
+      "README.md",
+      "manifest.json",
+      "SHA256SUMS.txt"
+    ],
+    "total_files_in_dataset_folder": 287,
+    "sha256sums_entries": 286
+  },
+  "rows": {
+    "bid": 5192118,
+    "ask": 5192118,
+    "total": 10384236
+  },
+  "dataset_fingerprint_sha256": "6995aaa4a175a8be2c0829f89fd2c1852f4be46295298d6aeaf854c1e0f6544c",
+  "source_archive": {
+    "path": "XAUUSD_FINAL_DATA/01_ORIGINAL_ARCHIVE",
+    "frozen_audited_tar_path": "release_assets/xauusd_complete_data/XAUUSD_COMPLETE_DATA.tar.gz",
+    "frozen_audited_tar_sha256": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+    "verified_source_m1_files": 566,
+    "note": "566 full-month M1 CSVs (2003-05..2026-11) match the audited tar manifest hashes; 2026-12 partial excluded."
+  },
+  "hashes": {
+    "manifest_sha256": "eb759807a1f28ad68a584c321f135a0a7ff9994d369e64a2b9dee52b631a469f",
+    "sha256sums_sha256": "01206e9c9f0e4b381ec8bdf7b8a271b7ac5f81d933ee738e8e502ccc63645d48",
+    "readme_sha256": "b233720a19bb0eaeddfd170875a7720364aaddf6e0d05eaa29bdcd240658229b"
+  },
+  "verification": {
+    "local_sha256sums_check": {
+      "entries": 286,
+      "ok": 286,
+      "failed": 0,
+      "result": "PASS"
+    },
+    "qa_reports": {
+      "QA_REPORTS/xauusd_claim_audit_2026-12-18/95month_review_snapshot.json": {
+        "bytes": 7472,
+        "sha256": "71e4bd6ceb96132ad83bcbc17f74fbe22d735fd28426dfdcc2784fbb3e5749e2"
+      },
+      "QA_REPORTS/xauusd_claim_audit_2026-12-18/verification_checks.md": {
+        "bytes": 4500,
+        "sha256": "e55f731d9c25adcaf7ed99937385a751263835f07705decc5df000de89dc2080"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/calendar_evidence/dukascopy_xauusd_breaks_2016-12_2026-11.json": {
+        "bytes": 14419,
+        "sha256": "49500fb18d562171c397e7bc9e3fbdc9f20902d00762a01f49457c89127c44ee"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/calendar_evidence/dukascopy_xauusd_breaks_2017_manual.json": {
+        "bytes": 591,
+        "sha256": "b1f89db01d2b404d2365a652b1daaf37f7baf9a471f91f3bccff3598af36d67d"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/calendar_evidence/xauusd_documented_overrides.json": {
+        "bytes": 5135,
+        "sha256": "50478f06ea5ca5d5a872e713fe0827f82bfe472a8ac3e2fd494fce2bfa8cf7bc"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/calendar_evidence/xauusd_documented_overrides_2026-12-16.json": {
+        "bytes": 21475,
+        "sha256": "4f9f659c5956408e666b528895b942cad4bf1838879a65b026504ae47354f9d3"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/monthly_audit_report.csv": {
+        "bytes": 175915,
+        "sha256": "2eb4289b52409d0c73bcdb78ca2da87f4d195220481570c9ee2f253e4c193158"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/monthly_audit_report.json": {
+        "bytes": 894323,
+        "sha256": "6e0bb650b82d6c34a0eb136750b66eb3cf4873afb67c79bf8331a6cfd1e95a9f"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/monthly_audit_report.md": {
+        "bytes": 135165,
+        "sha256": "664ff8fe792cb512ff97eb738058fba4faf855974612cc9c810022cec98d0477"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/raw_sha256_before.json": {
+        "bytes": 86718,
+        "sha256": "4a875decdbb79b56b60b4b1dff6a1b84fa5938855031edce90a675122ec95119"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/raw_sha256_proof.json": {
+        "bytes": 686,
+        "sha256": "bc8e1e0be8a1a0de211b23cd231baf95fa2dbf7ec34305e51c98c137cc9ea182"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/readback_verification.json": {
+        "bytes": 462,
+        "sha256": "3fe7e82a3acfaebd8dfecc5963492c803bcf0f28c57bf9339628e6293fbf6346"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/readiness_report.json": {
+        "bytes": 32096,
+        "sha256": "2f832a21370aa22750f62fc6861b1d60e04eb0061c70063fcfa8c9a7d8d4507c"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/readiness_report.md": {
+        "bytes": 4731,
+        "sha256": "60b3303081185838bd34a74f1b3920dc37f3d76a2b7bb6dfe0f2c8dc8e547934"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/audit_run_summary.json": {
+        "bytes": 10329,
+        "sha256": "1d13fe82b6baea431f5a0132591596db1d5a1bbaf40448f6d2df5bd80c943d36"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/gaps_812.csv": {
+        "bytes": 175852,
+        "sha256": "3430e97edb8f24b18f8bc1af86dc7abb2ce66aa89ea7449b1f96f47ee89cc9ed"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/gaps_all_1632.csv": {
+        "bytes": 292590,
+        "sha256": "83b11aba96d66cf99bf6cc99897caa9deddbf3b91a47fd70437a5aa9942583b0"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/monthly_coverage.json": {
+        "bytes": 1027881,
+        "sha256": "4d4e086ce6b079b5016f0a0235c58a26887d10799b1eafd83b97a92d553bf631"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/ohlcv_file_results.csv": {
+        "bytes": 116527,
+        "sha256": "6776f8540953f718639b9a5355f58fb5b103b584a5564aaebfd27261cbc25d9d"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/raw_sha256_before_after.json": {
+        "bytes": 199881,
+        "sha256": "c0d521021fdd3d56cbf889a9e310171e022ed79b87a4ce57b8dc578e610ac484"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/source_audit/volume_2015_07.json": {
+        "bytes": 37477,
+        "sha256": "d149cd9dcdd06ba0b165abb880a57e87dbdcc78143f8010ecac61ee4b8883898"
+      },
+      "QA_REPORTS/xauusd_research_clean_2026-12-17/verification_checks.md": {
+        "bytes": 3244,
+        "sha256": "ec824916db0521c55b02159f8fb563f0609a0a348dd145233a5bb8149b98f3fe"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/analysis_summary.json": {
+        "bytes": 32505,
+        "sha256": "8a23fa0fd8d32e5e5e2f17feb096e6d120ec4da59851244006952230e22a6d83"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/boundary_months_review.json": {
+        "bytes": 8505,
+        "sha256": "eddf1f18d26c32d0f62d6e4b16191d8b77aef098f3da5a3e58ed3c8ae6a7cd34"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/boundary_months_review.md": {
+        "bytes": 6959,
+        "sha256": "742ca9224bbcc208cb1e113bc9242f4540bf9edf250bf9fe1e347ba223b7fe8c"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_evidence_v2/dukascopy_xauusd_breaks_2016-12_2026-11.json": {
+        "bytes": 14419,
+        "sha256": "49500fb18d562171c397e7bc9e3fbdc9f20902d00762a01f49457c89127c44ee"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_evidence_v2/dukascopy_xauusd_breaks_2017_manual.json": {
+        "bytes": 591,
+        "sha256": "b1f89db01d2b404d2365a652b1daaf37f7baf9a471f91f3bccff3598af36d67d"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_evidence_v2/xauusd_documented_overrides.json": {
+        "bytes": 5135,
+        "sha256": "50478f06ea5ca5d5a872e713fe0827f82bfe472a8ac3e2fd494fce2bfa8cf7bc"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_evidence_v2/xauusd_documented_overrides_2026-12-16.json": {
+        "bytes": 20992,
+        "sha256": "660133c8ba55a2dd96cc14524c8b842971adb6bbeb6f588c04c541ad6cd708ec"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/calendar_override_v2_diff.json": {
+        "bytes": 2314,
+        "sha256": "b5db821d46cf09c600625f8572e96e2364c2d5b93ffaa0ccc5c5c1b72802b3f4"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/cli_verify_v2.txt": {
+        "bytes": 466,
+        "sha256": "78294f70d2413c9bb4151792bf3dbee90bd137763f1f2be4cbd9011e13c58b22"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/git_state_before.json": {
+        "bytes": 852,
+        "sha256": "cb47a7a3421093ebd092dfdfec49beba25f5a107465768524be15de66eec9000"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/git_status_before.txt": {
+        "bytes": 42380,
+        "sha256": "45175e65848162205541299a470c2e98ce3e450462fa041b9d45269cd9adc208"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/incomplete_months_ranking.csv": {
+        "bytes": 23557,
+        "sha256": "54d6683cf755c9403afbb2e705b5c2f9961f0d908fb8aba06bd86f69666c42d3"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/incomplete_months_ranking.json": {
+        "bytes": 90889,
+        "sha256": "137007d579d241bd8e7bc1c26bd907b89d8cf0e08b997b81245fbb8207459e45"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/incomplete_months_ranking.md": {
+        "bytes": 6961,
+        "sha256": "8110e2d46602497b8b47f6e8f4f0bb8b57b484eace72d5407c6a7838d03bd2b1"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/month_list_reconciliation.csv": {
+        "bytes": 26362,
+        "sha256": "979e9753edbddda2b94b253591f23b625c598df54171b242443c797e76898b96"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/month_list_reconciliation.json": {
+        "bytes": 5347,
+        "sha256": "9640c075ff76f64f0d7cd8b591bc7beb7402a0460fc0c7c9fa978c6ea4be3986"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/month_list_reconciliation.md": {
+        "bytes": 3579,
+        "sha256": "c0d49117b68d5b0c62d9740f9bd518735cadbd4a7fd8d40f27297b9ed21542f5"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_audit_report_v2.csv": {
+        "bytes": 209729,
+        "sha256": "59dcd3ee913a7af94e898312cf5b572c388609fbd07a87fff9614018a909d485"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_audit_report_v2.json": {
+        "bytes": 1064454,
+        "sha256": "949fa81f3469599f16bb9a009ef5a7f57ff0deffa5795cd3c45507ffa64ee726"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_audit_report_v2.md": {
+        "bytes": 67506,
+        "sha256": "c0f25cc1b3d391dc8f110799d472df0b6326c8de088d0fafb028dff5bc3b9946"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_change_log.csv": {
+        "bytes": 134936,
+        "sha256": "bae954d79c9fd218fda250d4919db510beab7f02e189f6bffac73860f1e2683a"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_change_log.json": {
+        "bytes": 206522,
+        "sha256": "452df3ac7adcc5eb173eb43a13ac3979b7d772334441cf943d7935869326da31"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/monthly_change_log.md": {
+        "bytes": 60557,
+        "sha256": "5f550a28f112ca18e3648ce07fc37e23b596c5779314082dbd2e46bc7abe7059"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/quarantine_review_2012_12_2019_03.json": {
+        "bytes": 4534,
+        "sha256": "8a0d1b8eb5ef90b3dabcf8b44d055a7ab7ce124a650bdc086e9f79756ca5b8aa"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/quarantine_review_2012_12_2019_03.md": {
+        "bytes": 2173,
+        "sha256": "31e347f553981f203f0a81cba905b9b9ebbc7dbd3598a9663723174b29ccc697"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_archive_baselines_before.json": {
+        "bytes": 339,
+        "sha256": "7f6c8aed150feb40c35e6cdedc354cbba696ba5fcb1f2e40d6ff42f01c816c5a"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_m1_sha256_before.json": {
+        "bytes": 79316,
+        "sha256": "58924831092d5cab19ab8dc326ab464ae133b3d95ad2510c60675c04ddc7cec7"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_quarantine_sha256_before.json": {
+        "bytes": 78982,
+        "sha256": "284eeb01662e4ee545c7d8dd4f0148fd4b03e9b03d1b19100f16a9a92ce89aac"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_sha256_proof.json": {
+        "bytes": 1078,
+        "sha256": "7398ccb7387d8705eef23a4b663f251719b784ddf694794b2f6dba2ab391fe2b"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/raw_tars_sha256_before.json": {
+        "bytes": 16437,
+        "sha256": "a3976f8dda81b6eb1349e635539feb9ac2050e5acc2ab1c6c1aebfd58fd76f9e"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/readback_verification_v2.json": {
+        "bytes": 465,
+        "sha256": "5cc27bfb1d4ce800c20437252625a8ab5c83e8001c1ef48a082ae5ef144a3df3"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/source_search_2011_04.json": {
+        "bytes": 12491,
+        "sha256": "b455309a33510f496576bc6f11bad85313fab7d53da8ba85dac25087ea010c67"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/source_search_2011_04.md": {
+        "bytes": 3792,
+        "sha256": "bf1434ae06f86275d9c835d1d190f9ace8ea71713d3fbdf95c255629f457f15b"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/test_discover_full.txt": {
+        "bytes": 84718,
+        "sha256": "25b004d1eb709c793e9b6f2572ac0854a55441ff95126a8daa4aa6dabadf2a25"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/test_regression_related.txt": {
+        "bytes": 6168,
+        "sha256": "6721f3a0e1641e349f8879400884d778a5e13332e6f7bb41baa3a6d41ca558a3"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/test_summary.json": {
+        "bytes": 1858,
+        "sha256": "fa6f0d539128159d53a49d60fb20ef08633c227b55327e63ac3351dee7ee54dd"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/v1_baseline.json": {
+        "bytes": 408,
+        "sha256": "8c7ca44b0ec7ee069d1ac7042abe6942fcd638930370f1097d9b80a2775c4c8a"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/verification_checks.md": {
+        "bytes": 6146,
+        "sha256": "dce9ce0a41adc5683dca921cd9a8534526fc41458a8b4ac446d8a5483ae10354"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/volume_rule_review.json": {
+        "bytes": 4893,
+        "sha256": "df7e6583ee2cc6ad9c85bc5500ae2060a67a006e5ccf98267f0be9a18d9b64a2"
+      },
+      "QA_REPORTS/xauusd_staged_repair_2026-12-18/volume_rule_review.md": {
+        "bytes": 2440,
+        "sha256": "731b478323bd84ebf3b262755ca6c371555be41fd036cfb51d82ec765f16361f"
+      }
+    }
+  },
+  "approval_evidence": {
+    "newer_approval_source": "User message in Freebuff chat, 2026-12-21",
+    "newer_approval_text": "کاربر تأیید کرده کیفیت داده‌ها برای بک‌تست تأیید شده است. وضعیت موردنظر پروژه: BACKTEST_READY",
+    "official_qa_report": "QA_REPORTS/xauusd_claim_audit_2026-12-18/verification_checks.md (2026-12-18T02:25:43Z) and QA_REPORTS/xauusd_research_clean_2026-12-17/readiness_report.md (status READY_FOR_BACKTEST_ON_VERIFIED_MONTHS)",
+    "official_qa_verdict": "142 PASS months independently re-audited; V3 read-back PASS; V2/V3 fingerprint 6995aaa4a175a8be2c0829f89fd2c1852f4be46295298d6aeaf854c1e0f6544c; 284 parquet files; 5,192,118 BID and 5,192,118 ASK rows."
+  },
+  "conflict_record": {
+    "older_report_file": "xauusd_final_qa_20261220.json",
+    "older_report_status": "STRUCTURAL_PASS_TEMPORAL_UNCERTIFIED",
+    "older_report_scope": "86 CSV files = 43 BID/ASK month pairs; 184 UNKNOWN internal gaps",
+    "older_report_location_found": "NOT FOUND in accessible Workspace, GitHub refs or Kaggle datasets on 2026-12-21; preserved by leaving all existing files untouched (no overwrite).",
+    "resolution": "Both records are preserved. The 2026-12-21 user approval is the newer decision and applies ONLY to XAUUSD_RESEARCH_CLEAN_V2 (142 PASS months, 284 parquet files). The older 2026-12-20 report remains historical evidence for its 86-CSV set and is not overwritten or relabeled."
+  },
+  "not_marked_backtest_ready": [
+    "The 86-CSV/43-pair archive referenced by xauusd_final_qa_20261220.json (not present in accessible storage; older report remains unchanged)",
+    "All XAUUSD_RESEARCH_CLEAN_V2-excluded months: 2015-07 PASS_WITH_FLAGS, 2012-12 and 2019-03 QUARANTINED, 44 INCOMPLETE, 95 NOT_VERIFIED",
+    "XAUUSD_RESEARCH_CLEAN (V1) and XAUUSD_FINAL_DATA and all other files present in the repository/Kaggle"
+  ],
+  "qa_and_manifest_kept_with_data": true,
+  "main_branch_modified": false
+}

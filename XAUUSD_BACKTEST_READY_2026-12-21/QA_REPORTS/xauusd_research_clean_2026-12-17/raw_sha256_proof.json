@@ -1,0 +1,18 @@
+{
+ "generated_utc": "2026-12-18T00:13:16.544322+00:00",
+ "tar": {
+  "path": "release_assets/xauusd_complete_data/XAUUSD_COMPLETE_DATA.tar.gz",
+  "sha256_before": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+  "sha256_after": "7365ead44c81953c71b2b041adde4ffa67b399708cad836dc97512fcbcd43334",
+  "unchanged": true
+ },
+ "source_m1_files_checked": 570,
+ "source_m1_files_changed": [],
+ "all_source_m1_unchanged": true,
+ "quarantine_conflict_files_checked": 6,
+ "quarantine_conflict_files_changed": [],
+ "all_quarantine_unchanged": true,
+ "original_manifest_full_month_pairs_checked": 566,
+ "original_manifest_full_month_mismatches": [],
+ "raw_data_untouched": true
+}

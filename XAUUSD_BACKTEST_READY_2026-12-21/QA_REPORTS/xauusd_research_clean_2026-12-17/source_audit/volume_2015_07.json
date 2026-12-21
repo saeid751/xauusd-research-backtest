@@ -1,0 +1,1386 @@
+{
+  "archive_total_zero_volume_nonflat_rows": 34,
+  "by_side": {
+    "BID": 17,
+    "ASK": 17
+  },
+  "files_with_warning": [
+    "2015-07 ASK",
+    "2015-07 BID"
+  ],
+  "july_2015": {
+    "BID": {
+      "zero_volume_nonflat_rows": [
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22819,
+          "timestamp_ms": 1437383760000,
+          "timestamp_utc": "2015-07-20T09:16:00Z",
+          "open": 1115.309,
+          "high": 1115.309,
+          "low": 1114.622,
+          "close": 1115.192,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22820,
+          "timestamp_ms": 1437383820000,
+          "timestamp_utc": "2015-07-20T09:17:00Z",
+          "open": 1115.258,
+          "high": 1115.458,
+          "low": 1115.158,
+          "close": 1115.159,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22821,
+          "timestamp_ms": 1437383880000,
+          "timestamp_utc": "2015-07-20T09:18:00Z",
+          "open": 1115.159,
+          "high": 1115.258,
+          "low": 1114.858,
+          "close": 1114.858,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22822,
+          "timestamp_ms": 1437383940000,
+          "timestamp_utc": "2015-07-20T09:19:00Z",
+          "open": 1114.858,
+          "high": 1115.458,
+          "low": 1114.858,
+          "close": 1115.308,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22823,
+          "timestamp_ms": 1437384000000,
+          "timestamp_utc": "2015-07-20T09:20:00Z",
+          "open": 1115.358,
+          "high": 1115.409,
+          "low": 1115.158,
+          "close": 1115.158,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22824,
+          "timestamp_ms": 1437384060000,
+          "timestamp_utc": "2015-07-20T09:21:00Z",
+          "open": 1115.208,
+          "high": 1115.309,
+          "low": 1115.058,
+          "close": 1115.058,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22825,
+          "timestamp_ms": 1437384120000,
+          "timestamp_utc": "2015-07-20T09:22:00Z",
+          "open": 1115.058,
+          "high": 1115.159,
+          "low": 1114.959,
+          "close": 1114.959,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22826,
+          "timestamp_ms": 1437384180000,
+          "timestamp_utc": "2015-07-20T09:23:00Z",
+          "open": 1114.959,
+          "high": 1115.01,
+          "low": 1114.958,
+          "close": 1114.958,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22827,
+          "timestamp_ms": 1437384240000,
+          "timestamp_utc": "2015-07-20T09:24:00Z",
+          "open": 1114.958,
+          "high": 1115.009,
+          "low": 1114.599,
+          "close": 1114.858,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22828,
+          "timestamp_ms": 1437384300000,
+          "timestamp_utc": "2015-07-20T09:25:00Z",
+          "open": 1114.808,
+          "high": 1115.059,
+          "low": 1114.808,
+          "close": 1114.958,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22829,
+          "timestamp_ms": 1437384360000,
+          "timestamp_utc": "2015-07-20T09:26:00Z",
+          "open": 1114.958,
+          "high": 1115.208,
+          "low": 1114.858,
+          "close": 1115.158,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22830,
+          "timestamp_ms": 1437384420000,
+          "timestamp_utc": "2015-07-20T09:27:00Z",
+          "open": 1115.121,
+          "high": 1115.259,
+          "low": 1114.859,
+          "close": 1114.859,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22831,
+          "timestamp_ms": 1437384480000,
+          "timestamp_utc": "2015-07-20T09:28:00Z",
+          "open": 1114.908,
+          "high": 1115.259,
+          "low": 1114.908,
+          "close": 1115.158,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22832,
+          "timestamp_ms": 1437384540000,
+          "timestamp_utc": "2015-07-20T09:29:00Z",
+          "open": 1115.158,
+          "high": 1115.259,
+          "low": 1115.058,
+          "close": 1115.058,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22833,
+          "timestamp_ms": 1437384600000,
+          "timestamp_utc": "2015-07-20T09:30:00Z",
+          "open": 1115.068,
+          "high": 1115.158,
+          "low": 1114.648,
+          "close": 1114.649,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22834,
+          "timestamp_ms": 1437384660000,
+          "timestamp_utc": "2015-07-20T09:31:00Z",
+          "open": 1114.669,
+          "high": 1115.022,
+          "low": 1114.648,
+          "close": 1114.879,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_BID.csv",
+          "side": "BID",
+          "month": "2015-07",
+          "line": 22835,
+          "timestamp_ms": 1437384720000,
+          "timestamp_utc": "2015-07-20T09:32:00Z",
+          "open": 1114.889,
+          "high": 1115.191,
+          "low": 1114.889,
+          "close": 1115.029,
+          "volume": 0.0
+        }
+      ],
+      "context_lines": [
+        {
+          "line": 22817,
+          "raw": "1437383640000,1115.038,1115.321,1115.021,1115.209,0.02245"
+        },
+        {
+          "line": 22818,
+          "raw": "1437383700000,1115.209,1115.659,1115.208,1115.422,0.06943"
+        },
+        {
+          "line": 22819,
+          "raw": "1437383760000,1115.309,1115.309,1114.622,1115.192,0"
+        },
+        {
+          "line": 22820,
+          "raw": "1437383820000,1115.258,1115.458,1115.158,1115.159,0"
+        },
+        {
+          "line": 22821,
+          "raw": "1437383880000,1115.159,1115.258,1114.858,1114.858,0"
+        },
+        {
+          "line": 22822,
+          "raw": "1437383940000,1114.858,1115.458,1114.858,1115.308,0"
+        },
+        {
+          "line": 22823,
+          "raw": "1437384000000,1115.358,1115.409,1115.158,1115.158,0"
+        },
+        {
+          "line": 22824,
+          "raw": "1437384060000,1115.208,1115.309,1115.058,1115.058,0"
+        },
+        {
+          "line": 22825,
+          "raw": "1437384120000,1115.058,1115.159,1114.959,1114.959,0"
+        },
+        {
+          "line": 22826,
+          "raw": "1437384180000,1114.959,1115.01,1114.958,1114.958,0"
+        },
+        {
+          "line": 22827,
+          "raw": "1437384240000,1114.958,1115.009,1114.599,1114.858,0"
+        },
+        {
+          "line": 22828,
+          "raw": "1437384300000,1114.808,1115.059,1114.808,1114.958,0"
+        },
+        {
+          "line": 22829,
+          "raw": "1437384360000,1114.958,1115.208,1114.858,1115.158,0"
+        },
+        {
+          "line": 22830,
+          "raw": "1437384420000,1115.121,1115.259,1114.859,1114.859,0"
+        },
+        {
+          "line": 22831,
+          "raw": "1437384480000,1114.908,1115.259,1114.908,1115.158,0"
+        },
+        {
+          "line": 22832,
+          "raw": "1437384540000,1115.158,1115.259,1115.058,1115.058,0"
+        },
+        {
+          "line": 22833,
+          "raw": "1437384600000,1115.068,1115.158,1114.648,1114.649,0"
+        },
+        {
+          "line": 22834,
+          "raw": "1437384660000,1114.669,1115.022,1114.648,1114.879,0"
+        },
+        {
+          "line": 22835,
+          "raw": "1437384720000,1114.889,1115.191,1114.889,1115.029,0"
+        },
+        {
+          "line": 22836,
+          "raw": "1437384780000,1115.029,1115.029,1114.408,1114.438,0.10307"
+        },
+        {
+          "line": 22837,
+          "raw": "1437384840000,1114.409,1114.628,1114.388,1114.529,0.0915"
+        }
+      ],
+      "file_sha256": "5d2cea18f88ec7ec3a334728f09b168f46e3994c02b3823e1d011fb8351c9aa9",
+      "file_bytes": 2131783,
+      "file_rows": 37741
+    },
+    "ASK": {
+      "zero_volume_nonflat_rows": [
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22819,
+          "timestamp_ms": 1437383760000,
+          "timestamp_utc": "2015-07-20T09:16:00Z",
+          "open": 1115.471,
+          "high": 1115.521,
+          "low": 1114.952,
+          "close": 1115.521,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22820,
+          "timestamp_ms": 1437383820000,
+          "timestamp_utc": "2015-07-20T09:17:00Z",
+          "open": 1115.55,
+          "high": 1115.742,
+          "low": 1115.47,
+          "close": 1115.47,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22821,
+          "timestamp_ms": 1437383880000,
+          "timestamp_utc": "2015-07-20T09:18:00Z",
+          "open": 1115.471,
+          "high": 1115.592,
+          "low": 1115.17,
+          "close": 1115.181,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22822,
+          "timestamp_ms": 1437383940000,
+          "timestamp_utc": "2015-07-20T09:19:00Z",
+          "open": 1115.192,
+          "high": 1115.792,
+          "low": 1115.192,
+          "close": 1115.64,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22823,
+          "timestamp_ms": 1437384000000,
+          "timestamp_utc": "2015-07-20T09:20:00Z",
+          "open": 1115.641,
+          "high": 1115.7,
+          "low": 1115.47,
+          "close": 1115.471,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22824,
+          "timestamp_ms": 1437384060000,
+          "timestamp_utc": "2015-07-20T09:21:00Z",
+          "open": 1115.471,
+          "high": 1115.641,
+          "low": 1115.35,
+          "close": 1115.37,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22825,
+          "timestamp_ms": 1437384120000,
+          "timestamp_utc": "2015-07-20T09:22:00Z",
+          "open": 1115.371,
+          "high": 1115.471,
+          "low": 1115.26,
+          "close": 1115.261,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22826,
+          "timestamp_ms": 1437384180000,
+          "timestamp_utc": "2015-07-20T09:23:00Z",
+          "open": 1115.271,
+          "high": 1115.341,
+          "low": 1115.25,
+          "close": 1115.261,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22827,
+          "timestamp_ms": 1437384240000,
+          "timestamp_utc": "2015-07-20T09:24:00Z",
+          "open": 1115.271,
+          "high": 1115.341,
+          "low": 1114.892,
+          "close": 1115.18,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22828,
+          "timestamp_ms": 1437384300000,
+          "timestamp_utc": "2015-07-20T09:25:00Z",
+          "open": 1115.142,
+          "high": 1115.371,
+          "low": 1115.141,
+          "close": 1115.271,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22829,
+          "timestamp_ms": 1437384360000,
+          "timestamp_utc": "2015-07-20T09:26:00Z",
+          "open": 1115.292,
+          "high": 1115.542,
+          "low": 1115.17,
+          "close": 1115.451,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22830,
+          "timestamp_ms": 1437384420000,
+          "timestamp_utc": "2015-07-20T09:27:00Z",
+          "open": 1115.441,
+          "high": 1115.571,
+          "low": 1115.161,
+          "close": 1115.171,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22831,
+          "timestamp_ms": 1437384480000,
+          "timestamp_utc": "2015-07-20T09:28:00Z",
+          "open": 1115.242,
+          "high": 1115.571,
+          "low": 1115.241,
+          "close": 1115.47,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22832,
+          "timestamp_ms": 1437384540000,
+          "timestamp_utc": "2015-07-20T09:29:00Z",
+          "open": 1115.471,
+          "high": 1115.571,
+          "low": 1115.37,
+          "close": 1115.39,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22833,
+          "timestamp_ms": 1437384600000,
+          "timestamp_utc": "2015-07-20T09:30:00Z",
+          "open": 1115.39,
+          "high": 1115.471,
+          "low": 1114.951,
+          "close": 1114.951,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22834,
+          "timestamp_ms": 1437384660000,
+          "timestamp_utc": "2015-07-20T09:31:00Z",
+          "open": 1115.0,
+          "high": 1115.312,
+          "low": 1114.951,
+          "close": 1115.211,
+          "volume": 0.0
+        },
+        {
+          "file": "XAUUSD_2015-07_M1_ASK.csv",
+          "side": "ASK",
+          "month": "2015-07",
+          "line": 22835,
+          "timestamp_ms": 1437384720000,
+          "timestamp_utc": "2015-07-20T09:32:00Z",
+          "open": 1115.211,
+          "high": 1115.451,
+          "low": 1115.191,
+          "close": 1115.251,
+          "volume": 0.0
+        }
+      ],
+      "context_lines": [
+        {
+          "line": 22817,
+          "raw": "1437383640000,1115.372,1115.622,1115.322,1115.521,0.02358"
+        },
+        {
+          "line": 22818,
+          "raw": "1437383700000,1115.541,1115.941,1115.535,1115.535,0.05928"
+        },
+        {
+          "line": 22819,
+          "raw": "1437383760000,1115.471,1115.521,1114.952,1115.521,0"
+        },
+        {
+          "line": 22820,
+          "raw": "1437383820000,1115.55,1115.742,1115.47,1115.47,0"
+        },
+        {
+          "line": 22821,
+          "raw": "1437383880000,1115.471,1115.592,1115.17,1115.181,0"
+        },
+        {
+          "line": 22822,
+          "raw": "1437383940000,1115.192,1115.792,1115.192,1115.64,0"
+        },
+        {
+          "line": 22823,
+          "raw": "1437384000000,1115.641,1115.7,1115.47,1115.471,0"
+        },
+        {
+          "line": 22824,
+          "raw": "1437384060000,1115.471,1115.641,1115.35,1115.37,0"
+        },
+        {
+          "line": 22825,
+          "raw": "1437384120000,1115.371,1115.471,1115.26,1115.261,0"
+        },
+        {
+          "line": 22826,
+          "raw": "1437384180000,1115.271,1115.341,1115.25,1115.261,0"
+        },
+        {
+          "line": 22827,
+          "raw": "1437384240000,1115.271,1115.341,1114.892,1115.18,0"
+        },
+        {
+          "line": 22828,
+          "raw": "1437384300000,1115.142,1115.371,1115.141,1115.271,0"
+        },
+        {
+          "line": 22829,
+          "raw": "1437384360000,1115.292,1115.542,1115.17,1115.451,0"
+        },
+        {
+          "line": 22830,
+          "raw": "1437384420000,1115.441,1115.571,1115.161,1115.171,0"
+        },
+        {
+          "line": 22831,
+          "raw": "1437384480000,1115.242,1115.571,1115.241,1115.47,0"
+        },
+        {
+          "line": 22832,
+          "raw": "1437384540000,1115.471,1115.571,1115.37,1115.39,0"
+        },
+        {
+          "line": 22833,
+          "raw": "1437384600000,1115.39,1115.471,1114.951,1114.951,0"
+        },
+        {
+          "line": 22834,
+          "raw": "1437384660000,1115,1115.312,1114.951,1115.211,0"
+        },
+        {
+          "line": 22835,
+          "raw": "1437384720000,1115.211,1115.451,1115.191,1115.251,0"
+        },
+        {
+          "line": 22836,
+          "raw": "1437384780000,1115.302,1115.302,1114.711,1114.751,0.06766"
+        },
+        {
+          "line": 22837,
+          "raw": "1437384840000,1114.751,1114.951,1114.652,1114.801,0.06246"
+        }
+      ],
+      "file_sha256": "efb51e10d93974440401475710a6a78ed295228b002e9833df2ae9263012d3db",
+      "file_bytes": 2129253,
+      "file_rows": 37741
+    }
+  },
+  "july_2015_spreads": [
+    {
+      "timestamp_utc": "2015-07-20T09:16:00Z",
+      "close_spread": 0.329,
+      "open_spread": 0.162,
+      "high_spread": 0.212,
+      "low_spread": 0.33
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:17:00Z",
+      "close_spread": 0.311,
+      "open_spread": 0.292,
+      "high_spread": 0.284,
+      "low_spread": 0.312
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:18:00Z",
+      "close_spread": 0.323,
+      "open_spread": 0.312,
+      "high_spread": 0.334,
+      "low_spread": 0.312
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:19:00Z",
+      "close_spread": 0.332,
+      "open_spread": 0.334,
+      "high_spread": 0.334,
+      "low_spread": 0.334
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:20:00Z",
+      "close_spread": 0.313,
+      "open_spread": 0.283,
+      "high_spread": 0.291,
+      "low_spread": 0.312
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:21:00Z",
+      "close_spread": 0.312,
+      "open_spread": 0.263,
+      "high_spread": 0.332,
+      "low_spread": 0.292
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:22:00Z",
+      "close_spread": 0.302,
+      "open_spread": 0.313,
+      "high_spread": 0.312,
+      "low_spread": 0.301
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:23:00Z",
+      "close_spread": 0.303,
+      "open_spread": 0.312,
+      "high_spread": 0.331,
+      "low_spread": 0.292
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:24:00Z",
+      "close_spread": 0.322,
+      "open_spread": 0.313,
+      "high_spread": 0.332,
+      "low_spread": 0.293
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:25:00Z",
+      "close_spread": 0.313,
+      "open_spread": 0.334,
+      "high_spread": 0.312,
+      "low_spread": 0.333
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:26:00Z",
+      "close_spread": 0.293,
+      "open_spread": 0.334,
+      "high_spread": 0.334,
+      "low_spread": 0.312
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:27:00Z",
+      "close_spread": 0.312,
+      "open_spread": 0.32,
+      "high_spread": 0.312,
+      "low_spread": 0.302
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:28:00Z",
+      "close_spread": 0.312,
+      "open_spread": 0.334,
+      "high_spread": 0.312,
+      "low_spread": 0.333
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:29:00Z",
+      "close_spread": 0.332,
+      "open_spread": 0.313,
+      "high_spread": 0.312,
+      "low_spread": 0.312
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:30:00Z",
+      "close_spread": 0.302,
+      "open_spread": 0.322,
+      "high_spread": 0.313,
+      "low_spread": 0.303
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:31:00Z",
+      "close_spread": 0.332,
+      "open_spread": 0.331,
+      "high_spread": 0.29,
+      "low_spread": 0.303
+    },
+    {
+      "timestamp_utc": "2015-07-20T09:32:00Z",
+      "close_spread": 0.222,
+      "open_spread": 0.322,
+      "high_spread": 0.26,
+      "low_spread": 0.302
+    }
+  ],
+  "july_2015_all_spreads_positive": true,
+  "archive_total_flat_positive_volume_rows": {
+    "BID": 24817,
+    "ASK": 24209
+  },
+  "flat_positive_volume_samples": [
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 29649,
+      "timestamp_utc": "2007-03-26T00:07:00Z",
+      "open": 657.692,
+      "high": 657.692,
+      "low": 657.692,
+      "close": 657.692,
+      "volume": 0.00035
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 29771,
+      "timestamp_utc": "2007-03-26T02:09:00Z",
+      "open": 658.248,
+      "high": 658.248,
+      "low": 658.248,
+      "close": 658.248,
+      "volume": 0.0004
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 29798,
+      "timestamp_utc": "2007-03-26T02:36:00Z",
+      "open": 658.124,
+      "high": 658.124,
+      "low": 658.124,
+      "close": 658.124,
+      "volume": 0.00027
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 29800,
+      "timestamp_utc": "2007-03-26T02:38:00Z",
+      "open": 658.212,
+      "high": 658.212,
+      "low": 658.212,
+      "close": 658.212,
+      "volume": 0.00055
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 29804,
+      "timestamp_utc": "2007-03-26T02:42:00Z",
+      "open": 658.166,
+      "high": 658.166,
+      "low": 658.166,
+      "close": 658.166,
+      "volume": 0.0004
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 29891,
+      "timestamp_utc": "2007-03-26T04:09:00Z",
+      "open": 659.032,
+      "high": 659.032,
+      "low": 659.032,
+      "close": 659.032,
+      "volume": 0.00068
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 30830,
+      "timestamp_utc": "2007-03-26T19:48:00Z",
+      "open": 663.746,
+      "high": 663.746,
+      "low": 663.746,
+      "close": 663.746,
+      "volume": 0.00023
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 30890,
+      "timestamp_utc": "2007-03-26T20:48:00Z",
+      "open": 663.513,
+      "high": 663.513,
+      "low": 663.513,
+      "close": 663.513,
+      "volume": 0.00079
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 30891,
+      "timestamp_utc": "2007-03-26T20:49:00Z",
+      "open": 663.55,
+      "high": 663.55,
+      "low": 663.55,
+      "close": 663.55,
+      "volume": 0.00035
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 31104,
+      "timestamp_utc": "2007-03-27T00:22:00Z",
+      "open": 662.613,
+      "high": 662.613,
+      "low": 662.613,
+      "close": 662.613,
+      "volume": 0.00031
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 31159,
+      "timestamp_utc": "2007-03-27T01:17:00Z",
+      "open": 663.697,
+      "high": 663.697,
+      "low": 663.697,
+      "close": 663.697,
+      "volume": 0.00077
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 31192,
+      "timestamp_utc": "2007-03-27T01:50:00Z",
+      "open": 663.548,
+      "high": 663.548,
+      "low": 663.548,
+      "close": 663.548,
+      "volume": 0.00217
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 31231,
+      "timestamp_utc": "2007-03-27T02:29:00Z",
+      "open": 663.422,
+      "high": 663.422,
+      "low": 663.422,
+      "close": 663.422,
+      "volume": 0.00062
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 31250,
+      "timestamp_utc": "2007-03-27T02:48:00Z",
+      "open": 663.152,
+      "high": 663.152,
+      "low": 663.152,
+      "close": 663.152,
+      "volume": 0.00074
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 32515,
+      "timestamp_utc": "2007-03-27T23:53:00Z",
+      "open": 665.82,
+      "high": 665.82,
+      "low": 665.82,
+      "close": 665.82,
+      "volume": 0.00029
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 32616,
+      "timestamp_utc": "2007-03-28T01:34:00Z",
+      "open": 664.998,
+      "high": 664.998,
+      "low": 664.998,
+      "close": 664.998,
+      "volume": 0.00084
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 33667,
+      "timestamp_utc": "2007-03-28T19:05:00Z",
+      "open": 665.47,
+      "high": 665.47,
+      "low": 665.47,
+      "close": 665.47,
+      "volume": 0.0002
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 33902,
+      "timestamp_utc": "2007-03-28T23:00:00Z",
+      "open": 664.722,
+      "high": 664.722,
+      "low": 664.722,
+      "close": 664.722,
+      "volume": 0.00243
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 33962,
+      "timestamp_utc": "2007-03-29T00:00:00Z",
+      "open": 665.298,
+      "high": 665.298,
+      "low": 665.298,
+      "close": 665.298,
+      "volume": 0.00069
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 33968,
+      "timestamp_utc": "2007-03-29T00:06:00Z",
+      "open": 665.095,
+      "high": 665.095,
+      "low": 665.095,
+      "close": 665.095,
+      "volume": 0.00038
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 34029,
+      "timestamp_utc": "2007-03-29T01:07:00Z",
+      "open": 665.669,
+      "high": 665.669,
+      "low": 665.669,
+      "close": 665.669,
+      "volume": 0.00065
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 34041,
+      "timestamp_utc": "2007-03-29T01:19:00Z",
+      "open": 664.822,
+      "high": 664.822,
+      "low": 664.822,
+      "close": 664.822,
+      "volume": 0.0017
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35163,
+      "timestamp_utc": "2007-03-29T20:01:00Z",
+      "open": 661.747,
+      "high": 661.747,
+      "low": 661.747,
+      "close": 661.747,
+      "volume": 0.00051
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35236,
+      "timestamp_utc": "2007-03-29T21:14:00Z",
+      "open": 661.348,
+      "high": 661.348,
+      "low": 661.348,
+      "close": 661.348,
+      "volume": 0.00079
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35240,
+      "timestamp_utc": "2007-03-29T21:18:00Z",
+      "open": 660.898,
+      "high": 660.898,
+      "low": 660.898,
+      "close": 660.898,
+      "volume": 0.00087
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35250,
+      "timestamp_utc": "2007-03-29T21:28:00Z",
+      "open": 661.298,
+      "high": 661.298,
+      "low": 661.298,
+      "close": 661.298,
+      "volume": 0.00088
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35289,
+      "timestamp_utc": "2007-03-29T22:07:00Z",
+      "open": 661.52,
+      "high": 661.52,
+      "low": 661.52,
+      "close": 661.52,
+      "volume": 0.00019
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35307,
+      "timestamp_utc": "2007-03-29T22:25:00Z",
+      "open": 660.898,
+      "high": 660.898,
+      "low": 660.898,
+      "close": 660.898,
+      "volume": 0.00075
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35338,
+      "timestamp_utc": "2007-03-29T22:56:00Z",
+      "open": 660.948,
+      "high": 660.948,
+      "low": 660.948,
+      "close": 660.948,
+      "volume": 0.00106
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35448,
+      "timestamp_utc": "2007-03-30T00:46:00Z",
+      "open": 661.197,
+      "high": 661.197,
+      "low": 661.197,
+      "close": 661.197,
+      "volume": 0.00043
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35460,
+      "timestamp_utc": "2007-03-30T00:58:00Z",
+      "open": 661.397,
+      "high": 661.397,
+      "low": 661.397,
+      "close": 661.397,
+      "volume": 0.0014
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35569,
+      "timestamp_utc": "2007-03-30T02:47:00Z",
+      "open": 661.869,
+      "high": 661.869,
+      "low": 661.869,
+      "close": 661.869,
+      "volume": 0.00039
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35574,
+      "timestamp_utc": "2007-03-30T02:52:00Z",
+      "open": 662.17,
+      "high": 662.17,
+      "low": 662.17,
+      "close": 662.17,
+      "volume": 0.00089
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 35639,
+      "timestamp_utc": "2007-03-30T03:57:00Z",
+      "open": 662.598,
+      "high": 662.598,
+      "low": 662.598,
+      "close": 662.598,
+      "volume": 0.00037
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 36587,
+      "timestamp_utc": "2007-03-30T19:45:00Z",
+      "open": 663.398,
+      "high": 663.398,
+      "low": 663.398,
+      "close": 663.398,
+      "volume": 0.00033
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_BID.csv",
+      "side": "BID",
+      "month": "2007-03",
+      "line": 36637,
+      "timestamp_utc": "2007-03-30T20:35:00Z",
+      "open": 663.334,
+      "high": 663.334,
+      "low": 663.334,
+      "close": 663.334,
+      "volume": 0.0003
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 29649,
+      "timestamp_utc": "2007-03-26T00:07:00Z",
+      "open": 658.196,
+      "high": 658.196,
+      "low": 658.196,
+      "close": 658.196,
+      "volume": 0.00018
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 29771,
+      "timestamp_utc": "2007-03-26T02:09:00Z",
+      "open": 658.834,
+      "high": 658.834,
+      "low": 658.834,
+      "close": 658.834,
+      "volume": 0.00039
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 29798,
+      "timestamp_utc": "2007-03-26T02:36:00Z",
+      "open": 658.62,
+      "high": 658.62,
+      "low": 658.62,
+      "close": 658.62,
+      "volume": 0.00094
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 29800,
+      "timestamp_utc": "2007-03-26T02:38:00Z",
+      "open": 658.472,
+      "high": 658.472,
+      "low": 658.472,
+      "close": 658.472,
+      "volume": 0.0015
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 29804,
+      "timestamp_utc": "2007-03-26T02:42:00Z",
+      "open": 658.526,
+      "high": 658.526,
+      "low": 658.526,
+      "close": 658.526,
+      "volume": 0.00024
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 29891,
+      "timestamp_utc": "2007-03-26T04:09:00Z",
+      "open": 659.538,
+      "high": 659.538,
+      "low": 659.538,
+      "close": 659.538,
+      "volume": 0.00076
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 30830,
+      "timestamp_utc": "2007-03-26T19:48:00Z",
+      "open": 664.252,
+      "high": 664.252,
+      "low": 664.252,
+      "close": 664.252,
+      "volume": 0.00046
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 30890,
+      "timestamp_utc": "2007-03-26T20:48:00Z",
+      "open": 664.069,
+      "high": 664.069,
+      "low": 664.069,
+      "close": 664.069,
+      "volume": 0.0003
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 30891,
+      "timestamp_utc": "2007-03-26T20:49:00Z",
+      "open": 664.06,
+      "high": 664.06,
+      "low": 664.06,
+      "close": 664.06,
+      "volume": 0.00063
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 31104,
+      "timestamp_utc": "2007-03-27T00:22:00Z",
+      "open": 662.987,
+      "high": 662.987,
+      "low": 662.987,
+      "close": 662.987,
+      "volume": 0.00049
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 31159,
+      "timestamp_utc": "2007-03-27T01:17:00Z",
+      "open": 664.103,
+      "high": 664.103,
+      "low": 664.103,
+      "close": 664.103,
+      "volume": 0.00063
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 31192,
+      "timestamp_utc": "2007-03-27T01:50:00Z",
+      "open": 664.052,
+      "high": 664.052,
+      "low": 664.052,
+      "close": 664.052,
+      "volume": 0.00125
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 31231,
+      "timestamp_utc": "2007-03-27T02:29:00Z",
+      "open": 663.978,
+      "high": 663.978,
+      "low": 663.978,
+      "close": 663.978,
+      "volume": 0.00049
+    },
+    {
+      "file": "XAUUSD_2007-03_M1_ASK.csv",
+      "side": "ASK",
+      "month": "2007-03",
+      "line": 31250,
+      "timestamp_utc": "2007-03-27T02:48:00Z",
+      "open": 663.648,
+      "high": 663.648,
+      "low": 663.648,
+      "close": 663.648,
+      "volume": 0.00161
+    }
+  ],
+  "verdict": "UNRESOLVED_VOLUME_SEMANTICS",
+  "volume_definition_verdict": "DOCUMENTED_BEST_BID_BEST_ASK_QUOTE_VOLUME",
+  "dukascopy_definition": {
+    "source_title": "Dukascopy Price feed FAQ",
+    "source_url": "https://www.dukascopy.com/wiki/en/faq/JForex/feed/",
+    "source_url_secondary": "https://www.dukascopy.com/wiki/en/faq/feed",
+    "quote": "How do you form the Volume data? We sum all the volumes of the Best Bid or Best Ask in the given period.",
+    "quote_secondary": "We only show the historical Best BID and Best ASK prices and their volumes.",
+    "meaning": "Volume in the Best Bid/Best Ask feed is the sum of top-of-book quote volume at the Best Bid or Best Ask during the period. It is quote-side volume, not executed trade volume. BID and ASK files represent two different order-book sides, so different Bid and Ask volume values are expected and are not an error.",
+    "executed_trade_volume": false,
+    "bid_ask_volume_difference_is_error": false
+  },
+  "bid_ask_volume_difference_is_error": false,
+  "volume_is_executed_trade_volume": false,
+  "warning_affects_price_only_readiness": false,
+  "origin_assessment": "The 17 rows per side are 2015-07-20 09:16-09:32 UTC, consecutive, BID/ASK aligned, with finite positive non-flat OHLC and volume exactly 0. Adjacent minutes have positive volume. The archive contains no provider document or independent tick/volume source that explains why volume is zero while price moves. Possible causes (provider volume aggregation outage, source field convention, or extraction/formatting) cannot be distinguished from the archive alone.",
+  "action_taken": "No volume or OHLC value was changed. Raw rows preserved exactly."
+}
