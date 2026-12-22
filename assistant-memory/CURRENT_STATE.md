@@ -101,3 +101,15 @@
 - Iran pipeline live status check: Deepnote list_projects(nameContains="بورس") returned FORBIDDEN: Your workspace plan doesn't include API v2. Current Run/Manifest remain UNKNOWN; stored snapshot 2,610/7,498 (34.8%) is historical only. No duplicate run, paid upgrade, or data mutation.
 - XAUUSD research remains BLOCKED for full archive certification/backtest; old March 2025 sample QA is not full archive validation. No new backtest metrics. Crypto pipeline NOT_STARTED pending Iran pipeline.
 - No Sunday-only historical experiment was due (Monday). No raw data writes, large downloads, payments, paid upgrade, main-branch changes, or merges. DECISIONS.md unchanged; no durable methodology decision added.
+
+
+## Daily update — 2026-12-22 (17:19 Asia/Tehran)
+- Daily report: assistant-memory/daily/2026-12-22.md.
+- Branch: assistant/persistent-memory-system; no main-branch write or merge.
+- Market snapshot: Reuters reported XAU spot at $3,583.49 on Dec 22 (exact quote time not specified in snippet); FXStreet at 11:12 UTC reported around $3,590 and DXY 106.18. No current same-feed OHLC chart/indicator set was available; XAUUSD decision NO TRADE.
+- Iran market: TSETMC-derived Fundai Dec 22 snapshot TEDPIX 10,419,889 and equal-weight 3,290,925. No complete current breadth/flow evidence; stock selection NO TRADE. Fund price/NAV timestamps differ; personal portfolio value/P&L not computed.
+- Crypto: delayed Yahoo snapshot at 11:00 UTC BTC $45,560.99 / ETH $1,477.22; cross-source BTC quote differed. No venue-specific OHLC/derivatives confirmation; 20-asset screen only, no executable candidates; NO TRADE.
+- Iran equities pipeline remains INCOMPLETE / NOT BACKTEST READY. Deepnote list_projects live check returned FORBIDDEN because workspace plan does not include API v2. Active run/checkpoint/manifest state therefore UNKNOWN; no duplicate run or paid upgrade was attempted.
+- XAUUSD recovery V5 numbers (141 NOT_READY, 0 parity) remain user-reported and not independently reproduced in this run.
+- No new backtests or verified profitability/OOS metrics for any market.
+- Next: restore supported read-only Deepnote access and inspect existing run/checkpoint before resuming; then finish Iran pipeline QA before starting crypto pipeline. For XAUUSD, independently reconcile existing recovery outputs without repeating downloads or altering raw data.
