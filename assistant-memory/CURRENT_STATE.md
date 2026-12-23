@@ -113,3 +113,14 @@
 - XAUUSD recovery V5 numbers (141 NOT_READY, 0 parity) remain user-reported and not independently reproduced in this run.
 - No new backtests or verified profitability/OOS metrics for any market.
 - Next: restore supported read-only Deepnote access and inspect existing run/checkpoint before resuming; then finish Iran pipeline QA before starting crypto pipeline. For XAUUSD, independently reconcile existing recovery outputs without repeating downloads or altering raw data.
+
+
+## Daily update — 2026-12-23 16:38 Asia/Tehran (13:08 UTC)
+- Daily report: assistant-memory/daily/2026-12-23.md; GitHub create-file commit 876e8e17c04b7a222ee4b753a46aede52a5d2a41.
+- XAUUSD: Reuters Spot $3,602.53 at 12:29 UTC; DXY Reuters ~106.3 (+0.2%), Investing daily snapshot 106.32 with quote timezone unspecified; US 10Y Trading Economics daily 5.02% (exact quote time unspecified). BEA PCE Nov + Q3 GDP third estimate scheduled 13:30 UTC = 17:00 Tehran, still 22 minutes ahead at report time. No synchronized LiteFinance six-timeframe OHLC; indicators/ICT levels unverified; NO TRADE.
+- Iran: latest TSETMC-derived market day visible in Fundai was Dec 22: TEDPIX 10,419,889, equal-weight 3,290,925. No Dec 23 index/breadth/flow snapshot independently confirmed. AlanChand 16:15 Tehran: 18k gold 24,911,120 toman/g, Emami 252m; reported bubbles 18k -0.09%, Emami +3.43%. Fundai fund pages mostly last trade Dec 21, Daruno Dec 16; NAV available for Atlas/Tavan/Ayar only (same date Dec 21). Avand/Daruno NAV not verified. No personal P/L without units and cost basis; no stock pick.
+- Crypto: CoinDesk CC/CoinGecko recorded snapshot 13:04 UTC: BTC $47,220 (+4.59%), ETH $1,522 (+4.02%), total market cap $1.76T, 24h volume $76.8B, BTC dominance 53.9%, Fear & Greed 10 at 00:00 UTC. Twenty non-stable/non-wrapped assets screened by market-cap rank with volume figures; no venue-consistent OHLC/derivatives confirmation; NO TRADE.
+- Iran equities pipeline remains INCOMPLETE / NOT BACKTEST READY. Fresh Deepnote list_projects call failed with FORBIDDEN: workspace plan doesn't include API v2; live project/run/manifest/checkpoint remains UNKNOWN. Historical snapshot 2,610/7,498 (34.8%) is not a live status. No duplicate run, paid upgrade, or data mutation.
+- XAUUSD V5 report (141 NOT_READY, 0 exact BID/ASK parity) remains user-reported and not independently reproduced from raw archive. No new backtests or verified profitability/OOS metrics for any market. Crypto pipeline NOT_STARTED pending Iran pipeline verification.
+- No Sunday-only historical study due (Wednesday). No raw-data writes, large downloads, payments, paid upgrade, main-branch changes, or merges. DECISIONS.md unchanged.
+- Next: restore supported read-only Deepnote access and inspect existing run/checkpoint before resuming the Iran pipeline; independently inspect existing XAUUSD recovery artifacts without redownloading.
