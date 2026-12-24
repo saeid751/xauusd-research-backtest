@@ -121,7 +121,9 @@
 ## 11. پیاده‌سازی و تست‌های اولیه
 
 - `research-hub/metafibo/strategy_proxies.py`: بازسازی منطق عمومی MF Squeeze و MF Engulfing؛ خروجی صرفاً pattern signal است و ورود/خروج را جعل نمی‌کند.
+- `research-hub/metafibo/meta_fibo_source_methods.py`: پورت mfbZone/mfbTP و wrapper علّی که فقط پس از قابل‌مشاهده‌شدن کندل تأیید، سیگنال می‌دهد؛ ورود به close تاریخی کندل ممنوع است.
 - `research-hub/metafibo/tests/test_strategy_proxies.py`: 9 تست واحد.
+- `research-hub/metafibo/tests/test_meta_fibo_source_methods.py`: 7 تست واحد.
 - `research-hub/simulator/g4_execution_v3.py`: موتور تک‌معامله‌ای دوطرفه Bid/Ask؛ گپ در قیمت بازشدن قبل از بررسی برخوردهای داخل کندل حل می‌شود و quoteهای crossed رد می‌شوند.
 - `research-hub/simulator/tests/test_g4_execution_v3.py`: 10 تست واحد.
 
