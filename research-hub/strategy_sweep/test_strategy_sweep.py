@@ -43,3 +43,12 @@ def test_rolling_features_restart_after_large_gap():
     b=r.bars1(d,1)
     assert np.isnan(b.atr.iloc[n])
     assert abs(float(b.e20.iloc[n])-float(b.close.iloc[n]))<1e-6
+
+
+def test_zero_spread_base_and_spread_stress():
+    base, stress15, stress20 = r.stress_returns(10.0, 0.4, 0.6, 2.0)
+    assert base == 5.0
+    assert stress15 == 4.625
+    assert stress20 == 4.5
+    zero_base, zero15, zero20 = r.stress_returns(10.0, 0.0, 0.0, 2.0)
+    assert zero_base == zero15 == zero20 == 5.0
