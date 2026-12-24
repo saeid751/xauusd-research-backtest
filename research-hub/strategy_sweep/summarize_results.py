@@ -21,7 +21,7 @@ def main():
     for name,start,end in [('dev','2016-01-01','2023-01-01'),('val','2023-01-01','2025-01-01'),('lock','2025-01-01','2027-01-01')]:
         sub=t[(t.day_ny>=start)&(t.day_ny<end)]
         result[name]=stats(sub,'pnl_r_1_5x')
-    print('\\nCOMBINED PORTFOLIO (1.5x spread stress)')
+    print('\nCOMBINED PORTFOLIO (1.5x spread stress)')
     print(json.dumps(result,indent=2))
     (root/'combined_summary.json').write_text(json.dumps({'validation_candidates':chosen[['method_ids','rule','tf','trades','expectancy_r','pf']].to_dict('records'),'combined_portfolio':result},indent=2))
 if __name__=='__main__': main()
