@@ -65,3 +65,12 @@ Order Flow واقعی و Volume Profile واقعی به دادهٔ معاملا�
 - \`combined_winners.csv\`
 
 تست‌های واحد فقط منطق سیگنال‌ها و resampling را روی دادهٔ مصنوعی بررسی می‌کنند. آن‌ها جایگزین اجرای کامل روی Parquetهای واقعی نیستند.
+
+
+## اجرای یک‌مرحله‌ای در Freebuff
+
+پس از تنظیم `XAUUSD_DATA_ROOT` و نصب وابستگی‌ها، این اسکریپت تست‌ها، بک‌تست سه تایم‌فریم و خلاصهٔ ترکیب را به‌ترتیب اجرا می‌کند:
+
+```bash
+bash research-hub/strategy_sweep/run_freebuff.sh
+```
