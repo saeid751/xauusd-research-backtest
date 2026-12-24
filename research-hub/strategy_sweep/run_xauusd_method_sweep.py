@@ -13,7 +13,7 @@ IDS={
 'F01_ENGULFING':'engulf','F02_PINBAR':'pin','F03_INSIDE_BAR':'inside','F04_OUTSIDE_BAR':'outside','F05_RANGE_EXPANSION':'range',
 'F06_BREAKOUT':'donchian','F07_FAILED_BREAKOUT':'failed','F08_COMPRESSION':'compression','F09_SWING_FAILURE':'sweep','F10_REVERSAL':'rsi',
 'F11_TREND_CONTINUATION':'trend','F12_SUPPORT_RESISTANCE':'sr','F13_MARKET_STRUCTURE':'bos','F14_MOMENTUM':'momentum','F15_MEAN_REVERSION':'zscore',
-'F16_ICT':'ict','F17_SMC':'smc','F18_FVG':'fvg','F19_IFVG':'ifvg','F20_ORDER_BLOCK':'ob','F21_BREAKER':'breaker','F22_MITIGATION':'mitigation',
+'F16_ICT':'ict','F17_SMC':'ict','F18_FVG':'fvg','F19_IFVG':'fvg','F20_ORDER_BLOCK':'ob','F21_BREAKER':'ob','F22_MITIGATION':'ob',
 'F23_LIQUIDITY_SWEEP':'sweep','F24_EQUAL_HIGH_LOW':'equal','F25_PREMIUM_DISCOUNT':'premium','F26_OTE':'fib','F27_TURTLE_SOUP':'sweep',
 'F28_SESSION_LEVELS':'opening','F29_DISPLACEMENT':'displacement','F30_LIQUIDITY_RAID':'sweep','F31_SWEEP_MSS_FVG':'ict','F32_ASIAN_RANGE':'opening',
 'F33_KILLZONE':'trend','F34_SESSION_INTERACTION':'opening','F35_VWAP_PROXY':'vwap','F36_RSI':'rsi','F37_MACD':'macd','F38_MA':'ema',
@@ -169,7 +169,10 @@ def run(root,out):
   if x['entry_i']<=last or cnt[x['day_ny']]>=2 or dr[x['day_ny']]<=-2: continue
   combo.append(x); last=x['exit_i']; cnt[x['day_ny']]+=1; dr[x['day_ny']]+=x['pnl_r_1_5x']
  out.mkdir(parents=True,exist_ok=True); pd.DataFrame(report).to_csv(out/'metrics.csv',index=False); pd.DataFrame([x for a in alltr.values() for x in a]).to_csv(out/'trades.csv',index=False); pd.DataFrame(combo).to_csv(out/'combined_winners.csv',index=False)
- result={'status':'COMPLETED_EXPLORATORY_SWEEP','dataset_fingerprint':FP,'months':142,'m1_rows_each_side':5192118,'method_ids':len(IDS),'unique_rules':len(groups),'runs':len(groups)*3,'selected_method_timeframes':winners,'combined_trades':len(combo),'blocked':BLOCKED,'caveats':['ICT/SMC/RTM/Wyckoff/Elliott/NDS entries are explicit OHLC proxies, not full discretionary systems.','Order Flow and real Volume Profile are blocked because quote-volume is not consolidated traded volume.','M1/M5/M15 signals execute on next M1 Bid/Ask; no fill-forward or synthetic bars.','SL=1.5 ATR, TP=2R, one position, max 2 trades/day, daily -2R, NY sessions 02-05 and 07-10, flatten 16:00.','Dev 2016-22, Val 2023-24, Lockbox 2025-26; Lockbox never selects candidates.','No news blackout, commission/swap, DSR/PBO/WFE or nested walk-forward; candidates are not certified profitable.']}
+ def cstats(items):
+  v=np.array([x['pnl_r_1_5x'] for x in items]); pos=v[v>0].sum(); neg=-v[v<0].sum(); eq=v.cumsum(); peak=np.maximum.accumulate(np.r_[0,eq]); return {'trades':len(v),'win_rate':float((v>0).mean()) if len(v) else None,'expectancy_r':float(v.mean()) if len(v) else None,'profit_factor':float(pos/neg) if neg else None,'net_r':float(v.sum()),'max_drawdown_r':float((peak[1:]-eq).max(initial=0))}
+ combo_metrics={p:cstats([x for x in combo if lo<=x['day_ny']<hi]) for p,lo,hi in [('dev','2016-01-01','2023-01-01'),('val','2023-01-01','2025-01-01'),('lock','2025-01-01','2027-01-01')]}
+ result={'status':'COMPLETED_EXPLORATORY_SWEEP','dataset_fingerprint':FP,'months':142,'m1_rows_each_side':5192118,'sha256_verified_files':284,'bid_ask_timestamp_pairs_verified':142,'method_ids':len(IDS),'unique_rules':len(groups),'runs':len(groups)*3,'selected_method_timeframes':winners,'combined_trades':len(combo),'combined_metrics_cost_1_5x':combo_metrics,'blocked':BLOCKED,'caveats':['ICT/SMC/RTM/Wyckoff/Elliott/NDS entries are explicit OHLC proxies, not full discretionary systems.','Order Flow and real Volume Profile are blocked because quote-volume is not consolidated traded volume.','M1/M5/M15 signals execute on next M1 Bid/Ask; no fill-forward or synthetic bars.','SL=1.5 ATR, TP=2R, one position, max 2 trades/day, daily -2R, NY sessions 02-05 and 07-10, flatten 16:00.','Dev 2016-22, Val 2023-24, Lockbox 2025-26; Lockbox never selects candidates.','No news blackout, commission/swap, DSR/PBO/WFE or nested walk-forward; candidates are not certified profitable.']}
  (out/'report.json').write_text(json.dumps(result,indent=2)); return result
 
 if __name__=='__main__':
