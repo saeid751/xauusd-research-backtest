@@ -18,15 +18,28 @@ IDS={
 'F28_SESSION_LEVELS':'opening','F29_DISPLACEMENT':'displacement','F30_LIQUIDITY_RAID':'sweep','F31_SWEEP_MSS_FVG':'ict','F32_ASIAN_RANGE':'opening',
 'F33_KILLZONE':'trend','F34_SESSION_INTERACTION':'opening','F35_VWAP_PROXY':'vwap','F36_RSI':'rsi','F37_MACD':'macd','F38_MA':'ema',
 'F39_BOLLINGER':'boll','F40_ATR_ADX':'atrtrend','F41_STOCHASTIC':'stoch','F42_CCI_ROC':'cci','F43_QUOTE_VOLUME':'qvol',
-'F44_FIBONACCI':'fib','F45_ELLIOTT_PROXY':'swingseq','F46_SHAPE_MOTIF':'shape','F47_BEHAVIOR_MOTIF':'behavior',
-'F48_SEQUENTIAL_RULES':'sequence','F49_STATISTICAL_ML':'score','F50_REGIME':'regime','NDS_123_FLAG':'nds',
-'ORB':'opening','DONCHIAN_20':'donchian','KELTNER':'keltner','HURST_PROXY':'hurst','WYCKOFF_SPRING_UTAD_PROXY':'sweep','RTM_QM_PROXY':'ob'}
+'F44_FIBONACCI':'fib','F50_REGIME':'atrtrend','F48_SEQUENTIAL_RULES':'sequence','NDS_123_FLAG':'nds',
+'RSI_DIVERGENCE_PROXY':'rsi_divergence','MACD_DIVERGENCE_PROXY':'macd_divergence',
+'ORB':'opening','DONCHIAN_20':'donchian','KELTNER':'keltner','WYCKOFF_SPRING_UTAD_PROXY':'sweep','RTM_QM_PROXY':'ob'}
 BLOCKED={
 'ORDER_FLOW_REAL':'Needs historical trades/aggressor side/footprint/DOM; OHLC Bid/Ask is insufficient.',
 'VOLUME_PROFILE_REAL':'Needs consolidated traded volume; Dukascopy volume is quote-side volume.',
 'TPO_FULL':'Only a time-at-price quote proxy is possible, not full exchange auction data.',
 'NEWS_FUNDAMENTAL':'Needs point-in-time event, consensus, surprise and macro series.',
 'FULL_NDS_NODE_SEQUENCE':'Node-to-node/Tensor claims lack a complete executable specification.',
+'F45_ELLIOTT_FULL':'A causal, reproducible Elliott wave count and alternate-count policy are not implemented.',
+'F46_SHAPE_MOTIF':'Matrix Profile/Shapelet motif discovery is not a standalone entry/exit rule in this runner.',
+'F47_BEHAVIOR_MOTIF':'Behavioral motif discovery needs a defined event-to-trade contract.',
+'F49_STATISTICAL_ML':'A trained ML pipeline requires nested chronological fitting and leakage controls; not a standalone signal here.',
+'HURST_PROXY':'A proper Hurst/variance-ratio estimator is not implemented as a standalone trading rule.',
+'USER_WAVE2_4_TO_W3_W5_MTF':'The user-combined Elliott wave 2/4 to 3/5 hypothesis needs causal wave labels, separate W3/W5 hypotheses and closed higher-timeframe context; not fully implemented.',
+'HARMONIC_PATTERNS':'Requires a causal swing-anchor algorithm and pre-registered ratio tolerances.',
+'GANN_CYCLES':'Requires a fixed origin, scale, angle and calendar/cycle contract; not implemented.',
+'FULL_AL_BROOKS':'H1/H2/L1/L2 and discretionary bar-by-bar context are not fully formalized.',
+'MATRIX_PROFILE_STAMP_STOMP':'Discovery algorithm, not a trading strategy; not implemented in this OHLC sweep.',
+'SHAPELETS_SAX_SFA_DTW_KSHAPE':'Discovery/representation algorithms, not standalone trade rules; not implemented in this OHLC sweep.',
+'HMM_BOCPD_PELT_TRACER':'Regime/change-point/causal-pattern tools require a separate fitted pipeline; not standalone trade rules.',
+'HAWKES_MICROSTRUCTURE':'Needs event-level trade/quote flow; current OHLC data is insufficient.',
 'FULL_ELLIOTT_RTM_WYCKOFF_ALBROOKS':'Discretionary full methods lack a reproducible causal contract; only named proxies are included.'}
 
 def sha(p):
@@ -123,8 +136,19 @@ def signal(rule,b):
  elif rule=='nds': setv((c-c.shift(8)>2*a)&((c-c.shift(3)).abs()<.65*(c-c.shift(8)).abs())&(c>b.prevhi),1); setv((c-c.shift(8)<-2*a)&((c-c.shift(3)).abs()<.65*(c-c.shift(8)).abs())&(c<b.prevlo),-1)
  elif rule=='keltner': setv(c>b.e20+1.5*a,1); setv(c<b.e20-1.5*a,-1)
  elif rule=='range': setv((h-l>1.8*(h-l).rolling(20).mean())&bull,1); setv((h-l>1.8*(h-l).rolling(20).mean())&bear,-1)
- elif rule in ('shape','behavior','score','swingseq','hurst','atrtrend','sequence','sr','equal'):
-  setv((c>b.e20)&(b.e20>b.e50)&(b.roc>0),1); setv((c<b.e20)&(b.e20<b.e50)&(b.roc<0),-1)
+ elif rule=='sr':
+  setv((l<=b.lo20+.15*a)&(c>b.lo20)&bull,1); setv((h>=b.hi20-.15*a)&(c<b.hi20)&bear,-1)
+ elif rule=='equal':
+  eqh=(h>=b.hi20-.1*a)&(b.prevhi>=b.hi20.shift()-.1*a.shift()); eql=(l<=b.lo20+.1*a)&(b.prevlo<=b.lo20.shift()+.1*a.shift())
+  setv(eql&(c>b.lo20),1); setv(eqh&(c<b.hi20),-1)
+ elif rule=='atrtrend':
+  am=b.atr.shift().rolling(50).median(); setv((c>b.e20)&(b.e20>b.e50)&(b.atr>am),1); setv((c<b.e20)&(b.e20<b.e50)&(b.atr>am),-1)
+ elif rule=='sequence':
+  setv((b.prevcl>b.prevop)&bull&(c>b.prevhi),1); setv((b.prevcl<b.prevop)&bear&(c<b.prevlo),-1)
+ elif rule=='rsi_divergence':
+  setv((l<b.lo10)&(b.rsi>b.rsi.shift().rolling(10).min())&(b.rsi<45),1); setv((h>b.hi10)&(b.rsi<b.rsi.shift().rolling(10).max())&(b.rsi>55),-1)
+ elif rule=='macd_divergence':
+  setv((l<b.lo10)&(b.macd>b.macd.shift().rolling(10).min()),1); setv((h>b.hi10)&(b.macd<b.macd.shift().rolling(10).max()),-1)
  elif rule=='compression': setv((b.width.shift()<b.widthq)&(c>b.hi20),1); setv((b.width.shift()<b.widthq)&(c<b.lo20),-1)
  else: raise KeyError(rule)
  return s
