@@ -174,3 +174,44 @@ def mf_setup(
     zone["target"] = target
     zone["executable_candidate"] = bool(zone["buy_bar"] is not None and target is not None)
     return zone
+
+
+def mf_causal_entry_signal(
+    intraday_bars: Sequence[Mapping],
+    daily_bars: Sequence[Mapping],
+) -> Optional[dict]:
+    """Emit only when the source's buy candle has just become observable.
+
+    In mfbZone the newest bar is excluded from the sweep/close loop. Therefore
+    a buy candle first becomes visible when it is the second-newest bar. This
+    wrapper prevents a backtest from entering retrospectively at that candle's
+    close: confirmation is the newest completed bar and execution must occur
+    on a later M1 quote.
+    """
+    if len(intraday_bars) < 2:
+        return None
+    setup = mf_setup(intraday_bars, daily_bars)
+    if not setup or setup["buy_bar"] is None or setup["target"] is None:
+        return None
+    buy_ts = setup["buy_timestamp"]
+    just_confirmed_ts = intraday_bars[-2].get("timestamp")
+    if buy_ts != just_confirmed_ts:
+        return None
+    entry_reference = float(setup["entry_reference"])
+    stop = float(setup["bottom"])
+    target = float(setup["target"])
+    if not (stop < entry_reference < target):
+        return None
+    return {
+        "strategy_id": "META_FIBO_PUBLIC_SOURCE_LONG",
+        "side": "long",
+        "event_timestamp": buy_ts,
+        "confirmation_timestamp": intraday_bars[-1].get("timestamp"),
+        "entry_reference": entry_reference,
+        "stop": stop,
+        "target": target,
+        "zone_top": float(setup["top"]),
+        "zone_bottom": stop,
+        "cluster_votes": int(setup["cluster_votes"]),
+        "asof_timestamp": setup["asof_timestamp"],
+    }
