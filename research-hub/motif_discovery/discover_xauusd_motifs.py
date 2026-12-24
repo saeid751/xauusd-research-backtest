@@ -213,7 +213,7 @@ def event_study(d: pd.DataFrame, b: pd.DataFrame, tf: int, occurrences: list):
     rows=[]; candle_rows=[]
     for pid,start_i,end_i,sig in occurrences:
         entry_i=int(np.searchsorted(m1_ns,b_end[end_i],side="left"))
-        if entry_i>=len(d) or m1_seg[entry_i]!=int(b.seg.iloc[end_i]): continue
+        if entry_i>=len(d) or m1_ns[entry_i]!=b_end[end_i] or m1_seg[entry_i]!=int(b.seg.iloc[end_i]): continue
         signal_time=b.timestamp.iloc[end_i]
         ctx_start=max(0,start_i-5); ctx_end=min(len(b)-1,end_i+20)
         for wi in range(ctx_start,ctx_end+1):
