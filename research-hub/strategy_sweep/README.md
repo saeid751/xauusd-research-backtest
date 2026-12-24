@@ -8,7 +8,11 @@
 
 \`\`\`bash
 git fetch origin research/xauusd-mtf-method-sweep-2026-12-24
-git switch research/xauusd-mtf-method-sweep-2026-12-24
+git worktree add --detach ../xauusd-sweep-code FETCH_HEAD
+# Only if the V2 data branch is not already available locally:
+git fetch origin storage/xauusd-backtest-ready-2026-12-21
+git worktree add --detach ../xauusd-sweep-data FETCH_HEAD
+cd ../xauusd-sweep-code
 python -m pip install pandas==2.2.3 numpy==2.2.3 pyarrow==19.0.1 pytest==8.3.4
 python -m pytest -q research-hub/strategy_sweep/test_strategy_sweep.py
 \`\`\`
@@ -27,7 +31,7 @@ $env:XAUUSD_DATA_ROOT = "D:\\PATH\\XAUUSD_RESEARCH_CLEAN_V2"
 python research-hub/strategy_sweep/run_xauusd_method_sweep.py --output reports/xauusd-method-sweep
 \`\`\`
 
-اگر پوشهٔ محلی وجود ندارد، برنامه متوقف می‌شود. هیچ دانلود یا انتقالی به‌صورت خودکار انجام نمی‌دهد. در صورت نیاز، فقط شاخهٔ ذخیره‌سازی موجود را به workspace بیاور؛ دادهٔ تاریخی را دوباره از منبع اصلی دانلود نکن.
+اگر پوشهٔ محلی وجود ندارد، برنامه متوقف می‌شود و هیچ دانلودی انجام نمی‌دهد. دریافت شاخهٔ storage از GitHub یک انتقال یک‌بارهٔ حدود 340.6 MB است؛ دستور fetch بالا فقط در صورتی اجرا شود که این انتقال را تأیید کرده باشی. این کار داده را از شاخهٔ ذخیره‌سازی موجود می‌آورد و هیچ دانلود مجددی از Dukascopy انجام نمی‌دهد.
 
 ## دامنه
 
