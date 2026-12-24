@@ -106,3 +106,23 @@
 در این نشست به فایل‌های Parquet دسترسی محاسباتی/read-back برقرار نشده است؛ فقط متادیتا، manifest و کدهای متنی GitHub بررسی شده‌اند. هیچ دادهٔ واقعی اینجا خوانده نشده و هیچ بک‌تست MetaFibo اجرا نشده است. مرحلهٔ بعدی برای اجرای واقعی: دسترسی محاسباتی read-only به همان فایل‌های V2 موجود در Freebuff یا یک runtime متصل به فایل‌ها؛ دانلود مجدد 340MB لازم نیست و بدون مجوز انجام نمی‌شود.
 
 **Decision:** Proceed with deterministic strategy specifications and code QA. Do not claim MetaFibo profitability or run formal profitability selection until the data and execution gates pass.
+
+
+## 10. ممیزی منبع عمومی MetaFibo
+
+ممیزی عمیق‌تر در فایل [PUBLIC_SOURCE_AUDIT_2026-12-24.md](PUBLIC_SOURCE_AUDIT_2026-12-24.md) ثبت شده است. برخلاف فهرست اولیه، کد عمومی چندین موتور تحلیل را نشان می‌دهد:
+- ICT، SMC، RTM
+- Volume Profile، Auction Market، Wyckoff
+- MetaFibo، Al Brooks، Order Flow، Quant، Elliott
+- اندیکاتورهای MF Squeeze و MF Engulfing
+
+وجود routine عمومی معادل استراتژی سودآور یا حتی قرارداد معاملاتی کامل نیست. هر روش باید به‌صورت مستقل و causal به سیگنال، ورود، SL، TP، expiry و portfolio rules تبدیل شود. برای Order Flow واقعی، دادهٔ فعلی Dukascopy کافی نیست؛ فقط proxy محدود candle/quote-volume مجاز است.
+
+## 11. پیاده‌سازی و تست‌های اولیه
+
+- `research-hub/metafibo/strategy_proxies.py`: بازسازی منطق عمومی MF Squeeze و MF Engulfing؛ خروجی صرفاً pattern signal است و ورود/خروج را جعل نمی‌کند.
+- `research-hub/metafibo/tests/test_strategy_proxies.py`: 9 تست واحد.
+- `research-hub/simulator/g4_execution_v3.py`: موتور تک‌معامله‌ای دوطرفه Bid/Ask؛ گپ در قیمت بازشدن قبل از بررسی برخوردهای داخل کندل حل می‌شود و quoteهای crossed رد می‌شوند.
+- `research-hub/simulator/tests/test_g4_execution_v3.py`: 10 تست واحد.
+
+این 19 تست روی محیط محلی ابزار اجرا شدند و PASS شدند. این فقط صحت رفتار کد روی fixtureهای کنترل‌شده را نشان می‌دهد؛ نه اعتبارسنجی بازار، نه portfolio backtest و نه سودآوری. هیچ Parquet واقعی در این نشست load نشده است.
