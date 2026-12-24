@@ -153,6 +153,11 @@ def signal(rule,b):
  else: raise KeyError(rule)
  return s
 
+def stress_returns(pnl, entry_spread, exit_spread, risk):
+ # Mid-price fills are the zero-spread base. Stress costs model half-spread paid on entry and exit.
+ round_trip_half_spread=0.5*(max(0.0,entry_spread)+max(0.0,exit_spread))
+ return pnl/risk, (pnl-1.5*round_trip_half_spread)/risk, (pnl-2.0*round_trip_half_spread)/risk
+
 def run(root,out):
  d=load(root); m1ns=d.ns.to_numpy(); m1seg=d.seg.to_numpy(); ny=d.timestamp.dt.tz_convert('America/New_York'); nd=ny.dt.strftime('%Y-%m-%d').to_numpy(); nm=(ny.dt.hour*60+ny.dt.minute).to_numpy()
  groups=defaultdict(list)
@@ -168,18 +173,18 @@ def run(root,out):
     if k<=last or perday[day]>=2 or dayr[day]<=-2: continue
     atr=float(b.atr.iloc[j])
     if not np.isfinite(atr) or atr<=0: continue
-    entry=float(d.aopen.iloc[k] if side>0 else d.bopen.iloc[k]); risk=1.5*atr; sl=entry-side*risk; tp=entry+side*2*risk
+    entry=float(d.mopen.iloc[k]); risk=1.5*atr; sl=entry-side*risk; tp=entry+side*2*risk
     end=k
     while end+1<len(d) and nd[end+1]==day and nm[end+1]<960: end+=1
-    exitp=float(d.bopen.iloc[end] if side>0 else d.aopen.iloc[end]); reason='time'; xi=end
+    exitp=float(d.mopen.iloc[end]); reason='time'; xi=end
     for z in range(k,end+1):
-     op=float(d.bopen.iloc[z] if side>0 else d.aopen.iloc[z]); hi=float(d.bhigh.iloc[z] if side>0 else d.ahigh.iloc[z]); lo=float(d.blow.iloc[z] if side>0 else d.alow.iloc[z])
+     op=float(d.mopen.iloc[z]); hi=float(d.mhigh.iloc[z]); lo=float(d.mlow.iloc[z])
      if (side>0 and op<=sl) or (side<0 and op>=sl): xi=z; exitp=op; reason='stop_gap'; break
      if (side>0 and op>=tp) or (side<0 and op<=tp): xi=z; exitp=tp; reason='target_gap'; break
      hs=(lo<=sl if side>0 else hi>=sl); ht=(hi>=tp if side>0 else lo<=tp)
      if hs: xi=z; exitp=sl; reason='stop_first' if ht else 'stop'; break
      if ht: xi=z; exitp=tp; reason='target'; break
-    pnl=(exitp-entry)*side; spr=max(0,float(d.aopen.iloc[k]-d.bopen.iloc[k]))+max(0,float(d.aopen.iloc[xi]-d.bopen.iloc[xi])); r0=pnl/risk; r15=(pnl-.5*spr)/risk; r2=(pnl-spr)/risk
+    pnl=(exitp-entry)*side; entry_spr=float(d.aopen.iloc[k]-d.bopen.iloc[k]); exit_spr=float(d.aopen.iloc[xi]-d.bopen.iloc[xi]); r0,r15,r2=stress_returns(pnl,entry_spr,exit_spr,risk)
     tr.append({'method_ids':'|'.join(ids),'rule':rule,'tf':f'M{tf}','side':side,'entry_time':str(d.timestamp.iloc[k]),'exit_time':str(d.timestamp.iloc[xi]),'day_ny':day,'pnl_r':r0,'pnl_r_1_5x':r15,'pnl_r_2x':r2,'exit':reason,'entry_i':k,'exit_i':xi}); perday[day]+=1; dayr[day]+=r15; last=xi
    key=f'{rule}@M{tf}'; alltr[key]=tr
    for period,lo,hi in [('dev','2016-01-01','2023-01-01'),('val','2023-01-01','2025-01-01'),('lock','2025-01-01','2027-01-01')]:
@@ -203,7 +208,7 @@ def run(root,out):
  def cstats(items):
   v=np.array([x['pnl_r_1_5x'] for x in items]); pos=v[v>0].sum(); neg=-v[v<0].sum(); eq=v.cumsum(); peak=np.maximum.accumulate(np.r_[0,eq]); return {'trades':len(v),'win_rate':float((v>0).mean()) if len(v) else None,'expectancy_r':float(v.mean()) if len(v) else None,'profit_factor':float(pos/neg) if neg else None,'net_r':float(v.sum()),'max_drawdown_r':float((peak[1:]-eq).max(initial=0))}
  combo_metrics={p:cstats([x for x in combo if lo<=x['day_ny']<hi]) for p,lo,hi in [('dev','2016-01-01','2023-01-01'),('val','2023-01-01','2025-01-01'),('lock','2025-01-01','2027-01-01')]}
- result={'status':'COMPLETED_EXPLORATORY_SWEEP','dataset_fingerprint':FP,'months':142,'m1_rows_each_side':5192118,'sha256_verified_files':284,'bid_ask_timestamp_pairs_verified':142,'method_ids':len(IDS),'unique_rules':len(groups),'runs':len(groups)*3,'selected_method_timeframes':winners,'combined_trades':len(combo),'combined_metrics_cost_1_5x':combo_metrics,'blocked':BLOCKED,'caveats':['ICT/SMC/RTM/Wyckoff/Elliott/NDS entries are explicit OHLC proxies, not full discretionary systems.','Order Flow and real Volume Profile are blocked because quote-volume is not consolidated traded volume.','M1/M5/M15 signals execute on next M1 Bid/Ask; no fill-forward or synthetic bars.','SL=1.5 ATR, TP=2R, one position, max 2 trades/day, daily -2R, NY sessions 02-05 and 07-10, flatten 16:00.','Dev 2016-22, Val 2023-24, Lockbox 2025-26; Lockbox never selects candidates.','No news blackout, commission/swap, DSR/PBO/WFE or nested walk-forward; candidates are not certified profitable.']}
+ result={'status':'COMPLETED_EXPLORATORY_SWEEP','dataset_fingerprint':FP,'execution_model':'ZERO_SPREAD_MID_PRICE_BASE','base_fill':'mid=(Bid+Ask)/2 for all long/short entries, exits, SL and TP checks','stress_costs':'1.5x and 2.0x observed half-spread round-trip; no spread deducted in base','months':142,'m1_rows_each_side':5192118,'sha256_verified_files':284,'bid_ask_timestamp_pairs_verified':142,'method_ids':len(IDS),'unique_rules':len(groups),'runs':len(groups)*3,'selected_method_timeframes':winners,'combined_trades':len(combo),'combined_metrics_cost_1_5x':combo_metrics,'blocked':BLOCKED,'caveats':['ICT/SMC/RTM/Wyckoff/Elliott/NDS entries are explicit OHLC proxies, not full discretionary systems.','Order Flow and real Volume Profile are blocked because quote-volume is not consolidated traded volume.','M1/M5/M15 signals execute on next M1 mid-price; zero spread applies to every month and timeframe. Observed Bid/Ask retained only for integrity checks and 1.5x/2.0x spread stress.','SL=1.5 ATR, TP=2R, one position, max 2 trades/day, daily -2R, NY sessions 02-05 and 07-10, flatten 16:00.','Dev 2016-22, Val 2023-24, Lockbox 2025-26; Lockbox never selects candidates.','No news blackout, commission/swap, DSR/PBO/WFE or nested walk-forward; candidates are not certified profitable.']}
  (out/'report.json').write_text(json.dumps(result,indent=2)); return result
 
 if __name__=='__main__':
