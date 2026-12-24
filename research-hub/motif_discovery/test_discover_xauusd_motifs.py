@@ -45,6 +45,18 @@ class MotifTests(unittest.TestCase):
         self.assertTrue(all(v["pattern_id"].startswith("M1-L08-") for v in trained.values()))
         self.assertTrue(all(v["train_occurrences"]>=2 for v in trained.values()))
 
+    def test_event_study_marks_pre_pattern_and_post_candles(self):
+        t=pd.date_range("2026-01-05 00:00",periods=100,freq="min",tz="UTC")
+        x=2000+np.arange(100,dtype=float)*.05
+        d=pd.DataFrame({"timestamp":t,"ns":t.astype("int64"),"seg":0,"mopen":x,"mhigh":x+.2,"mlow":x-.2,"mclose":x+.05,
+          "bopen":x-.02,"bhigh":x+.18,"blow":x-.22,"bclose":x+.03,"aopen":x+.02,"ahigh":x+.22,"alow":x-.18,"aclose":x+.07})
+        b=m.make_bars(d,1)
+        events,candles=m.event_study(d,b,1,[("M1-L08-P0001",20,27,"deadbeef")])
+        self.assertEqual(len(events),4)
+        self.assertEqual(sum(r["phase"]=="pre" for r in candles),5)
+        self.assertEqual(sum(r["phase"]=="pattern" for r in candles),8)
+        self.assertEqual(sum(r["phase"]=="post" for r in candles),20)
+
     def test_paa_signature_has_expected_size(self):
         n=16; x=2000+np.cumsum(np.sin(np.arange(n)*.4)+.1)
         a=pd.DataFrame({"open":x-.2,"high":x+.5,"low":x-.5,"close":x})
