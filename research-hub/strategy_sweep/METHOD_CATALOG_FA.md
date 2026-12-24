@@ -21,19 +21,19 @@
 | F09 | Swing Failure | sweep سقف/کف rolling |
 | F10 | Reversal | RSI برگشتی از 30/70 |
 | F11 | Trend Continuation | EMA20/50 و ROC هم‌جهت |
-| F12 | Support/Resistance | proxy روند/سطوح rolling |
+| F12 | Support/Resistance | rejection از سقف/کف rolling؛ proxy مکانیکی |
 | F13 | Market Structure | شکست ساختار rolling |
 | F14 | Momentum | ROC و EMA |
 | F15 | Mean Reversion | Z-score برگشتی از ±2 |
 | F16 | ICT | sweep + ساختار + FVG proxy |
-| F17 | SMC | sweep + MSS/FVG proxy |
+| F17 | SMC | همان قانون sweep+MSS+FVG مربوط به ICT؛ alias/proxy |
 | F18 | FVG | شکاف سه‌کندلی |
-| F19 | Inverse FVG | proxy مبتنی بر gap |
+| F19 | Inverse FVG | proxy مبتنی بر gap؛ در این نسخه همان قاعدهٔ FVG و نه پیاده‌سازی مستقل IFVG |
 | F20 | Order Block | کندل مخالف + displacement و شکست؛ proxy |
-| F21 | Breaker | شکست ساختار بعد از کندل مخالف؛ proxy |
-| F22 | Mitigation | proxy مبتنی بر کندل مخالف و شکست |
+| F21 | Breaker | alias همان OB proxy؛ قانون مستقل Breaker کامل نیست |
+| F22 | Mitigation | alias همان OB proxy؛ قانون مستقل Mitigation کامل نیست |
 | F23 | Liquidity Sweep | همان قانون F09؛ alias، نه آزمایش مستقل |
-| F24 | Equal High/Low | در نسخه فعلی proxy سادهٔ ساختار |
+| F24 | Equal High/Low | تشخیص تقریبی سقف/کف‌های نزدیک و rejection؛ proxy |
 | F25 | Premium/Discount | نیمهٔ بالایی/پایینی دامنهٔ rolling |
 | F26 | OTE | proxy فیبوناچی |
 | F27 | Turtle Soup | sweep و برگشت؛ alias روش sweep |
@@ -49,17 +49,28 @@
 | F37 | MACD | تقاطع MACD و signal |
 | F38 | Moving Average | تقاطع EMA10/20 |
 | F39 | Bollinger Bands | بازگشت به داخل باند |
-| F40 | ATR/ADX | proxy رژیم ATR؛ ADX کامل در این نسخه نیست |
+| F40 | ATR/ADX | فیلتر روند با ATR بالاتر از میانه؛ ADX کامل پیاده نشده |
 | F41 | Stochastic | عبور 20/80؛ قانون مکانیکی |
 | F42 | CCI/ROC | CCI و ROC؛ قانون مکانیکی |
 | F43 | Quote Volume | افزایش quote-volume و شکست؛ محدودیت داده |
 | F44 | Fibonacci | proxy دامنهٔ rolling |
-| F45 | Elliott Wave | proxy روند/swing causal؛ موج‌شماری کامل نیست |
-| F46 | Shape Motifs | proxy سادهٔ شکل/روند؛ Matrix Profile کامل نیست |
-| F47 | Behavior Motifs | proxy رفتار روند؛ نه الگوریتم motif کامل |
-| F48 | Sequential Rules | proxy توالی قواعد |
-| F49 | Statistical ML | proxy امتیاز ثابت؛ مدل ML آموزش‌دیده نیست |
-| F50 | Regime Selection | proxy رژیم EMA/ATR |
+| F45 | Elliott Wave | در runner اجرا نمی‌شود؛ شمارش موج علّی و سیاست alternate count لازم است |
+| F46 | Shape Motifs | ابزار کشف، نه سیگنال ورود/خروج؛ Matrix Profile/Shapelet در runner اجرا نمی‌شود |
+| F47 | Behavior Motifs | ابزار کشف؛ قرارداد تبدیل اپیزود به معامله هنوز تعریف نشده است |
+| F48 | Sequential Rules | دو کندل هم‌جهت و شکست کندل قبل؛ proxy مکانیکی |
+| F49 | Statistical ML | در runner اجرا نمی‌شود؛ مدل نیازمند nested chronological fitting است |
+| F50 | Regime Selection | فیلتر روند با EMA و ATR بالاتر از میانه؛ نه استراتژی مستقل |
+
+## روش‌های افزوده‌شده از مشاوره‌های خام و فرضیهٔ قبلی کاربر
+
+- RSI Divergence و MACD Divergence: در runner به‌صورت lower-low/higher-indicator-low و higher-high/lower-indicator-high proxy اضافه شده‌اند؛ نه واگرایی swing-point کامل.
+- فرضیهٔ ترکیبی قبلی کاربر: روند روزانه + اصلاح Elliott W2/W4 + ادامهٔ W3 یا فرسودگی W5 + RSI/MACD divergence/oversold + volume + Fibonacci/Harmonic + تأیید LTF. این ترکیب کامل فعلاً DATA/DEFINITION BLOCKED است؛ W3 continuation و W5 exhaustion باید جدا شوند و context بالاتر و LTF confirmation فقط بعد از بسته‌شدن کندل قابل استفاده‌اند.
+- NDS 1-2-3/Flag یک proxy مستقل در runner دارد؛ NDS Node-to-Node/Tensor هنوز تعریف اجرایی کامل ندارد.
+- Gann و Harmonic Patterns تا زمان تعیین swing anchors، tolerance و invalidation علّی، در وضعیت NOT IMPLEMENTED هستند.
+
+## منشأ مشاوره‌های قبلی هوش مصنوعی
+
+سه مشاورهٔ خام مورخ 2026-12-15 و method-family review بازیابی شده‌اند. metadata سه مشاورهٔ خام نام provider/model را مشخص نمی‌کند؛ بنابراین نباید آن‌ها را به DeepSeek، Grok، GLM یا GPT Astra نسبت داد. هیچ‌یک ستاپی را سودده اعلام نکرده‌اند. خلاصهٔ قابل ردیابی و منشأ فایل‌ها در AI_METHOD_REVIEW_PROVENANCE_FA.md آمده است.
 
 ## روش‌های تکمیلی
 
