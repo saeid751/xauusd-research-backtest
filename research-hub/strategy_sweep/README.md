@@ -17,7 +17,7 @@ python -m pytest -q research-hub/strategy_sweep/test_strategy_sweep.py
 
 \`\`\`bash
 export XAUUSD_DATA_ROOT="/PATH/TO/XAUUSD_RESEARCH_CLEAN_V2"
-python research-hub/strategy_sweep/run_xauusd_method_sweep.py --output reports/xauusd-method-sweep
+python research-hub/strategy_sweep/run_xauusd_method_sweep.py --output reports/xauusd-method-sweep\npython research-hub/strategy_sweep/summarize_results.py --input reports/xauusd-method-sweep
 \`\`\`
 
 PowerShell:
