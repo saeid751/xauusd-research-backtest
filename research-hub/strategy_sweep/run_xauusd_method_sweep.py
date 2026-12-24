@@ -172,7 +172,10 @@ def run(root,out):
  for x in cand:
   if x['entry_i']<=last or cnt[x['day_ny']]>=2 or dr[x['day_ny']]<=-2: continue
   combo.append(x); last=x['exit_i']; cnt[x['day_ny']]+=1; dr[x['day_ny']]+=x['pnl_r_1_5x']
- out.mkdir(parents=True,exist_ok=True); pd.DataFrame(report).to_csv(out/'metrics.csv',index=False); pd.DataFrame([x for a in alltr.values() for x in a]).to_csv(out/'trades.csv',index=False); pd.DataFrame(combo).to_csv(out/'combined_winners.csv',index=False)
+ out.mkdir(parents=True,exist_ok=True); pd.DataFrame(report).to_csv(out/'metrics.csv',index=False)
+ trade_cols=['method_ids','rule','tf','side','entry_time','exit_time','day_ny','pnl_r','pnl_r_1_5x','pnl_r_2x','exit','entry_i','exit_i']
+ pd.DataFrame([x for a in alltr.values() for x in a],columns=trade_cols).to_csv(out/'trades.csv',index=False)
+ pd.DataFrame(combo,columns=trade_cols).to_csv(out/'combined_winners.csv',index=False)
  def cstats(items):
   v=np.array([x['pnl_r_1_5x'] for x in items]); pos=v[v>0].sum(); neg=-v[v<0].sum(); eq=v.cumsum(); peak=np.maximum.accumulate(np.r_[0,eq]); return {'trades':len(v),'win_rate':float((v>0).mean()) if len(v) else None,'expectancy_r':float(v.mean()) if len(v) else None,'profit_factor':float(pos/neg) if neg else None,'net_r':float(v.sum()),'max_drawdown_r':float((peak[1:]-eq).max(initial=0))}
  combo_metrics={p:cstats([x for x in combo if lo<=x['day_ny']<hi]) for p,lo,hi in [('dev','2016-01-01','2023-01-01'),('val','2023-01-01','2025-01-01'),('lock','2025-01-01','2027-01-01')]}
