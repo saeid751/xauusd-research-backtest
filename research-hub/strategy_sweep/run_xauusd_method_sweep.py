@@ -71,20 +71,24 @@ def bars1(d,tf):
    if len(g)!=tf or np.any(np.diff(g.ns.to_numpy())!=60*10**9): continue
    rows.append((seg,k,k+tf*60*10**9,g.mopen.iloc[0],g.mhigh.max(),g.mlow.min(),g.mclose.iloc[-1],g.vol.sum()))
   b=pd.DataFrame(rows,columns=['seg','bucket','end','open','high','low','close','vol']); b['ns']=b.bucket; b['timestamp']=pd.to_datetime(b.ns,utc=True)
- c=b.close; h=b.high; l=b.low
- b['atr']=pd.concat([h-l,(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1).rolling(14).mean()
- for n in (10,20,50): b['e'+str(n)]=c.ewm(span=n,adjust=False).mean()
- delta=c.diff(); up=delta.clip(lower=0).rolling(14).mean(); dn=(-delta.clip(upper=0)).rolling(14).mean(); b['rsi']=100-100/(1+up/dn.replace(0,np.nan))
- b['z']=(c-c.rolling(50).mean())/c.rolling(50).std(); b['hi20']=h.shift().rolling(20).max(); b['lo20']=l.shift().rolling(20).min()
- b['hi10']=h.shift().rolling(10).max(); b['lo10']=l.shift().rolling(10).min(); b['body']=c-b.open
- b['uw']=h-np.maximum(c,b.open); b['lw']=np.minimum(c,b.open)-l
- b['bbm']=c.rolling(20).mean(); sd=c.rolling(20).std(); b['bbu']=b.bbm+2*sd; b['bbd']=b.bbm-2*sd
- b['macd']=c.ewm(span=12,adjust=False).mean()-c.ewm(span=26,adjust=False).mean(); b['macds']=b.macd.ewm(span=9,adjust=False).mean()
- b['roc']=c.pct_change(10); b['stoch']=100*(c-l.rolling(14).min())/(h.rolling(14).max()-l.rolling(14).min()).replace(0,np.nan)
- b['cci']=((h+l+c)/3-((h+l+c)/3).rolling(20).mean())/(.015*((h+l+c)/3-((h+l+c)/3).rolling(20).mean()).abs().rolling(20).mean())
- b['width']=(b.bbu-b.bbd)/b.bbm; b['widthq']=b.width.shift().rolling(100,min_periods=50).quantile(.2)
- b['prevhi']=h.shift(); b['prevlo']=l.shift(); b['prevop']=b.open.shift(); b['prevcl']=c.shift()
- return b.reset_index(drop=True)
+ def add_features(g):
+  g=g.copy(); c=g.close; h=g.high; l=g.low
+  g['atr']=pd.concat([h-l,(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1).rolling(14).mean()
+  for n in (10,20,50): g['e'+str(n)]=c.ewm(span=n,adjust=False).mean()
+  delta=c.diff(); up=delta.clip(lower=0).rolling(14).mean(); dn=(-delta.clip(upper=0)).rolling(14).mean(); g['rsi']=100-100/(1+up/dn.replace(0,np.nan))
+  g['z']=(c-c.rolling(50).mean())/c.rolling(50).std(); g['hi20']=h.shift().rolling(20).max(); g['lo20']=l.shift().rolling(20).min()
+  g['hi10']=h.shift().rolling(10).max(); g['lo10']=l.shift().rolling(10).min(); g['body']=c-g.open
+  g['uw']=h-np.maximum(c,g.open); g['lw']=np.minimum(c,g.open)-l
+  g['bbm']=c.rolling(20).mean(); sd=c.rolling(20).std(); g['bbu']=g.bbm+2*sd; g['bbd']=g.bbm-2*sd
+  g['macd']=c.ewm(span=12,adjust=False).mean()-c.ewm(span=26,adjust=False).mean(); g['macds']=g.macd.ewm(span=9,adjust=False).mean()
+  g['roc']=c.pct_change(10); g['stoch']=100*(c-l.rolling(14).min())/(h.rolling(14).max()-l.rolling(14).min()).replace(0,np.nan)
+  tp=(h+l+c)/3; g['cci']=(tp-tp.rolling(20).mean())/(.015*(tp-tp.rolling(20).mean()).abs().rolling(20).mean())
+  g['width']=(g.bbu-g.bbd)/g.bbm; g['widthq']=g.width.shift().rolling(100,min_periods=50).quantile(.2)
+  g['prevhi']=h.shift(); g['prevlo']=l.shift(); g['prevop']=g.open.shift(); g['prevcl']=c.shift()
+  return g
+ # Reset every rolling and EWM feature at large timestamp gaps; no history is carried across missing segments.
+ b=pd.concat([add_features(g) for _,g in b.groupby('seg',sort=False)],ignore_index=True)
+ return b
 
 def signal(rule,b):
  c,h,l,o,a=b.close,b.high,b.low,b.open,b.atr; s=np.zeros(len(b),dtype='int8')
