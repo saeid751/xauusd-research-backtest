@@ -57,5 +57,22 @@ class MetaFiboSourcePortTests(unittest.TestCase):
         self.assertIsNone(mf_target(d,100))
 
 
+
+    def test_causal_entry_waits_one_completed_bar_after_buy_candle(self):
+        bars=[bar(100,101,99,100.5,i) for i in range(120)]
+        bars[-3]=bar(99,100,98.8,99.5,117)
+        bars[-2]=bar(99.5,100.4,99.0,100.0,118)
+        d=[bar(100,110,95,100,i) for i in range(100)]
+        d[50]=bar(110,160,100,120,50)
+        d[80]=bar(100,101,90,100,80)
+        for i in range(81,100):
+            d[i]=bar(95,99,92,96,i)
+        sig=mf_causal_entry_signal(bars,d)
+        self.assertIsNotNone(sig)
+        self.assertEqual(sig["event_timestamp"],118)
+        self.assertEqual(sig["confirmation_timestamp"],119)
+        self.assertGreater(sig["target"],sig["entry_reference"])
+        self.assertLess(sig["stop"],sig["entry_reference"])
+
 if __name__ == "__main__":
     unittest.main()
