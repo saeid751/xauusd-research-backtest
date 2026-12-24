@@ -122,6 +122,9 @@
 
 - `research-hub/metafibo/strategy_proxies.py`: بازسازی منطق عمومی MF Squeeze و MF Engulfing؛ خروجی صرفاً pattern signal است و ورود/خروج را جعل نمی‌کند.
 - `research-hub/metafibo/meta_fibo_source_methods.py`: پورت mfbZone/mfbTP و wrapper علّی که فقط پس از قابل‌مشاهده‌شدن کندل تأیید، سیگنال می‌دهد؛ ورود به close تاریخی کندل ممنوع است.
+- `research-hub/metafibo/META_FIBO_ENTRY_CONTRACT.md`: قرارداد ورود/حدضرر/هدف و تفاوت منطق منبع با wrapper اجرای پژوهشی.
+- `research-hub/metafibo/preflight_metafibo_v2_dataset.py`: preflight فقط‌خواندنی برای مسیر محلی بستهٔ V2؛ بدون شبکه/دانلود و بدون load کردن ردیف‌های Parquet. گزینهٔ SHA کامل اختیاری است.
+- `research-hub/metafibo/tests/test_preflight_metafibo_v2_dataset.py`: 3 تست preflight.
 - `research-hub/metafibo/tests/test_strategy_proxies.py`: 9 تست واحد.
 - `research-hub/metafibo/tests/test_meta_fibo_source_methods.py`: 7 تست واحد.
 - `research-hub/simulator/g4_execution_v3.py`: موتور تک‌معامله‌ای دوطرفه Bid/Ask؛ گپ در قیمت بازشدن قبل از بررسی برخوردهای داخل کندل حل می‌شود و quoteهای crossed رد می‌شوند.
