@@ -1,5 +1,5 @@
 import unittest
-from meta_fibo_source_methods import mf_pivot, mf_zone, mf_target
+from meta_fibo_source_methods import mf_pivot, mf_zone, mf_target, mf_causal_entry_signal
 
 
 def bar(o,h,l,c,t):
