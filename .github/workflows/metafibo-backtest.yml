@@ -49,8 +49,8 @@ jobs:
       - name: Run full manifest, SHA, BID/ASK and MetaFibo backtest
         working-directory: research
         env:
-          XAUUSD_DATA_ROOT: \${{ github.workspace }}/data-store/XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2
-          OUTPUT_DIR: \${{ github.workspace }}/research/backtest-output
+          XAUUSD_DATA_ROOT: ${{ github.workspace }}/data-store/XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2
+          OUTPUT_DIR: ${{ github.workspace }}/research/backtest-output
           PYTHONPATH: research-hub/metafibo:research-hub/simulator
         run: |
           python research-hub/metafibo/run_github_backtest.py
@@ -59,7 +59,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: metafibo-xauusd-backtest-\${{ github.sha }}
+          name: metafibo-xauusd-backtest-${{ github.sha }}
           path: |
             research/backtest-output/
           if-no-files-found: warn
