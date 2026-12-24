@@ -158,8 +158,6 @@ def summarize(trades):
 
 
 def run_backtest(data: pd.DataFrame, h4: pd.DataFrame, d1: pd.DataFrame):
-    pos = {ts: i for i, ts in enumerate(data.timestamp)}
-    data_records = data.to_dict("records")
     trades, rejected = [], defaultdict(int)
     last_exit = -1
     trades_per_day = defaultdict(int)
@@ -188,12 +186,12 @@ def run_backtest(data: pd.DataFrame, h4: pd.DataFrame, d1: pd.DataFrame):
             if not sig:
                 continue
             confirm_ts = pd.Timestamp(sig["confirmation_timestamp"])
-            if confirm_ts not in pos:
+            confirm_idx = int(data.timestamp.searchsorted(confirm_ts, side="left"))
+            if confirm_idx >= len(data) or data.iloc[confirm_idx].timestamp != confirm_ts:
                 rejected["confirmation_not_in_M1"] += 1
                 continue
-            confirm_idx = pos[confirm_ts]
             entry_idx = confirm_idx + 1
-            if entry_idx >= len(data_records) or confirm_idx <= last_exit:
+            if entry_idx >= len(data) or confirm_idx <= last_exit:
                 rejected["position_or_missing_entry"] += 1
                 continue
             local = confirm_ts.to_pydatetime().astimezone(NY)
@@ -205,7 +203,7 @@ def run_backtest(data: pd.DataFrame, h4: pd.DataFrame, d1: pd.DataFrame):
             if trades_per_day[day] >= 2 or daily_r[day] <= -2.0:
                 rejected["daily_limit"] += 1
                 continue
-            entry = float(data_records[entry_idx]["ask_open"])
+            entry = float(data.iloc[entry_idx].ask_open)
             stop, target = float(sig["stop"]), float(sig["target"])
             ranges = (h4_seg.iloc[max(0,i-29):i+1].high - h4_seg.iloc[max(0,i-29):i+1].low)
             atr = float(ranges.mean())
@@ -216,40 +214,38 @@ def run_backtest(data: pd.DataFrame, h4: pd.DataFrame, d1: pd.DataFrame):
             if not (0.5 <= risk_atr <= 2.0):
                 rejected["risk_atr_gate"] += 1
                 continue
-            expiry = len(data_records) - 1
-            for j in range(entry_idx, len(data_records)):
-                tny = data_records[j]["timestamp"].to_pydatetime().astimezone(NY)
-                if tny.date().isoformat() != day:
-                    expiry = j - 1
-                    break
-                if tny.hour >= 16:
-                    expiry = j - 1
-                    break
+            flat_time = pd.Timestamp(datetime.combine(local.date(), datetime.min.time()).replace(hour=16), tz=NY)
+            expiry = int(data.timestamp.searchsorted(flat_time.tz_convert("UTC"), side="left")) - 1
+            expiry = min(expiry, len(data) - 1)
             if expiry < entry_idx:
                 rejected["no_same_day_exit_quote"] += 1
                 continue
+            local_bars = data.iloc[confirm_idx:expiry + 1].to_dict("records")
             result = simulate_trade(
-                data_records,
+                local_bars,
                 Signal(
-                    event_key=str(sig["event_timestamp"]), confirmation_bar=confirm_idx,
-                    side="long", stop=stop, target=target, expiry_bar=expiry,
+                    event_key=str(sig["event_timestamp"]), confirmation_bar=0,
+                    side="long", stop=stop, target=target, expiry_bar=expiry-confirm_idx,
                 ),
                 tick_size=0.01, conservative_intrabar=True,
             )
             if result is None:
                 rejected["no_execution"] += 1
                 continue
+            global_entry = confirm_idx + int(result["entry_bar"])
+            global_exit = confirm_idx + int(result["exit_bar"])
             result.update({
+                "entry_bar":global_entry, "exit_bar":global_exit,
                 "signal_confirmation_utc":str(confirm_ts),
-                "entry_timestamp_utc":str(data_records[result["entry_bar"]]["timestamp"]),
-                "exit_timestamp_utc":str(data_records[result["exit_bar"]]["timestamp"]),
-                "entry_timestamp_ny":data_records[result["entry_bar"]]["timestamp"].to_pydatetime().astimezone(NY).isoformat(),
+                "entry_timestamp_utc":str(data.iloc[global_entry].timestamp),
+                "exit_timestamp_utc":str(data.iloc[global_exit].timestamp),
+                "entry_timestamp_ny":data.iloc[global_entry].timestamp.to_pydatetime().astimezone(NY).isoformat(),
                 "session_day_ny":day, "risk_atr":risk_atr, "segment_id":int(segment_id),
             })
             trades.append(result)
             trades_per_day[day] += 1
             daily_r[day] += float(result["pnl_r"])
-            last_exit = int(result["exit_bar"])
+            last_exit = global_exit
     return trades, dict(rejected)
 
 def main():
