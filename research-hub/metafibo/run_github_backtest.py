@@ -168,6 +168,7 @@ def run_backtest(data: pd.DataFrame, h4: pd.DataFrame, d1: pd.DataFrame):
         {"timestamp": t, "open":r.open, "high":r.high, "low":r.low, "close":r.close}
         for t, r in zip(d1_times, d1.itertuples())
     ]
+    m1_records = data.to_dict("records")
     trades, rejected = [], defaultdict(int)
     last_exit = -1
     trades_per_day = defaultdict(int)
@@ -224,16 +225,13 @@ def run_backtest(data: pd.DataFrame, h4: pd.DataFrame, d1: pd.DataFrame):
                 expiry = j - 1
                 break
             if tny.hour >= 16:
-                expiry = j
+                expiry = j - 1
                 break
         if expiry < entry_idx:
             rejected["no_same_day_exit_quote"] += 1
             continue
         result = simulate_trade(
-            data.rename(columns={
-                "bid_open":"bid_open","bid_high":"bid_high","bid_low":"bid_low","bid_close":"bid_close",
-                "ask_open":"ask_open","ask_high":"ask_high","ask_low":"ask_low","ask_close":"ask_close"
-            }).to_dict("records"),
+            m1_records,
             Signal(
                 event_key=str(sig["event_timestamp"]),
                 confirmation_bar=confirm_idx, side="long", stop=stop, target=target,
