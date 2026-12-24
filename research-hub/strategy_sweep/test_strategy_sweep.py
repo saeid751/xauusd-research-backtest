@@ -29,3 +29,17 @@ def test_resampling_requires_complete_contiguous_minutes():
  ts=pd.date_range('2026-01-05 12:00',periods=30,freq='min',tz='UTC').delete([4,5]); n=len(ts); p=np.arange(n)+2000
  d=pd.DataFrame({'timestamp':ts,'ns':ts.asi8,'seg':0,'mopen':p,'mhigh':p+1,'mlow':p-1,'mclose':p+.2,'vol':1.})
  b=r.bars1(d,5); assert len(b)<len(ts)//5 and (b.end-b.ns).eq(5*60*10**9).all()
+
+
+def test_rolling_features_restart_after_large_gap():
+    n=60
+    t1=pd.date_range('2026-01-05 12:00',periods=n,freq='min',tz='UTC')
+    t2=pd.date_range('2026-03-05 12:00',periods=n,freq='min',tz='UTC')
+    ts=t1.append(t2); px=np.r_[np.linspace(2000,2060,n),np.linspace(3000,3005,n)]
+    d=pd.DataFrame({'timestamp':ts,'ns':ts.asi8,'seg':np.r_[np.zeros(n),np.ones(n)].astype('int32'),
+      'mopen':px,'mhigh':px+1,'mlow':px-1,'mclose':px+.2,
+      'bopen':px-.01,'bhigh':px+.99,'blow':px-1.01,'bclose':px+.19,
+      'aopen':px+.01,'ahigh':px+1.01,'alow':px-.99,'aclose':px+.21,'vol':1.})
+    b=r.bars1(d,1)
+    assert np.isnan(b.atr.iloc[n])
+    assert abs(float(b.e20.iloc[n])-float(b.close.iloc[n]))<1e-6
