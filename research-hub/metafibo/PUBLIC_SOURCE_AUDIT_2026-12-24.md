@@ -110,7 +110,8 @@ The public routine constructs ATR-threshold ZigZag pivots at 4, 3 and 2.2 ATR, s
 ## Research decision and current status
 
 1. MF Squeeze and MF Engulfing source-faithful signal detectors have been implemented with unit tests.
-2. The public style families are now inventoried. ICT, SMC, RTM, VP, AMT, Wyckoff, MetaFibo, Al Brooks, Order Flow, Quant and Elliott still need separate causal strategy contracts and/or independent ports.
+2. The visible MetaFibo zone/target routines (mfbZone/mfbTP) have a separate Python port. A causal wrapper emits only when the public routine's selected buy candle has just become observable; it does not enter retrospectively at that candle's close.
+3. The public style families are inventoried. ICT, SMC, RTM, VP, AMT, Wyckoff, Al Brooks, Order Flow, Quant and Elliott still need separate causal strategy contracts and/or independent ports.
 3. No XAUUSD historical profitability backtest has been run in this audit.
 4. No method is labeled profitable. A source routine, chart scenario or unit test is not evidence of positive expectancy.
 5. The large approved Parquet dataset was inspected by metadata only; it was not downloaded or loaded into this chat's compute environment.
