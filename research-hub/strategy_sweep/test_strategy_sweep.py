@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+import tempfile
 sys.path.insert(0,str(Path(__file__).parent))
 import numpy as np
 import pandas as pd
@@ -52,3 +53,18 @@ def test_zero_spread_base_and_spread_stress():
     assert stress20 == 4.5
     zero_base, zero15, zero20 = r.stress_returns(10.0, 0.0, 0.0, 2.0)
     assert zero_base == zero15 == zero20 == 5.0
+
+
+def test_v2_checksum_manifest_filename_is_supported():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "SHA256SUMS.txt").write_text(
+            "abc123  year=2011/month=05/bid.parquet\\n"
+            "def456  year=2011/month=05/ask.parquet\\n",
+            encoding="utf-8",
+        )
+        got = r.read_sha_manifest(root)
+        assert got == {
+            "year=2011/month=05/bid.parquet": "abc123",
+            "year=2011/month=05/ask.parquet": "def456",
+        }
