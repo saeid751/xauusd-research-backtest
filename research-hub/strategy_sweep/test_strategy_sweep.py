@@ -59,8 +59,8 @@ def test_v2_checksum_manifest_filename_is_supported():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "SHA256SUMS.txt").write_text(
-            "abc123  year=2011/month=05/bid.parquet\\n"
-            "def456  year=2011/month=05/ask.parquet\\n",
+            "abc123  year=2011/month=05/bid.parquet\n"
+            "def456  year=2011/month=05/ask.parquet\n",
             encoding="utf-8",
         )
         got = r.read_sha_manifest(root)
