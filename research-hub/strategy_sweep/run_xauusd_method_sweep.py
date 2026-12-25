@@ -63,6 +63,8 @@ def load(root):
  m=json.loads((root/'manifest.json').read_text()); assert m['dataset_fingerprint_sha256']==FP and m['dataset']=='XAUUSD_RESEARCH_CLEAN_V2' and m['version']=='v2'
  assert len(m['months'])==142 and m['total_rows']['bid']==m['total_rows']['ask']==5192118
  sums=read_sha_manifest(root)
+ assert sha(root/'manifest.json')==sums['manifest.json'], 'manifest.json SHA256 mismatch'
+ if 'README.md' in sums and (root/'README.md').is_file(): assert sha(root/'README.md')==sums['README.md'], 'README.md SHA256 mismatch'
  out=[]
  for mo in m['months']:
   assert mo['status']=='PASS'
