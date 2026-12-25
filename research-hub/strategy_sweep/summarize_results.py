@@ -18,10 +18,12 @@ def main():
     print('VALIDATION CANDIDATES (1.5x spread stress)')
     print(chosen[['method_ids','rule','tf','trades','win_rate','expectancy_r','pf','net_r','max_dd_r']].to_string(index=False))
     result={}
-    for name,start,end in [('dev','2016-01-01','2023-01-01'),('val','2023-01-01','2025-01-01'),('lock','2025-01-01','2027-01-01')]:
-        sub=t[(t.day_ny>=start)&(t.day_ny<end)]
-        result[name]=stats(sub,'pnl_r_1_5x')
-    print(); print('COMBINED PORTFOLIO (1.5x spread stress)')
+    for tf, tf_frame in t.groupby('tf', sort=True):
+        result[tf]={}
+        for name,start,end in [('dev','2016-01-01','2023-01-01'),('val','2023-01-01','2025-01-01'),('lock','2025-01-01','2027-01-01')]:
+            sub=tf_frame[(tf_frame.day_ny>=start)&(tf_frame.day_ny<end)]
+            result[tf][name]=stats(sub,'pnl_r_1_5x')
+    print(); print('COMBINED PORTFOLIOS BY TIMEFRAME (1.5x spread stress)')
     print(json.dumps(result,indent=2))
-    (root/'combined_summary.json').write_text(json.dumps({'validation_candidates':chosen[['method_ids','rule','tf','trades','expectancy_r','pf']].to_dict('records'),'combined_portfolio':result},indent=2))
+    (root/'combined_summary.json').write_text(json.dumps({'validation_candidates':chosen[['method_ids','rule','tf','trades','expectancy_r','pf']].to_dict('records'),'combined_portfolios_by_timeframe':result},indent=2))
 if __name__=='__main__': main()
