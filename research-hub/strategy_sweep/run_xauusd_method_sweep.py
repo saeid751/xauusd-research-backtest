@@ -48,16 +48,21 @@ def sha(p):
   for z in iter(lambda:f.read(1<<20),b''): h.update(z)
  return h.hexdigest()
 
-def load(root):
- m=json.loads((root/'manifest.json').read_text()); assert m['dataset_fingerprint_sha256']==FP and m['dataset']=='XAUUSD_RESEARCH_CLEAN_V2' and m['version']=='v2'
- assert len(m['months'])==142 and m['total_rows']['bid']==m['total_rows']['ask']==5192118
- # The published V2 package names this file SHA256SUMS.txt.
- sums={}
+def read_sha_manifest(root):
+ # V2 package uses SHA256SUMS.txt; accept legacy SHA256SUMS too.
  sums_path=next((p for p in (root/'SHA256SUMS.txt',root/'SHA256SUMS') if p.is_file()),None)
- if sums_path is None: raise FileNotFoundError('Missing SHA256SUMS.txt (or legacy SHA256SUMS)')
+ if sums_path is None:
+  raise FileNotFoundError('Missing SHA256SUMS.txt (or legacy SHA256SUMS)')
+ sums={}
  for ln in sums_path.read_text().splitlines():
   if ln.strip():
    h,p=ln.split(maxsplit=1); sums[p.lstrip('* ./')]=h
+ return sums
+
+def load(root):
+ m=json.loads((root/'manifest.json').read_text()); assert m['dataset_fingerprint_sha256']==FP and m['dataset']=='XAUUSD_RESEARCH_CLEAN_V2' and m['version']=='v2'
+ assert len(m['months'])==142 and m['total_rows']['bid']==m['total_rows']['ask']==5192118
+ sums=read_sha_manifest(root)
  out=[]
  for mo in m['months']:
   assert mo['status']=='PASS'
