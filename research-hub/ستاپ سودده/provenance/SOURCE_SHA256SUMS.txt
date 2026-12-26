@@ -1,0 +1,10 @@
+# SHA-256 of original ChatGPT Library source files (before text extraction)
+01592726442fc1cde60bb6996d7b119a08fbd84b1c249c053b4a4ac8ae6badc8  Pasted text(8).txt
+660a5138588368b85ef46b23d5c67070f858bd6994ad70cbcced5df48db116fd  Pasted text(9).txt
+7c8aaa329f8490cf5a8e810c75f58196ccb925faa3d3b5df505e41a657b9f1c7  Pasted text(10).txt
+dbb5e7f4f10619bc5507e22d94ccaf1e0ca1d19862168e19c83c9e195364ce7d  Pasted text(5).txt
+dbb5e7f4f10619bc5507e22d94ccaf1e0ca1d19862168e19c83c9e195364ce7d  Pasted text(6).txt
+
+Note:
+- Pasted text(5).txt and Pasted text(6).txt are byte-identical duplicates; one canonical copy is stored in supplemental/.
+- These SHA-256 values identify the original Library files, not GitHub Git-blob SHA values.
