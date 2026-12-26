@@ -32,6 +32,7 @@
 
 ## اسناد مشتق‌شده و تکمیلی
 - `derived/AI_REVIEW_SYNTHESIS_2026-12-15.md` — جمع‌بندی پنج ورودی مستقل؛ خودش صریحاً می‌گوید متن کامل همه پاسخ‌ها در دسترس نبوده است.
+- `derived/OPINION_COMPARISON.md` — مقایسه جداگانه هر منبع، اشتراک‌ها، اختلاف‌ها و پیامد پژوهشی.
 - `derived/discovery_engine_critical_findings.md` — هفت یافته روش‌شناختی تکمیلی.
 - `derived/method_family_review.md` — مرور مفهومی خانواده‌های روش؛ آزمون عملکردی نیست.
 - `supplemental/2026-12-18_independent_architecture_report.txt` — گزارش معماری تکمیلی 18 دسامبر؛ دو فایل Library با نام‌های `Pasted text(5).txt` و `Pasted text(6).txt` از نظر SHA-256 دقیقاً یکسان بودند، پس فقط یک نسخه نگهداری می‌شود.
