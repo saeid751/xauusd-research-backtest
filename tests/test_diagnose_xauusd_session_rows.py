@@ -16,7 +16,7 @@ class DiagnoseXauusdSessionRowsTests(unittest.TestCase):
                 utc=True,
             )
             frame = pd.DataFrame({
-                "timestamp": stamps.astype("int64") // 10**6,
+                "timestamp": stamps.astype("datetime64[ns, UTC]").astype("int64") // 10**6,
                 "open": [2650.0, 2651.0],
                 "high": [2652.0, 2652.0],
                 "low": [2649.0, 2650.0],
