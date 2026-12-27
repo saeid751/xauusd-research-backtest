@@ -71,9 +71,9 @@ def build(archive,out):
     prev=t;first=first or t;last=t
     o=number(row.get(cc["open"]));h=number(row.get(cc["high"]));l=number(row.get(cc["low"]));c=number(row.get(cc["close"]))
     if min(o,h,l,c)<=0 or h<max(o,l,c) or l>min(o,h,c):raise ValueError("invalid OHLC "+m.name+" row "+str(n))
-    tv=number(row.get(cc["tick_volume"]),True) if cc["tick_volume"] else None
-    rv=number(row.get(cc["real_volume"]),True) if cc["real_volume"] else None
-    sp=number(row.get(cc["spread"]),True) if cc["spread"] else None
+    tv=number(row.get(cc["tick_volume"]),False) if cc["tick_volume"] else None
+    rv=number(row.get(cc["real_volume"]),False) if cc["real_volume"] else None
+    sp=number(row.get(cc["spread"]),False) if cc["spread"] else None
     fp=json.dumps([format(x,"f") if x is not None else None for x in (o,h,l,c,tv,rv,sp)])
     try:db.execute("INSERT INTO ts VALUES (?,?,?)",(t.isoformat(),fp,m.name))
     except sqlite3.IntegrityError:
