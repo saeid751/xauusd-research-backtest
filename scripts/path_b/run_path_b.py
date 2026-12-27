@@ -112,9 +112,9 @@ def validate_manifest(root: Path):
 
 def file_year(p: Path):
     for part in p.parts:
-        m=re.search(r"year=(20\\d{2})",part,re.I)
+        m=re.search(r"year=(20\d{2})",part,re.I)
         if m: return int(m.group(1))
-    m=re.search(r"(20\\d{2})[-_](0?[1-9]|1[0-2])",p.stem)
+    m=re.search(r"(20\d{2})[-_](0?[1-9]|1[0-2])",p.stem)
     return int(m.group(1)) if m else None
 
 def load_sources(root: Path, source_tz=None):
