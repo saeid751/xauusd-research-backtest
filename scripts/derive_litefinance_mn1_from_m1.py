@@ -54,8 +54,8 @@ def build(archive,out):
    if len(p.parts)>=3 and p.parts[0]=="raw" and p.parts[1].upper()=="M1" and p.suffix.lower()==".csv":members.append(m)
   if len(members)!=188:raise ValueError("expected 188 M1 files, found "+str(len(members)))
   db=sqlite3.connect(str(out/"_mn1_timestamps.sqlite"))
-  db.execute("PRAGMA journal_mode=OFF");db.execute("PRAGMA synchronous=OFF");db.execute("CREATE TABLE ts(t TEXT PRIMARY KEY)")
-  agg={};total=0;nonmono=0;inventory=[]
+  db.execute("PRAGMA journal_mode=OFF");db.execute("PRAGMA synchronous=OFF");db.execute("DROP TABLE IF EXISTS ts");db.execute("CREATE TABLE ts(t TEXT PRIMARY KEY,fp TEXT,src TEXT)")
+  agg={};total=0;unique_total=0;identical_duplicates=0;nonmono=0;inventory=[]
   for m in sorted(members,key=lambda z:z.name):
    f=tar.extractfile(m);s=io.TextIOWrapper(f,encoding="utf-8-sig",newline="")
    sample=s.read(8192);s.seek(0)
@@ -69,10 +69,19 @@ def build(archive,out):
     n+=1;total+=1;t=timestamp(row.get(tc))
     if prev is not None and t<=prev:nonmono+=1
     prev=t;first=first or t;last=t
-    try:db.execute("INSERT INTO ts VALUES (?)",(t.isoformat(),))
-    except sqlite3.IntegrityError:raise ValueError("duplicate M1 timestamp "+t.isoformat())
     o=number(row.get(cc["open"]));h=number(row.get(cc["high"]));l=number(row.get(cc["low"]));c=number(row.get(cc["close"]))
     if min(o,h,l,c)<=0 or h<max(o,l,c) or l>min(o,h,c):raise ValueError("invalid OHLC "+m.name+" row "+str(n))
+    tv=number(row.get(cc["tick_volume"]),True) if cc["tick_volume"] else None
+    rv=number(row.get(cc["real_volume"]),True) if cc["real_volume"] else None
+    sp=number(row.get(cc["spread"]),True) if cc["spread"] else None
+    fp=json.dumps([format(x,"f") if x is not None else None for x in (o,h,l,c,tv,rv,sp)])
+    try:db.execute("INSERT INTO ts VALUES (?,?,?)",(t.isoformat(),fp,m.name))
+    except sqlite3.IntegrityError:
+     old=db.execute("SELECT fp,src FROM ts WHERE t=?",(t.isoformat(),)).fetchone()
+     if old[0]!=fp:raise ValueError("CONFLICTING duplicate M1 timestamp "+t.isoformat()+" in "+old[1]+" and "+m.name)
+     identical_duplicates+=1
+     continue
+    unique_total+=1
     k=(t.year,t.month);a=agg.get(k)
     if a is None:
      a={"start":t,"end":t,"open":o,"high":h,"low":l,"close":c,"rows":0,"tv":Decimal(0),"rv":Decimal(0),"has_tv":False,"has_rv":False,"spread_last":None,"spread_max":None}
@@ -80,9 +89,6 @@ def build(archive,out):
     if t<a["start"]:a["start"]=t;a["open"]=o
     if t>a["end"]:a["end"]=t;a["close"]=c
     a["high"]=max(a["high"],h);a["low"]=min(a["low"],l);a["rows"]+=1
-    tv=number(row.get(cc["tick_volume"]),False) if cc["tick_volume"] else None
-    rv=number(row.get(cc["real_volume"]),False) if cc["real_volume"] else None
-    sp=number(row.get(cc["spread"]),False) if cc["spread"] else None
     if tv is not None:a["tv"]+=tv;a["has_tv"]=True
     if rv is not None:a["rv"]+=rv;a["has_rv"]=True
     if sp is not None:
@@ -99,7 +105,7 @@ def build(archive,out):
   w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
   for (y,mo),a in sorted(agg.items()):
    w.writerow({"time":dt.datetime(y,mo,1).strftime("%Y-%m-%d 00:00:00"),"open":fmt(a["open"]),"high":fmt(a["high"]),"low":fmt(a["low"]),"close":fmt(a["close"]),"tick_volume":fmt(a["tv"]) if a["has_tv"] else "","real_volume":fmt(a["rv"]) if a["has_rv"] else "","spread_last":fmt(a["spread_last"]),"spread_max":fmt(a["spread_max"]),"source_m1_rows":a["rows"],"source_first_timestamp":a["start"].isoformat(),"source_last_timestamp":a["end"].isoformat()})
- report={"status":"DERIVED_MN1_CREATED_QA_LIMITED","symbol":"XAUUSD_l","timeframe":"MN1","provenance":"DERIVED_FROM_LITEFINANCE_MT5_M1_NOT_BROKER_NATIVE","source_archive_sha256":SOURCE_SHA,"source_archive_bytes":SOURCE_BYTES,"source_m1_files":len(members),"source_m1_rows":total,"mn1_rows":len(agg),"first_month":min(agg).strftime("%Y-%m"),"last_month":max(agg).strftime("%Y-%m"),"duplicate_timestamps":0,"non_monotonic_rows":nonmono,"missing_m1_bars_filled":False,"timezone":"Inherited from source export; not independently verified; no conversion applied","aggregation":"Open=first observed M1 open; High=max M1 high; Low=min M1 low; Close=last observed M1 close; tick/real volume summed only if source fields exist","spread":"last/max observed M1 spread, not claimed broker-native MN1 spread","limitations":["M1 session/calendar completeness and unexplained gaps not certified here","No absent M1 bars or absent months fabricated","Derived MN1, not broker-native MN1"],"output_file":dest.name,"output_bytes":dest.stat().st_size,"output_sha256":sha(dest),"source_file_inventory":inventory}
+ report={"status":"DERIVED_MN1_CREATED_QA_LIMITED","symbol":"XAUUSD_l","timeframe":"MN1","provenance":"DERIVED_FROM_LITEFINANCE_MT5_M1_NOT_BROKER_NATIVE","source_archive_sha256":SOURCE_SHA,"source_archive_bytes":SOURCE_BYTES,"source_m1_files":len(members),"source_m1_rows":total,"unique_m1_rows":unique_total,"duplicate_timestamps":identical_duplicates,"mn1_rows":len(agg),"first_month":min(agg).strftime("%Y-%m"),"last_month":max(agg).strftime("%Y-%m"),"non_monotonic_rows":nonmono,"missing_m1_bars_filled":False,"timezone":"Inherited from source export; not independently verified; no conversion applied","aggregation":"Open=first observed M1 open; High=max M1 high; Low=min M1 low; Close=last observed M1 close; tick/real volume summed only if source fields exist","spread":"last/max observed M1 spread, not claimed broker-native MN1 spread","limitations":["M1 session/calendar completeness and unexplained gaps not certified here","No absent M1 bars or absent months fabricated","Derived MN1, not broker-native MN1"],"output_file":dest.name,"output_bytes":dest.stat().st_size,"output_sha256":sha(dest),"source_file_inventory":inventory}
  rp=out/"MN1_DERIVATION_REPORT.json";rp.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
  bundle=out/"LITEFINANCE_XAUUSD_L_MN1_DERIVED_BUNDLE.tar.gz"
  with tarfile.open(bundle,"w:gz",compresslevel=6) as tar:
