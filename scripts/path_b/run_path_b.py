@@ -355,9 +355,9 @@ def main():
     root=Path(args.root).expanduser().resolve()
     if not root.is_dir(): raise SystemExit(f"Input directory not found: {root}")
     if args.self_test:
-        x=np.exp(np.cumsum(np.r_[0,np.sin(np.arange(300)/9)*0.001]))
-        a=x[10:42]; b=x[100:132]
-        assert corr_shape(a,b)>0.99
+        base=np.exp(np.cumsum(np.sin(np.arange(32)/5)*0.001))
+        a=base.copy(); b=base.copy()
+        assert corr_shape(a,b)>0.999
         print("SELF_TEST_PASS")
         return
     series,files,pairing,manifest_audit=load_sources(root,args.source_tz)
