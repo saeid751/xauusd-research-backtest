@@ -118,7 +118,8 @@ def selftest():
    i=tarfile.TarInfo("raw/M1/test.csv");i.size=len(b);t.addfile(i,io.BytesIO(b))
   with tarfile.open(p,"r:gz") as t:
    f=io.TextIOWrapper(t.extractfile("raw/M1/test.csv"),encoding="utf-8");r=csv.DictReader(f);tc,cc=columns(r.fieldnames);rows=list(r)
-   assert timestamp(rows[0][tc]).month==1 and number(rows[1][cc["high"]])==Decimal("13")\n  assert timestamp("1304215200").year==2011
+   assert timestamp(rows[0][tc]).month==1 and number(rows[1][cc["high"]])==Decimal("13")
+  assert timestamp("1304215200").year==2011
  print("SELF_TEST_PASS")
 if __name__=="__main__":
  p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true");p.add_argument("--archive");p.add_argument("--out",default="mn1_output");a=p.parse_args()
