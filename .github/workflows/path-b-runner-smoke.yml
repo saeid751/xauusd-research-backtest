@@ -1,0 +1,19 @@
+name: Path B runner smoke test
+on:
+  push:
+    branches:
+      - research/path-b-clean-archive-20261227
+    paths:
+      - '.github/workflows/path-b-runner-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Confirm runner starts
+        run: |
+          echo 'RUNNER_STARTED'
+          python --version
+          df -h
