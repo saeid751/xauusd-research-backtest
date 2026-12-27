@@ -360,12 +360,11 @@ def main():
         assert corr_shape(a,b)>0.999
         print("SELF_TEST_PASS")
         return
-    series,files,pairing,manifest_audit=load_sources(root,args.source_tz)
     out=Path(args.out).resolve()
-    summary=run_discovery(series,out)
-    (out/"input_manifest.json").write_text(json.dumps({"files":files,"pairing":pairing,"manifest_audit":manifest_audit},indent=2,ensure_ascii=False),encoding="utf-8")
-    summary["input_files"]=len(files); summary["pairing"]=pairing; summary["manifest_audit"]=manifest_audit
-    (out/"summary.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding="utf-8")
+    out.mkdir(parents=True,exist_ok=True)
+    transfer=None
+    # Transfer is independent of timestamp interpretation; preserve the raw export
+    # even if motif analysis later correctly refuses naive timestamps without a timezone.
     if args.upload_release:
         token=os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
         if not token:
@@ -377,11 +376,15 @@ def main():
         transfer=upload_release(root,archive,args.repo,token,tag)
         transfer["manifest_file_count"]=len(manifest)
         (out/"transfer_result.json").write_text(json.dumps(transfer,indent=2,ensure_ascii=False),encoding="utf-8")
-        print(json.dumps({"transfer":transfer,"report_dir":str(out)},indent=2,ensure_ascii=False))
-    else:
-        print(json.dumps({"status":summary["status"],"timeframes":summary["timeframes"],
-            "motif_count":summary["motif_count"],"report_dir":str(out),
-            "note":"No upload performed. Use --upload-release only when transfer is intended."},indent=2,ensure_ascii=False))
+    series,files,pairing,manifest_audit=load_sources(root,args.source_tz)
+    summary=run_discovery(series,out)
+    (out/"input_manifest.json").write_text(json.dumps({"files":files,"pairing":pairing,"manifest_audit":manifest_audit},indent=2,ensure_ascii=False),encoding="utf-8")
+    summary["input_files"]=len(files); summary["pairing"]=pairing; summary["manifest_audit"]=manifest_audit
+    if transfer: summary["transfer"]=transfer
+    (out/"summary.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding="utf-8")
+    print(json.dumps({"status":summary["status"],"timeframes":summary["timeframes"],
+        "motif_count":summary["motif_count"],"report_dir":str(out),"transfer":transfer,
+        "note":"Motif discovery is diagnostic only; not a validated trading backtest."},indent=2,ensure_ascii=False))
 
 if __name__=="__main__":
     main()
