@@ -1,0 +1,45 @@
+name: Path B — self-hosted clean archive run
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: path-b-self-hosted-clean-archive
+  cancel-in-progress: false
+jobs:
+  path-b:
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 180
+    steps:
+      - name: Checkout PASS-only archive and Path B script
+        uses: actions/checkout@v4
+        with:
+          ref: research/path-b-clean-archive-20261227
+          sparse-checkout: |
+            scripts/path_b
+            XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2
+      - name: Check Python
+        shell: pwsh
+        run: |
+          python --version
+          python -m pip --version
+      - name: Install analysis dependencies
+        shell: pwsh
+        run: python -m pip install --upgrade numpy pandas pyarrow
+      - name: Path B self-test
+        shell: pwsh
+        run: python scripts/path_b/run_path_b.py --root XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2 --self-test
+      - name: Run Path B on PASS-only archive
+        shell: pwsh
+        run: |
+          python scripts/path_b/run_path_b.py `
+            --root XAUUSD_BACKTEST_READY_2026-12-21/XAUUSD_RESEARCH_CLEAN_V2 `
+            --out reports/path_b_clean_archive_20261227
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: path-b-clean-archive-self-hosted-20261227
+          path: reports/path_b_clean_archive_20261227/
+          if-no-files-found: error
+          retention-days: 30
