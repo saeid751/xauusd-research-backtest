@@ -47,29 +47,34 @@ def infer_side(p: Path):
     if re.search(r"(^|[_\-.])ask([_\-.]|$)",s): return "ask"
     return "single"
 
-def read_frame(p: Path):
+def parse_to_utc(raw, source_tz, path):
+    ts=pd.to_datetime(raw,errors="coerce")
+    if getattr(ts.dt,"tz",None) is None:
+        if not source_tz:
+            raise ValueError(f"Naive timestamps in {path}; set --source-tz explicitly (no timezone is guessed)")
+        ts=ts.dt.tz_localize(source_tz,ambiguous="NaT",nonexistent="NaT").dt.tz_convert("UTC")
+    else:
+        ts=ts.dt.tz_convert("UTC")
+    return ts
+
+def read_frame(p: Path, source_tz=None):
     if p.suffix.lower()==".parquet":
         d=pd.read_parquet(p)
     else:
         d=pd.read_csv(p,sep=None,engine="python",low_memory=False)
     cols={norm_name(c):c for c in d.columns}
     if "date" in cols and "time" in cols:
-        ts=pd.to_datetime(d[cols["date"]].astype(str)+" "+d[cols["time"]].astype(str),utc=True,errors="coerce")
+        raw=d[cols["date"]].astype(str)+" "+d[cols["time"]].astype(str)
+        ts=parse_to_utc(raw,source_tz,p)
         timecol=cols["date"]
     else:
         timecol=next((cols[k] for k in ("timestamputc","timestamp","datetime","date","time","timestampms") if k in cols),None)
-    if "date" in cols and "time" in cols:
-        pass
-    elif timecol is not None:
+        if timecol is None: raise ValueError(f"No recognizable timestamp column: {p}")
         raw=d[timecol]
         if norm_name(timecol)=="timestampms":
             ts=pd.to_datetime(pd.to_numeric(raw,errors="coerce"),unit="ms",utc=True,errors="coerce")
         else:
-            ts=pd.to_datetime(raw,utc=True,errors="coerce")
-            if ts.isna().mean()>0.5:
-                ts=pd.to_datetime(raw,utc=True,errors="coerce",format="mixed")
-    else:
-        raise ValueError(f"No recognizable timestamp column: {p}")
+            ts=parse_to_utc(raw,source_tz,p)
     aliases={"open":("open","openprice"),"high":("high","highprice"),
              "low":("low","lowprice"),"close":("close","closeprice","last")}
     out=pd.DataFrame({"timestamp":ts})
@@ -81,7 +86,7 @@ def read_frame(p: Path):
     out=out.sort_values("timestamp")
     return out
 
-def load_sources(root: Path):
+def load_sources(root: Path, source_tz=None):
     files=sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".parquet",".csv",".txt"))
     files=[p for p in files if not any(x in p.parts for x in (".git","outputs","reports","__pycache__"))]
     if not files: raise RuntimeError(f"No CSV/Parquet inputs under {root}")
@@ -89,7 +94,7 @@ def load_sources(root: Path):
     file_records=[]
     for p in files:
         tf=infer_tf(p); side=infer_side(p)
-        d=read_frame(p)
+        d=read_frame(p,source_tz)
         if d.empty: continue
         d=d.drop_duplicates("timestamp",keep=False)
         valid=(d.high>=d[["open","close","low"]].max(axis=1)) & (d.low<=d[["open","close","high"]].min(axis=1))
@@ -280,8 +285,13 @@ def upload_release(root:Path, archive:Path, repo:str, token:str, tag:str):
     result=json.loads(p.stdout)
     if int(result.get("size",-1))!=archive.stat().st_size:
         raise RuntimeError(f"Uploaded asset size mismatch: local={archive.stat().st_size}, remote={result.get('size')}")
+    local_digest="sha256:"+sha256_file(archive)
+    remote_digest=result.get("digest")
+    if remote_digest and remote_digest.lower()!=local_digest.lower():
+        raise RuntimeError(f"Remote SHA-256 mismatch: local={local_digest}, remote={remote_digest}")
     return {"release_url":release.get("html_url"),"tag":tag,"asset":result.get("name"),
-            "bytes":result.get("size"),"asset_id":result.get("id"),"remote_digest":result.get("digest")}
+            "bytes":result.get("size"),"asset_id":result.get("id"),"local_sha256":local_digest,
+            "remote_digest":remote_digest,"remote_digest_verified":bool(remote_digest and remote_digest.lower()==local_digest.lower())}
 
 def make_archive(root:Path,out:Path):
     files=sorted(p for p in root.rglob("*") if p.is_file() and not any(x in p.parts for x in (".git","__pycache__","outputs","reports")))
@@ -302,6 +312,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--root",required=True,help="Freebuff workspace/data root OR checked-out archive root")
     ap.add_argument("--out",default="path_b_output")
+    ap.add_argument("--source-tz",default=None,help="IANA timezone for naive MT5 timestamps, e.g. Europe/Helsinki; never guessed")
     ap.add_argument("--upload-release",action="store_true",help="upload raw LiteFinance export as a GitHub Release asset")
     ap.add_argument("--repo",default=os.getenv("GH_REPOSITORY","saeid751/xauusd-research-backtest"))
     ap.add_argument("--tag",default="")
@@ -315,7 +326,7 @@ def main():
         assert corr_shape(a,b)>0.99
         print("SELF_TEST_PASS")
         return
-    series,files,pairing=load_sources(root)
+    series,files,pairing=load_sources(root,args.source_tz)
     out=Path(args.out).resolve()
     summary=run_discovery(series,out)
     (out/"input_manifest.json").write_text(json.dumps({"files":files,"pairing":pairing},indent=2,ensure_ascii=False),encoding="utf-8")
