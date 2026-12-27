@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: litefinance-mn1-derived-20261228
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   derive-and-publish:
