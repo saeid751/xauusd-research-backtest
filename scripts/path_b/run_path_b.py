@@ -363,27 +363,33 @@ def main():
     out=Path(args.out).resolve()
     out.mkdir(parents=True,exist_ok=True)
     transfer=None
+    transfer_error=None
     # Transfer is independent of timestamp interpretation; preserve the raw export
     # even if motif analysis later correctly refuses naive timestamps without a timezone.
     if args.upload_release:
-        token=os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
-        if not token:
-            try: token=subprocess.check_output(["gh","auth","token"],text=True).strip()
-            except Exception: raise SystemExit("--upload-release requires GH_TOKEN/GITHUB_TOKEN or authenticated gh CLI")
-        tag=args.tag or "litefinance-xauusd-l-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        archive=out.parent/(tag+".tar.gz")
-        manifest=make_archive(root,archive)
-        transfer=upload_release(root,archive,args.repo,token,tag)
-        transfer["manifest_file_count"]=len(manifest)
-        (out/"transfer_result.json").write_text(json.dumps(transfer,indent=2,ensure_ascii=False),encoding="utf-8")
+        try:
+            token=os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
+            if not token:
+                try: token=subprocess.check_output(["gh","auth","token"],text=True).strip()
+                except Exception: raise RuntimeError("--upload-release requires GH_TOKEN/GITHUB_TOKEN or authenticated gh CLI")
+            tag=args.tag or "litefinance-xauusd-l-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            archive=out.parent/(tag+".tar.gz")
+            manifest=make_archive(root,archive)
+            transfer=upload_release(root,archive,args.repo,token,tag)
+            transfer["manifest_file_count"]=len(manifest)
+            (out/"transfer_result.json").write_text(json.dumps(transfer,indent=2,ensure_ascii=False),encoding="utf-8")
+        except Exception as e:
+            transfer_error=f"{type(e).__name__}: {e}"
+            (out/"transfer_error.json").write_text(json.dumps({"status":"FAILED","error":transfer_error},indent=2,ensure_ascii=False),encoding="utf-8")
     series,files,pairing,manifest_audit=load_sources(root,args.source_tz)
     summary=run_discovery(series,out)
     (out/"input_manifest.json").write_text(json.dumps({"files":files,"pairing":pairing,"manifest_audit":manifest_audit},indent=2,ensure_ascii=False),encoding="utf-8")
     summary["input_files"]=len(files); summary["pairing"]=pairing; summary["manifest_audit"]=manifest_audit
     if transfer: summary["transfer"]=transfer
+    if transfer_error: summary["transfer_error"]=transfer_error
     (out/"summary.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding="utf-8")
     print(json.dumps({"status":summary["status"],"timeframes":summary["timeframes"],
-        "motif_count":summary["motif_count"],"report_dir":str(out),"transfer":transfer,
+        "motif_count":summary["motif_count"],"report_dir":str(out),"transfer":transfer,"transfer_error":transfer_error,
         "note":"Motif discovery is diagnostic only; not a validated trading backtest."},indent=2,ensure_ascii=False))
 
 if __name__=="__main__":
