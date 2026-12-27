@@ -86,10 +86,44 @@ def read_frame(p: Path, source_tz=None):
     out=out.sort_values("timestamp")
     return out
 
+def validate_manifest(root: Path):
+    mp=root/"manifest.json"
+    if not mp.is_file():
+        return {"status":"NO_MANIFEST","note":"Local export: per-file SHA inventory will be generated; no PASS claim is inherited."}
+    m=json.loads(mp.read_text(encoding="utf-8"))
+    counts=m.get("dataset_status_counts",{})
+    if counts.get("PASS")!=m.get("included_months_count"):
+        raise RuntimeError("Manifest is not PASS-only or included_months_count is inconsistent")
+    checked=0
+    for month in m.get("months",[]):
+        if month.get("status")!="PASS":
+            raise RuntimeError(f"Non-PASS month present in PASS-only archive manifest: {month.get('month')}")
+        for side in ("bid","ask"):
+            item=month.get(side) or {}
+            rel=item.get("path"); expected=item.get("sha256")
+            if not rel or not expected: raise RuntimeError(f"Manifest lacks {side} path/SHA for {month.get('month')}")
+            p=root/rel
+            if not p.is_file(): raise RuntimeError(f"Manifest file missing: {rel}")
+            actual=sha256_file(p)
+            if actual.lower()!=expected.lower(): raise RuntimeError(f"Manifest SHA mismatch: {rel}")
+            checked+=1
+    return {"status":"PASS","dataset":m.get("dataset"),"included_months":m.get("included_months_count"),
+            "files_sha256_verified":checked,"provider":m.get("provider"),"time_standard":m.get("time_standard")}
+
+def file_year(p: Path):
+    for part in p.parts:
+        m=re.search(r"year=(20\\d{2})",part,re.I)
+        if m: return int(m.group(1))
+    m=re.search(r"(20\\d{2})[-_](0?[1-9]|1[0-2])",p.stem)
+    return int(m.group(1)) if m else None
+
 def load_sources(root: Path, source_tz=None):
+    manifest_audit=validate_manifest(root)
     files=sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".parquet",".csv",".txt"))
     files=[p for p in files if not any(x in p.parts for x in (".git","outputs","reports","__pycache__"))]
-    if not files: raise RuntimeError(f"No CSV/Parquet inputs under {root}")
+    # Avoid loading pre-DEV data and the untouched 2025+ lockbox when filenames expose the year.
+    files=[p for p in files if file_year(p) is None or 2016<=file_year(p)<=2024]
+    if not files: raise RuntimeError(f"No DEV/VAL CSV/Parquet inputs under {root}")
     groups=defaultdict(lambda:defaultdict(list))
     file_records=[]
     for p in files:
@@ -139,7 +173,7 @@ def load_sources(root: Path, source_tz=None):
             elif tf=="W1": agg=agg[agg.n>=1800]
             elif tf=="MN1": agg=agg[agg.n>=6000]
             series[tf]=agg.reset_index()[["timestamp","open","high","low","close"]]
-    return series,file_records,pairing
+    return series,file_records,pairing,manifest_audit
 
 def split_frame(df, split):
     if split=="DEV": lo,hi=DEV_START,DEV_END
@@ -326,11 +360,11 @@ def main():
         assert corr_shape(a,b)>0.99
         print("SELF_TEST_PASS")
         return
-    series,files,pairing=load_sources(root,args.source_tz)
+    series,files,pairing,manifest_audit=load_sources(root,args.source_tz)
     out=Path(args.out).resolve()
     summary=run_discovery(series,out)
-    (out/"input_manifest.json").write_text(json.dumps({"files":files,"pairing":pairing},indent=2,ensure_ascii=False),encoding="utf-8")
-    summary["input_files"]=len(files); summary["pairing"]=pairing
+    (out/"input_manifest.json").write_text(json.dumps({"files":files,"pairing":pairing,"manifest_audit":manifest_audit},indent=2,ensure_ascii=False),encoding="utf-8")
+    summary["input_files"]=len(files); summary["pairing"]=pairing; summary["manifest_audit"]=manifest_audit
     (out/"summary.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding="utf-8")
     if args.upload_release:
         token=os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
