@@ -53,9 +53,13 @@ def read_frame(p: Path):
     else:
         d=pd.read_csv(p,sep=None,engine="python",low_memory=False)
     cols={norm_name(c):c for c in d.columns}
-    timecol=next((cols[k] for k in ("timestamputc","timestamp","datetime","date","time","timestampms") if k in cols),None)
-    if "date" in cols and "time" in cols and cols["date"]!=timecol:
+    if "date" in cols and "time" in cols:
         ts=pd.to_datetime(d[cols["date"]].astype(str)+" "+d[cols["time"]].astype(str),utc=True,errors="coerce")
+        timecol=cols["date"]
+    else:
+        timecol=next((cols[k] for k in ("timestamputc","timestamp","datetime","date","time","timestampms") if k in cols),None)
+    if "date" in cols and "time" in cols:
+        pass
     elif timecol is not None:
         raw=d[timecol]
         if norm_name(timecol)=="timestampms":
@@ -247,7 +251,7 @@ def run_discovery(series,out):
       "method":"Line-close normalized log-price subsequence; 8-point PAA canonical signature; exact correlation confirmation",
       "timeframes":list(series),"window_lengths":list(LENGTHS),"correlation_threshold":CORR_THRESHOLD,
       "min_occurrences":MIN_OCCURRENCES,"splits":{"DEV":[DEV_START,DEV_END],"VAL":[VAL_START,VAL_END],
-      "LOCKBOX":"2025 onward deliberately not loaded or inspected"},
+      "LOCKBOX":"2025 onward excluded from motif discovery and event-study calculations"},
       "scan":stats,"motif_count":len(all_motifs),
       "limitations":["This is unsupervised motif recurrence plus descriptive forward event study, not an executable setup.",
         "No Bid/Ask fill simulation, SL/TP, spread/slippage/commission, nested walk-forward, multiple-testing correction, DSR/PBO/WFE.",
