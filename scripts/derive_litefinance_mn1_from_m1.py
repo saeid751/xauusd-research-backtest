@@ -17,6 +17,11 @@ def sha(p):
  return h.hexdigest()
 def timestamp(s):
  s=(s or "").strip()
+ if re.fullmatch(r"\d{10,16}",s):
+  n=int(s)
+  if n>10**14:n=n/10**6
+  elif n>10**11:n=n/10**3
+  return dt.datetime.fromtimestamp(n,dt.timezone.utc)
  try:return dt.datetime.fromisoformat(s.replace("Z","+00:00"))
  except ValueError:pass
  for fmt in ("%Y.%m.%d %H:%M:%S","%Y.%m.%d %H:%M","%Y-%m-%d %H:%M:%S","%Y-%m-%d %H:%M","%Y-%m-%d"):
