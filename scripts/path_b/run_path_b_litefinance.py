@@ -241,8 +241,18 @@ def corr_shape(a,b):
         v=np.asarray(v,dtype=float); v=v-v[0]
         s=np.std(np.diff(v))
         return v/(s if s>1e-12 else 1.0)
-    aa=z(a); candidates=[z(b),z(b[::-1]),z(-b),z((-b)[::-1])]
-    return max(float(np.corrcoef(aa,x)[0,1]) for x in candidates if np.std(x)>1e-12)
+    aa=z(a)
+    if not np.isfinite(aa).all() or np.std(aa)<=1e-12:
+        return 0.0
+    candidates=[z(b),z(b[::-1]),z(-b),z((-b)[::-1])]
+    scores=[]
+    for x in candidates:
+        if np.std(x)<=1e-12:
+            continue
+        score=float(np.corrcoef(aa,x)[0,1])
+        if np.isfinite(score):
+            scores.append(score)
+    return max(scores) if scores else 0.0
 
 def discover_one(df,tf,split):
     rows=[]; total_windows=0; sampled_windows=0
@@ -384,6 +394,8 @@ def main():
         base=np.exp(np.cumsum(np.sin(np.arange(32)/5)*0.001))
         a=base.copy(); b=base.copy()
         assert corr_shape(a,b)>0.999
+        assert corr_shape(np.ones(32),np.ones(32))==0.0
+        assert np.isfinite(corr_shape(a,np.ones(32)))
         print("SELF_TEST_PASS")
         return
     out=Path(args.out).resolve()
