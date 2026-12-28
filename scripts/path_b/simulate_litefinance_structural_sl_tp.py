@@ -58,6 +58,8 @@ def simulate_one(events,m1,buffer_atr,tp_r,mode,max_hold=240):
         trigger_close=ev.breakout_time+pd.Timedelta(seconds=duration)
         entry_i=int(np.searchsorted(ts,trigger_close.to_datetime64(),side="left"))
         if entry_i>=len(m1): continue
+        # A trigger cannot be filled after a market closure or a long data gap.
+        if (ts[entry_i]-trigger_close.to_datetime64())/np.timedelta64(1,"s")>180: continue
         entry_time=m1.timestamp.iloc[entry_i]
         local_day=entry_time.tz_convert(NY).date()
         if entry_i<=last_exit or day_count.get(local_day,0)>=2 or day_pnl.get(local_day,0.0)<=-2.0: continue
