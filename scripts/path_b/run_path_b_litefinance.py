@@ -87,7 +87,7 @@ def read_frame(p: Path, source_tz=None):
     if p.suffix.lower()==".parquet":
         d=pd.read_parquet(p)
     else:
-        d=pd.read_csv(p,sep=None,engine="python",low_memory=False)
+        d=pd.read_csv(p,sep=",",engine="c",low_memory=False)
     cols={norm_name(c):c for c in d.columns}
     if "date" in cols and "time" in cols:
         raw=d[cols["date"]].astype(str)+" "+d[cols["time"]].astype(str)
