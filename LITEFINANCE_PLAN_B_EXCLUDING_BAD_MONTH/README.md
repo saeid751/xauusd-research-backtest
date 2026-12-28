@@ -19,9 +19,9 @@ Canonical index for the isolated LiteFinance XAUUSD_l Path B study.
 
 ## Detailed evidence
 
-- Discovery workflow run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52269371056
-- Candle-profile workflow run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52275925842
-- Full-occurrence workflow run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52276181402
+- Discovery workflow run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52269371056 (artifact: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52269371056/artifacts/18042236421)
+- Candle-profile workflow run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52275925842 (artifact: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52275925842/artifacts/18041977325)
+- Full-occurrence workflow run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52276181402 (artifact: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52276181402/artifacts/18042466812)
 - Candle-profile reports: [reports/path_b_litefinance/candle_expansion](../reports/path_b_litefinance/candle_expansion/)
 - Full-occurrence reports: [reports/path_b_litefinance/full_occurrence_expansion](../reports/path_b_litefinance/full_occurrence_expansion/)
 
