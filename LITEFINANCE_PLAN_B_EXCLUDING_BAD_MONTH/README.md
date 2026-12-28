@@ -29,4 +29,4 @@ See the detailed [full-occurrence assessment](../reports/path_b_litefinance/full
 
 ## Important limitations
 
-This is diagnostic motif discovery, not an executable or validated trading strategy. The source is single-quote OHLC; no Bid/Ask execution, costs, SL/TP, multiple-testing correction, nested walk-forward, DSR/PBO/WFE, or lockbox test was run. VAL was used in candidate screening and is selection-biased. Do not treat any candidate as a profitable setup.
+This is diagnostic motif discovery, not an executable or validated trading strategy. The source is single-quote OHLC; no Bid/Ask execution, costs, SL/TP, multiple-testing correction, nested walk-forward, DSR/PBO/WFE, or lockbox test was run. VAL was used in candidate screening and is selection-biased. H4/D1 use 60h/96h continuity thresholds to bridge market closures; although weekend-bridging self-tests passed and no bars were synthesized, shorter data outages may also be bridged. Do not treat any candidate as a profitable setup.
