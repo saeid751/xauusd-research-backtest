@@ -93,10 +93,29 @@ jobs:
               if not key:
                   raise SystemExit(f"Cannot identify timestamp columns: {headers}")
               raw = [str(x[key]) for x in rows]
-          parsed = pd.to_datetime(pd.Series(raw), errors="coerce")
+          raw_series = pd.Series(raw)
+          numeric = pd.to_numeric(raw_series, errors="coerce")
+          if numeric.notna().all():
+              magnitude = abs(float(numeric.median()))
+              if 1e8 <= magnitude < 1e11:
+                  epoch_unit = "s"
+              elif 1e11 <= magnitude < 1e14:
+                  epoch_unit = "ms"
+              elif 1e14 <= magnitude < 1e17:
+                  epoch_unit = "us"
+              else:
+                  raise SystemExit(f"Numeric timestamps outside supported Unix epoch ranges: median={magnitude}")
+              parsed = pd.to_datetime(numeric, unit=epoch_unit, utc=True, errors="coerce")
+              timestamp_basis = f"UNIX_EPOCH_{epoch_unit.upper()}_UTC"
+          else:
+              parsed = pd.to_datetime(raw_series, errors="coerce")
+              timestamp_basis = str(parsed.dt.tz) if getattr(parsed.dt, "tz", None) is not None else "NAIVE_TEXT"
           aware = getattr(parsed.dt, "tz", None) is not None
+          if parsed.isna().any():
+              raise SystemExit("One or more sample timestamps could not be parsed")
           report = {
             "status": "TIMESTAMPS_EXPLICITLY_TIMEZONED" if aware else "BLOCKED_TIMEZONE_UNVERIFIED",
+            "timestamp_basis": timestamp_basis,
             "source_folder": str(src),
             "monthly_m1_csv_count": len(files),
             "sample_file": str(sample),
