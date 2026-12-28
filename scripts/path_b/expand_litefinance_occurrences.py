@@ -67,7 +67,11 @@ def contiguous_segments(df,tf):
     # Use timedelta arithmetic; int64 datetime units vary across pandas resolutions.
     ts=pd.to_datetime(df.timestamp,utc=True,errors="coerce")
     gaps=ts.diff().dt.total_seconds().to_numpy()
-    cuts=np.where(gaps>seconds*1.75)[0]
+    gap_limit=seconds*1.75
+    # H4/D1 bridge normal MT5 daily/weekend closures; no missing bars are synthesized.
+    if tf=="H4": gap_limit=60*60*60
+    elif tf=="D1": gap_limit=96*60*60
+    cuts=np.where(gaps>gap_limit)[0]
     bounds=np.r_[0,cuts,len(df)]
     return [df.iloc[bounds[i]:bounds[i+1]].reset_index(drop=True)
       for i in range(len(bounds)-1) if bounds[i+1]-bounds[i]>=18]
