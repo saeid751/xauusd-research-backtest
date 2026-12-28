@@ -31,8 +31,8 @@ jobs:
         run: python -m pip install numpy pandas
       - name: Compile and run causal detector regression tests
         run: |
-          python -m py_compile scripts/path_b/discover_litefinance_classic_swing_patterns.py
-          python -m unittest tests.test_litefinance_causal_detector -v
+          python -m py_compile scripts/path_b/discover_litefinance_classic_swing_patterns.py scripts/path_b/simulate_litefinance_structural_sl_tp.py
+          python -m unittest tests.test_litefinance_causal_detector tests.test_litefinance_structural_sl_tp -v
       - name: Download and verify immutable LiteFinance source
         run: |
           python - <<'PY'
@@ -70,6 +70,12 @@ jobs:
           python scripts/path_b/discover_litefinance_classic_swing_patterns.py \
             --m1-root work/extracted/raw/M1 \
             --out work/full_discovery
+      - name: Run structural SL TP simulation on M1 M5 M30
+        run: |
+          python scripts/path_b/simulate_litefinance_structural_sl_tp.py \\
+            --m1-root work/extracted/raw/M1 \\
+            --events work/full_discovery/classic_pattern_events.csv \\
+            --out work/structural_sl_tp
       - name: Build compact auditable report
         run: |
           mkdir -p reports/path_b_litefinance/m30_m5_m1_completion_v1
@@ -77,6 +83,8 @@ jobs:
           cp work/full_discovery/detection_coverage.csv reports/path_b_litefinance/m30_m5_m1_completion_v1/
           cp work/full_discovery/pattern_performance_by_split.csv reports/path_b_litefinance/m30_m5_m1_completion_v1/
           cp work/full_discovery/README.md reports/path_b_litefinance/m30_m5_m1_completion_v1/
+          cp work/structural_sl_tp/trade_simulation_audit.json reports/path_b_litefinance/m30_m5_m1_completion_v1/
+          cp work/structural_sl_tp/structural_sl_tp_summary.csv reports/path_b_litefinance/m30_m5_m1_completion_v1/
           python - <<'PY'
           import hashlib, pathlib
           root=pathlib.Path("reports/path_b_litefinance/m30_m5_m1_completion_v1")
