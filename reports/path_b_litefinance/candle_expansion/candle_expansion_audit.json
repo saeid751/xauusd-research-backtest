@@ -665,10 +665,11 @@
       "rows_valid": 28461
     }
   ],
-  "motif_rows": 91141,
-  "unique_common_dev_val_signatures": 5618,
-  "candle_examples": 22472,
-  "valid_candle_examples": 22472,
+  "motif_rows": 55849,
+  "unique_common_dev_val_signatures": 782,
+  "exploratory_screen_candidates": 11,
+  "candle_examples": 3128,
+  "valid_candle_examples": 3128,
   "unmatched_examples": 0,
   "note": "Only first/last representative occurrences per signature/split are profiled. This is descriptive only, not a trading backtest. No Bid/Ask execution or multiple-testing correction. Prior motifs CSV did not persist per-match correlation_min values."
 }

@@ -1,27 +1,20 @@
-# Path B LiteFinance — exploratory candidate screen
+# Exploratory DEV/VAL motif screen
 
-Screened from the 5,618 line-chart signatures present in both DEV and VAL.
+Common signatures: 782. Candidates passing the screen: 11.
 
-## Screen definition
+Criteria: at least 10 occurrences and 10 sampled H5 observations in each split; positive H5 mean and at least 55% positive H5 outcomes in both DEV and VAL.
 
-A signature is retained only if all conditions hold:
-- At least 10 occurrences in DEV and at least 10 in VAL.
-- At least 10 sampled forward H5 observations in each split.
-- Mean H5 forward return is positive in both splits.
-- Positive H5 fraction is at least 55% in both splits.
+This is a research shortlist only. It is not corrected for multiple testing and is not a trading signal. Forward event studies are capped by the discovery routine; candle profiles use representative first/last windows only. No Bid/Ask execution or cost-aware backtest.
 
-Result: **87 signatures** pass this exploratory screen.
-
-## Highest-ranked examples
-
-| Timeframe / length / signature | DEV / VAL occurrences | DEV / VAL mean H5 return | DEV / VAL positive H5 fraction |
+| Candidate | DEV / VAL occurrences | DEV / VAL H5 mean | DEV / VAL positive fraction |
 |---|---:|---:|---:|
-| M5 / 24 / 313 | 28 / 12 | 0.000165 / 0.000808 | 57.1% / 91.7% |
-| M5 / 16 / 407 | 14 / 12 | 0.000227 / 0.001045 | 57.1% / 83.3% |
-| M30 / 32 / 162 | 28 / 10 | 0.000736 / 0.001093 | 57.1% / 80.0% |
-| M15 / 24 / 3123 | 30 / 21 | 0.000299 / 0.001127 | 63.3% / 76.2% |
-| M30 / 32 / 123 | 30 / 20 | 0.000774 / 0.001646 | 60.0% / 75.0% |
-
-## Interpretation limits
-
-This is a screening shortlist, not a validated strategy. It is selected from thousands of signatures without multiple-testing correction; forward H5 summaries are capped/sampled by the discovery routine; candle profiles use first/last representative windows only. No Bid/Ask pairing, executable entry/exit, SL/TP, spread/slippage/commission, nested walk-forward, DSR/PBO/WFE, or profitability test has been performed. Do not treat these rows as trade signals.
+| M5|32|0 | 53 / 15 | 0.000100 / 0.000249 | 57.7% / 73.3% |
+| M1|128|99 | 79 / 27 | 0.000264 / 0.000138 | 58.2% / 63.0% |
+| M1|16|222 | 93 / 22 | 0.000019 / 0.000060 | 56.5% / 61.9% |
+| M1|16|162 | 237 / 63 | 0.000052 / 0.000035 | 55.4% / 60.3% |
+| M1|32|44 | 24 / 10 | 0.000111 / 0.000153 | 62.5% / 60.0% |
+| M1|64|498 | 43 / 10 | 0.000116 / 0.000072 | 61.9% / 60.0% |
+| M5|16|0 | 113 / 49 | 0.000006 / 0.000184 | 56.9% / 58.7% |
+| M1|64|5 | 55 / 46 | 0.000085 / 0.000065 | 60.0% / 58.7% |
+| M5|16|67 | 27 / 12 | 0.000104 / 0.000045 | 55.6% / 58.3% |
+| M1|128|23 | 82 / 26 | 0.000103 / 0.000025 | 56.8% / 57.7% |
