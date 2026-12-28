@@ -1,0 +1,86 @@
+name: Path B LiteFinance structural SL and R-multiple TP
+
+on:
+  push:
+    branches:
+      - run/path-b-litefinance-20261228
+    paths:
+      - reports/path_b_litefinance_structural_sl_tp/trigger.txt
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  structural-sl-tp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout isolated LiteFinance branch
+        uses: actions/checkout@v4
+        with:
+          ref: run/path-b-litefinance-20261228
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: python -m pip install --upgrade numpy pandas
+      - name: Download corrected discovery artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: path-b-litefinance-20261228
+          path: work/previous
+          repository: saeid751/xauusd-research-backtest
+          run-id: 52277679161
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download and verify LiteFinance M1 archive
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, tarfile, urllib.request
+          url='https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz'
+          size=79310569; sha='adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5'
+          p=pathlib.Path('work/source.tar.gz'); p.parent.mkdir(parents=True,exist_ok=True); urllib.request.urlretrieve(url,p)
+          h=hashlib.sha256(p.read_bytes()).hexdigest()
+          if p.stat().st_size!=size or h!=sha: raise SystemExit(f'RELEASE_VERIFY_FAILED {p.stat().st_size} {h}')
+          root=pathlib.Path('work/extracted'); root.mkdir(parents=True,exist_ok=True)
+          with tarfile.open(p,'r:gz') as z:
+              ms=[]
+              for m in z.getmembers():
+                  target=(root/m.name).resolve()
+                  if root.resolve() not in target.parents and target!=root.resolve(): raise SystemExit('Unsafe archive path')
+                  if m.name.startswith('raw/M1/') and m.name.endswith('.csv'): ms.append(m)
+              if len(ms)!=188: raise SystemExit(f'Expected 188 M1 files, got {len(ms)}')
+              z.extractall(root,members=ms)
+          print('RELEASE_ASSET_VERIFIED',size,sha,'m1_files',len(ms))
+          PY
+      - name: Compile and self-test
+        run: |
+          python -m py_compile scripts/path_b/backtest_structural_sl_tp.py
+          python - <<'PY'
+          import importlib.util, numpy as np, pandas as pd
+          s=importlib.util.spec_from_file_location('bt','scripts/path_b/backtest_structural_sl_tp.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)
+          assert m.TP==(1,2,3,4,5)
+          ts=pd.date_range('2020-01-01',periods=3,freq='min',tz='UTC').tolist()
+          arr=(ts,np.array([100.,100.,100.]),np.array([100.5,102.,100.]),np.array([99.5,98.,99.]),np.array([100.,100.,100.]))
+          r=m.sim(arr,1,1,100.,99.,1,'FIXED_PATTERN_SL')
+          assert r[2]=='SL_TP_SAME_BAR_SL_FIRST',r
+          print('STRUCTURAL_SL_TP_SELF_TEST_PASS')
+          PY
+      - name: Run structural SL and TP tests
+        run: |
+          python scripts/path_b/backtest_structural_sl_tp.py --m1-root work/extracted/raw/M1 --occurrences work/previous/full_occurrence_expansion/all_candidate_occurrences.csv --candidate-screen work/previous/candle_expansion/candidate_screen.csv --out reports/path_b_litefinance/structural_sl_tp
+      - name: Commit reports on isolated branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add scripts/path_b/backtest_structural_sl_tp.py reports/path_b_litefinance_structural_sl_tp/trigger.txt reports/path_b_litefinance/structural_sl_tp
+          if git diff --cached --quiet; then echo 'No changes'; else git commit -m 'Test pattern-structural SL and 1R-5R TP for LiteFinance Path B'; git push origin HEAD:refs/heads/run/path-b-litefinance-20261228; fi
+      - name: Upload evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: path-b-litefinance-structural-sl-tp-20261228
+          path: reports/path_b_litefinance/structural_sl_tp/
+          if-no-files-found: error
+          retention-days: 90
