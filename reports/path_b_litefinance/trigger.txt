@@ -1,0 +1,1 @@
+Run Path B on verified LiteFinance XAUUSD_l Release asset. Exclude only 2012-03. Do not modify raw source data.\n
