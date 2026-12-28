@@ -49,11 +49,13 @@ def atr(d):
  return pd.Series(tr).rolling(14,min_periods=14).mean().bfill().to_numpy()
 
 def swings(d,radius,prom):
- h,l=d.high.to_numpy(float),d.low.to_numpy(float); a=atr(d); raw=[]
+ h,l=d.high.to_numpy(float),d.low.to_numpy(float); a=atr(d); raw=[]; pw=max(12,radius*5)
  for i in range(radius,len(d)-radius):
   hh=h[i-radius:i+radius+1]; ll=l[i-radius:i+radius+1]
-  if h[i]==hh.max() and np.count_nonzero(hh==h[i])==1 and h[i]-ll.min()>=prom*a[i]: raw.append((i,"H",h[i],i+radius))
-  if l[i]==ll.min() and np.count_nonzero(ll==l[i])==1 and hh.max()-l[i]>=prom*a[i]: raw.append((i,"L",l[i],i+radius))
+  lo=max(0,i-pw); hi=min(len(d),i+pw+1)
+  # Plateau extrema are assigned to their first bar instead of being discarded.
+  if h[i]==hh.max() and int(np.argmax(hh))==radius and h[i]-l[lo:hi].min()>=prom*a[i]: raw.append((i,"H",h[i],i+radius))
+  if l[i]==ll.min() and int(np.argmin(ll))==radius and h[lo:hi].max()-l[i]>=prom*a[i]: raw.append((i,"L",l[i],i+radius))
  raw.sort(); out=[]
  for p in raw:
   if not out or out[-1][1]!=p[1]: out.append(p)
