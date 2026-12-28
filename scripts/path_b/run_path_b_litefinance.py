@@ -211,8 +211,10 @@ def contiguous_segments(df, tf):
     if len(df)<2: return []
     seconds={"M1":60,"M5":300,"M15":900,"M30":1800,"H1":3600,"H4":14400,
              "D1":86400,"W1":604800,"MN1":2419200}[tf]
-    t=df.timestamp.astype("int64").to_numpy()//1_000_000_000
-    cuts=np.where(np.diff(t)>seconds*1.75)[0]+1
+    # Use timedelta arithmetic; int64 datetime units vary across pandas resolutions.
+    ts=pd.to_datetime(df.timestamp,utc=True,errors="coerce")
+    gaps=ts.diff().dt.total_seconds().to_numpy()
+    cuts=np.where(gaps>seconds*1.75)[0]
     bounds=np.r_[0,cuts,len(df)]
     return [df.iloc[bounds[i]:bounds[i+1]].reset_index(drop=True)
             for i in range(len(bounds)-1) if bounds[i+1]-bounds[i]>=min(LENGTHS)+2]
@@ -256,7 +258,8 @@ def corr_shape(a,b):
 
 def discover_one(df,tf,split):
     rows=[]; total_windows=0; sampled_windows=0
-    for seg_no,seg in enumerate(contiguous_segments(df,tf)):
+    segments=contiguous_segments(df,tf)
+    for seg_no,seg in enumerate(segments):
         close=seg.close.to_numpy(dtype=float)
         ts=seg.timestamp.astype(str).to_numpy()
         for L in LENGTHS:
@@ -282,9 +285,11 @@ def discover_one(df,tf,split):
                 if len(kept)<MIN_OCCURRENCES: continue
                 proto=close[kept[0]:kept[0]+L]
                 matches=[kept[0]]
+                match_correlations=[1.0]
                 for idx in kept[1:]:
                     c=corr_shape(proto,close[idx:idx+L])
-                    if c>=CORR_THRESHOLD: matches.append(idx)
+                    if c>=CORR_THRESHOLD:
+                        matches.append(idx); match_correlations.append(float(c))
                     if len(matches)>=30: break
                 if len(matches)<MIN_OCCURRENCES: continue
                 fwd=[]
@@ -298,7 +303,7 @@ def discover_one(df,tf,split):
                 rec={"timeframe":tf,"split":split,"segment":seg_no,"length":L,
                      "signature":str(code),"occurrences":len(matches),
                      "first_timestamp":ts[matches[0]],"last_timestamp":ts[matches[-1]],
-                     "correlation_min":None,"forward_event_study":{}}
+                     "correlation_min":float(min(match_correlations)),"forward_event_study":{}}
                 if fwd:
                     for h in ("h1","h3","h5","h10"):
                         v=np.array([z[h] for z in fwd])
@@ -306,7 +311,7 @@ def discover_one(df,tf,split):
                             "median_return":float(np.median(v)),"positive_fraction":float((v>0).mean())}
                 rows.append(rec)
     rows.sort(key=lambda r:(-r["occurrences"],r["timeframe"],r["length"]))
-    return rows,{"all_window_positions":total_windows,"sampled_positions":sampled_windows,
+    return rows,{"segments":len(segments),"all_window_positions":total_windows,"sampled_positions":sampled_windows,
                  "sampling_note":"deterministic stride only when a timeframe/length exceeds 250,000 windows"}
 
 def run_discovery(series,out):
