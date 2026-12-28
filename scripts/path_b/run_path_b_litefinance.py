@@ -148,7 +148,7 @@ def load_sources(root: Path, source_tz=None):
     files=sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".parquet",".csv",".txt"))
     files=[p for p in files if not any(x in p.parts for x in (".git","outputs","reports","__pycache__"))]
     # Avoid loading pre-DEV data and the untouched 2025+ lockbox when filenames expose the year.
-    files=[p for p in files if file_year(p) is None or 2016<=file_year(p)<=2024]
+    files=[p for p in files if file_year(p) is None or 2011<=file_year(p)<=2024]
     if not files: raise RuntimeError(f"No DEV/VAL CSV/Parquet inputs under {root}")
     groups=defaultdict(lambda:defaultdict(list))
     file_records=[]
@@ -202,7 +202,8 @@ def load_sources(root: Path, source_tz=None):
     return series,file_records,pairing,manifest_audit
 
 def split_frame(df, split):
-    if split=="DEV": lo,hi=DEV_START,DEV_END
+    if split=="HISTORICAL": lo,hi="2011-05-01","2015-12-31 23:59:59.999999"
+    elif split=="DEV": lo,hi=DEV_START,DEV_END
     else: lo,hi=VAL_START,VAL_END
     x=df[(df.timestamp>=pd.Timestamp(lo,tz="UTC")) & (df.timestamp<=pd.Timestamp(hi,tz="UTC"))].copy()
     return x.reset_index(drop=True)
@@ -214,7 +215,12 @@ def contiguous_segments(df, tf):
     # Use timedelta arithmetic; int64 datetime units vary across pandas resolutions.
     ts=pd.to_datetime(df.timestamp,utc=True,errors="coerce")
     gaps=ts.diff().dt.total_seconds().to_numpy()
-    cuts=np.where(gaps>seconds*1.75)[0]
+    gap_limit=seconds*1.75
+    # Preserve genuine market-session continuity on H4/D1 across daily and weekend closures.
+    # No bars are synthesized; long data outages still split the sequence.
+    if tf=="H4": gap_limit=60*60*60
+    elif tf=="D1": gap_limit=96*60*60
+    cuts=np.where(gaps>gap_limit)[0]
     bounds=np.r_[0,cuts,len(df)]
     return [df.iloc[bounds[i]:bounds[i+1]].reset_index(drop=True)
             for i in range(len(bounds)-1) if bounds[i+1]-bounds[i]>=min(LENGTHS)+2]
@@ -318,7 +324,7 @@ def run_discovery(series,out):
     out.mkdir(parents=True,exist_ok=True)
     all_motifs=[]; stats={}
     for tf,df in sorted(series.items(),key=lambda z:list(TIMEFRAMES).index(z[0])):
-        for split in ("DEV","VAL"):
+        for split in ("HISTORICAL","DEV","VAL"):
             part=split_frame(df,split)
             if part.empty: stats[f"{tf}_{split}"]={"rows":0,"motifs":0}; continue
             motifs,scan=discover_one(part,tf,split)
@@ -330,8 +336,9 @@ def run_discovery(series,out):
     summary={"status":"COMPLETED_DIAGNOSTIC_DISCOVERY","created_utc":datetime.now(timezone.utc).isoformat(),
       "method":"Line-close normalized log-price subsequence; 8-point PAA canonical signature; exact correlation confirmation",
       "timeframes":list(series),"window_lengths":list(LENGTHS),"correlation_threshold":CORR_THRESHOLD,
-      "min_occurrences":MIN_OCCURRENCES,"splits":{"DEV":[DEV_START,DEV_END],"VAL":[VAL_START,VAL_END],
+      "min_occurrences":MIN_OCCURRENCES,"splits":{"HISTORICAL_EXPLORATORY":["2011-05-01","2015-12-31 23:59:59.999999"],"DEV":[DEV_START,DEV_END],"VAL":[VAL_START,VAL_END],
       "LOCKBOX":"2025 onward excluded from motif discovery and event-study calculations"},
+      "segment_gap_policy_seconds":{"H4":216000,"D1":345600,"other_timeframes":"1.75 x nominal bar interval"},
       "scan":stats,"motif_count":len(all_motifs),
       "limitations":["This is unsupervised motif recurrence plus descriptive forward event study, not an executable setup.",
         "No Bid/Ask fill simulation, SL/TP, spread/slippage/commission, nested walk-forward, multiple-testing correction, DSR/PBO/WFE.",
@@ -401,7 +408,18 @@ def main():
         assert corr_shape(a,b)>0.999
         assert corr_shape(np.ones(32),np.ones(32))==0.0
         assert np.isfinite(corr_shape(a,np.ones(32)))
-        print("SELF_TEST_PASS")
+        h4_stamps=[]
+        for monday in pd.date_range("2020-01-06",periods=4,freq="W-MON",tz="UTC"):
+            for day in pd.date_range(monday,periods=5,freq="D"):
+                for hour in (0,4,8,12,16,20): h4_stamps.append(day+pd.Timedelta(hours=hour))
+        h4=pd.DataFrame({"timestamp":h4_stamps})
+        assert len(contiguous_segments(h4,"H4"))==1, "H4 must bridge normal overnight/weekend closures"
+        d1_stamps=[]
+        for monday in pd.date_range("2020-01-06",periods=4,freq="W-MON",tz="UTC"):
+            d1_stamps.extend(pd.date_range(monday,periods=5,freq="D"))
+        d1=pd.DataFrame({"timestamp":d1_stamps})
+        assert len(contiguous_segments(d1,"D1"))==1, "D1 must bridge normal weekend closures"
+        print("SELF_TEST_PASS_SESSION_AWARE_H4_D1")
         return
     out=Path(args.out).resolve()
     out.mkdir(parents=True,exist_ok=True)
