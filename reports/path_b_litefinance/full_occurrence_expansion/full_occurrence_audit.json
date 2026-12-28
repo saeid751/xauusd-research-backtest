@@ -1,6 +1,6 @@
 {
   "status": "FULL_OCCURRENCE_EXPANSION_COMPLETED",
-  "shortlist_candidates": 87,
+  "shortlist_candidates": 11,
   "source_months_loaded": 108,
   "source_rows_after_dedupe": 3211071,
   "source_first": "2016-01-01 02:00:00+00:00",
@@ -16,307 +16,91 @@
     "W1",
     "MN1"
   ],
-  "occurrence_rows": 11830,
-  "candidates_with_occurrences": 87,
+  "occurrence_rows": 6935,
+  "candidates_with_occurrences": 11,
   "scan_stats": {
     "M1_DEV_L16": {
-      "segments": 118,
-      "all_windows": 2502389,
-      "sampled_windows": 1993505,
-      "target_signatures": 1
+      "segments": 1844,
+      "all_windows": 2474421,
+      "sampled_windows": 2474421,
+      "target_signatures": 2
     },
     "M1_DEV_L24": {
-      "segments": 118,
-      "all_windows": 2501445,
-      "sampled_windows": 1992573,
-      "target_signatures": 3
+      "segments": 1844,
+      "all_windows": 2459696,
+      "sampled_windows": 2459696,
+      "target_signatures": 1
     },
     "M1_DEV_L32": {
-      "segments": 118,
-      "all_windows": 2500501,
-      "sampled_windows": 1991641,
+      "segments": 1844,
+      "all_windows": 2445052,
+      "sampled_windows": 2445052,
       "target_signatures": 1
     },
-    "M1_DEV_L48": {
-      "segments": 118,
-      "all_windows": 2498613,
-      "sampled_windows": 1989777,
-      "target_signatures": 4
-    },
-    "M1_DEV_L96": {
-      "segments": 118,
-      "all_windows": 2492949,
-      "sampled_windows": 1984185,
-      "target_signatures": 1
+    "M1_DEV_L64": {
+      "segments": 1844,
+      "all_windows": 2387024,
+      "sampled_windows": 2387024,
+      "target_signatures": 2
     },
     "M1_DEV_L128": {
-      "segments": 118,
-      "all_windows": 2489173,
-      "sampled_windows": 1980457,
-      "target_signatures": 1
+      "segments": 1844,
+      "all_windows": 2271404,
+      "sampled_windows": 2271404,
+      "target_signatures": 2
     },
     "M1_VAL_L16": {
-      "segments": 105,
-      "all_windows": 705336,
-      "sampled_windows": 705336,
-      "target_signatures": 1
+      "segments": 537,
+      "all_windows": 698665,
+      "sampled_windows": 698665,
+      "target_signatures": 2
     },
     "M1_VAL_L24": {
-      "segments": 105,
-      "all_windows": 704496,
-      "sampled_windows": 704496,
-      "target_signatures": 3
+      "segments": 537,
+      "all_windows": 694369,
+      "sampled_windows": 694369,
+      "target_signatures": 1
     },
     "M1_VAL_L32": {
-      "segments": 105,
-      "all_windows": 703656,
-      "sampled_windows": 703656,
+      "segments": 537,
+      "all_windows": 690075,
+      "sampled_windows": 690075,
       "target_signatures": 1
     },
-    "M1_VAL_L48": {
-      "segments": 105,
-      "all_windows": 701976,
-      "sampled_windows": 701976,
-      "target_signatures": 4
-    },
-    "M1_VAL_L96": {
-      "segments": 105,
-      "all_windows": 696936,
-      "sampled_windows": 696936,
-      "target_signatures": 1
+    "M1_VAL_L64": {
+      "segments": 537,
+      "all_windows": 673034,
+      "sampled_windows": 673034,
+      "target_signatures": 2
     },
     "M1_VAL_L128": {
-      "segments": 105,
-      "all_windows": 693576,
-      "sampled_windows": 693576,
-      "target_signatures": 1
+      "segments": 537,
+      "all_windows": 639114,
+      "sampled_windows": 639114,
+      "target_signatures": 2
     },
     "M5_DEV_L16": {
-      "segments": 1,
-      "all_windows": 499572,
-      "sampled_windows": 249786,
-      "target_signatures": 16
-    },
-    "M5_DEV_L24": {
-      "segments": 1,
-      "all_windows": 499564,
-      "sampled_windows": 249782,
-      "target_signatures": 14
+      "segments": 1807,
+      "all_windows": 472204,
+      "sampled_windows": 472204,
+      "target_signatures": 2
     },
     "M5_DEV_L32": {
-      "segments": 1,
-      "all_windows": 499556,
-      "sampled_windows": 249778,
-      "target_signatures": 7
-    },
-    "M5_DEV_L48": {
-      "segments": 1,
-      "all_windows": 499540,
-      "sampled_windows": 249770,
-      "target_signatures": 5
-    },
-    "M5_DEV_L64": {
-      "segments": 1,
-      "all_windows": 499524,
-      "sampled_windows": 249762,
-      "target_signatures": 4
-    },
-    "M5_DEV_L96": {
-      "segments": 1,
-      "all_windows": 499492,
-      "sampled_windows": 249746,
+      "segments": 1807,
+      "all_windows": 443304,
+      "sampled_windows": 443304,
       "target_signatures": 1
-    },
-    "M5_DEV_L128": {
-      "segments": 1,
-      "all_windows": 499460,
-      "sampled_windows": 249730,
-      "target_signatures": 2
     },
     "M5_VAL_L16": {
-      "segments": 1,
-      "all_windows": 140968,
-      "sampled_windows": 140968,
-      "target_signatures": 16
-    },
-    "M5_VAL_L24": {
-      "segments": 1,
-      "all_windows": 140960,
-      "sampled_windows": 140960,
-      "target_signatures": 14
+      "segments": 530,
+      "all_windows": 132961,
+      "sampled_windows": 132961,
+      "target_signatures": 2
     },
     "M5_VAL_L32": {
-      "segments": 1,
-      "all_windows": 140952,
-      "sampled_windows": 140952,
-      "target_signatures": 7
-    },
-    "M5_VAL_L48": {
-      "segments": 1,
-      "all_windows": 140936,
-      "sampled_windows": 140936,
-      "target_signatures": 5
-    },
-    "M5_VAL_L64": {
-      "segments": 1,
-      "all_windows": 140920,
-      "sampled_windows": 140920,
-      "target_signatures": 4
-    },
-    "M5_VAL_L96": {
-      "segments": 1,
-      "all_windows": 140888,
-      "sampled_windows": 140888,
-      "target_signatures": 1
-    },
-    "M5_VAL_L128": {
-      "segments": 1,
-      "all_windows": 140856,
-      "sampled_windows": 140856,
-      "target_signatures": 2
-    },
-    "M15_DEV_L16": {
-      "segments": 1,
-      "all_windows": 165249,
-      "sampled_windows": 165249,
-      "target_signatures": 5
-    },
-    "M15_DEV_L24": {
-      "segments": 1,
-      "all_windows": 165241,
-      "sampled_windows": 165241,
-      "target_signatures": 4
-    },
-    "M15_DEV_L32": {
-      "segments": 1,
-      "all_windows": 165233,
-      "sampled_windows": 165233,
-      "target_signatures": 3
-    },
-    "M15_DEV_L48": {
-      "segments": 1,
-      "all_windows": 165217,
-      "sampled_windows": 165217,
-      "target_signatures": 2
-    },
-    "M15_DEV_L128": {
-      "segments": 1,
-      "all_windows": 165137,
-      "sampled_windows": 165137,
-      "target_signatures": 2
-    },
-    "M15_VAL_L16": {
-      "segments": 1,
-      "all_windows": 46659,
-      "sampled_windows": 46659,
-      "target_signatures": 5
-    },
-    "M15_VAL_L24": {
-      "segments": 1,
-      "all_windows": 46651,
-      "sampled_windows": 46651,
-      "target_signatures": 4
-    },
-    "M15_VAL_L32": {
-      "segments": 1,
-      "all_windows": 46643,
-      "sampled_windows": 46643,
-      "target_signatures": 3
-    },
-    "M15_VAL_L48": {
-      "segments": 1,
-      "all_windows": 46627,
-      "sampled_windows": 46627,
-      "target_signatures": 2
-    },
-    "M15_VAL_L128": {
-      "segments": 1,
-      "all_windows": 46547,
-      "sampled_windows": 46547,
-      "target_signatures": 2
-    },
-    "M30_DEV_L16": {
-      "segments": 1,
-      "all_windows": 81610,
-      "sampled_windows": 81610,
-      "target_signatures": 3
-    },
-    "M30_DEV_L24": {
-      "segments": 1,
-      "all_windows": 81602,
-      "sampled_windows": 81602,
-      "target_signatures": 2
-    },
-    "M30_DEV_L32": {
-      "segments": 1,
-      "all_windows": 81594,
-      "sampled_windows": 81594,
-      "target_signatures": 2
-    },
-    "M30_DEV_L64": {
-      "segments": 1,
-      "all_windows": 81562,
-      "sampled_windows": 81562,
-      "target_signatures": 1
-    },
-    "M30_DEV_L96": {
-      "segments": 1,
-      "all_windows": 81530,
-      "sampled_windows": 81530,
-      "target_signatures": 1
-    },
-    "M30_VAL_L16": {
-      "segments": 1,
-      "all_windows": 23071,
-      "sampled_windows": 23071,
-      "target_signatures": 3
-    },
-    "M30_VAL_L24": {
-      "segments": 1,
-      "all_windows": 23063,
-      "sampled_windows": 23063,
-      "target_signatures": 2
-    },
-    "M30_VAL_L32": {
-      "segments": 1,
-      "all_windows": 23055,
-      "sampled_windows": 23055,
-      "target_signatures": 2
-    },
-    "M30_VAL_L64": {
-      "segments": 1,
-      "all_windows": 23023,
-      "sampled_windows": 23023,
-      "target_signatures": 1
-    },
-    "M30_VAL_L96": {
-      "segments": 1,
-      "all_windows": 22991,
-      "sampled_windows": 22991,
-      "target_signatures": 1
-    },
-    "H1_DEV_L48": {
-      "segments": 1,
-      "all_windows": 39772,
-      "sampled_windows": 39772,
-      "target_signatures": 1
-    },
-    "H1_DEV_L64": {
-      "segments": 1,
-      "all_windows": 39756,
-      "sampled_windows": 39756,
-      "target_signatures": 1
-    },
-    "H1_VAL_L48": {
-      "segments": 1,
-      "all_windows": 11250,
-      "sampled_windows": 11250,
-      "target_signatures": 1
-    },
-    "H1_VAL_L64": {
-      "segments": 1,
-      "all_windows": 11234,
-      "sampled_windows": 11234,
+      "segments": 530,
+      "all_windows": 124484,
+      "sampled_windows": 124484,
       "target_signatures": 1
     }
   },
@@ -970,5 +754,5 @@
       "rows_valid": 28461
     }
   ],
-  "note": "Full expansion is limited to the 87 pre-screened candidates. It scans deterministic sampled windows with the same PAA signature, removes overlaps, verifies exact correlation >=0.90, records orientation and candle/forward-return metrics. 2025+ lockbox excluded. Single-quote OHLC only; not a cost-aware trading backtest."
+  "note": "Full expansion is limited to the candidates passing the current DEV/VAL screen. It scans deterministic sampled windows with the same PAA signature, removes overlaps, verifies exact correlation >=0.90, records orientation and candle/forward-return metrics. 2025+ lockbox excluded. Single-quote OHLC only; not a cost-aware trading backtest."
 }
