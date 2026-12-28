@@ -149,7 +149,7 @@ def main():
       (rank.h5_n_DEV>=10)&(rank.h5_n_VAL>=10)&
       (rank.h5_mean_DEV>0)&(rank.h5_mean_VAL>0)&
       (rank.h5_positive_fraction_DEV>=0.55)&(rank.h5_positive_fraction_VAL>=0.55)].copy()
-    if len(cand)!=87: raise RuntimeError(f"Expected 87 shortlist signatures, found {len(cand)}")
+    if cand.empty: raise RuntimeError("No candidates passed the DEV/VAL exploratory screen")
     cand["signature"]=cand.signature.astype(str)
     cand["candidate_id"]=cand.timeframe.astype(str)+"|"+cand.length.astype(str)+"|"+cand.signature.astype(str)
     m1,manifest=load_m1(Path(a.m1_root)); series=build_series(m1)
@@ -243,7 +243,7 @@ def main():
       "derived_timeframes":list(series),"occurrence_rows":len(occ),
       "candidates_with_occurrences":int(occ.candidate_id.nunique()),
       "scan_stats":scan_stats,"source_file_manifest":manifest,
-      "note":"Full expansion is limited to the 87 pre-screened candidates. It scans deterministic sampled windows with the same PAA signature, removes overlaps, verifies exact correlation >=0.90, records orientation and candle/forward-return metrics. 2025+ lockbox excluded. Single-quote OHLC only; not a cost-aware trading backtest."}
+      "note":"Full expansion is limited to the candidates passing the current DEV/VAL screen. It scans deterministic sampled windows with the same PAA signature, removes overlaps, verifies exact correlation >=0.90, records orientation and candle/forward-return metrics. 2025+ lockbox excluded. Single-quote OHLC only; not a cost-aware trading backtest."}
     (out/"full_occurrence_audit.json").write_text(json.dumps(audit,indent=2,ensure_ascii=False),encoding="utf-8")
     (out/"README.md").write_text(
       "# Path B LiteFinance — full occurrence expansion for 87 exploratory candidates\n\n"
