@@ -4,7 +4,7 @@
 
 - Successful full-universe workflow: [52317184388](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52317184388), run number 8, conclusion **success**.
 - Isolated branch: `run/path-b-litefinance-20261228`.
-- Result commit: `5aa820b` (full SHA: `5aa820b` is the run's pushed commit prefix; the workflow log confirms the push).
+- Result commit: `5aa820b5d922fcd60c3d4676b2c6c216f20f47ce` (workflow log confirms successful push).
 - Artifact: `path-b-litefinance-full-occurrence-20261228`, ID `18059942811`, 175,375,176 bytes, SHA-256 `64f7d30c759044be78103ef5ad09c7094c49d31096f5286533b91068a7481f77`, retained through 2027-03-28.
 - The full raw occurrence CSV is intentionally stored in the Actions artifact, not committed to Git: it is 530,438,970 bytes and exceeds GitHub's 100 MB per-file Git limit. Compact audit, summary and comparison reports were pushed successfully.
 - Artifact was downloaded and independently read back. Its ZIP contains six files; CSV row counts, candidate coverage and summary totals were checked locally.
