@@ -48,6 +48,21 @@ def infer_side(p: Path):
     return "single"
 
 def parse_to_utc(raw, source_tz, path):
+    # MT5 LiteFinance export stores UTC Unix epoch seconds in the "time" column.
+    # Detect epoch units explicitly; never reinterpret epoch integers as ns or guess a local timezone.
+    numeric=pd.to_numeric(raw,errors="coerce")
+    finite=numeric.dropna()
+    if len(finite)==len(raw) and len(finite)>0:
+        magnitude=abs(float(finite.median()))
+        if 1e8 <= magnitude < 1e11:
+            unit="s"
+        elif 1e11 <= magnitude < 1e14:
+            unit="ms"
+        elif 1e14 <= magnitude < 1e17:
+            unit="us"
+        else:
+            raise ValueError(f"Numeric timestamp is outside supported Unix epoch ranges in {path}: median={magnitude}")
+        return pd.to_datetime(numeric,unit=unit,utc=True,errors="coerce")
     ts=pd.to_datetime(raw,errors="coerce")
     if getattr(ts.dt,"tz",None) is None:
         if not source_tz:
