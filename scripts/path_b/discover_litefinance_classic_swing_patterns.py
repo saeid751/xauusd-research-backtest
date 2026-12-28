@@ -91,9 +91,15 @@ def detect(d,piv,tf,split,radius,prom):
  for k in range(5,len(piv)+1):
   p=piv[k-5:k]; typ="".join(q[1] for q in p); av=max(a[p[2][0]],1e-9)
   if typ=="HLHLH":
+   tol=.7*av; depth=min(p[0][2],p[2][2],p[4][2])-max(p[1][2],p[3][2])
+   if max(p[0][2],p[2][2],p[4][2])-min(p[0][2],p[2][2],p[4][2])<=tol and depth>=av:
+    add("TRIPLE_TOP","SHORT",p,(p[1][2]+p[3][2])/2,depth/av,1-(max(p[0][2],p[2][2],p[4][2])-min(p[0][2],p[2][2],p[4][2]))/tol)
    shoulder=abs(p[0][2]-p[4][2]); head=p[2][2]-max(p[0][2],p[4][2])
    if shoulder<=.85*av and head>=.8*av: add("HEAD_AND_SHOULDERS","SHORT",p,(p[1][2]+p[3][2])/2,head/av,1-shoulder/(.85*av))
   if typ=="LHLHL":
+   tol=.7*av; depth=min(p[1][2],p[3][2])-max(p[0][2],p[2][2],p[4][2])
+   if max(p[0][2],p[2][2],p[4][2])-min(p[0][2],p[2][2],p[4][2])<=tol and depth>=av:
+    add("TRIPLE_BOTTOM","LONG",p,(p[1][2]+p[3][2])/2,depth/av,1-(max(p[0][2],p[2][2],p[4][2])-min(p[0][2],p[2][2],p[4][2]))/tol)
    shoulder=abs(p[0][2]-p[4][2]); head=min(p[0][2],p[4][2])-p[2][2]
    if shoulder<=.85*av and head>=.8*av: add("INVERSE_HEAD_AND_SHOULDERS","LONG",p,(p[1][2]+p[3][2])/2,head/av,1-shoulder/(.85*av))
  for k in range(4,len(piv)+1):
