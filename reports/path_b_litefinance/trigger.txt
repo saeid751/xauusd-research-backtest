@@ -1,1 +1,2 @@
 Run Path B on verified LiteFinance XAUUSD_l Release asset. Exclude only 2012-03. Do not modify raw source data.\n
+Retry after correcting UTC Unix-epoch timestamp parsing; run Path B diagnostic on the verified LiteFinance Release, exclude 2012-03, preserve source files.
