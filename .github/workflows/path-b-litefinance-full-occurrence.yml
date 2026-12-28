@@ -36,7 +36,7 @@ jobs:
           name: path-b-litefinance-candle-expansion-20261228
           path: work/previous
           repository: ${{ github.repository }}
-          run-id: 52267115715
+          run-id: 52275925842
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Compile and test occurrence matcher
