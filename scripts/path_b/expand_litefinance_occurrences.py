@@ -159,10 +159,8 @@ def main():
     required={"timeframe","length","signature","occurrences_DEV","occurrences_VAL","h5_n_DEV","h5_n_VAL",
       "h5_mean_DEV","h5_mean_VAL","h5_positive_fraction_DEV","h5_positive_fraction_VAL","first_timestamp_DEV","first_timestamp_VAL"}
     if not required.issubset(rank.columns): raise RuntimeError(f"Ranking CSV missing {sorted(required-set(rank.columns))}")
-    cand=rank[(rank.occurrences_DEV>=10)&(rank.occurrences_VAL>=10)&
-      (rank.h5_n_DEV>=10)&(rank.h5_n_VAL>=10)&
-      (rank.h5_mean_DEV>0)&(rank.h5_mean_VAL>0)&
-      (rank.h5_positive_fraction_DEV>=0.55)&(rank.h5_positive_fraction_VAL>=0.55)].copy()
+    # Evaluate the complete frozen 801-signature common DEV/VAL universe; do not preselect on forward returns.
+    cand=rank.copy()
     if cand.empty: raise RuntimeError("No candidates passed the DEV/VAL exploratory screen")
     cand["signature"]=cand.signature.astype(str)
     cand["candidate_id"]=cand.timeframe.astype(str)+"|"+cand.length.astype(str)+"|"+cand.signature.astype(str)
@@ -258,7 +256,7 @@ def main():
     occ.to_csv(out/"all_candidate_occurrences.csv",index=False)
     sm.to_csv(out/"candidate_occurrence_summary_by_split.csv",index=False)
     both.to_csv(out/"candidate_dev_val_full_occurrence_comparison.csv",index=False)
-    audit={"status":"FULL_OCCURRENCE_EXPANSION_COMPLETED","shortlist_candidates":len(cand),
+    audit={"status":"FULL_OCCURRENCE_EXPANSION_COMPLETED","candidate_signatures":len(cand),
       "source_months_loaded":len(manifest),"source_rows_after_dedupe":len(m1),
       "source_first":str(m1.timestamp.min()),"source_last":str(m1.timestamp.max()),
       "derived_timeframes":list(series),"occurrence_rows":len(occ),
