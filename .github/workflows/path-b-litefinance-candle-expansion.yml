@@ -36,7 +36,7 @@ jobs:
           name: path-b-litefinance-20261228
           path: work/previous
           repository: ${{ github.repository }}
-          run-id: 52264883770
+          run-id: 52269371056
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download and verify LiteFinance M1 source archive
