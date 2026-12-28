@@ -12,7 +12,7 @@
 - Timestamp field was verified as Unix epoch seconds in UTC. No timezone was guessed.
 - Historical exploratory baseline: 2011-05 through 2015-12. DEV: 2016-01 through 2022-12. VAL: 2023-01 through 2024-12.
 - The source is single-quote OHLC. M5 through MN1 were derived from M1; no fill-forward or synthetic bars were added.
-- H4/D1 continuity was corrected to bridge normal MT5 daily/weekend closures. Self-tests passed. Long gaps still split segments.
+- H4 uses a 60-hour continuity threshold and D1 uses 96 hours; other timeframes use 1.75 times the nominal bar interval. Weekend-bridging self-tests passed and no bars were synthesized. These thresholds can also bridge some shorter data outages, so they remain a residual segmentation limitation.
 
 ## Line-series motif discovery
 
