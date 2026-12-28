@@ -42,7 +42,7 @@ def prepare_events(path):
     e=e[(e.breakout_found==True)&e.direction.isin(["LONG","SHORT"])].copy()
     e["breakout_time"]=pd.to_datetime(e.breakout_time,utc=True,errors="coerce")
     e=e.dropna(subset=["breakout_time","atr"])
-    e=e[e.timeframe.isin(TF_SECONDS)]
+    e=e[e.timeframe.isin(["M1","M5","M30"])]
     e["pivot_key"]=e.pivot_prices.astype(str)
     key=["pattern","direction","timeframe","split","breakout_time","pivot_key"]
     e=e.sort_values("quality_heuristic",ascending=False).drop_duplicates(key,keep="first")
@@ -132,7 +132,7 @@ def main():
     m1=load_m1(a.m1_root); ev=prepare_events(a.events)
     all_trades=[]
     for (pattern,tf,split),g in ev.groupby(["pattern","timeframe","split"],sort=False):
-      for buf in (.10,.25,.50):
+      for buf in (.25,):
        for tp in (1.0,1.5,2.0,3.0):
         for mode in ("FIXED","BREAKEVEN_1R","TRAIL_5_M1_STRUCTURE"):
          all_trades.extend(simulate_one(g,m1,buf,tp,mode))
@@ -146,7 +146,7 @@ def main():
     summary.to_csv(out/"structural_sl_tp_summary.csv",index=False)
     audit={"status":"COMPLETED_IDEALIZED_SINGLE_BID_SIMULATION","source_rows_M1":len(m1),
       "breakout_events_after_dedup":len(ev),"trade_rows":len(trades),
-      "parameter_grid":{"buffer_ATR":[.1,.25,.5],"TP_R":[1,1.5,2,3],"modes":["FIXED","BREAKEVEN_1R","TRAIL_5_M1_STRUCTURE"]},
+      "parameter_grid":{"buffer_ATR":[.25],"TP_R":[1,1.5,2,3],"modes":["FIXED","BREAKEVEN_1R","TRAIL_5_M1_STRUCTURE"]},
       "risk_policy":"0.5% risk per trade represented in R units; max 2 trades per NY day; daily stop -2R; one open position per pattern/timeframe/parameter portfolio.",
       "execution_limitations":["BID-only single-price proxy; no ASK, spread, slippage or commission.",
       "No real broker fills can be claimed. Long entry at BID open is optimistic.",
