@@ -115,8 +115,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/path_b_litefinance/full_occurrence_expansion
-          git reset -q HEAD reports/path_b_litefinance/full_occurrence_expansion/all_candidate_occurrences.csv || true
+          report_dir=reports/path_b_litefinance/full_occurrence_expansion
+          git add "$report_dir/README.md" "$report_dir/full_occurrence_audit.json" \
+            "$report_dir/candidate_occurrence_summary_by_split.csv" \
+            "$report_dir/candidate_dev_val_full_occurrence_comparison.csv" \
+            "$report_dir/all_candidate_occurrences_manifest.json"
           if git diff --cached --quiet; then
             echo "No report changes to commit."
           else
