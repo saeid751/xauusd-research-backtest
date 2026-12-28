@@ -168,15 +168,31 @@ def main():
       report["candle_profile_available"].astype(float)*0.15
     )
     report=report.sort_values(["exploratory_rank","occurrences_VAL","occurrences_DEV"],ascending=False)
+    screen=report[(report.occurrences_DEV>=10)&(report.occurrences_VAL>=10)&
+      (report.h5_n_DEV>=10)&(report.h5_n_VAL>=10)&
+      (report.h5_mean_DEV>0)&(report.h5_mean_VAL>0)&
+      (report.h5_positive_fraction_DEV>=0.55)&(report.h5_positive_fraction_VAL>=0.55)].copy()
+    screen=screen.sort_values(["h5_positive_fraction_VAL","h5_mean_VAL","occurrences_VAL"],ascending=False)
     grouped.to_csv(out/"signature_split_summary.csv",index=False)
     cand.to_csv(out/"common_dev_val_signatures.csv",index=False)
     ex.to_csv(out/"candle_examples.csv",index=False)
     profiles.to_csv(out/"candle_profiles_by_split.csv",index=False)
     report.to_csv(out/"candidate_candle_ranking.csv",index=False)
+    screen.to_csv(out/"candidate_screen.csv",index=False)
+    table=["| Candidate | DEV / VAL occurrences | DEV / VAL H5 mean | DEV / VAL positive fraction |",
+      "|---|---:|---:|---:|"]
+    for _,z in screen.head(10).iterrows():
+      table.append(f"| {z.candidate_id} | {int(z.occurrences_DEV)} / {int(z.occurrences_VAL)} | {z.h5_mean_DEV:.6f} / {z.h5_mean_VAL:.6f} | {z.h5_positive_fraction_DEV:.1%} / {z.h5_positive_fraction_VAL:.1%} |")
+    screen_md=("# Exploratory DEV/VAL motif screen\n\n"
+      f"Common signatures: {len(cand)}. Candidates passing the screen: {len(screen)}.\n\n"
+      "Criteria: at least 10 occurrences and 10 sampled H5 observations in each split; positive H5 mean and at least 55% positive H5 outcomes in both DEV and VAL.\n\n"
+      "This is a research shortlist only. It is not corrected for multiple testing and is not a trading signal. Forward event studies are capped by the discovery routine; candle profiles use representative first/last windows only. No Bid/Ask execution or cost-aware backtest.\n\n"
+      + "\n".join(table)+"\n")
+    (out/"candidate_screen.md").write_text(screen_md,encoding="utf-8")
     audit={"status":"CANDLE_PROFILE_EXPANSION_COMPLETED","source_months_loaded":len(manifest),
       "source_rows_after_dedupe":len(m1),"source_first":str(m1.timestamp.min()),"source_last":str(m1.timestamp.max()),
       "derived_timeframes":list(series),"source_file_manifest":manifest,"motif_rows":len(m),
-      "unique_common_dev_val_signatures":len(cand),"candle_examples":len(ex),
+      "unique_common_dev_val_signatures":len(cand),"exploratory_screen_candidates":len(screen),"candle_examples":len(ex),
       "valid_candle_examples":int((ex.status=="OK").sum()),"unmatched_examples":int((ex.status!="OK").sum()),
       "note":"Only first/last representative occurrences per signature/split are profiled. This is descriptive only, not a trading backtest. No Bid/Ask execution or multiple-testing correction. Prior motifs CSV did not persist per-match correlation_min values."}
     (out/"candle_expansion_audit.json").write_text(json.dumps(audit,indent=2,ensure_ascii=False),encoding="utf-8")
