@@ -3,3 +3,5 @@ Targets: 1R, 2R, 3R, 4R, 5R.
 Initial SL: repeated motif OHLC window low for long / high for short only.
 Management: fixed structural SL; break-even after +1R; five-completed-M1-bar structural trailing after +1R.
 Use corrected Path B artifact run 52277679161. Keep 2025+ lockbox excluded.
+
+Regression fix: short-side favorable excursion is (entry - low), not (entry - high). Rerun with short-side BE/trailing self-tests.
