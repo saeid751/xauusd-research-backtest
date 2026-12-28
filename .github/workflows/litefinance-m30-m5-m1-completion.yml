@@ -96,6 +96,8 @@ jobs:
             echo "NO_REPORT_CHANGES"
           else
             git commit -m "research: record causal M30 M5 M1 discovery audit"
+            git fetch origin research/litefinance-m1-m5-m30-completion-20261228
+            git rebase origin/research/litefinance-m1-m5-m30-completion-20261228
             git push origin HEAD:refs/heads/research/litefinance-m1-m5-m30-completion-20261228
           fi
       - name: Upload compact report only
