@@ -5,3 +5,5 @@ Management: fixed structural SL; break-even after +1R; five-completed-M1-bar str
 Use corrected Path B artifact run 52277679161. Keep 2025+ lockbox excluded.
 
 Regression fix: short-side favorable excursion is (entry - low), not (entry - high). Rerun with short-side BE/trailing self-tests.
+
+Self-test fixture corrected: second M1 bar crosses the short structural trail at 100.2.
