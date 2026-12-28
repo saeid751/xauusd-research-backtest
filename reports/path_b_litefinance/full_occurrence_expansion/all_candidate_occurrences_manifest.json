@@ -1,0 +1,176 @@
+{
+  "format": "csv_parts",
+  "rows_total": 1112141,
+  "rows_per_part": 40000,
+  "part_count": 28,
+  "parts": [
+    {
+      "file": "all_candidate_occurrences.part-0001.csv",
+      "rows": 40000,
+      "bytes": 18497528,
+      "sha256": "2e3ad032a90618e736acac0e078e8553fc57017263201fb93ac361fcb31a333c"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0002.csv",
+      "rows": 40000,
+      "bytes": 18475290,
+      "sha256": "c5c3450785f05e1f1b2ce0a49dd95c02db4d37f1cf171351824becb5d02923a7"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0003.csv",
+      "rows": 40000,
+      "bytes": 18580195,
+      "sha256": "dbdd6de97dd94c1df28e2231e412db519795d05a9c414d731a89b8bc2898a702"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0004.csv",
+      "rows": 40000,
+      "bytes": 18594093,
+      "sha256": "9d75f4295fad760499164cd21c95ab84a8fef80a7cf319f83e58a0f4d6adc0e6"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0005.csv",
+      "rows": 40000,
+      "bytes": 18659637,
+      "sha256": "73ea3b1c96ef6c323f8c00534e6078480d9e35db1cf3ba1554dbe54a78626aa5"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0006.csv",
+      "rows": 40000,
+      "bytes": 19111736,
+      "sha256": "51fd46afb1cd59c1f8c0c0b0d6190cd1c62397011fd7c4c282639e4eaab92ab4"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0007.csv",
+      "rows": 40000,
+      "bytes": 19573962,
+      "sha256": "ac5191c1bdbb082b946734a8f89926bec8df558cf5634af7aa3224f236a23042"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0008.csv",
+      "rows": 40000,
+      "bytes": 19663190,
+      "sha256": "41924e2911b98fafcb1528d56b797a2353d15d0cb64da268e812bb2b9417955f"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0009.csv",
+      "rows": 40000,
+      "bytes": 19697635,
+      "sha256": "21268c30fe3a67c086aa55d055b96c8eed479949b187c1f683f81e89716bf294"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0010.csv",
+      "rows": 40000,
+      "bytes": 19282127,
+      "sha256": "2f4009799437536e7086360770082e62a988875e8aa36c72cc32a57720422c64"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0011.csv",
+      "rows": 40000,
+      "bytes": 18717190,
+      "sha256": "98d5b00cc49a8c8353ec99bb8e1d186f8a8f4bdaca2d480ae7c2f227362e08b9"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0012.csv",
+      "rows": 40000,
+      "bytes": 18788078,
+      "sha256": "c88bb8ccd09a83c46d503ced71fbbfa85e9e47bfbdcbd59911c057a4d3ed3a50"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0013.csv",
+      "rows": 40000,
+      "bytes": 18922647,
+      "sha256": "23c6202188929db25c06fc97555a2559fadbb25b2d738c0cf118788963a511f0"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0014.csv",
+      "rows": 40000,
+      "bytes": 19659825,
+      "sha256": "41bac5f022011f6cd681c88bc5df11463a7ea5a4eb663b3e389c752a62eae3f2"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0015.csv",
+      "rows": 40000,
+      "bytes": 19696342,
+      "sha256": "77c50dc325b8a4d3d69763d34b14fc011997b3579b254d03e6b03310b0fd05a0"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0016.csv",
+      "rows": 40000,
+      "bytes": 19191586,
+      "sha256": "5cc512bedbe5fd10d50f0ee94b3a8c064e6458a0a74eb43852ed2b2abea37a00"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0017.csv",
+      "rows": 40000,
+      "bytes": 18866702,
+      "sha256": "1f35ad86f069b6d7256df649dd45e3331b0da04ff90e976f205bc2d8ac17ab7e"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0018.csv",
+      "rows": 40000,
+      "bytes": 19237704,
+      "sha256": "98db9d190c6cc555454a6b41612ad2c4035b8d6c30fc468ffe972321fd291050"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0019.csv",
+      "rows": 40000,
+      "bytes": 19678189,
+      "sha256": "e780fbddc05a9ad1012247666943b3ddd982153a0ffc2e39448b25d15ef1ece2"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0020.csv",
+      "rows": 40000,
+      "bytes": 18979259,
+      "sha256": "3aaf1a8066d17bb74994554dad66a9cfa77ae670783e2e25ff46ef1af9d09b60"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0021.csv",
+      "rows": 40000,
+      "bytes": 18571345,
+      "sha256": "24b4bfc0cc7524dc3357ffe30e3a6ee5fc172dee703cb3489c9905eb8f405512"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0022.csv",
+      "rows": 40000,
+      "bytes": 19066244,
+      "sha256": "7d68095663f9b98991c8a47507c31afbe78185018cdf449aed6d6f9ef8cac1be"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0023.csv",
+      "rows": 40000,
+      "bytes": 19412821,
+      "sha256": "d04dd84cd26bd559fbc42348eedabc1042d0d1991381a42c9e80aa764da8cc26"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0024.csv",
+      "rows": 40000,
+      "bytes": 18998136,
+      "sha256": "5b458825e280466738cc4672f1cab24cd3c5f7f941155dddf912b7ac264683fe"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0025.csv",
+      "rows": 40000,
+      "bytes": 19303265,
+      "sha256": "f3bde1659386d55945f03a98aa609ea9a2c8181e5e6f600b6c1f0405ee8cb770"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0026.csv",
+      "rows": 40000,
+      "bytes": 19219659,
+      "sha256": "f022ff2181856653593384fc37b03b07ad9fa7f33f5285016a34dfd23114c78f"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0027.csv",
+      "rows": 40000,
+      "bytes": 18844064,
+      "sha256": "87b6fd57525202f962f4285f0965020ba5db31ae70e65e4dd082b9868ff5f592"
+    },
+    {
+      "file": "all_candidate_occurrences.part-0028.csv",
+      "rows": 32141,
+      "bytes": 15165641,
+      "sha256": "63c573d413b358f0f3c3e0b1b2618c7db6738d42a1ec6e602db57282ea0ce474"
+    }
+  ]
+}
