@@ -87,14 +87,13 @@ def simulate_one(events,m1,buffer_atr,tp_r,mode,max_hold=240):
                 exit_price=float(target); exit_reason="TP"; exit_i=j; break
             # Only completed-bar information can alter the stop for the next bar.
             favorable=(h[j]>=entry+risk) if side==1 else (l[j]<=entry-risk)
-            if favorable:
-                hit_one_r=True
-                if mode=="BREAKEVEN_1R":
-                    active_stop=max(active_stop,entry) if side==1 else min(active_stop,entry)
-                elif mode=="TRAIL_5_M1_STRUCTURE":
-                    a=max(entry_i,j-4)
-                    trail=(float(np.min(l[a:j+1]))-0.05*atr) if side==1 else (float(np.max(h[a:j+1]))+0.05*atr)
-                    active_stop=max(active_stop,trail) if side==1 else min(active_stop,trail)
+            if favorable: hit_one_r=True
+            if hit_one_r and mode=="BREAKEVEN_1R":
+                active_stop=max(active_stop,entry) if side==1 else min(active_stop,entry)
+            elif hit_one_r and mode=="TRAIL_5_M1_STRUCTURE":
+                a=max(entry_i,j-4)
+                trail=(float(np.min(l[a:j+1]))-0.05*atr) if side==1 else (float(np.max(h[a:j+1]))+0.05*atr)
+                active_stop=max(active_stop,trail) if side==1 else min(active_stop,trail)
         if exit_i is None:
             exit_i=end-1
             if exit_i<entry_i: continue
