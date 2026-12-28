@@ -1,0 +1,1 @@
+Run the isolated causal M30/M5/M1 DEV+VAL discovery workflow. Do not touch main or the 2025+ lockbox.
