@@ -1,0 +1,5 @@
+f5fe218b877bd44c8fb66113c8526f15c5cc8b7adc7075746e8200566520671d  input_scope_audit.json  (23225 bytes)
+3c640b067f2f15e8cadd40f564022d0ab42cf54cebbefa73a2e3a7368f9450b0  motif_discovery\data_prep_meta.json  (1113 bytes)
+a78f0be2a0ddb4c3f00a916cb22848ae11af3734f9f94b2c909fc32a7a6f5164  motif_discovery\motif_library.json  (32168 bytes)
+d92c0392152f6653ed792ec1ef439d0fd7f3051a1788c93358a1be945113ce33  motif_discovery\data\m1_2016_2026.parquet  (59859521 bytes)
+1d6931a77b5b188c72796fdf6900ae40e4a35fa638ac78faec1121f6823cfab9  motif_discovery\data\m15_2016_2026.parquet  (7130395 bytes)

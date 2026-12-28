@@ -1,0 +1,25 @@
+{
+  "generated_utc": "2026-12-28T08:08:06.574593+00:00",
+  "source_dir": "<REDACTED_WINDOWS_USER>\\AppData\\Local\\Temp\\litefinance_path_b_thnrjoov\\monthly_data",
+  "source_files": 187,
+  "m1_rows_raw_total": 3911954,
+  "m1_duplicate_boundary_rows_removed_in_derived": 11,
+  "m1_rows_used": 3911943,
+  "m1_first_utc": "2016-01-01T02:00:00+00:00",
+  "m1_last_utc": "2026-12-24T20:44:00+00:00",
+  "m15_bars": 261994,
+  "m15_by_period": {
+    "DEVELOPMENT": 167949,
+    "LOCKBOX": 46850,
+    "VALIDATION": 47195
+  },
+  "m15_rule": "left-closed 15-minute buckets of existing M1 bars; o=first,h=max,l=min,c=last,sp=mean,n=count; atr14=rolling mean of TR(14)",
+  "m1_parquet_sha256": "d92c0392152f6653ed792ec1ef439d0fd7f3051a1788c93358a1be945113ce33",
+  "m15_parquet_sha256": "1d6931a77b5b188c72796fdf6900ae40e4a35fa638ac78faec1121f6823cfab9",
+  "splits": {
+    "DEVELOPMENT": "2016-2022",
+    "VALIDATION": "2023-2024",
+    "LOCKBOX": "2025-01 .. 2026-11 (locked)"
+  },
+  "lockbox_note": "Lockbox rows exist in the derived cache but are not read by motif discovery or candidate selection scripts."
+}
