@@ -72,9 +72,9 @@ jobs:
             --out work/full_discovery
       - name: Run structural SL TP simulation on M1 M5 M30
         run: |
-          python scripts/path_b/simulate_litefinance_structural_sl_tp.py \\
-            --m1-root work/extracted/raw/M1 \\
-            --events work/full_discovery/classic_pattern_events.csv \\
+          python scripts/path_b/simulate_litefinance_structural_sl_tp.py \
+            --m1-root work/extracted/raw/M1 \
+            --events work/full_discovery/classic_pattern_events.csv \
             --out work/structural_sl_tp
       - name: Build compact auditable report
         run: |
