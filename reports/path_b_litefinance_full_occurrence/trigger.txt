@@ -1,10 +1,3 @@
-Run full occurrence expansion for the 87 exploratory DEV/VAL motif signatures using the verified LiteFinance M1 Release and prior candle-profile artifact run 52263512342. Keep 2025+ lockbox excluded.
-RERUN: use corrected candle-profile artifact run 52267115715; dynamically process the current shortlist and test timestamp-gap segmentation.
-Retry after fixing the missing pandas import in the regression self-test.
-Retry after anchoring every match to the stored first_timestamp prototype from the discovery output; verify prototype locator in self-test.
-
-RERUN: expand all shortlisted DEV/VAL candidates from corrected candle-profile artifact run 52275925842; apply session-aware H4/D1 continuity and verify every accepted occurrence against exact correlation >=0.90.
-
-RERUN: expand every one of the 801 frozen common DEV/VAL signatures; remove forward-return prefilter; keep 2025+ lockbox excluded. Branch-only analysis; no raw data changes.
-
-RERUN: optimized vectorized PAA window scan; exact parity checked against original paa_codes on deterministic synthetic fixtures; 120-minute job timeout; validate the full 801-row candidate universe before scanning. Keep 2025+ excluded.
+Run full 801-signature Path B LiteFinance occurrence expansion
+requested_utc=2026-12-28T15:00:00Z
+expected_candidates=801
