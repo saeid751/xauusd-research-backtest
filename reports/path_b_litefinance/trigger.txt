@@ -5,3 +5,5 @@ Retry after making flat-window correlation safe and adding regression assertions
 RERUN: corrected timestamp-resolution-independent contiguous segmentation and persist exact correlation_min values. Previous outputs are superseded.
 
 RERUN: include pre-DEV 2011-2015 as HISTORICAL_EXPLORATORY (not candidate selection), preserve DEV 2016-2022 and VAL 2023-2024, keep 2025+ lockbox excluded, and bridge normal H4/D1 market-session closures with explicit gap thresholds. 2012-03 remains the only excluded month.
+
+RERUN: corrected H1/H3/H5/H10 event-study horizons to count bars after the final motif candle; self-test verifies exact index arithmetic. Rebuild all timeframe motifs and reports. Prior horizon-based screening outputs are superseded.
