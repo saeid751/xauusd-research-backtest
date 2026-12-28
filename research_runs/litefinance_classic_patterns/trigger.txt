@@ -1,1 +1,1 @@
-Run isolated LiteFinance classic swing and chart-pattern discovery. Source data is immutable; outputs are new files only.
+Run corrected LiteFinance classic swing and chart-pattern discovery after plateau-pivot unit-test fix.
