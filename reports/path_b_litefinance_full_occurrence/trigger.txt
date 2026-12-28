@@ -1,3 +1,4 @@
 Run full occurrence expansion for the 87 exploratory DEV/VAL motif signatures using the verified LiteFinance M1 Release and prior candle-profile artifact run 52263512342. Keep 2025+ lockbox excluded.
 RERUN: use corrected candle-profile artifact run 52267115715; dynamically process the current shortlist and test timestamp-gap segmentation.
 Retry after fixing the missing pandas import in the regression self-test.
+Retry after anchoring every match to the stored first_timestamp prototype from the discovery output; verify prototype locator in self-test.
