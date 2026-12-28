@@ -1,0 +1,33 @@
+{
+  "status": "COMPLETED",
+  "source_months": 108,
+  "M1_rows": 3211071,
+  "candidate_count": 11,
+  "occurrences_input": 14994,
+  "trades": 203895,
+  "skips": 1401,
+  "TP_R": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "SL": "Pattern window low for long; pattern window high for short; no ATR or fixed-distance stop.",
+  "direction": "DEV prototype's next-five-timeframe-bar close return; inverse orientations reverse side; same DEV prototype used in VAL.",
+  "entry": "Next timeframe bar's first M1 open.",
+  "management": [
+    "FIXED_PATTERN_SL",
+    "BREAK_EVEN_AT_1R",
+    "TRAIL_5_M1_STRUCTURE_AFTER_1R"
+  ],
+  "hold_M1_bars": 240,
+  "execution": "Single BID OHLC; same-bar SL/TP resolves SL first; stop gaps at open; TP at limit; 4h data gaps exit at prior close; no ASK/spread/slippage/commission.",
+  "caveats": [
+    "The 11 candidate screen used DEV and VAL; VAL is exploratory/selection-biased.",
+    "Only M1/M5 shortlisted signatures tested, not all common signatures.",
+    "M5 is derived from M1; only BID available.",
+    "No portfolio-level single-position conflicts or partial exits.",
+    "2025+ lockbox excluded. Not a validated strategy."
+  ]
+}
