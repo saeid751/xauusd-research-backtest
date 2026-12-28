@@ -1,4 +1,4 @@
 Run full 801-signature Path B LiteFinance occurrence expansion
-requested_utc=2026-12-28T16:00:00Z
+requested_utc=2026-12-28T16:05:00Z
 expected_candidates=801
 repair=partition_occurrences_40000_rows_sha256_manifest_artifact_first
