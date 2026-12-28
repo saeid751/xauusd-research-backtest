@@ -4,3 +4,5 @@ Retry after fixing the missing pandas import in the regression self-test.
 Retry after anchoring every match to the stored first_timestamp prototype from the discovery output; verify prototype locator in self-test.
 
 RERUN: expand all shortlisted DEV/VAL candidates from corrected candle-profile artifact run 52275925842; apply session-aware H4/D1 continuity and verify every accepted occurrence against exact correlation >=0.90.
+
+RERUN: expand every one of the 801 frozen common DEV/VAL signatures; remove forward-return prefilter; keep 2025+ lockbox excluded. Branch-only analysis; no raw data changes.
