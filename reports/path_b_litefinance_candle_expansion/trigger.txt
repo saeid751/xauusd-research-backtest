@@ -1,0 +1,1 @@
+Run the Path B candle-profile expansion using the verified LiteFinance Release and previous discovery artifact run 52257755847. Exclude 2012-03 and keep 2025+ lockbox excluded.
