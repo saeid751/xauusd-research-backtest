@@ -64,8 +64,10 @@ def split_frame(df,split):
 def contiguous_segments(df,tf):
     if len(df)<2: return []
     seconds={"M1":60,"M5":300,"M15":900,"M30":1800,"H1":3600,"H4":14400,"D1":86400,"W1":604800,"MN1":2419200}[tf]
-    t=df.timestamp.astype("int64").to_numpy()//1_000_000_000
-    cuts=np.where(np.diff(t)>seconds*1.75)[0]+1
+    # Use timedelta arithmetic; int64 datetime units vary across pandas resolutions.
+    ts=pd.to_datetime(df.timestamp,utc=True,errors="coerce")
+    gaps=ts.diff().dt.total_seconds().to_numpy()
+    cuts=np.where(gaps>seconds*1.75)[0]
     bounds=np.r_[0,cuts,len(df)]
     return [df.iloc[bounds[i]:bounds[i+1]].reset_index(drop=True)
       for i in range(len(bounds)-1) if bounds[i+1]-bounds[i]>=18]
