@@ -55,7 +55,8 @@ def sim(a,i,side,entry,sl,tp,mode):
         if st and tt: return stop,j,"SL_TP_SAME_BAR_SL_FIRST",stop,target,risk
         if st: return stop,j,"SL",stop,target,risk
         if to or tt: return target,j,"TP",stop,target,risk
-        if side*(h-entry)>=risk:
+        favorable=(h-entry) if side>0 else (entry-l)
+        if favorable>=risk:
             if mode=="BREAK_EVEN_AT_1R": stop=max(stop,entry) if side>0 else min(stop,entry)
             elif mode=="TRAIL_5_M1_STRUCTURE_AFTER_1R":
                 k=max(i,j-4); q=float(np.min(lo[k:j+1])) if side>0 else float(np.max(hi[k:j+1]))
