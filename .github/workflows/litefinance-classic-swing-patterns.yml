@@ -1,0 +1,78 @@
+name: LiteFinance classic swing-pattern discovery
+
+on:
+  push:
+    branches:
+      - research/litefinance-classic-swing-patterns-20261228
+    paths:
+      - research_runs/litefinance_classic_patterns/trigger.txt
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/litefinance-classic-swing-patterns-20261228
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install numpy pandas
+      - name: Compile and unit-test causal pivot logic
+        run: |
+          python -m py_compile scripts/path_b/discover_litefinance_classic_swing_patterns.py
+          python - <<'PY'
+          import importlib.util, numpy as np, pandas as pd
+          spec=importlib.util.spec_from_file_location("patterns","scripts/path_b/discover_litefinance_classic_swing_patterns.py")
+          m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          n=300
+          x=100+np.sin(np.arange(n)*2*np.pi/30)*3
+          d=pd.DataFrame({"timestamp":pd.date_range("2020-01-01",periods=n,freq="min",tz="UTC"),
+            "open":x,"high":x+0.2,"low":x-0.2,"close":x})
+          p=m.swings(d,3,0.2)
+          assert len(p)>5, f"Expected repeated pivots, got {len(p)}"
+          assert all(q[3]-q[0]==3 for q in p), "Pivot confirmation delay mismatch"
+          # Synthetic double-top geometry must be detected and confirmed after its final pivot.
+          piv=[(10,"H",110,12),(20,"L",100,22),(30,"H",110.1,32)]
+          found=m.detect(d,piv,"M1","DEV",2,.75)
+          assert any(z["pattern"]=="DOUBLE_TOP" and z["confirmation_index"]==32 for z in found), found
+          print("CAUSAL_SWING_AND_DOUBLE_TOP_TEST_PASS")
+          PY
+      - name: Download and verify immutable LiteFinance source archive
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, tarfile, urllib.request
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          dst=pathlib.Path("work/source.tar.gz"); dst.parent.mkdir(parents=True,exist_ok=True)
+          urllib.request.urlretrieve(url,dst)
+          h=hashlib.sha256(dst.read_bytes()).hexdigest()
+          if dst.stat().st_size!=79310569 or h!="adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5":
+            raise SystemExit(f"Source integrity failure: bytes={dst.stat().st_size}, sha256={h}")
+          root=pathlib.Path("work/extracted").resolve(); root.mkdir(parents=True,exist_ok=True)
+          with tarfile.open(dst,"r:gz") as tf:
+            members=[]
+            for item in tf.getmembers():
+              target=(root/item.name).resolve()
+              if root not in target.parents and target!=root: raise SystemExit("Unsafe archive path")
+              if item.name.startswith("raw/M1/") and item.name.endswith(".csv"): members.append(item)
+            if len(members)!=188: raise SystemExit(f"Expected 188 M1 files, got {len(members)}")
+            tf.extractall(root,members=members)
+          print(f"SOURCE_VERIFIED sha256={h} M1_FILES={len(members)}")
+          PY
+      - name: Run DEV and VAL pattern discovery
+        run: |
+          python scripts/path_b/discover_litefinance_classic_swing_patterns.py \
+            --m1-root work/extracted/raw/M1 \
+            --out reports/path_b_litefinance/classic_swing_patterns
+      - name: Upload immutable research evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: litefinance-classic-swing-patterns-20261228
+          path: reports/path_b_litefinance/classic_swing_patterns/
+          if-no-files-found: error
+          retention-days: 90
