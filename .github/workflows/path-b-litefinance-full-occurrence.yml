@@ -36,7 +36,7 @@ jobs:
           name: path-b-litefinance-candle-expansion-20261228
           path: work/previous
           repository: ${{ github.repository }}
-          run-id: 52263512342
+          run-id: 52267115715
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Compile and test occurrence matcher
@@ -51,7 +51,12 @@ jobs:
           assert score>0.999 and orientation=="direct"
           score2,orientation2=m.corr_orientation(x,-x)
           assert score2>0.99 and orientation2 in ("inverse","reverse_inverse")
-          print("OCCURRENCE_MATCHER_SELF_TEST_PASS")
+          t1=pd.date_range("2020-01-03 23:00",periods=18,freq="min",tz="UTC")
+          t2=pd.date_range("2020-01-06 01:00",periods=18,freq="min",tz="UTC")
+          df=__import__("pandas").DataFrame({"timestamp":t1.append(t2)})
+          segs=m.contiguous_segments(df,"M1")
+          assert len(segs)==2 and len(segs[0])==18 and len(segs[1])==18
+          print("OCCURRENCE_MATCHER_AND_TIME_GAP_SELF_TEST_PASS")
           PY
 
       - name: Download and verify LiteFinance M1 source archive
@@ -83,7 +88,7 @@ jobs:
           print(f"RELEASE_ASSET_VERIFIED bytes={archive.stat().st_size} sha256={actual} m1_files={len(members)}")
           PY
 
-      - name: Expand all sampled occurrences for the 87 shortlisted signatures
+      - name: Expand all sampled occurrences for the current DEV/VAL shortlist
         run: |
           python scripts/path_b/expand_litefinance_occurrences.py \
             --m1-root work/extracted/raw/M1 \
