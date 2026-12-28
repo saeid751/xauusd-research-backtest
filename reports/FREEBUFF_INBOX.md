@@ -3059,3 +3059,35 @@ python scripts/audits/path_b_v2_source_compat_audit.py .
 - در همین Issue نتیجه را با وضعیت دقیق `SUCCESS / PARTIAL / BLOCKED / FAILED`، فرمان‌ها، نتیجه تست، commit SHA و مسیرها اعلام کن.
 
 **محدودیت‌ها:** دانلود، نصب، بک‌تست مجدد، تغییر داده خام، حذف/جابجایی فایل و تغییر main ممنوع است. این مرحله ممیزی ایستا و رفع نقص نمودار است؛ motif recurrence یا سوددهی را اثبات نمی‌کند. اگر فایل‌های واقعی اجرای قبلی در Workspace نیستند، آن‌ها را `NOT_FOUND` اعلام کن؛ سورس اجراشده را از روی حدس بازسازی نکن.
+
+---
+
+## Comment 8157774226 — saeid751 — 2026-12-28T17:00:44Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8157774226
+
+## Task registered — LITEFINANCE-M30-M5-M1-CLASSIC-UNKNOWN-TRADE-AUDIT-20261228
+
+**Status: SPEC_REGISTERED / EXECUTION_NOT_YET_VERIFIED**
+
+کاربر اولویت تایم‌فریم را مشخص کرد: **M30، سپس M5 و M1**. قرارداد اجرایی تفصیلی روی شاخهٔ مستقل ثبت و از GitHub دوباره خوانده شد:
+
+- Branch: `research/litefinance-m1-m5-m30-completion-20261228`
+- Commit: `d3ee09391b5a83b0dbe5a2eb60f8405041090849`
+- File: [EXECUTION_SPEC_FA.md](https://github.com/saeid751/xauusd-research-backtest/blob/research/litefinance-m1-m5-m30-completion-20261228/research_runs/litefinance_m30_m5_m1_completion/EXECUTION_SPEC_FA.md)
+- Read-back blob SHA: `2712cc67acbad49a174afc6f1d1b4eb8838e1c79`
+
+### دامنهٔ جدید
+- M30: زمینه/رژیم و ساختار؛ M5: تشکیل و تأیید؛ M1: ماشه و اجرای معامله.
+- علاوه بر آزمون مستقل هر TF، ترکیب علّی M30 context + M5 setup + M1 trigger و baseline بدون فیلتر M30 مقایسه شود.
+- تمام ۲۸ خانوادهٔ کلاسیک، Unknown motifs، deduplication، مثال‌های OHLC واقعی، SL ساختاری و TPهای 1R/1.5R/2R/3R.
+- اصلاح نشت آینده در ATR/pivot/prominence، resampling ناقص و repaint قبل از هر نتیجهٔ معاملاتی اجباری است.
+- BID-only بودن داده باید صریح بماند؛ هزینه/ASK جعلی ممنوع. Dev=2016–2022، Val=2023–2024؛ 2025+ lockbox بسته.
+
+### شواهد پایه و مانع
+اجرای قدیمی `52327781182` موفق و Artifact آن موجود است (201,351,975 bytes؛ SHA256 `4d67506715446780445cc2b4ccd66eefb5320dbf99096485886be835b63fc603`). این اجرا فقط ۱۰ خانواده و ۱٬۵۲۹٬۴۹۱ رخداد خام را گزارش کرده و بک‌تست معامله‌محور یا کشف Unknown را اثبات نمی‌کند.
+
+Artifact بزرگ دانلود نشده و دانلود/استخراج تازه‌ای هم شروع نشده است. در این نشست ترمینال Freebuff و دادهٔ محلی در دسترس نیست؛ GitHub اتصال فعلی فقط برای خواندن/نوشتن مخزن است. بنابراین **هیچ اجرای جدید، نمودار واقعی، معامله، آمار TP/SL یا سوددهی تأیید نشده است**. Freebuff نیز در شواهد بررسی‌شده اجرای جدیدی برای مأموریت قبلی ثبت نکرده است.
+
+### اقدام لازم در Workspace Freebuff
+این spec باید روی Workspaceای اجرا شود که دادهٔ M1 قبلی را از قبل دارد؛ ابتدا inventory و preflight، بدون دانلود Artifact 201MB. اگر دادهٔ محلی موجود نیست، BLOCKED ثبت شود و برای دانلود/انتقال جدید اجازه گرفته شود. به main دست نزنید و هیچ فایل خامی را تغییر ندهید.
