@@ -89,7 +89,7 @@ jobs:
           print(f"RELEASE_ASSET_VERIFIED bytes={archive.stat().st_size} sha256={actual} m1_files={len(members)}")
           PY
 
-      - name: Expand all sampled occurrences for the current DEV/VAL shortlist
+      - name: Expand all sampled occurrences for the complete common DEV/VAL signature universe
         run: |
           python scripts/path_b/expand_litefinance_occurrences.py \
             --m1-root work/extracted/raw/M1 \
