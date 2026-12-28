@@ -109,6 +109,16 @@ def corr_orientation(proto,candidate):
         if np.isfinite(score) and score>best: best=score; label=name
     return (best,label) if best>-2 else (0.0,"flat")
 
+def locate_prototype(segments,target):
+    target=pd.to_datetime(target,utc=True,errors="coerce")
+    if pd.isna(target): return None
+    for seg_no,seg in enumerate(segments):
+        ts=seg.timestamp
+        i=int(ts.searchsorted(target))
+        if i<len(seg) and ts.iloc[i]==target:
+            return seg_no,i
+    return None
+
 def candle_metrics(w):
     o=w.open.to_numpy(float); h=w.high.to_numpy(float); l=w.low.to_numpy(float); c=w.close.to_numpy(float)
     r=np.maximum(h-l,0); safe=np.where(r>1e-12,r,np.nan)
@@ -143,7 +153,7 @@ def main():
     a=ap.parse_args(); out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     rank=pd.read_csv(a.ranking)
     required={"timeframe","length","signature","occurrences_DEV","occurrences_VAL","h5_n_DEV","h5_n_VAL",
-      "h5_mean_DEV","h5_mean_VAL","h5_positive_fraction_DEV","h5_positive_fraction_VAL"}
+      "h5_mean_DEV","h5_mean_VAL","h5_positive_fraction_DEV","h5_positive_fraction_VAL","first_timestamp_DEV","first_timestamp_VAL"}
     if not required.issubset(rank.columns): raise RuntimeError(f"Ranking CSV missing {sorted(required-set(rank.columns))}")
     cand=rank[(rank.occurrences_DEV>=10)&(rank.occurrences_VAL>=10)&
       (rank.h5_n_DEV>=10)&(rank.h5_n_VAL>=10)&
@@ -179,15 +189,22 @@ def main():
           scan_stats[f"{tf}_{split}_L{L}"]={"segments":len(segs),"all_windows":total,"sampled_windows":sampled,"target_signatures":len(targets)}
           for code,locs in hits.items():
             cid=targets[code]
+            candidate_row=cand[cand.candidate_id==cid].iloc[0]
+            prototype_time=candidate_row[f"first_timestamp_{split}"]
+            proto_loc=locate_prototype(segs,prototype_time)
+            if proto_loc is None:
+              raise RuntimeError(f"Stored discovery prototype timestamp not found for {cid}/{split}: {prototype_time}")
+            proto_seg,proto_idx=proto_loc
+            proto_segment=segs[proto_seg]
+            if proto_idx+int(L)>len(proto_segment):
+              raise RuntimeError(f"Stored prototype window is incomplete for {cid}/{split}")
+            proto=proto_segment.close.to_numpy(float)[proto_idx:proto_idx+int(L)]
+            proto_net=float(proto[-1]/proto[0]-1) if proto[0] else np.nan
             locs.sort()
             kept=[]; last_by_segment={}
             for seg_no,idx in locs:
               if idx-last_by_segment.get(seg_no,-int(L))>=int(L):
                 kept.append((seg_no,idx)); last_by_segment[seg_no]=idx
-            if not kept: continue
-            proto_seg,proto_idx=kept[0]
-            proto=segs[proto_seg].close.to_numpy(float)[proto_idx:proto_idx+int(L)]
-            proto_net=float(proto[-1]/proto[0]-1) if proto[0] else np.nan
             for seg_no,idx in kept:
               seg=segs[seg_no]; close=seg.close.to_numpy(float)
               window=seg.iloc[idx:idx+int(L)]
@@ -197,7 +214,7 @@ def main():
                 "segment":seg_no,"start_timestamp":str(seg.timestamp.iloc[idx]),
                 "end_timestamp":str(seg.timestamp.iloc[idx+int(L)-1]),
                 "correlation":corr,"orientation_to_prototype":orientation,
-                "prototype_net_return":proto_net,"occurrence_net_direction":int(np.sign(float(window.close.iloc[-1]/window.close.iloc[0]-1)))}
+                "prototype_net_return":proto_net,"prototype_timestamp":str(proto_segment.timestamp.iloc[proto_idx]),"prototype_segment":proto_seg,"occurrence_net_direction":int(np.sign(float(window.close.iloc[-1]/window.close.iloc[0]-1)))}
               row.update(candle_metrics(window))
               base=float(close[idx+int(L)-1])
               for h in (1,3,5,10):
