@@ -26,6 +26,13 @@ class StructuralSLTPTests(unittest.TestCase):
         self.assertEqual(out[0]["entry_time"],str(d.timestamp.iloc[5]))
         self.assertEqual(out[0]["entry"],101.0)
 
+    def test_delayed_entry_after_market_closure_is_skipped(self):
+        d=bars()
+        d=d.iloc[5:].reset_index(drop=True)
+        d["timestamp"]=pd.date_range("2024-01-02 10:10",periods=len(d),freq="min",tz="UTC")
+        out=mod.simulate_one(event(tf="M5"),d,0.1,1.0,"FIXED")
+        self.assertEqual(out,[])
+
     def test_same_bar_stop_and_target_resolves_stop_first(self):
         d=bars()
         d.loc[1,"high"]=105.0; d.loc[1,"low"]=95.0
