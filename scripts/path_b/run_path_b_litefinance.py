@@ -262,6 +262,16 @@ def corr_shape(a,b):
             scores.append(score)
     return max(scores) if scores else 0.0
 
+def forward_returns(close, idx, length):
+    """Returns close-to-close moves exactly 1/3/5/10 bars after the motif's final bar."""
+    end_idx=idx+length-1
+    if end_idx+10>=len(close):
+        return None
+    base=float(close[end_idx])
+    if not np.isfinite(base) or base==0:
+        return None
+    return {f"h{h}":float(close[end_idx+h]/base-1) for h in (1,3,5,10)}
+
 def discover_one(df,tf,split):
     rows=[]; total_windows=0; sampled_windows=0
     segments=contiguous_segments(df,tf)
@@ -300,12 +310,8 @@ def discover_one(df,tf,split):
                 if len(matches)<MIN_OCCURRENCES: continue
                 fwd=[]
                 for idx in matches:
-                    if idx+L+10<len(close):
-                        base=close[idx+L-1]
-                        fwd.append({"h1":float(close[idx+L]/base-1),
-                                    "h3":float(close[idx+L+3]/base-1),
-                                    "h5":float(close[idx+L+5]/base-1),
-                                    "h10":float(close[idx+L+10]/base-1)})
+                    result=forward_returns(close,idx,L)
+                    if result is not None: fwd.append(result)
                 rec={"timeframe":tf,"split":split,"segment":seg_no,"length":L,
                      "signature":str(code),"occurrences":len(matches),
                      "first_timestamp":ts[matches[0]],"last_timestamp":ts[matches[-1]],
@@ -419,7 +425,15 @@ def main():
             d1_stamps.extend(pd.date_range(monday,periods=5,freq="D"))
         d1=pd.DataFrame({"timestamp":d1_stamps})
         assert len(contiguous_segments(d1,"D1"))==1, "D1 must bridge normal weekend closures"
-        print("SELF_TEST_PASS_SESSION_AWARE_H4_D1")
+        toy=np.arange(1,40,dtype=float)
+        got=forward_returns(toy,3,5)
+        assert got is not None
+        assert got["h1"]==float(toy[8]/toy[7]-1)
+        assert got["h3"]==float(toy[10]/toy[7]-1)
+        assert got["h5"]==float(toy[12]/toy[7]-1)
+        assert got["h10"]==float(toy[17]/toy[7]-1)
+        assert forward_returns(toy,30,5) is None
+        print("SELF_TEST_PASS_SESSION_GAPS_AND_EXACT_FORWARD_HORIZONS")
         return
     out=Path(args.out).resolve()
     out.mkdir(parents=True,exist_ok=True)
