@@ -67,7 +67,7 @@ jobs:
           r=m.sim(arr,1,1,100.,99.,1,'FIXED_PATTERN_SL')
           assert r[2]=='SL_TP_SAME_BAR_SL_FIRST',r
           # Short-side +1R excursion must activate BE and the structural trail for the next bar.
-          short_arr=(ts,np.array([100.,99.5,100.]),np.array([100.2,100.1,100.]),np.array([99.,99.2,99.]),np.array([99.5,99.8,99.5]))
+          short_arr=(ts,np.array([100.,99.5,100.]),np.array([100.2,100.3,100.]),np.array([99.,99.2,99.]),np.array([99.5,99.8,99.5]))
           be=m.sim(short_arr,0,-1,100.,101.,3,'BREAK_EVEN_AT_1R')
           tr=m.sim(short_arr,0,-1,100.,101.,3,'TRAIL_5_M1_STRUCTURE_AFTER_1R')
           assert be[2]=='SL' and abs(be[3]-100.)<1e-9,be
