@@ -91,6 +91,27 @@ def paa_codes(windows):
         vals.append(code)
     return np.min(np.stack(vals),axis=0)
 
+def paa_codes_from_series(close, starts, length):
+    """Vectorized, chunk-friendly equivalent of paa_codes for windows in one close series."""
+    close=np.asarray(close,dtype=np.float64)
+    starts=np.asarray(starts,dtype=np.int64)
+    if len(starts)==0: return np.empty(0,dtype=np.uint64)
+    logp=np.log(np.maximum(close,1e-12))
+    windows=np.lib.stride_tricks.sliding_window_view(logp,int(length))[starts]
+    x=windows-windows[:,0:1]
+    scale=np.std(np.diff(x,axis=1),axis=1)
+    scale=np.where(scale>1e-10,scale,1.0)
+    x=x/scale[:,None]
+    paa=np.stack([x[:,(i*length)//8:max((i+1)*length//8,(i*length)//8+1)].mean(axis=1) for i in range(8)],axis=1)
+    q=np.digitize(paa,[-1.0,-0.35,0.35,1.0]).astype(np.uint8)
+    variants=(q,q[:,::-1],4-q,(4-q)[:,::-1])
+    vals=[]
+    for z in variants:
+        code=np.zeros(len(starts),dtype=np.uint64)
+        for k in range(8): code=code*5+z[:,k].astype(np.uint64)
+        vals.append(code)
+    return np.min(np.stack(vals),axis=0)
+
 def zshape(v):
     v=np.asarray(v,dtype=float); v=v-v[0]
     s=np.std(np.diff(v))
@@ -141,9 +162,9 @@ def candle_metrics(w):
       "max_favorable_excursion":float((h.max()-c[0])/start) if start else np.nan,
       "max_adverse_excursion":float((l.min()-c[0])/start) if start else np.nan,
       "mean_range_pct":float(np.nanmean(r/start)) if start else np.nan,
-      "mean_body_to_range":float(np.nanmean(br)),
-      "mean_upper_wick_to_range":float(np.nanmean(ur)),
-      "mean_lower_wick_to_range":float(np.nanmean(dr)),
+      "mean_body_to_range":float(np.nanmean(br)) if np.isfinite(br).any() else np.nan,
+      "mean_upper_wick_to_range":float(np.nanmean(ur)) if np.isfinite(ur).any() else np.nan,
+      "mean_lower_wick_to_range":float(np.nanmean(dr)) if np.isfinite(dr).any() else np.nan,
       "bullish_fraction":float(np.mean(b>0)),"bearish_fraction":float(np.mean(b<0)),
       "doji_fraction":float(np.nanmean(br<=0.10)),
       "candle_direction_changes":int(np.sum(d[1:]!=d[:-1])) if len(d)>1 else 0,
@@ -164,6 +185,9 @@ def main():
     if cand.empty: raise RuntimeError("No candidates passed the DEV/VAL exploratory screen")
     cand["signature"]=cand.signature.astype(str)
     cand["candidate_id"]=cand.timeframe.astype(str)+"|"+cand.length.astype(str)+"|"+cand.signature.astype(str)
+    if len(cand)!=801: raise RuntimeError(f"Expected frozen 801 candidates, found {len(cand)}")
+    if cand.candidate_id.nunique()!=len(cand): raise RuntimeError("Duplicate candidate_id in frozen ranking")
+    if cand.duplicated(["timeframe","length","signature"]).any(): raise RuntimeError("Canonical signature collision within timeframe/length; refusing ambiguous mapping")
     m1,manifest=load_m1(Path(a.m1_root)); series=build_series(m1)
     occurrence_rows=[]; scan_stats={}
     for tf in LENGTHS:
@@ -183,8 +207,7 @@ def main():
             total+=n; sampled+=len(starts)
             for off in range(0,len(starts),20000):
               ss=starts[off:off+20000]
-              w=np.stack([close[ss+j] for j in range(int(L))],axis=1)
-              codes=paa_codes(w)
+              codes=paa_codes_from_series(close,ss,int(L))
               for idx,code in zip(ss,codes):
                 code=int(code)
                 if code in targets: hits[code].append((seg_no,int(idx)))
@@ -265,9 +288,9 @@ def main():
       "note":"Full expansion is limited to the candidates passing the current DEV/VAL screen. It scans deterministic sampled windows with the same PAA signature, removes overlaps, verifies exact correlation >=0.90, records orientation and candle/forward-return metrics. 2025+ lockbox excluded. Single-quote OHLC only; not a cost-aware trading backtest."}
     (out/"full_occurrence_audit.json").write_text(json.dumps(audit,indent=2,ensure_ascii=False),encoding="utf-8")
     (out/"README.md").write_text(
-      "# Path B LiteFinance — full occurrence expansion for 87 exploratory candidates\n\n"
-      "This stage scans DEV and VAL for all sampled, non-overlapping windows whose canonical PAA signature matches one of the 87 pre-screened candidates, then verifies shape correlation at or above 0.90. It records every accepted occurrence in the deterministic scan, the best orientation to the prototype, OHLC candle metrics, and forward close returns at 1/3/5/10 bars.\n\n"
-      "The 87 candidates were pre-screened from DEV/VAL data, so this is still selection-biased exploratory research. The output is not an executable setup or validated backtest. The source is single-quote M1 OHLC; no Bid/Ask pairing, fills, SL/TP, spread/slippage/commission, nested walk-forward, multiple-testing correction, DSR/PBO/WFE, or lockbox test is included. 2025+ remains excluded.\n",
+      "# Path B LiteFinance — full occurrence expansion for 801 exploratory candidates\n\n"
+      "This stage scans DEV and VAL for sampled windows whose canonical PAA signature matches the frozen 801-signature common DEV/VAL candidate universe, then verifies shape correlation at or above 0.90. It records accepted occurrences in the deterministic scan, the best orientation to the prototype, OHLC candle metrics, and forward close returns at 1/3/5/10 bars.\n\n"
+      "The 801 candidates were pre-screened from DEV/VAL data, so this is still selection-biased exploratory research. The output is not an executable setup or validated backtest. The source is single-quote M1 OHLC; no Bid/Ask pairing, fills, SL/TP, spread/slippage/commission, nested walk-forward, multiple-testing correction, DSR/PBO/WFE, or lockbox test is included. 2025+ remains excluded.\n",
       encoding="utf-8")
     print(json.dumps({"status":audit["status"],"shortlist_candidates":len(cand),
       "occurrence_rows":len(occ),"candidates_with_occurrences":audit["candidates_with_occurrences"],

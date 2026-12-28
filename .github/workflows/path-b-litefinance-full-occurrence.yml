@@ -14,7 +14,7 @@ permissions:
 jobs:
   expand:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - name: Checkout isolated LiteFinance branch
         uses: actions/checkout@v4
@@ -57,7 +57,14 @@ jobs:
           segs=m.contiguous_segments(df,"M1")
           assert len(segs)==2 and len(segs[0])==18 and len(segs[1])==18
           assert m.locate_prototype(segs,t2[0])==(1,0)
-          print("OCCURRENCE_MATCHER_TIME_GAP_AND_PROTOTYPE_SELF_TEST_PASS")
+          rng=np.random.default_rng(20261228)
+          for length in (18,24,32,64):
+              close=np.exp(np.cumsum(rng.normal(0,0.001,500)))
+              starts=np.array([0,1,7,31,100,250],dtype=np.int64)
+              reference=m.paa_codes(np.stack([close[starts+j] for j in range(length)],axis=1))
+              optimized=m.paa_codes_from_series(close,starts,length)
+              assert np.array_equal(reference,optimized), f"PAA parity failed at length={length}"
+          print("OCCURRENCE_MATCHER_AND_VECTORIZED_PAA_PARITY_PASS")
           PY
 
       - name: Download and verify LiteFinance M1 source archive
