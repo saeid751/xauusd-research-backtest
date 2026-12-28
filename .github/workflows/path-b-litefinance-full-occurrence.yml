@@ -103,18 +103,6 @@ jobs:
             --ranking work/previous/candidate_candle_ranking.csv \
             --out reports/path_b_litefinance/full_occurrence_expansion
 
-      - name: Commit reports to isolated branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/path_b_litefinance/full_occurrence_expansion
-          if git diff --cached --quiet; then
-            echo "No report changes to commit."
-          else
-            git commit -m "Add full occurrence expansion for Path B candidates"
-            git push origin HEAD:refs/heads/run/path-b-litefinance-20261228
-          fi
-
       - name: Upload full occurrence evidence
         uses: actions/upload-artifact@v4
         with:
@@ -122,3 +110,16 @@ jobs:
           path: reports/path_b_litefinance/full_occurrence_expansion/
           if-no-files-found: error
           retention-days: 90
+
+      - name: Commit reports to isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/path_b_litefinance/full_occurrence_expansion
+          git reset -q HEAD reports/path_b_litefinance/full_occurrence_expansion/all_candidate_occurrences.csv || true
+          if git diff --cached --quiet; then
+            echo "No report changes to commit."
+          else
+            git commit -m "Add full occurrence expansion for Path B candidates"
+            git push origin HEAD:refs/heads/run/path-b-litefinance-20261228 || echo "PUSH_FAILED; artifact already uploaded"
+          fi
