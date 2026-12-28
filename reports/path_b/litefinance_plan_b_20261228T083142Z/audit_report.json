@@ -1,0 +1,69 @@
+{
+  "status": "AUDIT_PASS",
+  "project": "LiteFinance XAUUSD_l - Plan B",
+  "excluded_month": "2012-03",
+  "included_monthly_files": 187,
+  "m1_rows": 3911943,
+  "m15_rows": 261994,
+  "m1_columns": [
+    "ts",
+    "o",
+    "h",
+    "l",
+    "c",
+    "sp"
+  ],
+  "m15_columns": [
+    "ts",
+    "o",
+    "h",
+    "l",
+    "c",
+    "sp",
+    "n",
+    "atr14",
+    "year",
+    "period"
+  ],
+  "m1_nulls": 0,
+  "m15_nulls": {
+    "atr14": 13
+  },
+  "m1_duplicate_rows": 0,
+  "m15_duplicate_rows": 0,
+  "files": {
+    "input_scope_audit.json": {
+      "bytes": 23225,
+      "sha256": "f5fe218b877bd44c8fb66113c8526f15c5cc8b7adc7075746e8200566520671d"
+    },
+    "motif_discovery\\data_prep_meta.json": {
+      "bytes": 1113,
+      "sha256": "3c640b067f2f15e8cadd40f564022d0ab42cf54cebbefa73a2e3a7368f9450b0"
+    },
+    "motif_discovery\\motif_library.json": {
+      "bytes": 32168,
+      "sha256": "a78f0be2a0ddb4c3f00a916cb22848ae11af3734f9f94b2c909fc32a7a6f5164"
+    },
+    "motif_discovery\\data\\m1_2016_2026.parquet": {
+      "bytes": 59859521,
+      "sha256": "d92c0392152f6653ed792ec1ef439d0fd7f3051a1788c93358a1be945113ce33"
+    },
+    "motif_discovery\\data\\m15_2016_2026.parquet": {
+      "bytes": 7130395,
+      "sha256": "1d6931a77b5b188c72796fdf6900ae40e4a35fa638ac78faec1121f6823cfab9"
+    }
+  },
+  "motif_library_keys": [
+    "generated_utc",
+    "params",
+    "window_counts",
+    "clusters",
+    "selected_clusters",
+    "selected_details",
+    "examples"
+  ],
+  "audit_utc": "2026-12-28T08:31:42.840423+00:00",
+  "source_output_directory": "LITEFINANCE_PLAN_B_EXCLUDING_BAD_MONTH",
+  "github_branch": "evidence/plan-b-litefinance-20261228T083142Z",
+  "github_report_directory": "reports\\path_b\\litefinance_plan_b_20261228T083142Z"
+}
