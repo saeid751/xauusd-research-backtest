@@ -56,7 +56,8 @@ jobs:
           df=__import__("pandas").DataFrame({"timestamp":t1.append(t2)})
           segs=m.contiguous_segments(df,"M1")
           assert len(segs)==2 and len(segs[0])==18 and len(segs[1])==18
-          print("OCCURRENCE_MATCHER_AND_TIME_GAP_SELF_TEST_PASS")
+          assert m.locate_prototype(segs,t2[0])==(1,0)
+          print("OCCURRENCE_MATCHER_TIME_GAP_AND_PROTOTYPE_SELF_TEST_PASS")
           PY
 
       - name: Download and verify LiteFinance M1 source archive
