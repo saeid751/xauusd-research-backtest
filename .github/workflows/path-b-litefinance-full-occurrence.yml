@@ -43,7 +43,7 @@ jobs:
         run: |
           python -m py_compile scripts/path_b/expand_litefinance_occurrences.py
           python - <<'PY'
-          import importlib.util, numpy as np
+          import importlib.util, numpy as np, pandas as pd
           spec=importlib.util.spec_from_file_location("pathb","scripts/path_b/expand_litefinance_occurrences.py")
           m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
           x=np.exp(np.cumsum(np.sin(np.arange(32)/5)*0.001))
