@@ -46,20 +46,26 @@ def timeframes(m1):
 def atr(d):
  h,l,c=(d[x].to_numpy(float) for x in ("high","low","close")); pc=np.r_[np.nan,c[:-1]]
  tr=np.maximum(h-l,np.maximum(abs(h-pc),abs(l-pc)))
- return pd.Series(tr).rolling(14,min_periods=14).mean().bfill().to_numpy()
+ return pd.Series(tr).rolling(14,min_periods=14).mean().to_numpy()
 
 def swings(d,radius,prom):
  h,l=d.high.to_numpy(float),d.low.to_numpy(float); a=atr(d); raw=[]; pw=max(12,radius*5)
  for i in range(radius,len(d)-radius):
   hh=h[i-radius:i+radius+1]; ll=l[i-radius:i+radius+1]
-  lo=max(0,i-pw); hi=min(len(d),i+pw+1)
+  # Pivot becomes observable only at confirm=i+radius. Prominence uses no
+  # observations after that confirmation bar (never i+pw).
+  confirm=i+radius
+  lo=max(0,confirm-pw); hi=confirm+1
+  if not np.isfinite(a[confirm]) or a[confirm]<=0: continue
   # Plateau extrema are assigned to their first bar instead of being discarded.
-  if h[i]==hh.max() and int(np.argmax(hh))==radius and h[i]-l[lo:hi].min()>=prom*a[i]: raw.append((i,"H",h[i],i+radius))
-  if l[i]==ll.min() and int(np.argmin(ll))==radius and h[lo:hi].max()-l[i]>=prom*a[i]: raw.append((i,"L",l[i],i+radius))
+  if h[i]==hh.max() and int(np.argmax(hh))==radius and h[i]-l[lo:hi].min()>=prom*a[confirm]: raw.append((i,"H",h[i],confirm))
+  if l[i]==ll.min() and int(np.argmin(ll))==radius and h[lo:hi].max()-l[i]>=prom*a[confirm]: raw.append((i,"L",l[i],confirm))
  raw.sort(); out=[]
  for p in raw:
-  if not out or out[-1][1]!=p[1]: out.append(p)
-  elif (p[1]=="H" and p[2]>out[-1][2]) or (p[1]=="L" and p[2]<out[-1][2]): out[-1]=p
+  if not out or out[-1][1]!=p[1]:
+   out.append(p)
+  # Immutable/causal policy: never replace an already confirmed pivot with a
+  # later same-direction extreme. The later pivot is ignored for this sequence.
  return out
 
 def detect(d,piv,tf,split,radius,prom):
