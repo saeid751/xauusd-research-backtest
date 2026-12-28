@@ -25,8 +25,8 @@ def frame(n=700):
 class CausalDetectorTests(unittest.TestCase):
     def test_atr_warmup_stays_missing(self):
         a = mod.atr(frame())
-        self.assertTrue(np.isnan(a[:13]).all())
-        self.assertTrue(np.isfinite(a[13:]).all())
+        self.assertTrue(np.isnan(a[:14]).all())
+        self.assertTrue(np.isfinite(a[14:]).all())
 
     def test_pivot_confirmation_delay(self):
         d = frame()
