@@ -2,3 +2,4 @@ Run the isolated causal M30/M5/M1 DEV+VAL discovery workflow. Do not touch main 
 Retry after correcting ATR warm-up test: abb5cf0e06fc3d0602f511fbdd34318b8491f19d
 Retry report publication with safe fast-forward rebase: 0d7315f2232657b48240aa3343885ede1d1785d7
 Run structural SL/TP portfolio tests on M1/M5/M30 with causal next-bar entries and stop-first execution. Workflow version: c646b6e2a31d5196183cdeff0d558ff9ee5c8d85.
+Run after correcting SL TP shell continuations: 8cbd4ca24974def45449dc8afb1fe349ad38efec.
