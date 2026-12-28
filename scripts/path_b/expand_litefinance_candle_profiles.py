@@ -111,7 +111,7 @@ def candle_metrics(w):
       "max_favorable_excursion":float((h.max()-c[0])/start) if start else np.nan,
       "max_adverse_excursion":float((l.min()-c[0])/start) if start else np.nan,
       "mean_range_pct":float(np.nanmean(r/start)) if start else np.nan,
-      "mean_body_to_range":float(np.nanmean(br),""),
+      "mean_body_to_range":float(np.nanmean(br)),
       "median_body_to_range":float(np.nanmedian(br)),
       "mean_upper_wick_to_range":float(np.nanmean(ur)),
       "mean_lower_wick_to_range":float(np.nanmean(dr)),
