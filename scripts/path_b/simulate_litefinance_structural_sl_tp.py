@@ -75,6 +75,9 @@ def simulate_one(events,m1,buffer_atr,tp_r,mode,max_hold=240):
         end=min(len(m1),entry_i+max_hold)
         for j in range(entry_i,end):
             local=m1.timestamp.iloc[j].tz_convert(NY)
+            # Do not carry a position across missing M1 data / market closures.
+            if j>entry_i and (ts[j]-ts[j-1])/np.timedelta64(1,"s")>180:
+                exit_price=float(c[j-1]); exit_reason="DATA_GAP_EXIT"; exit_i=j-1; break
             if local.hour>16 or (local.hour==16 and local.minute>=0):
                 exit_price=float(o[j]); exit_reason="NY_1600_TIME_EXIT"; exit_i=j; break
             # Gap-aware stop first. A stop crossed at the open fills at the open.
