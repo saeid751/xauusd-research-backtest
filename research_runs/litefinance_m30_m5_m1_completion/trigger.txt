@@ -1,2 +1,3 @@
 Run the isolated causal M30/M5/M1 DEV+VAL discovery workflow. Do not touch main or the 2025+ lockbox.
 Retry after correcting ATR warm-up test: abb5cf0e06fc3d0602f511fbdd34318b8491f19d
+Retry report publication with safe fast-forward rebase: 0d7315f2232657b48240aa3343885ede1d1785d7
