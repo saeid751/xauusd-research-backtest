@@ -172,6 +172,17 @@ def candle_metrics(w):
       "max_bullish_run":run(b>0),"max_bearish_run":run(b<0)
     }
 
+def write_partitioned_csv(df, out_dir, stem, rows_per_part=40000):
+    """Write large occurrence evidence as bounded CSV parts with a verifiable manifest."""
+    parts=[]
+    for part_no,start in enumerate(range(0,len(df),rows_per_part),1):
+        path=out_dir/f"{stem}.part-{part_no:04d}.csv"
+        chunk=df.iloc[start:start+rows_per_part]
+        chunk.to_csv(path,index=False)
+        parts.append({"file":path.name,"rows":len(chunk),"bytes":path.stat().st_size,"sha256":sha256_file(path)})
+    return {"format":"csv_parts","rows_total":len(df),"rows_per_part":rows_per_part,
+            "part_count":len(parts),"parts":parts}
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--m1-root",required=True); ap.add_argument("--ranking",required=True); ap.add_argument("--out",required=True)
@@ -276,24 +287,27 @@ def main():
     both["h5_pos_fraction_both"]=(both.h5_positive_fraction_DEV>=0.55)&(both.h5_positive_fraction_VAL>=0.55)
     both["occurrences_10_each"]=(both.occurrences_found_DEV>=10)&(both.occurrences_found_VAL>=10)
     both=both.sort_values(["h5_positive_both","h5_pos_fraction_both","occurrences_found_VAL","occurrences_found_DEV"],ascending=False)
-    occ.to_csv(out/"all_candidate_occurrences.csv",index=False)
+    occurrence_parts=write_partitioned_csv(occ,out,"all_candidate_occurrences",rows_per_part=40000)
     sm.to_csv(out/"candidate_occurrence_summary_by_split.csv",index=False)
     both.to_csv(out/"candidate_dev_val_full_occurrence_comparison.csv",index=False)
+    (out/"all_candidate_occurrences_manifest.json").write_text(
+      json.dumps(occurrence_parts,indent=2,ensure_ascii=False),encoding="utf-8")
     audit={"status":"FULL_OCCURRENCE_EXPANSION_COMPLETED","candidate_signatures":len(cand),
       "source_months_loaded":len(manifest),"source_rows_after_dedupe":len(m1),
       "source_first":str(m1.timestamp.min()),"source_last":str(m1.timestamp.max()),
       "derived_timeframes":list(series),"occurrence_rows":len(occ),
+      "occurrence_parts":occurrence_parts,
       "candidates_with_occurrences":int(occ.candidate_id.nunique()),
       "scan_stats":scan_stats,"source_file_manifest":manifest,
       "note":"Full expansion is limited to the candidates passing the current DEV/VAL screen. It scans deterministic sampled windows with the same PAA signature, removes overlaps, verifies exact correlation >=0.90, records orientation and candle/forward-return metrics. 2025+ lockbox excluded. Single-quote OHLC only; not a cost-aware trading backtest."}
     (out/"full_occurrence_audit.json").write_text(json.dumps(audit,indent=2,ensure_ascii=False),encoding="utf-8")
     (out/"README.md").write_text(
       "# Path B LiteFinance — full occurrence expansion for 801 exploratory candidates\n\n"
-      "This stage scans DEV and VAL for sampled windows whose canonical PAA signature matches the frozen 801-signature common DEV/VAL candidate universe, then verifies shape correlation at or above 0.90. It records accepted occurrences in the deterministic scan, the best orientation to the prototype, OHLC candle metrics, and forward close returns at 1/3/5/10 bars.\n\n"
+      "This stage scans DEV and VAL for sampled windows whose canonical PAA signature matches the frozen 801-signature common DEV/VAL candidate universe, then verifies shape correlation at or above 0.90. It records accepted occurrences in deterministic CSV parts (40,000 rows maximum per file), with a SHA-256 manifest, the best orientation to the prototype, OHLC candle metrics, and forward close returns at 1/3/5/10 bars.\n\n"
       "The 801 candidates were pre-screened from DEV/VAL data, so this is still selection-biased exploratory research. The output is not an executable setup or validated backtest. The source is single-quote M1 OHLC; no Bid/Ask pairing, fills, SL/TP, spread/slippage/commission, nested walk-forward, multiple-testing correction, DSR/PBO/WFE, or lockbox test is included. 2025+ remains excluded.\n",
       encoding="utf-8")
     print(json.dumps({"status":audit["status"],"shortlist_candidates":len(cand),
       "occurrence_rows":len(occ),"candidates_with_occurrences":audit["candidates_with_occurrences"],
-      "out":str(out)},indent=2))
+      "occurrence_parts":occurrence_parts["part_count"],"out":str(out)},indent=2))
 
 if __name__=="__main__": main()
