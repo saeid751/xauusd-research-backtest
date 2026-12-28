@@ -1,0 +1,1 @@
+Run full occurrence expansion for the 87 exploratory DEV/VAL motif signatures using the verified LiteFinance M1 Release and prior candle-profile artifact run 52263512342. Keep 2025+ lockbox excluded.
