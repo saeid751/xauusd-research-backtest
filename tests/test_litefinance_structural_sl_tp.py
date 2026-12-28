@@ -43,6 +43,14 @@ class StructuralSLTPTests(unittest.TestCase):
         self.assertEqual(out[0]["exit_reason"],"STOP")
         self.assertAlmostEqual(out[0]["R"],0.0,places=8)
 
+    def test_position_exits_before_missing_m1_data_gap(self):
+        d=bars()
+        d.loc[3,"timestamp"]=d.loc[2,"timestamp"]+pd.Timedelta(minutes=10)
+        out=mod.simulate_one(event(),d,0.1,3.0,"FIXED")
+        self.assertTrue(out)
+        self.assertEqual(out[0]["exit_reason"],"DATA_GAP_EXIT")
+        self.assertEqual(out[0]["exit_time"],str(d.timestamp.iloc[2]))
+
     def test_short_stop_uses_structural_high(self):
         d=bars(); d.loc[1,"high"]=103.0
         out=mod.simulate_one(event(side="SHORT",piv="101;102"),d,0.1,1.0,"FIXED")
