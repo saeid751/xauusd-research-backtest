@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - run/path-b-litefinance-20261228
+      - fix/path-b-artifact-partition-20261228
     paths:
       - reports/path_b_litefinance_full_occurrence/trigger.txt
 
@@ -19,7 +20,7 @@ jobs:
       - name: Checkout isolated LiteFinance branch
         uses: actions/checkout@v4
         with:
-          ref: run/path-b-litefinance-20261228
+          ref: fix/path-b-artifact-partition-20261228
           persist-credentials: true
 
       - name: Set up Python
@@ -124,5 +125,5 @@ jobs:
             echo "No report changes to commit."
           else
             git commit -m "Add full occurrence expansion for Path B candidates"
-            git push origin HEAD:refs/heads/run/path-b-litefinance-20261228 || echo "PUSH_FAILED; artifact already uploaded"
+            git push origin HEAD:refs/heads/fix/path-b-artifact-partition-20261228 || echo "PUSH_FAILED; artifact already uploaded"
           fi
