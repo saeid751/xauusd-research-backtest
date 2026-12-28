@@ -1,0 +1,1 @@
+Run isolated LiteFinance classic swing and chart-pattern discovery. Source data is immutable; outputs are new files only.
