@@ -87,7 +87,29 @@ The classic-pattern detector's causal controls are present in code: pivots are u
 5. All completed trade simulations use a single-BID proxy, not verified paired BID/ASK execution. Even if the broker is configured with zero spread, this does not establish slippage, commissions, fill timing or execution parity.
 6. No profitability claim is justified. No strategy is ready for an EA or live trading.
 
-## Next authorized research sequence
+## Progress update — 2026-12-29: account engine and causal confluence helpers
+
+Two reusable research components have now been added on this isolated branch:
+
+- `scripts/path_b/portfolio_simulator.py`: a single account-wide event simulator. All supplied pattern/timeframe signals compete for one position lock and share the same NY-day trade cap and realized -2R stop. It includes a 16:00 New York entry cutoff/forced exit, gap-aware stop fills, data-gap exits, and stop-first resolution when stop and target are both touched in one M1 bar.
+- `scripts/path_b/causal_confluence.py`: a timestamp-based M30 → M5 → M1 matcher. Each event becomes knowable only at the close of its own timeframe candle; M30 context must be known by the M5 candle open, and M5 confirmation by the M1 trigger candle open. Matching is isolated by direction and DEV/VAL split. Repeated candidate signatures receive occurrence-unique event identifiers.
+
+Synthetic regression coverage is now **16/16 passing** in GitHub Actions:
+- account-wide overlap lock;
+- maximum two trades per NY day;
+- daily -2R stop;
+- no new entry at/after 16:00 NY and forced 16:00 exit;
+- stop gap fill at the opening price;
+- M1 data-gap exit;
+- same-bar SL-first;
+- duplicate timestamp rejection;
+- causal M30/M5/M1 ordering, latest prior context, direction/split isolation, and unique occurrence IDs.
+
+Validation evidence: workflow run [52560431643](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52560431643), conclusion SUCCESS, Python 3.11, 16 unit tests passed. The run compiled the new simulator and executed the synthetic tests. Earlier failed test attempts exposed and corrected a pandas datetime-resolution issue in gap detection; those failures were not hidden.
+
+**Important boundary:** these are independently tested components, not yet an integrated historical backtest. The existing LiteFinance event-level inputs are not present as compact committed files on this branch; current tracked outputs include summaries and trade tables, not the complete timestamped event stream needed to rebuild the causal confluence. Replaying the historical study requires the immutable source archive or the prior large workflow artifacts. No large archive or artifact was downloaded in this continuation, and no fabricated event data was used. Therefore there are still no new historical PnL results and no profitability claim.
+
+## Remaining research sequence
 
 1. Correct the 11-candidate simulator's missing account-level constraints and the M30/M5/M1 simulator's per-portfolio rather than global position lock. Enforce one account-wide open position, max 2 trades per NY day, daily -2R stop and 16:00 ET exit; compute drawdown from the combined chronological account equity curve. Add synthetic regression tests for overlaps, daily limits, time exit, gap fills and same-bar SL-first behavior. Preserve the current reports as exploratory baselines.
 2. Build a causal, timestamp-based confluence dataset from existing DEV/VAL evidence: higher-timeframe M30 context must be known before M5 confirmation, and M5 confirmation before M1 trigger. Do not infer confluence from aggregated summary tables.
