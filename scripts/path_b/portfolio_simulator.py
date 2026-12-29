@@ -71,7 +71,7 @@ def simulate_portfolio(events: pd.DataFrame, m1: pd.DataFrame,
     if bars.empty:
         return [], [{"event": "ALL", "reason": "NO_M1_BARS"}]
     ts = bars.timestamp
-    ts_ns = ts.astype("int64").to_numpy()
+    ts_values = ts.to_numpy(dtype="datetime64[ns]")
     op, hi, lo, cl = (bars[c].to_numpy(float) for c in ("open", "high", "low", "close"))
 
     work = events.copy()
@@ -80,7 +80,7 @@ def simulate_portfolio(events: pd.DataFrame, m1: pd.DataFrame,
     work["_duration"] = work.timeframe.map(TF_SECONDS)
     work = work[work._duration.notna()].copy()
     work["_trigger_close"] = work.breakout_time + pd.to_timedelta(work._duration, unit="s")
-    work["_entry_i"] = np.searchsorted(ts_ns, work._trigger_close.astype("int64").to_numpy(), side="left")
+    work["_entry_i"] = np.searchsorted(ts_values, work["_trigger_close"].to_numpy(dtype="datetime64[ns]"), side="left")
     work = work.sort_values(["_entry_i", "breakout_time"], kind="stable")
 
     trades, skips = [], []
@@ -131,7 +131,7 @@ def simulate_portfolio(events: pd.DataFrame, m1: pd.DataFrame,
         end = min(len(bars), entry_i + config.max_hold_m1_bars)
         for j in range(entry_i, end):
             local = ts.iloc[j].tz_convert(NY)
-            if j > entry_i and (ts_ns[j] - ts_ns[j - 1]) / 1e9 > config.entry_delay_seconds:
+            if j > entry_i and (ts.iloc[j] - ts.iloc[j - 1]).total_seconds() > config.entry_delay_seconds:
                 exit_i, exit_price, exit_reason = j - 1, float(cl[j - 1]), "DATA_GAP_EXIT"
                 break
             if local.hour >= config.close_hour_ny:
