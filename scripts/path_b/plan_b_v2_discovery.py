@@ -91,6 +91,13 @@ def make_events(m5,m30):
     x["prior_low_20"]=x.low.rolling(20,min_periods=20).min().shift(1)
     x["prior_high_50"]=x.high.rolling(50,min_periods=50).max().shift(1)
     x["prior_low_50"]=x.low.rolling(50,min_periods=50).min().shift(1)
+    # A retest is a later bar after a prior close beyond the prior range.
+    # This avoids inferring an intrabar high/low sequence from OHLC.
+    x["prev_close"]=x.close.shift(1)
+    x["prev_prior_high_20"]=x.prior_high_20.shift(1)
+    x["prev_prior_low_20"]=x.prior_low_20.shift(1)
+    x["prev_prior_high_50"]=x.prior_high_50.shift(1)
+    x["prev_prior_low_50"]=x.prior_low_50.shift(1)
     x["range20"]=x.high.rolling(20,min_periods=20).max().shift(1)-x.low.rolling(20,min_periods=20).min().shift(1)
     x["range50"]=x.high.rolling(50,min_periods=50).max().shift(1)-x.low.rolling(50,min_periods=50).min().shift(1)
     x["range_ratio"]=x.range20/x.range50.replace(0,np.nan)
@@ -114,10 +121,12 @@ def make_events(m5,m30):
                 candidates.append(("SWEEP_RECLAIM","LONG",float(r.low),lb))
             if r.high>ph and r.close<ph:
                 candidates.append(("SWEEP_RECLAIM","SHORT",float(r.high),lb))
-            # Breakout then first retest of the previous boundary, confirmed by close.
-            if r.close>ph and r.low<=ph and r.close>ph:
+            # Previous M5 candle closed outside its then-prior range;
+            # this later candle retests that frozen boundary and closes back outside.
+            pph=r[f"prev_prior_high_{lb}"]; ppl=r[f"prev_prior_low_{lb}"]
+            if pd.notna(r.prev_close) and pd.notna(pph) and r.prev_close>pph and r.low<=pph and r.close>pph:
                 candidates.append(("BREAKOUT_RETEST","LONG",float(r.low),lb))
-            if r.close<pl and r.high>=pl and r.close<pl:
+            if pd.notna(r.prev_close) and pd.notna(ppl) and r.prev_close<ppl and r.high>=ppl and r.close<ppl:
                 candidates.append(("BREAKOUT_RETEST","SHORT",float(r.high),lb))
             # Compression followed by close outside the prior range.
             if pd.notna(r.range_ratio) and pd.notna(r.compression_cut) and r.range_ratio<=r.compression_cut:
