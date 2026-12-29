@@ -34,10 +34,16 @@ def latest_protective_swing(pivots, direction):
     if len(p) < 3 or not np.isfinite(p).all():
         return None
     candidates = []
-    # Endpoints are not confirmed local swings: both adjacent pivots are required.
-    for i in range(1, len(p) - 1):
-        value = p[i]
-        neighbors = [p[i - 1], p[i + 1]]
+    # The input pivots are already right-bar-confirmed; a first/last pivot
+    # can therefore be a valid swing endpoint with one adjacent pivot.
+    for i, value in enumerate(p):
+        neighbors = []
+        if i > 0:
+            neighbors.append(p[i - 1])
+        if i + 1 < len(p):
+            neighbors.append(p[i + 1])
+        if not neighbors:
+            continue
         if direction == "LONG" and all(value < other for other in neighbors):
             candidates.append(float(value))
         elif direction == "SHORT" and all(value > other for other in neighbors):

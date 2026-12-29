@@ -26,9 +26,17 @@ class StopAnchorSensitivityTests(unittest.TestCase):
             mod.latest_protective_swing([5, 9, 7, 10, 8], "SHORT"), 10.0
         )
 
-    def test_no_protective_swing_returns_none(self):
-        self.assertIsNone(mod.latest_protective_swing([1, 2, 3, 4], "LONG"))
-        self.assertIsNone(mod.latest_protective_swing([4, 3, 2, 1], "SHORT"))
+    def test_confirmed_endpoint_can_be_latest_protective_swing(self):
+        self.assertEqual(
+            mod.latest_protective_swing([100, 110, 102, 112, 104], "LONG"), 104.0
+        )
+        self.assertEqual(
+            mod.latest_protective_swing([110, 100, 108, 98, 106], "SHORT"), 106.0
+        )
+
+    def test_insufficient_pivot_sequence_returns_none(self):
+        self.assertIsNone(mod.latest_protective_swing([100, 110], "LONG"))
+        self.assertIsNone(mod.latest_protective_swing([110, 100], "SHORT"))
 
     def test_latest_swing_policy_replaces_only_stop_anchor(self):
         events = pd.DataFrame([{
@@ -46,7 +54,7 @@ class StopAnchorSensitivityTests(unittest.TestCase):
         events = pd.DataFrame([{
             "candidate_id": "x",
             "direction": "LONG",
-            "pivot_prices": "1;2;3;4",
+            "pivot_prices": "1;2",
             "atr": 1.0,
         }])
         out, skips = mod.apply_stop_policy(events, "latest_protective_swing")
