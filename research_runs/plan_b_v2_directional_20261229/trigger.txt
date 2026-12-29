@@ -1,0 +1,1 @@
+Run DEV-only LONG/SHORT candidate selection, freeze the selected directional variants, then evaluate once on VAL. Keep 2025+ lockbox untouched.
