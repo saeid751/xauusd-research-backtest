@@ -1,0 +1,1 @@
+Run DEV-only 14-block CSCV PBO, deflated Sharpe and expanding walk-forward efficiency for the frozen long-only Trend Pullback candidate. Do not load VAL or lockbox.
