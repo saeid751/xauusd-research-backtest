@@ -1,1 +1,3 @@
 Run verified LiteFinance source integrity and exploratory baseline only. This is not full completion.
+
+Re-run baseline after causal timing and contiguous-resampling fixes; preserve lockbox exclusion and immutable source.
