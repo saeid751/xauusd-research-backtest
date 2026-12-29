@@ -25,12 +25,10 @@ def numbers(value):
 
 def last_protective_swing(pivots, direction):
     candidates = []
-    for i, value in enumerate(pivots):
-        neighbors = []
-        if i:
-            neighbors.append(pivots[i - 1])
-        if i + 1 < len(pivots):
-            neighbors.append(pivots[i + 1])
+    # A local swing must be bracketed by both adjacent confirmed pivots.
+    for i in range(1, len(pivots) - 1):
+        value = pivots[i]
+        neighbors = [pivots[i - 1], pivots[i + 1]]
         if direction == "LONG" and all(value < n for n in neighbors):
             candidates.append(i)
         elif direction == "SHORT" and all(value > n for n in neighbors):
