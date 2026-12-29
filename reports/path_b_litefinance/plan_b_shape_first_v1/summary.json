@@ -1,0 +1,220 @@
+{
+  "status": "COMPLETED_DIAGNOSTIC_DISCOVERY",
+  "created_utc": "2026-12-29T13:16:13.203333+00:00",
+  "method": "Line-close normalized log-price subsequence; 8-point PAA canonical signature; exact correlation confirmation",
+  "timeframes": [
+    "M1",
+    "M5",
+    "M15",
+    "M30",
+    "H1",
+    "H4",
+    "D1",
+    "W1",
+    "MN1"
+  ],
+  "window_lengths": [
+    16,
+    24,
+    32,
+    48,
+    64,
+    96,
+    128
+  ],
+  "correlation_threshold": 0.9,
+  "min_occurrences": 3,
+  "splits": {
+    "DEV": [
+      "2016-01-01",
+      "2022-12-31 23:59:59.999999"
+    ],
+    "VAL": [
+      "2023-01-01",
+      "2024-12-31 23:59:59.999999"
+    ],
+    "LOCKBOX": "2025 onward excluded from motif discovery and event-study calculations"
+  },
+  "scan": {
+    "M1_DEV": {
+      "rows": 2504150,
+      "first": "2016-01-01 02:00:00+00:00",
+      "last": "2022-12-30 23:59:00+00:00",
+      "motifs": 49839,
+      "all_window_positions": 17481725,
+      "sampled_positions": 13919995,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "M1_VAL": {
+      "rows": 706910,
+      "first": "2023-01-03 01:00:00+00:00",
+      "last": "2024-12-31 21:59:00+00:00",
+      "motifs": 22418,
+      "all_window_positions": 4906265,
+      "sampled_positions": 4906265,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "M5_DEV": {
+      "rows": 499585,
+      "first": "2016-01-04 01:05:00+00:00",
+      "last": "2022-12-30 23:55:00+00:00",
+      "motifs": 4990,
+      "all_window_positions": 3496694,
+      "sampled_positions": 1748347,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "M5_VAL": {
+      "rows": 140982,
+      "first": "2023-01-03 01:00:00+00:00",
+      "last": "2024-12-31 21:55:00+00:00",
+      "motifs": 3205,
+      "all_window_positions": 986473,
+      "sampled_positions": 986473,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "M15_DEV": {
+      "rows": 165262,
+      "first": "2016-01-04 01:15:00+00:00",
+      "last": "2022-12-30 23:45:00+00:00",
+      "motifs": 3753,
+      "all_window_positions": 1156433,
+      "sampled_positions": 1156433,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "M15_VAL": {
+      "rows": 46673,
+      "first": "2023-01-03 01:00:00+00:00",
+      "last": "2024-12-31 21:45:00+00:00",
+      "motifs": 1414,
+      "all_window_positions": 326310,
+      "sampled_positions": 326310,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "M30_DEV": {
+      "rows": 81623,
+      "first": "2016-01-04 01:30:00+00:00",
+      "last": "2022-12-30 23:30:00+00:00",
+      "motifs": 2369,
+      "all_window_positions": 570960,
+      "sampled_positions": 570960,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "M30_VAL": {
+      "rows": 23085,
+      "first": "2023-01-03 01:00:00+00:00",
+      "last": "2024-12-31 21:30:00+00:00",
+      "motifs": 831,
+      "all_window_positions": 161194,
+      "sampled_positions": 161194,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "H1_DEV": {
+      "rows": 39817,
+      "first": "2016-01-04 02:00:00+00:00",
+      "last": "2022-12-30 23:00:00+00:00",
+      "motifs": 1395,
+      "all_window_positions": 278318,
+      "sampled_positions": 278318,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "H1_VAL": {
+      "rows": 11296,
+      "first": "2023-01-03 01:00:00+00:00",
+      "last": "2024-12-31 21:00:00+00:00",
+      "motifs": 438,
+      "all_window_positions": 78671,
+      "sampled_positions": 78671,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "H4_DEV": {
+      "rows": 7814,
+      "first": "2016-01-04 04:00:00+00:00",
+      "last": "2022-12-30 20:00:00+00:00",
+      "motifs": 342,
+      "all_window_positions": 54297,
+      "sampled_positions": 54297,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "H4_VAL": {
+      "rows": 2275,
+      "first": "2023-01-03 04:00:00+00:00",
+      "last": "2024-12-31 16:00:00+00:00",
+      "motifs": 94,
+      "all_window_positions": 15524,
+      "sampled_positions": 15524,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "D1_DEV": {
+      "rows": 1806,
+      "first": "2016-01-04 00:00:00+00:00",
+      "last": "2022-12-30 00:00:00+00:00",
+      "motifs": 70,
+      "all_window_positions": 12241,
+      "sampled_positions": 12241,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "D1_VAL": {
+      "rows": 516,
+      "first": "2023-01-03 00:00:00+00:00",
+      "last": "2024-12-31 00:00:00+00:00",
+      "motifs": 9,
+      "all_window_positions": 3211,
+      "sampled_positions": 3211,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "W1_DEV": {
+      "rows": 365,
+      "first": "2016-01-03 00:00:00+00:00",
+      "last": "2022-12-25 00:00:00+00:00",
+      "motifs": 0,
+      "all_window_positions": 2154,
+      "sampled_positions": 2154,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "W1_VAL": {
+      "rows": 105,
+      "first": "2023-01-01 00:00:00+00:00",
+      "last": "2024-12-29 00:00:00+00:00",
+      "motifs": 0,
+      "all_window_positions": 356,
+      "sampled_positions": 356,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "MN1_DEV": {
+      "rows": 84,
+      "first": "2016-01-01 00:00:00+00:00",
+      "last": "2022-12-01 00:00:00+00:00",
+      "motifs": 0,
+      "all_window_positions": 241,
+      "sampled_positions": 241,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    },
+    "MN1_VAL": {
+      "rows": 24,
+      "first": "2023-01-01 00:00:00+00:00",
+      "last": "2024-12-01 00:00:00+00:00",
+      "motifs": 0,
+      "all_window_positions": 10,
+      "sampled_positions": 10,
+      "sampling_note": "deterministic stride only when a timeframe/length exceeds 250,000 windows"
+    }
+  },
+  "motif_count": 91167,
+  "limitations": [
+    "This is unsupervised motif recurrence plus descriptive forward event study, not an executable setup.",
+    "No Bid/Ask fill simulation, SL/TP, spread/slippage/commission, nested walk-forward, multiple-testing correction, DSR/PBO/WFE.",
+    "Derived timeframes are aggregated from available M1 only; incomplete bins are excluded where a fixed count is meaningful.",
+    "A positive forward mean is not evidence of tradable edge or profitability."
+  ],
+  "input_files": 108,
+  "pairing": {
+    "M1": {
+      "single_quote_rows": 3211060,
+      "bid_ask_pairing": "not_available"
+    }
+  },
+  "manifest_audit": {
+    "status": "NO_MANIFEST",
+    "note": "Local export: per-file SHA inventory will be generated; no PASS claim is inherited."
+  }
+}
