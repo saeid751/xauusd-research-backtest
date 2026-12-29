@@ -85,7 +85,7 @@ class PortfolioSimulatorTests(unittest.TestCase):
         self.assertAlmostEqual(trades[0]["R"], -1.0)
 
     def test_data_gap_exits_at_last_observed_close(self):
-        bars = make_bars(n=5)
+        bars = make_bars(n=2)
         bars.loc[1, "timestamp"] = bars.loc[0, "timestamp"] + pd.Timedelta(minutes=10)
         bars.loc[0, "low"] = 99.5
         bars.loc[0, "close"] = 99.5
