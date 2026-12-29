@@ -86,9 +86,9 @@ class PortfolioSimulatorTests(unittest.TestCase):
 
     def test_data_gap_exits_at_last_observed_close(self):
         bars = make_bars(n=5)
-        bars.loc[2, "timestamp"] = bars.loc[1, "timestamp"] + pd.Timedelta(minutes=10)
-        bars.loc[1, "low"] = 99.5
-        bars.loc[1, "close"] = 99.5
+        bars.loc[1, "timestamp"] = bars.loc[0, "timestamp"] + pd.Timedelta(minutes=10)
+        bars.loc[0, "low"] = 99.5
+        bars.loc[0, "close"] = 99.5
         events = pd.DataFrame([event()])
         cfg = mod.PortfolioConfig(buffer_atr=0, tp_r=5, max_hold_m1_bars=5)
         trades, _ = mod.simulate_portfolio(events, bars, cfg)
