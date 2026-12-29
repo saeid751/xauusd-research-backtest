@@ -102,10 +102,6 @@ class PortfolioSimulatorTests(unittest.TestCase):
             mod.simulate_portfolio(pd.DataFrame([event()]), bars)
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
 CONFLUENCE_SPEC = importlib.util.spec_from_file_location(
     "causal_confluence", ROOT / "scripts/path_b/causal_confluence.py"
 )
@@ -200,3 +196,49 @@ class CausalConfluenceTests(unittest.TestCase):
         out = confluence.build_causal_m30_m5_m1(events)
         self.assertEqual(len(out), 1)
         self.assertEqual(out.iloc[0].m30_event_id, "same::1")
+
+
+    def test_stale_m30_context_expires_after_one_m30_bar(self):
+        events = pd.DataFrame([
+            confluence_event("M30", "M30", "2024-01-02 08:00:00+00:00"),
+            confluence_event("M5", "M5", "2024-01-02 09:01:00+00:00"),
+            confluence_event("M1", "M1", "2024-01-02 09:06:00+00:00"),
+        ])
+        self.assertTrue(confluence.build_causal_m30_m5_m1(events).empty)
+
+    def test_stale_m5_confirmation_expires_after_one_m5_bar(self):
+        events = pd.DataFrame([
+            confluence_event("M30", "M30", "2024-01-02 08:00:00+00:00"),
+            confluence_event("M5", "M5", "2024-01-02 08:30:00+00:00"),
+            confluence_event("M1", "M1", "2024-01-02 08:41:00+00:00"),
+        ])
+        self.assertTrue(confluence.build_causal_m30_m5_m1(events).empty)
+
+    def test_non_breakout_events_are_excluded(self):
+        events = pd.DataFrame([
+            {**confluence_event("M30", "M30", "2024-01-02 08:00:00+00:00"), "breakout_found": False},
+            {**confluence_event("M5", "M5", "2024-01-02 08:30:00+00:00"), "breakout_found": True},
+            {**confluence_event("M1", "M1", "2024-01-02 08:35:00+00:00"), "breakout_found": True},
+        ])
+        self.assertTrue(confluence.build_causal_m30_m5_m1(events).empty)
+
+    def test_output_preserves_pattern_families_and_m1_risk_inputs(self):
+        events = pd.DataFrame([
+            {**confluence_event("M30", "M30", "2024-01-02 08:00:00+00:00"), "pattern": "DOUBLE_TOP"},
+            {**confluence_event("M5", "M5", "2024-01-02 08:30:00+00:00"), "pattern": "HEAD_AND_SHOULDERS"},
+            {**confluence_event("M1", "M1", "2024-01-02 08:35:00+00:00"), "pattern": "DOUBLE_TOP",
+             "pivot_prices": "100;101;100.5", "atr": 0.8, "quality_heuristic": 0.7},
+        ])
+        out = confluence.build_causal_m30_m5_m1(events)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out.iloc[0].m30_pattern, "DOUBLE_TOP")
+        self.assertEqual(out.iloc[0].m5_pattern, "HEAD_AND_SHOULDERS")
+        self.assertEqual(out.iloc[0].m1_pattern, "DOUBLE_TOP")
+        self.assertEqual(out.iloc[0].timeframe, "M1")
+        self.assertEqual(out.iloc[0].pivot_prices, "100;101;100.5")
+        self.assertAlmostEqual(float(out.iloc[0].atr), 0.8)
+        self.assertEqual(out.iloc[0].breakout_time, out.iloc[0].m1_breakout_time)
+        self.assertTrue(out.iloc[0].candidate_id)
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
