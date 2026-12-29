@@ -1,5 +1,4 @@
-name: LiteFinance Plan B M30 M5 M1 causal discovery
-
+name: LiteFinance Plan B strict confluence account replay
 on:
   push:
     branches:
@@ -7,32 +6,44 @@ on:
     paths:
       - research_runs/litefinance_m30_m5_m1_completion/trigger.txt
   workflow_dispatch:
-
 permissions:
-  contents: write
-
+  contents: read
+  actions: read
 concurrency:
   group: litefinance-m30-m5-m1-completion
   cancel-in-progress: false
-
 jobs:
-  causal-discovery:
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
+  strict-confluence-account-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout runner branch
+        uses: actions/checkout@v4
         with:
           ref: research/litefinance-m1-m5-m30-completion-20261228
-          persist-credentials: true
+          path: runner
+      - name: Checkout current Plan B implementation
+        uses: actions/checkout@v4
+        with:
+          ref: research/plan-b-full-patterns-confluence-20261229
+          path: plan_b_code
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
       - name: Install deterministic dependencies
         run: python -m pip install numpy pandas
-      - name: Compile and run causal detector regression tests
+      - name: Compile and run Plan B regression tests
+        working-directory: plan_b_code
         run: |
-          python -m py_compile scripts/path_b/discover_litefinance_classic_swing_patterns.py scripts/path_b/simulate_litefinance_structural_sl_tp.py
-          python -m unittest tests.test_litefinance_causal_detector tests.test_litefinance_structural_sl_tp -v
+          python -m py_compile scripts/path_b/portfolio_simulator.py scripts/path_b/causal_confluence.py scripts/path_b/run_strict_confluence_portfolio.py tests/test_path_b_portfolio_simulator.py
+          python -m unittest tests/test_path_b_portfolio_simulator.py -v
+      - name: Download frozen classic-pattern event artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: litefinance-classic-swing-patterns-20261228
+          run-id: 52327781182
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: work/pattern-events
       - name: Download and verify immutable LiteFinance source
         run: |
           python - <<'PY'
@@ -63,55 +74,21 @@ jobs:
               if len(members) != 188:
                   raise SystemExit(f"EXPECTED_188_M1_FILES_GOT_{len(members)}")
               tf.extractall(root, members=members)
+          if not (root / "raw/M1/M1_2016_01.csv").is_file():
+              raise SystemExit("EXPECTED_M1_2016_01_MISSING")
           print(f"SOURCE_VERIFIED bytes={expected_size} sha256={actual} m1_files={len(members)}")
           PY
-      - name: Run DEV and VAL discovery on M1 M5 M30 (plus diagnostic context TFs)
+      - name: Replay strict confluence through one account
         run: |
-          python scripts/path_b/discover_litefinance_classic_swing_patterns.py \
-            --m1-root work/extracted/raw/M1 \
-            --out work/full_discovery
-      - name: Run structural SL TP simulation on M1 M5 M30
-        run: |
-          python scripts/path_b/simulate_litefinance_structural_sl_tp.py \
-            --m1-root work/extracted/raw/M1 \
-            --events work/full_discovery/classic_pattern_events.csv \
-            --out work/structural_sl_tp
-      - name: Build compact auditable report
-        run: |
-          mkdir -p reports/path_b_litefinance/m30_m5_m1_completion_v1
-          cp work/full_discovery/audit.json reports/path_b_litefinance/m30_m5_m1_completion_v1/
-          cp work/full_discovery/detection_coverage.csv reports/path_b_litefinance/m30_m5_m1_completion_v1/
-          cp work/full_discovery/pattern_performance_by_split.csv reports/path_b_litefinance/m30_m5_m1_completion_v1/
-          cp work/full_discovery/README.md reports/path_b_litefinance/m30_m5_m1_completion_v1/
-          cp work/structural_sl_tp/trade_simulation_audit.json reports/path_b_litefinance/m30_m5_m1_completion_v1/
-          cp work/structural_sl_tp/structural_sl_tp_summary.csv reports/path_b_litefinance/m30_m5_m1_completion_v1/
-          python - <<'PY'
-          import hashlib, pathlib
-          root=pathlib.Path("reports/path_b_litefinance/m30_m5_m1_completion_v1")
-          lines=[]
-          for p in sorted(root.iterdir()):
-              if p.is_file() and p.name!="SHA256SUMS":
-                  lines.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}")
-          (root/"SHA256SUMS").write_text("\n".join(lines)+"\n",encoding="utf-8")
-          print("\n".join(lines))
-          PY
-      - name: Commit compact reports to isolated research branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/path_b_litefinance/m30_m5_m1_completion_v1
-          if git diff --cached --quiet; then
-            echo "NO_REPORT_CHANGES"
-          else
-            git commit -m "research: record causal M30 M5 M1 discovery audit"
-            git fetch origin research/litefinance-m1-m5-m30-completion-20261228
-            git rebase origin/research/litefinance-m1-m5-m30-completion-20261228
-            git push origin HEAD:refs/heads/research/litefinance-m1-m5-m30-completion-20261228
-          fi
-      - name: Upload compact report only
+          python plan_b_code/scripts/path_b/run_strict_confluence_portfolio.py \
+            --events work/pattern-events/classic_pattern_events.csv \
+            --m1-dir work/extracted/raw/M1 \
+            --out work/strict-confluence-replay \
+            --archive-sha256 adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5
+      - name: Upload replay outputs and audit
         uses: actions/upload-artifact@v4
         with:
-          name: litefinance-m30-m5-m1-causal-summary
-          path: reports/path_b_litefinance/m30_m5_m1_completion_v1/
+          name: path-b-strict-confluence-portfolio-20261229
+          path: work/strict-confluence-replay/
           if-no-files-found: error
           retention-days: 90
