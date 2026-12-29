@@ -149,3 +149,12 @@ The strict M30→M5→M1 chain was replayed against the verified LiteFinance XAU
 Only seven unique DEV trades and one VAL trade survived the stop-distance, NY cutoff, and account-position filters. DEV summary: TP1 +5R (7 trades), TP2 +2R (7), TP3 +5R (7). VAL: one -1R trade for each TP scenario. The TP scenarios reuse the same entries; the results are not independent samples. This is far below the required 300 OOS trades and does not establish a validated edge. BID-only execution, no Ask/spread/slippage/commission/swap, and no nested walk-forward/multiple-testing correction remain limitations.
 
 The run passed 22/22 unit tests and uploaded the reproducible six-file artifact. Full metrics, duplicate audit, skip reasons, and limitations are recorded in [the strict confluence portfolio replay report](plan_b_strict_confluence_portfolio_20261229.md). Workflow run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52575867967. No main merge occurred.
+
+
+## Progress update — 2026-12-29: stop-timeframe eligibility diagnostic
+
+Reused the frozen pattern-event and 767-chain replay artifacts without re-downloading the LiteFinance raw archive. Validated 1,371 referenced event rows against timeframe/split/direction/pattern/breakout timestamp; all pivot indices preceded confirmation and all confirmations preceded breakout (zero ordering violations).
+
+The latest protective swing anchor increased the 0.5–2.0 local-timeframe-ATR eligible chain counts to DEV/VAL: M1 41/11, M5 56/12, M30 44/17. Median risk remained above 2 ATR for every split/timeframe. When M5/M30 stops are normalized to M1 ATR, zero of 767 chains fit the 0.5–2.0 M1-ATR band (latest-swing median M5: 7.54 DEV / 6.83 VAL; M30: 14.43 DEV / 12.88 VAL). This is an eligibility-only diagnostic using M1 event `entry_close` as a proxy; it did not load raw M1 OHLC or simulate exits/PnL. It does not validate any alternative stop.
+
+Details and aggregate data: [stop-timeframe diagnostic report](plan_b_stop_timeframe_diagnostics_20261229.md), [summary CSV](stop_timeframe_summary_20261229.csv), and reproducible script at `scripts/path_b/diagnose_stop_timeframes.py`. Candidate-level output is in the diagnostic bundle (SHA-256 `bc2da37df62aee9070159301c12e504881c0fbb8b78b2badac199db3e6dbd849`). No raw source data changed and no main merge occurred.
