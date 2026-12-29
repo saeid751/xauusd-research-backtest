@@ -37,10 +37,18 @@ def load_m1(root):
 def timeframes(m1):
  out={"M1":m1.copy()}; z=m1.set_index("timestamp")
  for tf,rule in RULES.items():
-  d=z.resample(rule,label="left",closed="left").agg(open=("open","first"),high=("high","max"),low=("low","min"),close=("close","last"),n=("close","count"))
-  if tf in ("M5","M15","M30","H1","H4"): d=d[d.n=={"M5":5,"M15":15,"M30":30,"H1":60,"H4":240}[tf]]
-  else: d=d[d.n>=600]
-  out[tf]=d.dropna(subset=["open","high","low","close"]).reset_index()[["timestamp","open","high","low","close"]]
+  z["ts_for_check"]=z.index
+  d=z.resample(rule,label="left",closed="left").agg(open=("open","first"),high=("high","max"),low=("low","min"),close=("close","last"),n=("close","count"),first_ts=("ts_for_check","first"),last_ts=("ts_for_check","last"))
+  if tf in ("M5","M15","M30","H1","H4"):
+   expected={"M5":5,"M15":15,"M30":30,"H1":60,"H4":240}[tf]
+   # Count alone is insufficient: require every minute in the UTC bucket,
+   # including exact bucket boundaries, to prevent bars spanning data gaps.
+   complete=(d.n==expected)&(d.first_ts==d.index)&(d.last_ts==d.index+pd.Timedelta(minutes=expected-1))
+   d=d.loc[complete]
+  else:
+   # D1 remains session-coverage filtered; no missing minute is synthesized.
+   d=d[d.n>=600]
+  out[tf]=d.drop(columns=["n","first_ts","last_ts"]).dropna(subset=["open","high","low","close"]).reset_index()[["timestamp","open","high","low","close"]]
  return out
 
 def atr(d):
@@ -74,7 +82,8 @@ def detect(d,piv,tf,split,radius,prom):
   confirm=max(q[3] for q in p)
   if confirm>=n or not np.isfinite(a[confirm]) or a[confirm]<=0: return
   # Only a close after the confirmation bar can trigger breakout.
-  brk=next((j for j in range(confirm,min(n,confirm+81)) if (c[j]<neck if side=="SHORT" else c[j]>neck) if side!="NEUTRAL"),None) if side!="NEUTRAL" else None
+  # Confirmation bar is not eligible as a breakout trigger; require a later close.
+  brk=next((j for j in range(confirm+1,min(n,confirm+81)) if (c[j]<neck if side=="SHORT" else c[j]>neck) if side!="NEUTRAL"),None) if side!="NEUTRAL" else None
   i=brk if brk is not None else confirm; s=1 if side=="LONG" else -1 if side=="SHORT" else 0
   row={"pattern":name,"direction":side,"timeframe":tf,"split":split,"pivot_indices":";".join(str(q[0]) for q in p),
    "pivot_prices":";".join(f"{q[2]:.5f}" for q in p),"confirmation_time":str(ts.iloc[confirm]),
@@ -150,6 +159,8 @@ def main():
   "Pattern definitions are explicit heuristic geometry, not universal definitions.",
   "Pivots are usable only at their right-bar confirmation time; no signal is backdated to pivot time.",
   "DEV/VAL summaries are descriptive and uncorrected for multiple testing; no profitability claim.",
+  "Intraday resampled bars require exact contiguous minute coverage and exact UTC bucket boundaries.",
+  "A breakout must close strictly after the pivot confirmation bar.",
   "Flags, pennants, channels and full rounded-bottom/top models are reserved for a follow-on detector."]}
  (out/"audit.json").write_text(json.dumps(audit,indent=2,default=str),encoding="utf-8")
  (out/"README.md").write_text("LiteFinance classic swing-pattern research. DEV/VAL only; 2025+ lockbox excluded. See audit.json, detection_coverage.csv, classic_pattern_events.csv and pattern_performance_by_split.csv. Exploratory only; not a validated trading strategy.\n",encoding="utf-8")
