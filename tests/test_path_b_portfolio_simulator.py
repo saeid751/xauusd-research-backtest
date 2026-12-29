@@ -192,10 +192,10 @@ class CausalConfluenceTests(unittest.TestCase):
 
     def test_repeated_candidate_signatures_receive_unique_occurrence_ids(self):
         events = pd.DataFrame([
-            {"candidate_id": "same", **confluence_event("", "M30", "2024-01-02 08:00:00+00:00")},
-            {"candidate_id": "same", **confluence_event("", "M30", "2024-01-02 08:30:00+00:00")},
-            {"candidate_id": "same", **confluence_event("", "M5", "2024-01-02 09:00:00+00:00")},
-            {"candidate_id": "same", **confluence_event("", "M1", "2024-01-02 09:05:00+00:00")},
+            {"candidate_id": "same", "timeframe": "M30", "breakout_time": pd.Timestamp("2024-01-02 08:00:00+00:00"), "direction": "LONG", "split": "DEV"},
+            {"candidate_id": "same", "timeframe": "M30", "breakout_time": pd.Timestamp("2024-01-02 08:30:00+00:00"), "direction": "LONG", "split": "DEV"},
+            {"candidate_id": "same", "timeframe": "M5", "breakout_time": pd.Timestamp("2024-01-02 09:00:00+00:00"), "direction": "LONG", "split": "DEV"},
+            {"candidate_id": "same", "timeframe": "M1", "breakout_time": pd.Timestamp("2024-01-02 09:05:00+00:00"), "direction": "LONG", "split": "DEV"},
         ])
         out = confluence.build_causal_m30_m5_m1(events)
         self.assertEqual(len(out), 1)
