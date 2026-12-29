@@ -5,9 +5,10 @@ on:
       - research/plan-b-v2-regime-setup-trigger-20261229
     paths:
       - research_runs/plan_b_v2_20261229/trigger.txt
-      - scripts/path_b/plan_b_v2_discovery.py
-      - tests/test_plan_b_v2_discovery.py
   workflow_dispatch:
+concurrency:
+  group: plan-b-v2-discovery
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:

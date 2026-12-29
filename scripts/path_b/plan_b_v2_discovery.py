@@ -138,9 +138,10 @@ def make_events(m5,m30):
                 if r.close>ph: candidates.append(("COMPRESSION_EXPANSION","LONG",float(r.low),lb))
                 if r.close<pl: candidates.append(("COMPRESSION_EXPANSION","SHORT",float(r.high),lb))
             # Pullback to the M5 EMA in the direction of the M5 trend.
-            if r.ema20>r.ema50 and r.low<=r.ema20 and r.close>r.ema20:
+            # This family has no breakout-range lookback; emit once under LB20.
+            if lb==20 and r.ema20>r.ema50 and r.low<=r.ema20 and r.close>r.ema20:
                 candidates.append(("TREND_PULLBACK","LONG",float(r.low),lb))
-            if r.ema20<r.ema50 and r.high>=r.ema20 and r.close<r.ema20:
+            if lb==20 and r.ema20<r.ema50 and r.high>=r.ema20 and r.close<r.ema20:
                 candidates.append(("TREND_PULLBACK","SHORT",float(r.high),lb))
             for family,side,anchor,lookback in candidates:
                 direction=1 if side=="LONG" else -1
