@@ -67,7 +67,7 @@ class PortfolioSimulatorTests(unittest.TestCase):
         self.assertEqual(trades[0]["exit_time"], "2024-01-02 21:00:00+00:00")
 
     def test_stop_gap_fills_at_open_not_stop_price(self):
-        bars = make_bars(n=4, low=98.0, high=100.2, opens=[100, 98, 100, 100])
+        bars = make_bars(n=4, low=99.8, high=100.2, opens=[100, 98, 100, 100])\n        bars.loc[1, "low"] = 98.0
         events = pd.DataFrame([event()])
         cfg = mod.PortfolioConfig(buffer_atr=0, tp_r=5, max_hold_m1_bars=4)
         trades, _ = mod.simulate_portfolio(events, bars, cfg)
@@ -86,7 +86,7 @@ class PortfolioSimulatorTests(unittest.TestCase):
     def test_data_gap_exits_at_last_observed_close(self):
         bars = make_bars(n=5)
         bars.loc[2, "timestamp"] = bars.loc[1, "timestamp"] + pd.Timedelta(minutes=10)
-        bars.loc[1, "close"] = 99.5
+        bars.loc[1, "low"] = 99.5\n        bars.loc[1, "close"] = 99.5
         events = pd.DataFrame([event()])
         cfg = mod.PortfolioConfig(buffer_atr=0, tp_r=5, max_hold_m1_bars=5)
         trades, _ = mod.simulate_portfolio(events, bars, cfg)
