@@ -104,3 +104,71 @@ class PortfolioSimulatorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+CONFLUENCE_SPEC = importlib.util.spec_from_file_location(
+    "causal_confluence", ROOT / "scripts/path_b/causal_confluence.py"
+)
+confluence = importlib.util.module_from_spec(CONFLUENCE_SPEC)
+sys.modules[CONFLUENCE_SPEC.name] = confluence
+CONFLUENCE_SPEC.loader.exec_module(confluence)
+
+
+def confluence_event(event_id, timeframe, at, direction="LONG", split="DEV"):
+    return {"event_id": event_id, "timeframe": timeframe,
+            "breakout_time": pd.Timestamp(at), "direction": direction,
+            "split": split}
+
+
+class CausalConfluenceTests(unittest.TestCase):
+    def test_valid_m30_m5_m1_chain_uses_only_previously_known_context(self):
+        events = pd.DataFrame([
+            confluence_event("M30", "M30", "2024-01-02 08:00:00+00:00"),
+            confluence_event("M5", "M5", "2024-01-02 08:30:00+00:00"),
+            confluence_event("M1", "M1", "2024-01-02 08:35:00+00:00"),
+        ])
+        out = confluence.build_causal_m30_m5_m1(events)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out.iloc[0].m30_event_id, "M30")
+        self.assertEqual(out.iloc[0].m5_event_id, "M5")
+        self.assertEqual(out.iloc[0].m1_event_id, "M1")
+        self.assertLessEqual(out.iloc[0].m30_known_at, out.iloc[0].m5_breakout_time)
+        self.assertLessEqual(out.iloc[0].m5_known_at, out.iloc[0].m1_breakout_time)
+        self.assertEqual(out.iloc[0].entry_time, pd.Timestamp("2024-01-02 08:36:00+00:00"))
+
+    def test_latest_previously_known_m30_context_is_selected(self):
+        events = pd.DataFrame([
+            confluence_event("M30_OLD", "M30", "2024-01-02 08:00:00+00:00"),
+            confluence_event("M30_NEW", "M30", "2024-01-02 08:30:00+00:00"),
+            confluence_event("M5", "M5", "2024-01-02 09:00:00+00:00"),
+            confluence_event("M1", "M1", "2024-01-02 09:05:00+00:00"),
+        ])
+        out = confluence.build_causal_m30_m5_m1(events)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out.iloc[0].m30_event_id, "M30_NEW")
+
+    def test_rejects_m30_context_that_closes_after_m5_starts(self):
+        events = pd.DataFrame([
+            confluence_event("M30_LATE", "M30", "2024-01-02 09:01:00+00:00"),
+            confluence_event("M5", "M5", "2024-01-02 09:30:00+00:00"),
+            confluence_event("M1", "M1", "2024-01-02 09:35:00+00:00"),
+        ])
+        self.assertTrue(confluence.build_causal_m30_m5_m1(events).empty)
+
+    def test_rejects_m5_confirmation_that_closes_after_m1_starts(self):
+        events = pd.DataFrame([
+            confluence_event("M30", "M30", "2024-01-02 08:00:00+00:00"),
+            confluence_event("M5_LATE", "M5", "2024-01-02 09:31:00+00:00"),
+            confluence_event("M1", "M1", "2024-01-02 09:35:00+00:00"),
+        ])
+        self.assertTrue(confluence.build_causal_m30_m5_m1(events).empty)
+
+    def test_direction_and_split_must_match(self):
+        events = pd.DataFrame([
+            confluence_event("M30", "M30", "2024-01-02 08:00:00+00:00", split="DEV"),
+            confluence_event("M5", "M5", "2024-01-02 08:30:00+00:00", split="DEV"),
+            confluence_event("M1_WRONG", "M1", "2024-01-02 08:35:00+00:00", direction="SHORT", split="DEV"),
+        ])
+        self.assertTrue(confluence.build_causal_m30_m5_m1(events).empty)
+
+
