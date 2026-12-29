@@ -172,3 +172,31 @@ class CausalConfluenceTests(unittest.TestCase):
         self.assertTrue(confluence.build_causal_m30_m5_m1(events).empty)
 
 
+
+    def test_no_new_entry_at_or_after_1600_ny(self):
+        bars = make_bars(start="2024-01-02 21:00:00+00:00", n=4)
+        events = pd.DataFrame([event("2024-01-02 20:59:00+00:00")])
+        trades, skips = mod.simulate_portfolio(
+            events, bars, mod.PortfolioConfig(buffer_atr=0, tp_r=2)
+        )
+        self.assertEqual(trades, [])
+        self.assertIn("ENTRY_AT_OR_AFTER_NY_CUTOFF", [x["reason"] for x in skips])
+
+    def test_split_must_match_for_confluence(self):
+        events = pd.DataFrame([
+            confluence_event("M30", "M30", "2024-01-02 08:00:00+00:00", split="DEV"),
+            confluence_event("M5", "M5", "2024-01-02 08:30:00+00:00", split="DEV"),
+            confluence_event("M1", "M1", "2024-01-02 08:35:00+00:00", split="VAL"),
+        ])
+        self.assertTrue(confluence.build_causal_m30_m5_m1(events).empty)
+
+    def test_repeated_candidate_signatures_receive_unique_occurrence_ids(self):
+        events = pd.DataFrame([
+            {"candidate_id": "same", **confluence_event("", "M30", "2024-01-02 08:00:00+00:00")},
+            {"candidate_id": "same", **confluence_event("", "M30", "2024-01-02 08:30:00+00:00")},
+            {"candidate_id": "same", **confluence_event("", "M5", "2024-01-02 09:00:00+00:00")},
+            {"candidate_id": "same", **confluence_event("", "M1", "2024-01-02 09:05:00+00:00")},
+        ])
+        out = confluence.build_causal_m30_m5_m1(events)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out.iloc[0].m30_event_id, "same::1")
