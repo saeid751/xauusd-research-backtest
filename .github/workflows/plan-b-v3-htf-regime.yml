@@ -1,0 +1,75 @@
+name: Plan B v3 — causal M30 H1 H4 regime discovery (DEV only)
+on:
+  push:
+    branches:
+      - research/plan-b-v3-htf-regime-discovery-20261229
+    paths:
+      - research_runs/plan_b_v3_htf_20261229/trigger.txt
+  workflow_dispatch:
+concurrency:
+  group: plan-b-v3-htf-regime
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/plan-b-v3-htf-regime-discovery-20261229
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install numpy pandas
+      - name: Compile and unit-test
+        run: |
+          python -m py_compile scripts/path_b/plan_b_v2_discovery.py scripts/path_b/plan_b_v2_directional.py scripts/path_b/plan_b_v2_statistical_audit.py scripts/path_b/plan_b_v3_htf_regime.py tests/test_plan_b_v3_htf_regime.py
+          python -m unittest discover -s tests -p 'test_plan_b_v3_htf_regime.py' -v
+      - name: Download and verify DEV-only source archive
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, tarfile, urllib.request
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          expected_size=79310569
+          expected_sha="adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5"
+          archive=pathlib.Path("work/LITEFINANCE_XAUUSD_L_MT5_EXPORTS.tar.gz")
+          archive.parent.mkdir(parents=True,exist_ok=True)
+          urllib.request.urlretrieve(url,archive)
+          h=hashlib.sha256()
+          with archive.open("rb") as f:
+              for block in iter(lambda:f.read(1<<20),b""): h.update(block)
+          actual=h.hexdigest()
+          if archive.stat().st_size!=expected_size or actual!=expected_sha:
+              raise SystemExit(f"SOURCE_ARCHIVE_SHA_OR_SIZE_MISMATCH bytes={archive.stat().st_size} sha256={actual}")
+          root=pathlib.Path("work/raw_m1"); root.mkdir(parents=True,exist_ok=True)
+          with tarfile.open(archive,"r:gz") as tf:
+              members=[]
+              for m in tf.getmembers():
+                  target=(root/m.name).resolve()
+                  if root.resolve() not in target.parents and target!=root.resolve():
+                      raise SystemExit(f"UNSAFE_ARCHIVE_PATH:{m.name}")
+                  if m.name.startswith("raw/M1/") and m.name.endswith(".csv"):
+                      year=int(m.name.split("_")[1]) if len(m.name.split("_"))>1 else 0
+                      if 2016<=year<=2022: members.append(m)
+              tf.extractall(root,members=members)
+          src=root/"raw/M1"
+          expected=[f"M1_{y}_{m:02d}.csv" for y in range(2016,2023) for m in range(1,13)]
+          missing=[x for x in expected if not (src/x).is_file()]
+          if missing: raise SystemExit(f"MISSING_DEV_MONTHS:{missing[:10]}")
+          print(f"VERIFIED bytes={archive.stat().st_size} sha256={actual} dev_months=84; VAL and lockbox not extracted")
+          PY
+      - name: Run DEV-only higher-timeframe regime discovery
+        run: |
+          python scripts/path_b/plan_b_v3_htf_regime.py \
+            --m1-root work/raw_m1/raw/M1 \
+            --out reports/path_b_litefinance/plan_b_v3_htf_regime_20261229
+      - name: Upload reproducible evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-b-v3-htf-regime-dev-only-20261229
+          path: reports/path_b_litefinance/plan_b_v3_htf_regime_20261229/
+          if-no-files-found: error
+          retention-days: 90

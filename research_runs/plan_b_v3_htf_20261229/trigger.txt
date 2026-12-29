@@ -1,0 +1,1 @@
+Run DEV-only M30/H1/H4 causal context discovery. No VAL or lockbox data may be extracted or used. Strict acceptance gates remain fixed.
