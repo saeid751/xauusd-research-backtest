@@ -17,14 +17,14 @@ def build_causal_m30_m5_m1(events: pd.DataFrame) -> pd.DataFrame:
     if missing:
         raise ValueError(f"Missing event columns: {sorted(missing)}")
 
-    e = events.copy()
+    e = events.copy().reset_index(drop=True)
     e["breakout_time"] = pd.to_datetime(e["breakout_time"], utc=True, errors="coerce")
     e = e.dropna(subset=["breakout_time"]).copy()
     e = e[e["timeframe"].isin(TF_SECONDS)].copy()
     e = e[e["direction"].isin(["LONG", "SHORT"])].copy()
     if "event_id" not in e:
         if "candidate_id" in e:
-            e["event_id"] = e["candidate_id"].astype(str)
+            e["event_id"] = e["candidate_id"].astype(str) + "::" + e.index.astype(str)
         else:
             e["event_id"] = e.index.astype(str)
     else:
