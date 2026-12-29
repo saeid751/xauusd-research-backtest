@@ -175,6 +175,10 @@ def main():
         "policies": list(policies),
         "tp_grid_R": list(tp_grid),
         "stop_distance_gate": "0.5-2.0 M1 ATR inclusive; no widening",
+        "latest_protective_swing_scope": (
+            "Last local directional pivot among the event's confirmed pattern pivots; "
+            "not a fresh scan of every M1 swing formed after pattern confirmation."
+        ),
         "account_limits": {
             "one_global_position": True,
             "max_trades_per_ny_day": 2,
@@ -196,7 +200,8 @@ def main():
     (args.out / "audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
     (args.out / "README.md").write_text(
         "# Plan B stop-anchor sensitivity\n\n"
-        "Compares the existing pattern-extreme stop with the last confirmed protective swing. "
+        "Compares the existing pattern-extreme stop with the last directional local swing "
+        "inside the event's confirmed pattern-pivot list (not a full post-pattern M1 swing scan). "
         "Both retain the same 0.5-2.0 M1 ATR risk gate, 0.25 ATR buffer, account-wide "
         "position lock, two-trade NY-day cap, -2R daily stop and 16:00 NY exit. "
         "Single-BID proxy only; no profitability claim. Do not select from VAL.\n",
