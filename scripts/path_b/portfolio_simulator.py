@@ -101,10 +101,10 @@ def simulate_portfolio(events: pd.DataFrame, m1: pd.DataFrame,
 
         entry_time = ts.iloc[entry_i]
         ny_day = entry_time.tz_convert(NY).date()
-        if day_trade_count.get(ny_day, 0) >= config.max_trades_per_ny_day:
-            skips.append({"event": label, "reason": "NY_DAILY_TRADE_CAP"}); continue
         if day_realized_r.get(ny_day, 0.0) <= config.daily_stop_r:
             skips.append({"event": label, "reason": "NY_DAILY_LOSS_LIMIT"}); continue
+        if day_trade_count.get(ny_day, 0) >= config.max_trades_per_ny_day:
+            skips.append({"event": label, "reason": "NY_DAILY_TRADE_CAP"}); continue
 
         try:
             pivots = np.asarray([float(x) for x in str(ev.pivot_prices).split(";")], dtype=float)
