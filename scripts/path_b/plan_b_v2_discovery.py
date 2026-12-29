@@ -77,9 +77,11 @@ def build_regime(m30):
     x["ema50"]=x.close.ewm(span=50,adjust=False,min_periods=50).mean()
     x["atr30"]=atr_series(x,14)
     x["spread_atr"]=(x.ema20-x.ema50).abs()/x.atr30.replace(0,np.nan)
-    x["trend_dir"]=np.where((x.ema20>x.ema50)&(x.ema20>x.ema20.shift(3)),1,
-                     np.where((x.ema20<x.ema50)&(x.ema20<x.ema20.shift(3)),-1,0))
-    x["regime"]=np.where(x.spread_atr>=0.25,"TREND","RANGE")
+    ready=x[["ema20","ema50","atr30","spread_atr"]].notna().all(axis=1)&(x.atr30>0)
+    trend=np.where((x.ema20>x.ema50)&(x.ema20>x.ema20.shift(3)),1,
+           np.where((x.ema20<x.ema50)&(x.ema20<x.ema20.shift(3)),-1,0))
+    x["trend_dir"]=pd.Series(trend,index=x.index).where(ready,np.nan)
+    x["regime"]=pd.Series(np.where(x.spread_atr>=0.25,"TREND","RANGE"),index=x.index).where(ready,None)
     # Regime is only knowable at M30 close.
     x["known_at"]=x.timestamp+pd.Timedelta(minutes=30)
     return x[["known_at","trend_dir","regime"]]
