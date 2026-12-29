@@ -5,6 +5,7 @@ on:
       - research/plan-b-full-patterns-confluence-20261229
     paths:
       - 'scripts/path_b/prepare_path_b_inputs.py'
+      - 'scripts/path_b/run_path_b.py'
       - '.github/workflows/path-b-shape-first.yml'
   workflow_dispatch:
 permissions:
@@ -75,7 +76,8 @@ jobs:
       - name: Assemble report and SHA-256 manifest
         run: |
           mkdir -p reports/path_b_litefinance/plan_b_shape_first_v1
-          cp work/shape_first/summary.json work/shape_first/input_manifest.json work/shape_first/motifs.csv reports/path_b_litefinance/plan_b_shape_first_v1/
+          cp work/shape_first/summary.json work/shape_first/input_manifest.json reports/path_b_litefinance/plan_b_shape_first_v1/
+          if [ -f work/shape_first/motifs.csv ]; then cp work/shape_first/motifs.csv reports/path_b_litefinance/plan_b_shape_first_v1/; else printf 'timeframe,split,segment,length,signature,occurrences,first_timestamp,last_timestamp,correlation_min,forward_event_study\n' > reports/path_b_litefinance/plan_b_shape_first_v1/motifs.csv; fi
           cp work/prepared/source_manifest.json reports/path_b_litefinance/plan_b_shape_first_v1/
           cat > reports/path_b_litefinance/plan_b_shape_first_v1/README.md <<'EOF'
           # Plan B — Shape-first recurring motif discovery
