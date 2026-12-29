@@ -58,6 +58,24 @@ class PortfolioSimulatorTests(unittest.TestCase):
         self.assertAlmostEqual(sum(t["R"] for t in trades), -2.0)
         self.assertIn("NY_DAILY_LOSS_LIMIT", [x["reason"] for x in skips])
 
+    def test_structural_stop_below_half_atr_is_skipped(self):
+        bars = make_bars(n=4)
+        ev = event()
+        ev["pivot_prices"] = "99.8;99.8"
+        cfg = mod.PortfolioConfig(buffer_atr=0, min_stop_atr=0.5, max_stop_atr=2.0)
+        trades, skips = mod.simulate_portfolio(pd.DataFrame([ev]), bars, cfg)
+        self.assertEqual(trades, [])
+        self.assertEqual(skips[0]["reason"], "STOP_DISTANCE_BELOW_MIN_ATR")
+
+    def test_structural_stop_above_two_atr_is_skipped(self):
+        bars = make_bars(n=4)
+        ev = event()
+        ev["pivot_prices"] = "97.0;97.0"
+        cfg = mod.PortfolioConfig(buffer_atr=0, min_stop_atr=0.5, max_stop_atr=2.0)
+        trades, skips = mod.simulate_portfolio(pd.DataFrame([ev]), bars, cfg)
+        self.assertEqual(trades, [])
+        self.assertEqual(skips[0]["reason"], "STOP_DISTANCE_ABOVE_MAX_ATR")
+
     def test_1600_new_york_exit(self):
         bars = make_bars(start="2024-01-02 20:59:00+00:00", n=4)
         events = pd.DataFrame([event("2024-01-02 20:58:00+00:00")])
