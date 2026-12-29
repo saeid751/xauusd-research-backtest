@@ -6,3 +6,4 @@ Run after correcting SL TP shell continuations: 8cbd4ca24974def45449dc8afb1fe349
 Run with M1 data-gap exit control and its regression test: 61350ce3fe995b94c24bcd81f9076c3cda6f74d8.
 Run final structural SL TP regression suite including market-gap entry rejection: f03f860f5f20236f54c9baafab21e74c3dc08c9d.
 Run the strict 767-signal M30-M5-M1 confluence replay using the current isolated Plan B branch; verify the LiteFinance source SHA; no main merge or lockbox use.
+Retry strict confluence replay after adding a verified identical cross-month duplicate audit/deduplication policy; conflicting OHLC duplicates must fail closed.
