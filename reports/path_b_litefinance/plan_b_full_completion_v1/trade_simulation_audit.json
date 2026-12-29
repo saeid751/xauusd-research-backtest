@@ -1,0 +1,30 @@
+{
+  "status": "COMPLETED_IDEALIZED_SINGLE_BID_SIMULATION",
+  "source_rows_M1": 3211071,
+  "breakout_events_after_dedup": 727841,
+  "trade_rows": 1152233,
+  "parameter_grid": {
+    "buffer_ATR": [
+      0.25
+    ],
+    "TP_R": [
+      1,
+      1.5,
+      2,
+      3
+    ],
+    "modes": [
+      "FIXED",
+      "BREAKEVEN_1R",
+      "TRAIL_5_M1_STRUCTURE"
+    ]
+  },
+  "risk_policy": "0.5% risk per trade represented in R units; max 2 trades per NY day; daily stop -2R; one open position per pattern/timeframe/parameter portfolio.",
+  "execution_limitations": [
+    "BID-only single-price proxy; no ASK, spread, slippage or commission.",
+    "No real broker fills can be claimed. Long entry at BID open is optimistic.",
+    "No lockbox 2025+; DEV/VAL exploratory, not nested walk-forward.",
+    "Trade bootstrap is not a day/block bootstrap and does not correct multiple testing.",
+    "No M30-to-M5-to-M1 confluence yet; each timeframe is independent."
+  ]
+}

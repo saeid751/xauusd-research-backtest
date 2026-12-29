@@ -1,0 +1,1 @@
+LiteFinance classic swing-pattern research. DEV/VAL only; 2025+ lockbox excluded. See audit.json, detection_coverage.csv, classic_pattern_events.csv and pattern_performance_by_split.csv. Exploratory only; not a validated trading strategy.
