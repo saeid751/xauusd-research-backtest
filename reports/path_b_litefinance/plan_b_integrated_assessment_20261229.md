@@ -87,35 +87,46 @@ The classic-pattern detector's causal controls are present in code: pivots are u
 5. All completed trade simulations use a single-BID proxy, not verified paired BID/ASK execution. Even if the broker is configured with zero spread, this does not establish slippage, commissions, fill timing or execution parity.
 6. No profitability claim is justified. No strategy is ready for an EA or live trading.
 
-## Progress update — 2026-12-29: account engine and causal confluence helpers
+## Progress update — 2026-12-29: account engine, tested confluence and event-artifact replay
 
-Two reusable research components have now been added on this isolated branch:
+### Account-level simulator and regression suite
+
+Two reusable components are maintained on this isolated branch:
 
 - `scripts/path_b/portfolio_simulator.py`: a single account-wide event simulator. All supplied pattern/timeframe signals compete for one position lock and share the same NY-day trade cap and realized -2R stop. It includes a 16:00 New York entry cutoff/forced exit, gap-aware stop fills, data-gap exits, and stop-first resolution when stop and target are both touched in one M1 bar.
-- `scripts/path_b/causal_confluence.py`: a timestamp-based M30 → M5 → M1 matcher. Each event becomes knowable only at the close of its own timeframe candle; M30 context must be known by the M5 candle open, and M5 confirmation by the M1 trigger candle open. Matching is isolated by direction and DEV/VAL split. Repeated candidate signatures receive occurrence-unique event identifiers.
+- `scripts/path_b/causal_confluence.py`: a timestamp-causal M30 → M5 → M1 matcher. Each event becomes knowable only at the close of its own timeframe candle. The matcher now requires M30 context to be no older than 30 minutes at the M5 breakout-candle open, and M5 confirmation to be no older than 5 minutes at the M1 breakout-candle open. It preserves all three pattern families and the M1 pivot/ATR inputs needed by the account simulator, filters events without a confirmed breakout, and isolates direction and DEV/VAL split.
 
-Synthetic regression coverage is now **16/16 passing** in GitHub Actions:
-- account-wide overlap lock;
-- maximum two trades per NY day;
-- daily -2R stop;
-- no new entry at/after 16:00 NY and forced 16:00 exit;
-- stop gap fill at the opening price;
-- M1 data-gap exit;
-- same-bar SL-first;
-- duplicate timestamp rejection;
-- causal M30/M5/M1 ordering, latest prior context, direction/split isolation, and unique occurrence IDs.
+The earlier **16 tests** were deliberately narrow synthetic unit tests, not 16 historical samples, strategies, or full-system tests: 9 account-simulator cases plus 7 confluence cases. I expanded the suite with four more regression cases for stale M30 context, stale M5 confirmation, false breakout filtering, and preservation of the pattern/risk inputs. The current suite is **20/20 passing**.
 
-Validation evidence: workflow run [52560431643](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52560431643), conclusion SUCCESS, Python 3.11, 16 unit tests passed. The run compiled the new simulator and executed the synthetic tests. Earlier failed test attempts exposed and corrected a pandas datetime-resolution issue in gap detection; those failures were not hidden.
+Validation evidence: workflow run [52563141426](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52563141426), conclusion SUCCESS, Python 3.11, 20 unit tests passed in 0.170 seconds. The run compiled the simulator and test file and imported/executed the confluence matcher through the tests. The CI trigger now also watches `causal_confluence.py`.
 
-### Event-artifact availability audit
+### Large event artifact downloaded and integrity checked
 
-I inspected the small prior M30/M5/M1 artifact rather than assuming the README inventory was complete:
-- Artifact `litefinance-m30-m5-m1-causal-summary`, ID `18073959620`, size **60,920 bytes**; downloaded ZIP SHA-256 `9f8a2d9a4b48dce80d73b132930468c859836abe08c0a01c379a1c754ab8c632`.
-- Its internal `SHA256SUMS` passed for all six listed payload files. The ZIP contains README, audit, detection coverage, pattern performance, structural SL/TP summary, trade audit and SHA manifest.
-- The README refers to `classic_pattern_events.csv`, but that file is **absent** from the ZIP. Thus this artifact cannot supply the timestamped event rows required by the new confluence matcher.
-- The classic-swing workflow has a separate artifact `litefinance-classic-swing-patterns-20261228`, ID `18063278630`, size **201,351,975 bytes**. Its contents have not been inspected. Downloading it is a substantial transfer and was not done without approval.
+With the user's explicit approval, I downloaded artifact `litefinance-classic-swing-patterns-20261228`, ID `18063278630`:
+- ZIP size: 201,351,975 bytes (about 192 MiB).
+- ZIP SHA-256: `4d67506715446780445cc2b4ccd66eefb5320dbf99096485886be835b63fc603`.
+- ZIP CRC check: passed (`testzip() = None`).
+- `classic_pattern_events.csv`: 719,756,763 uncompressed bytes; SHA-256 `9a2bcb373257978db101424d48a350081f370f669d30925262e658aa163961b5`.
+- The archive contains 1,529,491 event rows across 10 pattern families and 108 months; DEV 2016–2022 and VAL 2023–2024. The audit explicitly excludes 2025+ lockbox.
+- 907,161 confirmed directional breakout events exist across M1/M5/M30 (DEV 703,277; VAL 203,884). The artifact has event rows, not the underlying M1 OHLC time series.
 
-**Important boundary:** these are independently tested components, not yet an integrated historical backtest. The existing LiteFinance event-level inputs are not present as compact committed files on this branch; current tracked outputs include summaries and trade tables, not the complete timestamped event stream needed to rebuild the causal confluence. Replaying the historical study requires the immutable source archive or the prior large workflow artifacts. No large archive or artifact was downloaded in this continuation, and no fabricated event data was used. Therefore there are still no new historical PnL results and no profitability claim.
+### First timestamp-causal confluence replay
+
+I replayed the full event stream using the strict one-bar freshness rule:
+- M30 event must have closed no more than 30 minutes before the M5 breakout candle starts.
+- M5 event must have closed no more than 5 minutes before the M1 breakout candle starts.
+- Matching requires the same direction and same DEV/VAL split; event time is the breakout candle's OPEN timestamp, and the signal becomes actionable only at its close.
+- Both no-look-ahead inequalities and both freshness limits were asserted for every emitted chain.
+
+Result: **767 causal M30→M5→M1 signal chains**: 596 DEV and 171 VAL; 416 LONG and 351 SHORT. They reference 296 distinct M30 events, 308 distinct M5 events and 767 M1 triggers. The signal-entry timestamps span 2016-01-11 through 2024-12-23 UTC. No 2025+ data was used.
+
+These 767 rows are **signal chains, not 767 independent trades and not a PnL result**. They can overlap and must compete in the account-wide position simulator. The DEV/VAL split counts are reported for coverage only; VAL counts have not been used to optimize a rule or claim an edge. The freshness contract must be frozen from DEV before any one-time VAL outcome evaluation.
+
+### Remaining data dependency
+
+The event artifact does not contain M1 OHLC bars, so the historical account-level simulator cannot yet calculate actual stop/target paths, account equity or drawdown. The official LiteFinance source release is present on GitHub and its metadata confirms 79,310,569 bytes with expected SHA-256 `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`; I have **not** downloaded it in this continuation. It is a separate 79 MB download from the artifact the user just authorized.
+
+No ASK series, spread, slippage or commission is present in the event artifact. Any replay from the source release must therefore remain explicitly a single-BID/zero-spread proxy unless paired quotes and execution costs are independently available. No profitable setup is established.
 
 ## Remaining research sequence
 
