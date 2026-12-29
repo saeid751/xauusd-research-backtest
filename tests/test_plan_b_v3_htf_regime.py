@@ -32,7 +32,9 @@ class HTFTests(unittest.TestCase):
           "h4_trend_dir":[1,1,-1,1]})
         got=mod.context_subset(x,"H1_H4_ALIGN")
         self.assertEqual(len(got),2)
-        self.assertEqual(got.index.tolist(),[0,3])
+        self.assertEqual(got.index.tolist(),[0,1])
+        m30_h1=mod.context_subset(x,"M30_H1_ALIGN")
+        self.assertEqual(m30_h1.index.tolist(),[0])
 
     def test_unknown_context_rejected(self):
         with self.assertRaises(ValueError):
