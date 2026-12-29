@@ -140,3 +140,12 @@ No ASK series, spread, slippage or commission is present in the event artifact. 
 ## Integrity and limitations of this synthesis
 
 This report was built by re-reading existing GitHub branch files, workflow run metadata, and compact CSV/JSON summaries. It did not download the 175 MB, 201 MB or 79 MB artifacts again. The raw occurrence and classic event artifacts were not re-downloaded in this synthesis. The summary-level calculations above are reproducible from the committed CSVs but do not replace independent replay of every trade row.
+
+
+## Progress update — 2026-12-29: strict confluence account replay completed
+
+The strict M30→M5→M1 chain was replayed against the verified LiteFinance XAUUSD_l BID M1 source through the new account-wide simulator. The source archive passed exact byte-size and SHA-256 verification; 108 monthly files for 2016–2024 produced 3,211,071 unique M1 bars after auditing and removing 11 exact OHLC-identical month-boundary duplicates (zero conflicting duplicates). The matcher produced 767 causal chains (596 DEV / 171 VAL). Three separate account scenarios were run for TP 1R/2R/3R with a 0.25 ATR structural buffer and a 0.5–2.0 ATR stop-distance eligibility gate.
+
+Only seven unique DEV trades and one VAL trade survived the stop-distance, NY cutoff, and account-position filters. DEV summary: TP1 +5R (7 trades), TP2 +2R (7), TP3 +5R (7). VAL: one -1R trade for each TP scenario. The TP scenarios reuse the same entries; the results are not independent samples. This is far below the required 300 OOS trades and does not establish a validated edge. BID-only execution, no Ask/spread/slippage/commission/swap, and no nested walk-forward/multiple-testing correction remain limitations.
+
+The run passed 22/22 unit tests and uploaded the reproducible six-file artifact. Full metrics, duplicate audit, skip reasons, and limitations are recorded in [the strict confluence portfolio replay report](plan_b_strict_confluence_portfolio_20261229.md). Workflow run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52575867967. No main merge occurred.
