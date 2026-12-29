@@ -1,0 +1,1 @@
+Run verified LiteFinance source integrity and exploratory baseline only. This is not full completion.
