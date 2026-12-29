@@ -75,3 +75,8 @@ The low trade count is not explained solely by taking the most distant pivot in 
 - Aggregate output: `reports/path_b_litefinance/stop_timeframe_summary_20261229.csv`
 - Candidate-level output is included in the downloadable diagnostic bundle.
 - Local diagnostic bundle SHA-256: `bc2da37df62aee9070159301c12e504881c0fbb8b78b2badac199db3e6dbd849`.
+
+
+## Related prior workflow checked, but not pooled
+
+The repository already contains a separate `structural_sl_tp` workflow (run 52282409166). Its code tests M1/M5 motif candidates from a different DEV-prototype/occurrence universe, places the stop at the whole pattern-window low/high, and evaluates break-even/trailing variants. It does not use the 767 classic-pattern M30→M5→M1 chains, does not include M30 structures, and does not apply the 0.5–2 ATR stop-distance gate or the same account-wide position lock. Its results are therefore not pooled into this diagnostic or treated as a substitute replay. This avoids mixing two different Plan B signal contracts.
