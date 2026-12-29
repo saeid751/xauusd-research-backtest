@@ -70,6 +70,14 @@ The 648-row structural summary has 324 VAL rows. A mechanical same-parameter DEV
 
 The simulation audit explicitly states BID-only execution, no ASK/spread/slippage/commission, no lockbox, no nested walk-forward, no day/block bootstrap, no multiple-testing correction, and no M30-to-M5-to-M1 confluence. Long entry at BID open is optimistic. Do not treat the reported VAL results as broker-realistic.
 
+### F. Static implementation audit — additional gate found
+
+The source code for the 11-candidate simulator `scripts/path_b/backtest_structural_sl_tp.py` was re-read after the summary calculations. It simulates every accepted occurrence independently. It does **not** enforce the user's account-level constraints of one global open position, at most two trades per NY day, a -2R daily stop, or forced exit at 16:00 New York time. Its drawdown is therefore a sequence statistic for each candidate/parameter group, not account-level portfolio drawdown. This is a material mismatch with the approved execution contract; its 203,895 simulated trades and candidate summary cannot be treated as an account-realistic backtest.
+
+The separate M30/M5/M1 simulator `scripts/path_b/simulate_litefinance_structural_sl_tp.py` does include a 16:00 ET time exit, a two-trade NY-day cap and a -2R daily stop, but its position lock is maintained separately inside each pattern/timeframe/parameter call. It does not impose one account-wide position across all candidates/timeframes. Its audit also labels the run single-BID and excludes ASK/spread/slippage/commission. This is still not the complete account-level confluence simulation.
+
+The classic-pattern detector's causal controls are present in code: pivots are usable at right-bar confirmation, past pivots are tested against future perturbations, and breakout must occur strictly after confirmation. Intraday resampling checks exact contiguous M1 coverage. These are positive implementation controls, but they do not cure the portfolio/execution limitations above.
+
 ## Integrated conclusion
 
 1. Shape-first has completed its exploratory motif scan; it has not produced a proven directional trading rule.
@@ -81,7 +89,7 @@ The simulation audit explicitly states BID-only execution, no ASK/spread/slippag
 
 ## Next authorized research sequence
 
-1. Audit implementation correctness before extending results: inspect the classic-pattern and structural-SL/TP code paths for causal confirmation, timestamp alignment, gap handling, same-bar SL/TP priority, drawdown sign convention, overlapping-event handling and portfolio-level position constraints. Add targeted regression tests where defects are found.
+1. Correct the 11-candidate simulator's missing account-level constraints and the M30/M5/M1 simulator's per-portfolio rather than global position lock. Enforce one account-wide open position, max 2 trades per NY day, daily -2R stop and 16:00 ET exit; compute drawdown from the combined chronological account equity curve. Add synthetic regression tests for overlaps, daily limits, time exit, gap fills and same-bar SL-first behavior. Preserve the current reports as exploratory baselines.
 2. Build a causal, timestamp-based confluence dataset from existing DEV/VAL evidence: higher-timeframe M30 context must be known before M5 confirmation, and M5 confirmation before M1 trigger. Do not infer confluence from aggregated summary tables.
 3. Freeze candidate definitions using DEV only; re-evaluate VAL only once after definitions are frozen. Keep 2025+ untouched as lockbox.
 4. Add day/block bootstrap and family-wise/multiple-testing correction (including DSR/PBO/WFE and lower confidence bounds) before candidate promotion.
