@@ -1,8 +1,8 @@
 {
   "status": "COMPLETED_IDEALIZED_SINGLE_BID_SIMULATION",
   "source_rows_M1": 3211071,
-  "breakout_events_after_dedup": 727841,
-  "trade_rows": 1152233,
+  "breakout_events_after_dedup": 735189,
+  "trade_rows": 1151134,
   "parameter_grid": {
     "buffer_ATR": [
       0.25

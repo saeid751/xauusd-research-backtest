@@ -601,6 +601,8 @@
     "Pattern definitions are explicit heuristic geometry, not universal definitions.",
     "Pivots are usable only at their right-bar confirmation time; no signal is backdated to pivot time.",
     "DEV/VAL summaries are descriptive and uncorrected for multiple testing; no profitability claim.",
+    "Intraday resampled bars require exact contiguous minute coverage and exact UTC bucket boundaries.",
+    "A breakout must close strictly after the pivot confirmation bar.",
     "Flags, pennants, channels and full rounded-bottom/top models are reserved for a follow-on detector."
   ]
 }
