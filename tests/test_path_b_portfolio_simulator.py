@@ -1,5 +1,6 @@
 import importlib.util
 import pathlib
+import sys
 import unittest
 
 import pandas as pd
@@ -9,6 +10,7 @@ SPEC = importlib.util.spec_from_file_location(
     "portfolio_simulator", ROOT / "scripts/path_b/portfolio_simulator.py"
 )
 mod = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = mod
 SPEC.loader.exec_module(mod)
 
 
