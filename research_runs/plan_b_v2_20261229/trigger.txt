@@ -1,1 +1,2 @@
 Plan B v2 run: causal regime + setup + trigger discovery. DEV-only selection; frozen VAL; 2025+ lockbox excluded. Source archive SHA verified in workflow.
+Final rerun: unique trend-pullback events, frozen DEV candidates, trade-level logs and hypothetical friction sensitivity.
