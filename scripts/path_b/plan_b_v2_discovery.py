@@ -163,7 +163,7 @@ def simulate(events,m1,tp_r):
     ts=bars.timestamp
     ts_np=ts.to_numpy(dtype="datetime64[ns]")
     op,hi,lo,cl=(bars[c].to_numpy(float) for c in ("open","high","low","close"))
-    atr=atr_series(bars,14).to_numpy(float)
+    atr=(bars["atr14"] if "atr14" in bars.columns else atr_series(bars,14)).to_numpy(float)
     ordered=events.sort_values("known_at",kind="stable")
     trades=[]; skips=[]; last_exit=-1; day_count={}; day_r={}
     for _,ev in ordered.iterrows():
@@ -244,6 +244,8 @@ def metrics(trades):
 
 def run(root,out):
     m1,source_manifest=load_m1(root)
+    # Cache the prior completed M1 ATR once; candidate simulations reuse it.
+    m1["atr14"]=atr_series(m1,14)
     m5=resample_ohlc(m1,"5min",5); m30=resample_ohlc(m1,"30min",30)
     events=make_events(m5,m30)
     if events.empty: raise RuntimeError("NO_SETUP_EVENTS_GENERATED")
