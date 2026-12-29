@@ -61,6 +61,7 @@ def load_m1(source_dir: Path) -> tuple[pd.DataFrame, list[dict]]:
             raise SystemExit(f"DUPLICATE_OR_NONMONOTONIC_TIMESTAMPS: {name}")
         if x.empty:
             raise SystemExit(f"EMPTY_MONTH: {name}")
+        x["source_file"] = name
         frames.append(x)
         manifest.append({
             "source_file": name,
@@ -71,12 +72,37 @@ def load_m1(source_dir: Path) -> tuple[pd.DataFrame, list[dict]]:
             "last_utc": x.timestamp.iloc[-1].isoformat(),
         })
     m1 = pd.concat(frames, ignore_index=True)
-    m1 = m1.sort_values("timestamp", kind="stable").reset_index(drop=True)
-    if m1.timestamp.duplicated().any():
-        raise SystemExit("CROSS_MONTH_DUPLICATE_TIMESTAMPS")
-    if not m1.timestamp.is_monotonic_increasing:
-        raise SystemExit("COMBINED_M1_NOT_MONOTONIC")
-    return m1, manifest
+    m1 = m1.sort_values(["timestamp", "source_file"], kind="stable").reset_index(drop=True)
+    dup_mask = m1.timestamp.duplicated(keep=False)
+    duplicate_groups = []
+    conflicting_groups = []
+    if dup_mask.any():
+        for ts, group in m1.loc[dup_mask].groupby("timestamp", sort=True):
+            record = {
+                "timestamp_utc": ts.isoformat(),
+                "source_files": sorted(group.source_file.unique().tolist()),
+                "copies": int(len(group)),
+            }
+            if any(group[col].nunique(dropna=False) > 1 for col in ("open", "high", "low", "close")):
+                conflicting_groups.append(record)
+            else:
+                duplicate_groups.append(record)
+    if conflicting_groups:
+        raise SystemExit(
+            "CONFLICTING_CROSS_MONTH_DUPLICATES: "
+            + json.dumps(conflicting_groups[:20], ensure_ascii=False)
+        )
+    duplicate_audit = {
+        "identical_duplicate_timestamp_groups": len(duplicate_groups),
+        "identical_duplicate_excess_rows": int(sum(x["copies"] - 1 for x in duplicate_groups)),
+        "conflicting_duplicate_timestamp_groups": len(conflicting_groups),
+        "examples": duplicate_groups[:20],
+        "policy": "Deduplicate only cross-month timestamp copies with identical OHLC; original monthly files remain unchanged.",
+    }
+    m1 = m1.drop_duplicates("timestamp", keep="first").reset_index(drop=True)
+    if not m1.timestamp.is_monotonic_increasing or m1.timestamp.duplicated().any():
+        raise SystemExit("CANONICAL_M1_NOT_MONOTONIC_OR_NOT_UNIQUE")
+    return m1, manifest, duplicate_audit
 
 
 def metrics(trades: list[dict]) -> dict:
@@ -139,7 +165,7 @@ def main() -> int:
         raise SystemExit("LOCKBOX_LEAKAGE")
     chains.to_csv(args.out / "strict_confluence_767.csv", index=False)
 
-    m1, source_manifest = load_m1(args.m1_dir)
+    m1, source_manifest, duplicate_audit = load_m1(args.m1_dir)
     (args.out / "m1_source_manifest_2016_2024.json").write_text(
         json.dumps({
             "status": "PASS",
@@ -152,6 +178,7 @@ def main() -> int:
             "last_utc": m1.timestamp.iloc[-1].isoformat(),
             "archive_sha256": args.archive_sha256,
             "records": source_manifest,
+            "cross_month_duplicate_audit": duplicate_audit,
         }, indent=2), encoding="utf-8"
     )
 
@@ -209,6 +236,7 @@ def main() -> int:
         "m1_months": len(source_manifest),
         "m1_first_utc": m1.timestamp.iloc[0].isoformat(),
         "m1_last_utc": m1.timestamp.iloc[-1].isoformat(),
+        "cross_month_duplicate_audit": duplicate_audit,
         "archive_sha256": args.archive_sha256,
         "splits_simulated_independently": ["DEV", "VAL"],
         "tp_grid_R": [1.0, 2.0, 3.0],
