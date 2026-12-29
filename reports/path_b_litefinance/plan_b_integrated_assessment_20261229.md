@@ -107,6 +107,14 @@ Synthetic regression coverage is now **16/16 passing** in GitHub Actions:
 
 Validation evidence: workflow run [52560431643](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52560431643), conclusion SUCCESS, Python 3.11, 16 unit tests passed. The run compiled the new simulator and executed the synthetic tests. Earlier failed test attempts exposed and corrected a pandas datetime-resolution issue in gap detection; those failures were not hidden.
 
+### Event-artifact availability audit
+
+I inspected the small prior M30/M5/M1 artifact rather than assuming the README inventory was complete:
+- Artifact `litefinance-m30-m5-m1-causal-summary`, ID `18073959620`, size **60,920 bytes**; downloaded ZIP SHA-256 `9f8a2d9a4b48dce80d73b132930468c859836abe08c0a01c379a1c754ab8c632`.
+- Its internal `SHA256SUMS` passed for all six listed payload files. The ZIP contains README, audit, detection coverage, pattern performance, structural SL/TP summary, trade audit and SHA manifest.
+- The README refers to `classic_pattern_events.csv`, but that file is **absent** from the ZIP. Thus this artifact cannot supply the timestamped event rows required by the new confluence matcher.
+- The classic-swing workflow has a separate artifact `litefinance-classic-swing-patterns-20261228`, ID `18063278630`, size **201,351,975 bytes**. Its contents have not been inspected. Downloading it is a substantial transfer and was not done without approval.
+
 **Important boundary:** these are independently tested components, not yet an integrated historical backtest. The existing LiteFinance event-level inputs are not present as compact committed files on this branch; current tracked outputs include summaries and trade tables, not the complete timestamped event stream needed to rebuild the causal confluence. Replaying the historical study requires the immutable source archive or the prior large workflow artifacts. No large archive or artifact was downloaded in this continuation, and no fabricated event data was used. Therefore there are still no new historical PnL results and no profitability claim.
 
 ## Remaining research sequence
