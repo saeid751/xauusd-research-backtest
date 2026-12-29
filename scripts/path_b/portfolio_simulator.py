@@ -27,6 +27,8 @@ class PortfolioConfig:
     daily_stop_r: float = -2.0
     entry_delay_seconds: int = 180
     close_hour_ny: int = 16
+    min_stop_atr: float = 0.5
+    max_stop_atr: float = 2.0
 
 
 def _validate_bars(m1: pd.DataFrame) -> pd.DataFrame:
@@ -66,6 +68,8 @@ def simulate_portfolio(events: pd.DataFrame, m1: pd.DataFrame,
         raise ValueError("Invalid portfolio configuration")
     if config.max_trades_per_ny_day < 1 or config.daily_stop_r >= 0:
         raise ValueError("Daily trade cap must be positive and daily stop must be negative")
+    if config.min_stop_atr <= 0 or config.max_stop_atr < config.min_stop_atr:
+        raise ValueError("Stop ATR bounds must be positive and max must be >= min")
 
     bars = _validate_bars(m1)
     if bars.empty:
@@ -126,6 +130,11 @@ def simulate_portfolio(events: pd.DataFrame, m1: pd.DataFrame,
         risk = side * (entry - stop)
         if not np.isfinite(risk) or risk <= 0:
             skips.append({"event": label, "reason": "STRUCTURAL_STOP_WRONG_SIDE"}); continue
+        risk_atr = risk / atr
+        if risk_atr < config.min_stop_atr:
+            skips.append({"event": label, "reason": "STOP_DISTANCE_BELOW_MIN_ATR"}); continue
+        if risk_atr > config.max_stop_atr:
+            skips.append({"event": label, "reason": "STOP_DISTANCE_ABOVE_MAX_ATR"}); continue
         target = entry + side * config.tp_r * risk
 
         exit_i = None
