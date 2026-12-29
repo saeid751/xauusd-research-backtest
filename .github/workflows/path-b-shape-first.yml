@@ -1,0 +1,115 @@
+name: Path B Shape-First Discovery
+on:
+  push:
+    branches:
+      - research/plan-b-full-patterns-confluence-20261229
+    paths:
+      - 'scripts/path_b/prepare_path_b_inputs.py'
+      - '.github/workflows/path-b-shape-first.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: path-b-shape-first-20261229
+  cancel-in-progress: false
+jobs:
+  shape-first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/plan-b-full-patterns-confluence-20261229
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deterministic runtime dependencies
+        run: python -m pip install numpy pandas
+      - name: Download and verify immutable LiteFinance archive
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, urllib.request
+          url = "https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          expected_size = 79310569
+          expected_sha = "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5"
+          p = pathlib.Path("work/source.tar.gz")
+          p.parent.mkdir(parents=True, exist_ok=True)
+          urllib.request.urlretrieve(url, p)
+          h = hashlib.sha256()
+          with p.open("rb") as f:
+              for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
+          actual = h.hexdigest()
+          if p.stat().st_size != expected_size or actual != expected_sha:
+              raise SystemExit(f"SOURCE_INTEGRITY_FAIL bytes={p.stat().st_size} sha256={actual}")
+          print(f"SOURCE_VERIFIED bytes={expected_size} sha256={actual}")
+          PY
+      - name: Extract only immutable M1 source files
+        run: |
+          python - <<'PY'
+          import pathlib, tarfile
+          archive = pathlib.Path("work/source.tar.gz")
+          root = pathlib.Path("work/extracted").resolve()
+          root.mkdir(parents=True, exist_ok=True)
+          with tarfile.open(archive, "r:gz") as tf:
+              members = []
+              for item in tf.getmembers():
+                  target = (root / item.name).resolve()
+                  if root not in target.parents and target != root:
+                      raise SystemExit("UNSAFE_ARCHIVE_PATH")
+                  if item.name.startswith("raw/M1/") and item.name.endswith(".csv"):
+                      members.append(item)
+              if len(members) != 188:
+                  raise SystemExit(f"EXPECTED_188_M1_FILES_GOT_{len(members)}")
+              tf.extractall(root, members=members)
+          print(f"EXTRACTED_M1_FILES={len(members)}")
+          PY
+      - name: Prepare and validate DEV VAL source without modifying archive
+        run: |
+          python -m py_compile scripts/path_b/prepare_path_b_inputs.py scripts/path_b/run_path_b.py
+          python scripts/path_b/prepare_path_b_inputs.py --source work/extracted/raw/M1 --out work/prepared
+      - name: Run shape-first regression test
+        run: python scripts/path_b/run_path_b.py --root work/prepared --out work/self_test --self-test
+      - name: Run line-chart-first recurring motif discovery
+        run: python scripts/path_b/run_path_b.py --root work/prepared --out work/shape_first
+      - name: Assemble report and SHA-256 manifest
+        run: |
+          mkdir -p reports/path_b_litefinance/plan_b_shape_first_v1
+          cp work/shape_first/summary.json work/shape_first/input_manifest.json work/shape_first/motifs.csv reports/path_b_litefinance/plan_b_shape_first_v1/
+          cp work/prepared/source_manifest.json reports/path_b_litefinance/plan_b_shape_first_v1/
+          cat > reports/path_b_litefinance/plan_b_shape_first_v1/README.md <<'EOF'
+          # Plan B — Shape-first recurring motif discovery
+          - Instrument: LiteFinance XAUUSD_l
+          - Source: immutable MT5 M1 BID archive; original source files are not modified.
+          - Method: normalized log-price line windows, PAA signatures, canonical shape grouping, exact correlation confirmation.
+          - Splits: DEV 2016–2022; VAL 2023–2024. 2025+ lockbox is excluded.
+          - Outputs are exploratory motif recurrence and forward event studies, not validated trading setups.
+          - No BID/ASK execution, SL/TP, spread/slippage/commission, nested walk-forward, or multiple-testing correction is claimed.
+          EOF
+          python - <<'PY'
+          import hashlib, pathlib, json
+          root=pathlib.Path("reports/path_b_litefinance/plan_b_shape_first_v1")
+          files=[]
+          for p in sorted(root.iterdir()):
+              if p.is_file() and p.name!="SHA256SUMS":
+                  files.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}")
+          (root/"SHA256SUMS").write_text("\n".join(files)+"\n",encoding="utf-8")
+          print(json.dumps({"report_files":len(files),"sha256_manifest":"written"}))
+          PY
+      - name: Commit reports to isolated research branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/path_b_litefinance/plan_b_shape_first_v1
+          if git diff --cached --quiet; then
+            echo "NO_REPORT_CHANGES"
+          else
+            git commit -m "research: add Plan B shape-first motif discovery"
+            git push origin HEAD:refs/heads/research/plan-b-full-patterns-confluence-20261229
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan-b-shape-first-20261229
+          path: reports/path_b_litefinance/plan_b_shape_first_v1/
+          if-no-files-found: error
+          retention-days: 90
