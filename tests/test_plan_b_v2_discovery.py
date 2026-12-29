@@ -36,6 +36,11 @@ class PlanBV2Tests(unittest.TestCase):
         r=[{"R":float(x)} for x in [1,-1,1,1,-1,1]*5]
         self.assertEqual(mod.metrics(r)["bootstrap_lcb_95_R"],mod.metrics(r)["bootstrap_lcb_95_R"])
 
+    def test_trend_pullback_has_no_duplicate_lookback_variant(self):
+        self.assertEqual(mod.FAMILY_LOOKBACKS["TREND_PULLBACK"],(20,))
+        self.assertEqual(len(mod.FAMILY_LOOKBACKS["TREND_PULLBACK"]),1)
+        self.assertEqual(len(mod.FAMILY_LOOKBACKS["SWEEP_RECLAIM"]),2)
+
     def test_no_lockbox_rows_in_dev_val_split(self):
         ts=pd.Series(pd.to_datetime(["2024-12-31T23:59:00Z","2025-01-01T00:00:00Z"],utc=True))
         split=np.where(ts<=mod.DEV_END,"DEV",np.where((ts>=mod.VAL_START)&(ts<=mod.VAL_END),"VAL","EXCLUDED"))

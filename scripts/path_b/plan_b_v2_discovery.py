@@ -20,6 +20,9 @@ LOCKBOX_START=pd.Timestamp("2025-01-01",tz="UTC")
 TP_RS=(1.0,2.0,3.0)
 LOOKBACKS=(20,50)
 FAMILIES=("SWEEP_RECLAIM","BREAKOUT_RETEST","COMPRESSION_EXPANSION","TREND_PULLBACK")
+# Trend pullback has no breakout-range lookback parameter; keep one baseline
+# instead of duplicating identical events under LB20 and LB50 labels.
+FAMILY_LOOKBACKS={family:((20,) if family=="TREND_PULLBACK" else LOOKBACKS) for family in FAMILIES}
 REGIMES=("ANY","TREND_ONLY","RANGE_ONLY")
 
 def sha256_file(path):
@@ -256,7 +259,7 @@ def run(root,out):
     dev=events[events.split=="DEV"]; val=events[events.split=="VAL"]
     candidate_rows=[]; frozen=[]
     for family in FAMILIES:
-      for lb in LOOKBACKS:
+      for lb in FAMILY_LOOKBACKS[family]:
        for regime in REGIMES:
         subdev=dev[(dev.family==family)&(dev.lookback==lb)&(dev.regime_filter==regime)]
         subval=val[(val.family==family)&(val.lookback==lb)&(val.regime_filter==regime)]
@@ -279,21 +282,42 @@ def run(root,out):
                   (cand.dev_positive_years_2019_2022>=2)].copy()
     eligible=eligible.sort_values(["bootstrap_lcb_95_R","expectancy_R","profit_factor"],ascending=False)
     frozen=eligible.head(10).candidate_id.tolist()
-    val_rows=[]
+    val_rows=[]; dev_trade_rows=[]; val_trade_rows=[]
+    val_year_rows=[]; val_side_rows=[]; cost_rows=[]
     for cid in frozen:
         row=cand[cand.candidate_id==cid].iloc[0]
-        sub=val[(val.family==row.family)&(val.lookback==row.lookback)&(val.regime_filter==row.regime_filter)]
-        tr=simulate(sub,m1,float(row.tp_r)); val_rows.append({"candidate_id":cid,**metrics(tr)})
+        subdev=dev[(dev.family==row.family)&(dev.lookback==row.lookback)&(dev.regime_filter==row.regime_filter)]
+        subval=val[(val.family==row.family)&(val.lookback==row.lookback)&(val.regime_filter==row.regime_filter)]
+        dtr=simulate(subdev,m1,float(row.tp_r)); vtr=simulate(subval,m1,float(row.tp_r))
+        for t in dtr: dev_trade_rows.append({"candidate_id":cid,**t})
+        for t in vtr: val_trade_rows.append({"candidate_id":cid,**t})
+        val_rows.append({"candidate_id":cid,**metrics(vtr)})
+        for year in (2023,2024):
+            yr=[t for t in vtr if pd.Timestamp(t["entry_time"]).year==year]
+            val_year_rows.append({"candidate_id":cid,"year":year,**metrics(yr)})
+        for side in ("LONG","SHORT"):
+            sd=[t for t in vtr if t["direction"]==side]
+            val_side_rows.append({"candidate_id":cid,"direction":side,**metrics(sd)})
+        # Hypothetical per-trade friction stress, not a claim about actual broker costs.
+        for cost_r in (0.02,0.05,0.10):
+            adjusted=[{**t,"R":float(t["R"])-cost_r} for t in vtr]
+            cost_rows.append({"candidate_id":cid,"hypothetical_cost_R_per_trade":cost_r,**metrics(adjusted)})
     out=Path(out); out.mkdir(parents=True,exist_ok=True)
     cand.to_csv(out/"dev_candidate_metrics.csv",index=False)
-    pd.DataFrame(val_rows,columns=["candidate_id","trades","win_rate","expectancy_R","profit_factor","net_R","max_drawdown_R","bootstrap_lcb_95_R"]).to_csv(out/"frozen_val_metrics.csv",index=False)
+    pd.DataFrame(val_rows).to_csv(out/"frozen_val_metrics.csv",index=False)
+    pd.DataFrame(dev_trade_rows).to_csv(out/"frozen_dev_trades.csv",index=False)
+    pd.DataFrame(val_trade_rows).to_csv(out/"frozen_val_trades.csv",index=False)
+    pd.DataFrame(val_year_rows).to_csv(out/"frozen_val_yearly_metrics.csv",index=False)
+    pd.DataFrame(val_side_rows).to_csv(out/"frozen_val_side_metrics.csv",index=False)
+    pd.DataFrame(cost_rows).to_csv(out/"frozen_val_cost_stress.csv",index=False)
     events.to_csv(out/"signal_event_inventory.csv",index=False)
     audit={"status":"COMPLETED","symbol":"LiteFinance XAUUSD_l",
       "source_months":len(source_manifest),"source_manifest":source_manifest,
       "M1_rows":len(m1),"first_utc":m1.timestamp.min().isoformat(),"last_utc":m1.timestamp.max().isoformat(),
       "M5_rows":len(m5),"M30_rows":len(m30),"events":len(events),
       "split_event_counts":events.split.value_counts().to_dict(),
-      "candidate_universe":len(cand),"frozen_dev_selected":frozen,
+      "candidate_universe":len(cand),"unique_candidate_ids":int(cand.candidate_id.nunique()),
+      "duplicate_candidate_ids":int(len(cand)-cand.candidate_id.nunique()),"frozen_dev_selected":frozen,
       "DEV":"2016-01-01 through 2022-12-31","VAL":"2023-01-01 through 2024-12-31",
       "LOCKBOX":"2025-01 onward excluded and not loaded",
       "predeclared_families":list(FAMILIES),"lookbacks":list(LOOKBACKS),
@@ -304,6 +328,7 @@ def run(root,out):
         "risk":"1R normalized per trade; account sizing equivalent to fixed fractional risk not calculated in cash currency",
         "max_positions":1,"max_trades_per_ny_day":2,"daily_stop_R":-2,
         "max_hold_m1_bars":240,"forced_exit":"16:00 America/New_York","same_bar":"stop-first"},
+      "hypothetical_cost_stress_R_per_trade":[0.02,0.05,0.10],
       "not_applied":["NFP/CPI/FOMC blackout: a verified historical event calendar is not present in this workflow",
         "ASK quote, spread, slippage, commissions, swap and tick-level fills",
         "cash-equity sizing and broker-specific contract/volume rounding"],
@@ -314,7 +339,10 @@ def run(root,out):
         "No candidate passing DEV gates is a valid outcome; no thresholds are relaxed to force a winner.",
         "This is exploratory, single-quote OHLC research, not a profitability claim."]}
     (out/"audit.json").write_text(json.dumps(audit,indent=2,default=str),encoding="utf-8")
-    (out/"README.md").write_text("# Plan B v2 causal regime/setup/trigger discovery\n\nDEV-only candidate selection; frozen candidates evaluated once on VAL. 2025+ lockbox excluded. Single-quote OHLC exploratory research, not a validated strategy. See audit.json and CSV outputs.\n",encoding="utf-8")
+    (out/"README.md").write_text("# Plan B v2 causal regime/setup/trigger discovery\n\nDEV-only candidate selection; frozen candidates evaluated once on VAL. Trend-pullback has one lookback label because the setup rule itself does not use a range lookback. Hypothetical per-trade cost stress is not actual broker cost. 2025+ lockbox excluded. Single-quote OHLC exploratory research, not a validated strategy. See audit.json and CSV outputs.\n",encoding="utf-8")
+    output_files=sorted(p for p in out.iterdir() if p.is_file() and p.name!="output_manifest.json")
+    output_manifest={"status":"PASS","files":[{"path":p.name,"bytes":p.stat().st_size,"sha256":sha256_file(p)} for p in output_files]}
+    (out/"output_manifest.json").write_text(json.dumps(output_manifest,indent=2),encoding="utf-8")
     print(json.dumps({"status":"COMPLETED","events":len(events),"candidate_universe":len(cand),
       "dev_eligible":len(eligible),"frozen_dev_selected":frozen,
       "val_results":val_rows},indent=2,default=str))
