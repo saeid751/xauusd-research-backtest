@@ -1,0 +1,11 @@
+split,structure_timeframe,stop_anchor_policy,normalization,signals,valid_positive_risk,eligible_0.5_to_2_ATR,below_0.5_ATR,above_2_ATR,median_risk_ATR,p25_risk_ATR,p75_risk_ATR
+DEV,M1,latest_protective_swing,local_atr,596,596,41,0,555,3.5102288083,2.6534902547,4.4593062721
+DEV,M5,latest_protective_swing,local_atr,596,596,56,0,540,3.1807048777,2.5799565847,4.3922382325
+DEV,M30,latest_protective_swing,local_atr,596,596,44,0,552,2.8766416510,2.4558606581,3.7299506172
+VAL,M1,latest_protective_swing,local_atr,171,171,11,0,160,3.5709302326,2.7773230085,4.5796770357
+VAL,M5,latest_protective_swing,local_atr,171,171,12,0,159,2.9860406091,2.3862252664,3.9613207547
+VAL,M30,latest_protective_swing,local_atr,171,171,17,0,154,3.1295131846,2.2941426146,3.9217887513
+DEV,M5,latest_protective_swing,m1_atr,596,596,0,0,596,7.5356624489,5.7874302924,10.2773597517
+DEV,M30,latest_protective_swing,m1_atr,596,596,0,0,596,14.4344582753,11.4927152318,20.3927286277
+VAL,M5,latest_protective_swing,m1_atr,171,171,0,0,171,6.8279845956,5.5054437747,8.4905630596
+VAL,M30,latest_protective_swing,m1_atr,171,171,0,0,171,12.8820876289,10.2241541517,19.4064713876
