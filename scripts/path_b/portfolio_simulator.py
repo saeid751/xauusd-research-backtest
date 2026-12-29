@@ -100,7 +100,10 @@ def simulate_portfolio(events: pd.DataFrame, m1: pd.DataFrame,
             skips.append({"event": label, "reason": "ACCOUNT_POSITION_OCCUPIED"}); continue
 
         entry_time = ts.iloc[entry_i]
-        ny_day = entry_time.tz_convert(NY).date()
+        local_entry_time = entry_time.tz_convert(NY)
+        if local_entry_time.hour >= config.close_hour_ny:
+            skips.append({"event": label, "reason": "ENTRY_AT_OR_AFTER_NY_CUTOFF"}); continue
+        ny_day = local_entry_time.date()
         if day_realized_r.get(ny_day, 0.0) <= config.daily_stop_r:
             skips.append({"event": label, "reason": "NY_DAILY_LOSS_LIMIT"}); continue
         if day_trade_count.get(ny_day, 0) >= config.max_trades_per_ny_day:
