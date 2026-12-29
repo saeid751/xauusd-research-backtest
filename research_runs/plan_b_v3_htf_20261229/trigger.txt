@@ -1,1 +1,2 @@
 Run DEV-only M30/H1/H4 causal context discovery. No VAL or lockbox data may be extracted or used. Strict acceptance gates remain fixed.
+Retry after correcting the test expectation: H1_H4_ALIGN checks only H1/H4; M30_H1_ALIGN additionally checks M30.
