@@ -5,6 +5,7 @@ on:
       - research/plan-b-full-patterns-confluence-20261229
     paths:
       - 'scripts/path_b/portfolio_simulator.py'
+      - 'scripts/path_b/causal_confluence.py'
       - 'tests/test_path_b_portfolio_simulator.py'
       - '.github/workflows/path-b-account-portfolio-tests.yml'
   workflow_dispatch:
