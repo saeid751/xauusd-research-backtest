@@ -23,13 +23,15 @@ def build_execution_signals(m5: pd.DataFrame) -> tuple[list[dict], dict]:
     families = build_signals(m5)
     out = []
     counts = {}
+    atr_values = atr.to_numpy(dtype=float)
+    index_values = m5.index
     for family, series in families.items():
         count = 0
-        for i, (ts, direction) in enumerate(series.items()):
-            direction = int(direction)
-            if direction == 0:
-                continue
-            a = float(atr.iloc[i]) if np.isfinite(atr.iloc[i]) else np.nan
+        values = series.to_numpy(dtype=np.int8)
+        for i in np.flatnonzero(values):
+            direction = int(values[i])
+            ts = index_values[i]
+            a = float(atr_values[i]) if np.isfinite(atr_values[i]) else np.nan
             stop = last_lo[i] if direction == 1 else last_hi[i]
             if not np.isfinite(a) or a <= 0 or not np.isfinite(stop):
                 continue
@@ -89,10 +91,14 @@ def run(source: Path, out: Path) -> dict:
     m5 = resample(m1, "5min")
     signals, signal_audit = build_execution_signals(m5)
     all_trades, all_equity, metrics = [], [], []
-    for family in sorted({s["family"] for s in signals}):
+    signals_by_family = {
+        family: [s for s in signals if s["family"] == family]
+        for family in sorted({s["family"] for s in signals})
+    }
+    for family, family_signals in signals_by_family.items():
         for target in TARGETS_R:
             for split in SPLITS:
-                trades, equity = simulate_candidate(m1, signals, family, target, split)
+                trades, equity = simulate_candidate(m1, family_signals, family, target, split)
                 all_trades.extend(trades)
                 all_equity.extend(equity)
                 metrics.append(summarize(trades, split, family, target))
