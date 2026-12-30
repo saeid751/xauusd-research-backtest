@@ -27,6 +27,9 @@ jobs:
           run-id: 52840099156
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m14-m16
+      - name: Revalidate trade entries after completed H1 signal bars
+        run: |
+          PYTHONPATH=. python scripts/path_a/validate_h1_trade_export.py --trades "$RUNNER_TEMP/m14-m16/trades.csv"
       - name: Recompute Holm with 300-trade inference eligibility
         run: |
           PYTHONPATH=. python scripts/path_a/analyze_pa_batch_statistics.py \
