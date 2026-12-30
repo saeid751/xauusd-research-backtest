@@ -2,19 +2,17 @@
 
 Updated: 2026-12-30
 
-## Latest consolidated status — 2026-12-31
+## Latest consolidated status — 2026-12-31 (EXP0006, M01–M19)
 
-- Global Plan A review now covers 153 registered family/target hypotheses (original 90 + M10 15 + M11 12 + M14–M16 36): **0/153 Holm-significant**. Two YTC candidates survive Romano–Wolf but both fail VAL cost stress; no strategy approved. DSR uses all 153 trials; CSCV PBO 0.3135. Full report: `GLOBAL_STATISTICAL_REVIEW_20261231_EXP0005.md`.
-- M10 VPA EXP0001 completed: 4,228 trades, 0/15 Holm-significant; broker tick-volume proxy only.
-- M11 TPO EXP0001 completed: 2,851 trades, 0/12 Holm-significant; M1 OHLC-range TPO approximation, not volume profile.
-- M14 Joe Ross, M15 Naked Forex (six setups) and M16 James16 EXP0001 completed: 36 hypotheses; corrected 300-trade Holm gate gives 0/36 significant. Joe Ross 1-2-3 2R/3R are descriptive flags only; no approval.
-- M15 Belt (seventh Naked Forex setup) is running separately: [GitHub Actions 52841520841](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52841520841).
-- Bob Volman taxonomy corrected: seven entry setups DD/FB/SB/BB/RB/IRB/ARB; Tipping Point is trade management, not an entry setup.
-- Dukascopy one-day 70-tick acquisition pilot passed. January 2024 monthly feed audit: 3,059,497 ticks, 43,707 bars, 22 gaps >15m; observed gaps correspond to daily 1h breaks, weekends and Jan 15 holiday closure. The initial monthly bars crossed inactivity gaps and are superseded for final research.
-- January 2024 seven-setup pilot: 636 trades, zero execution QA violations, all 21 VAL family/target rows negative; one-month smoke test only, no DEV sample and not a profitability conclusion.
-- Full external-feed 70-tick archive and seven-setup study is running: [GitHub Actions 52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). It covers 2016–2024 only, resets bar construction after >15-minute inactivity gaps and keeps Dukascopy separate from LiteFinance XAUUSD_l.
-- 2025+ lockbox remains untouched. Main branch remains unchanged; research stays on the dedicated Plan A branch.
-
+- Latest global review: [GitHub Actions 52846827572](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52846827572), successful; artifact `18279924789`, SHA-256 `7c4cb326d59bca408c8390d32b6219a2d8dc3a1072cdc15eb2d6214d920192cf`.
+- Exactly 195 unique family/target hypotheses were asserted and reviewed: 51 simple DEV flags, **0/195 Holm-significant**. Romano–Wolf retains only YTC trend-pullback 3R (p=0.001) and 2R (p=0.009); neither has passed a broker-calibrated cost/holdout acceptance gate. DSR maximum is 0.9529 for YTC 3R; CSCV PBO is 0.3254 (>0.25).
+- Five rolling-origin folds selected a candidate in 5/5; selected candidates were positive in 3/5 next-year tests and positive after 0.05R stress in only 2/5. Mean-R WFE is a proxy, not full equity-curve WFE.
+- M19 Classical Supply/Demand EXP0001 completed: 1,934 H1 zones, 520 first retests, 306 portfolio executions, zero H1 causal QA violations. All six variants had fewer than 300 DEV trades; no Holm/RW survivors. Attractive demand DEV means (n=41) did not persist in VAL. NOT_APPROVED.
+- M10 VPA and M11 TPO remain completed provisional, not pure PA schools; M10 is broker tick-activity only, M11 is OHLC-derived TPO, not traded volume-at-price.
+- M15 Belt EXP0002 initially failed only because the statistical-review utility could not parse a valid zero-byte trades CSV (two signals, zero fills). Parser fix and regression tests have been committed; rerun is [GitHub Actions 52847129043](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52847129043), currently in progress.
+- M09 full Volman 70-tick EXP0005 remains in progress: [GitHub Actions 52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). The external Dukascopy feed is kept distinct from LiteFinance XAUUSD_l; no broker-equivalence claim. A premature inference-refresh run failed because the upstream artifact had not yet been uploaded; it must be rerun only after EXP0005 completes.
+- 2025+ lockbox remains untouched. Research changes remain on the dedicated Plan A branch; main is not merged.
+ 
 ## Latest coverage audit
 - Full method-by-method coverage and outstanding blockers: `PRICE_ACTION_COVERAGE_AUDIT_20261231.md` (commit `c429e822cff23739d15488b2adaa1ebeb345f6b5`).
 - Core OHLC-based PA coverage is complete provisionally across the registered 23-family universe; overall PA research is not complete because native Volman tick fidelity, volume-dependent methods and execution/lockbox validation remain outstanding.
