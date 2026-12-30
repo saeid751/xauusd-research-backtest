@@ -7,6 +7,7 @@ class JoeRossTteLedgeTests(unittest.TestCase):
   o=base-0.1;h=base+1;l=base-1;c=base
   # Four-bar ledge: matching highs and lows, each pair separated.
   for k in [50,52]:h[k]=126.0
+  l[50]=124.5
   for k in [51,53]:l[k]=124.0
   o[54]=126.1;c[54]=127.0;h[54]=127.2;l[54]=125.8
   d=pd.DataFrame({"open":o,"high":h,"low":l,"close":c},index=idx)
