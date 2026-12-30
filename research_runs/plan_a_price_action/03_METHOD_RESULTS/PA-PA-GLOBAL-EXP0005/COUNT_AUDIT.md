@@ -1,0 +1,16 @@
+# PA-PA-GLOBAL-EXP0005 — Count discrepancy and supersession
+
+The first expanded global workflow, run [52844539421](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52844539421), was expected to include 189 family/target hypotheses but its output contained only 174.
+
+## Root cause
+
+The M15 Naked Forex M5 experiment reused five family identifiers already used by the M15 H1 experiment. The global analyzer keys hypotheses by family and target, so it merged the M5 and H1 versions and removed 15 distinct M5 family/target hypotheses (5 families × 3 targets).
+
+The DSR trial count was set to 189 while the statistical table contained 174; therefore this run is **not valid for final inference** and is superseded.
+
+## Correction
+
+- M5 family IDs are now namespaced as `naked_m5_*` in the strategy code.
+- A no-redownload reprocessor rewrites only the family identifiers in the frozen trades/metrics artifact, then recomputes method-level statistics, rolling-origin and robustness with 18 trials.
+- The global workflow will consume the corrected M5 artifact and must report exactly 189 distinct family/target hypotheses before any final conclusion is accepted.
+- No trade prices, timestamps, stops, targets or PnL values are changed by the namespace reprocessing.
