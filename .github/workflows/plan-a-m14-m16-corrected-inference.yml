@@ -39,6 +39,22 @@ jobs:
             --trades "$RUNNER_TEMP/m14-m16/trades.csv" \
             --out "$RUNNER_TEMP/m14-m16/robustness" \
             --n-trials 36
+      - name: Refresh audit limitations and inference references
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("$RUNNER_TEMP/m14-m16/audit.json")
+          a=json.loads(p.read_text())
+          a["limitations"]=[
+            "Deterministic OHLC proxies; not discretionary replication.",
+            "H1 signal timeframe is a common comparison proxy; original James16 commonly emphasizes daily/weekly charts and Naked Forex supports multiple timeframes.",
+            "BID-only zero-spread execution proxy; no Ask verification or calibrated commission/slippage/latency.",
+            "No scheduled-news exclusions, full parameter-level nested walk-forward, full equity-curve WFE or lockbox approval.",
+            "Method-level rolling-origin, DSR, Romano-Wolf and CSCV PBO diagnostics are included in the companion outputs but do not constitute approval.",
+            "Fibonacci/harmonic and Elliott Wave rules deliberately excluded."
+          ]
+          p.write_text(json.dumps(a,indent=2))
+          PY
       - name: Add corrected inference note
         run: |
           cat > "$RUNNER_TEMP/m14-m16/CORRECTED_INFERENCE.md" <<'EOF'
