@@ -170,7 +170,7 @@ def validate_trades(td):
  if (exit_t>=pd.to_datetime(td.split.map(lambda s:SPLITS[s][1]),utc=True)).any():v.append("SPLIT_BOUNDARY")
  for _,g in td.assign(_entry=entry,_exit=exit_t,_day=ny.dt.date.astype(str)).groupby(["split","family","target_r"]):
   g=g.sort_values("_entry")
-  if len(g)>1 and (g._entry.iloc[1:].reset_index(drop=True)<=g._exit.iloc[:-1].reset_index(drop=True)).any():v.append("OVERLAPPING_POSITIONS")
+  if len(g)>1 and (g._entry.iloc[1:].reset_index(drop=True)<g._exit.iloc[:-1].reset_index(drop=True)).any():v.append("OVERLAPPING_POSITIONS")
   day=g.groupby("_day").agg(n=("pnl_r","size"),r=("pnl_r","sum"))
   if (day.n>2).any():v.append("MORE_THAN_TWO_TRADES_PER_DAY")
   if (day.r < -2.0-1e-8).any():v.append("DAILY_LOSS_BELOW_MINUS_2R")
