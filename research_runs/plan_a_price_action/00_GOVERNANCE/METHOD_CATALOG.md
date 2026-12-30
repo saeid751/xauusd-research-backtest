@@ -2,6 +2,8 @@
 
 Scope: LiteFinance MT5 XAUUSD_l only. A coded proxy is not claimed to reproduce a discretionary method in full.
 
+Harmonic patterns and Elliott Wave are explicitly out of scope: they are separate technical-analysis frameworks, not counted as price-action schools.
+
 ## Research architecture
 - One immutable source archive and one validated M1 dataset per batch.
 - DEV 2016–2022 is discovery; VAL 2023–2024 is a frozen descriptive holdout; 2025+ is untouched lockbox.
