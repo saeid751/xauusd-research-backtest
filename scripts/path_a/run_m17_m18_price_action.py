@@ -88,10 +88,10 @@ def build_turtle_signals(h1,d1):
   if not np.isfinite(a) or a<=0:continue
   if lo_age>=3 and float(cur.low)<lo and float(cur.close)<=lo:
    out.append({"family":FAMILIES[2],"direction":1,"signal_time":d1.index[j],"signal_close_time":pd.Timestamp(cur.end_time),
-    "entry_trigger":lo,"structural_stop":float(cur.low)-0.01,"atr_signal":a,"expiry_time":pd.Timestamp(nextday.end_time),"stop_mode":"plus_one_dynamic"})
+    "entry_trigger":lo,"structural_stop":float(cur.low),"atr_signal":a,"expiry_time":pd.Timestamp(nextday.end_time),"stop_mode":"plus_one_dynamic"})
   if hi_age>=3 and float(cur.high)>hi and float(cur.close)>=hi:
    out.append({"family":FAMILIES[2],"direction":-1,"signal_time":d1.index[j],"signal_close_time":pd.Timestamp(cur.end_time),
-    "entry_trigger":hi,"structural_stop":float(cur.high)+0.01,"atr_signal":a,"expiry_time":pd.Timestamp(nextday.end_time),"stop_mode":"plus_one_dynamic"})
+    "entry_trigger":hi,"structural_stop":float(cur.high),"atr_signal":a,"expiry_time":pd.Timestamp(nextday.end_time),"stop_mode":"plus_one_dynamic"})
  out.sort(key=lambda s:(s["signal_close_time"],s["family"],s["direction"]))
  return out
 
@@ -119,7 +119,7 @@ def simulate_trigger_portfolio(m1,signals,family,target,split):
    else:continue
    stop=float(s["structural_stop"])
    if s.get("stop_mode")=="plus_one_dynamic":
-    stop=min(stop,float(m1.low.iloc[i]))-0.01 if direction==1 else max(stop,float(m1.high.iloc[i]))+0.01
+    stop=min(stop,float(m1.low.iloc[begin:i+1].min()))-0.01 if direction==1 else max(stop,float(m1.high.iloc[begin:i+1].max()))+0.01
    risk=entry-stop if direction==1 else stop-entry
    if risk<=0 or risk<0.5*float(s["atr_signal"]) or risk>2.0*float(s["atr_signal"]):
     filled=True;break
