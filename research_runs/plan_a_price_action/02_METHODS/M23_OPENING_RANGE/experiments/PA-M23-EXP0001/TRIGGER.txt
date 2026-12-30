@@ -1,1 +1,1 @@
-Execute optimized M23 opening-range runner; cancel the stalled full-history rescan.
+Rerun M23 with the correct M1 signal-close validator; no strategy rules changed.
