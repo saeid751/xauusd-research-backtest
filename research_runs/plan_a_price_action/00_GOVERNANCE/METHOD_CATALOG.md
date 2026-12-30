@@ -1,0 +1,40 @@
+# Price Action Method Catalog — Plan A
+
+Scope: LiteFinance MT5 XAUUSD_l only. A coded proxy is not claimed to reproduce a discretionary method in full.
+
+## Research architecture
+- One immutable source archive and one validated M1 dataset per batch.
+- DEV 2016–2022 is discovery; VAL 2023–2024 is a frozen descriptive holdout; 2025+ is untouched lockbox.
+- Every method has separate method ID, rules, code, tests, results and verdict. Combinations get new IDs and preserve parent references.
+- Event screens are triage only. Portfolio execution tests use confirmed structural stops, next-observed M1 entries and shared risk controls.
+- Positive averages do not establish profitability. Multiple-testing correction, nested walk-forward and cost/news robustness remain required.
+
+## Coverage matrix
+
+| Method / school | ID | Tested families | Status and qualification |
+|---|---|---|---|
+| Al Brooks | M01 | H1/H2, L1/L2, double top/bottom, failed breakout, range-edge reversal, trend breakout, wedge/three-push | EXP0001 and corrected EXP0002 portfolio runs; provisional only |
+| Classical candle PA | M02 | Engulfing, inside-bar breakout | Independent event screen; OHLC rule proxies |
+| Lance Beggs / YTC | M03 | Trend pullback, EMA test and resumption | Event screen; simplified proxy, not full YTC discretionary process |
+| Mack / PATs | M04 | Second-entry continuation | Event screen; countertrend-close count is a proxy, not exact PATs counting |
+| ICT / SMC | M05 | Liquidity sweep, FVG, displacement FVG, order-block retest, CHoCH | Independent proxies; not validation of the entire framework |
+| Wyckoff | M06 | Spring/upthrust after low-efficiency range | Range-only proxy; no volume/effort-result confirmation |
+| Support/resistance PA | M07 | Market-structure break, break-and-retest | Mechanical rolling/pivot-level proxies |
+| Nial Fuller-style PA | M08 | Pin bar, fakey, engulfing | Selected candle setups; not complete reproduction |
+| Bob Volman | M09 | Micro double top/bottom and tight-range breakout/pullback | Pending: tick-chart structure cannot be faithfully inferred from M1 OHLC; only labelled M1 proxy may be explored |
+| Volume Price Analysis | M10 | Volume-confirmed effort/result, absorption | Blocked until source volume fields and semantics are verified |
+| Auction / Market Profile | M11 | Value area, POC, volume-at-price response | Blocked until verified volume-at-price/tick data exists |
+| Naked/classical PA | M12 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
+
+## Expanded 17-family event screen
+Original families: market structure break, liquidity sweep reversal, trend pullback, mean-reversion z-score benchmark, geometric FVG, volatility expansion benchmark, engulfing, inside-bar breakout, order-block retest.
+
+Added families: Nial Fuller-style pin bar and fakey, Wyckoff spring/upthrust proxy, YTC trend-pullback proxy, Mack/PATs second-entry proxy, support/resistance break-retest, displacement-qualified FVG, SMC CHoCH proxy.
+
+These families overlap and are correlated. The event screen is not a portfolio backtest and its simple DEV flags are not statistical acceptance.
+
+## Data constraints and non-claims
+- Current input is BID OHLC. Brooks used a zero-spread proxy based on the user's stated broker setting; this is not independent Ask verification.
+- The event screen has no SL/TP path, costs or daily risk controls. Portfolio batch is provisional and still lacks costs, news exclusions, nested walk-forward and multiple-testing correction.
+- Wyckoff volume confirmation, VPA and Market Profile remain blocked pending source-volume verification.
+- No method is approved as profitable.
