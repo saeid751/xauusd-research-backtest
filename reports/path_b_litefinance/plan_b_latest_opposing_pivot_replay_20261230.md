@@ -1,56 +1,97 @@
-# Plan B — latest opposing pivot replay (2026-12-30)
+# Plan B — OHLC-verified latest opposing pivot replay (2026-12-30)
 
-## Execution record
+## Final corrected execution
 
-- Workflow: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52695828007
+- Primary workflow: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52696691692
+- Redundant duplicate workflow: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52696672438
 - Branch: `research/plan-b-multi-tf-structural-stops-20261230`
-- Frozen chain universe: 767 rows; DEV 596, VAL 171.
-- Frozen chain CSV SHA-256: `98df08136e3b9eb1c502a760f5bc62dc0e0ae46353b8ae72cbf48e03ca9849eb`.
-- Classic-pattern event rows: 1,529,491; selected event references: 2,301 (767 × M1/M5/M30).
-- Raw M1: 108 monthly files, 3,211,071 rows, 2016-01 through 2024-12.
-- Duplicate audit: 11 identical cross-month duplicate groups / 11 excess rows; zero conflicting groups.
-- Tests: 4 new pivot-selection tests and 22 portfolio regression tests passed.
-- Artifact: `plan-b-latest-opposing-pivot-replay-20261230`, ID `18218017998`, ZIP SHA-256 `16478da78fda4f2ca93a540acac573c4654761a42cb2901277ae488248b6ae45`.
+- Final code/test commit: `eabc37e7d66f5aaca4b6f0ea84821231afcd30e4`
+- Output artifact ID: `18218945239`; size 144,839 bytes; ZIP SHA-256 `81521c7d18ca8f7b8cecdd7fe962ce62b942923e91b05331e3a1157eb3f2fbcb`.
+- Frozen 767-chain CSV SHA-256: `98df08136e3b9eb1c502a760f5bc62dc0e0ae46353b8ae72cbf48e03ca9849eb`.
+- Classic event CSV SHA-256: `9a2bcb373257978db101424d48a350081f370f669d30925262e658aa163961b5`.
+- Source archive SHA-256: `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`.
+- Tests: 7 new OHLC-pivot tests + 22 portfolio regression tests = 29 passed.
+- Fixed universe: 767 chains; DEV 596, VAL 171.
+- Selected references: 2,301 (767 × M1/M5/M30).
+- Classic events: 1,529,491 rows.
+- M1 source: 108 files, 3,211,071 rows; 11 identical cross-month duplicate groups / 11 excess rows; no conflicting duplicate groups.
+- Rebuilt timeframe row counts exactly matched the original detector audit: M1 3,211,071; M5 640,570; M15 211,938; M30 104,711; H1 51,116; H4 10,092; D1 2,322.
+- 2025+ lockbox was excluded.
 
-## Important validity limitation — do not treat metrics as final
+## Correction applied
 
-The replay code mapped pivot sequences by pattern name. That is valid for fixed-sequence formations such as double tops/bottoms and head-and-shoulders, but **not valid for triangle formations**: the detector does not guarantee whether the alternating pivot sequence begins with H or L. The current implementation assumed a fixed sequence for ascending and descending triangles.
+The earlier replay hard-coded pivot sequences by pattern name. That is invalid for triangles because the detector allows either alternating starting side. The corrected replay now:
 
-Among the 2,301 selected event references, 585 are ascending/descending triangle events. A geometry-only diagnostic (not a verified OHLC pivot classification) suggests the fixed sequence assumption disagrees with the more plausible sequence in 335 of those 585 cases. This is enough to materially alter stop anchors and portfolio outcomes.
+1. Reconstructs M1/M5/M30 bars using the original detector's exact resampling rules and split boundaries.
+2. Checks each stored pivot index against the matching timeframe/split bar array.
+3. Requires the stored pivot price to match exactly one of that bar's High or Low (absolute tolerance (10^{-5})); ambiguous or unmatched pivots fail closed.
+4. Confirms the first/last pivot timestamps and confirmation index/time against the reconstructed bars.
+5. Validates the OHLC-derived sequence against the actual pattern family. Ascending/descending triangles accept both `HLHL` and `LHLH`.
+6. Selects the last actual Low for LONG or last actual High for SHORT.
 
-Therefore:
-- The workflow and artifact are technically complete, but the performance table below is **provisional and not decision-grade**.
-- Do not use the reported expectancy, PF, eligible-stop counts, or trade counts to accept/reject Plan B.
-- The next correct step is to rebuild the exact M1/M5/M30 split bar arrays and classify each stored pivot index against that bar's actual high/low. Then select the last confirmed L for LONG or H for SHORT and replay the same frozen 767-chain universe.
-- That correction requires another runner access to the raw M1 archive. No further heavy download should occur without explicit user authorization.
+### Measured effect of the prior triangle assumption
 
-## Provisional replay results (not validated)
+Across the 585 selected triangle references:
+- Ascending triangles: 263 total; 150 actually begin `LHLH`, not the old assumed `HLHL`.
+- Descending triangles: 322 total; 185 actually begin `HLHL`, not the old assumed `LHLH`.
+- 335 of 585 triangle protective anchors changed.
+- Across all 2,301 references, 335 anchors changed, 333 pivot indices changed, and 284 eligibility classifications changed.
+- Overall eligible references fell from 348 under the provisional sequence assumption to 195 after OHLC verification. The provisional classification had 92 below-minimum and 8 wrong-side cases; corrected selection produced 2,103 above-maximum cases, 195 eligible cases and 3 entry-gap cases.
 
-| Stop TF | Split | TP | Trades | Expectancy (R) | PF | Total R | Max DD (R) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| M1 | DEV | 1R | 54 | 0.000 | 1.000 | 0.00 | -11.00 |
-| M1 | DEV | 2R | 54 | +0.056 | 1.086 | +3.00 | -11.00 |
-| M1 | DEV | 3R | 54 | +0.185 | 1.263 | +10.00 | -8.00 |
-| M1 | VAL | 1R | 20 | +0.100 | 1.222 | +2.00 | -3.00 |
-| M1 | VAL | 2R | 20 | +0.050 | 1.077 | +1.00 | -5.00 |
-| M1 | VAL | 3R | 20 | +0.400 | 1.615 | +8.00 | -5.00 |
-| M5 | DEV | 1R | 36 | -0.067 | 0.863 | -2.40 | -8.23 |
-| M5 | DEV | 2R | 36 | -0.071 | 0.879 | -2.55 | -9.55 |
-| M5 | DEV | 3R | 36 | -0.189 | 0.705 | -6.81 | -10.86 |
-| M5 | VAL | 1R | 10 | +0.200 | 1.500 | +2.00 | -3.00 |
-| M5 | VAL | 2R | 10 | +0.084 | 1.140 | +0.84 | -3.00 |
-| M5 | VAL | 3R | 9 | +0.538 | 1.968 | +4.84 | -3.00 |
-| M30 | DEV | 1R | 26 | +0.161 | 1.449 | +4.18 | -4.00 |
-| M30 | DEV | 2R | 26 | +0.095 | 1.200 | +2.46 | -7.15 |
-| M30 | DEV | 3R | 26 | +0.072 | 1.140 | +1.86 | -7.15 |
-| M30 | VAL | 1R | 8 | +0.355 | 2.318 | +2.84 | -2.16 |
-| M30 | VAL | 2R | 8 | +0.022 | 1.056 | +0.18 | -2.16 |
-| M30 | VAL | 3R | 8 | +0.007 | 1.019 | +0.06 | -2.16 |
+This confirms the previous triangle issue was material, not cosmetic. The provisional performance table is superseded by this report.
 
-The replay remains BID-only OHLC: ASK, spread, slippage, commissions, swap and tick path are not modeled. It does not establish profitability and does not meet the broader HSSD validation requirements (nested walk-forward, confidence intervals, DSR, PBO, WFE, or multiple-testing correction).
+## Corrected account-level replay
 
-## Operational incident
+Rules held fixed:
+- Same frozen 767-chain universe and DEV/VAL split.
+- Stop anchor: latest opposing confirmed swing pivot in its own timeframe.
+- Buffer: 0.25 × same-timeframe event ATR. Important: the original detector stores this ATR at the event confirmation bar, not at the breakout bar.
+- Stop-distance gate: 0.5–2.0 same-timeframe ATR; no relaxation.
+- Entry: frozen next M1 open, with up to 180 seconds allowed for session reopening.
+- One global position per split/stop variant; maximum two trades per New York day; daily stop -2R; 16:00 New York exit; maximum 240 M1 bars; stop-first and gap-aware BID OHLC execution.
 
-The workflow was unintentionally triggered ten times while correcting import, archive path, filename filtering and market-closure handling. All ten runs downloaded the 79.3 MB LiteFinance source archive and the ~201.4 MB event artifact; nine runs failed before producing results. One additional direct event-artifact retrieval was also made for inspection. This was avoidable repeated transfer and is the assistant's responsibility. No further workflow run or download is planned without explicit authorization.
+| Stop TF | Split | TP | Eligible before portfolio | Trades | Win rate | Expectancy (R) | PF | Total R | Max DD (R) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| M1 | DEV | 1R | 48 | 25 | 56.0% | +0.120 | 1.273 | +3.00 | -2.00 |
+| M1 | DEV | 2R | 48 | 25 | 28.0% | -0.160 | 0.778 | -4.00 | -7.00 |
+| M1 | DEV | 3R | 48 | 25 | 28.0% | +0.120 | 1.167 | +3.00 | -6.00 |
+| M1 | VAL | 1R | 12 | 10 | 50.0% | 0.000 | 1.000 | 0.00 | -3.00 |
+| M1 | VAL | 2R | 12 | 10 | 30.0% | -0.100 | 0.857 | -1.00 | -6.00 |
+| M1 | VAL | 3R | 12 | 10 | 30.0% | +0.200 | 1.286 | +2.00 | -6.00 |
+| M5 | DEV | 1R | 62 | 25 | 52.0% | +0.024 | 1.057 | +0.60 | -5.40 |
+| M5 | DEV | 2R | 62 | 25 | 36.0% | -0.040 | 0.923 | -1.00 | -5.35 |
+| M5 | DEV | 3R | 62 | 25 | 36.0% | +0.021 | 1.039 | +0.51 | -5.22 |
+| M5 | VAL | 1R | 12 | 3 | 66.7% | +0.333 | 2.000 | +1.00 | -1.00 |
+| M5 | VAL | 2R | 12 | 3 | 66.7% | +0.613 | 2.838 | +1.84 | -1.00 |
+| M5 | VAL | 3R | 12 | 3 | 66.7% | +0.946 | 3.838 | +2.84 | -1.00 |
+| M30 | DEV | 1R | 44 | 12 | 75.0% | +0.189 | 1.754 | +2.26 | -2.00 |
+| M30 | DEV | 2R | 44 | 12 | 75.0% | +0.314 | 2.254 | +3.76 | -2.00 |
+| M30 | DEV | 3R | 44 | 12 | 75.0% | +0.264 | 2.054 | +3.16 | -2.00 |
+| M30 | VAL | 1R | 17 | 6 | 50.0% | +0.272 | 2.195 | +1.63 | -1.07 |
+| M30 | VAL | 2R | 17 | 6 | 50.0% | -0.063 | 0.724 | -0.38 | -1.07 |
+| M30 | VAL | 3R | 17 | 6 | 50.0% | -0.063 | 0.724 | -0.38 | -1.07 |
 
-`main` was not modified or merged.
+## Interpretation
+
+- M30 is the strongest *descriptive* variant in DEV: 12 trades, expectancy +0.314R at TP2, PF 2.25.
+- M30 TP1 is positive in both DEV and VAL, but only 12 DEV and 6 VAL trades. This is far too small to establish an edge.
+- M5's positive VAL results are only 3 trades; they are not meaningful validation.
+- M1 is inconsistent across TP choices and VAL.
+- The dominant constraint remains the stop-distance cap: 2,103/2,301 references exceed 2.0 same-timeframe ATR. Only 195 are eligible; 3 more lack an entry within the permitted session-reopen window.
+- Do not loosen the risk cap merely to increase the trade count.
+
+## Research limitations
+
+This is not a profitability certification:
+- BID-only OHLC; no ASK, spread, slippage, commissions, swap or tick path.
+- ATR is from the event confirmation bar, as produced by the source detector.
+- VAL samples are tiny and remain descriptive, not a basis for model selection.
+- No nested walk-forward, confidence intervals, DSR, PBO, WFE, or multiple-testing correction.
+- No 0.5% account-risk sizing or account-currency conversion.
+- No 2025+ lockbox observations used.
+
+## Operational incident — duplicate execution
+
+Two push-triggered workflow runs were created because the script and test file were committed separately while the workflow triggers on either path. Both runs completed successfully with the same summary, but the second was redundant. Each run downloaded the 201,351,975-byte event artifact and the 79,310,569-byte raw source archive. Combined, this caused approximately 561,325,088 bytes of repeated transfer (about 535 MiB), in addition to the earlier repeated-download incident documented in the prior report. This was avoidable and is the assistant's responsibility. The first artifact was not downloaded again; only the second run's artifact was retrieved for inspection.
+
+No further workflow run or source download is planned. `main` was not modified or merged.
