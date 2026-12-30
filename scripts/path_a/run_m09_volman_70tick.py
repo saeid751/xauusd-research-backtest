@@ -135,23 +135,24 @@ def simulate(bars,signals,family,target,split):
   if risk<=0 or risk<0.5*s["atr"] or risk>2.0*s["atr"]:continue
   target_px=entry+direction*target*risk
   eod=pd.Timestamp(f"{day} 16:00:00",tz=NY).tz_convert("UTC")
-  exit_i=None;exit_px=None;reason=None
+  exit_i=None;exit_px=None;reason=None;last_completed_before_eod=None
   for j in range(entry_i,len(bars)):
    st=bars.start_time.iloc[j]
    if st.tz_convert(NY).date().isoformat()!=day:break
    if st>=eod:break
+   if bars.end_time.iloc[j]>eod:break
+   last_completed_before_eod=j
    if direction==1:
     sl=bars.bid_low.iloc[j]<=stop;tp=bars.bid_high.iloc[j]>=target_px
    else:
     sl=bars.ask_high.iloc[j]>=stop;tp=bars.ask_low.iloc[j]<=target_px
    if sl:exit_i=j;exit_px=stop;reason="SL";break
    if tp:exit_i=j;exit_px=target_px;reason="TP";break
-   if bars.end_time.iloc[j]>=eod:
-    exit_i=j;exit_px=float(bars.bid_close.iloc[j] if direction==1 else bars.ask_close.iloc[j]);reason="TIME";break
   if exit_i is None:
-   j=max(entry_i,min(len(bars)-1,int(np.searchsorted(bars.start_time.to_numpy(),eod.to_datetime64(),side="left")-1)))
-   if bars.start_time.iloc[j].tz_convert(NY).date().isoformat()!=day:continue
-   exit_i=j;exit_px=float(bars.bid_close.iloc[j] if direction==1 else bars.ask_close.iloc[j]);reason="TIME"
+   if last_completed_before_eod is None:continue
+   exit_i=last_completed_before_eod
+   exit_px=float(bars.bid_close.iloc[exit_i] if direction==1 else bars.ask_close.iloc[exit_i])
+   reason="TIME"
   pnl=direction*(float(exit_px)-entry)/risk
   cash=equity*0.005*pnl;equity+=cash;daily_r[day]=daily_r.get(day,0)+pnl;daily_n[day]=daily_n.get(day,0)+1
   trades.append({"split":split,"family":family,"target_r":target,"direction":direction,"signal_time_utc":s["signal_time"].isoformat(),"entry_time_utc":et.isoformat(),"exit_time_utc":bars.end_time.iloc[exit_i].isoformat(),"entry":entry,"stop":stop,"target":target_px,"exit":float(exit_px),"risk_price":risk,"atr_70tick":s["atr"],"pnl_r":pnl,"pnl_cash":cash,"exit_reason":reason,"new_york_day":day})
@@ -174,9 +175,13 @@ def run(source,out):
  violations=[]
  if not td.empty:
   et=pd.to_datetime(td.entry_time_utc,utc=True);xt=pd.to_datetime(td.exit_time_utc,utc=True);ny=et.dt.tz_convert(NY)
-  if (et<=pd.to_datetime(td.signal_time_utc,utc=True)).any():violations.append("ENTRY_NOT_AFTER_SIGNAL")
+  if (et<pd.to_datetime(td.signal_time_utc,utc=True)).any():violations.append("ENTRY_BEFORE_SIGNAL_CLOSE")
   if not (((ny.dt.hour>=2)&(ny.dt.hour<5))|((ny.dt.hour>=7)&(ny.dt.hour<10))).all():violations.append("OFF_SESSION")
   if (xt>=pd.to_datetime(td.split.map(lambda s:SPLITS[s][1]),utc=True)).any():violations.append("SPLIT_BOUNDARY")
+  ratio=td.risk_price/td.atr_70tick
+  if ((ratio<0.5-1e-9)|(ratio>2.0+1e-9)).any():violations.append("STOP_ATR_RANGE")
+  local_exit=xt.dt.tz_convert(NY)
+  if ((local_exit.dt.hour>16)|((local_exit.dt.hour==16)&(local_exit.dt.minute>0))).any():violations.append("EXIT_AFTER_1600_ET")
   for _,g in td.groupby(["split","family","target_r"]):
    g=g.sort_values("entry_time_utc")
    if len(g)>1 and (pd.to_datetime(g.entry_time_utc,utc=True).iloc[1:].reset_index(drop=True)<=pd.to_datetime(g.exit_time_utc,utc=True).iloc[:-1].reset_index(drop=True)).any():violations.append("OVERLAP")
