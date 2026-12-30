@@ -3,6 +3,9 @@
 from __future__ import annotations
 import argparse, hashlib, json, zipfile
 from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 import numpy as np
 import pandas as pd
 from scripts.path_b.portfolio_simulator import PortfolioConfig, simulate_portfolio
