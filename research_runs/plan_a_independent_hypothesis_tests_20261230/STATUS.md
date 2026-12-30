@@ -31,12 +31,13 @@ The signal engine now includes 9 families:
 8. inside-bar breakout
 9. causal Order Block retest
 
-New OB contract: displacement closes beyond the prior 20-bar extreme with body >=1.5 ATR; zone is the last opposite candle in the preceding five bars; signal occurs only on a later zone-touch bar that closes beyond the zone boundary in the displacement direction; first retest only, within 20 bars. No future bar is used to form or confirm the signal. Full definitions: `HYPOTHESIS_CONTRACTS.md`.
+New OB contract: displacement closes beyond the prior 20-bar extreme with body >=1.5 times the prior-bar ATR; zone is the last opposite candle in the preceding five bars; signal occurs only on a later zone-touch bar that closes beyond the zone boundary in the displacement direction; first retest only, within 20 bars. No future bar is used to form or confirm the signal. Full definitions: `HYPOTHESIS_CONTRACTS.md`.
 
 ## Verification of expanded code
-- CI run `52747966105`: success; 7/7 tests passed.
-- Tests cover no-fill resampling, unique directional signal families, engulfing and inside-bar behavior, OB retest causality, next-bar entry, split isolation, and exact horizon exit.
-- The expanded 9-family code has NOT yet been run on the full historical dataset. The 6-family artifact must not be presented as including these new hypotheses.
+- CI run `52748484377`: success; 8/8 tests passed.
+- Tests cover no-fill resampling, unique directional signal families, engulfing and inside-bar behavior, OB retest causality, DST-aware session buckets, next-bar entry, split isolation, and exact horizon exit.
+- Added separate DST-aware session-conditioned outputs for LONDON 02:00–05:00 and NY_AM 07:00–10:00 New York local time, plus OTHER. Session is assigned at next-bar entry time; these do not change global DEV-only flags.
+- The expanded 9-family + session-conditioned code has NOT yet been run on the full historical dataset. The 6-family artifact must not be presented as including these new hypotheses.
 
 ## Still outstanding
 - Session-conditioned testing and sourced NFP/CPI/FOMC exclusions.
