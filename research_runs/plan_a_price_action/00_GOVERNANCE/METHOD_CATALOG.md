@@ -49,4 +49,4 @@ These families overlap and are correlated. Mean-reversion z-score and volatility
 - Wyckoff volume/effort-result confirmation and true volume-at-price Market Profile remain unverified. M10 VPA has been tested using broker tick-activity counts only; M11 is TPO built from OHLC ranges, not volume profile.
 - No method is approved as profitable.
 
-| Japanese Candlestick / Nison-style | M21 | Hammer, shooting star, morning/evening star, harami, piercing line, dark-cloud cover | EXP0001 full-data execution running; eight frozen candle families; M5/M1; results pending |
+| Japanese Candlestick / Nison-style | M21 | Hammer, shooting star, morning/evening star, harami, piercing line, dark-cloud cover | EXP0001 completed: 5,425 trades; 0/24 Holm-eligible/significant; 0 RW; CSCV PBO 0.7341; 1/5 rolling folds selected and failed next-year; NOT_APPROVED |
