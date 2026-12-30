@@ -1,0 +1,122 @@
+name: Plan A M09 full Bob Volman 70-tick external-feed study
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/M09_BOB_VOLMAN/experiments/PA-M09-EXP0005/TRIGGER.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-m09-volman-full-70tick-exp0005
+  cancel-in-progress: false
+jobs:
+  full-external-feed-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic Python dependencies
+        run: python -m pip install numpy pandas
+      - name: Compile and run all M09 tests
+        run: |
+          python -m py_compile scripts/path_a/build_volman_70tick_stream.py scripts/path_a/run_m09_volman_70tick.py
+          python -m unittest tests/test_m09_volman_70tick.py tests/test_volman_70tick_stream.py -v
+      - name: Prepare bounded-disk workspace
+        run: |
+          mkdir -p "$RUNNER_TEMP/dukascopy-month" "$RUNNER_TEMP/volman-bars" "$RUNNER_TEMP/volman-state" "$RUNNER_TEMP/volman-manifest" "$RUNNER_TEMP/volman-results"
+          df -h "$RUNNER_TEMP"
+      - name: Download 108 monthly XAUUSD tick files and stream-build 70-tick bars
+        shell: bash
+        run: |
+          set -euo pipefail
+          for year in $(seq 2016 2024); do
+            for month in $(seq -w 1 12); do
+              ym="${year}-${month}"
+              from="${ym}-01"
+              to="$(python - "${from}" <<'PY'
+          import sys
+          from datetime import date
+          y,m,_=map(int,sys.argv[1].split("-"))
+          if m==12: print(date(y+1,1,1).isoformat())
+          else: print(date(y,m+1,1).isoformat())
+          PY
+          )"
+              echo "=== Dukascopy XAUUSD ${ym}: ${from} -> ${to} ==="
+              npx --yes dukascopy-node@1.52.0 \
+                -i xauusd -from "$from" -to "$to" \
+                -t tick -f csv -v \
+                -dir "$RUNNER_TEMP/dukascopy-month" \
+                -fn "xauusd-ticks-${ym}" \
+                --retries 3 --no-fail-after-retries --batch-size 10 --batch-pause 1000
+              source_file="$RUNNER_TEMP/dukascopy-month/xauusd-ticks-${ym}.csv"
+              test -s "$source_file"
+              python scripts/path_a/build_volman_70tick_stream.py \
+                --source "$source_file" \
+                --out "$RUNNER_TEMP/volman-bars" \
+                --state-dir "$RUNNER_TEMP/volman-state"
+              rm -f "$source_file"
+              test "$(find "$RUNNER_TEMP/volman-bars" -maxdepth 1 -type f -name 'volman_70tick_*.csv.gz' | wc -l)" -gt 0
+            done
+          done
+          test "$(find "$RUNNER_TEMP/volman-state" -maxdepth 1 -type f -name '20??-??.json' | wc -l)" -eq 108
+          test "$(find "$RUNNER_TEMP/volman-bars" -maxdepth 1 -type f -name 'volman_70tick_*.csv.gz' | wc -l)" -eq 108
+          python scripts/path_a/build_volman_70tick_stream.py \
+            --finalize \
+            --state-dir "$RUNNER_TEMP/volman-state" \
+            --out "$RUNNER_TEMP/volman-manifest"
+          df -h "$RUNNER_TEMP"
+      - name: Run seven independent Bob Volman setup portfolios
+        run: |
+          python scripts/path_a/run_m09_volman_70tick.py \
+            --source "$RUNNER_TEMP/volman-bars" \
+            --out "$RUNNER_TEMP/volman-results"
+      - name: Run DEV-only moving-block bootstrap, Holm and cost stress
+        run: |
+          python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/volman-results/trades.csv" \
+            --metrics "$RUNNER_TEMP/volman-results/metrics.csv" \
+            --out "$RUNNER_TEMP/volman-results/statistics"
+      - name: Run five-fold rolling-origin selection diagnostic
+        run: |
+          python scripts/path_a/run_nested_pa_walkforward.py \
+            --trades "$RUNNER_TEMP/volman-results/trades.csv" \
+            --out "$RUNNER_TEMP/volman-results/nested_walkforward"
+      - name: Run Romano-Wolf, DSR and CSCV PBO diagnostics
+        run: |
+          python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/volman-results/trades.csv" \
+            --out "$RUNNER_TEMP/volman-results/robustness"
+      - name: Write immutable experiment manifest
+        run: |
+          cat > "$RUNNER_TEMP/volman-results/INPUT_MANIFEST.md" <<'EOF'
+          # PA-M09-EXP0005 input manifest
+          - Instrument: Dukascopy XAUUSD external Bid/Ask tick feed; not LiteFinance XAUUSD_l.
+          - Provider client: dukascopy-node 1.52.0.
+          - Date range: 2016-01 through 2024-12, 108 monthly files.
+          - Bar size: exactly 70 quote updates.
+          - Incomplete carry is reset and counted when intertick gap exceeds 15 minutes.
+          - No fill-forward, synthetic quote or synthetic bar.
+          - DEV 2016-2022; VAL 2023-2024; 2025+ lockbox not downloaded or used.
+          - Seven setup families are separate hypotheses; Tipping Point exit management is not included.
+          - See MONTHLY_TICK_MANIFEST.json and audit.json for hashes, gaps, discarded ticks and execution limits.
+          EOF
+      - name: Upload full Volman 70-tick research evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m09-volman-70tick-exp0005-2016-2024
+          path: |
+            ${{ runner.temp }}/volman-bars/
+            ${{ runner.temp }}/volman-manifest/
+            ${{ runner.temp }}/volman-state/
+            ${{ runner.temp }}/volman-results/
+          if-no-files-found: error
+          retention-days: 90
