@@ -1,1 +1,1 @@
-Run global EXP0007: 231 unique M01-M21 family-target hypotheses, with current M15 Belt, M20 and M21 artifacts.
+Run global EXP0008: 246 family-target hypotheses M01-M22 plus M24; M23 remains pending.
