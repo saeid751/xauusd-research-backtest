@@ -1,1 +1,1 @@
-Run M10 tick-volume PA independently across DEV and VAL using verified immutable LiteFinance archive.
+Run corrected M10 tick-volume PA experiment with contiguous M5 buckets.
