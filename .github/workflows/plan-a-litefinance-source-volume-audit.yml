@@ -5,6 +5,8 @@ on:
       - research/plan-a-independent-hypothesis-tests-20261230
     paths:
       - research_runs/plan_a_price_action/00_GOVERNANCE/source_volume_audit_trigger.txt
+      - scripts/path_a/audit_litefinance_volume_fields.py
+      - tests/test_litefinance_volume_audit.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run audit unit tests
+      - name: Run spread and volume audit unit tests
         run: |
           python -m py_compile scripts/path_a/audit_litefinance_volume_fields.py
           python -m unittest tests/test_litefinance_volume_audit.py -v
@@ -35,7 +37,7 @@ jobs:
           url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
           curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o "$archive"
           echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
-      - name: Audit every monthly M1 CSV for volume columns
+      - name: Audit every monthly M1 CSV for spread points and volume fields
         run: |
           python scripts/path_a/audit_litefinance_volume_fields.py \
             --archive "$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz" \
