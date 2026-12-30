@@ -17,3 +17,5 @@ class M14M16Tests(unittest.TestCase):
 if __name__=="__main__":unittest.main()
 
 # Regression trigger: method-specific signals stay separated by family id.
+
+# Trigger complete regression run after test path registration.
