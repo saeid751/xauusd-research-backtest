@@ -6,6 +6,7 @@ claim to reproduce discretionary judgement or establish profitability.
 """
 from __future__ import annotations
 import argparse, hashlib, json
+from collections import deque
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -116,7 +117,7 @@ def regime_h1(h1: pd.DataFrame) -> pd.DataFrame:
 def structure_m15(m15: pd.DataFrame) -> pd.DataFrame:
     highs, lows, _, _ = confirmed_pivots(m15)
     out = np.zeros(len(m15), dtype=int)
-    hi_seen, lo_seen = [], []
+    hi_recent, lo_recent = deque(), deque()
     hi_by_confirm, lo_by_confirm = {}, {}
     for c, p, v in highs: hi_by_confirm.setdefault(c, []).append((p, v))
     for c, p, v in lows: lo_by_confirm.setdefault(c, []).append((p, v))
@@ -161,7 +162,9 @@ def build_signals(m5: pd.DataFrame, h1: pd.DataFrame, m15: pd.DataFrame) -> tupl
     av = atr.to_numpy(float)
     signals = []
     for i in range(25, len(d)):
-        hi_seen.extend(hi_map.get(i, [])); lo_seen.extend(lo_map.get(i, []))
+        hi_recent.extend(hi_map.get(i, [])); lo_recent.extend(lo_map.get(i, []))
+        while hi_recent and i-hi_recent[0][0] > 35: hi_recent.popleft()
+        while lo_recent and i-lo_recent[0][0] > 35: lo_recent.popleft()
         if not np.isfinite(av[i]) or av[i] <= 0: continue
         bull_bar, bear_bar = c[i] > o[i], c[i] < o[i]
         ph, pl = prev_hi[i], prev_lo[i]
@@ -184,13 +187,13 @@ def build_signals(m5: pd.DataFrame, h1: pd.DataFrame, m15: pd.DataFrame) -> tupl
         if regime[i] in (-1,-2) and structure[i] <= 0 and np.isfinite(pl) and c[i] < pl and bear_bar:
             candidates.append(("trend_breakout", -1, "bear_breakout"))
         # Double top/bottom: two confirmed, separated pivots and neckline break.
-        recent_hi = [z for z in hi_seen if i-z[0] <= 35]
+        recent_hi = list(hi_recent)
         if len(recent_hi) >= 2:
             a,b = recent_hi[-2],recent_hi[-1]
             if b[0]-a[0] >= 5 and abs(b[1]-a[1]) <= 0.25*av[i]:
                 neck = np.min(l[a[0]:b[0]+1])
                 if c[i] < neck and bear_bar: candidates.append(("double_top_bottom", -1, "double_top"))
-        recent_lo = [z for z in lo_seen if i-z[0] <= 35]
+        recent_lo = list(lo_recent)
         if len(recent_lo) >= 2:
             a,b = recent_lo[-2],recent_lo[-1]
             if b[0]-a[0] >= 5 and abs(b[1]-a[1]) <= 0.25*av[i]:
