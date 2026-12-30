@@ -1,7 +1,10 @@
 import unittest
 import numpy as np,pandas as pd
-from scripts.path_a.run_m13_naked_forex import build_signals,FAMILIES
+from scripts.path_a.run_m13_naked_forex import build_signals,FAMILIES,registered_family_name
 class NakedForexTests(unittest.TestCase):
+ def test_m5_family_ids_are_namespaced_from_h1(self):
+  self.assertEqual(registered_family_name('naked_last_kiss'),'naked_m5_last_kiss')
+  self.assertEqual(registered_family_name('naked_big_belt'),'naked_m5_big_belt')
  def test_six_named_families_are_directional_and_causal(self):
   idx=pd.date_range("2020-01-01",periods=800,freq="5min",tz="UTC")
   base=2000+0.02*np.arange(800)+1.2*np.sin(np.arange(800)/11)
