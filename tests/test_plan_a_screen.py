@@ -19,7 +19,38 @@ class PlanATests(unittest.TestCase):
         self.assertTrue(set(s["market_structure_break"].unique()).issubset({-1,0,1}))
         self.assertTrue(set(s["liquidity_sweep_reversal"].unique()).issubset({-1,0,1}))
 
-    def test_event_entry_is_next_bar_open_and_split_bounded(self):
+
+    def test_engulfing_and_inside_bar_are_causal_directional_families(self):
+        idx=pd.date_range("2024-01-01",periods=60,freq="min",tz="UTC")
+        o=[100.]*60; c=[100.]*60; h=[101.]*60; l=[99.]*60
+        # Bear candle followed by bullish body engulf.
+        o[30],c[30],h[30],l[30]=101.,99.5,101.2,99.2
+        o[31],c[31],h[31],l[31]=99.0,102.0,102.2,98.8
+        # Mother bar, inside bar, then close breakout.
+        h[40],l[40]=103.,98.
+        h[41],l[41]=102.,99.
+        o[42],c[42],h[42],l[42]=101.,104.,104.2,100.8
+        d=pd.DataFrame({"open":o,"high":h,"low":l,"close":c},index=idx)
+        s=build_signals(d)
+        self.assertIn("engulfing_reversal",s)
+        self.assertIn("inside_bar_breakout",s)
+        self.assertEqual(int(s["engulfing_reversal"].iloc[31]),1)
+        self.assertEqual(int(s["inside_bar_breakout"].iloc[42]),1)
+
+    def test_order_block_retest_uses_prior_opposite_candle_and_later_retest(self):
+        idx=pd.date_range("2024-01-01",periods=50,freq="min",tz="UTC")
+        o=[100.2]*50; c=[100.]*50; h=[101.]*50; l=[99.]*50
+        # Last bearish candle before a bullish displacement through the prior 20-bar high.
+        o[24],c[24],h[24],l[24]=100.5,100.0,101.0,99.0
+        o[25],c[25],h[25],l[25]=100.5,106.0,106.2,100.4
+        # Later revisit of the OB zone, then close back above its high.
+        o[26],c[26],h[26],l[26]=100.5,101.5,101.8,100.5
+        d=pd.DataFrame({"open":o,"high":h,"low":l,"close":c},index=idx)
+        s=build_signals(d)
+        self.assertIn("order_block_retest",s)
+        self.assertEqual(int(s["order_block_retest"].iloc[25]),0)
+        self.assertEqual(int(s["order_block_retest"].iloc[26]),1)
+\n    def test_event_entry_is_next_bar_open_and_split_bounded(self):
         idx=pd.date_range("2023-01-01",periods=40,freq="min",tz="UTC")
         d=pd.DataFrame({"open":[100.]*40,"high":[101.]*40,"low":[99.]*40,"close":[100.]*40},index=idx)
         sig=pd.Series(0,index=idx); sig.iloc[2]=1
