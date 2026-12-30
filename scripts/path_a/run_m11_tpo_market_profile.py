@@ -125,7 +125,7 @@ def build_signals(m1,m5,brackets,profiles):
     av=float(atr.iloc[mi]) if np.isfinite(atr.iloc[mi]) else np.nan
     stop=last_lo[mi] if direction==1 else last_hi[mi]
     if not np.isfinite(av) or av<=0 or not np.isfinite(stop):continue
-    signals.append({"family":family,"tag":family,"direction":direction,"signal_time":pd.Timestamp(r.last_m1_time),
+    signals.append({"family":family,"tag":family,"direction":direction,"signal_time":close_time-pd.Timedelta(minutes=5),
       "signal_close_time":close_time,"atr":av,"structural_stop":float(stop),"h1_regime":9,"m15_structure":0,
       "prior_poc":prev["poc"],"prior_vah":prev["vah"],"prior_val":prev["val"],"initial_balance_high":ib_high,"initial_balance_low":ib_low})
     counts[family]+=1
