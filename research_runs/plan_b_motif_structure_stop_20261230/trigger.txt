@@ -1,0 +1,1 @@
+Run the DEV-frozen recurring-motif direction and VAL structural-stop holdout. Source archive SHA-256 must match the immutable LiteFinance export. Do not use 2025+ lockbox.
