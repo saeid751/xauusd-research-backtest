@@ -1,1 +1,1 @@
-Run corrected DIBS and Turtle Soup EXP0001 after 25-session New York-day and stop-entry regression suite passed.
+Run corrected DIBS and Turtle Soup EXP0001 after unit/regression suite passes and exact M1 boundary is treated as sequential.
