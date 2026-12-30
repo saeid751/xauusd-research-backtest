@@ -37,6 +37,27 @@ class PlanATests(unittest.TestCase):
         self.assertEqual(int(s["engulfing_reversal"].iloc[31]),1)
         self.assertEqual(int(s["inside_bar_breakout"].iloc[42]),1)
 
+    def test_expanded_price_action_method_catalog_is_directional_and_causal(self):
+        import numpy as np
+        idx=pd.date_range("2024-01-01",periods=180,freq="min",tz="UTC")
+        base=100+0.03*np.arange(180)+2.0*np.sin(np.arange(180)/7)
+        d=pd.DataFrame({"open":base-0.1,"high":base+0.5,"low":base-0.5,"close":base},index=idx)
+        signals=build_signals(d)
+        expected={"nial_fuller_pin_bar","nial_fuller_fakey","wyckoff_spring_upthrust_proxy",
+                  "ytc_trend_pullback","mack_second_entry_proxy","support_resistance_break_retest",
+                  "ict_displacement_fvg","smc_choch_proxy"}
+        self.assertTrue(expected.issubset(signals))
+        for name, series in signals.items():
+            self.assertEqual(len(series),len(d),name)
+            self.assertTrue(set(series.unique()).issubset({-1,0,1}),name)
+        changed=d.copy()
+        changed.loc[idx[120]:,"high"]+=1000
+        changed.loc[idx[120]:,"low"]-=1000
+        changed.loc[idx[120]:,"close"]+=500
+        changed_signals=build_signals(changed)
+        for name in signals:
+            pd.testing.assert_series_equal(signals[name].iloc[:120],changed_signals[name].iloc[:120],check_names=False)
+
     def test_order_block_retest_uses_prior_opposite_candle_and_later_retest(self):
         idx=pd.date_range("2024-01-01",periods=50,freq="min",tz="UTC")
         o=[100.2]*50; c=[100.]*50; h=[101.]*50; l=[99.]*50
