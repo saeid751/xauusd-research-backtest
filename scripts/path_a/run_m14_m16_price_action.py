@@ -2,6 +2,7 @@
 """Independent Joe Ross, Naked Forex and James16 price-action proxy portfolios."""
 from __future__ import annotations
 import argparse,json
+from collections import deque
 from pathlib import Path
 import numpy as np,pandas as pd
 from scripts.path_a.run_m10_tick_volume_pa import load_source_with_tick_volume
@@ -30,7 +31,7 @@ def build_signals(h1):
  hi_map={};lo_map={}
  for confirm,pivot,value in highs:hi_map.setdefault(confirm,[]).append((pivot,value))
  for confirm,pivot,value in lows:lo_map.setdefault(confirm,[]).append((pivot,value))
- events=[];signals=[];used=set()
+ events=deque(maxlen=3);recent_l=[];recent_h=[];signals=[];used=set()
  def emit(fam,i,side,stop):
   if i>=len(d)-1 or not np.isfinite(atr[i]) or atr[i]<=0 or not np.isfinite(stop):return
   key=(fam,i,side)
@@ -40,9 +41,14 @@ def build_signals(h1):
    "signal_close_time":d.index[i]+pd.Timedelta(hours=1),"atr":float(atr[i]),
    "structural_stop":float(stop),"h1_regime":9,"m15_structure":0})
  for i in range(30,len(d)-1):
-  for p,v in lo_map.get(i,[]):events.append(("L",p,v))
-  for p,v in hi_map.get(i,[]):events.append(("H",p,v))
-  events.sort(key=lambda z:z[1])
+  new_events=[]
+  for p,v in lo_map.get(i,[]):
+   e=("L",p,v);recent_l.append(e);new_events.append(e)
+  for p,v in hi_map.get(i,[]):
+   e=("H",p,v);recent_h.append(e);new_events.append(e)
+  for e in sorted(new_events,key=lambda z:z[1]):events.append(e)
+  while recent_l and i-recent_l[0][1]>30:recent_l.pop(0)
+  while recent_h and i-recent_h[0][1]>30:recent_h.pop(0)
   up=np.isfinite(ema[i]) and c[i]>ema[i] and slope[i]>0
   dn=np.isfinite(ema[i]) and c[i]<ema[i] and slope[i]<0
   near_sup=np.isfinite(last_lo[i]) and abs(l[i]-last_lo[i])<=0.25*atr[i]
@@ -65,8 +71,8 @@ def build_signals(h1):
   if rh_long:emit(M14[1],i,1,l[max(0,i-4):i].min())
   if rh_short:emit(M14[1],i,-1,h[max(0,i-4):i].max())
   # Naked Forex: Wammies/Moolahs require two confirmed same-side pivots and a second-touch catalyst.
-  recent_l=[e for e in events if e[0]=="L" and 6<=i-e[1]<=30]
-  recent_h=[e for e in events if e[0]=="H" and 6<=i-e[1]<=30]
+  recent_l=[e for e in recent_l if 6<=i-e[1]<=30]
+  recent_h=[e for e in recent_h if 6<=i-e[1]<=30]
   if len(recent_l)>=2:
    p1,p2=recent_l[-2:]
    if abs(p2[2]-p1[2])<=0.30*atr[i] and bull_tail and abs(l[i]-p2[2])<=0.35*atr[i]:
@@ -96,8 +102,10 @@ def build_signals(h1):
   if len(recent_h)>=3 and max(e[2] for e in recent_h[-3:])-min(e[2] for e in recent_h[-3:])<=0.30*atr[i] and near_res and c[i]<o[i]:
    emit(M15[5],i,-1,h[i])
   # James16: location + classic PA bar patterns; levels use only confirmed pivots.
-  if bull_tail and near_sup:emit(M16[0],i,1,l[i])
-  if bear_tail and near_res:emit(M16[0],i,-1,h[i])
+  round_level=round(c[i]/10.0)*10.0
+  near_round=abs(c[i]-round_level)<=0.25*atr[i]
+  if bull_tail and near_sup and near_round:emit(M16[0],i,1,l[i])
+  if bear_tail and near_res and near_round:emit(M16[0],i,-1,h[i])
   outside=(h[i]>h[i-1]) and (l[i]<l[i-1])
   if outside and c[i]>o[i] and bull_close and near_sup:emit(M16[1],i,1,l[i])
   if outside and c[i]<o[i] and bear_close and near_res:emit(M16[1],i,-1,h[i])
@@ -123,7 +131,7 @@ def run(source,out):
   for target in TARGETS_R:
    for split in SPLITS:
     t,e=simulate_candidate(m1,fs,family,target,split);trades.extend(t);equity.extend(e);metrics.append(summarize(t,split,family,target))
- td=pd.DataFrame(trades);md=pd.DataFrame(metrics);qa=validate_trades(td)
+ td=pd.DataFrame(trades);md=pd.DataFrame(metrics);qa=validate_trades(td) if not td.empty else {"trades":0,"violations":[]}
  if qa["violations"]:raise RuntimeError("TRADE_QA_FAILED:"+",".join(qa["violations"]))
  td.to_csv(out/"trades.csv",index=False);md.to_csv(out/"metrics.csv",index=False);pd.DataFrame(equity).to_csv(out/"equity_curve.csv",index=False)
  audit={"status":"COMPLETED_PROVISIONAL_H1_PA_METHODS","methods":["Joe Ross Law of Charts","Naked Forex (Nekritin/Peters)","James16 community PA"],"source_archive_sha256":"adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5","source_audit":{k:v for k,v in source_audit.items() if k!="files"},"signal_audit":sa,"trades":len(td),"trade_qa":qa,"splits":SPLITS,"targets_R":list(TARGETS_R),"risk_per_trade":0.005,"lockbox_2025_plus_used":False,"limitations":["Deterministic OHLC proxies; not discretionary replication.","H1 signal timeframe chosen for common comparison; original James16 commonly emphasizes daily/weekly charts and Naked Forex supports multiple timeframes.","BID-only zero-spread execution proxy; no Ask verification or calibrated costs.","No scheduled-news exclusions, full global multiple-testing correction, nested parameter-level walk-forward, DSR/PBO/WFE or lockbox approval.","Fibonacci/harmonic and Elliott Wave rules deliberately excluded."]}
