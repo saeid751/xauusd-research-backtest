@@ -42,8 +42,8 @@ jobs:
       - name: Refresh audit limitations and inference references
         run: |
           python - <<'PY'
-          import json, pathlib
-          p=pathlib.Path("$RUNNER_TEMP/m14-m16/audit.json")
+          import json, pathlib, os
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"m14-m16"/"audit.json"
           a=json.loads(p.read_text())
           a["limitations"]=[
             "Deterministic OHLC proxies; not discretionary replication.",
