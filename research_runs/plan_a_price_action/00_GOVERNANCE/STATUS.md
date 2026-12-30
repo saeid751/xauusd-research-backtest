@@ -88,6 +88,11 @@ Updated: 2026-12-30
 - Full review: `03_METHOD_RESULTS/PA_GLOBAL/GLOBAL_RESULTS_REVIEW.md`.
 - Verdict: NO APPROVED PROFITABLE SETUP. Further cost calibration, Ask verification, news exclusions, Romano–Wolf, full nested parameter walk-forward, DSR/PBO and lockbox validation remain outstanding.
 
+## The Strat extension — next batch
+- Added M12 The Strat contract and four bar-sequence proxies: 2-1-2 continuation, 2-1-2 reversal, 3-1-2 and 1-2-2 RevStrat. The definitions use only current/prior candle ranges; full timeframe continuity and broadening-formation analysis are not reproduced.
+- Sources: https://www.thestrat-indicators.com/about and https://alaricsecurities.com/downloads/Alaric_Secuties_The_Strat_Fundamentals_%20Practical_Guide.pdf.
+- New experiment `PA-PA-BATCH-EXP0004` is registered for a 23-family event + portfolio + statistical batch using one source-archive transfer. Prior artifacts remain immutable; no result is claimed for The Strat until execution and QA complete.
+
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
 - Artifact ID `18254065046`; review: `research_runs/plan_a_independent_hypothesis_tests_20261230/NINE_FAMILY_SESSION_SCREEN_REVIEW.md`.
