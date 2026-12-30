@@ -25,6 +25,28 @@ class PlanATests(unittest.TestCase):
         self.assertEqual(len(y),1)
         self.assertEqual(y.index[0],pd.Timestamp("2024-01-01T00:05:00Z"))
 
+    def test_strat_312_sequence_is_classified_causally(self):
+        idx=pd.date_range("2024-01-01",periods=4,freq="5min",tz="UTC")
+        d=pd.DataFrame({
+            "open":[7.0,6.0,7.0,9.0],
+            "high":[10.0,11.0,10.5,11.0],
+            "low":[5.0,4.0,4.5,5.0],
+            "close":[8.0,10.0,8.0,10.8]
+        },index=idx)
+        signals=build_signals(d)
+        self.assertEqual(int(signals["strat_312"].iloc[3]),1)
+
+    def test_strat_212_continuation_sequence_is_classified(self):
+        idx=pd.date_range("2024-01-01",periods=4,freq="5min",tz="UTC")
+        d=pd.DataFrame({
+            "open":[7.0,8.0,8.0,9.0],
+            "high":[10.0,11.0,10.5,11.0],
+            "low":[5.0,6.0,6.5,7.0],
+            "close":[8.0,10.5,9.0,10.8]
+        },index=idx)
+        signals=build_signals(d)
+        self.assertEqual(int(signals["strat_212_continuation"].iloc[3]),1)
+
     def test_nested_walkforward_summary_calculates_risk_metrics(self):
         d=pd.DataFrame({
             "entry_time_utc":["2016-01-01T08:00:00Z","2016-01-02T08:00:00Z","2016-01-03T08:00:00Z"],
