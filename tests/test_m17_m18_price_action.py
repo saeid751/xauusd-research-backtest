@@ -13,12 +13,16 @@ class M17M18Tests(unittest.TestCase):
   s=build_dibs_signals(d)
   self.assertTrue(any(x["direction"]==1 and x["signal_time"]==idx[13] for x in s))
  def test_turtle_soup_20day_failure_and_plus_one(self):
-  idx=pd.date_range("2024-01-01T22:00:00Z",periods=25,freq="24h")
+  starts=pd.date_range("2024-01-01T22:00:00Z",periods=25,freq="24h")
   low=np.array([100]+[102+i for i in range(19)]+[95,94,96,97,98],float)
-  high=low+10;close=low+5
-  close[20]=98;close[21]=99
-  d=pd.DataFrame({"open":close-.5,"high":high,"low":low,"close":close,"end_time":idx+pd.Timedelta(hours=23)},index=idx)
-  s=build_turtle_signals(d)
+  high=low+10;close=low+5;close[20]=98;close[21]=99
+  rows=[];times=[]
+  for j,start in enumerate(starts):
+   for k in range(23):
+    ts=start+pd.Timedelta(hours=k);times.append(ts)
+    rows.append({"open":close[j]-.5,"high":high[j],"low":low[j],"close":close[j]})
+  h1=pd.DataFrame(rows,index=pd.DatetimeIndex(times));d1=build_ny_daily(h1)
+  s=build_turtle_signals(h1,d1)
   self.assertTrue(any(x["family"]=="turtle_soup_20day_failure" and x["direction"]==1 for x in s))
   self.assertTrue(any(x["family"]=="turtle_soup_plus_one" and x["direction"]==1 for x in s))
  def test_trigger_entry_executes_only_after_signal_close(self):
