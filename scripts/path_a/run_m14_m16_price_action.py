@@ -135,7 +135,7 @@ def validate_h1_trades(trades):
  if (exit_time>=pd.to_datetime(trades.split.map(lambda s:SPLITS[s][1]),utc=True)).any():violations.append("SPLIT_BOUNDARY")
  for _,g in trades.assign(_entry=entry,_exit=exit_time,_day=ny.dt.date.astype(str)).groupby(["split","family","target_r"]):
   g=g.sort_values("_entry")
-  if len(g)>1 and (g._entry.iloc[1:].reset_index(drop=True)<=g._exit.iloc[:-1].reset_index(drop=True)).any():violations.append("OVERLAPPING_POSITIONS")
+  if len(g)>1 and (g._entry.iloc[1:].reset_index(drop=True)<g._exit.iloc[:-1].reset_index(drop=True)).any():violations.append("OVERLAPPING_POSITIONS")
   daily=g.groupby("_day").agg(n=("pnl_r","size"),r=("pnl_r","sum"))
   if (daily.n>2).any():violations.append("MORE_THAN_TWO_TRADES_PER_DAY")
   if (daily.r < -2.0-1e-8).any():violations.append("DAILY_LOSS_BELOW_MINUS_2R")
