@@ -45,6 +45,7 @@ Updated: 2026-12-30
 - Higher-timeframe aggregation now retains only complete M1 buckets; no synthetic or forward-filled candles.
 - Top descriptive VAL rows among DEV-flagged candidates included H1 CHoCH proxy (5-bar mean +0.000347), H1 displacement-FVG (5-bar +0.000216), H1 pin-bar (20-bar +0.000205), H1 engulfing (20-bar +0.000176), and H1 support/resistance retest (20-bar +0.000173). These are tiny overlapping event returns, not portfolio results or proof of an edge.
 - This event screen has no SL/TP path, execution costs, intrabar ordering, multiple-testing correction or nested walk-forward. VAL remains descriptive only; no candidate is approved.
+- Separate method contracts M02–M11 are now stored under `research_runs/plan_a_price_action/02_METHODS/`; Bob Volman remains pending tick-chart fidelity, while VPA and Market Profile are blocked until volume/volume-at-price source fields are verified. See `00_GOVERNANCE/METHOD_CATALOG.md`.
 
 ## Portfolio-level batch — running
 - First full-data attempt: [52791716059](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791716059) failed after the 75.6 MiB archive SHA-256 and 188-file extraction passed. Cause: direct script execution could not import the repository's `scripts` namespace. No result artifact was produced.
