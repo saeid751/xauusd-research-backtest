@@ -103,7 +103,41 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
     inside=(h.shift(1)<h.shift(2))&(l.shift(1)>l.shift(2))
     inside_break_up=inside&(c>h.shift(2))
     inside_break_down=inside&(c<l.shift(2))
-    # Signals are known only after the current bar closes; execution is next observed bar open.
+    # Additional independently named price-action hypotheses.
+    body=(c-o).abs()
+    bar_range=(h-l).replace(0,np.nan)
+    lower_wick=pd.concat([o,c],axis=1).min(axis=1)-l
+    upper_wick=h-pd.concat([o,c],axis=1).max(axis=1)
+    bull_pin=(lower_wick>=2.0*body)&(upper_wick<=0.75*body)&(c>=l+0.70*bar_range)&(bar_range>=0.8*atr)
+    bear_pin=(upper_wick>=2.0*body)&(lower_wick<=0.75*body)&(c<=l+0.30*bar_range)&(bar_range>=0.8*atr)
+    mother_hi=h.shift(2); mother_lo=l.shift(2)
+    inside_prev=(h.shift(1)<mother_hi)&(l.shift(1)>mother_lo)
+    bull_fakey=inside_prev&(l<mother_lo)&(c>mother_lo)&(c>o)
+    bear_fakey=inside_prev&(h>mother_hi)&(c<mother_hi)&(c<o)
+    path20=c.diff().abs().rolling(20,min_periods=20).sum().replace(0,np.nan)
+    efficiency20=(c-c.shift(20)).abs()/path20
+    spring=(l<prev_lo)&(c>prev_lo)&(efficiency20<0.25)
+    upthrust=(h>prev_hi)&(c<prev_hi)&(efficiency20<0.25)
+    recent_long_test=((l<=ema20)&(c>=ema20)).rolling(4,min_periods=1).max().astype(bool)
+    recent_short_test=((h>=ema20)&(c<=ema20)).rolling(4,min_periods=1).max().astype(bool)
+    ytc_long=(ema20>ema50)&(c>ema50)&recent_long_test&(c>h.shift(1))&(c>o)
+    ytc_short=(ema20<ema50)&(c<ema50)&recent_short_test&(c<l.shift(1))&(c<o)
+    two_leg_down=sum((c.shift(k)<c.shift(k+1)).astype(int) for k in range(1,5))>=2
+    two_leg_up=sum((c.shift(k)>c.shift(k+1)).astype(int) for k in range(1,5))>=2
+    mack_h2=(ema20>ema50)&two_leg_down&(c>h.shift(1))&(c>o)
+    mack_l2=(ema20<ema50)&two_leg_up&(c<l.shift(1))&(c<o)
+    break_up=(c>prev_hi)&(c>o); break_dn=(c<prev_lo)&(c<o)
+    recent_up=break_up.shift(1).rolling(5,min_periods=1).max().fillna(0).astype(bool)
+    recent_dn=break_dn.shift(1).rolling(5,min_periods=1).max().fillna(0).astype(bool)
+    last_up_level=prev_hi.where(break_up).ffill().shift(1)
+    last_dn_level=prev_lo.where(break_dn).ffill().shift(1)
+    sr_long=recent_up&(l<=last_up_level+0.15*atr)&(c>last_up_level)&(c>o)
+    sr_short=recent_dn&(h>=last_dn_level-0.15*atr)&(c<last_dn_level)&(c<o)
+    fvg_up=(l>h.shift(2))&((c.shift(1)-o.shift(1))>=atr.shift(2))
+    fvg_dn=(h<l.shift(2))&((o.shift(1)-c.shift(1))>=atr.shift(2))
+    choch_up=(c>prev_hi)&(ema20<ema50)
+    choch_dn=(c<prev_lo)&(ema20>ema50)
+    # All signals are known only after the current bar closes.
     return {
       "market_structure_break": pd.Series(np.select([c>prev_hi,c<prev_lo],[1,-1],default=0),index=d.index),
       "liquidity_sweep_reversal": pd.Series(np.select([(l<prev_lo)&(c>prev_lo),(h>prev_hi)&(c<prev_hi)],[1,-1],default=0),index=d.index),
@@ -114,6 +148,14 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
       "engulfing_reversal": pd.Series(np.select([bull_engulf,bear_engulf],[1,-1],default=0),index=d.index),
       "inside_bar_breakout": pd.Series(np.select([inside_break_up,inside_break_down],[1,-1],default=0),index=d.index),
       "order_block_retest": pd.Series(ob,index=d.index),
+      "nial_fuller_pin_bar": pd.Series(np.select([bull_pin,bear_pin],[1,-1],default=0),index=d.index),
+      "nial_fuller_fakey": pd.Series(np.select([bull_fakey,bear_fakey],[1,-1],default=0),index=d.index),
+      "wyckoff_spring_upthrust_proxy": pd.Series(np.select([spring,upthrust],[1,-1],default=0),index=d.index),
+      "ytc_trend_pullback": pd.Series(np.select([ytc_long,ytc_short],[1,-1],default=0),index=d.index),
+      "mack_second_entry_proxy": pd.Series(np.select([mack_h2,mack_l2],[1,-1],default=0),index=d.index),
+      "support_resistance_break_retest": pd.Series(np.select([sr_long,sr_short],[1,-1],default=0),index=d.index),
+      "ict_displacement_fvg": pd.Series(np.select([fvg_up,fvg_dn],[1,-1],default=0),index=d.index),
+      "smc_choch_proxy": pd.Series(np.select([choch_up,choch_dn],[1,-1],default=0),index=d.index),
     }
 
 def session_bucket_mask(entry_time: pd.Series, bucket: str) -> pd.Series:
