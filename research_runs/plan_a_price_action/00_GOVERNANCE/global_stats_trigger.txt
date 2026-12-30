@@ -1,1 +1,1 @@
-Run final M01-M21 global multiple-testing review: 231 unique family-target hypotheses, include M20 and M21 artifacts and current M15 Belt rerun.
+Run global EXP0007: 231 unique M01-M21 family-target hypotheses, with current M15 Belt, M20 and M21 artifacts.
