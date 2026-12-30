@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Plan A: independent, hypothesis-driven XAUUSD event study.
+
+This is a screening stage, not a profitability-certified execution backtest.
+It uses only LiteFinance XAUUSD_l BID M1 OHLC, derives UTC bars without
+forward filling, freezes hypotheses before VAL, and excludes 2025+ lockbox.
+"""
+from __future__ import annotations
+import argparse, hashlib, json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+SPLITS = {"DEV": ("2016-01-01", "2023-01-01"), "VAL": ("2023-01-01", "2025-01-01")}
+TF_RULES = {"M1": None, "M5": "5min", "M15": "15min", "H1": "1h"}
+
+def sha256(path: Path) -> str:
+    h=hashlib.sha256()
+    with path.open("rb") as f:
+        for b in iter(lambda:f.read(1<<20),b""): h.update(b)
+    return h.hexdigest()
+
+def load_source(source: Path) -> tuple[pd.DataFrame, dict]:
+    frames=[]; manifest=[]
+    for y in range(2016,2025):
+        for m in range(1,13):
+            p=source/f"M1_{y}_{m:02d}.csv"
+            if not p.is_file(): raise ValueError(f"SOURCE_MONTH_MISSING:{p.name}")
+            d=pd.read_csv(p)
+            needed={"time","open","high","low","close"}
+            if not needed.issubset(d.columns): raise ValueError(f"MISSING_COLUMNS:{p.name}")
+            t=pd.to_numeric(d.time,errors="coerce")
+            if t.isna().any(): raise ValueError(f"INVALID_TIME:{p.name}")
+            d["timestamp"]=pd.to_datetime(t,unit="s",utc=True)
+            for c in ("open","high","low","close"): d[c]=pd.to_numeric(d[c],errors="coerce")
+            if not np.isfinite(d[["open","high","low","close"]].to_numpy(float)).all(): raise ValueError(f"NONFINITE:{p.name}")
+            valid=(d.high>=d[["open","close","low"]].max(axis=1))&(d.low<=d[["open","close","high"]].min(axis=1))
+            if not valid.all(): raise ValueError(f"INVALID_OHLC:{p.name}")
+            if d.timestamp.duplicated().any() or not d.timestamp.is_monotonic_increasing: raise ValueError(f"BAD_ORDER_OR_DUPLICATES:{p.name}")
+            frames.append(d[["timestamp","open","high","low","close"]])
+            manifest.append({"file":p.name,"rows":len(d),"sha256":sha256(p),"first":d.timestamp.iloc[0].isoformat(),"last":d.timestamp.iloc[-1].isoformat()})
+    x=pd.concat(frames,ignore_index=True).sort_values("timestamp")
+    dup=x.duplicated("timestamp",keep=False)
+    conflict=0; removed=0
+    if dup.any():
+        for _,g in x.loc[dup].groupby("timestamp"):
+            if len(g)>1 and len(g[["open","high","low","close"]].drop_duplicates())>1: conflict+=1
+        if conflict: raise ValueError(f"CONFLICTING_CROSS_MONTH_DUPLICATES:{conflict}")
+        before=len(x); x=x.drop_duplicates("timestamp",keep="first"); removed=before-len(x)
+    if x.timestamp.duplicated().any(): raise ValueError("DUPLICATES_REMAIN")
+    x=x.set_index("timestamp").sort_index()
+    return x,{"months":len(manifest),"rows_after_identical_dedup":len(x),"identical_cross_month_rows_removed":removed,"conflicting_duplicate_groups":conflict,"files":manifest}
+
+def resample(x: pd.DataFrame, rule: str|None) -> pd.DataFrame:
+    if rule is None: return x.copy()
+    # Only complete OHLC aggregation from observed bars; no synthetic/fill-forward rows.
+    return x.resample(rule,origin="epoch",label="left",closed="left").agg(
+        {"open":"first","high":"max","low":"min","close":"last"}).dropna()
+
+def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
+    c,h,l,o=d.close,d.high,d.low,d.open
+    prev_hi=h.rolling(20,min_periods=20).max().shift(1)
+    prev_lo=l.rolling(20,min_periods=20).min().shift(1)
+    ema20=c.ewm(span=20,adjust=False,min_periods=20).mean()
+    ema50=c.ewm(span=50,adjust=False,min_periods=50).mean()
+    mean=c.rolling(20,min_periods=20).mean()
+    sd=c.rolling(20,min_periods=20).std(ddof=0).replace(0,np.nan)
+    z=(c-mean)/sd
+    tr=pd.concat([(h-l),(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1)
+    atr=tr.ewm(alpha=1/14,adjust=False,min_periods=14).mean()
+    # Signals are known only after the current bar closes; execution is next observed bar open.
+    return {
+      "market_structure_break": pd.Series(np.select([c>prev_hi,c<prev_lo],[1,-1],default=0),index=d.index),
+      "momentum_breakout": pd.Series(np.select([c>prev_hi,c<prev_lo],[1,-1],default=0),index=d.index),
+      "liquidity_sweep_reversal": pd.Series(np.select([(l<prev_lo)&(c>prev_lo),(h>prev_hi)&(c<prev_hi)],[1,-1],default=0),index=d.index),
+      "trend_pullback": pd.Series(np.select([(c>ema50)&(l<=ema20)&(c>ema20),(c<ema50)&(h>=ema20)&(c<ema20)],[1,-1],default=0),index=d.index),
+      "mean_reversion_z2": pd.Series(np.select([z<=-2,z>=2],[1,-1],default=0),index=d.index),
+      "fvg_continuation": pd.Series(np.select([l>h.shift(2),h<l.shift(2)],[1,-1],default=0),index=d.index),
+      "volatility_expansion": pd.Series(np.select([(tr>atr*1.5)&(c>o),(tr>atr*1.5)&(c<o)],[1,-1],default=0),index=d.index),
+    }
+
+def event_metrics(d: pd.DataFrame, sig: pd.Series, split: str, tf: str, family: str) -> list[dict]:
+    start,end=SPLITS[split]
+    mask=(d.index>=pd.Timestamp(start,tz="UTC"))&(d.index<pd.Timestamp(end,tz="UTC"))
+    # next observed bar open is the earliest non-lookahead entry.
+    entry=d.open.shift(-1)
+    rows=[]
+    for horizon in (5,10,20):
+        exit_close=d.close.shift(-(horizon+1))
+        ret=(exit_close-entry)/entry
+        active=mask & (sig!=0) & entry.notna() & exit_close.notna() & ret.notna()
+        signed=ret*sig
+        v=signed.loc[active]
+        rows.append({"split":split,"timeframe":tf,"family":family,"horizon_bars":horizon,
+          "events":int(len(v)),"long_events":int((sig.loc[active]==1).sum()),"short_events":int((sig.loc[active]==-1).sum()),
+          "mean_signed_return":float(v.mean()) if len(v) else None,
+          "median_signed_return":float(v.median()) if len(v) else None,
+          "win_rate":float((v>0).mean()) if len(v) else None,
+          "std_signed_return":float(v.std(ddof=1)) if len(v)>1 else None,
+          "overlap_warning":True,"execution_costs_included":False})
+    return rows
+
+def run(source: Path,out: Path) -> dict:
+    out.mkdir(parents=True,exist_ok=True)
+    m1,source_audit=load_source(source)
+    all_rows=[]; coverage=[]
+    for tf,rule in TF_RULES.items():
+        d=resample(m1,rule)
+        for split,(start,end) in SPLITS.items():
+            n=int(((d.index>=pd.Timestamp(start,tz="UTC"))&(d.index<pd.Timestamp(end,tz="UTC"))).sum())
+            coverage.append({"timeframe":tf,"split":split,"bars":n})
+        for family,sig in build_signals(d).items():
+            for split in SPLITS:
+                all_rows.extend(event_metrics(d,sig,split,tf,family))
+    result=pd.DataFrame(all_rows)
+    result.to_csv(out/"independent_hypothesis_results.csv",index=False)
+    pd.DataFrame(coverage).to_csv(out/"timeframe_split_coverage.csv",index=False)
+    # A hypothesis is merely retained for next-stage validation if it has enough events
+    # and positive mean in both DEV and VAL for the same TF/horizon; no ranking/selection on VAL.
+    grouped=result.pivot_table(index=["timeframe","family","horizon_bars"],columns="split",values=["events","mean_signed_return"],aggfunc="first")
+    candidates=[]
+    for idx,row in grouped.iterrows():
+        devn=row.get(("events","DEV"),0); valn=row.get(("events","VAL"),0)
+        devm=row.get(("mean_signed_return","DEV"),np.nan); valm=row.get(("mean_signed_return","VAL"),np.nan)
+        candidates.append({"timeframe":idx[0],"family":idx[1],"horizon_bars":idx[2],"dev_events":int(devn or 0),"val_events":int(valn or 0),
+          "dev_mean":None if pd.isna(devm) else float(devm),"val_mean":None if pd.isna(valm) else float(valm),
+          "screen_flag":bool(devn>=100 and valn>=50 and devm>0 and valm>0)})
+    pd.DataFrame(candidates).to_csv(out/"screen_flags_not_strategy_approval.csv",index=False)
+    audit={"status":"COMPLETED_PLAN_A_INDEPENDENT_EVENT_SCREEN","symbol":"LiteFinance XAUUSD_l","side":"BID",
+      "source_audit":source_audit,"splits":SPLITS,"timeframes":list(TF_RULES),"families":list(build_signals(resample(m1,"15min"))),
+      "horizons_bars":[5,10,20],"entry":"next observed bar open after signal bar closes","exit":"close after horizon observed bars",
+      "lockbox_2025_plus_used":False,"ask_available":False,"costs_modelled":False,"sl_tp_simulated":False,
+      "multiple_testing_correction":False,"nested_walk_forward":False,
+      "interpretation":"Independent hypothesis screening only. Signals overlap; forward returns are not a portfolio backtest and cannot establish profitability. VAL is one holdout and must not be tuned against.",
+      "limitations":["BID-only OHLC; ASK/spread/slippage/commission/swap absent.","No intrabar stop/target path simulation.","Overlapping events are not independent observations.","No multiple-testing correction or nested walk-forward.","Order Block/FVG variants, news filters and session-specific variants are not included in this first screening pass."]}
+    (out/"audit.json").write_text(json.dumps(audit,indent=2),encoding="utf-8")
+    (out/"README.md").write_text("# Plan A independent hypothesis screen\n\nBID-only event-study screening on LiteFinance XAUUSD_l. This is not a profitability claim or portfolio backtest. DEV=2016-2022, VAL=2023-2024; 2025+ lockbox excluded. See audit.json for limitations.\n",encoding="utf-8")
+    return audit
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--source",required=True); ap.add_argument("--out",required=True)
+    a=ap.parse_args(); audit=run(Path(a.source),Path(a.out))
+    print(json.dumps({"status":audit["status"],"months":audit["source_audit"]["months"],"rows":audit["source_audit"]["rows_after_identical_dedup"]},indent=2))
+if __name__=="__main__": main()
