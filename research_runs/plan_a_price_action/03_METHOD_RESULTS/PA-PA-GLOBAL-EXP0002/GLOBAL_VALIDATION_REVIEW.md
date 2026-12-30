@@ -62,6 +62,7 @@ For each trade, the spread penalty in R is calculated as:
 | YTC 3R | VAL | 0.211R | +0.035R | -0.176R | 0.804 |
 
 This snapshot stress wipes out both global DEV survivors in both splits. It does not replace the zero-spread baseline, and it excludes any additional commission, slippage or latency.
+- Across all 90 family/target candidates, no candidate had positive net mean R in DEV and none was positive in both DEV and VAL under this snapshot. The only three positive VAL rows were the three Volman Tipping Point targets, each with just 2 trades; they are not statistically meaningful.
 
 LiteFinance's public pages currently distinguish ECN precious-metal commission from Classic floating-spread pricing; the FAQ also describes Ask/Bid-side execution. Exact account type and mapping of the MT5 alias `XAUUSD_l` to the public symbol specification remain unverified:
 - https://www.litefinance.org/trading/account-types/ecn/
