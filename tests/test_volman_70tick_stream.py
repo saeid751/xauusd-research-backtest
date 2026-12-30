@@ -21,6 +21,8 @@ class VolmanStreamTests(unittest.TestCase):
    _,s1=process_month(a,root/"bars",root/"state",chunksize=20);self.assertEqual(len(s1["carry"]),69)
    m2,s2=process_month(b,root/"bars",root/"state",chunksize=20)
    self.assertEqual(m2["carry_ticks_discarded_at_long_gaps"],69)
+   self.assertEqual(len(m2["large_gaps"]),1)
+   self.assertGreater(m2["large_gaps"][0]["gap_ms"],900000)
    self.assertEqual(s2["total_bars"],1)
    self.assertEqual(len(s2["carry"]),0)
  def test_rejects_bad_quote(self):
