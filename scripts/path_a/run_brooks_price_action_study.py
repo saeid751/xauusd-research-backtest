@@ -117,7 +117,7 @@ def regime_h1(h1: pd.DataFrame) -> pd.DataFrame:
 def structure_m15(m15: pd.DataFrame) -> pd.DataFrame:
     highs, lows, _, _ = confirmed_pivots(m15)
     out = np.zeros(len(m15), dtype=int)
-    hi_recent, lo_recent = deque(), deque()
+    hi_seen, lo_seen = [], []
     hi_by_confirm, lo_by_confirm = {}, {}
     for c, p, v in highs: hi_by_confirm.setdefault(c, []).append((p, v))
     for c, p, v in lows: lo_by_confirm.setdefault(c, []).append((p, v))
@@ -153,7 +153,7 @@ def build_signals(m5: pd.DataFrame, h1: pd.DataFrame, m15: pd.DataFrame) -> tupl
     hi_map, lo_map = {}, {}
     for c,p,v in highs: hi_map.setdefault(c, []).append((p,v))
     for c,p,v in lows: lo_map.setdefault(c, []).append((p,v))
-    hi_seen, lo_seen = [], []
+    hi_recent, lo_recent = deque(), deque()
     h, l, o, c = (d[k].to_numpy(float) for k in ("high","low","open","close"))
     prev_hi = d.high.rolling(20, min_periods=20).max().shift(1).to_numpy(float)
     prev_lo = d.low.rolling(20, min_periods=20).min().shift(1).to_numpy(float)
