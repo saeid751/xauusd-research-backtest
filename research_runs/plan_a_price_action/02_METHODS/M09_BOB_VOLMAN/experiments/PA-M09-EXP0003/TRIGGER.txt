@@ -1,1 +1,1 @@
-Rerun January 2024 monthly tick pipeline with full >15-minute gap endpoints and documented batch size 10.
+Run corrected monthly tick archive pilot with gap-aware cross-month carry reset.
