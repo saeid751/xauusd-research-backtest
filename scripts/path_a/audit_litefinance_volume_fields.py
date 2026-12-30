@@ -53,7 +53,8 @@ def run(archive,out):
   if len(ms)!=188:raise ValueError("EXPECTED_188_M1_FILES_GOT_"+str(len(ms)))
   rows=[]
   for m in sorted(ms,key=lambda z:z.name):
-   f=tf.extractfile(m); p=out/pathlib.Path(m.name).name
+   f=tf.extractfile(m); p=pathlib.Path("/tmp/pa-volume-audit-source")/pathlib.Path(m.name).name
+   p.parent.mkdir(parents=True,exist_ok=True)
    with open(p,"wb") as w:
     while True:
      b=f.read(1048576)
