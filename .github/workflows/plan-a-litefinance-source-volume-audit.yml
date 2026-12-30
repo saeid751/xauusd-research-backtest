@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -44,6 +44,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: plan-a-litefinance-source-volume-audit-20261231
-          path: \${{ runner.temp }}/source-volume-audit/
+          path: ${{ runner.temp }}/source-volume-audit/
           if-no-files-found: error
           retention-days: 90
