@@ -56,6 +56,15 @@ def block_bootstrap_mean(daily_r: np.ndarray, daily_n: np.ndarray, reps: int = 2
         "p_one_sided": p,
     }
 
+def spread_cost_r_per_trade(g: pd.DataFrame, spread_points: float,
+                          point_value_usd_per_lot: float, contract_size_oz: float) -> np.ndarray:
+    if spread_points < 0 or point_value_usd_per_lot < 0 or contract_size_oz <= 0:
+        raise ValueError("INVALID_SPREAD_COST_INPUT")
+    risk = g.risk_price.to_numpy(float)
+    if np.any(~np.isfinite(risk)) or np.any(risk <= 0):
+        raise ValueError("INVALID_RISK_PRICE_FOR_SPREAD_COST")
+    return (spread_points * point_value_usd_per_lot) / (contract_size_oz * risk)
+
 def group_stats(g: pd.DataFrame, cost: float = 0.0) -> dict:
     r = g.pnl_r.to_numpy(float) - cost
     gains = r[r > 0].sum()
@@ -66,7 +75,9 @@ def group_stats(g: pd.DataFrame, cost: float = 0.0) -> dict:
         "profit_factor": float(gains / losses) if losses > 0 else (float("inf") if gains > 0 else None),
     }
 
-def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block: int = 5) -> pd.DataFrame:
+def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block: int = 5,
+            spread_points: float | None = None, point_value_usd_per_lot: float = 1.0,
+            contract_size_oz: float = 100.0) -> pd.DataFrame:
     rows = []
     family_targets = sorted(set(zip(metrics.family.astype(str), metrics.target_r.astype(float))))
     pvals = []
@@ -86,6 +97,14 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
                 key = f"{split.lower()}_mean_net_{cost:.2f}R"
                 record[key] = cs["mean_r"]
                 record[f"{split.lower()}_pf_net_{cost:.2f}R"] = cs["profit_factor"]
+            if spread_points is not None and len(g):
+                sc = spread_cost_r_per_trade(g, spread_points, point_value_usd_per_lot, contract_size_oz)
+                net = g.pnl_r.to_numpy(float) - sc
+                gains = net[net > 0].sum()
+                losses = -net[net < 0].sum()
+                record[f"{split.lower()}_spread_snapshot_avg_cost_R"] = float(sc.mean())
+                record[f"{split.lower()}_spread_snapshot_mean_net_R"] = float(net.mean())
+                record[f"{split.lower()}_spread_snapshot_pf_net"] = float(gains / losses) if losses > 0 else (float("inf") if gains > 0 else None)
             if split == "DEV":
                 days = pd.date_range(start, end, freq="B")
                 daily = g.groupby("new_york_day").pnl_r.agg(["sum", "count"])
@@ -111,13 +130,16 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
     return pd.DataFrame(rows)
 
 def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, block: int = 5,
-        extra_trades: list[Path] | None = None, extra_metrics: list[Path] | None = None) -> dict:
+        extra_trades: list[Path] | None = None, extra_metrics: list[Path] | None = None,
+        spread_points: float | None = None, point_value_usd_per_lot: float = 1.0,
+        contract_size_oz: float = 100.0) -> dict:
     trade_frames = [pd.read_csv(trades_path)] + [pd.read_csv(p) for p in (extra_trades or [])]
     metric_frames = [pd.read_csv(metrics_path)] + [pd.read_csv(p) for p in (extra_metrics or [])]
     trades = pd.concat(trade_frames, ignore_index=True)
     metrics = pd.concat(metric_frames, ignore_index=True)
     out.mkdir(parents=True, exist_ok=True)
-    result = analyze(trades, metrics, reps=reps, block=block)
+    result = analyze(trades, metrics, reps=reps, block=block, spread_points=spread_points,
+                     point_value_usd_per_lot=point_value_usd_per_lot, contract_size_oz=contract_size_oz)
     result.to_csv(out / "statistical_review.csv", index=False)
     dev_flags = result[result.dev_screen_flag].sort_values("dev_mean_r", ascending=False)
     holm = result[result.dev_holm_significant]
@@ -159,6 +181,19 @@ def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, bloc
     ]
     for _, r in holm.iterrows():
         lines.append(f"| {r.family} | {r.target_r:.0f}R | {r.val_mean_r:.3f} | {r.val_pf:.3f} | {r['val_mean_net_0.05R']:.3f} | {r['val_mean_net_0.10R']:.3f} | {r['val_mean_net_0.20R']:.3f} |")
+    if spread_points is not None:
+        lines += [
+            "",
+            "## User-provided symbol-page spread snapshot stress",
+            "",
+            f"- Spread snapshot: {spread_points:g} points; point value: {point_value_usd_per_lot:g} USD per point per lot; contract size: {contract_size_oz:g} oz per lot.",
+            "- Per-trade cost in R is spread_points × point_value_usd_per_lot / (contract_size_oz × stop_distance). This is a snapshot stress, not a verified historical spread series.",
+            "",
+            "| Family | TP | VAL avg spread cost R | VAL net mean R | VAL net PF |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for _, r in holm.iterrows():
+            lines.append(f"| {r.family} | {r.target_r:.0f}R | {r.get('val_spread_snapshot_avg_cost_R', float('nan')):.3f} | {r.get('val_spread_snapshot_mean_net_R', float('nan')):.3f} | {r.get('val_spread_snapshot_pf_net', float('nan')):.3f} |")
     lines += [
         "",
         "## Interpretation",
@@ -179,12 +214,18 @@ def main():
     ap.add_argument("--block", type=int, default=5)
     ap.add_argument("--extra-trades", action="append", default=[], help="Additional trades CSV, e.g. Brooks EXP0002")
     ap.add_argument("--extra-metrics", action="append", default=[], help="Additional metrics CSV matching each extra trades CSV")
+    ap.add_argument("--spread-points", type=float, default=None)
+    ap.add_argument("--point-value-usd-per-lot", type=float, default=1.0)
+    ap.add_argument("--contract-size-oz", type=float, default=100.0)
     a = ap.parse_args()
     if len(a.extra_trades) != len(a.extra_metrics):
         ap.error("Each --extra-trades requires a matching --extra-metrics")
     print(run(Path(a.trades), Path(a.metrics), Path(a.out), reps=a.reps, block=a.block,
               extra_trades=[Path(x) for x in a.extra_trades],
-              extra_metrics=[Path(x) for x in a.extra_metrics]))
+              extra_metrics=[Path(x) for x in a.extra_metrics],
+              spread_points=a.spread_points,
+              point_value_usd_per_lot=a.point_value_usd_per_lot,
+              contract_size_oz=a.contract_size_oz))
 
 if __name__ == "__main__":
     main()
