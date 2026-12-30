@@ -67,7 +67,8 @@ jobs:
         run: |
           PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
             --trades "$RUNNER_TEMP/m14-m16-results/trades.csv" \
-            --out "$RUNNER_TEMP/m14-m16-results/robustness"
+            --out "$RUNNER_TEMP/m14-m16-results/robustness" \
+            --n-trials 36
       - name: Write method input manifest
         run: |
           cat > "$RUNNER_TEMP/m14-m16-results/INPUT_MANIFEST.md" <<'EOF'
