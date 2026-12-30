@@ -67,8 +67,22 @@ Updated: 2026-12-30
 ## Bob Volman M1 proxy extension — next batch
 - Source review confirms Volman's book is built around 70-tick chart context and includes First Break, Second Break and Tipping Point setups; the current LiteFinance dataset is M1 OHLC, so exact tick-chart reproduction is not possible. References: https://raw.githubusercontent.com/criticalinsight/moecapital.com/master/fx/%5BBob_Volman%5D_Forex_Price_Action_Scalping%28rasabourse.com%29.pdf and https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf.
 - Added two explicitly labelled M1 proxies: First Break after impulse/pullback and Tipping Point compression. Contract: `02_METHODS/M09_BOB_VOLMAN/METHOD_CONTRACT.md`.
-- New experiment `PA-PA-BATCH-EXP0003` is running as workflow [52795443770](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52795443770): 19-family event screen + portfolio screen + DEV block-bootstrap/Holm/cost stress in one source-archive transfer. The original 17-family artifacts remain immutable; no result is claimed for the two new proxies until this batch completes.
+- New experiment `PA-PA-BATCH-EXP0003` completed successfully: workflow [52795443770](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52795443770), artifact ID `18260171949`, SHA-256 `41737aa890a69321774105983405ae938fb0261e32ca9a2abc96b75640cf4adc`. It adds two Bob Volman M1 proxies; original 17-family artifacts remain immutable.
 - Full Volman tick-chart method remains unreplicated; VPA and Market Profile are adjacent volume-based frameworks, not counted as core pure price-action schools, and remain excluded pending validated volume data.
+
+## 19-family batch EXP0003 — completed provisionally
+- Source archive SHA-256 verified; 108 months, 3,211,071 unique M1 rows, 11 identical duplicates removed, zero conflicting duplicate groups; 640,570 complete M5 bars.
+- 19 families: 17 PA-related signal families plus two benchmark hypotheses (mean-reversion z-score and volatility expansion). Event screen: 456 metric rows (4 timeframes × 3 horizons × 2 splits). Portfolio screen: 114 metric rows and 124,627 trades (DEV 96,650; VAL 27,977).
+- 1,058,861 eligible M5 signals with confirmed swing stops. All 124,627 trades passed independent QA: signal-before-entry, session, 0.5–2 ATR stop, max two/day, -2R daily limit, no overlap, 16:00 ET and split boundaries.
+- Bob Volman First Break M1 proxy: 146 DEV and 52 VAL trades per target; Tipping Point M1 proxy: 13 DEV and 2 VAL trades per target. Both are under-sampled; the 70-tick method is not reproduced.
+- Within-batch DEV-only statistics across 57 family/target hypotheses: 19 simple flags; only YTC trend-pullback 2R and 3R survive the first-pass Holm threshold. Their VAL gross mean R is +0.016 and +0.035, PF 1.024 and 1.047; both turn negative after 0.05R cost stress. Mack second-entry 3R no longer passes Holm after expanding the test universe to 57.
+- ICT displacement-FVG remains the strongest descriptive VAL result but fails DEV Holm correction; do not select it based on VAL. Bob Volman Tipping Point has only two VAL trades per target and is not evidence.
+- Artifact contains event screen, portfolio trades/metrics, QA audit and statistical review. Result is provisional and NOT_APPROVED.
+
+## Global cross-method validation — running
+- Workflow [52796523844](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52796523844) downloads the 19-family artifact and corrected Brooks EXP0002 artifact without another raw-data download.
+- It applies DEV-only block-bootstrap/Holm correction across all 78 family/target variants (57 from the 19-family batch + 21 Brooks variants) and runs five rolling-origin selection folds (train 2016..t, test t+1 for 2018–2022). VAL and 2025+ lockbox are excluded from selection.
+- Combined results are pending; no approval is implied.
 
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
