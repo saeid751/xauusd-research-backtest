@@ -1,1 +1,1 @@
-Re-run 117-hypothesis global correction with DSR trial-count report corrected to actual 114 DEV candidates.
+Run DEV-only global statistical review across 117 registered PA family/target hypotheses, including M10 VPA and M11 TPO.
