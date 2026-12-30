@@ -1,0 +1,28 @@
+name: Plan A M01 Brooks unit tests
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - scripts/path_a/run_brooks_price_action_study.py
+      - tests/test_brooks_price_action.py
+      - .github/workflows/plan-a-brooks-unit-tests.yml
+permissions:
+  contents: read
+concurrency:
+  group: plan-a-m01-brooks-unit-tests
+  cancel-in-progress: true
+jobs:
+  brooks-unit-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install numpy pandas
+      - run: |
+          python -m py_compile scripts/path_a/run_brooks_price_action_study.py
+          python -m unittest tests/test_brooks_price_action.py tests/test_plan_a_screen.py -v
