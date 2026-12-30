@@ -9,6 +9,7 @@ from scripts.path_a.run_m14_m16_price_action import resample_exact
 from scripts.path_a.run_brooks_price_action_study import SPLITS,TARGETS_R,atr_series,confirmed_pivots,simulate_candidate,summarize
 from scripts.path_a.run_price_action_portfolio_screen import validate_trades
 FAMILY="naked_belt"
+TRADE_COLUMNS=["split","family","tag","target_r","direction","signal_time_utc","entry_time_utc","exit_time_utc","entry","stop","target","exit","risk_price","atr_m5","pnl_r","pnl_cash","exit_reason","new_york_day","h1_regime","m15_structure"]
 def build_signals(h1):
  d=h1.copy();o,h,l,c=(d[k].to_numpy(float) for k in ("open","high","low","close"))
  atr=atr_series(d).to_numpy(float);_,_,last_hi,last_lo=confirmed_pivots(d)
@@ -38,7 +39,7 @@ def run(source,out):
  for target in TARGETS_R:
   for split in SPLITS:
    t,e=simulate_candidate(m1,signals,FAMILY,target,split);trades.extend(t);equity.extend(e);metrics.append(summarize(t,split,FAMILY,target))
- td=pd.DataFrame(trades);md=pd.DataFrame(metrics);qa=validate_trades(td) if not td.empty else {"trades":0,"violations":[]}
+ td=pd.DataFrame(trades,columns=TRADE_COLUMNS);md=pd.DataFrame(metrics);qa=validate_trades(td) if not td.empty else {"trades":0,"violations":[]}
  if qa["violations"]:raise RuntimeError("TRADE_QA_FAILED:"+",".join(qa["violations"]))
  td.to_csv(out/"trades.csv",index=False);md.to_csv(out/"metrics.csv",index=False);pd.DataFrame(equity).to_csv(out/"equity_curve.csv",index=False)
  audit={"status":"COMPLETED_PROVISIONAL_M15_BELT","family":FAMILY,"signals":len(signals),"source_archive_sha256":"adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5","source_audit":{k:v for k,v in source_audit.items() if k!="files"},"signal_timeframe":"H1","execution_timeframe":"M1","trade_qa":qa,"targets_R":list(TARGETS_R),"splits":SPLITS,"risk_per_trade":0.005,"lockbox_2025_plus_used":False,"limitations":["Mechanical H1 proxy of the Belt gap-reversal concept; gap threshold 0.5 ATR and zone tolerance 0.25 ATR are frozen operational definitions.","BID-only zero-spread execution proxy; no Ask verification, calibrated costs or scheduled-news exclusion.","Spot gold trades nearly continuously during the week; gap opportunities may be sparse. No profitability claim."]}
