@@ -71,6 +71,14 @@ Latest verified global statistics workflow: [52800152684](https://github.com/sae
 - Run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52835465342; artifact 18275527595; SHA-256 9e3389ef6eaa54c9fc3ac0aedf7ad6110e38844f11322c1a590ccc7f347622fc.
 - Detailed review: `research_runs/plan_a_price_action/03_METHOD_RESULTS/M10_VOLUME_PRICE_ACTION/PA-M10-EXP0001/RESULTS_REVIEW.md`.
 
+## M11 TPO Market Profile result update (2026-12-31)
+
+- M11 EXP0001 tested four TPO families across 12 DEV family/target tests: 2,851 trades, zero execution QA violations, 0 simple DEV flags with n>=300 and 0/12 Holm-significant.
+- Value-area acceptance breakout 3R: DEV n=196, mean +0.265R, PF 1.388, Holm p=0.335; VAL n=46, mean +0.478R/PF 1.759. Descriptive only, NOT_APPROVED.
+- Run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52836926114; artifact 18276358862; SHA-256 93e3118253fe7930504d97118dba0c665cd9bb6e68a5ef5578115412468ff7df.
+- TPO is a 30-minute, 0.10 USD, M1 OHLC-range approximation, not volume profile or native tick-path Market Profile.
+- Detailed review: `research_runs/plan_a_price_action/03_METHOD_RESULTS/M11_AUCTION_MARKET_PROFILE/PA-M11-EXP0001/RESULTS_REVIEW.md`.
+
 ## Audit verdict
 
 **Core OHLC-based PA coverage: completed provisionally for the registered 23-family universe. Overall PA research: not complete.** The outstanding methods and validations above are explicitly blocked by data fidelity or source-field verification, not silently treated as completed. No profitable setup has been established.
