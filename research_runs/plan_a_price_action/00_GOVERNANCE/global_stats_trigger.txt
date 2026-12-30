@@ -1,1 +1,1 @@
-Run expanded global multiple-testing review including 23-family PA, corrected Brooks, M10 VPA and M11 TPO portfolios.
+Re-run 117-hypothesis global correction with DSR trial-count report corrected to actual 114 DEV candidates.
