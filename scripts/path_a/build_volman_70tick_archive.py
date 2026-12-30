@@ -30,7 +30,7 @@ def run(files,out,chunksize=500000):
   month=path.stem.replace("xauusd-ticks-","")
   if not month:raise ValueError("MONTH_NOT_IN_FILENAME:"+path.name)
   if path.stat().st_size==0:raise ValueError("EMPTY_MONTH_FILE:"+path.name)
-  file_sha=sha(path);file_rows=0;first=last=None;max_gap=0;max_gap_pair=None;gaps15=0;dups=0;parts=[]
+  file_sha=sha(path);file_rows=0;first=last=None;max_gap=0;max_gap_pair=None;gaps15=0;dups=0;parts=[];large_gaps=[]
   for chunk in pd.read_csv(path,chunksize=chunksize):
    if not set(FIELDS).issubset(chunk.columns):raise ValueError("MISSING_COLUMNS:"+path.name+":"+str(chunk.columns.tolist()))
    d=chunk[list(FIELDS)].copy()
@@ -44,10 +44,15 @@ def run(files,out,chunksize=500000):
    if previous is not None:
     delta=int(ts[0]-previous)
     if delta>max_gap:max_gap=delta;max_gap_pair=(previous,int(ts[0]))
-    if delta>900000:gaps15+=1
+    if delta>900000:
+     gaps15+=1
+     large_gaps.append({"start_utc":pd.to_datetime(previous,unit="ms",utc=True).isoformat(),"end_utc":pd.to_datetime(int(ts[0]),unit="ms",utc=True).isoformat(),"gap_ms":delta})
    if len(dif):
     k=int(np.argmax(dif));v=int(dif[k])
     if v>max_gap:max_gap=v;max_gap_pair=(int(ts[k]),int(ts[k+1]))
+    
+    for k in np.flatnonzero(dif>900000):
+     large_gaps.append({"start_utc":pd.to_datetime(int(ts[k]),unit="ms",utc=True).isoformat(),"end_utc":pd.to_datetime(int(ts[k+1]),unit="ms",utc=True).isoformat(),"gap_ms":int(dif[k])})
     gaps15+=int((dif>900000).sum())
    dups+=int(pd.Series(ts).duplicated().sum())
    if first is None:first=int(ts[0])
@@ -65,13 +70,13 @@ def run(files,out,chunksize=500000):
    "first_tick_utc":pd.to_datetime(first,unit="ms",utc=True).isoformat(),"last_tick_utc":pd.to_datetime(last,unit="ms",utc=True).isoformat(),
    "max_intertick_gap_ms":max_gap,"max_gap_start_utc":pd.to_datetime(max_gap_pair[0],unit="ms",utc=True).isoformat() if max_gap_pair else None,
    "max_gap_end_utc":pd.to_datetime(max_gap_pair[1],unit="ms",utc=True).isoformat() if max_gap_pair else None,
-   "gaps_over_15m":gaps15,"duplicate_timestamp_rows":dups,"complete_bars_emitted":sum(len(x) for x in parts),"carry_ticks_after_month":len(carry)})
+   "gaps_over_15m":gaps15,"gaps_over_2h":sum(g["gap_ms"]>7200000 for g in large_gaps),"gaps_over_24h":sum(g["gap_ms"]>86400000 for g in large_gaps),"large_gaps":large_gaps,"duplicate_timestamp_rows":dups,"complete_bars_emitted":sum(len(x) for x in parts),"carry_ticks_after_month":len(carry)})
   global_max_gap=max(global_max_gap,max_gap);gap15+=gaps15
   if max_gap==global_max_gap:global_gap=max_gap_pair
  summary={"source_months":len(manifest),"source_ticks":total_ticks,"complete_70tick_bars":total_bars,
   "tail_ticks_discarded_at_end":len(carry),"bar_size_ticks":70,"global_max_intertick_gap_ms":global_max_gap,
   "global_max_gap_start_end_utc":[pd.to_datetime(x,unit="ms",utc=True).isoformat() for x in global_gap] if global_gap else None,
-  "gaps_over_15m":gap15,"source_month_manifest":manifest,
+  "gaps_over_15m":gap15,"gaps_over_2h":sum(m.get("gaps_over_2h",0) for m in manifest),"gaps_over_24h":sum(m.get("gaps_over_24h",0) for m in manifest),"source_month_manifest":manifest,
   "interpretation":"Sequential 70-quote bars from external Dukascopy XAUUSD feed. Not LiteFinance-native and not a trading result."}
  (out/"MONTHLY_TICK_MANIFEST.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
  with open(out/"MONTHLY_TICK_MANIFEST.csv","w",newline="",encoding="utf-8") as f:
