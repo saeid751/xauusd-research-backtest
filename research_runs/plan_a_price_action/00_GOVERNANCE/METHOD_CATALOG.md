@@ -55,3 +55,5 @@ These families overlap and are correlated. Mean-reversion z-score and volatility
 | Opening Range Breakout / Initial Balance | M23 | London/NY 15/30/60-minute ORB and failed-break reversal | EXP0001 completed: 24,642 trades; 8/36 descriptive flags; 0/36 Holm/RW; DSR max 0.4664; PBO 0.0714; London 60m ORB 3R exploratory only; NOT_APPROVED |
 
 | Trendline trading | M24 | Three-confirmed-pivot trendline bounce and break/retest | EXP0001 completed: 15,158 trades; 4/6 descriptive DEV flags; 0/6 Holm/RW; DSR max 0.6059; PBO 0.4087; break/retest 2R exploratory only; NOT_APPROVED |
+
+| Volume Spread Analysis (Tom Williams-style; adjacent) | M25 | No Demand, No Supply, Stopping Volume, Buying Climax, Upthrust, Spring | EXP0001 running; six tick-volume/price-response families; broker tick activity only, not centralized traded volume |
