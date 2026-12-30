@@ -1,1 +1,1 @@
-Execute M23 EXP0001 on pinned LiteFinance 2016-2024 DEV/VAL data.
+Execute optimized M23 opening-range runner; cancel the stalled full-history rescan.
