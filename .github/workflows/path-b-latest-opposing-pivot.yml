@@ -73,8 +73,8 @@ jobs:
           set -euo pipefail
           python scripts/path_b/replay_latest_opposing_pivot.py \
             --m1-dir "${RUNNER_TEMP}/litefinance-raw/raw/M1" \
-            --chains-zip "${RUNNER_TEMP}/frozen/path-b-strict-confluence-portfolio-20261229.zip" \
-            --events-zip "${RUNNER_TEMP}/events/litefinance-classic-swing-patterns-20261228.zip" \
+            --chains-csv "${RUNNER_TEMP}/frozen/strict_confluence_767.csv" \
+            --events-csv "${RUNNER_TEMP}/events/classic_pattern_events.csv" \
             --out "${RUNNER_TEMP}/latest-opposing-pivot"
       - name: Upload replay outputs and audit
         uses: actions/upload-artifact@v4
