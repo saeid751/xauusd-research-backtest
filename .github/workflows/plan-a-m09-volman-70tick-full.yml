@@ -59,7 +59,7 @@ jobs:
                 --retries 3 --no-fail-after-retries --batch-size 10 --batch-pause 1000
               source_file="$RUNNER_TEMP/dukascopy-month/xauusd-ticks-${ym}.csv"
               test -s "$source_file"
-              python scripts/path_a/build_volman_70tick_stream.py \
+              PYTHONPATH=. python scripts/path_a/build_volman_70tick_stream.py \
                 --source "$source_file" \
                 --out "$RUNNER_TEMP/volman-bars" \
                 --state-dir "$RUNNER_TEMP/volman-state"
@@ -69,30 +69,30 @@ jobs:
           done
           test "$(find "$RUNNER_TEMP/volman-state" -maxdepth 1 -type f -name '20??-??.json' | wc -l)" -eq 108
           test "$(find "$RUNNER_TEMP/volman-bars" -maxdepth 1 -type f -name 'volman_70tick_*.csv.gz' | wc -l)" -eq 108
-          python scripts/path_a/build_volman_70tick_stream.py \
+          PYTHONPATH=. python scripts/path_a/build_volman_70tick_stream.py \
             --finalize \
             --state-dir "$RUNNER_TEMP/volman-state" \
             --out "$RUNNER_TEMP/volman-manifest"
           df -h "$RUNNER_TEMP"
       - name: Run seven independent Bob Volman setup portfolios
         run: |
-          python scripts/path_a/run_m09_volman_70tick.py \
+          PYTHONPATH=. python scripts/path_a/run_m09_volman_70tick.py \
             --source "$RUNNER_TEMP/volman-bars" \
             --out "$RUNNER_TEMP/volman-results"
       - name: Run DEV-only moving-block bootstrap, Holm and cost stress
         run: |
-          python scripts/path_a/analyze_pa_batch_statistics.py \
+          PYTHONPATH=. python scripts/path_a/analyze_pa_batch_statistics.py \
             --trades "$RUNNER_TEMP/volman-results/trades.csv" \
             --metrics "$RUNNER_TEMP/volman-results/metrics.csv" \
             --out "$RUNNER_TEMP/volman-results/statistics"
       - name: Run five-fold rolling-origin selection diagnostic
         run: |
-          python scripts/path_a/run_nested_pa_walkforward.py \
+          PYTHONPATH=. python scripts/path_a/run_nested_pa_walkforward.py \
             --trades "$RUNNER_TEMP/volman-results/trades.csv" \
             --out "$RUNNER_TEMP/volman-results/nested_walkforward"
       - name: Run Romano-Wolf, DSR and CSCV PBO diagnostics
         run: |
-          python scripts/path_a/run_pa_robustness_diagnostics.py \
+          PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
             --trades "$RUNNER_TEMP/volman-results/trades.csv" \
             --out "$RUNNER_TEMP/volman-results/robustness"
       - name: Write immutable experiment manifest
