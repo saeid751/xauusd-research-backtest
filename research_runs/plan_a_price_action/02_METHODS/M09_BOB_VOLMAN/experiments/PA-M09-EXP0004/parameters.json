@@ -1,0 +1,33 @@
+{
+  "experiment_id": "PA-M09-EXP0004",
+  "provider": "Dukascopy",
+  "instrument": "xauusd",
+  "broker_native": false,
+  "input_workflow_run": 52837127599,
+  "input_artifact_id": 18277215885,
+  "pilot_month": "2024-01",
+  "bar_size_ticks": 70,
+  "families": [
+    "volman_dd_double_doji_break",
+    "volman_fb_first_break",
+    "volman_sb_second_break",
+    "volman_bb_block_break",
+    "volman_rb_range_break",
+    "volman_irb_inside_range_break",
+    "volman_arb_advanced_range_break"
+  ],
+  "targets_R": [
+    1,
+    2,
+    3
+  ],
+  "risk_per_trade": 0.005,
+  "stop_atr_min": 0.5,
+  "stop_atr_max": 2,
+  "max_trades_per_day": 2,
+  "daily_stop_R": -2,
+  "entry": "next 70-tick bar open; long Ask / short Bid",
+  "intrabar_collision": "STOP_FIRST",
+  "exit": "fixed R; Tipping Point exit not included",
+  "status": "PILOT_IN_PROGRESS_NOT_FULL_PERIOD"
+}
