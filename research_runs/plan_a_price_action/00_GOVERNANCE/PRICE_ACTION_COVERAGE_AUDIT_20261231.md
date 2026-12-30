@@ -23,7 +23,7 @@ The current catalog has 12 method IDs (M01–M12), of which 10 are core price-ac
 | M06 | Wyckoff | Per-method portfolio review under PA-PA-BATCH-EXP0002 | Spring/upthrust OHLC proxy; volume/effort-result confirmation omitted |
 | M07 | Support/resistance PA | Per-method portfolio review under PA-PA-BATCH-EXP0002 | Mechanical pivot/rolling-level break-retest |
 | M08 | Nial Fuller-style PA | Per-method portfolio review under PA-PA-BATCH-EXP0002 | Pin-bar/fakey/engulfing proxies |
-| M09 | Bob Volman | PA-PA-BATCH-EXP0003 per-method review | First Break and Tipping Point M1 OHLC proxies only; native 70-tick method not reproduced |
+| M09 | Bob Volman | PA-PA-BATCH-EXP0003 M1 proxies; PA-M09-EXP0002 70-tick acquisition pilot | Correct taxonomy is seven entry setups (DD/FB/SB/BB/RB/IRB/ARB); Tipping Point is trade management. One-day Dukascopy tick pilot passed; external feed, not LiteFinance-native. Monthly gap/carry pilot pending. |
 | M10 | Volume Price Analysis (adjacent, not pure PA) | PA-M10-EXP0001: five tick-activity hypotheses, 4,228 trades, 0/15 Holm-significant | tick_volume proxy only; real_volume excluded; NOT_APPROVED |
 | M12 | The Strat | PA-M12-EXP0001 per-method review | Four bar-sequence proxies; full timeframe continuity not reproduced |
 
