@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """M10 tick-volume price-action portfolio experiment; never treats tick count as traded volume."""
 from __future__ import annotations
-import argparse,hashlib,json
+import argparse,hashlib,json,sys
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 import numpy as np
 import pandas as pd
 from scripts.path_a.run_brooks_price_action_study import SPLITS,TARGETS_R,atr_series,confirmed_pivots,simulate_candidate,summarize
