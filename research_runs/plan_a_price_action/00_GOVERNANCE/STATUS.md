@@ -131,3 +131,8 @@ The successful 17-family portfolio artifact has separate method-level reviews co
 - Combined batch: `03_METHOD_RESULTS/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
 - Preregistered DEV moving-block bootstrap, Holm correction and VAL cost stress: `03_METHOD_RESULTS/PA-PA-BATCH-EXP0002/STATISTICAL_REVIEW.md`.
 These reports retain all negative and weak results; M01 Al Brooks remains in its own dedicated experiment folder. M09 Bob Volman proxies are completed and reviewed at `03_METHOD_RESULTS/M09_BOB_VOLMAN/PA-PA-BATCH-EXP0003/RESULTS_REVIEW.md`.
+
+
+## Global 90-hypothesis review — running
+- Workflow [52799216479](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52799216479) combines the completed 23-family PA artifact with corrected Brooks EXP0002 (90 family/target candidates). It downloads only the two existing result artifacts; no raw source archive is re-downloaded.
+- The run uses the zero-spread baseline and fixed 0.05R/0.10R/0.20R stress scenarios; it does not use VAL for selection or touch the 2025+ lockbox.
