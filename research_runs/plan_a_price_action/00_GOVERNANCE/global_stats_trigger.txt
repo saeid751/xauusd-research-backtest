@@ -1,1 +1,1 @@
-Run global EXP0008: 246 family-target hypotheses M01-M22 plus M24; M23 remains pending.
+Run global EXP0009: 282 unique family-target hypotheses M01-M24, including M22, M23 and M24; M09 native 70-tick external-feed study remains pending.
