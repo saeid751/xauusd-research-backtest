@@ -2,6 +2,10 @@
 
 Updated: 2026-12-30
 
+## Latest coverage audit
+- Full method-by-method coverage and outstanding blockers: `PRICE_ACTION_COVERAGE_AUDIT_20261231.md` (commit `c429e822cff23739d15488b2adaa1ebeb345f6b5`).
+- Core OHLC-based PA coverage is complete provisionally across the registered 23-family universe; overall PA research is not complete because native Volman tick fidelity, volume-dependent methods and execution/lockbox validation remain outstanding.
+
 ## Branch integrity
 - Research work remains on `research/plan-a-independent-hypothesis-tests-20261230`.
 - Main branch was verified restored to its pre-task SHA `ae21c49abf85327606b89d4079c7f22ad5f41112`; a transient default-branch file-creation commit was rolled back with an expected-SHA guard. No research changes remain on main.
