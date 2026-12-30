@@ -1,0 +1,1 @@
+Run M22 H1 Dow-inspired swing structure on pinned LiteFinance M1, DEV and VAL only.
