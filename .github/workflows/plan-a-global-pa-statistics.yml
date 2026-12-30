@@ -54,8 +54,8 @@ jobs:
       - name: Download M14-M16 Joe Ross Naked Forex James16 artifact
         uses: actions/download-artifact@v4
         with:
-          name: plan-a-m14-m16-joe-ross-naked-forex-james16-exp0001
-          run-id: 52840099156
+          name: plan-a-m14-m16-corrected-inference-exp0001-20261231
+          run-id: 52841866845
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m14-m16
       - name: Download M15 Big Belt H1 artifact
@@ -69,7 +69,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: plan-a-m14-joe-ross-tte-ledge-exp0002
-          run-id: 52845075837
+          run-id: 52843325018
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m14-tte
       - name: Download Naked Forex M5 artifact
@@ -82,8 +82,8 @@ jobs:
       - name: Download DIBS and Turtle Soup artifact
         uses: actions/download-artifact@v4
         with:
-          name: plan-a-m17-m18-dibs-turtle-soup-exp0001
-          run-id: 52843937787
+          name: plan-a-m17-m18-corrected-audit-exp0001
+          run-id: 52844506325
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m17-m18
       - name: Run combined DEV-only statistical review
@@ -108,6 +108,16 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
             --extra-metrics "$RUNNER_TEMP/m17-m18/metrics.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics"
+      - name: Assert exactly 189 unique family-target hypotheses
+        run: |
+          python - <<'PY'
+          import pandas as pd, pathlib, os
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"global-pa-statistics"/"statistical_review.csv"
+          d=pd.read_csv(p)
+          keys=d[["family","target_r"]].drop_duplicates()
+          print({"rows":len(d),"unique_family_target_keys":len(keys)})
+          assert len(d)==189 and len(keys)==189, "GLOBAL_HYPOTHESIS_COUNT_MISMATCH"
+          PY
       - name: Run DEV-only rolling-origin method-selection walk-forward
         run: |
           python scripts/path_a/run_nested_pa_walkforward.py \
