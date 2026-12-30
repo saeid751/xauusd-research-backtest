@@ -7,7 +7,7 @@ This addendum supersedes the M01–M12 scope summary where later methods have be
 - Method catalog now extends through M24.
 - M01–M21 have been included in the latest global correction: 231 family/target hypotheses.
 - M22 adds 9 family/target hypotheses; M23 adds 36; M24 adds 6. The next global correction contains 282 hypotheses and is queued/running as EXP0009.
-- M25 adds 18 VSA-adjacent hypotheses and is currently running; its tick_volume field is broker activity, not consolidated traded volume.
+- M25 adds 18 VSA-adjacent hypotheses and has completed: 3,744 trades, 1/18 descriptive flags, 0/18 Holm/RW, DSR max 0.0384, no rolling-origin candidate. Its tick_volume field is broker activity, not consolidated traded volume.
 - M09's native 70-tick Volman experiment adds 21 hypotheses when completed, but uses a separate Dukascopy feed and must be clearly separated from LiteFinance broker-equivalence claims.
 - No 2025+ lockbox data has been used.
 
