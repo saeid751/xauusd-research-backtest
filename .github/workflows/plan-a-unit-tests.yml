@@ -36,7 +36,8 @@ jobs:
           python -m unittest tests/test_plan_a_screen.py tests/test_m10_tick_volume_pa.py tests/test_litefinance_volume_audit.py tests/test_m09_volman_70tick.py tests/test_volman_70tick_stream.py tests/test_m14_m16_price_action.py tests/test_pa_statistical_eligibility.py tests/test_m17_m18_price_action.py -v
           PYTHONPATH=. python tests/test_volman_70tick_bars.py -v
           PYTHONPATH=. python tests/test_m11_tpo_market_profile.py -v
-          PYTHONPATH=. python tests/test_m13_naked_forex.py tests/test_m19_supply_demand.py -v
+          PYTHONPATH=. python tests/test_m13_naked_forex.py -v
+          PYTHONPATH=. python tests/test_m19_supply_demand.py -v
           PYTHONPATH=. python tests/test_small_sample_holm_gate.py -v
           PYTHONPATH=. python tests/test_m15_naked_belt.py -v
           PYTHONPATH=. python tests/test_m14_joe_ross_tte_ledge.py -v
