@@ -6,6 +6,7 @@ on:
       - research/plan-a-independent-hypothesis-tests-20261230
     paths:
       - research_runs/plan_a_price_action/00_GOVERNANCE/global_stats_trigger.txt
+      - .github/workflows/plan-a-global-pa-statistics.yml
 permissions:
   contents: read
   actions: read
