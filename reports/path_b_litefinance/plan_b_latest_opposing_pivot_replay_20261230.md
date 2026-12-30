@@ -80,6 +80,27 @@ Rules held fixed:
 - The dominant constraint remains the stop-distance cap: 2,103/2,301 references exceed 2.0 same-timeframe ATR. Only 195 are eligible; 3 more lack an entry within the permitted session-reopen window.
 - Do not loosen the risk cap merely to increase the trade count.
 
+## Stop-distance bottleneck diagnostics
+
+Among the 766 references per timeframe with an eligible entry price (one per timeframe had no M1 entry within 180 seconds), the median structural stop distance was still wider than the 2.0 ATR ceiling:
+
+| Stop TF | Median stop distance | 75th percentile | 90th percentile | Eligible |
+|---|---:|---:|---:|---:|
+| M1 | 3.49 ATR | 4.41 ATR | 5.48 ATR | 60 / 767 |
+| M5 | 3.12 ATR | 4.22 ATR | 5.66 ATR | 74 / 767 |
+| M30 | 2.94 ATR | 3.75 ATR | 4.88 ATR | 61 / 767 |
+
+Eligibility by pattern family across all three timeframes:
+- Descending triangle: 63 / 322 (19.6%).
+- Cup and handle: 33 / 144 (22.9%).
+- Ascending triangle: 35 / 263 (13.3%).
+- Double bottom: 32 / 615 (5.2%).
+- Double top: 28 / 537 (5.2%).
+- Head and shoulders: 4 / 124 (3.2%).
+- Inverse head and shoulders, triple tops and triple bottoms: 0 eligible in this sample.
+
+This quantifies the main bottleneck: the current structural anchors are generally too far from entry relative to their own timeframe ATR. It is not evidence that the stop cap should be relaxed. If a further research branch is opened, the next hypothesis should be a separately specified protective-anchor family (for example, a nearer confirmed swing plus structural invalidation), tested as a new hypothesis with the same frozen universe—not a post-hoc relaxation of the 2 ATR cap.
+
 ## Research limitations
 
 This is not a profitability certification:
