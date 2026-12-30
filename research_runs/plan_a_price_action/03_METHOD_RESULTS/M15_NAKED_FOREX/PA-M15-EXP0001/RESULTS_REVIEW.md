@@ -22,3 +22,9 @@
 - Trendy Kangaroo 2R: DEV n=147, mean -0.136R, PF 0.807; VAL n=38, mean +0.133R, PF 1.221. Positive VAL is a small holdout-only result.
 - Big Shadow has only five DEV trades and no VAL trades; inferentially ineligible. Last Kiss has only 26 DEV trades and deteriorates in VAL.
 - No Naked Forex setup is approved.
+
+
+## Additional Naked Forex experiments
+- H1 Big Belt EXP0002: 2 signals, 0 fills; not a negative profitability test. Review: `PA-M15-EXP0002/RESULTS_REVIEW.md`.
+- M5 EXP0003: 6 patterns / 18 family-target hypotheses; 4 simple DEV flags but 0 Holm and 0 Romano–Wolf survivors; PBO 0.5119 >0.25; max DSR 0.1920. No method is approved. Review: `PA-M15-EXP0003/RESULTS_REVIEW.md`.
+- Wammies/Moolahs and Bend Trade had zero H1 fills in EXP0001, but Wammies/Moolahs did trade in the separate M5 experiment; results must remain timeframe-specific.
