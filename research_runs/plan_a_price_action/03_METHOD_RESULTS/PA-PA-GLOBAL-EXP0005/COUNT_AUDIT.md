@@ -14,3 +14,5 @@ The DSR trial count was set to 189 while the statistical table contained 174; th
 - A no-redownload reprocessor rewrites only the family identifiers in the frozen trades/metrics artifact, then recomputes method-level statistics, rolling-origin and robustness with 18 trials.
 - The global workflow will consume the corrected M5 artifact and must report exactly 189 distinct family/target hypotheses before any final conclusion is accepted.
 - No trade prices, timestamps, stops, targets or PnL values are changed by the namespace reprocessing.
+
+A subsequent orchestration attempt [52845300041](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845300041) failed at the TTE/Ledge artifact download because the wrong source run ID was supplied; no statistical steps ran. The workflow was corrected to use the verified run/artifact IDs and now enforces exactly 189 distinct keys before continuing. Corrected orchestration: [52845500170](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845500170).
