@@ -34,6 +34,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | DIBS (Peter Crowns) | M17 | Hourly inside-bar breakout relative to 06:00 GMT open | EXP0001 completed provisionally; DIBS 2R/3R positive DEV but weak/negative VAL, 0 Holm/RW; no accepted setup |
 | Turtle Soup / Turtle Soup Plus One | M18 | 20-session breakout failure and delayed reversal entry | EXP0001 completed provisionally; 0 Holm/Romano–Wolf survivors; very small trade sample; New York session-day proxy with M1 trigger execution |
 | Classical supply/demand (Sam Seiden-style zones) | M19 | Base/departure, fresh-zone first retest, demand and supply | EXP0001 completed; 306 executions across six variants; all DEV variants under 300 trades; 0 Holm/RW survivors; NOT_APPROVED; deterministic proxy, not discretionary replication |
+| Classical Western chart patterns | M20 | Head-and-shoulders/inverse, triangles, flags/pennants, rectangles | EXP0001 preregistered; four causal OHLC families, M5 signals/M1 execution; full-data run pending |
 
 ## Expanded 23-family event screen
 Original families: market structure break, liquidity sweep reversal, trend pullback, mean-reversion z-score benchmark, geometric FVG, volatility expansion benchmark, engulfing, inside-bar breakout, order-block retest.
