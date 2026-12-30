@@ -156,7 +156,7 @@ def run(trade_paths:list[Path],out:Path,reps:int=BOOTSTRAPS,block:int=BLOCK_DAYS
         f"- Romano–Wolf: {reps} common circular moving-block resamples, {block} business-day blocks; same sampled date blocks preserve cross-candidate dependence.",
         f"- Romano–Wolf stepdown p<0.05: {len(rw_sig)} candidates.",
         f"- CSCV PBO: {pbo:.4f} across {len(pbo_detail)} valid 5-of-10 block combinations; in-sample minimum {MIN_IS_TRADES} trades and OOS minimum {MIN_OOS_TRADES}.",
-        "- DSR is an approximation using daily aggregate R returns, the full 90-candidate trial count and sample skew/kurtosis; it is not a broker-net equity Sharpe.",
+        f"- DSR is an approximation using daily aggregate R returns, the {len(candidates)}-candidate trial count and sample skew/kurtosis; it is not a broker-net equity Sharpe.",
         "- PBO measures family/target selection overfitting among the tested fixed candidates; it does not account for undocumented parameter searches or prior external experimentation.",
         "- VAL 2023–2024 and 2025+ lockbox were excluded.",
         "",
