@@ -91,7 +91,7 @@ Updated: 2026-12-30
 ## The Strat extension — 23-family batch running
 - M12 contract and four causal bar-sequence proxies are registered: 2-1-2 continuation, 2-1-2 reversal, 3-1-2 and 1-2-2 RevStrat. Full timeframe continuity and broadening-formation analysis are not reproduced.
 - Method-level frozen experiment record: `02_METHODS/M12_THE_STRAT/experiments/PA-M12-EXP0001/EXPERIMENT.md` and `parameters.json`.
-- Workflow [52797519367](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52797519367) is running on the research branch. Steps through source archive SHA verification and extraction passed; the 23-family event screen is in progress. The same run will perform portfolio simulation and DEV-only block-bootstrap/Holm/cost review.
+- Workflow [52797519367](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52797519367) is running on the research branch. Compile/tests and source archive SHA verification/extraction passed; the 23-family event screen completed successfully. Portfolio simulation is in progress; the same run will then perform DEV-only block-bootstrap/Holm/cost review.
 - Source archive SHA-256 is pinned to `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`; this is one run, not a second run. No The Strat result is claimed until the artifact and trade QA are read back.
 - Sources: https://www.thestrat-indicators.com/about and https://alaricsecurities.com/downloads/Alaric_Secuties_The_Strat_Fundamentals_%20Practical_Guide.pdf.
 
