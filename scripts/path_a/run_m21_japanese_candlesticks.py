@@ -95,3 +95,5 @@ if __name__=="__main__":
     else:
         if not a.source or not a.out:ap.error("--source and --out required")
         r=run(a.source,a.out);print(json.dumps({"status":r["status"],"trades":r["trade_qa"]["trades"],"violations":r["trade_qa"]["violations"]},indent=2))
+
+# Workflow-triggered M21 source audit.
