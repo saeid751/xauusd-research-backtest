@@ -1,1 +1,1 @@
-Run corrected full 108-month Volman 70-tick external-feed study after regression suite fix.
+Run full Volman 70-tick EXP0005 after fixing bar-order regression test imports.
