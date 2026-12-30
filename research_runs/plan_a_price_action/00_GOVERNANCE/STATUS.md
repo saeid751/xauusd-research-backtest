@@ -24,8 +24,18 @@ Updated: 2026-12-30
 - Exact regime definition and code audit fields are recorded in the method contract and engine.
 - Code revision: `31c05d7383216ba46eb594f8c0bee8e100193ab8`.
 - Unit-test workflow: [52781291929](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52781291929) — success, 16/16 tests passed.
-- Full-data EXP0002 has not been run. The dedicated full-data workflow is now manual-dispatch only to prevent accidental archive re-downloads.
-- EXP0002 requires a fresh explicit approval before transferring the 79.3 MB source archive again. No additional full-data transfer has been started.
+- Full-data workflow: [52789728332](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52789728332) — success; artifact ID `18256004641`, SHA-256 `208ef52023936a20ea0fbcac0a85f35d7624615b40b55531e745818e43532c67`.
+- Run code revision: `99d7965ceee7795351b1e5c7e41609ff2b1c5c46`; source archive SHA-256 verified by workflow against the pinned digest.
+- 108 monthly files, 3,211,071 unique M1 rows, 11 identical cross-month duplicate rows removed; 640,570 M5 bars; 131,961 signals across 7 families; 22,062 trades (DEV 16,847; VAL 5,215) across 21 family/target/split portfolios.
+- 16/16 unit/regression tests passed before data download. Workflow completed all steps successfully.
+- EXP0002 remains provisional/not approved. The run is BID-only with a zero-spread proxy; no news exclusion, commissions/slippage/swap, nested walk-forward, multiple-testing correction, DSR/PBO/WFE or lockbox test.
+- Selected VAL results: H1/H2 3R n=292, mean +0.137R, PF 1.191, max DD 37R; H1/H2 2R n=293, mean +0.034R, PF 1.052; double-top/bottom 1R n=138, mean +0.014R, PF 1.029; wedge 2R n=547, mean +0.026R, PF 1.039. Several other families/targets were negative in VAL. These are descriptive, uncorrected results, not profitability evidence.
+
+## Expanded independent price-action screen — code and test status
+- `scripts/path_a/run_independent_hypothesis_screen.py` now has 17 separately named event-study families: the original nine plus Nial Fuller-style pin bar/fakey, Wyckoff spring/upthrust proxy, YTC trend-pullback proxy, Mack/PATs second-entry proxy, support/resistance break-retest, displacement-qualified FVG and SMC CHoCH proxy.
+- Added causal-prefix-invariance regression test; unit workflow [52790242108](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52790242108) — success.
+- Full-data run of the expanded 17-family screen is not yet triggered; the existing nine-family artifact remains the prior baseline. Next step is a single full-data run of the expanded screen, then portfolio-level validation of shortlisted methods.
+- Method coverage, approximations and data-blocked families are recorded in `METHOD_CATALOG.md`.
 
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
