@@ -1,0 +1,1 @@
+Run one-month Dukascopy XAUUSD tick archive and streaming 70-tick aggregation pilot.
