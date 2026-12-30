@@ -7,7 +7,6 @@ from pathlib import Path
 import numpy as np,pandas as pd
 from scripts.path_a.run_m10_tick_volume_pa import load_source_with_tick_volume
 from scripts.path_a.run_brooks_price_action_study import SPLITS,TARGETS_R,atr_series,confirmed_pivots,simulate_candidate,summarize
-from scripts.path_a.run_price_action_portfolio_screen import validate_trades
 
 M14=("joe_ross_123_breakout","joe_ross_ross_hook")
 M15=("naked_wammies_moolahs","naked_kangaroo_tail","naked_big_shadow","naked_last_kiss","naked_trendy_kangaroo","naked_bend_trade")
@@ -121,6 +120,27 @@ def build_signals(h1):
  counts={f:sum(s["family"]==f for s in signals) for f in FAMILIES}
  return signals,{"signal_timeframe":"H1","execution_timeframe":"M1","families":len(FAMILIES),"eligible_signals":len(signals),"signals_by_family":counts}
 
+def validate_h1_trades(trades):
+ if trades.empty:return {"trades":0,"violations":[]}
+ violations=[]
+ entry=pd.to_datetime(trades.entry_time_utc,utc=True);signal=pd.to_datetime(trades.signal_time_utc,utc=True)
+ signal_close=signal+pd.Timedelta(hours=1);exit_time=pd.to_datetime(trades.exit_time_utc,utc=True)
+ if (entry<signal_close).any():violations.append("ENTRY_BEFORE_COMPLETED_H1_CLOSE")
+ ratio=trades.risk_price/trades.atr_h1
+ if ((ratio<0.5-1e-9)|(ratio>2.0+1e-9)).any():violations.append("STOP_ATR_RANGE")
+ ny=entry.dt.tz_convert("America/New_York")
+ if not (((ny.dt.hour>=2)&(ny.dt.hour<5))|((ny.dt.hour>=7)&(ny.dt.hour<10))).all():violations.append("OFF_SESSION_ENTRY")
+ en=exit_time.dt.tz_convert("America/New_York")
+ if ((en.dt.hour>16)|((en.dt.hour==16)&(en.dt.minute>0))).any():violations.append("EXIT_AFTER_1600_ET")
+ if (exit_time>=pd.to_datetime(trades.split.map(lambda s:SPLITS[s][1]),utc=True)).any():violations.append("SPLIT_BOUNDARY")
+ for _,g in trades.assign(_entry=entry,_exit=exit_time,_day=ny.dt.date.astype(str)).groupby(["split","family","target_r"]):
+  g=g.sort_values("_entry")
+  if len(g)>1 and (g._entry.iloc[1:].reset_index(drop=True)<=g._exit.iloc[:-1].reset_index(drop=True)).any():violations.append("OVERLAPPING_POSITIONS")
+  daily=g.groupby("_day").agg(n=("pnl_r","size"),r=("pnl_r","sum"))
+  if (daily.n>2).any():violations.append("MORE_THAN_TWO_TRADES_PER_DAY")
+  if (daily.r < -2.0-1e-8).any():violations.append("DAILY_LOSS_BELOW_MINUS_2R")
+ return {"trades":len(trades),"violations":sorted(set(violations)),"signal_close_rule":"H1 start + 60 minutes","min_stop_atr":0.5,"max_stop_atr":2.0}
+
 def run(source,out):
  out.mkdir(parents=True,exist_ok=True)
  m1,source_audit=load_source_with_tick_volume(source)
@@ -131,7 +151,11 @@ def run(source,out):
   for target in TARGETS_R:
    for split in SPLITS:
     t,e=simulate_candidate(m1,fs,family,target,split);trades.extend(t);equity.extend(e);metrics.append(summarize(t,split,family,target))
- td=pd.DataFrame(trades);md=pd.DataFrame(metrics);qa=validate_trades(td) if not td.empty else {"trades":0,"violations":[]}
+ td=pd.DataFrame(trades);md=pd.DataFrame(metrics)
+ if not td.empty:
+  td["atr_h1"]=td["atr_m5"]
+  td["signal_close_time_utc"]=(pd.to_datetime(td["signal_time_utc"],utc=True)+pd.Timedelta(hours=1)).astype(str)
+ qa=validate_h1_trades(td)
  if qa["violations"]:raise RuntimeError("TRADE_QA_FAILED:"+",".join(qa["violations"]))
  td.to_csv(out/"trades.csv",index=False);md.to_csv(out/"metrics.csv",index=False);pd.DataFrame(equity).to_csv(out/"equity_curve.csv",index=False)
  audit={"status":"COMPLETED_PROVISIONAL_H1_PA_METHODS","methods":["Joe Ross Law of Charts","Naked Forex (Nekritin/Peters)","James16 community PA"],"source_archive_sha256":"adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5","source_audit":{k:v for k,v in source_audit.items() if k!="files"},"signal_audit":sa,"trades":len(td),"trade_qa":qa,"splits":SPLITS,"targets_R":list(TARGETS_R),"risk_per_trade":0.005,"lockbox_2025_plus_used":False,"limitations":["Deterministic OHLC proxies; not discretionary replication.","H1 signal timeframe chosen for common comparison; original James16 commonly emphasizes daily/weekly charts and Naked Forex supports multiple timeframes.","BID-only zero-spread execution proxy; no Ask verification or calibrated costs.","No scheduled-news exclusions or calibrated commission/slippage/latency; BID-only zero-spread execution remains provisional.",
