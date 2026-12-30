@@ -25,13 +25,13 @@ jobs:
           python-version: "3.11"
       - name: Install deterministic dependencies
         run: python -m pip install numpy pandas
-      - name: Download 19-family portfolio artifact
+      - name: Download 23-family portfolio artifact
         uses: actions/download-artifact@v4
         with:
-          name: plan-a-19-family-price-action-batch-20261230
-          run-id: 52795443770
+          name: plan-a-23-family-price-action-batch-20261230
+          run-id: 52797519367
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: ${{ runner.temp }}/batch19
+          path: ${{ runner.temp }}/batch23
       - name: Download corrected Brooks EXP0002 artifact
         uses: actions/download-artifact@v4
         with:
