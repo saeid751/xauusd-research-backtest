@@ -7,12 +7,13 @@ on:
       - research_runs/plan_a_price_action/02_METHODS/M23_OPENING_RANGE/experiments/PA-M23-EXP0001/TRIGGER.txt
       - scripts/path_a/run_m23_opening_range.py
       - tests/test_m23_opening_range.py
+      - .github/workflows/plan-a-m23-opening-range.yml
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: plan-a-m23-opening-range
+  group: plan-a-m23-opening-range-optimized
   cancel-in-progress: true
 jobs:
   m23:
