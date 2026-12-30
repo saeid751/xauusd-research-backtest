@@ -34,3 +34,5 @@ class M17M18Tests(unittest.TestCase):
   h1=resample_exact(m1,60);d1=build_ny_daily(h1)
   self.assertGreaterEqual(len(d1),3);self.assertTrue((d1.h1_bars>=20).all())
 if __name__=="__main__":unittest.main()
+
+# Trigger the full DIBS and Turtle Soup regression suite.
