@@ -22,8 +22,8 @@ Scope: LiteFinance MT5 XAUUSD_l only. A coded proxy is not claimed to reproduce 
 | Support/resistance PA | M07 | Market-structure break, break-and-retest | Mechanical rolling/pivot-level proxies |
 | Nial Fuller-style PA | M08 | Pin bar, fakey, engulfing | Selected candle setups; not complete reproduction |
 | Bob Volman | M09 | Micro double top/bottom and tight-range breakout/pullback | Pending: tick-chart structure cannot be faithfully inferred from M1 OHLC; only labelled M1 proxy may be explored |
-| Volume Price Analysis | M10 | Volume-confirmed effort/result, absorption | Blocked until source volume fields and semantics are verified |
-| Auction / Market Profile | M11 | Value area, POC, volume-at-price response | Blocked until verified volume-at-price/tick data exists |
+| Volume Price Analysis (adjacent, not pure PA) | M10 | Volume-confirmed effort/result, absorption | Not part of core PA count; blocked until source volume fields and semantics are verified |
+| Auction / Market Profile (adjacent, not pure PA) | M11 | Value area, POC, volume-at-price response | Excluded from core PA count; requires volume-at-price/tick data |
 | Naked/classical PA | M12 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
 
 ## Expanded 17-family event screen
@@ -31,7 +31,7 @@ Original families: market structure break, liquidity sweep reversal, trend pullb
 
 Added families: Nial Fuller-style pin bar and fakey, Wyckoff spring/upthrust proxy, YTC trend-pullback proxy, Mack/PATs second-entry proxy, support/resistance break-retest, displacement-qualified FVG, SMC CHoCH proxy.
 
-These families overlap and are correlated. The event screen is not a portfolio backtest and its simple DEV flags are not statistical acceptance.
+These families overlap and are correlated. Mean-reversion z-score and volatility-expansion are benchmark hypotheses, not named PA schools. The event screen is not a portfolio backtest and its simple DEV flags are not statistical acceptance.
 
 ## Data constraints and non-claims
 - Current input is BID OHLC. Brooks used a zero-spread proxy based on the user's stated broker setting; this is not independent Ask verification.
