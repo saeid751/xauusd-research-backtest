@@ -15,6 +15,7 @@ BOOTSTRAPS = 2000
 CSCV_BLOCKS = 10
 MIN_IS_TRADES = 100
 MIN_OOS_TRADES = 50
+MIN_INFERENTIAL_TRADES = 300
 
 def build_daily_matrices(trades: pd.DataFrame):
     d = trades[trades.split == "DEV"].copy()
@@ -49,7 +50,7 @@ def romano_wolf_stepdown(candidates, rmat, nmat, reps=BOOTSTRAPS, block=BLOCK_DA
     boot_t=np.full((reps,len(candidates)),np.nan,dtype=float)
     se=np.full(len(candidates),np.nan,dtype=float)
     for i in range(len(candidates)):
-        if total_n[i]<=0:
+        if total_n[i] < MIN_INFERENTIAL_TRADES:
             continue
         centered=rmat[i]-observed[i]*nmat[i]
         sampled_r=centered[idx].sum(axis=1)
@@ -88,6 +89,8 @@ def deflated_sharpe(candidates, rmat, nmat, n_trials=None):
     rows=[]
     for i,(family,target) in enumerate(candidates):
         x=rmat[i]
+        trade_count=int(nmat[i].sum())
+        eligible=trade_count>=MIN_INFERENTIAL_TRADES
         sd=float(np.std(x,ddof=1))
         if sd<=0 or not np.isfinite(sd):
             sr=0.0; skew=0.0; kurt=3.0; var_sr=np.inf; dsr=0.0
@@ -100,9 +103,9 @@ def deflated_sharpe(candidates, rmat, nmat, n_trials=None):
             var_sr=max(float(var_sr),1e-12)
             sr_star=np.sqrt(var_sr)*zmax
             dsr=norm.cdf((sr-sr_star)/np.sqrt(var_sr))
-        rows.append({"family":family,"target_r":target,"dev_trades":int(nmat[i].sum()),
-                     "daily_sharpe_unannualized":sr,"daily_skew":skew,"daily_kurtosis":kurt,
-                     "trials_assumed":trials,"dsr":float(dsr)})
+        rows.append({"family":family,"target_r":target,"dev_trades":trade_count,
+                     "dsr_eligible":bool(eligible),"daily_sharpe_unannualized":sr,"daily_skew":skew,"daily_kurtosis":kurt,
+                     "trials_assumed":trials,"dsr":float(dsr) if eligible else np.nan})
     return pd.DataFrame(rows).sort_values("dsr",ascending=False)
 
 def cscv_pbo(candidates, rmat, nmat, blocks=CSCV_BLOCKS,
@@ -149,13 +152,14 @@ def run(trade_paths:list[Path],out:Path,reps:int=BOOTSTRAPS,block:int=BLOCK_DAYS
     rw.to_csv(out/"romano_wolf_stepdown.csv",index=False)
     dsr.to_csv(out/"deflated_sharpe_by_candidate.csv",index=False)
     pbo_detail.to_csv(out/"cscv_pbo_combinations.csv",index=False)
-    dsr_top=dsr.head(10)
+    dsr_top=dsr[dsr.dsr_eligible].head(10)
     rw_sig=rw[rw.romano_wolf_stepdown_p<0.05]
     lines=[
         "# Plan A — DEV-only Robustness Diagnostics",
         "",
         f"- Active return-matrix candidates: {len(candidates)} family/target variants; DEV 2016–2022 only.",
         f"- DSR multiple-testing trial count: {trials} registered hypotheses (includes zero-trade hypotheses absent from the return matrix).",
+        f"- Inferential eligibility: minimum {MIN_INFERENTIAL_TRADES} DEV trades for Romano–Wolf and DSR; lower-sample variants are retained descriptively but cannot be inferential survivors.",
         f"- Romano–Wolf: {reps} common circular moving-block resamples, {block} business-day blocks; same sampled date blocks preserve cross-candidate dependence.",
         f"- Romano–Wolf stepdown p<0.05: {len(rw_sig)} candidates.",
         f"- CSCV PBO: {pbo:.4f} across {len(pbo_detail)} valid 5-of-10 block combinations; in-sample minimum {MIN_IS_TRADES} trades and OOS minimum {MIN_OOS_TRADES}.",
