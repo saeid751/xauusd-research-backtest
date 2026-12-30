@@ -1,1 +1,1 @@
-Execute M20 EXP0001 after workflow interpolation fix.
+Rerun M20 after correcting duplicate-index test fixture.
