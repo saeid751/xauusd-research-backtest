@@ -15,3 +15,10 @@ Test four separately reported chartist pattern families that are not yet isolate
 
 ## Limitations
 These are mechanical chart-pattern proxies, not discretionary textbook recognition. H&S/triangle/flag/rectangle are distinct hypotheses but remain correlated with existing Brooks, support/resistance and breakout families. BID-only zero-spread proxy; no independent Ask, calibrated execution costs, scheduled-news exclusions or lockbox evaluation. Method-specific inference does not replace global multiple-testing correction.
+
+## Source taxonomy
+- Wiley, *Essentials of Technical Analysis for Financial Markets*, Chapter 8: identifies Western continuation patterns (triangles, flags, pennants, rectangles, wedges) and reversal patterns (double/triple tops/bottoms and head-and-shoulders), separately from Japanese candlestick formations: https://onlinelibrary.wiley.com/doi/10.1002/9781119204213.ch8
+- Empirical FX chartism study (City, University of London): discusses triangle, flag/pennant and head-and-shoulders formations in foreign-exchange chart analysis: https://openaccess.city.ac.uk/id/eprint/7532/1/Chartism_in_the_foreign_exchange_market.pdf
+- Al Brooks' own topic taxonomy includes breakouts, pullbacks, trading ranges, triangles, wedges, double tops/bottoms and head-and-shoulders; overlapping patterns already registered under M01 are deliberately not duplicated here: https://www.brookspriceaction.com/portal.php?page=4
+
+These sources establish the pattern taxonomy, not a claim that the patterns are predictive or profitable.
