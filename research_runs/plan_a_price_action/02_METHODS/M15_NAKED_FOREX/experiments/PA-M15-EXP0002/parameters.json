@@ -1,0 +1,36 @@
+{
+  "experiment_id": "PA-M15-EXP0002",
+  "family": "naked_belt",
+  "timeframe_signal": "H1",
+  "timeframe_execution": "M1",
+  "gap_at_least_atr": 0.5,
+  "atr_period": 14,
+  "close_location_bullish_min": 0.7,
+  "close_location_bearish_max": 0.3,
+  "support_resistance_tolerance_atr": 0.25,
+  "stop": "Belt candle extreme",
+  "stop_atr_min": 0.5,
+  "stop_atr_max": 2,
+  "targets_R": [
+    1,
+    2,
+    3
+  ],
+  "risk_per_trade": 0.005,
+  "max_trades_per_day": 2,
+  "daily_stop_R": -2,
+  "session_windows_et": {
+    "london": [
+      "02:00",
+      "05:00"
+    ],
+    "ny_am": [
+      "07:00",
+      "10:00"
+    ],
+    "exit": "16:00"
+  },
+  "same_bar_collision": "STOP_FIRST",
+  "lockbox_2025_plus_used": false,
+  "status": "PREREGISTERED"
+}
