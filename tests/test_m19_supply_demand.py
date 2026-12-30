@@ -33,3 +33,5 @@ class M19SupplyDemandTests(unittest.TestCase):
   self.assertFalse(any(x["family"]==FAMILIES[0] for x in s))
   self.assertEqual(a["zones_invalidated"],1)
 if __name__=="__main__":unittest.main()
+
+# Trigger M19 supply-demand regression.
