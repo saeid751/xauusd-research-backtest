@@ -9,7 +9,7 @@ class M17M18Tests(unittest.TestCase):
   d=pd.DataFrame({"open":base,"high":base+2,"low":base-2,"close":base+0.5},index=idx)
   d.loc[idx[6],"open"]=2000.0
   d.loc[idx[12],["high","low","close"]]=[2010,1990,2004]
-  d.loc[idx[13],["high","low","close"]]=[2008,1992,2005]
+  d.loc[idx[13],["high","low","close"]]=[2008,2002,2005]
   s=build_dibs_signals(d)
   self.assertTrue(any(x["direction"]==1 and x["signal_time"]==idx[13] for x in s))
  def test_turtle_soup_20day_failure_and_plus_one(self):
