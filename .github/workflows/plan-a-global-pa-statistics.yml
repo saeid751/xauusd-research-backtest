@@ -46,6 +46,9 @@ jobs:
             --metrics "$RUNNER_TEMP/batch23/portfolio/metrics.csv" \
             --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
             --extra-metrics "$RUNNER_TEMP/brooks/metrics.csv" \
+            --spread-points 26 \
+            --point-value-usd-per-lot 1 \
+            --contract-size-oz 100 \
             --out "$RUNNER_TEMP/global-pa-statistics"
       - name: Run DEV-only rolling-origin method-selection walk-forward
         run: |
