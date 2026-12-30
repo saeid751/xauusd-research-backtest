@@ -46,7 +46,7 @@ def load_events(csv_path):
  return ev
 
 def load_m1(root):
- paths=sorted(Path(root).glob('M1_20??_??.csv'))
+ paths=sorted(Path(root).rglob('M1_20??_??.csv'))
  paths=[p for p in paths if p.stem[4:8].isdigit() and 2016<=int(p.stem[4:8])<=2024]
  if len(paths)!=108: raise RuntimeError(f'Expected 108 M1 source files, got {len(paths)}')
  parts=[]; manifest=[]
