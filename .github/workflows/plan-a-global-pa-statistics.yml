@@ -1,4 +1,4 @@
-name: Plan A global price-action multiple-testing review — 189 hypotheses M01-M18
+name: Plan A global price-action multiple-testing review — 195 hypotheses M01-M19
 on:
   workflow_dispatch:
   push:
@@ -86,6 +86,13 @@ jobs:
           run-id: 52844506325
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m17-m18
+      - name: Download M19 supply-demand artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m19-supply-demand-exp0001
+          run-id: 52846461030
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m19
       - name: Run combined DEV-only statistical review
         run: |
           python scripts/path_a/analyze_pa_batch_statistics.py \
@@ -107,8 +114,10 @@ jobs:
             --extra-metrics "$RUNNER_TEMP/m15-m5/metrics.csv" \
             --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
             --extra-metrics "$RUNNER_TEMP/m17-m18/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m19/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m19/metrics.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics"
-      - name: Assert exactly 189 unique family-target hypotheses
+      - name: Assert exactly 195 unique family-target hypotheses
         run: |
           python - <<'PY'
           import pandas as pd, pathlib, os
@@ -116,7 +125,7 @@ jobs:
           d=pd.read_csv(p)
           keys=d[["family","target_r"]].drop_duplicates()
           print({"rows":len(d),"unique_family_target_keys":len(keys)})
-          assert len(d)==189 and len(keys)==189, "GLOBAL_HYPOTHESIS_COUNT_MISMATCH"
+          assert len(d)==195 and len(keys)==195, "GLOBAL_HYPOTHESIS_COUNT_MISMATCH"
           PY
       - name: Run DEV-only rolling-origin method-selection walk-forward
         run: |
@@ -130,6 +139,7 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m19/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/nested_walkforward"
       - name: Run DEV-only Romano-Wolf, DSR and CSCV PBO diagnostics
         run: |
@@ -143,12 +153,13 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m19/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/robustness" \
-            --n-trials 189
+            --n-trials 195
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
-          name: plan-a-global-pa-statistics-20261231-exp0005-189
+          name: plan-a-global-pa-statistics-20261231-exp0006-195
           path: ${{ runner.temp }}/global-pa-statistics/
           if-no-files-found: error
           retention-days: 90
