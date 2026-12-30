@@ -39,8 +39,11 @@ def build_dibs_signals(h1):
   inside=(h1.high.iloc[i]<=h1.high.iloc[i-1]) and (h1.low.iloc[i]>=h1.low.iloc[i-1])
   a=float(atr.iloc[i]) if np.isfinite(atr.iloc[i]) else np.nan
   if not inside or not np.isfinite(a) or a<=0:continue
-  if h1.close.iloc[i]>op:direction=1;trigger=float(h1.high.iloc[i]);stop=float(h1.low.iloc[i])
-  elif h1.close.iloc[i]<op:direction=-1;trigger=float(h1.low.iloc[i]);stop=float(h1.high.iloc[i])
+  ib_hi=float(h1.high.iloc[i]);ib_lo=float(h1.low.iloc[i])
+  # DIBS only trades the breakout whose trigger lies on the correct side of the 06:00 GMT day open.
+  # If the inside bar straddles the open, both directions could trigger; skip this ambiguous OHLC case.
+  if ib_lo>=op and ib_hi>op:direction=1;trigger=ib_hi;stop=ib_lo
+  elif ib_hi<=op and ib_lo<op:direction=-1;trigger=ib_lo;stop=ib_hi
   else:continue
   close=ts+pd.Timedelta(hours=1);expiry=pd.Timestamp(f"{ts.date()} 15:00:00",tz="UTC")
   if close>=expiry:continue
@@ -48,31 +51,47 @@ def build_dibs_signals(h1):
    "entry_trigger":trigger,"structural_stop":stop,"atr_signal":a,"expiry_time":expiry})
  return out
 
-def build_turtle_signals(d1):
- atr=atr_series(d1);out=[]
- for j in range(20,len(d1)-2):
-  prior=d1.iloc[j-20:j];cur=d1.iloc[j]
-  a=float(atr.iloc[j]) if np.isfinite(atr.iloc[j]) else np.nan
-  if not np.isfinite(a) or a<=0:continue
+def build_turtle_signals(h1,d1):
+ atr_d=atr_series(d1);out=[]
+ day_to_j={str(day):j for j,day in enumerate(d1.session_day)}
+ # Standard Turtle Soup: same-session reversal order after a new 20-day extreme; 4-session age rule.
+ used_standard=set()
+ for i,ts in enumerate(h1.index):
+  day=(ts.tz_convert(NY)-pd.Timedelta(hours=17)).date().isoformat()
+  j=day_to_j.get(day)
+  if j is None or j<20:continue
+  prior=d1.iloc[j-20:j]
   lo=float(prior.low.min());hi=float(prior.high.max())
   lo_pos=np.flatnonzero(prior.low.to_numpy(float)==lo);hi_pos=np.flatnonzero(prior.high.to_numpy(float)==hi)
   lo_age=20-int(lo_pos[-1]);hi_age=20-int(hi_pos[-1])
+  a=float(atr_d.iloc[j]) if np.isfinite(atr_d.iloc[j]) else np.nan
+  if not np.isfinite(a) or a<=0:continue
+  session_start=d1.index[j];session_end=pd.Timestamp(d1.end_time.iloc[j])
+  current=h1.loc[session_start:ts]
+  if lo_age>=4 and float(h1.low.iloc[i])<lo and (day,"L") not in used_standard:
+   day_low=float(current.low.min())
+   out.append({"family":FAMILIES[1],"direction":1,"signal_time":ts,"signal_close_time":ts+pd.Timedelta(hours=1),
+    "entry_trigger":lo+0.05,"structural_stop":day_low-0.01,"atr_signal":a,"expiry_time":session_end,"stop_mode":"fixed"})
+   used_standard.add((day,"L"))
+  if hi_age>=4 and float(h1.high.iloc[i])>hi and (day,"H") not in used_standard:
+   day_high=float(current.high.max())
+   out.append({"family":FAMILIES[1],"direction":-1,"signal_time":ts,"signal_close_time":ts+pd.Timedelta(hours=1),
+    "entry_trigger":hi-0.05,"structural_stop":day_high+0.01,"atr_signal":a,"expiry_time":session_end,"stop_mode":"fixed"})
+   used_standard.add((day,"H"))
+ # Turtle Soup Plus One: day one closes beyond the old 20-day extreme; entry order is active on day two only.
+ for j in range(20,len(d1)-1):
+  prior=d1.iloc[j-20:j];cur=d1.iloc[j];nextday=d1.iloc[j+1]
+  lo=float(prior.low.min());hi=float(prior.high.max())
+  lo_pos=np.flatnonzero(prior.low.to_numpy(float)==lo);hi_pos=np.flatnonzero(prior.high.to_numpy(float)==hi)
+  lo_age=20-int(lo_pos[-1]);hi_age=20-int(hi_pos[-1])
+  a=float(atr_d.iloc[j]) if np.isfinite(atr_d.iloc[j]) else np.nan
+  if not np.isfinite(a) or a<=0:continue
   if lo_age>=3 and float(cur.low)<lo and float(cur.close)<=lo:
-   # Standard Turtle Soup: next available NY session only.
-   out.append({"family":FAMILIES[1],"direction":1,"signal_time":d1.index[j],"signal_close_time":cur.end_time,
-    "entry_trigger":lo,"structural_stop":float(cur.low),"atr_signal":a,"expiry_time":d1.end_time.iloc[j+1]})
-   # Plus One: confirm one additional NY session, use its extreme for the protective stop.
-   nextday=d1.iloc[j+1]
-   a2=float(atr.iloc[j+1]) if np.isfinite(atr.iloc[j+1]) else a
-   out.append({"family":FAMILIES[2],"direction":1,"signal_time":d1.index[j+1],"signal_close_time":nextday.end_time,
-    "entry_trigger":lo,"structural_stop":min(float(cur.low),float(nextday.low)),"atr_signal":a2,"expiry_time":d1.end_time.iloc[j+2]})
+   out.append({"family":FAMILIES[2],"direction":1,"signal_time":d1.index[j],"signal_close_time":pd.Timestamp(cur.end_time),
+    "entry_trigger":lo,"structural_stop":float(cur.low)-0.01,"atr_signal":a,"expiry_time":pd.Timestamp(nextday.end_time),"stop_mode":"plus_one_dynamic"})
   if hi_age>=3 and float(cur.high)>hi and float(cur.close)>=hi:
-   out.append({"family":FAMILIES[1],"direction":-1,"signal_time":d1.index[j],"signal_close_time":cur.end_time,
-    "entry_trigger":hi,"structural_stop":float(cur.high),"atr_signal":a,"expiry_time":d1.end_time.iloc[j+1]})
-   nextday=d1.iloc[j+1]
-   a2=float(atr.iloc[j+1]) if np.isfinite(atr.iloc[j+1]) else a
-   out.append({"family":FAMILIES[2],"direction":-1,"signal_time":d1.index[j+1],"signal_close_time":nextday.end_time,
-    "entry_trigger":hi,"structural_stop":max(float(cur.high),float(nextday.high)),"atr_signal":a2,"expiry_time":d1.end_time.iloc[j+2]})
+   out.append({"family":FAMILIES[2],"direction":-1,"signal_time":d1.index[j],"signal_close_time":pd.Timestamp(cur.end_time),
+    "entry_trigger":hi,"structural_stop":float(cur.high)+0.01,"atr_signal":a,"expiry_time":pd.Timestamp(nextday.end_time),"stop_mode":"plus_one_dynamic"})
  out.sort(key=lambda s:(s["signal_close_time"],s["family"],s["direction"]))
  return out
 
@@ -98,7 +117,10 @@ def simulate_trigger_portfolio(m1,signals,family,target,split):
    elif direction==-1 and float(m1.low.iloc[i])<=trigger:
     entry=min(float(m1.open.iloc[i]),trigger)
    else:continue
-   stop=float(s["structural_stop"]);risk=entry-stop if direction==1 else stop-entry
+   stop=float(s["structural_stop"])
+   if s.get("stop_mode")=="plus_one_dynamic":
+    stop=min(stop,float(m1.low.iloc[i]))-0.01 if direction==1 else max(stop,float(m1.high.iloc[i]))+0.01
+   risk=entry-stop if direction==1 else stop-entry
    if risk<=0 or risk<0.5*float(s["atr_signal"]) or risk>2.0*float(s["atr_signal"]):
     filled=True;break
    target_px=entry+direction*target*risk
@@ -155,7 +177,7 @@ def validate_trades(td):
 
 def run(source,out):
  out.mkdir(parents=True,exist_ok=True);m1,src=load_source_with_tick_volume(source);h1=resample_exact(m1,60);d1=build_ny_daily(h1)
- dibs=build_dibs_signals(h1);turtle=build_turtle_signals(d1);signals=sorted(dibs+turtle,key=lambda s:(s["signal_close_time"],s["family"],s["direction"]))
+ dibs=build_dibs_signals(h1);turtle=build_turtle_signals(h1,d1);signals=sorted(dibs+turtle,key=lambda s:(s["signal_close_time"],s["family"],s["direction"]))
  audits={"h1_bars":len(h1),"ny_daily_bars":len(d1),"families":len(FAMILIES),"eligible_signals":len(signals),
   "signals_by_family":{f:sum(s["family"]==f for s in signals) for f in FAMILIES},"dibs_signals":len(dibs),"turtle_signals":len(turtle)}
  all_trades=[];metrics=[]
