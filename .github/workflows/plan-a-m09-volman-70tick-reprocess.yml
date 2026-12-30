@@ -4,7 +4,7 @@ on:
     branches:
       - research/plan-a-independent-hypothesis-tests-20261230
     paths:
-      - research_runs/plan_a_price_action/02_METHODS/M09_BOB_VOLMAN/experiments/PA-M09-EXP0005/REPROCESS.txt
+      - research_runs/plan_a_price_action/02_METHODS/M09_BOB_VOLMAN/experiments/PA-M09-EXP0005/REPROCESS_READY.txt
   workflow_dispatch:
 permissions:
   contents: read
