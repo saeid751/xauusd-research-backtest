@@ -95,6 +95,16 @@ Updated: 2026-12-30
 - Source archive SHA-256 is pinned to `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`; this is one run, not a second run. No The Strat result is claimed until the artifact and trade QA are read back.
 - Sources: https://www.thestrat-indicators.com/about and https://alaricsecurities.com/downloads/Alaric_Secuties_The_Strat_Fundamentals_%20Practical_Guide.pdf.
 
+## 23-family batch EXP0004 — completed provisionally
+- 23 families (21 PA-related families plus two benchmark hypotheses): 552 event metrics, 138 portfolio metrics, 155,847 trades (DEV 121,247; VAL 34,600).
+- Source: 108 monthly M1 files, 3,211,071 unique rows; 11 identical duplicates removed; zero conflicting duplicate groups; 640,570 complete M5 bars; 1,150,868 eligible M5 signals.
+- All 155,847 trade rows passed independent QA: signal-before-entry, permitted sessions, stop 0.5–2 ATR, max two trades/day, daily loss no worse than -2R, zero overlapping positions, exit by 16:00 ET and before split end.
+- Within-batch DEV-only review across 69 family/target hypotheses: 25 simple flags; only YTC trend-pullback 3R survived first-pass Holm (adjusted p=0.0345). Its VAL mean was +0.035R, PF 1.047 and net mean after 0.05R stress -0.015R.
+- The Strat: 3-1-2 3R had VAL mean +0.126R/PF 1.175, but DEV mean +0.026R/PF 1.034 and did not survive multiple-testing correction. 2-1-2 reversal was negative in both splits. No Strat pattern is approved.
+- Bob Volman proxies remain under-sampled: First Break 146 DEV/52 VAL trades per target; Tipping Point 13 DEV/2 VAL per target.
+- Top ICT displacement-FVG VAL returns remain descriptive only; they did not pass DEV correction.
+- Full artifact and QA evidence are retained in workflow [52797519367](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52797519367). NOT_APPROVED.
+
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
 - Artifact ID `18254065046`; review: `research_runs/plan_a_independent_hypothesis_tests_20261230/NINE_FAMILY_SESSION_SCREEN_REVIEW.md`.
