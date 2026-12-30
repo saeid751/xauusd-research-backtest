@@ -34,8 +34,8 @@ def load_bars(source:Path):
    d[c]=pd.to_numeric(d[c],errors="coerce")
   if not np.isfinite(d[list(need-{"bar_id","start_time_utc","end_time_utc","tick_count"})].to_numpy(float)).all():raise ValueError("NONFINITE_BAR:"+p.name)
   if (d.ask_low<d.bid_low).any() or (d.ask_high<d.bid_high).any() or (d.ask_open<d.bid_open).any() or (d.ask_close<d.bid_close).any():raise ValueError("CROSSED_QUOTE_BAR:"+p.name)
-  d["start_time"]=pd.to_datetime(d.start_time_utc,utc=True)
-  d["end_time"]=pd.to_datetime(d.end_time_utc,utc=True)
+  d["start_time"]=pd.to_datetime(d.start_time_utc,utc=True,format="mixed")
+  d["end_time"]=pd.to_datetime(d.end_time_utc,utc=True,format="mixed")
   if (d.end_time<d.start_time).any() or not d.start_time.is_monotonic_increasing:raise ValueError("BAD_BAR_TIME:"+p.name)
   d["mid_open"]=(d.bid_open+d.ask_open)/2
   d["mid_high"]=(d.bid_high+d.ask_high)/2
@@ -174,17 +174,17 @@ def run(source,out):
  td=pd.DataFrame(all_trades);md=pd.DataFrame(metrics)
  violations=[]
  if not td.empty:
-  et=pd.to_datetime(td.entry_time_utc,utc=True);xt=pd.to_datetime(td.exit_time_utc,utc=True);ny=et.dt.tz_convert(NY)
-  if (et<pd.to_datetime(td.signal_time_utc,utc=True)).any():violations.append("ENTRY_BEFORE_SIGNAL_CLOSE")
+  et=pd.to_datetime(td.entry_time_utc,utc=True,format="mixed");xt=pd.to_datetime(td.exit_time_utc,utc=True,format="mixed");ny=et.dt.tz_convert(NY)
+  if (et<pd.to_datetime(td.signal_time_utc,utc=True,format="mixed")).any():violations.append("ENTRY_BEFORE_SIGNAL_CLOSE")
   if not (((ny.dt.hour>=2)&(ny.dt.hour<5))|((ny.dt.hour>=7)&(ny.dt.hour<10))).all():violations.append("OFF_SESSION")
-  if (xt>=pd.to_datetime(td.split.map(lambda s:SPLITS[s][1]),utc=True)).any():violations.append("SPLIT_BOUNDARY")
+  if (xt>=pd.to_datetime(td.split.map(lambda s:SPLITS[s][1]),utc=True,format="mixed")).any():violations.append("SPLIT_BOUNDARY")
   ratio=td.risk_price/td.atr_70tick
   if ((ratio<0.5-1e-9)|(ratio>2.0+1e-9)).any():violations.append("STOP_ATR_RANGE")
   local_exit=xt.dt.tz_convert(NY)
   if ((local_exit.dt.hour>16)|((local_exit.dt.hour==16)&(local_exit.dt.minute>0))).any():violations.append("EXIT_AFTER_1600_ET")
   for _,g in td.groupby(["split","family","target_r"]):
    g=g.sort_values("entry_time_utc")
-   if len(g)>1 and (pd.to_datetime(g.entry_time_utc,utc=True).iloc[1:].reset_index(drop=True)<=pd.to_datetime(g.exit_time_utc,utc=True).iloc[:-1].reset_index(drop=True)).any():violations.append("OVERLAP")
+   if len(g)>1 and (pd.to_datetime(g.entry_time_utc,utc=True,format="mixed").iloc[1:].reset_index(drop=True)<=pd.to_datetime(g.exit_time_utc,utc=True,format="mixed").iloc[:-1].reset_index(drop=True)).any():violations.append("OVERLAP")
    daily=g.groupby("new_york_day").agg(n=("pnl_r","size"),r=("pnl_r","sum"))
    if (daily.n>2).any():violations.append("DAILY_TRADE_CAP")
    if (daily.r < -2.0-1e-8).any():violations.append("DAILY_LOSS_LIMIT")
