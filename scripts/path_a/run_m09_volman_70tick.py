@@ -46,7 +46,7 @@ def load_bars(source:Path):
  x=pd.concat(frames,ignore_index=True).sort_values("bar_id").reset_index(drop=True)
  if x.bar_id.duplicated().any():raise ValueError("DUPLICATE_BAR_IDS")
  if len(x)>1 and not np.all(np.diff(x.bar_id.to_numpy(np.int64))==1):raise ValueError("NON_CONTIGUOUS_BAR_IDS")
- if not x.start_time.is_monotonic_increasing or x.start_time.duplicated().any():raise ValueError("NON_MONOTONIC_OR_DUPLICATE_BAR_TIMES")
+ if not x.start_time.is_monotonic_increasing:raise ValueError("NON_MONOTONIC_BAR_TIMES")
  return x,{"files":len(files),"bars":len(x),"first":x.start_time.iloc[0].isoformat(),"last":x.end_time.iloc[-1].isoformat(),"files_manifest":manifest}
 
 def add_features(d):
