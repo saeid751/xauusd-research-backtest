@@ -45,7 +45,7 @@ class BrooksEngineTests(unittest.TestCase):
 
     def test_h1_range_requires_low_efficiency_and_persistent_overlap(self):
         idx=pd.date_range("2020-01-01",periods=40,freq="1h",tz="UTC")
-        centers=100+0.05*np.sin(np.arange(40))
+        centers=100+0.05*np.sin(np.arange(40)*2*np.pi/5)
         overlap=pd.DataFrame({"open":centers-.01,"high":np.full(40,101.),
                               "low":np.full(40,99.),"close":centers},index=idx)
         r=regime_h1(overlap)
