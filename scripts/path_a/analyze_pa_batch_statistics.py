@@ -120,7 +120,7 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
                     "dev_block_bootstrap_ci95_high": stat["ci95_high"],
                     "dev_p_one_sided": stat["p_one_sided"] if eligible else 1.0,
                 })
-                pvals.append(stat["p_one_sided"])
+                pvals.append(record["dev_p_one_sided"])
         dev_n = record.get("dev_trades", 0)
         dev_mean = record.get("dev_mean_r")
         dev_pf = record.get("dev_pf")
@@ -129,7 +129,7 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
     adjusted = holm_adjust(np.asarray(pvals, dtype=float))
     for row, p_adj in zip(rows, adjusted):
         row["dev_holm_adjusted_p"] = float(p_adj)
-        row["dev_holm_significant"] = bool(p_adj < 0.05 and row.get("dev_mean_r") is not None and row["dev_mean_r"] > 0)
+        row["dev_holm_significant"] = bool(row.get("dev_inference_eligible", False) and p_adj < 0.05 and row.get("dev_mean_r") is not None and row["dev_mean_r"] > 0)
     return pd.DataFrame(rows)
 
 def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, block: int = 5,
@@ -152,7 +152,8 @@ def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, bloc
         "",
         f"- Candidate family/target tests: {len(result)}",
         f"- DEV-only simple screen flags (n>=300, mean R>0, PF>1): {len(dev_flags)}",
-        f"- DEV-only Holm-adjusted p<0.05: {len(holm)}",
+        f"- DEV-only Holm-adjusted p<0.05 among n>={MIN_INFERENTIAL_TRADES} eligible hypotheses: {len(holm)}",
+        f"- Under-{MIN_INFERENTIAL_TRADES}-trade hypotheses are exploratory only and assigned p=1 before Holm adjustment.",
         f"- Bootstrap: {reps} moving-block resamples, {block} business-day block length; seed 20261230.",
         f"- P-values are one-sided tests of positive mean R; hypotheses with fewer than {MIN_INFERENTIAL_TRADES} DEV trades are ineligible and assigned p=1.0; Holm correction is applied across all {len(result)} DEV family/target tests.",
         "- VAL is descriptive holdout only and was not used for candidate selection.",
