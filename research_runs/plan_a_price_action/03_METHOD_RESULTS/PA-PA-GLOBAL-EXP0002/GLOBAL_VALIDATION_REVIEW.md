@@ -39,6 +39,28 @@ Five annual folds selected a candidate in 5/5 folds. The selected candidate was 
 
 Selection switched from Wyckoff to double-top/bottom; double-top/bottom failed in both final test years. The reported WFE is a mean-R ratio proxy, not full equity-curve WFE. This is family/target selection stability, not fully nested parameter optimization.
 
+## Supplemental XAUUSD_l spread-snapshot stress
+
+The primary portfolio run preserves the user's zero-spread backtest assumption. Separately, an earlier user-provided XAUUSD_l symbol-page snapshot showed spread 26 points, point value 1.00 USD per point per lot and contract size 100 oz per lot. This is treated only as an alternate snapshot scenario, not as a verified historical spread series.
+
+For each trade, the spread penalty in R is calculated as:
+
+`spread_cost_R = 26 × 1.00 / (100 × stop_distance_in_price_units)`
+
+| Candidate | Split | Average spread cost | Gross mean R | Net mean R | Net PF |
+|---|---|---:|---:|---:|---:|
+| YTC 2R | DEV | 0.350R | +0.093R | -0.257R | 0.699 |
+| YTC 2R | VAL | 0.212R | +0.016R | -0.196R | 0.756 |
+| YTC 3R | DEV | 0.349R | +0.136R | -0.213R | 0.779 |
+| YTC 3R | VAL | 0.211R | +0.035R | -0.176R | 0.804 |
+
+This snapshot stress wipes out both global DEV survivors in both splits. It does not replace the zero-spread baseline, and it excludes any additional commission, slippage or latency.
+
+LiteFinance's public pages currently distinguish ECN precious-metal commission from Classic floating-spread pricing; the FAQ also describes Ask/Bid-side execution. Exact account type and mapping of the MT5 alias `XAUUSD_l` to the public symbol specification remain unverified:
+- https://www.litefinance.org/trading/account-types/ecn/
+- https://www.litefinance.org/trading/account-types/classic/
+- https://my.litefinance.org/education/faq?openPm=2
+
 ## Verdict
 
 `GLOBAL_RESEARCH_ONLY — NOT_APPROVED`. No setup is approved as profitable. Both global DEV survivors fail the 0.05R VAL cost stress; rolling-origin selections are not consistently positive. VAL was descriptive only and 2025+ lockbox was not used.
