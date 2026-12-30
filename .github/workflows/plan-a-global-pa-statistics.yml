@@ -78,7 +78,8 @@ jobs:
             --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
-            --out "$RUNNER_TEMP/global-pa-statistics/robustness"
+            --out "$RUNNER_TEMP/global-pa-statistics/robustness" \
+            --n-trials 117
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
