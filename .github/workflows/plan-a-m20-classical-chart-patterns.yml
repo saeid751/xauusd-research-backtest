@@ -43,7 +43,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz" -C "$RUNNER_TEMP/archive" --wildcards 'raw/M1/M1_*.csv'
           for year in $(seq 2016 2024); do
             for month in $(seq -w 1 12); do
-              cp "$RUNNER_TEMP/archive/raw/M1/M1_\${year}_\${month}.csv" "$RUNNER_TEMP/m1-source/"
+              cp "$RUNNER_TEMP/archive/raw/M1/M1_${year}_${month}.csv" "$RUNNER_TEMP/m1-source/"
             done
           done
           test "$(find "$RUNNER_TEMP/m1-source" -maxdepth 1 -type f -name 'M1_*.csv' | wc -l)" -eq 108
@@ -84,6 +84,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: plan-a-m20-classical-chart-patterns-exp0001-20261231
-          path: \${{ runner.temp }}/m20-results/
+          path: ${{ runner.temp }}/m20-results/
           if-no-files-found: error
           retention-days: 90
