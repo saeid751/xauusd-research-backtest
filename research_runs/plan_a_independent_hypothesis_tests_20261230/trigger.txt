@@ -1,1 +1,1 @@
-Corrected Plan A full-data run: strict split-bounded entries/exits, DEV-only screening flags, five unit tests PASS. Verify pinned source SHA before analysis.
+Approved full-data reference run for the corrected nine-family Plan A event screen. Verify pinned LiteFinance archive SHA-256; retain this output separately from the forthcoming Al Brooks execution engine. DEV-only candidate flags; VAL descriptive; lockbox untouched.
