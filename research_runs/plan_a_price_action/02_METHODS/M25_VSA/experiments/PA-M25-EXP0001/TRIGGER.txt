@@ -1,1 +1,1 @@
-Run M25 six VSA patterns on pinned LiteFinance tick-volume archive; DEV and VAL only.
+Execute M25 VSA EXP0001 on pinned LiteFinance 2016-2024 DEV/VAL data.
