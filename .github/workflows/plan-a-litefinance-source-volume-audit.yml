@@ -1,0 +1,49 @@
+name: Plan A LiteFinance source volume audit
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/00_GOVERNANCE/source_volume_audit_trigger.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-litefinance-source-volume-audit
+  cancel-in-progress: false
+jobs:
+  source-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run audit unit tests
+        run: |
+          python -m py_compile scripts/path_a/audit_litefinance_volume_fields.py
+          python -m unittest tests/test_litefinance_volume_audit.py -v
+      - name: Download and verify pinned source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o "$archive"
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
+      - name: Audit every monthly M1 CSV for volume columns
+        run: |
+          python scripts/path_a/audit_litefinance_volume_fields.py \
+            --archive "$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz" \
+            --out "$RUNNER_TEMP/source-volume-audit"
+      - name: Upload source audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-litefinance-source-volume-audit-20261231
+          path: \${{ runner.temp }}/source-volume-audit/
+          if-no-files-found: error
+          retention-days: 90
