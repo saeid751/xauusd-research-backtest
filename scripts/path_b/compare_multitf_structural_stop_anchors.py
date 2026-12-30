@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Controlled M1/M5/M30 structural-stop comparison on frozen 767 Plan B chains."""
 from __future__ import annotations
-import argparse, hashlib, json, re
+import argparse, hashlib, json, re, sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
+ROOT=Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 from scripts.path_b.portfolio_simulator import PortfolioConfig, simulate_portfolio
 
 ARCHIVE_SHA = "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5"
