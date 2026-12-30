@@ -5,8 +5,11 @@ from scripts.path_a.audit_litefinance_volume_fields import audit_csv
 class VolumeAuditTests(unittest.TestCase):
  def test_tick_and_real_volume(self):
   with TemporaryDirectory() as d:
-   p=Path(d)/"x.csv";p.write_text("time,open,high,low,close,tick_volume,real_volume\n1,1,2,0,1,12,0\n2,1,2,0,1,0,4\n")
+   p=Path(d)/"x.csv";p.write_text("time,open,high,low,close,tick_volume,real_volume,spread\n1,1,2,0,1,12,0,0\n2,1,2,0,1,0,4,5\n")
    r=audit_csv(p);self.assertEqual(r["volume_candidates"]["tick_volume"]["positive"],1);self.assertEqual(r["volume_candidates"]["real_volume"]["zero"],1)
+            self.assertEqual(r["spread_stats"]["zero"],1)
+            self.assertEqual(r["spread_stats"]["positive"],1)
+            self.assertEqual(r["spread_frequency"],{"0":1,"5":1})
  def test_bad_schema(self):
   with TemporaryDirectory() as d:
    p=Path(d)/"x.csv";p.write_text("time,open,close\n1,1,1\n")
