@@ -25,7 +25,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Nial Fuller-style PA | M08 | Pin bar, fakey, engulfing | Selected candle setups; not complete reproduction |
 | Bob Volman | M09 | First Break after impulse/pullback; Tipping Point compression | Two explicitly labelled M1 OHLC proxies are included in PA-PA-BATCH-EXP0003; full 70-tick method remains unreplicated |
 | Volume Price Analysis (adjacent, not pure PA) | M10 | Five tick-activity/price-response hypotheses: effort-result, low-volume pullback, climax reversal, absorption, divergence | EXP0001 completed: 4,228 trades, zero execution-QA violations, 0/15 Holm-significant; broker tick activity only; NOT_APPROVED. See per-method result review. |
-| Auction / Market Profile (adjacent, not pure PA) | M11 | Value area, POC, volume-at-price response | Excluded from core PA count; requires volume-at-price/tick data |
+| Auction / Market Profile (adjacent, not pure PA) | M11 | TPO, value area, POC, auction acceptance/rejection | EXP0001 completed with M1 OHLC-range TPO proxy: 2,851 trades, 0/12 Holm-significant, NOT_APPROVED; not volume profile and not tick-path exact. |
 | The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Four bar-sequence proxies are being tested in PA-PA-BATCH-EXP0004; full timeframe continuity not reproduced |
 | Naked/classical PA | M13 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
 
