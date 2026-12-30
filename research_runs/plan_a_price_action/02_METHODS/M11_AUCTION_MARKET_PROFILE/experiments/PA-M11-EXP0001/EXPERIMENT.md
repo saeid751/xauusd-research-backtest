@@ -1,6 +1,6 @@
 # PA-M11-EXP0001 — TPO Market Profile OHLC-range proxy
 
-Status: preregistered; execution pending.
+Status: COMPLETED_PROVISIONAL — NOT_APPROVED. Results review: ../../../03_METHOD_RESULTS/M11_AUCTION_MARKET_PROFILE/PA-M11-EXP0001/RESULTS_REVIEW.md. Workflow 52836926114; artifact 18276358862.
 
 ## Objective
 Test four independent prior-session TPO profile hypotheses using the frozen construction in ../METHOD_CONTRACT.md.
