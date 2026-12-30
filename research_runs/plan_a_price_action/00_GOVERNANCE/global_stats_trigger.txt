@@ -1,1 +1,1 @@
-Run corrected 189-hypothesis global inference: 23-family PA, Brooks, M10 VPA, M11 TPO, M14 Joe Ross, M15 Naked Forex, M16 James16; enforce 300 DEV-trade minimum and 189 DSR trials.
+Run corrected 153-hypothesis global inference: 69 batch variants + 21 Brooks + 15 M10 + 12 M11 + 36 M14-M16; enforce 300 DEV-trade minimum and 153 DSR trials.
