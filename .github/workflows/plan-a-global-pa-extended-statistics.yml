@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -30,29 +30,29 @@ jobs:
         with:
           name: plan-a-23-family-price-action-batch-20261230
           run-id: 52797519367
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          path: \${{ runner.temp }}/batch23
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/batch23
       - name: Download corrected Brooks EXP0002 artifact
         uses: actions/download-artifact@v4
         with:
           name: plan-a-m01-brooks-price-action-20261230
           run-id: 52789728332
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          path: \${{ runner.temp }}/brooks
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/brooks
       - name: Download M10 VPA experiment artifact
         uses: actions/download-artifact@v4
         with:
           name: plan-a-m10-tick-volume-vpa-exp0001-20261231
           run-id: 52835530868
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          path: \${{ runner.temp }}/m10
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m10
       - name: Download M11 TPO experiment artifact
         uses: actions/download-artifact@v4
         with:
           name: plan-a-m11-tpo-market-profile-exp0001-20261231
           run-id: 52836926114
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          path: \${{ runner.temp }}/m11
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m11
       - name: Run 117-hypothesis DEV-only bootstrap and Holm correction
         run: |
           python scripts/path_a/analyze_pa_batch_statistics.py \
@@ -97,6 +97,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: plan-a-global-pa-vpa-tpo-statistics-exp0003-20261231
-          path: \${{ runner.temp }}/global-extended/
+          path: ${{ runner.temp }}/global-extended/
           if-no-files-found: error
           retention-days: 90
