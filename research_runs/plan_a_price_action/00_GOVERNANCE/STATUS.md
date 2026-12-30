@@ -4,9 +4,11 @@ Updated: 2026-12-30
 
 ## Latest consolidated status — 2026-12-31
 
-- Global Plan A review now covers 117 registered family/target hypotheses (original 90 + M10 15 + M11 12): **0/117 Holm-significant**. Two YTC candidates survive Romano–Wolf but both fail VAL cost stress; no strategy approved. DSR uses all 117 trials; CSCV PBO 0.3294. Full report: `GLOBAL_STATISTICAL_REVIEW_20261231.md`.
+- Global Plan A review now covers 153 registered family/target hypotheses (original 90 + M10 15 + M11 12 + M14–M16 36): **0/153 Holm-significant**. Two YTC candidates survive Romano–Wolf but both fail VAL cost stress; no strategy approved. DSR uses all 153 trials; CSCV PBO 0.3135. Full report: `GLOBAL_STATISTICAL_REVIEW_20261231_EXP0005.md`.
 - M10 VPA EXP0001 completed: 4,228 trades, 0/15 Holm-significant; broker tick-volume proxy only.
 - M11 TPO EXP0001 completed: 2,851 trades, 0/12 Holm-significant; M1 OHLC-range TPO approximation, not volume profile.
+- M14 Joe Ross, M15 Naked Forex (six setups) and M16 James16 EXP0001 completed: 36 hypotheses; corrected 300-trade Holm gate gives 0/36 significant. Joe Ross 1-2-3 2R/3R are descriptive flags only; no approval.
+- M15 Belt (seventh Naked Forex setup) is running separately: [GitHub Actions 52841520841](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52841520841).
 - Bob Volman taxonomy corrected: seven entry setups DD/FB/SB/BB/RB/IRB/ARB; Tipping Point is trade management, not an entry setup.
 - Dukascopy one-day 70-tick acquisition pilot passed. January 2024 monthly feed audit: 3,059,497 ticks, 43,707 bars, 22 gaps >15m; observed gaps correspond to daily 1h breaks, weekends and Jan 15 holiday closure. The initial monthly bars crossed inactivity gaps and are superseded for final research.
 - January 2024 seven-setup pilot: 636 trades, zero execution QA violations, all 21 VAL family/target rows negative; one-month smoke test only, no DEV sample and not a profitability conclusion.
