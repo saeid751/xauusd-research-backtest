@@ -1,6 +1,6 @@
 # PA-M10-EXP0001 — Tick-activity VPA proxy portfolio
 
-Status: preregistered; execution pending.
+Status: COMPLETED_PROVISIONAL — NOT_APPROVED. Results review: ../../../03_METHOD_RESULTS/M10_VOLUME_PRICE_ACTION/PA-M10-EXP0001/RESULTS_REVIEW.md. Workflow 52835465342; artifact 18275527595.
 
 ## Objective
 Test five independently named price-response/tick-activity hypotheses on the existing LiteFinance XAUUSD_l M1 archive. This is a broker tick-activity proxy, not a traded-volume strategy.
