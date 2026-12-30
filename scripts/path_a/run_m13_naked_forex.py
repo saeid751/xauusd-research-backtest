@@ -108,7 +108,7 @@ def build_execution_signals(m5):
    out.append({"family":registered_family,"tag":family,"direction":direction,"signal_time":index[i],
     "signal_close_time":index[i]+pd.Timedelta(minutes=5),"atr":a,"structural_stop":float(stop),"h1_regime":9,"m15_structure":0})
    count+=1
-  counts[family]=count
+  counts[registered_family]=count
  out.sort(key=lambda x:(x["signal_close_time"],x["family"],x["direction"]))
  return out,{"m5_bars":len(m5),"families":len(families),"eligible_signals_with_confirmed_swing":len(out),"signals_by_family":counts}
 
