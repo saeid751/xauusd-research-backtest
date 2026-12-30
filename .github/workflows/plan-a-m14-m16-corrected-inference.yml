@@ -1,0 +1,54 @@
+name: Plan A M14-M16 corrected inference reprocess
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/PA-M14-M16-EXP0001/REPROCESS.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reprocess:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic dependencies
+        run: python -m pip install numpy pandas
+      - name: Download immutable M14-M16 portfolio artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m14-m16-joe-ross-naked-forex-james16-exp0001
+          run-id: 52840099156
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m14-m16
+      - name: Recompute Holm with 300-trade inference eligibility
+        run: |
+          PYTHONPATH=. python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/m14-m16/trades.csv" \
+            --metrics "$RUNNER_TEMP/m14-m16/metrics.csv" \
+            --out "$RUNNER_TEMP/m14-m16/statistics"
+      - name: Recompute robustness with 36 registered trials
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/m14-m16/trades.csv" \
+            --out "$RUNNER_TEMP/m14-m16/robustness" \
+            --n-trials 36
+      - name: Add corrected inference note
+        run: |
+          cat > "$RUNNER_TEMP/m14-m16/CORRECTED_INFERENCE.md" <<'EOF'
+          # Corrected inference addendum
+          The original trade/metric artifact is unchanged. The statistical scripts were corrected to assign p=1.0 to hypotheses below 300 DEV trades and to exclude them from Romano-Wolf/DSR inference. DSR trial count is 36 registered family/target hypotheses, including no-trade variants.
+          EOF
+      - name: Upload corrected M14-M16 statistical review
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m14-m16-corrected-inference-exp0001-20261231
+          path: ${{ runner.temp }}/m14-m16/
+          if-no-files-found: error
+          retention-days: 90
