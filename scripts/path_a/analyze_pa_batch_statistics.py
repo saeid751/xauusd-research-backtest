@@ -11,6 +11,7 @@ SPLITS = {
     "VAL": ("2023-01-01", "2024-12-31"),
 }
 COSTS_R = (0.05, 0.10, 0.20)
+MIN_INFERENTIAL_TRADES = 300
 
 def holm_adjust(p_values: np.ndarray) -> np.ndarray:
     p = np.asarray(p_values, dtype=float)
@@ -112,10 +113,12 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
                 daily_n = daily["count"].reindex(days.strftime("%Y-%m-%d"), fill_value=0).to_numpy(float)
                 stat = block_bootstrap_mean(daily_r, daily_n, reps=reps, block=block,
                                             seed=20261230 + len(rows))
+                eligible = int(record.get("dev_trades", 0)) >= MIN_INFERENTIAL_TRADES
                 record.update({
+                    "dev_inference_eligible": bool(eligible),
                     "dev_block_bootstrap_ci95_low": stat["ci95_low"],
                     "dev_block_bootstrap_ci95_high": stat["ci95_high"],
-                    "dev_p_one_sided": stat["p_one_sided"],
+                    "dev_p_one_sided": stat["p_one_sided"] if eligible else 1.0,
                 })
                 pvals.append(stat["p_one_sided"])
         dev_n = record.get("dev_trades", 0)
@@ -151,7 +154,7 @@ def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, bloc
         f"- DEV-only simple screen flags (n>=300, mean R>0, PF>1): {len(dev_flags)}",
         f"- DEV-only Holm-adjusted p<0.05: {len(holm)}",
         f"- Bootstrap: {reps} moving-block resamples, {block} business-day block length; seed 20261230.",
-        f"- P-values are one-sided tests of positive mean R; Holm correction is applied across all {len(result)} DEV family/target tests.",
+        f"- P-values are one-sided tests of positive mean R; hypotheses with fewer than {MIN_INFERENTIAL_TRADES} DEV trades are ineligible and assigned p=1.0; Holm correction is applied across all {len(result)} DEV family/target tests.",
         "- VAL is descriptive holdout only and was not used for candidate selection.",
         "- Costs are stress scenarios in R per trade (0.05R, 0.10R, 0.20R), not broker-calibrated fees.",
         "",
