@@ -227,4 +227,4 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 ## M09 reprocess gate
 - An early no-redownload M09 inference-refresh attempt [52846151703](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52846151703) failed because the 108-month tick artifact does not exist until the still-running full acquisition completes. No additional raw download occurred. Reprocess is gated on REPROCESS_READY.txt; do not trigger it before the source workflow uploads its artifact.
 
-- Updated method-by-method coverage, exact hypothesis counts and remaining data-fidelity gaps are documented in `PRICE_ACTION_COVERAGE_AUDIT_ADDENDUM_20261231_M20_M24.md`.
+- Updated method-by-method coverage, exact hypothesis counts and remaining data-fidelity gaps are documented in `PRICE_ACTION_COVERAGE_AUDIT_ADDENDUM_20261231_M20_M25.md`.
