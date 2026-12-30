@@ -71,7 +71,6 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
     # Signals are known only after the current bar closes; execution is next observed bar open.
     return {
       "market_structure_break": pd.Series(np.select([c>prev_hi,c<prev_lo],[1,-1],default=0),index=d.index),
-      "momentum_breakout": pd.Series(np.select([c>prev_hi,c<prev_lo],[1,-1],default=0),index=d.index),
       "liquidity_sweep_reversal": pd.Series(np.select([(l<prev_lo)&(c>prev_lo),(h>prev_hi)&(c<prev_hi)],[1,-1],default=0),index=d.index),
       "trend_pullback": pd.Series(np.select([(c>ema50)&(l<=ema20)&(c>ema20),(c<ema50)&(h>=ema20)&(c<ema20)],[1,-1],default=0),index=d.index),
       "mean_reversion_z2": pd.Series(np.select([z<=-2,z>=2],[1,-1],default=0),index=d.index),
@@ -86,7 +85,7 @@ def event_metrics(d: pd.DataFrame, sig: pd.Series, split: str, tf: str, family: 
     entry=d.open.shift(-1)
     rows=[]
     for horizon in (5,10,20):
-        exit_close=d.close.shift(-(horizon+1))
+        exit_close=d.close.shift(-horizon)
         ret=(exit_close-entry)/entry
         active=mask & (sig!=0) & entry.notna() & exit_close.notna() & ret.notna()
         signed=ret*sig
@@ -128,7 +127,7 @@ def run(source: Path,out: Path) -> dict:
     pd.DataFrame(candidates).to_csv(out/"screen_flags_not_strategy_approval.csv",index=False)
     audit={"status":"COMPLETED_PLAN_A_INDEPENDENT_EVENT_SCREEN","symbol":"LiteFinance XAUUSD_l","side":"BID",
       "source_audit":source_audit,"splits":SPLITS,"timeframes":list(TF_RULES),"families":list(build_signals(resample(m1,"15min"))),
-      "horizons_bars":[5,10,20],"entry":"next observed bar open after signal bar closes","exit":"close after horizon observed bars",
+      "horizons_bars":[5,10,20],"entry":"next observed bar open after signal bar closes","exit":"close of the horizon-th observed bar after entry; exact horizon alignment",
       "lockbox_2025_plus_used":False,"ask_available":False,"costs_modelled":False,"sl_tp_simulated":False,
       "multiple_testing_correction":False,"nested_walk_forward":False,
       "interpretation":"Independent hypothesis screening only. Signals overlap; forward returns are not a portfolio backtest and cannot establish profitability. VAL is one holdout and must not be tuned against.",
