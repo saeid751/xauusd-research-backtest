@@ -190,3 +190,13 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 - 44 simple DEV flags; 0/153 Holm significant. Romano–Wolf retains YTC 2R/3R, but VAL net after 0.05R is -0.034R/-0.015R. Approximate DSR 3R=0.9603, 2R=0.8628; CSCV PBO=0.3135 >0.25. No candidate approved.
 - Rolling-origin selected in 5/5 folds, but next-year gross and +0.05R stress were positive in only 3/5. Full parameter-level nested walk-forward and lockbox validation remain outstanding.
 - Full report: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0004/GLOBAL_VALIDATION_REVIEW.md`.
+
+
+## Additional independent schools M14–M16
+- Joe Ross, Naked Forex and James16 were run as 12 independent H1-signal families / 36 family-target hypotheses on the pinned LiteFinance M1 archive. Strategy run [52840099156](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52840099156); corrected inference/read-back run [52840946065](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52840946065), artifact `18278143276`, SHA-256 `d7c0341bed36381b89da80428106e97e0ed7d127c555bd88d9edfcd218723240`.
+- 3,793 portfolio executions summed across family/target/split variants; zero execution QA violations. 2 simple DEV flags (Joe Ross 1-2-3 2R/3R), but 0 Holm and 0 Romano–Wolf significance; both below expectancy/PF gates. Naked Forex Wammies/Moolahs and Bend Trade produced zero trades in the frozen proxy. James16 has no DEV screen flag.
+- Per-method reviews: `03_METHOD_RESULTS/M14_JOE_ROSS/PA-M14-EXP0001/RESULTS_REVIEW.md`, `M15_NAKED_FOREX/PA-M15-EXP0001/RESULTS_REVIEW.md`, `M16_JAMES16/PA-M16-EXP0001/RESULTS_REVIEW.md`.
+- These 36 hypotheses were included in corrected global EXP0004; no positive VAL-only row was promoted.
+
+## M09 full 70-tick study
+- PA-M09-EXP0005 is preregistered for a 108-month Dukascopy XAUUSD external-feed study. The full monthly download/stream-build workflow is running under [52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). It is explicitly not LiteFinance-native and cannot establish broker equivalence. Carry is reset at intertick gaps >15 minutes; discarded tails and source hashes are recorded. Do not start a duplicate run; follow this run ID to completion.
