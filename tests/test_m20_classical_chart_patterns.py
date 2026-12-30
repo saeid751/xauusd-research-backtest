@@ -16,6 +16,13 @@ class M20ChartPatternTests(unittest.TestCase):
   changed=self.d.copy();changed.loc[self.d.index[120]:,["open","high","low","close"]]+=100
   ss,_=build_signals(changed)
   for name in s:pd.testing.assert_series_equal(s[name].iloc[:120],ss[name].iloc[:120],check_names=False)
+ def test_rectangle_breakout_detected_after_two_boundary_touches(self):
+  idx=pd.date_range("2024-01-01",periods=80,freq="5min",tz="UTC")
+  high=np.full(80,100.0);low=np.full(80,98.0);op=np.full(80,99.0);close=np.full(80,99.0)
+  op[55]=99.8;close[55]=100.5;high[55]=100.8;low[55]=99.5
+  d=pd.DataFrame({"open":op,"high":high,"low":low,"close":close},index=idx)
+  s,a=build_signals(d)
+  self.assertEqual(int(s["m20_rectangle_breakout"].iloc[55]),1)
  def test_duplicate_index_rejected(self):
   bad=self.d.copy();bad.index=pd.DatetimeIndex(list(self.d.index[:20])+list(self.d.index[19:]))
   with self.assertRaises(ValueError):build_signals(bad)
