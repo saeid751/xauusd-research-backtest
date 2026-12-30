@@ -12,7 +12,7 @@ This is an explicit, testable operationalization of selected Al Brooks concepts,
 ## Regime taxonomy
 1. Breakout: completed H1 close beyond a prior rolling range boundary with a range-expansion condition.
 2. Trend/channel: directional H1 swing progression with sustained directional efficiency; channels are trends with pullbacks, not a separate prediction target.
-3. Trading range: high overlap / low directional efficiency and no confirmed directional breakout.
+3. Trading range: both low directional efficiency and persistent overlap are required. The initial frozen numeric proxy is: 10-H1-bar directional efficiency <0.20 AND the rolling mean of the last 10 adjacent-H1-bar range Jaccard overlaps >0.25, with no confirmed directional breakout. For adjacent bars, Jaccard overlap = intersection length of the two High-Low intervals divided by their union length.
 4. Transition/uncertain: insufficient or conflicting evidence; no trade.
 
 Regime labels must be causal and have an explicit availability timestamp. Do not backfill a regime label to earlier M5 bars.
