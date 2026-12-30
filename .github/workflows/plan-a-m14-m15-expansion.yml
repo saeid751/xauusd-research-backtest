@@ -5,7 +5,6 @@ on:
       - research/plan-a-independent-hypothesis-tests-20261230
     paths:
       - research_runs/plan_a_price_action/02_METHODS/M14_JOE_ROSS/experiments/PA-M14-EXP0002/TRIGGER.txt
-      - research_runs/plan_a_price_action/02_METHODS/M15_NAKED_FOREX/experiments/PA-M15-EXP0003/TRIGGER.txt
   workflow_dispatch:
 permissions:
   contents: read
