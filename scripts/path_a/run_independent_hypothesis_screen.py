@@ -141,7 +141,19 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
     fvg_dn=(h<l.shift(2))&((o.shift(1)-c.shift(1))>=atr.shift(2))
     choch_up=(c>prev_hi)&(ema20<ema50)
     choch_dn=(c<prev_lo)&(ema20>ema50)
-    # All signals are known only after the current bar closes.
+    # Bob Volman M1 proxies: first break after an impulse/pullback, and tipping-point compression.
+    impulse_up=(c.shift(3)-c.shift(6))>=1.2*atr.shift(6)
+    impulse_dn=(c.shift(6)-c.shift(3))>=1.2*atr.shift(6)
+    pullback_down=(c.shift(1)<c.shift(2))&(c.shift(2)<c.shift(3))
+    pullback_up=(c.shift(1)>c.shift(2))&(c.shift(2)>c.shift(3))
+    volman_fb_long=(ema20>ema50)&impulse_up&pullback_down&(c>h.shift(1))&(c>o)
+    volman_fb_short=(ema20<ema50)&impulse_dn&pullback_up&(c<l.shift(1))&(c<o)
+    cluster_hi=h.shift(1).rolling(6,min_periods=6).max()-h.shift(1).rolling(6,min_periods=6).min()
+    cluster_lo=l.shift(1).rolling(6,min_periods=6).max()-l.shift(1).rolling(6,min_periods=6).min()
+    rising_floor=l.shift(1)>l.shift(6)
+    falling_ceiling=h.shift(1)<h.shift(6)
+    volman_tip_long=(cluster_hi<=0.25*atr)&rising_floor&(c>prev_hi)&(c>o)
+    volman_tip_short=(cluster_lo<=0.25*atr)&falling_ceiling&(c<prev_lo)&(c<o)    # All signals are known only after the current bar closes.
     return {
       "market_structure_break": pd.Series(np.select([c>prev_hi,c<prev_lo],[1,-1],default=0),index=d.index),
       "liquidity_sweep_reversal": pd.Series(np.select([(l<prev_lo)&(c>prev_lo),(h>prev_hi)&(c<prev_hi)],[1,-1],default=0),index=d.index),
@@ -160,6 +172,8 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
       "support_resistance_break_retest": pd.Series(np.select([sr_long,sr_short],[1,-1],default=0),index=d.index),
       "ict_displacement_fvg": pd.Series(np.select([fvg_up,fvg_dn],[1,-1],default=0),index=d.index),
       "smc_choch_proxy": pd.Series(np.select([choch_up,choch_dn],[1,-1],default=0),index=d.index),
+      "volman_first_break_m1_proxy": pd.Series(np.select([volman_fb_long,volman_fb_short],[1,-1],default=0),index=d.index),
+      "volman_tipping_point_m1_proxy": pd.Series(np.select([volman_tip_long,volman_tip_short],[1,-1],default=0),index=d.index),
     }
 
 def session_bucket_mask(entry_time: pd.Series, bucket: str) -> pd.Series:
