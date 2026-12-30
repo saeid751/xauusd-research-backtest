@@ -1,0 +1,46 @@
+name: Plan A M09 seven-setup 70-tick method pilot
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/M09_BOB_VOLMAN/experiments/PA-M09-EXP0004/TRIGGER.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-m09-volman-method-pilot
+  cancel-in-progress: false
+jobs:
+  method-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic dependencies
+        run: python -m pip install numpy pandas
+      - name: Compile and run M09 regression tests
+        run: |
+          python -m py_compile scripts/path_a/run_m09_volman_70tick.py scripts/path_a/build_volman_70tick_stream.py
+          python -m unittest tests/test_m09_volman_70tick.py tests/test_volman_70tick_stream.py -v
+      - name: Download one-month 70-tick bars pilot
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m09-volman-monthly-pilot-20261231
+          run-id: 52837127599
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          path: \${{ runner.temp }}/volman-bars
+      - name: Run seven independent setup proxies on the pilot month
+        run: |
+          python scripts/path_a/run_m09_volman_70tick.py --source "$RUNNER_TEMP/volman-bars" --out "$RUNNER_TEMP/volman-method-pilot"
+      - name: Upload M09 method pilot
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m09-volman-seven-setup-pilot-20261231
+          path: \${{ runner.temp }}/volman-method-pilot/
+          if-no-files-found: error
+          retention-days: 90
