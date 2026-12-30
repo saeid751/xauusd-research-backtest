@@ -202,3 +202,17 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 
 ## M09 full 70-tick study
 - PA-M09-EXP0005 is preregistered for a 108-month Dukascopy XAUUSD external-feed study. The full monthly download/stream-build workflow is running under [52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). It is explicitly not LiteFinance-native and cannot establish broker equivalence. Carry is reset at intertick gaps >15 minutes; discarded tails and source hashes are recorded. Do not start a duplicate run; follow this run ID to completion.
+
+
+## Additional PA families and timeframe-specific experiments
+- **Joe Ross TTE/Ledge EXP0002:** workflow [52843325018](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52843325018), artifact `18277599094`, SHA-256 `c0e48bcc7cade65c43e1d3ac2abe86bcc71226009242cd97ab1dbe0cb4de6fac`. 6 hypotheses; TTE negative; Ledge only 75 DEV / 14 VAL trades per target; 0 Holm/Romano–Wolf survivors.
+- **Naked Forex Big Belt H1 EXP0002:** workflow [52841994390](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52841994390); 2 signals, 0 fills. Not a negative profitability test.
+- **Naked Forex M5 EXP0003:** reprocessed without new market download to give each M5 family a unique `naked_m5_*` ID; workflow [52845075837](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845075837), artifact `18279228097`, SHA-256 `bd73ea32f9e4fcb3362f25f14fe2ae0bb9d9f8008b616280e02f09fa24a21eb5`. 18 hypotheses; 4 simple DEV flags but 0 Holm/RW survivors; PBO 0.5119 >0.25; max DSR 0.1920.
+- **DIBS and Turtle Soup EXP0001:** corrected audit workflow [52844506325](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52844506325), artifact `18279548299`, SHA-256 `443e44068a47a4ff6c48d605da37401abb90141884162db187421b3eeb30ba7b`. 9 hypotheses; DIBS 2R/3R fail VAL; Turtle Soup standard/Plus One under-sampled.
+
+## Global 189-hypothesis correction
+- Preliminary run [52844539421](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52844539421) reported only 174 unique family/target keys because five M15 M5 family names collided with H1 names. It is superseded and not used for inference; see `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0005/COUNT_AUDIT.md`.
+- M5 identifiers are now namespaced and the frozen M5 artifact has been reprocessed. Corrected global run [52845300041](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845300041) is queued; accept its output only if it reports exactly 189 distinct hypotheses and uses 189 DSR trials.
+
+## Bob Volman full tick-data study
+- The 108-month Dukascopy XAUUSD 70-tick download remains active in [52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). This is an external-feed robustness study, not LiteFinance-native validation. Do not duplicate the active run.
