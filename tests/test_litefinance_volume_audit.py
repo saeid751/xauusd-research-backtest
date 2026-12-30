@@ -10,15 +10,18 @@ class VolumeAuditTests(unittest.TestCase):
             p.write_text(
                 "time,open,high,low,close,tick_volume,real_volume,spread\n"
                 "1,1,2,0,1,12,0,0\n"
-                "2,1,2,0,1,0,4,5\n",
+                "2,1,2,0,1,0,4,5\n"
+                "3,1,2,0,1,1,0,1001\n",
                 encoding="utf-8",
             )
             r = audit_csv(p)
-            self.assertEqual(r["volume_candidates"]["tick_volume"]["positive"], 1)
-            self.assertEqual(r["volume_candidates"]["real_volume"]["zero"], 1)
+            self.assertEqual(r["volume_candidates"]["tick_volume"]["positive"], 2)
+            self.assertEqual(r["volume_candidates"]["real_volume"]["zero"], 2)
             self.assertEqual(r["spread_stats"]["zero"], 1)
-            self.assertEqual(r["spread_stats"]["positive"], 1)
-            self.assertEqual(r["spread_frequency"], {"0": 1, "5": 1})
+            self.assertEqual(r["spread_stats"]["positive"], 2)
+            self.assertEqual(r["spread_frequency"], {"0": 1, "5": 1, "1001": 1})
+            self.assertEqual(len(r["spread_outliers"]), 1)
+            self.assertEqual(r["spread_threshold_counts"]["1000"], 1)
 
     def test_bad_schema(self):
         with TemporaryDirectory() as d:
