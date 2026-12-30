@@ -1,0 +1,105 @@
+name: Plan A Joe Ross TTE Ledge and Naked Forex M5
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/M14_JOE_ROSS/experiments/PA-M14-EXP0002/TRIGGER.txt
+      - research_runs/plan_a_price_action/02_METHODS/M15_NAKED_FOREX/experiments/PA-M15-EXP0003/TRIGGER.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-m14-tte-m15-m5-expansion
+  cancel-in-progress: false
+jobs:
+  expansion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic dependencies
+        run: python -m pip install numpy pandas
+      - name: Compile and run method tests
+        run: |
+          python -m py_compile scripts/path_a/run_m14_joe_ross_tte_ledge.py scripts/path_a/run_m13_naked_forex.py
+          PYTHONPATH=. python tests/test_m14_joe_ross_tte_ledge.py -v
+          PYTHONPATH=. python tests/test_m13_naked_forex.py -v
+      - name: Download pinned LiteFinance archive and verify SHA256
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o "$archive"
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
+      - name: Extract DEV and VAL source months
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/archive" "$RUNNER_TEMP/m1-source" "$RUNNER_TEMP/m14-tte" "$RUNNER_TEMP/m15-m5"
+          tar -xzf "$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz" -C "$RUNNER_TEMP/archive" --wildcards 'raw/M1/M1_*.csv'
+          for year in $(seq 2016 2024); do
+            for month in $(seq -w 1 12); do
+              cp "$RUNNER_TEMP/archive/raw/M1/M1_${year}_${month}.csv" "$RUNNER_TEMP/m1-source/"
+            done
+          done
+          test "$(find "$RUNNER_TEMP/m1-source" -maxdepth 1 -type f -name 'M1_*.csv' | wc -l)" -eq 108
+      - name: Run Joe Ross TTE and Ledge
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_m14_joe_ross_tte_ledge.py \
+            --source "$RUNNER_TEMP/m1-source" --out "$RUNNER_TEMP/m14-tte"
+      - name: Run Naked Forex M5 pattern variant
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_m13_naked_forex.py \
+            --source "$RUNNER_TEMP/m1-source" --out "$RUNNER_TEMP/m15-m5"
+      - name: Statistical review Joe Ross TTE/Ledge
+        run: |
+          PYTHONPATH=. python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/m14-tte/trades.csv" \
+            --metrics "$RUNNER_TEMP/m14-tte/metrics.csv" \
+            --out "$RUNNER_TEMP/m14-tte/statistics"
+      - name: Robustness review Joe Ross TTE/Ledge
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/m14-tte/trades.csv" \
+            --out "$RUNNER_TEMP/m14-tte/robustness" --n-trials 6
+      - name: Rolling-origin review Joe Ross TTE/Ledge
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_nested_pa_walkforward.py \
+            --trades "$RUNNER_TEMP/m14-tte/trades.csv" \
+            --out "$RUNNER_TEMP/m14-tte/nested_walkforward"
+      - name: Statistical review Naked Forex M5
+        run: |
+          PYTHONPATH=. python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --metrics "$RUNNER_TEMP/m15-m5/metrics.csv" \
+            --out "$RUNNER_TEMP/m15-m5/statistics"
+      - name: Robustness review Naked Forex M5
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --out "$RUNNER_TEMP/m15-m5/robustness" --n-trials 18
+      - name: Rolling-origin review Naked Forex M5
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_nested_pa_walkforward.py \
+            --trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --out "$RUNNER_TEMP/m15-m5/nested_walkforward"
+      - name: Upload Joe Ross TTE/Ledge results
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m14-joe-ross-tte-ledge-exp0002
+          path: ${{ runner.temp }}/m14-tte/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload Naked Forex M5 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m15-naked-forex-m5-exp0003
+          path: ${{ runner.temp }}/m15-m5/
+          if-no-files-found: error
+          retention-days: 90
