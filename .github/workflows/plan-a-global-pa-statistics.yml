@@ -53,6 +53,12 @@ jobs:
             --trades "$RUNNER_TEMP/batch23/portfolio/trades.csv" \
             --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/nested_walkforward"
+      - name: Run DEV-only Romano-Wolf, DSR and CSCV PBO diagnostics
+        run: |
+          python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/batch23/portfolio/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
+            --out "$RUNNER_TEMP/global-pa-statistics/robustness"
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
