@@ -41,7 +41,7 @@ jobs:
             -t tick -f csv -v \
             -dir "$RUNNER_TEMP/dukascopy-month" \
             -fn xauusd-ticks-2024-01 \
-            --retries 3 --no-fail-after-retries --batch-size 2 --batch-pause 1000
+            --retries 3 --no-fail-after-retries --batch-size 10 --batch-pause 1000
           test -s "$RUNNER_TEMP/dukascopy-month/xauusd-ticks-2024-01.csv"
       - name: Build and audit continuous 70-tick bars
         run: |
