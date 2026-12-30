@@ -87,7 +87,7 @@ def simulate_trigger_portfolio(m1,signals,family,target,split):
   filled=False
   for i in range(begin,min(expiry_i,len(m1))):
    et=idx[i]
-   if et>=end or et.tz_convert(NY).date().isoformat() not in (et.tz_convert(NY).date().isoformat(),):continue
+   if et>=end:break
    if not in_session(et):continue
    if not(start<=et<end):continue
    day=et.tz_convert(NY).date().isoformat()
@@ -178,7 +178,7 @@ def run(source,out):
  return audit
 
 def self_test():
- idx=pd.date_range("2024-01-01",periods=1000,freq="min",tz="UTC")
+ idx=pd.date_range("2024-01-01",periods=5*24*60,freq="min",tz="UTC")
  base=2000+np.sin(np.arange(1000)/8)
  m1=pd.DataFrame({"open":base,"high":base+0.5,"low":base-0.5,"close":base+0.1},index=idx)
  h1=resample_exact(m1,60)
