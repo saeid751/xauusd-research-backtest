@@ -1,0 +1,64 @@
+name: Plan A M14-M16 corrected small-sample statistical review
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/03_METHOD_RESULTS/M14_M16/PA-M14-M16-EXP0001/CORRECTED_STATS_TRIGGER.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-m14-m16-corrected-stats
+  cancel-in-progress: false
+jobs:
+  corrected-stats:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/plan-a-independent-hypothesis-tests-20261230
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install numpy pandas
+      - name: Download immutable M14-M16 portfolio artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m14-m16-joe-ross-naked-forex-james16-exp0001
+          repository: saeid751/xauusd-research-backtest
+          run-id: 52840099156
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/m14-m16-input
+      - name: Recompute inference with 300-trade eligibility gate
+        run: |
+          PYTHONPATH=. python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/m14-m16-input/trades.csv" \
+            --metrics "$RUNNER_TEMP/m14-m16-input/metrics.csv" \
+            --out "$RUNNER_TEMP/m14-m16-corrected/statistics"
+      - name: Recompute Romano-Wolf, DSR and CSCV PBO
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/m14-m16-input/trades.csv" \
+            --out "$RUNNER_TEMP/m14-m16-corrected/robustness" \
+            --n-trials 36
+      - name: Recompute rolling-origin diagnostic
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_nested_pa_walkforward.py \
+            --trades "$RUNNER_TEMP/m14-m16-input/trades.csv" \
+            --out "$RUNNER_TEMP/m14-m16-corrected/nested_walkforward"
+      - name: Preserve source audit and immutable input manifest
+        run: |
+          cp "$RUNNER_TEMP/m14-m16-input/audit.json" "$RUNNER_TEMP/m14-m16-corrected/audit.json"
+          cp "$RUNNER_TEMP/m14-m16-input/INPUT_MANIFEST.md" "$RUNNER_TEMP/m14-m16-corrected/INPUT_MANIFEST.md"
+          cp "$RUNNER_TEMP/m14-m16-input/metrics.csv" "$RUNNER_TEMP/m14-m16-corrected/metrics.csv"
+      - name: Upload corrected statistical evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m14-m16-corrected-stats-exp0001-20261231
+          path: ${{ runner.temp }}/m14-m16-corrected/
+          if-no-files-found: error
+          retention-days: 90
