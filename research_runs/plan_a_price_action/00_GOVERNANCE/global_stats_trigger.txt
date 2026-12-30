@@ -1,1 +1,1 @@
-Retry global 189-hypothesis correction with M15 M5 corrected artifact 18279228097 from run 52845075837; enforce 189 unique family-target keys.
+Run corrected 195-hypothesis global inference: prior 189 unique keys plus 6 M19 supply-demand demand/supply first-retest hypotheses. Require exactly 195 unique family-target keys and 195 DSR trials.
