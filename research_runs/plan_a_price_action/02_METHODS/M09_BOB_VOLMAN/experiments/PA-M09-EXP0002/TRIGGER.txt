@@ -1,1 +1,1 @@
-Run corrected one-day Dukascopy XAUUSD tick acquisition and 70-tick aggregation pilot.
+Run corrected Dukascopy tick pilot; log empty hourly periods and validate 70-tick bars.
