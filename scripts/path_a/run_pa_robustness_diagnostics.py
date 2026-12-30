@@ -124,13 +124,14 @@ def cscv_pbo(candidates, rmat, nmat, blocks=CSCV_BLOCKS,
         oos_r=rmat[:,oos_idx].sum(axis=1)
         oos_mean=np.divide(oos_r,oos_n,out=np.full(len(candidates),-np.inf),where=oos_n>=min_oos_trades)
         valid=np.isfinite(oos_mean)
-        if not valid[selected] or valid.sum()<2:
+        if valid.sum()<2 and valid[selected]:
             continue
-        rank=float(pd.Series(oos_mean).rank(method="average",ascending=True,pct=True).iloc[selected])
+        rank=0.0 if not valid[selected] else float(pd.Series(oos_mean).rank(method="average",ascending=True,pct=True).iloc[selected])
+        selected_oos_mean=None if not valid[selected] else float(oos_mean[selected])
         rows.append({"is_blocks":";".join(map(str,chosen)),"selected_family":candidates[selected][0],
                      "selected_target_r":candidates[selected][1],"is_trades":int(is_n[selected]),
                      "is_mean_r":float(is_mean[selected]),"oos_trades":int(oos_n[selected]),
-                     "oos_mean_r":float(oos_mean[selected]),"oos_rank_pct":rank,
+                     "oos_mean_r":selected_oos_mean,"oos_rank_pct":rank,
                      "overfit_below_median":bool(rank<=0.5)})
     detail=pd.DataFrame(rows)
     pbo=float(detail.overfit_below_median.mean()) if len(detail) else float("nan")
