@@ -232,4 +232,33 @@ class PlanATests(unittest.TestCase):
             self.assertIn("Mean-R WFE proxy",report)
             self.assertIn("not a full equity-curve walk-forward efficiency measure",report)
 
+
+    def test_strat_212_reversal_sequence_is_directional(self):
+        idx=pd.date_range("2024-01-01",periods=4,freq="5min",tz="UTC")
+        d=pd.DataFrame({
+            "open":[8.0,8.0,8.0,8.0],
+            "high":[10.0,9.5,9.0,9.2],
+            "low":[5.0,4.5,5.0,5.1],
+            "close":[8.0,8.2,8.1,9.0]
+        },index=idx)
+        signals=build_signals(d)
+        self.assertEqual(int(signals["strat_212_reversal"].iloc[3]),1)
+
+    def test_strat_122_revstrat_detects_failed_break_in_both_directions(self):
+        idx=pd.date_range("2024-01-01",periods=4,freq="5min",tz="UTC")
+        bullish=pd.DataFrame({
+            "open":[8.0,8.0,8.0,8.0],
+            "high":[10.0,9.5,9.0,9.2],
+            "low":[5.0,5.5,5.0,5.1],
+            "close":[8.0,8.2,8.1,9.0]
+        },index=idx)
+        bearish=pd.DataFrame({
+            "open":[8.0,8.0,8.0,8.0],
+            "high":[10.0,9.5,10.0,9.8],
+            "low":[5.0,5.5,5.6,5.4],
+            "close":[8.0,8.2,9.8,8.0]
+        },index=idx)
+        self.assertEqual(int(build_signals(bullish)["strat_122_revstrat"].iloc[3]),1)
+        self.assertEqual(int(build_signals(bearish)["strat_122_revstrat"].iloc[3]),-1)
+
 if __name__=="__main__": unittest.main()
