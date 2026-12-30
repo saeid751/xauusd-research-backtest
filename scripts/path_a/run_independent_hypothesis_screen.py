@@ -251,8 +251,8 @@ def run(source: Path,out: Path) -> dict:
     result.to_csv(out/"independent_hypothesis_results.csv",index=False)
     pd.DataFrame(session_rows).to_csv(out/"session_conditioned_results.csv",index=False)
     pd.DataFrame(coverage).to_csv(out/"timeframe_split_coverage.csv",index=False)
-    # A hypothesis is merely retained for next-stage validation if it has enough events
-    # and positive mean in both DEV and VAL for the same TF/horizon; no ranking/selection on VAL.
+    # A hypothesis is retained for next-stage validation using DEV only: at least 100 DEV events
+    # and positive DEV mean for the same TF/horizon. VAL is descriptive and never selects candidates.
     grouped=result.pivot_table(index=["timeframe","family","horizon_bars"],columns="split",values=["events","mean_signed_return"],aggfunc="first")
     candidates=[]
     for idx,row in grouped.iterrows():
