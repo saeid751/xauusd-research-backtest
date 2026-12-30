@@ -31,6 +31,8 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Joe Ross / Law of Charts | M14 | 1-2-3 breakout, Ross Hook | EXP0001 completed provisionally; EXP0002 TTE/Ledge H1/M1 proxy portfolio preregistered and running |
 | Naked Forex (Nekritin/Peters) | M15 | Seven setups: Wammies/Moolahs, Kangaroo Tail, Big Shadow, Last Kiss, Trendy Kangaroo, Bend Trade, Belt | EXP0001 tested six setups with no accepted result; Belt is separately preregistered in EXP0002 and running |
 | James16 community PA | M16 | Pinbar with location/round-number confluence, outside bar, inside-bar breakout, DBHLC/DBLHC | EXP0001 completed provisionally; no accepted setup; community method is discretionary, proxy only |
+| DIBS (Peter Crowns) | M17 | Hourly inside-bar breakout relative to 06:00 GMT open | EXP0001 running; straddling-open bars skipped due intrabar path ambiguity |
+| Turtle Soup / Turtle Soup Plus One | M18 | 20-session breakout failure and delayed reversal entry | EXP0001 running; New York session-day proxy with M1 trigger execution |
 
 ## Expanded 23-family event screen
 Original families: market structure break, liquidity sweep reversal, trend pullback, mean-reversion z-score benchmark, geometric FVG, volatility expansion benchmark, engulfing, inside-bar breakout, order-block retest.
