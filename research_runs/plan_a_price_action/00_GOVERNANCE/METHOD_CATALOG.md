@@ -52,6 +52,6 @@ These families overlap and are correlated. Mean-reversion z-score and volatility
 | Japanese Candlestick / Nison-style | M21 | Hammer, shooting star, morning/evening star, harami, piercing line, dark-cloud cover | EXP0001 completed: 5,425 trades; 0/24 Holm-eligible/significant; 0 RW; CSCV PBO 0.7341; 1/5 rolling folds selected and failed next-year; NOT_APPROVED |
 
 | Dow Theory (single-instrument adaptation) | M22 | Primary swing continuation, secondary reaction entry, confirmed swing reversal | EXP0001 completed: 885 trades; 0/9 Holm-eligible/significant; no rolling-origin candidate; NOT_APPROVED; cannot apply classical cross-average confirmation |
-| Opening Range Breakout / Initial Balance | M23 | London/NY 15/30/60-minute ORB and failed-break reversal | EXP0001 preregistered; 12 session/window/entry families; M1 signal/execution; full-data run pending |
+| Opening Range Breakout / Initial Balance | M23 | London/NY 15/30/60-minute ORB and failed-break reversal | EXP0001 completed: 24,642 trades; 8/36 descriptive flags; 0/36 Holm/RW; DSR max 0.4664; PBO 0.0714; London 60m ORB 3R exploratory only; NOT_APPROVED |
 
 | Trendline trading | M24 | Three-confirmed-pivot trendline bounce and break/retest | EXP0001 completed: 15,158 trades; 4/6 descriptive DEV flags; 0/6 Holm/RW; DSR max 0.6059; PBO 0.4087; break/retest 2R exploratory only; NOT_APPROVED |
