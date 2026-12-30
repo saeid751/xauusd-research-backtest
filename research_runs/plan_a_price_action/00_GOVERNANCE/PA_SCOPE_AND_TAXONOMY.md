@@ -21,6 +21,7 @@ This research catalogue covers major price-action schools, named rule systems, a
 | M16 | James16 community PA | Pin bar and outside/inside bar patterns with location confluence |
 | M17 | DIBS | Hourly inside-bar breakout relative to 06:00 GMT open |
 | M18 | Turtle Soup / Turtle Soup Plus One | 20-session breakout-failure reversal systems |
+| M19 | Classical Supply/Demand | Base compression, impulse departure and fresh first-retest rejection; separate from ICT/SMC order-block/FVG logic |
 
 ## B. Adjacent price/volume auction frameworks
 
