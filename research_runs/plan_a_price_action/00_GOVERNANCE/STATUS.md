@@ -88,10 +88,11 @@ Updated: 2026-12-30
 - Full review: `03_METHOD_RESULTS/PA_GLOBAL/GLOBAL_RESULTS_REVIEW.md`.
 - Verdict: NO APPROVED PROFITABLE SETUP. Further cost calibration, Ask verification, news exclusions, Romano–Wolf, full nested parameter walk-forward, DSR/PBO and lockbox validation remain outstanding.
 
-## The Strat extension — next batch
-- Added M12 The Strat contract and four bar-sequence proxies: 2-1-2 continuation, 2-1-2 reversal, 3-1-2 and 1-2-2 RevStrat. The definitions use only current/prior candle ranges; full timeframe continuity and broadening-formation analysis are not reproduced.
+## The Strat extension — 23-family batch running
+- M12 contract and four causal bar-sequence proxies are registered: 2-1-2 continuation, 2-1-2 reversal, 3-1-2 and 1-2-2 RevStrat. Full timeframe continuity and broadening-formation analysis are not reproduced.
+- Workflow [52797519367](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52797519367) is running on the research branch. Steps through source archive SHA verification and extraction passed; the 23-family event screen is in progress. The same run will perform portfolio simulation and DEV-only block-bootstrap/Holm/cost review.
+- Source archive SHA-256 is pinned to `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`; this is one run, not a second run. No The Strat result is claimed until the artifact and trade QA are read back.
 - Sources: https://www.thestrat-indicators.com/about and https://alaricsecurities.com/downloads/Alaric_Secuties_The_Strat_Fundamentals_%20Practical_Guide.pdf.
-- New experiment `PA-PA-BATCH-EXP0004` is running as workflow [52797519367](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52797519367): 23-family event + portfolio + statistical batch using one source-archive transfer. Prior artifacts remain immutable; no result is claimed for The Strat until execution and QA complete.
 
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
@@ -101,7 +102,7 @@ Updated: 2026-12-30
 ## Common limitations
 - Source is BID-only; the zero-spread proxy follows the user's stated broker setting but is not independent ASK verification.
 - Scheduled NFP/CPI/FOMC ±15-minute exclusion is not applied.
-- No commission, slippage, swap, latency model, nested walk-forward, multiple-testing correction, DSR/PBO/WFE or lockbox validation.
+- No calibrated commission, slippage, swap or latency model; no scheduled-news exclusion, Romano–Wolf stepdown, full nested parameter-level walk-forward, DSR/PBO or full equity-curve WFE. First-pass DEV moving-block bootstrap/Holm and five annual rolling-origin family/target folds have been completed; 2025+ lockbox remains untouched.
 - Keep Brooks, free discovery, path-aware discovery, YTC and all combinations in separate method/experiment folders.
 - 2025+ lockbox remains untouched. Main branch remains at pre-task SHA `ae21c49abf85327606b89d4079c7f22ad5f41112`; no research changes remain on main.
 
@@ -117,4 +118,4 @@ The successful 17-family portfolio artifact has separate method-level reviews co
 - M08 Nial Fuller: `03_METHOD_RESULTS/M08_NIAL_FULLER/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
 - Combined batch: `03_METHOD_RESULTS/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
 - Preregistered DEV moving-block bootstrap, Holm correction and VAL cost stress: `03_METHOD_RESULTS/PA-PA-BATCH-EXP0002/STATISTICAL_REVIEW.md`.
-These reports retain all negative and weak results; M01 Al Brooks remains in its own dedicated experiment folder. M09 is being tested separately in PA-PA-BATCH-EXP0003.
+These reports retain all negative and weak results; M01 Al Brooks remains in its own dedicated experiment folder. M09 Bob Volman proxies are completed and reviewed at `03_METHOD_RESULTS/M09_BOB_VOLMAN/PA-PA-BATCH-EXP0003/RESULTS_REVIEW.md`.
