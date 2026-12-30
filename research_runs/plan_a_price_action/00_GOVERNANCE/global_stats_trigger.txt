@@ -1,1 +1,1 @@
-Run corrected 189-hypothesis global inference after M15 M5 namespacing: 69 batch + 21 Brooks + 15 M10 + 12 M11 + 36 M14-M16 + 3 M15 Big Belt + 6 M14 TTE/Ledge + 18 M15 M5 unique IDs + 9 M17-M18; require exact 189 unique family-target keys; min 300 DEV trades; 189 DSR trials.
+Rerun global 189-hypothesis correction using H1-validated M14-M16, correct M14 TTE/Ledge run 52843325018, namespaced M15 M5 run 52845075837 and audit-synchronized M17-M18 run 52844506325. Enforce exactly 189 unique family-target keys.
