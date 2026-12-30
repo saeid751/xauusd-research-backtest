@@ -1,1 +1,1 @@
-Run corrected full 108-month Volman 70-tick external-feed study with PYTHONPATH fixed.
+Run corrected full 108-month Volman 70-tick external-feed study after regression suite fix.
