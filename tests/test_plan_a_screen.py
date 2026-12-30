@@ -2,6 +2,7 @@ import unittest
 import pandas as pd
 from scripts.path_a.run_independent_hypothesis_screen import build_signals, resample, event_metrics, session_bucket_mask
 from scripts.path_a.run_price_action_portfolio_screen import validate_trades
+from scripts.path_a.analyze_pa_batch_statistics import holm_adjust, block_bootstrap_mean
 
 class PlanATests(unittest.TestCase):
     def test_resample_does_not_fill_empty_intervals(self):
@@ -21,6 +22,22 @@ class PlanATests(unittest.TestCase):
         y=resample(x,"5min")
         self.assertEqual(len(y),1)
         self.assertEqual(y.index[0],pd.Timestamp("2024-01-01T00:05:00Z"))
+
+    def test_holm_adjustment_is_monotone_and_bounded(self):
+        import numpy as np
+        adjusted=holm_adjust(np.array([0.01,0.04,0.03]))
+        np.testing.assert_allclose(adjusted,np.array([0.03,0.06,0.06]))
+        self.assertTrue(((adjusted>=0)&(adjusted<=1)).all())
+
+    def test_block_bootstrap_is_deterministic_and_returns_interval(self):
+        daily_r=np.array([1.0,-1.0,2.0,0.0,-1.0,1.0])
+        daily_n=np.array([1.0,1.0,1.0,0.0,1.0,1.0])
+        a=block_bootstrap_mean(daily_r,daily_n,reps=200,block=2,seed=7)
+        b=block_bootstrap_mean(daily_r,daily_n,reps=200,block=2,seed=7)
+        self.assertEqual(a,b)
+        self.assertLessEqual(a["ci95_low"],a["ci95_high"])
+        self.assertGreaterEqual(a["p_one_sided"],0.0)
+        self.assertLessEqual(a["p_one_sided"],1.0)
 
     def test_portfolio_runner_cli_imports_from_repository_root(self):
         import subprocess, sys
