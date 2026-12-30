@@ -1,0 +1,85 @@
+name: Plan B latest opposing pivot stop replay
+on:
+  push:
+    branches:
+      - research/plan-b-multi-tf-structural-stops-20261230
+    paths:
+      - 'scripts/path_b/replay_latest_opposing_pivot.py'
+      - 'tests/test_path_b_latest_opposing_pivot.py'
+      - '.github/workflows/path-b-latest-opposing-pivot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/plan-b-multi-tf-structural-stops-20261230
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: python -m pip install numpy pandas
+      - name: Compile and run tests
+        run: |
+          python -m py_compile scripts/path_b/replay_latest_opposing_pivot.py
+          python -m unittest tests/test_path_b_latest_opposing_pivot.py -v
+          python -m unittest tests/test_path_b_portfolio_simulator.py -v
+      - name: Download frozen chains artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: path-b-strict-confluence-portfolio-20261229
+          run-id: 52575867967
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/frozen
+      - name: Download classic event artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: litefinance-classic-swing-patterns-20261228
+          run-id: 52327781182
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/events
+      - name: Download and verify LiteFinance source archive once
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 900 "$url" -o "$archive"
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
+          mkdir -p "${RUNNER_TEMP}/litefinance-raw"
+          python - "$archive" "${RUNNER_TEMP}/litefinance-raw" <<'PY'
+          import pathlib,re,sys,tarfile
+          archive=pathlib.Path(sys.argv[1]); root=pathlib.Path(sys.argv[2]).resolve()
+          with tarfile.open(archive,"r:gz") as tf:
+              members=[]
+              for m in tf.getmembers():
+                  if not m.isfile() or not m.name.startswith("raw/M1/") or not m.name.endswith(".csv"): continue
+                  name=pathlib.PurePosixPath(m.name).name
+                  if re.fullmatch(r"M1_(201[6-9]|202[0-4])_(0[1-9]|1[0-2]).csv",name):
+                      target=(root/m.name).resolve()
+                      if root not in target.parents: raise SystemExit("Unsafe archive member")
+                      members.append(m)
+              if len(members)!=108: raise SystemExit(f"Expected 108 DEV/VAL M1 files, got {len(members)}")
+              tf.extractall(root,members=members)
+          print("EXTRACTED_M1_FILES=108")
+          PY
+      - name: Run fixed-universe latest-opposing-pivot replay
+        run: |
+          set -euo pipefail
+          python scripts/path_b/replay_latest_opposing_pivot.py \
+            --m1-dir "${RUNNER_TEMP}/litefinance-raw/raw/M1" \
+            --chains-zip "${RUNNER_TEMP}/frozen/path-b-strict-confluence-portfolio-20261229.zip" \
+            --events-zip "${RUNNER_TEMP}/events/litefinance-classic-swing-patterns-20261228.zip" \
+            --out "${RUNNER_TEMP}/latest-opposing-pivot"
+      - name: Upload replay outputs and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-b-latest-opposing-pivot-replay-20261230
+          path: ${{ runner.temp }}/latest-opposing-pivot/
+          if-no-files-found: error
+          retention-days: 90
