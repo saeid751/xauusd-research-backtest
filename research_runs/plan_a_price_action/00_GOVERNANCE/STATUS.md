@@ -37,6 +37,19 @@ Updated: 2026-12-30
 - Full-data run of the expanded 17-family screen is not yet triggered; the existing nine-family artifact remains the prior baseline. Next step is a single full-data run of the expanded screen, then portfolio-level validation of shortlisted methods.
 - Method coverage, approximations and data-blocked families are recorded in `METHOD_CATALOG.md`.
 
+## Expanded 17-family event screen — completed
+- Workflow: [52791087219](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791087219) — success; artifact ID `18255844953`, artifact SHA-256 `5d6f920c6c04928bff85c8eef5b627315d0ccd110772657a04bc55150649f9d5`.
+- Code revision: `d76ea352972029f62d514c5f42108e0ccac0aaba`; 108 source months, 3,211,071 unique rows, 11 identical duplicates removed, zero conflicting duplicates.
+- 17 families × 4 timeframes × 3 horizons × 2 splits = 408 event-metric rows; 204 DEV screen rows; 54 DEV-only positive-mean flags under the simple >=100-event threshold.
+- Higher-timeframe aggregation now retains only complete M1 buckets; no synthetic or forward-filled candles.
+- Top descriptive VAL rows among DEV-flagged candidates included H1 CHoCH proxy (5-bar mean +0.000347), H1 displacement-FVG (5-bar +0.000216), H1 pin-bar (20-bar +0.000205), H1 engulfing (20-bar +0.000176), and H1 support/resistance retest (20-bar +0.000173). These are tiny overlapping event returns, not portfolio results or proof of an edge.
+- This event screen has no SL/TP path, execution costs, intrabar ordering, multiple-testing correction or nested walk-forward. VAL remains descriptive only; no candidate is approved.
+
+## Portfolio-level batch — running
+- Workflow [52791716059](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791716059) is running the 17-family M5-signal/M1-execution portfolio screen using the shared Plan A risk contract.
+- The portfolio runner uses last confirmed M5 swing stops, rejects stop distances outside 0.5–2.0 ATR, tests 1R/2R/3R separately, and applies one-position, two-trades/day, -2R daily stop, London/NY AM sessions, 16:00 ET close and stop-first rules.
+- Its full-data result is pending; no performance result is claimed until artifact QA completes.
+
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
 - Artifact ID `18254065046`; review: `research_runs/plan_a_independent_hypothesis_tests_20261230/NINE_FAMILY_SESSION_SCREEN_REVIEW.md`.
