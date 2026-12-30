@@ -19,24 +19,28 @@ def build_signals(m1,m5):
     if not m1.index.is_monotonic_increasing or m1.index.has_duplicates:raise ValueError("M23_BAD_M1_INDEX")
     if not {"open","high","low","close"}.issubset(m1.columns):raise ValueError("M23_OHLC_REQUIRED")
     local=m1.index.tz_convert(TZ)
+    local_dates=np.asarray(local.date)
     atr5=atr_series(m5);m5_close=(m5.index+pd.Timedelta(minutes=5)).asi8
-    days=sorted(set(local.date));signals=[];counts={f:0 for f in FAMILIES}
+    days=sorted(set(local_dates));signals=[];counts={f:0 for f in FAMILIES}
     audit={"days_seen":len(days),"incomplete_opening_windows":0,"signals_by_family":counts}
     o,h,l,c=(m1[k].to_numpy(float) for k in ("open","high","low","close"))
     for day in days:
+        day_start=int(np.searchsorted(local_dates,day,side="left"))
+        day_end=int(np.searchsorted(local_dates,day,side="right"))
+        day_idx=np.arange(day_start,day_end,dtype=int)
+        day_times=local[day_start:day_end]
         for session,(start_clock,end_clock) in SESSIONS.items():
             start=pd.Timestamp.combine(day,start_clock).replace(tzinfo=TZ)
             session_end=pd.Timestamp.combine(day,end_clock).replace(tzinfo=TZ)
-            day_mask=(local.date==day)
             for window in WINDOWS:
                 or_end=start+timedelta(minutes=window)
-                or_idx=np.flatnonzero(day_mask&(local>=start)&(local<or_end))
+                or_idx=day_idx[(day_times>=start)&(day_times<or_end)]
                 if len(or_idx)!=window:
                     audit["incomplete_opening_windows"]+=1;continue
                 # A complete, observed M1 opening range only; never fill missing bars.
                 or_high=float(np.max(h[or_idx]));or_low=float(np.min(l[or_idx]))
                 if not np.isfinite(or_high+or_low) or or_high<=or_low:continue
-                post=np.flatnonzero(day_mask&(local>=or_end)&(local<session_end))
+                post=day_idx[(day_times>=or_end)&(day_times<session_end)]
                 if not len(post):continue
                 family_break=f"m23_{session}_{window}m_orb_breakout"
                 family_fail=f"m23_{session}_{window}m_failed_breakout_reversal"
