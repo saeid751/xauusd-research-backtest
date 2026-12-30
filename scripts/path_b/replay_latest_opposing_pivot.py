@@ -9,7 +9,7 @@ from scripts.path_b.portfolio_simulator import PortfolioConfig, simulate_portfol
 
 FROZEN_SHA='98df08136e3b9eb1c502a760f5bc62dc0e0ae46353b8ae72cbf48e03ca9849eb'
 ARCHIVE_SHA='adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5'
-EVENT_ZIP_SHA='4d67506715446780445cc2b4ccd66eefb5320dbf99096485886be835b63fc603'
+EVENT_CSV_SHA='9a2bcb373257978db101424d48a350081f370f669d30925262e658aa163961b5'
 SPLITS={'DEV':596,'VAL':171}
 PIVOT_TYPES={
  'DOUBLE_BOTTOM':'LHL','INVERSE_HEAD_AND_SHOULDERS':'LHLHL','TRIPLE_BOTTOM':'LHLHL',
@@ -24,9 +24,6 @@ def sha256(p):
   for b in iter(lambda:f.read(1<<20),b''): h.update(b)
  return h.hexdigest()
 
-def sha256_from_zip_member(zip_path,name):
- with zipfile.ZipFile(zip_path) as z: data=z.read(name)
- return hashlib.sha256(data).hexdigest()
 
 def latest_opposing_pivot(pattern,direction,indices,prices):
  typ=PIVOT_TYPES.get(pattern)
@@ -39,9 +36,9 @@ def latest_opposing_pivot(pattern,direction,indices,prices):
  k=matches[-1]
  return int(indices[k]),float(prices[k]),typ[k]
 
-def load_events(zip_path):
- with zipfile.ZipFile(zip_path) as z:
-  with z.open('classic_pattern_events.csv') as f: ev=pd.read_csv(f)
+def load_events(csv_path):
+ if sha256(csv_path)!=EVENT_CSV_SHA: raise RuntimeError('Classic event CSV SHA mismatch')
+ ev=pd.read_csv(csv_path)
  if len(ev)!=1529491: raise RuntimeError(f'Classic event row count mismatch: {len(ev)}')
  return ev
 
@@ -69,15 +66,14 @@ def load_m1(root):
 
 def main():
  ap=argparse.ArgumentParser()
- ap.add_argument('--m1-dir',required=True,type=Path); ap.add_argument('--chains-zip',required=True,type=Path)
- ap.add_argument('--events-zip',required=True,type=Path); ap.add_argument('--out',required=True,type=Path)
+ ap.add_argument('--m1-dir',required=True,type=Path); ap.add_argument('--chains-csv',required=True,type=Path)
+ ap.add_argument('--events-csv',required=True,type=Path); ap.add_argument('--out',required=True,type=Path)
  a=ap.parse_args(); a.out.mkdir(parents=True,exist_ok=True)
- with zipfile.ZipFile(a.chains_zip) as z:
-  with z.open('strict_confluence_767.csv') as f: chains=pd.read_csv(f)
- if len(chains)!=767 or chains.candidate_id.duplicated().any() or sha256_from_zip_member(a.chains_zip,'strict_confluence_767.csv')!=FROZEN_SHA: raise RuntimeError('Frozen 767-chain integrity failure')
+ if sha256(a.chains_csv)!=FROZEN_SHA: raise RuntimeError('Frozen 767-chain CSV SHA mismatch')
+ chains=pd.read_csv(a.chains_csv)
+ if len(chains)!=767 or chains.candidate_id.duplicated().any(): raise RuntimeError('Frozen 767-chain integrity failure')
  if chains.split.value_counts().to_dict()!=SPLITS: raise RuntimeError('Frozen split mismatch')
- if sha256(a.events_zip)!=EVENT_ZIP_SHA: raise RuntimeError('Classic event artifact ZIP SHA mismatch')
- ev=load_events(a.events_zip)
+ ev=load_events(a.events_csv)
  m1,manifest,dups=load_m1(a.m1_dir)
  ts_index=pd.Index(m1.timestamp); op=m1.open.to_numpy(float)
  selected=[]; signals=[]
@@ -130,7 +126,7 @@ def main():
  pd.DataFrame(trades_all).to_csv(a.out/'portfolio_trades.csv',index=False); pd.DataFrame(skips_all).to_csv(a.out/'portfolio_skips.csv',index=False)
  pd.DataFrame(summaries).to_csv(a.out/'portfolio_summary.csv',index=False)
  audit={'status':'COMPLETED_LATEST_OPPOSING_PIVOT_REPLAY','frozen_chain_sha256':FROZEN_SHA,'frozen_chains':len(chains),'split_counts':SPLITS,
-  'classic_event_artifact_zip_sha256':EVENT_ZIP_SHA,'classic_event_rows':len(ev),'selected_pivot_rows':len(selected),'source_m1_files':len(manifest),'m1_rows':len(m1),
+  'classic_event_csv_sha256':EVENT_CSV_SHA,'classic_event_rows':len(ev),'selected_pivot_rows':len(selected),'source_m1_files':len(manifest),'m1_rows':len(m1),
   'm1_manifest':manifest,'cross_month_duplicates':dups,'stop_definition':'Latest confirmed opposing swing pivot in each selected classical pattern: last L pivot for LONG; last H pivot for SHORT.',
   'causality':'Each source event confirmation_time must be <= frozen M1 breakout trigger; event breakout cannot be after trigger. Entry remains frozen next M1 open.',
   'buffer':'0.25 x same-timeframe event ATR; ATR is taken from source event breakout bar close. Eligibility remains 0.5-2.0 same-timeframe ATR.',
