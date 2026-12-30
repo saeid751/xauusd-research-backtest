@@ -8,9 +8,9 @@ Updated: 2026-12-30
 - 282 unique family/target hypotheses: 63 simple DEV flags; **0/282 Holm-significant**. Romano–Wolf retains only YTC trend-pullback 3R (p=0.002) and 2R (p=0.011). DSR maximum 0.9401 (<0.95); CSCV PBO 0.4206.
 - Five rolling-origin folds selected candidates 5/5; next-year gross results positive in 3/5 and after 0.05R stress in only 2/5. Selected candidates were not stable across years. No profitable setup approved.
 - M20: 1,493 trades; no inferential survivors. M21: 5,425 trades; no inferential survivors. M22: 885 trades; no eligible candidate. M23: 24,642 trades; 8/36 descriptive flags but 0/36 Holm/RW; London 60m ORB 3R exploratory only. M24: 15,158 trades; 4/6 descriptive flags but 0/6 Holm/RW; trendline break/retest 2R exploratory only.
-- M25 VSA (adjacent volume-price framework, not pure PA) is running: [GitHub Actions 52850628046](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52850628046). Its unit tests and full-data workflow are in progress; it uses broker tick_volume only.
+- M25 VSA (adjacent volume-price framework, not pure PA) completed: [GitHub Actions 52850628046](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52850628046), artifact 18280899463, SHA-256 88a6656a839cc1a2bae3cda85e05bed561b5de03c22556200b87730f65256e5a. Six families, 10,076 signals, 3,744 trades, zero QA violations; 1/18 descriptive DEV flags, 0/18 Holm/RW, DSR max 0.0384, no rolling-origin candidate. NOT_APPROVED. tick_volume is broker activity, not traded volume.
 - M09 native Bob Volman 70-tick EXP0005 is still downloading/stream-building 108 months from Dukascopy: [GitHub Actions 52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). It is a separate feed and not LiteFinance-equivalent. It adds 21 hypotheses once complete.
-- Next global correction after M25 will contain 300 hypotheses (282 + 18 VSA); M09 will require a later 321-hypothesis correction if its native run completes.
+- Next global correction EXP0010 will contain 300 hypotheses (282 + 18 VSA); M09 will require a later 321-hypothesis correction if its native run completes.
 - 2025+ lockbox remains untouched. All changes remain on the independent Plan A branch; main is not merged.
 
 ## Latest coverage audit
