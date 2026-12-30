@@ -39,3 +39,5 @@ class StatisticalEligibilityTests(unittest.TestCase):
   self.assertTrue(np.isnan(tiny.dsr))
   self.assertTrue(large.dsr_eligible)
 if __name__=="__main__":unittest.main()
+
+# Regression trigger: small-sample hypotheses must never become inferential survivors.
