@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 import pandas as pd
 from scripts.path_a.run_brooks_price_action_study import (
-    resample_complete, confirmed_pivots, in_session, simulate_candidate, build_signals
+    resample_complete, confirmed_pivots, in_session, simulate_candidate, build_signals, regime_h1
 )
 
 class BrooksEngineTests(unittest.TestCase):
@@ -41,6 +41,20 @@ class BrooksEngineTests(unittest.TestCase):
             self.assertLessEqual(s["signal_time"],s["signal_close_time"])
             self.assertIn(s["direction"],(-1,1))
             self.assertTrue(np.isfinite(s["structural_stop"]))
+
+
+    def test_h1_range_requires_low_efficiency_and_persistent_overlap(self):
+        idx=pd.date_range("2020-01-01",periods=40,freq="1h",tz="UTC")
+        centers=100+0.05*np.sin(np.arange(40))
+        overlap=pd.DataFrame({"open":centers-.01,"high":np.full(40,101.),
+                              "low":np.full(40,99.),"close":centers},index=idx)
+        r=regime_h1(overlap)
+        self.assertEqual(int(r.regime.iloc[-1]),0)
+        centers2=np.where(np.arange(40)%2==0,100.,105.)
+        separated=pd.DataFrame({"open":centers2,"high":centers2+.1,
+                                "low":centers2-.1,"close":centers2},index=idx)
+        r2=regime_h1(separated)
+        self.assertNotEqual(int(r2.regime.iloc[-1]),0)
 
     def test_session_windows_are_new_york_dst_aware(self):
         winter=pd.Timestamp("2024-01-15T07:00:00Z")
