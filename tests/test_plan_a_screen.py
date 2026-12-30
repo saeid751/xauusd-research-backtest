@@ -109,7 +109,8 @@ class PlanATests(unittest.TestCase):
         expected={"nial_fuller_pin_bar","nial_fuller_fakey","wyckoff_spring_upthrust_proxy",
                   "ytc_trend_pullback","mack_second_entry_proxy","support_resistance_break_retest",
                   "ict_displacement_fvg","smc_choch_proxy","volman_first_break_m1_proxy",
-                  "volman_tipping_point_m1_proxy"}
+                  "volman_tipping_point_m1_proxy","strat_212_continuation","strat_212_reversal",
+                  "strat_312","strat_122_revstrat"}
         self.assertTrue(expected.issubset(signals))
         for name, series in signals.items():
             self.assertEqual(len(series),len(d),name)
