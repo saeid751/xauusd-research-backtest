@@ -22,18 +22,16 @@ from scripts.path_b.run_strict_confluence_portfolio import metrics, load_m1
 TF_SECONDS={"M1":60,"M5":300,"M15":900,"M30":1800,"H1":3600,"H4":14400,"D1":86400,"W1":604800,"MN1":2592000}
 
 def corr_with_score(a,b):
+    """Signed, time-ordered shape correlation; never equate inverse/reversed motifs."""
     def z(v):
         v=np.asarray(v,dtype=float); v=v-v[0]
         s=np.std(np.diff(v)); return v/(s if s>1e-12 else 1.0)
-    aa=z(a)
-    if not np.isfinite(aa).all() or np.std(aa)<=1e-12: return 0.0
-    candidates=[z(b),z(b[::-1]),z(-b),z((-b)[::-1])]
-    scores=[]
-    for x in candidates:
-        if not np.isfinite(x).all() or np.std(x)<=1e-12: continue
-        c=float(np.corrcoef(aa,x)[0,1])
-        if np.isfinite(c): scores.append(c)
-    return max(scores,default=0.0)
+    aa=z(a); bb=z(b)
+    if (not np.isfinite(aa).all() or not np.isfinite(bb).all()
+            or np.std(aa)<=1e-12 or np.std(bb)<=1e-12):
+        return 0.0
+    c=float(np.corrcoef(aa,bb)[0,1])
+    return c if np.isfinite(c) else 0.0
 
 def shape_stop_anchor(shape_low,shape_high,direction):
     """Use the completed occurrence's actual OHLC boundary as invalidation."""
@@ -161,7 +159,8 @@ def main():
       "scan":scan,"all_occurrence_rows":len(occ),"dev_learned_motif_keys":int(len(stats)),
       "val_recurring_motif_keys":int(val.motif_key.nunique()),"val_occurrence_signals":len(event_df),
       "direction_rule":"DEV-only median close return 5 bars after motif completion; fixed before VAL",
-      "val_rule":"same timeframe/length/canonical signature must independently recur >=3 times in VAL",
+      "shape_correlation_rule":"signed direct time-ordered correlation only; reversed and direction-inverted windows are not accepted as matches",
+      "val_rule":"same timeframe/length/PAA bucket and signed time-ordered correlation >= threshold; independently recur >=3 times in VAL",
       "stop_rule":"LONG stop anchor = lowest Low inside that exact completed matched motif window; SHORT = highest High inside window; buffer 0.25 same-timeframe Wilder ATR",
       "entry_rule":"first eligible M1 open at or after completion of the final motif bar; max 180s delay",
       "risk_gate":"0.5-2.0 same-timeframe ATR inclusive; no relaxation","tp_grid_R":[1,2,3],
@@ -174,7 +173,7 @@ def main():
        "Session windows and news exclusions are not applied."]}
     (args.out/"audit.json").write_text(json.dumps(audit,indent=2),encoding="utf-8")
     (args.out/"README.md").write_text("# Plan B recurring-motif structural-stop holdout\n\n"
-      "DEV learns motif signature direction from its median H5 forward return. VAL tests only the frozen DEV signature/direction when the same motif recurs at least three times. "
+      DEV learns motif signature direction from its median H5 forward return. Matching uses signed direct time-ordered correlation; inverse/reversed motifs are rejected. VAL tests only frozen DEV signatures/directions when the same motif recurs at least three times. 
       "Stop anchor is the actual OHLC boundary of each completed motif occurrence, not a generic pivot. 0.5-2.0 ATR risk gate unchanged. BID-only diagnostic; no profitability claim.\n",encoding="utf-8")
     print(json.dumps({"status":audit["status"],"dev_motif_keys":len(stats),
       "val_motif_keys":int(val.motif_key.nunique()),"val_events":len(event_df),
