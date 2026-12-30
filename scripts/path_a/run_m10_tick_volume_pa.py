@@ -49,7 +49,13 @@ def load_source_with_tick_volume(source:Path):
 def resample_m5(x):
  g=x.resample("5min",origin="epoch",label="left",closed="left")
  out=g.agg({"open":"first","high":"max","low":"min","close":"last","tick_volume":"sum"})
- return out.loc[g["close"].count()==5].dropna()
+ counts=g["close"].count()
+ # A five-row bucket is valid only when all five exact minute timestamps exist.
+ times=x.index.to_series().resample("5min",origin="epoch",label="left",closed="left").agg(["min","max"])
+ expected_first=times.index
+ expected_last=expected_first+pd.Timedelta(minutes=4)
+ complete=(counts==5)&(times["min"].to_numpy()==expected_first.to_numpy())&(times["max"].to_numpy()==expected_last.to_numpy())
+ return out.loc[complete].dropna()
 
 def build_m10_signals(d):
  required={"open","high","low","close","tick_volume"}
