@@ -133,6 +133,8 @@ The successful 17-family portfolio artifact has separate method-level reviews co
 These reports retain all negative and weak results; M01 Al Brooks remains in its own dedicated experiment folder. M09 Bob Volman proxies are completed and reviewed at `03_METHOD_RESULTS/M09_BOB_VOLMAN/PA-PA-BATCH-EXP0003/RESULTS_REVIEW.md`.
 
 
-## Global 90-hypothesis review — running
-- Workflow [52799216479](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52799216479) combines the completed 23-family PA artifact with corrected Brooks EXP0002 (90 family/target candidates). It downloads only the two existing result artifacts; no raw source archive is re-downloaded.
+## Global 90-hypothesis review — completed
+- Workflow [52799216479](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52799216479) completed successfully; artifact ID `18261232803`, SHA-256 `ecb659a68ccafa5439d5c6c242b7e71bde07ac4bef3aebf78d9566a799ed3606`. It combines the 23-family PA artifact with corrected Brooks EXP0002 across 90 family/target candidates; no raw source archive was re-downloaded.
+- 39/90 passed the simple DEV screen; only YTC 2R/3R survived Holm, but both fail the 0.05R VAL cost stress. Rolling-origin selection was positive in 3/5 test years only. No setup approved.
+- Full review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0002/GLOBAL_VALIDATION_REVIEW.md`; statistical review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0002/STATISTICAL_REVIEW.md`; rolling-origin review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0002/NESTED_WALKFORWARD_REVIEW.md`.
 - The run uses the zero-spread baseline and fixed 0.05R/0.10R/0.20R stress scenarios; it does not use VAL for selection or touch the 2025+ lockbox.
