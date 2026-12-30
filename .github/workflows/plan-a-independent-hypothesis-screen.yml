@@ -1,4 +1,4 @@
-name: Plan A price-action portfolio batch
+name: Plan A 19-family price-action batch
 on:
   push:
     branches:
@@ -27,7 +27,7 @@ jobs:
         run: python -m pip install numpy pandas
       - name: Compile and test
         run: |
-          python -m py_compile scripts/path_a/run_independent_hypothesis_screen.py
+          python -m py_compile scripts/path_a/run_independent_hypothesis_screen.py scripts/path_a/run_price_action_portfolio_screen.py scripts/path_a/analyze_pa_batch_statistics.py
           python -m unittest tests/test_plan_a_screen.py -v
       - name: Download and verify approved immutable source
         shell: bash
@@ -55,13 +55,19 @@ jobs:
           sample="$(find "$RUNNER_TEMP/litefinance-raw" -type f -name 'M1_2016_01.csv' -print -quit)"
           test -n "$sample"
           echo "M1_SOURCE_DIR=$(dirname "$sample")" >> "$GITHUB_ENV"
-      - name: Run portfolio-level price-action batch
+      - name: Run 19-family independent event screen
         run: |
-          python scripts/path_a/run_price_action_portfolio_screen.py --source "$M1_SOURCE_DIR" --out "$RUNNER_TEMP/plan-a-results"
+          python scripts/path_a/run_independent_hypothesis_screen.py --source "$M1_SOURCE_DIR" --out "$RUNNER_TEMP/plan-a-results/event_screen"
+      - name: Run 19-family portfolio-level batch
+        run: |
+          python scripts/path_a/run_price_action_portfolio_screen.py --source "$M1_SOURCE_DIR" --out "$RUNNER_TEMP/plan-a-results/portfolio"
+      - name: Run DEV-only block-bootstrap and cost review
+        run: |
+          python scripts/path_a/analyze_pa_batch_statistics.py --trades "$RUNNER_TEMP/plan-a-results/portfolio/trades.csv" --metrics "$RUNNER_TEMP/plan-a-results/portfolio/metrics.csv" --out "$RUNNER_TEMP/plan-a-results/portfolio/statistics"
       - name: Upload results
         uses: actions/upload-artifact@v4
         with:
-          name: plan-a-price-action-portfolio-screen-20261230
+          name: plan-a-19-family-price-action-batch-20261230
           path: ${{ runner.temp }}/plan-a-results/
           if-no-files-found: error
           retention-days: 90
