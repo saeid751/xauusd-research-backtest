@@ -126,12 +126,13 @@ def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, bloc
         f"- DEV-only simple screen flags (n>=300, mean R>0, PF>1): {len(dev_flags)}",
         f"- DEV-only Holm-adjusted p<0.05: {len(holm)}",
         f"- Bootstrap: {reps} moving-block resamples, {block} business-day block length; seed 20261230.",
+        "- P-values are one-sided tests of positive mean R; Holm correction is applied across all 51 DEV family/target tests.",
         "- VAL is descriptive holdout only and was not used for candidate selection.",
         "- Costs are stress scenarios in R per trade (0.05R, 0.10R, 0.20R), not broker-calibrated fees.",
         "",
         "## DEV-only screen candidates",
         "",
-        "| Family | TP | DEV n | DEV mean R | DEV PF | Holm p | DEV 95% block CI |",
+        "| Family | TP | DEV n | DEV mean R | DEV PF | Holm p (one-sided) | DEV 95% block CI |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for _, r in dev_flags.iterrows():
@@ -146,6 +147,15 @@ def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, bloc
     ]
     for _, r in val_top.iterrows():
         lines.append(f"| {r.family} | {r.target_r:.0f}R | {r.val_trades} | {r.val_mean_r:.3f} | {r.val_pf:.3f} |")
+    lines += [
+        "",
+        "## Cost stress for DEV-Holm-significant hypotheses",
+        "",
+        "| Family | TP | VAL gross mean R | VAL PF | VAL net 0.05R | VAL net 0.10R | VAL net 0.20R |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for _, r in holm.iterrows():
+        lines.append(f"| {r.family} | {r.target_r:.0f}R | {r.val_mean_r:.3f} | {r.val_pf:.3f} | {r['val_mean_net_0.05R']:.3f} | {r['val_mean_net_0.10R']:.3f} | {r['val_mean_net_0.20R']:.3f} |")
     lines += [
         "",
         "## Interpretation",
