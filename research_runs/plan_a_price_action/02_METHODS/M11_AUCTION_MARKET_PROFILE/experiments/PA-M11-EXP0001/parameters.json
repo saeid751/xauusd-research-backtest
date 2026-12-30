@@ -1,0 +1,39 @@
+{
+  "experiment_id": "PA-M11-EXP0001",
+  "source_archive_sha256": "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
+  "symbol": "LiteFinance XAUUSD_l",
+  "source_side": "BID",
+  "warmup_month": "2015-12",
+  "dev": [
+    "2016-01-01",
+    "2023-01-01"
+  ],
+  "val": [
+    "2023-01-01",
+    "2025-01-01"
+  ],
+  "lockbox_used": false,
+  "session_timezone": "America/New_York",
+  "session": [
+    "00:00",
+    "24:00"
+  ],
+  "tpo_bracket_minutes": 30,
+  "price_row_size_usd": 0.1,
+  "min_complete_brackets_per_session": 20,
+  "value_area_fraction": 0.7,
+  "poc_tie_break": "closest to range midpoint, then lower price",
+  "value_area_tie_break": "lower price",
+  "families": [
+    "m11_prior_value_area_rejection",
+    "m11_value_area_acceptance_breakout",
+    "m11_poc_rejection",
+    "m11_initial_balance_breakout"
+  ],
+  "targets_R": [
+    1,
+    2,
+    3
+  ],
+  "status": "PREREGISTERED_NOT_YET_RUN"
+}
