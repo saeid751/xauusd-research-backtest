@@ -9,6 +9,7 @@ from scripts.path_a.run_brooks_price_action_study import SPLITS,TARGETS_R,atr_se
 from scripts.path_a.run_price_action_portfolio_screen import validate_trades
 
 FAMILIES=("naked_last_kiss","naked_big_shadow","naked_wammies_moolahs","naked_kangaroo_tail","naked_big_belt","naked_trendy_kangaroo")
+def registered_family_name(family):return "naked_m5_"+family.removeprefix("naked_")
 NY="America/New_York"
 def build_signals(d):
  n=len(d);o=d.open.to_numpy(float);h=d.high.to_numpy(float);l=d.low.to_numpy(float);c=d.close.to_numpy(float)
@@ -104,7 +105,7 @@ def build_execution_signals(m5):
    direction=int(series.iloc[i]);a=float(atr[i]) if np.isfinite(atr[i]) else np.nan
    stop=last_lo[i] if direction==1 else last_hi[i]
    if not np.isfinite(a) or a<=0 or not np.isfinite(stop):continue
-   registered_family="naked_m5_"+family.removeprefix("naked_")
+   registered_family=registered_family_name(family)
    out.append({"family":registered_family,"tag":family,"direction":direction,"signal_time":index[i],
     "signal_close_time":index[i]+pd.Timedelta(minutes=5),"atr":a,"structural_stop":float(stop),"h1_regime":9,"m15_structure":0})
    count+=1
@@ -127,7 +128,7 @@ def run(source,out):
  if qa["violations"]:raise RuntimeError("TRADE_QA_FAILED:"+",".join(qa["violations"]))
  td.to_csv(out/"trades.csv",index=False);pd.DataFrame(all_equity).to_csv(out/"equity_curve.csv",index=False);md.to_csv(out/"metrics.csv",index=False)
  result={"status":"COMPLETED_PROVISIONAL_M15_NAKED_FOREX_M5","symbol":"LiteFinance XAUUSD_l","side":"BID_ONLY","source_audit":{k:v for k,v in source_audit.items() if k!="files"},
-  "timeframe":"M5 signals; M1 execution","families":["naked_m5_"+f.removeprefix("naked_") for f in FAMILIES],"signal_audit":audit,"targets_R":list(TARGETS_R),"splits":SPLITS,
+  "timeframe":"M5 signals; M1 execution","families":[registered_family_name(f) for f in FAMILIES],"signal_audit":audit,"targets_R":list(TARGETS_R),"splits":SPLITS,
   "trade_qa":qa,"risk_per_trade":0.005,"stop":"last confirmed M5 swing; 0.5-2.0 ATR eligibility",
   "execution_controls":{"max_trades_per_new_york_day":2,"daily_stop_R":-2,"sessions":["02:00-05:00","07:00-10:00 America/New_York"],"exit":"16:00 America/New_York","collision":"STOP_FIRST"},
   "lockbox_2025_plus_used":False,"ask_available":False,"costs_included":False,"news_exclusion_applied":False,
