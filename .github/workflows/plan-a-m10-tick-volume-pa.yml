@@ -1,0 +1,57 @@
+name: Plan A M10 tick-volume price-action experiment
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/00_GOVERNANCE/m10_tick_volume_trigger.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-m10-tick-volume-pa
+  cancel-in-progress: false
+jobs:
+  m10-experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check numpy pandas
+      - name: Compile and run regression tests
+        run: |
+          python -m py_compile scripts/path_a/run_m10_tick_volume_pa.py
+          python -m unittest discover -s tests -p 'test_m10_tick_volume_pa.py' -v
+      - name: Download pinned LiteFinance archive and verify SHA256
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o "$archive"
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
+      - name: Extract DEV and VAL source months
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/archive" "$RUNNER_TEMP/m1-source"
+          tar -xzf "$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz" -C "$RUNNER_TEMP/archive" --wildcards 'raw/M1/M1_*.csv'
+          find "$RUNNER_TEMP/archive/raw/M1" -maxdepth 1 -type f -name 'M1_*.csv' -exec cp {} "$RUNNER_TEMP/m1-source/" \;
+          test "$(find "$RUNNER_TEMP/m1-source" -maxdepth 1 -type f -name 'M1_*.csv' | wc -l)" -eq 188
+      - name: Run independent M10 tick-volume portfolio experiment
+        run: |
+          python scripts/path_a/run_m10_tick_volume_pa.py --source "$RUNNER_TEMP/m1-source" --out "$RUNNER_TEMP/m10-results"
+      - name: Upload M10 results and full audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m10-tick-volume-pa-20261231
+          path: \${{ runner.temp }}/m10-results/
+          if-no-files-found: error
+          retention-days: 90
