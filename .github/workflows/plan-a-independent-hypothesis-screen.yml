@@ -58,6 +58,9 @@ jobs:
       - name: Run independent hypothesis screen
         run: |
           python scripts/path_a/run_independent_hypothesis_screen.py --source "$M1_SOURCE_DIR" --out "$RUNNER_TEMP/plan-a-results"
+      - name: Run portfolio-level price-action batch
+        run: |
+          python scripts/path_a/run_price_action_portfolio_screen.py --source "$M1_SOURCE_DIR" --out "$RUNNER_TEMP/plan-a-results/portfolio"
       - name: Upload results
         uses: actions/upload-artifact@v4
         with:
