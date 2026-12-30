@@ -68,6 +68,39 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
     z=(c-mean)/sd
     tr=pd.concat([(h-l),(h-c.shift()).abs(),(l-c.shift()).abs()],axis=1).max(axis=1)
     atr=tr.ewm(alpha=1/14,adjust=False,min_periods=14).mean()
+    # Causal order-block retest: a displacement closes beyond the prior 20-bar
+    # extreme with body >= 1.5 ATR; zone is the last opposite candle in prior 5 bars.
+    # A later first retest that closes beyond the zone in displacement direction signals.
+    ob=np.zeros(len(d),dtype=np.int8)
+    oo=o.to_numpy(float); cc=c.to_numpy(float); hh=h.to_numpy(float); ll=l.to_numpy(float)
+    aa=atr.to_numpy(float); ph=prev_hi.to_numpy(float); pl=prev_lo.to_numpy(float)
+    zones=[]
+    for i in range(len(d)):
+        zones=[z for z in zones if i<=z["expiry"] and not z["used"]]
+        for z in zones:
+            if i<=z["born"]: continue
+            touched=(ll[i]<=z["high"] and hh[i]>=z["low"])
+            if not touched: continue
+            if z["direction"]==1 and cc[i]>z["high"] and cc[i]>oo[i]:
+                ob[i]=1; z["used"]=True
+            elif z["direction"]==-1 and cc[i]<z["low"] and cc[i]<oo[i]:
+                ob[i]=-1; z["used"]=True
+        if not np.isfinite(aa[i]) or aa[i]<=0: continue
+        bull=np.isfinite(ph[i]) and cc[i]>ph[i] and cc[i]>oo[i] and (cc[i]-oo[i])>=1.5*aa[i]
+        bear=np.isfinite(pl[i]) and cc[i]<pl[i] and cc[i]<oo[i] and (oo[i]-cc[i])>=1.5*aa[i]
+        if bull or bear:
+            direction=1 if bull else -1
+            opposite=[k for k in range(max(0,i-5),i) if (cc[k]<oo[k] if direction==1 else cc[k]>oo[k])]
+            if opposite:
+                k=opposite[-1]
+                zones.append({"direction":direction,"low":ll[k],"high":hh[k],"born":i,"expiry":i+20,"used":False})
+    # Two additional causal classical price-action hypotheses.
+    prev_o=o.shift(1); prev_c=c.shift(1)
+    bull_engulf=(c>o)&(prev_c<prev_o)&(o<=prev_c)&(c>=prev_o)
+    bear_engulf=(c<o)&(prev_c>prev_o)&(o>=prev_c)&(c<=prev_o)
+    inside=(h.shift(1)<h.shift(2))&(l.shift(1)>l.shift(2))
+    inside_break_up=inside&(c>h.shift(2))
+    inside_break_down=inside&(c<l.shift(2))
     # Signals are known only after the current bar closes; execution is next observed bar open.
     return {
       "market_structure_break": pd.Series(np.select([c>prev_hi,c<prev_lo],[1,-1],default=0),index=d.index),
@@ -76,6 +109,9 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
       "mean_reversion_z2": pd.Series(np.select([z<=-2,z>=2],[1,-1],default=0),index=d.index),
       "fvg_continuation": pd.Series(np.select([l>h.shift(2),h<l.shift(2)],[1,-1],default=0),index=d.index),
       "volatility_expansion": pd.Series(np.select([(tr>atr*1.5)&(c>o),(tr>atr*1.5)&(c<o)],[1,-1],default=0),index=d.index),
+      "engulfing_reversal": pd.Series(np.select([bull_engulf,bear_engulf],[1,-1],default=0),index=d.index),
+      "inside_bar_breakout": pd.Series(np.select([inside_break_up,inside_break_down],[1,-1],default=0),index=d.index),
+      "order_block_retest": pd.Series(ob,index=d.index),
     }
 
 def event_metrics(d: pd.DataFrame, sig: pd.Series, split: str, tf: str, family: str) -> list[dict]:
@@ -138,7 +174,7 @@ def run(source: Path,out: Path) -> dict:
       "lockbox_2025_plus_used":False,"ask_available":False,"costs_modelled":False,"sl_tp_simulated":False,
       "multiple_testing_correction":False,"nested_walk_forward":False,
       "interpretation":"Independent hypothesis screening only. Candidate screen flags use DEV only; VAL is descriptive holdout and is never used for selection. Signals overlap; forward returns are not a portfolio backtest and cannot establish profitability.",
-      "limitations":["BID-only OHLC; ASK/spread/slippage/commission/swap absent.","No intrabar stop/target path simulation.","Overlapping events are not independent observations.","No multiple-testing correction or nested walk-forward.","Order Block/FVG variants, news filters and session-specific variants are not included in this first screening pass."]}
+      "limitations":["BID-only OHLC; ASK/spread/slippage/commission/swap absent.","No intrabar stop/target path simulation.","Overlapping events are not independent observations.","No multiple-testing correction or nested walk-forward.","Further OB/FVG variants, session-specific conditioning and sourced news-event exclusions remain future work."]}
     (out/"audit.json").write_text(json.dumps(audit,indent=2),encoding="utf-8")
     (out/"README.md").write_text("# Plan A independent hypothesis screen\n\nBID-only event-study screening on LiteFinance XAUUSD_l. This is not a profitability claim or portfolio backtest. DEV=2016-2022, VAL=2023-2024; 2025+ lockbox excluded. See audit.json for limitations.\n",encoding="utf-8")
     return audit
