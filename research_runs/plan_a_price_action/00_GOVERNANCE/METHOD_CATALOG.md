@@ -34,7 +34,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | DIBS (Peter Crowns) | M17 | Hourly inside-bar breakout relative to 06:00 GMT open | EXP0001 completed provisionally; DIBS 2R/3R positive DEV but weak/negative VAL, 0 Holm/RW; no accepted setup |
 | Turtle Soup / Turtle Soup Plus One | M18 | 20-session breakout failure and delayed reversal entry | EXP0001 completed provisionally; 0 Holm/Romano–Wolf survivors; very small trade sample; New York session-day proxy with M1 trigger execution |
 | Classical supply/demand (Sam Seiden-style zones) | M19 | Base/departure, fresh-zone first retest, demand and supply | EXP0001 completed; 306 executions across six variants; all DEV variants under 300 trades; 0 Holm/RW survivors; NOT_APPROVED; deterministic proxy, not discretionary replication |
-| Classical Western chart patterns | M20 | Head-and-shoulders/inverse, triangles, flags/pennants, rectangles | EXP0001 preregistered; four causal OHLC families, M5 signals/M1 execution; full-data run pending |
+| Classical Western chart patterns | M20 | Head-and-shoulders/inverse, triangles, flags/pennants, rectangles | EXP0001 completed: 1,493 trades, 0/12 Holm-eligible/significant, no RW survivors; only 1/5 rolling folds selected and it failed next-year test; NOT_APPROVED |
 
 ## Expanded 23-family event screen
 Original families: market structure break, liquidity sweep reversal, trend pullback, mean-reversion z-score benchmark, geometric FVG, volatility expansion benchmark, engulfing, inside-bar breakout, order-block retest.
@@ -48,3 +48,5 @@ These families overlap and are correlated. Mean-reversion z-score and volatility
 - The event screen has no SL/TP path, costs or daily risk controls. Portfolio batches remain provisional and lack calibrated costs and news exclusions. First-pass DEV moving-block bootstrap/Holm and five annual family/target rolling-origin folds have been completed; Full parameter-level nested walk-forward, calibrated execution-cost/news robustness, full equity-curve WFE and lockbox validation remain outstanding. Global 117-hypothesis diagnostics include approximate DSR and CSCV PBO.
 - Wyckoff volume/effort-result confirmation and true volume-at-price Market Profile remain unverified. M10 VPA has been tested using broker tick-activity counts only; M11 is TPO built from OHLC ranges, not volume profile.
 - No method is approved as profitable.
+
+| Japanese Candlestick / Nison-style | M21 | Hammer, shooting star, morning/evening star, harami, piercing line, dark-cloud cover | EXP0001 full-data execution running; eight frozen candle families; M5/M1; results pending |
