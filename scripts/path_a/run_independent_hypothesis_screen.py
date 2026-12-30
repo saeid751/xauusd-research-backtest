@@ -114,7 +114,18 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
       "order_block_retest": pd.Series(ob,index=d.index),
     }
 
-def event_metrics(d: pd.DataFrame, sig: pd.Series, split: str, tf: str, family: str) -> list[dict]:
+def session_bucket_mask(entry_time: pd.Series, bucket: str) -> pd.Series:
+    # Convert UTC entry timestamps to America/New_York so EST/EDT transitions are handled.
+    et=pd.to_datetime(entry_time,utc=True).dt.tz_convert("America/New_York")
+    mins=et.dt.hour*60+et.dt.minute
+    london=(mins>=120)&(mins<300)       # 02:00–05:00 New York local time
+    ny_am=(mins>=420)&(mins<600)         # 07:00–10:00 New York local time
+    if bucket=="LONDON": return london
+    if bucket=="NY_AM": return ny_am
+    if bucket=="OTHER": return ~(london|ny_am)
+    raise ValueError(f"UNKNOWN_SESSION_BUCKET:{bucket}")
+
+def event_metrics(d: pd.DataFrame, sig: pd.Series, split: str, tf: str, family: str, session_bucket: str|None=None) -> list[dict]:
     start,end=SPLITS[split]
     mask=(d.index>=pd.Timestamp(start,tz="UTC"))&(d.index<pd.Timestamp(end,tz="UTC"))
     # Entry is the next observed bar open; horizon H exits at the close of the Hth
@@ -131,9 +142,10 @@ def event_metrics(d: pd.DataFrame, sig: pd.Series, split: str, tf: str, family: 
         # Both entry and exit must remain within this split; never consume the next split.
         in_split=(entry_time>=split_start)&(entry_time<split_end)&(exit_time>=split_start)&(exit_time<split_end)
         active=mask & in_split & (sig!=0) & entry.notna() & exit_close.notna() & ret.notna()
+        if session_bucket is not None: active=active & session_bucket_mask(entry_time,session_bucket)
         signed=ret*sig
         v=signed.loc[active]
-        rows.append({"split":split,"timeframe":tf,"family":family,"horizon_bars":horizon,
+        rows.append({"split":split,"timeframe":tf,"family":family,"session_bucket":session_bucket or "ALL","horizon_bars":horizon,
           "events":int(len(v)),"long_events":int((sig.loc[active]==1).sum()),"short_events":int((sig.loc[active]==-1).sum()),
           "mean_signed_return":float(v.mean()) if len(v) else None,
           "median_signed_return":float(v.median()) if len(v) else None,
@@ -145,7 +157,7 @@ def event_metrics(d: pd.DataFrame, sig: pd.Series, split: str, tf: str, family: 
 def run(source: Path,out: Path) -> dict:
     out.mkdir(parents=True,exist_ok=True)
     m1,source_audit=load_source(source)
-    all_rows=[]; coverage=[]
+    all_rows=[]; session_rows=[]; coverage=[]
     for tf,rule in TF_RULES.items():
         d=resample(m1,rule)
         for split,(start,end) in SPLITS.items():
@@ -154,8 +166,11 @@ def run(source: Path,out: Path) -> dict:
         for family,sig in build_signals(d).items():
             for split in SPLITS:
                 all_rows.extend(event_metrics(d,sig,split,tf,family))
+                for bucket in ("LONDON","NY_AM","OTHER"):
+                    session_rows.extend(event_metrics(d,sig,split,tf,family,bucket))
     result=pd.DataFrame(all_rows)
     result.to_csv(out/"independent_hypothesis_results.csv",index=False)
+    pd.DataFrame(session_rows).to_csv(out/"session_conditioned_results.csv",index=False)
     pd.DataFrame(coverage).to_csv(out/"timeframe_split_coverage.csv",index=False)
     # A hypothesis is merely retained for next-stage validation if it has enough events
     # and positive mean in both DEV and VAL for the same TF/horizon; no ranking/selection on VAL.
@@ -170,7 +185,7 @@ def run(source: Path,out: Path) -> dict:
     pd.DataFrame(candidates).to_csv(out/"screen_flags_not_strategy_approval.csv",index=False)
     audit={"status":"COMPLETED_PLAN_A_INDEPENDENT_EVENT_SCREEN","symbol":"LiteFinance XAUUSD_l","side":"BID",
       "source_audit":source_audit,"splits":SPLITS,"timeframes":list(TF_RULES),"families":list(build_signals(resample(m1,"15min"))),
-      "horizons_bars":[5,10,20],"entry":"next observed bar open after signal bar closes","exit":"close of the horizon-th observed bar after entry; exact horizon alignment",
+      "horizons_bars":[5,10,20],"session_buckets":{"LONDON":"02:00-05:00 America/New_York","NY_AM":"07:00-10:00 America/New_York","OTHER":"all remaining entry times"},"entry":"next observed bar open after signal bar closes","exit":"close of the horizon-th observed bar after entry; exact horizon alignment",
       "lockbox_2025_plus_used":False,"ask_available":False,"costs_modelled":False,"sl_tp_simulated":False,
       "multiple_testing_correction":False,"nested_walk_forward":False,
       "interpretation":"Independent hypothesis screening only. Candidate screen flags use DEV only; VAL is descriptive holdout and is never used for selection. Signals overlap; forward returns are not a portfolio backtest and cannot establish profitability.",
