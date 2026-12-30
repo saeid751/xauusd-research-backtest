@@ -19,4 +19,4 @@
 - Portfolio executions summed across target variants: 1,620 (DEV 1,266; VAL 354).
 - 1-2-3 breakout 3R: DEV n=378, mean +0.048R, PF 1.086; 2R: DEV n=378, +0.024R, PF 1.045. Both are below the pre-agreed expectancy >0.05R and PF>1.10 gates; neither is Holm significant.
 - Ross Hook: DEV n=40 per target and negative mean for all targets. VAL positives (n=16) are too small to validate.
-- No Joe Ross setup passes all criteria. Traders Trick Entry and Ledge remain untested and require separate frozen hypotheses.
+- No Joe Ross setup passes all criteria. Traders Trick Entry and Ledge were tested separately in EXP0002; see `PA-M14-EXP0002/RESULTS_REVIEW.md`. TTE was negative; Ledge showed small positive DEV means but only 75 DEV and 14 VAL trades per target, so neither is approved.
