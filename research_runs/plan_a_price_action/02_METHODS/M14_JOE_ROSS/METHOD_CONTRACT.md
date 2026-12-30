@@ -5,7 +5,7 @@ Scope: price-action method family, independent from Brooks and other PA schools.
 ## Registered hypotheses
 - 1-2-3 breakout: confirmed alternating swing pivots (low-high-higher-low or high-low-lower-high), then a close beyond point 2.
 - Ross Hook: after a breakout, first corrective failure to extend, then secondary break in the trend direction.
-- Traders Trick Entry and Ledge formations are documented as related Ross concepts but are not included in this first mechanical experiment; they require separate frozen contracts.
+- Traders Trick Entry and Ledge are included in EXP0002 as separate H1/M1 proxy families with a completed-H1-close causal validator.
 
 ## Operational proxy
 - H1 signal bars, M1 execution, LiteFinance XAUUSD_l BID OHLC.
