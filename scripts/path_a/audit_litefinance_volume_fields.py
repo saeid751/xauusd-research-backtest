@@ -20,7 +20,8 @@ def audit_csv(p):
   cand=[c for c in cols if any(h in norm(c) for h in HINTS)]
   st={c:{"nonempty":0,"numeric":0,"positive":0,"zero":0,"negative":0,"min":None,"max":None} for c in cand}
   sp={"nonempty":0,"numeric":0,"positive":0,"zero":0,"negative":0,"non_integer":0,"min":None,"max":None}
-  sp_freq=Counter()
+  sp_freq=Counter();sp_thresholds=Counter();sp_outliers=[]
+  price_precision={c:Counter() for c in ("open","high","low","close")}
   n=bad=nonmono=dups=0;first=last=prev=None
   for row in r:
    n+=1
@@ -31,6 +32,11 @@ def audit_csv(p):
      nonmono+=t<prev;dups+=t==prev
     prev=last=t
    except:bad+=1
+   for pc in price_precision:
+    rawp=(row.get(pc) or "").strip()
+    if rawp:
+     decimals=len(rawp.split(".",1)[1].rstrip("0")) if "." in rawp else 0
+     price_precision[pc][str(decimals)]+=1
    for c in cand:
     v=(row.get(c) or "").strip()
     if not v:continue
@@ -59,10 +65,18 @@ def audit_csv(p):
       sp["min"]=x if sp["min"] is None else min(sp["min"],x)
       sp["max"]=x if sp["max"] is None else max(sp["max"],x)
       sp_freq[spread_key(x)]+=1
+      for th in (100,200,500,1000,10000,100000):
+       if x>th:sp_thresholds[str(th)]+=1
+      if x>1000:
+       sp_outliers.append({"time":row.get("time",""),"open":row.get("open",""),"high":row.get("high",""),
+        "low":row.get("low",""),"close":row.get("close",""),"tick_volume":row.get("tick_volume",""),
+        "spread_points":x,"real_volume":row.get("real_volume","")})
     except:pass
  return {"file":p.name,"sha256":sha(p),"columns":cols,"rows":n,"first_epoch":first,"last_epoch":last,
          "bad_time_rows":bad,"nonmonotonic_rows":nonmono,"duplicate_adjacent_timestamps":dups,
-         "volume_candidates":st,"spread_stats":sp,"spread_frequency":dict(sp_freq)}
+         "volume_candidates":st,"spread_stats":sp,"spread_frequency":dict(sp_freq),
+         "spread_threshold_counts":dict(sp_thresholds),"spread_outliers":sp_outliers,
+         "price_precision":{k:dict(v) for k,v in price_precision.items()}}
 def quantile(freq,q,total):
  target=q*(total-1);cum=0
  for key,count in sorted(freq.items(),key=lambda kv:float(kv[0])):
@@ -105,14 +119,27 @@ def run(archive,out):
   "files_with_column":sum("spread" in r["columns"] for r in rows),
   "unique_values":len(spfreq),"p50":quantile(spfreq,.50,nsp),"p75":quantile(spfreq,.75,nsp),
   "p90":quantile(spfreq,.90,nsp),"p95":quantile(spfreq,.95,nsp),"p99":quantile(spfreq,.99,nsp),
+  "threshold_counts":{str(th):sum(r["spread_threshold_counts"].get(str(th),0) for r in rows) for th in (100,200,500,1000,10000,100000)},
   "top_values":[{"points":float(k),"rows":v} for k,v in spfreq.most_common(20)]})
+ price_precision={k:Counter() for k in ("open","high","low","close")}
+ outliers=[]
+ for r in rows:
+  for k,v in r["price_precision"].items():price_precision[k].update(v)
+  outliers.extend({"file":r["file"],**x} for x in r["spread_outliers"])
+ outliers.sort(key=lambda x:float(x["spread_points"]),reverse=True)
  report={"generated_utc":datetime.now(timezone.utc).isoformat(),"archive":{"name":archive.name,"bytes":archive.stat().st_size,"sha256":ah},
   "file_count":len(rows),"total_rows":sum(r["rows"] for r in rows),"column_frequency":dict(cf),
   "volume_candidates":agg,"spread_units":"MqlRates.spread is an integer count of points; price conversion requires the symbol's SYMBOL_POINT.",
   "spread_point_size":"NOT_VERIFIED_FROM_CSV; must be read from LiteFinance MT5 XAUUSD_l SYMBOL_POINT metadata.",
   "spread_aggregate":spread_agg,"spread_frequency":dict(spfreq),
+  "price_precision":{k:dict(v) for k,v in price_precision.items()},
+  "spread_outlier_rows_over_1000_points":len(outliers),
   "files_with_any_volume_candidate":sum(bool(r["volume_candidates"]) for r in rows),"files":rows}
  (out/"SOURCE_VOLUME_AUDIT.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+ with open(out/"SPREAD_OUTLIERS_OVER_1000_POINTS.csv","w",newline="",encoding="utf-8") as f:
+  w=csv.DictWriter(f,fieldnames=["file","time","open","high","low","close","tick_volume","spread_points","real_volume"])
+  w.writeheader();w.writerows(outliers)
+ (out/"PRICE_PRECISION.json").write_text(json.dumps(report["price_precision"],indent=2),encoding="utf-8")
  with open(out/"MONTH_MANIFEST.csv","w",newline="",encoding="utf-8") as f:
   w=csv.writer(f);w.writerow(["file","sha256","rows","first_epoch","last_epoch","bad_time_rows","nonmonotonic_rows","duplicate_adjacent_timestamps","spread_nonempty","spread_numeric","spread_zero","spread_positive","spread_non_integer","spread_min","spread_max","columns"])
   for r in rows:
@@ -124,7 +151,9 @@ def run(archive,out):
   "- XAUUSD_l SYMBOL_POINT: NOT VERIFIED from the CSV; do not convert points to price until MT5 symbol metadata is confirmed.",
   f"- Rows with numeric spread: {spread_agg['numeric']:,}",f"- Zero / positive / negative: {spread_agg['zero']:,} / {spread_agg['positive']:,} / {spread_agg['negative']:,}",
   f"- Min / p50 / p75 / p90 / p95 / p99 / max points: {spread_agg['min']} / {spread_agg['p50']} / {spread_agg['p75']} / {spread_agg['p90']} / {spread_agg['p95']} / {spread_agg['p99']} / {spread_agg['max']}",
-  f"- Unique spread values: {spread_agg['unique_values']}",f"- Most frequent values: {spread_agg['top_values']}","",
+  f"- Unique spread values: {spread_agg['unique_values']}",f"- Threshold counts (>100/>200/>500/>1000/>10000/>100000 points): {spread_agg['threshold_counts']}",
+  f"- Rows >1000 points exported for review: {len(outliers):,}",f"- Price decimal precision: {report['price_precision']}",
+  f"- Most frequent values: {spread_agg['top_values']}","",
   "## Volume field statistics",""]
  for c,v in agg.items():
   md += [f"### {c}",f"- Present in {v['files_with_column']}/188 files",
@@ -133,7 +162,8 @@ def run(archive,out):
  md += ["## Interpretation","The MQL5 MqlRates structure defines spread as an integer point count. The CSV alone does not identify the symbol's point size, so this audit reports points and does not convert to price.",
   "Tick volume is broker tick activity, not centralized exchange volume. real_volume semantics remain unverified. This audit measures stored historical spread points, not intrabar Ask paths or execution slippage."]
  (out/"SOURCE_VOLUME_AUDIT.md").write_text("\n".join(md)+"\n",encoding="utf-8")
- print(json.dumps({"file_count":len(rows),"total_rows":report["total_rows"],"spread_aggregate":spread_agg,"volume_candidates":agg},indent=2))
+ print(json.dumps({"file_count":len(rows),"total_rows":report["total_rows"],"spread_aggregate":spread_agg,
+  "spread_outlier_rows_over_1000_points":len(outliers),"price_precision":report["price_precision"],"volume_candidates":agg},indent=2))
 def selftest():
  import tempfile
  with tempfile.TemporaryDirectory() as td:
