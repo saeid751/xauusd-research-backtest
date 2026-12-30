@@ -1,1 +1,1 @@
-Run corrected 189-hypothesis global inference: 69 batch variants + 21 Brooks + 15 M10 + 12 M11 + 36 M14-M16 + 3 M15 Big Belt + 6 M14 TTE/Ledge + 18 M15 M5 + 9 M17-M18; minimum 300 DEV trades, 189 registered DSR trials.
+Run corrected 189-hypothesis global inference after M15 M5 namespacing: 69 batch + 21 Brooks + 15 M10 + 12 M11 + 36 M14-M16 + 3 M15 Big Belt + 6 M14 TTE/Ledge + 18 M15 M5 unique IDs + 9 M17-M18; require exact 189 unique family-target keys; min 300 DEV trades; 189 DSR trials.
