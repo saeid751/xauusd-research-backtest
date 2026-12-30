@@ -12,6 +12,12 @@ Updated: 2026-12-30
 - M10 EXP0001 full-data workflow [52835465342](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52835465342) succeeded; artifact 18275527595, SHA-256 9e3389ef6eaa54c9fc3ac0aedf7ad6110e38844f11322c1a590ccc7f347622fc.
 - 5 hypotheses, 15 family/target tests, 4,228 trades, zero execution QA violations; 3 simple DEV flags but 0/15 Holm-significant. Low-volume pullback 2R VAL mean +0.286R/PF 1.50 is only 49 holdout trades and is negative in DEV; descriptive only. No M10 setup approved.
 - Full per-method review: `03_METHOD_RESULTS/M10_VOLUME_PRICE_ACTION/PA-M10-EXP0001/RESULTS_REVIEW.md`.
+
+## M11 TPO Market Profile — completed provisionally
+- Full-data workflow [52836926114](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52836926114) succeeded; artifact 18276358862, SHA-256 93e3118253fe7930504d97118dba0c665cd9bb6e68a5ef5578115412468ff7df.
+- 2,344 TPO profiles, 105,661 complete 30-minute brackets, 4 independent families, 12 DEV family/target tests, 2,851 trades; zero execution QA violations.
+- No family/target passed the DEV n>=300 screen; 0/12 survived Holm. Value-area acceptance breakout 3R is only a descriptive candidate (DEV n=196, Holm p=0.335; VAL n=46); NOT_APPROVED.
+- This is a TPO OHLC-range approximation (0.10 USD rows, midnight-New-York session), not volume profile or native tick-path Market Profile. Full review: `03_METHOD_RESULTS/M11_AUCTION_MARKET_PROFILE/PA-M11-EXP0001/RESULTS_REVIEW.md`.
 - Tick volume is broker quote activity, not consolidated traded volume. 2025+ lockbox remains untouched.
 
 ## Branch integrity
@@ -61,7 +67,7 @@ Updated: 2026-12-30
 - Higher-timeframe aggregation now retains only complete M1 buckets; no synthetic or forward-filled candles.
 - Top descriptive VAL rows among DEV-flagged candidates included H1 CHoCH proxy (5-bar mean +0.000347), H1 displacement-FVG (5-bar +0.000216), H1 pin-bar (20-bar +0.000205), H1 engulfing (20-bar +0.000176), and H1 support/resistance retest (20-bar +0.000173). These are tiny overlapping event returns, not portfolio results or proof of an edge.
 - This event screen has no SL/TP path, execution costs, intrabar ordering, multiple-testing correction or nested walk-forward. VAL remains descriptive only; no candidate is approved.
-- Separate method contracts M02–M11 are stored under `research_runs/plan_a_price_action/02_METHODS/`. M10 VPA tick-activity proxy EXP0001 is completed provisionally with no Holm-significant result; M11 Market Profile/TPO remains to be tested separately. See `00_GOVERNANCE/METHOD_CATALOG.md`.
+- Separate method contracts M02–M11 are stored under `research_runs/plan_a_price_action/02_METHODS/`. M10 VPA tick-activity proxy EXP0001 is completed provisionally with no Holm-significant result; M11 TPO proxy EXP0001 is completed provisionally with no Holm-significant result. See `00_GOVERNANCE/METHOD_CATALOG.md`.
 
 ## Portfolio-level batch — completed provisionally
 - First full-data attempt: [52791716059](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791716059) failed after the 75.6 MiB archive SHA-256 and 188-file extraction passed. Cause: direct script execution could not import the repository's scripts namespace. No result artifact was produced.
@@ -80,7 +86,7 @@ Updated: 2026-12-30
 - Source review confirms Volman's book is built around 70-tick chart context and includes First Break, Second Break and Tipping Point setups; the current LiteFinance dataset is M1 OHLC, so exact tick-chart reproduction is not possible. References: https://raw.githubusercontent.com/criticalinsight/moecapital.com/master/fx/%5BBob_Volman%5D_Forex_Price_Action_Scalping%28rasabourse.com%29.pdf and https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf.
 - Added two explicitly labelled M1 proxies: First Break after impulse/pullback and Tipping Point compression. Contract: `02_METHODS/M09_BOB_VOLMAN/METHOD_CONTRACT.md`.
 - New experiment `PA-PA-BATCH-EXP0003` completed successfully: workflow [52795443770](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52795443770), artifact ID `18260171949`, SHA-256 `41737aa890a69321774105983405ae938fb0261e32ca9a2abc96b75640cf4adc`. It adds two Bob Volman M1 proxies; original 17-family artifacts remain immutable.
-- Full Volman native 70-tick method remains unreplicated; an external-feed 70-tick pilot is now running. M10 VPA is an adjacent broker tick-activity framework, not actual market-wide traded volume.
+- Full Volman native 70-tick method remains unreplicated; the one-day external-feed pilot passed and the one-month pipeline pilot is running. M10 VPA is an adjacent broker tick-activity framework, not actual market-wide traded volume.
 
 ## 19-family batch EXP0003 — completed provisionally
 - Source archive SHA-256 verified; 108 months, 3,211,071 unique M1 rows, 11 identical duplicates removed, zero conflicting duplicate groups; 640,570 complete M5 bars.
