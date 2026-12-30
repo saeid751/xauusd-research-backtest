@@ -1,6 +1,6 @@
 import unittest
 import numpy as np,pandas as pd
-from scripts.path_a.run_m17_m18_price_action import build_dibs_signals,build_turtle_signals,build_ny_daily,resample_exact,simulate_trigger_portfolio,FAMILIES
+from scripts.path_a.run_m17_m18_price_action import build_dibs_signals,build_turtle_signals,build_ny_daily,resample_exact,simulate_trigger_portfolio,validate_trades,FAMILIES
 
 class M17M18Tests(unittest.TestCase):
  def test_dibs_inside_bar_signal_uses_daily_open_filter(self):
@@ -31,6 +31,13 @@ class M17M18Tests(unittest.TestCase):
   s=[{"family":FAMILIES[0],"direction":1,"signal_time":idx[0]-pd.Timedelta(hours=1),"signal_close_time":idx[0],"entry_trigger":100.5,"structural_stop":99.5,"atr_signal":1.0,"expiry_time":idx[-1]+pd.Timedelta(minutes=1)}]
   t=simulate_trigger_portfolio(m1,s,FAMILIES[0],1.0,"DEV")
   self.assertEqual(len(t),1);self.assertEqual(t[0]["entry_time_utc"],idx[0].isoformat());self.assertEqual(t[0]["pnl_r"],1.0)
+
+ def test_exact_m1_close_open_boundary_is_not_overlap(self):
+  d=pd.DataFrame([
+   {"split":"DEV","family":"x","target_r":1.0,"direction":1,"signal_close_time_utc":"2016-01-04T11:00:00+00:00","entry_time_utc":"2016-01-04T12:00:00+00:00","exit_time_utc":"2016-01-04T12:02:00+00:00","risk_price":1.0,"atr_signal":1.0,"pnl_r":1.0},
+   {"split":"DEV","family":"x","target_r":1.0,"direction":1,"signal_close_time_utc":"2016-01-04T12:01:00+00:00","entry_time_utc":"2016-01-04T12:02:00+00:00","exit_time_utc":"2016-01-04T12:04:00+00:00","risk_price":1.0,"atr_signal":1.0,"pnl_r":1.0},
+  ])
+  q=validate_trades(d);self.assertNotIn("OVERLAPPING_POSITIONS",q["violations"])
  def test_ny_daily_bars_use_real_h1_bars_only(self):
   idx=pd.date_range("2024-01-01",periods=5*24*60,freq="min",tz="UTC")
   base=2000+np.sin(np.arange(len(idx))/20)
