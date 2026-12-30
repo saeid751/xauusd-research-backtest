@@ -62,6 +62,18 @@ class PlanATests(unittest.TestCase):
         self.assertEqual(session_bucket_mask(times,"NY_AM").tolist(),[False,True,True,False,False])
         self.assertEqual(session_bucket_mask(times,"OTHER").tolist(),[False,False,False,True,True])
 
+
+    def test_event_metrics_assigns_session_from_entry_timestamp(self):
+        london_idx=pd.date_range("2024-01-15T06:55:00Z",periods=30,freq="min")
+        d=pd.DataFrame({"open":[100.]*30,"high":[101.]*30,"low":[99.]*30,"close":[100.]*30},index=london_idx)
+        sig=pd.Series(0,index=london_idx); sig.iloc[4]=1  # Entry at 07:00 UTC = 02:00 EST.
+        self.assertEqual(event_metrics(d,sig,"VAL","M1","test","LONDON")[0]["events"],1)
+        self.assertEqual(event_metrics(d,sig,"VAL","M1","test","OTHER")[0]["events"],0)
+        ny_idx=pd.date_range("2024-01-15T11:55:00Z",periods=30,freq="min")
+        nd=pd.DataFrame({"open":[100.]*30,"high":[101.]*30,"low":[99.]*30,"close":[100.]*30},index=ny_idx)
+        ns=pd.Series(0,index=ny_idx); ns.iloc[4]=1  # Entry at 12:00 UTC = 07:00 EST.
+        self.assertEqual(event_metrics(nd,ns,"VAL","M1","test","NY_AM")[0]["events"],1)
+
     def test_event_entry_is_next_bar_open_and_split_bounded(self):
         idx=pd.date_range("2023-01-01",periods=40,freq="min",tz="UTC")
         d=pd.DataFrame({"open":[100.]*40,"high":[101.]*40,"low":[99.]*40,"close":[100.]*40},index=idx)
