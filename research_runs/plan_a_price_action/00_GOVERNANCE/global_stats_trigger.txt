@@ -1,1 +1,1 @@
-Run corrected 195-hypothesis global inference: prior 189 unique keys plus 6 M19 supply-demand demand/supply first-retest hypotheses. Require exactly 195 unique family-target keys and 195 DSR trials.
+Run final M01-M21 global multiple-testing review: 231 unique family-target hypotheses, include M20 and M21 artifacts and current M15 Belt rerun.
