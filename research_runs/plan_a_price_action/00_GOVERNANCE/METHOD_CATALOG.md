@@ -29,7 +29,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Four bar-sequence proxies are being tested in PA-PA-BATCH-EXP0004; full timeframe continuity not reproduced |
 | Naked/classical PA | M13 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
 | Joe Ross / Law of Charts | M14 | 1-2-3 breakout, Ross Hook | EXP0001 completed provisionally; no accepted setup. Traders Trick Entry and Ledge remain untested |
-| Naked Forex (Nekritin/Peters) | M15 | Wammies/Moolahs, Kangaroo Tail, Big Shadow, Last Kiss, Trendy Kangaroo, Bend Trade | EXP0001 completed provisionally; no accepted setup; Wammies/Moolahs and Bend Trade produced zero trades in the proxy |
+| Naked Forex (Nekritin/Peters) | M15 | Seven setups: Wammies/Moolahs, Kangaroo Tail, Big Shadow, Last Kiss, Trendy Kangaroo, Bend Trade, Belt | EXP0001 tested six setups with no accepted result; Belt is separately preregistered in EXP0002 and running |
 | James16 community PA | M16 | Pinbar with location/round-number confluence, outside bar, inside-bar breakout, DBHLC/DBLHC | EXP0001 completed provisionally; no accepted setup; community method is discretionary, proxy only |
 
 ## Expanded 23-family event screen
