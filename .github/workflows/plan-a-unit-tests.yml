@@ -10,6 +10,8 @@ on:
       - tests/test_litefinance_volume_audit.py
       - tests/test_volman_70tick_bars.py
       - tests/test_m09_volman_70tick.py
+      - tests/test_volman_70tick_stream.py
+      - tests/test_m14_m16_price_action.py
       - research_runs/plan_a_price_action/02_METHODS/M10_VOLUME_PRICE_ACTION/experiments/PA-M10-EXP0001/TRIGGER.txt
 permissions:
   contents: read
