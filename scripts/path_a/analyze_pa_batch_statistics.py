@@ -132,11 +132,25 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
         row["dev_holm_significant"] = bool(row.get("dev_inference_eligible", False) and p_adj < 0.05 and row.get("dev_mean_r") is not None and row["dev_mean_r"] > 0)
     return pd.DataFrame(rows)
 
+def read_trade_csv(path: Path) -> pd.DataFrame:
+    """Read a trade export, treating a zero-byte file as a valid zero-trade result."""
+    required = ["family", "target_r", "split", "new_york_day", "pnl_r", "risk_price"]
+    if path.stat().st_size == 0:
+        return pd.DataFrame(columns=required)
+    try:
+        frame = pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame(columns=required)
+    if frame.empty and not len(frame.columns):
+        return pd.DataFrame(columns=required)
+    return frame
+
+
 def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, block: int = 5,
         extra_trades: list[Path] | None = None, extra_metrics: list[Path] | None = None,
         spread_points: float | None = None, point_value_usd_per_lot: float = 1.0,
         contract_size_oz: float = 100.0) -> dict:
-    trade_frames = [pd.read_csv(trades_path)] + [pd.read_csv(p) for p in (extra_trades or [])]
+    trade_frames = [read_trade_csv(trades_path)] + [read_trade_csv(p) for p in (extra_trades or [])]
     metric_frames = [pd.read_csv(metrics_path)] + [pd.read_csv(p) for p in (extra_metrics or [])]
     trades = pd.concat(trade_frames, ignore_index=True)
     metrics = pd.concat(metric_frames, ignore_index=True)
