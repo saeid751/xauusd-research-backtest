@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from scripts.path_a.run_independent_hypothesis_screen import build_signals, resample, event_metrics, session_bucket_mask
 from scripts.path_a.run_price_action_portfolio_screen import validate_trades
-from scripts.path_a.analyze_pa_batch_statistics import holm_adjust, block_bootstrap_mean
+from scripts.path_a.analyze_pa_batch_statistics import holm_adjust, block_bootstrap_mean, spread_cost_r_per_trade
 from scripts.path_a.run_nested_pa_walkforward import summarize as summarize_nested
 
 class PlanATests(unittest.TestCase):
@@ -57,6 +57,11 @@ class PlanATests(unittest.TestCase):
         self.assertAlmostEqual(s["mean_r"],2/3)
         self.assertAlmostEqual(s["profit_factor"],3.0)
         self.assertAlmostEqual(s["max_drawdown_r"],-1.0)
+
+    def test_spread_snapshot_cost_converts_to_R_per_trade(self):
+        d=pd.DataFrame({"risk_price":[2.0,1.0]})
+        costs=spread_cost_r_per_trade(d,26.0,1.0,100.0)
+        np.testing.assert_allclose(costs,np.array([0.13,0.26]))
 
     def test_holm_adjustment_is_monotone_and_bounded(self):
         import numpy as np
