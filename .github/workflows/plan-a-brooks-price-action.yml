@@ -1,6 +1,13 @@
 name: Plan A M01 Brooks-style price-action study
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - scripts/path_a/run_brooks_price_action_study.py
+      - tests/test_brooks_price_action.py
+      - .github/workflows/plan-a-brooks-price-action.yml
 permissions:
   contents: read
   actions: read
