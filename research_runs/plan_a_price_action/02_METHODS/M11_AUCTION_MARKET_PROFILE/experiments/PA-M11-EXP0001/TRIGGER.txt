@@ -1,1 +1,1 @@
-Run frozen M11 TPO Market Profile OHLC-range experiment on pinned LiteFinance source.
+Run corrected M11 TPO experiment; signal timestamp aligned to completed M5 close.
