@@ -40,7 +40,8 @@ def build_signals(d):
     bullish_harami=support&(c.shift(1)<o.shift(1))&(body.shift(1)>=0.6*atr.shift(1))&contained&(c>o)&(body<=0.5*body.shift(1))
     bearish_harami=resistance&(c.shift(1)>o.shift(1))&(body.shift(1)>=0.6*atr.shift(1))&contained&(c<o)&(body<=0.5*body.shift(1))
     # Piercing / dark-cloud: second body retraces beyond midpoint but not full prior body.
-    piercing=support&(c.shift(1)<o.shift(1))&(body.shift(1)>=0.6*atr.shift(1))&(o<c.shift(1))&(c>midpoint:=((o.shift(1)+c.shift(1))/2))&(c<o.shift(1))&(c>o)
+    midpoint=(o.shift(1)+c.shift(1))/2
+    piercing=support&(c.shift(1)<o.shift(1))&(body.shift(1)>=0.6*atr.shift(1))&(o<c.shift(1))&(c>midpoint)&(c<o.shift(1))&(c>o)
     dark_cloud=resistance&(c.shift(1)>o.shift(1))&(body.shift(1)>=0.6*atr.shift(1))&(o>c.shift(1))&(c<midpoint)&(c>o.shift(1))&(c<o)
     raw={
       FAMILIES[0]:hammer,FAMILIES[1]:shooting,FAMILIES[2]:morning,FAMILIES[3]:evening,
