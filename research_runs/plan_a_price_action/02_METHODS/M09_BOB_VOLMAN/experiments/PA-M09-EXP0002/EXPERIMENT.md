@@ -1,6 +1,6 @@
 # PA-M09-EXP0002 — External-feed 70-tick bar acquisition pilot
 
-Status: preregistered; acquisition pending.
+Status: PILOT_PASS — DATA ACQUISITION ONLY. Results review: ../../../03_METHOD_RESULTS/M09_BOB_VOLMAN/PA-M09-EXP0002/RESULTS_REVIEW.md. Workflow 52836367658; artifact 18276725646.
 
 ## Objective
 Verify the acquisition and deterministic aggregation of XAUUSD quote ticks into complete 70-tick bars, as required to progress beyond the existing M1 OHLC proxies for Bob Volman.
