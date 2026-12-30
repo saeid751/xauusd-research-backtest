@@ -46,9 +46,10 @@ Updated: 2026-12-30
 - This event screen has no SL/TP path, execution costs, intrabar ordering, multiple-testing correction or nested walk-forward. VAL remains descriptive only; no candidate is approved.
 
 ## Portfolio-level batch — running
-- Workflow [52791716059](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791716059) is running the 17-family M5-signal/M1-execution portfolio screen using the shared Plan A risk contract.
+- First full-data attempt: [52791716059](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791716059) failed after the 75.6 MiB archive SHA-256 and 188-file extraction passed. Cause: direct script execution could not import the repository's `scripts` namespace. No result artifact was produced.
+- Fixed the repository-root import path in `scripts/path_a/run_price_action_portfolio_screen.py`; added a direct CLI smoke test. Unit workflow [52791995126](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791995126) is validating the fix.
 - The portfolio runner uses last confirmed M5 swing stops, rejects stop distances outside 0.5–2.0 ATR, tests 1R/2R/3R separately, and applies one-position, two-trades/day, -2R daily stop, London/NY AM sessions, 16:00 ET close and stop-first rules.
-- Its full-data result is pending; no performance result is claimed until artifact QA completes.
+- Full-data retry has not started yet; it will use the same pinned archive and same approved research scope. No performance result is claimed until artifact QA completes.
 
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
