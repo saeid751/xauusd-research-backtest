@@ -56,4 +56,4 @@ These families overlap and are correlated. Mean-reversion z-score and volatility
 
 | Trendline trading | M24 | Three-confirmed-pivot trendline bounce and break/retest | EXP0001 completed: 15,158 trades; 4/6 descriptive DEV flags; 0/6 Holm/RW; DSR max 0.6059; PBO 0.4087; break/retest 2R exploratory only; NOT_APPROVED |
 
-| Volume Spread Analysis (Tom Williams-style; adjacent) | M25 | No Demand, No Supply, Stopping Volume, Buying Climax, Upthrust, Spring | EXP0001 running; six tick-volume/price-response families; broker tick activity only, not centralized traded volume |
+| Volume Spread Analysis (Tom Williams-style; adjacent) | M25 | No Demand, No Supply, Stopping Volume, Buying Climax, Upthrust, Spring | EXP0001 completed: 3,744 trades; 1/18 descriptive DEV flag; 0/18 Holm/RW; DSR max 0.0384; no rolling-origin candidate; NOT_APPROVED; broker tick activity only |
