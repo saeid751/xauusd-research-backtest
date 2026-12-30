@@ -43,7 +43,7 @@ Latest verified global statistics workflow: [52800152684](https://github.com/sae
 ## Not yet complete — genuine data or fidelity blockers
 
 1. **Bob Volman native method:** the documented method is based on 70-tick chart context and includes multiple distinct setups (including First Break, Second Break and Tipping Point). M1 OHLC proxies are not equivalent. Exact reproduction requires a suitable tick feed and a new experiment.
-2. **M10 VPA:** blocked until the source archive's volume field is inspected and its meaning established (broker tick volume versus exchange volume). The current OHLC pipeline discards extra columns; absence of a volume field has not been established.
+2. **M10 VPA:** EXP0001 is now completed using the verified tick_volume field as broker-feed quote activity only. No hypothesis survived Holm correction; real_volume remains excluded due extreme anomalies and unverified semantics. See the M10 result review.
 3. **M11 Market Profile / Auction Market Theory:** requires validated volume-at-price or tick observations. M1 OHLC cannot reconstruct POC/value-area distributions.
 4. **Wyckoff volume confirmation:** the current spring/upthrust proxy does not implement volume/effort-result confirmation; it must remain labelled a price-only proxy.
 5. **Execution realism and final validation:** independent ASK-side verification, calibrated historical spread/commission/slippage/swap/latency, sourced NFP/CPI/FOMC exclusions, full parameter-level nested walk-forward and a later lockbox evaluation remain outstanding.
@@ -62,6 +62,6 @@ Latest verified global statistics workflow: [52800152684](https://github.com/sae
 - Bob Volman's source text identifies the 70-tick chart context and its dedicated setups: https://raw.githubusercontent.com/criticalinsight/moecapital.com/master/fx/%5BBob_Volman%5D_Forex_Price_Action_Scalping%28rasabourse.com%29.pdf
 - Wyckoff Institute describes trend and price/volume analysis as core parts of the method: https://wyckoffstockmarketinstitute.com/Archives/Wyckoff-Method-Step1.pdf
 
-## Audit verdict
+## M10 VPA result update (2026-12-31)\n\n- Source audit: 188/188 monthly files contain numeric tick_volume (5,517,635 rows; 5,517,606 positive; 29 zero).\n- real_volume: 2,040,164 positive values; max 14,599,999,999,854. This field is excluded until source/unit semantics are independently verified.\n- M10 EXP0001: 5 hypotheses, 15 family/target tests, 4,228 trades, zero execution-QA violations, 0/15 Holm-significant. Low-volume pullback VAL results are descriptive and contradict negative DEV results; no setup approved.\n- Run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52835465342; artifact 18275527595; SHA-256 9e3389ef6eaa54c9fc3ac0aedf7ad6110e38844f11322c1a590ccc7f347622fc.\n- Detailed review: `research_runs/plan_a_price_action/03_METHOD_RESULTS/M10_VOLUME_PRICE_ACTION/PA-M10-EXP0001/RESULTS_REVIEW.md`.\n\n## Audit verdict
 
 **Core OHLC-based PA coverage: completed provisionally for the registered 23-family universe. Overall PA research: not complete.** The outstanding methods and validations above are explicitly blocked by data fidelity or source-field verification, not silently treated as completed. No profitable setup has been established.
