@@ -117,9 +117,18 @@ def main():
         ar=anchors.iloc[i]
         trigger=pd.Timestamp(c.m1_breakout_time)
         entry_time=pd.Timestamp(c.entry_time)
-        entry_i=m1_index.get_indexer([entry_time])[0]
-        if entry_i<0: raise RuntimeError(f"Missing next-M1 entry bar: {entry_time}")
-        entry=float(m1_open[entry_i]); side=1 if c.direction=="LONG" else -1
+        entry_i=int(m1_index.searchsorted(entry_time,side="left"))
+        if entry_i<len(m1):
+            actual_entry_time=m1.timestamp.iloc[entry_i]
+            entry_delay=(actual_entry_time-entry_time).total_seconds()
+        else:
+            actual_entry_time=None; entry_delay=float("inf")
+        entry_available=entry_i<len(m1) and 0<=entry_delay<=180
+        entry=float(m1_open[entry_i]) if entry_available else np.nan
+        side=1 if c.direction=="LONG" else -1
+        m1_trigger_i=m1_index.get_indexer([trigger])[0]
+        if m1_trigger_i<0: raise RuntimeError(f"M1 trigger bar missing for frozen chain row {i}: {trigger}")
+        atr_m1_at_trigger=float(atrs["M1"][m1_trigger_i])
         for tf in ("M1","M5","M30"):
             breakout=pd.to_datetime(ar[f"{tf}_breakout"],utc=True,errors="coerce")
             anchor=float(ar[f"{tf}_anchor"])
@@ -129,15 +138,18 @@ def main():
             av=float(atrs[tf][ix])
             if not np.isfinite(av) or av<=0: raise RuntimeError(f"Invalid {tf} event-time ATR at {breakout}")
             stop=stop_from_anchor(anchor,side,av,0.25)
-            risk=side*(entry-stop)
-            if not np.isfinite(risk) or risk<=0: status="WRONG_SIDE"
+            risk=side*(entry-stop) if entry_available else np.nan
+            if not entry_available: status="NO_ENTRY_WITHIN_180S"
+            elif not np.isfinite(risk) or risk<=0: status="WRONG_SIDE"
             elif risk/av<0.5: status="BELOW_MIN_OWN_TF_ATR"
             elif risk/av>2.0: status="ABOVE_MAX_OWN_TF_ATR"
             else: status="ELIGIBLE"
             eligibility.append({"row_id":i,"candidate_id":c.candidate_id,"split":c.split,"direction":c.direction,
                 "stop_tf":tf,"anchor_price":anchor,"anchor_breakout_time":str(breakout),"atr_tf_event":av,
-                "entry_time":str(entry_time),"entry_price":entry,"stop_price":stop,"risk_price":risk,
-                "risk_atr_own_tf":risk/av,"risk_atr_m1":risk/float(atrs["M1"][m1_index.get_indexer([trigger])[0]]) if m1_index.get_indexer([trigger])[0]>=0 else np.nan,
+                "expected_entry_time":str(entry_time),"actual_entry_time":str(actual_entry_time) if actual_entry_time is not None else None,
+                "entry_delay_seconds":entry_delay,"entry_price":entry,"stop_price":stop,"risk_price":risk,
+                "risk_atr_own_tf":risk/av if entry_available else np.nan,
+                "risk_atr_m1":risk/atr_m1_at_trigger if entry_available and np.isfinite(atr_m1_at_trigger) and atr_m1_at_trigger>0 else np.nan,
                 "eligibility":status})
             signal_rows.append({"candidate_id":c.candidate_id,"split":c.split,"direction":c.direction,
                 "breakout_time":trigger,"timeframe":"M1","pivot_prices":str(anchor),"atr":av,
