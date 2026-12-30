@@ -1,1 +1,1 @@
-Run the preregistered 108-month external Dukascopy XAUUSD 70-tick Volman study; stream each month, reset carry at >15m gaps, verify every monthly hash and preserve all results.
+Run corrected full 108-month Volman 70-tick external-feed study with PYTHONPATH fixed.
