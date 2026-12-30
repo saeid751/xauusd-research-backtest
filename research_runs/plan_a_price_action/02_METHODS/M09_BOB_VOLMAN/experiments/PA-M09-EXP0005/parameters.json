@@ -1,0 +1,63 @@
+{
+  "experiment_id": "PA-M09-EXP0005",
+  "provider": "Dukascopy",
+  "package": "dukascopy-node@1.52.0",
+  "instrument": "XAUUSD",
+  "broker_native": false,
+  "start_utc": "2016-01-01",
+  "end_utc_exclusive": "2025-01-01",
+  "months": 108,
+  "bar_size_ticks": 70,
+  "carry_across_chunks": true,
+  "carry_across_months": true,
+  "reset_after_gap_ms": 900000,
+  "record_all_gap_intervals": true,
+  "dev": [
+    "2016-01-01",
+    "2023-01-01"
+  ],
+  "val": [
+    "2023-01-01",
+    "2025-01-01"
+  ],
+  "lockbox_used": false,
+  "signal_price": "mid OHLC",
+  "execution_price": "Bid/Ask side-aware",
+  "families": [
+    "DD",
+    "FB",
+    "SB",
+    "BB",
+    "RB",
+    "IRB",
+    "ARB"
+  ],
+  "targets_R": [
+    1,
+    2,
+    3
+  ],
+  "risk_per_trade": 0.005,
+  "max_open_positions_per_portfolio": 1,
+  "max_trades_per_new_york_day": 2,
+  "daily_stop_R": -2,
+  "stop_atr_min": 0.5,
+  "stop_atr_max": 2,
+  "atr_period_70tick_bars": 14,
+  "sessions": {
+    "timezone": "America/New_York",
+    "london": [
+      "02:00",
+      "05:00"
+    ],
+    "ny_am": [
+      "07:00",
+      "10:00"
+    ],
+    "exit": "16:00"
+  },
+  "same_bar_collision": "STOP_FIRST",
+  "commission_slippage_latency": "not included",
+  "scheduled_news_blackout": "not applied",
+  "status": "RUNNING_FULL_HISTORY"
+}
