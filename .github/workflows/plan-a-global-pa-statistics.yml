@@ -1,4 +1,4 @@
-name: Plan A global price-action multiple-testing review — 195 hypotheses M01-M19
+name: Plan A global price-action multiple-testing review — 231 hypotheses M01-M21
 on:
   workflow_dispatch:
   push:
@@ -62,7 +62,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: plan-a-m15-naked-forex-belt-exp0002-20261231
-          run-id: 52841994390
+          run-id: 52847129043
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m15-belt
       - name: Download Joe Ross TTE and Ledge artifact
@@ -93,6 +93,20 @@ jobs:
           run-id: 52846461030
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m19
+      - name: Download M20 classical chart-pattern artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m20-classical-chart-patterns-exp0001-20261231
+          run-id: 52847616817
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m20
+      - name: Download M21 Japanese candlestick artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m21-japanese-candlesticks-exp0001-20261231
+          run-id: 52847949020
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m21
       - name: Run combined DEV-only statistical review
         run: |
           python scripts/path_a/analyze_pa_batch_statistics.py \
@@ -116,8 +130,12 @@ jobs:
             --extra-metrics "$RUNNER_TEMP/m17-m18/metrics.csv" \
             --extra-trades "$RUNNER_TEMP/m19/trades.csv" \
             --extra-metrics "$RUNNER_TEMP/m19/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m20/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m20/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m21/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m21/metrics.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics"
-      - name: Assert exactly 195 unique family-target hypotheses
+      - name: Assert exactly 231 unique family-target hypotheses
         run: |
           python - <<'PY'
           import pandas as pd, pathlib, os
@@ -125,7 +143,7 @@ jobs:
           d=pd.read_csv(p)
           keys=d[["family","target_r"]].drop_duplicates()
           print({"rows":len(d),"unique_family_target_keys":len(keys)})
-          assert len(d)==195 and len(keys)==195, "GLOBAL_HYPOTHESIS_COUNT_MISMATCH"
+          assert len(d)==231 and len(keys)==231, "GLOBAL_HYPOTHESIS_COUNT_MISMATCH_231"
           PY
       - name: Run DEV-only rolling-origin method-selection walk-forward
         run: |
@@ -140,6 +158,8 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m19/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m20/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m21/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/nested_walkforward"
       - name: Run DEV-only Romano-Wolf, DSR and CSCV PBO diagnostics
         run: |
@@ -154,12 +174,14 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m19/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m20/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m21/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/robustness" \
-            --n-trials 195
+            --n-trials 231
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
-          name: plan-a-global-pa-statistics-20261231-exp0006-195
+          name: plan-a-global-pa-statistics-20261231-exp0007-231
           path: ${{ runner.temp }}/global-pa-statistics/
           if-no-files-found: error
           retention-days: 90
