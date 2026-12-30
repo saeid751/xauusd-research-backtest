@@ -1,0 +1,1 @@
+After full 108-month artifact exists, recompute method-level inference with 300-trade eligibility and 21 registered trials; do not download raw ticks again.
