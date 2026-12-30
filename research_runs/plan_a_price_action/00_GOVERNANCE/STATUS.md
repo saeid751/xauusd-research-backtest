@@ -2,6 +2,17 @@
 
 Updated: 2026-12-30
 
+## Latest consolidated status — 2026-12-31
+
+- Global Plan A review now covers 117 registered family/target hypotheses (original 90 + M10 15 + M11 12): **0/117 Holm-significant**. Two YTC candidates survive Romano–Wolf but both fail VAL cost stress; no strategy approved. DSR uses all 117 trials; CSCV PBO 0.3294. Full report: `GLOBAL_STATISTICAL_REVIEW_20261231.md`.
+- M10 VPA EXP0001 completed: 4,228 trades, 0/15 Holm-significant; broker tick-volume proxy only.
+- M11 TPO EXP0001 completed: 2,851 trades, 0/12 Holm-significant; M1 OHLC-range TPO approximation, not volume profile.
+- Bob Volman taxonomy corrected: seven entry setups DD/FB/SB/BB/RB/IRB/ARB; Tipping Point is trade management, not an entry setup.
+- Dukascopy one-day 70-tick acquisition pilot passed. January 2024 monthly feed audit: 3,059,497 ticks, 43,707 bars, 22 gaps >15m; observed gaps correspond to daily 1h breaks, weekends and Jan 15 holiday closure. The initial monthly bars crossed inactivity gaps and are superseded for final research.
+- January 2024 seven-setup pilot: 636 trades, zero execution QA violations, all 21 VAL family/target rows negative; one-month smoke test only, no DEV sample and not a profitability conclusion.
+- Full external-feed 70-tick archive and seven-setup study is running: [GitHub Actions 52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). It covers 2016–2024 only, resets bar construction after >15-minute inactivity gaps and keeps Dukascopy separate from LiteFinance XAUUSD_l.
+- 2025+ lockbox remains untouched. Main branch remains unchanged; research stays on the dedicated Plan A branch.
+
 ## Latest coverage audit
 - Full method-by-method coverage and outstanding blockers: `PRICE_ACTION_COVERAGE_AUDIT_20261231.md` (commit `c429e822cff23739d15488b2adaa1ebeb345f6b5`).
 - Core OHLC-based PA coverage is complete provisionally across the registered 23-family universe; overall PA research is not complete because native Volman tick fidelity, volume-dependent methods and execution/lockbox validation remain outstanding.
@@ -83,10 +94,10 @@ Updated: 2026-12-30
 - Verdict: NOT_APPROVED. Gross results are not a profitability claim; no calibrated costs, news exclusion, Ask verification, Romano–Wolf stepdown, nested walk-forward, DSR/PBO/WFE or lockbox validation.
 
 ## Bob Volman M1 proxy extension — next batch
-- Source review confirms Volman's book is built around 70-tick chart context and includes First Break, Second Break and Tipping Point setups; the current LiteFinance dataset is M1 OHLC, so exact tick-chart reproduction is not possible. References: https://raw.githubusercontent.com/criticalinsight/moecapital.com/master/fx/%5BBob_Volman%5D_Forex_Price_Action_Scalping%28rasabourse.com%29.pdf and https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf.
-- Added two explicitly labelled M1 proxies: First Break after impulse/pullback and Tipping Point compression. Contract: `02_METHODS/M09_BOB_VOLMAN/METHOD_CONTRACT.md`.
+- Source review confirms Volman's book uses 70-tick chart context and seven entry setups: DD, FB, SB, BB, RB, IRB and ARB. Tipping Point is a trade-management technique, not an entry setup. The LiteFinance source is M1 OHLC, so exact broker-native 70-tick reconstruction is not possible. References: https://raw.githubusercontent.com/criticalinsight/moecapital.com/master/fx/%5BBob_Volman%5D_Forex_Price_Action_Scalping%28rasabourse.com%29.pdf and https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf.
+- Added two explicitly labelled M1 proxies: First Break after impulse/pullback and a generic compression-break hypothesis historically labelled Tipping Point compression (not the book's Tipping Point exit technique). Contract: `02_METHODS/M09_BOB_VOLMAN/METHOD_CONTRACT.md`.
 - New experiment `PA-PA-BATCH-EXP0003` completed successfully: workflow [52795443770](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52795443770), artifact ID `18260171949`, SHA-256 `41737aa890a69321774105983405ae938fb0261e32ca9a2abc96b75640cf4adc`. It adds two Bob Volman M1 proxies; original 17-family artifacts remain immutable.
-- Full Volman native 70-tick method remains unreplicated; the one-day external-feed pilot passed and the one-month pipeline pilot is running. M10 VPA is an adjacent broker tick-activity framework, not actual market-wide traded volume.
+- Full Volman 70-tick method remains under external-feed research; the one-day pilot passed, January monthly gap audit passed, and the 2016–2024 full archive is running in EXP0005. M10 VPA is an adjacent broker tick-activity framework, not actual market-wide traded volume.
 
 ## 19-family batch EXP0003 — completed provisionally
 - Source archive SHA-256 verified; 108 months, 3,211,071 unique M1 rows, 11 identical duplicates removed, zero conflicting duplicate groups; 640,570 complete M5 bars.
