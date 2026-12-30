@@ -9,7 +9,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 - DEV 2016–2022 is discovery; VAL 2023–2024 is a frozen descriptive holdout; 2025+ is untouched lockbox.
 - Every method has separate method ID, rules, code, tests, results and verdict. Combinations get new IDs and preserve parent references.
 - Event screens are triage only. Portfolio execution tests use confirmed structural stops, next-observed M1 entries and shared risk controls.
-- Positive averages do not establish profitability. Multiple-testing correction, nested walk-forward and cost/news robustness remain required.
+- Positive averages do not establish profitability. First-pass DEV moving-block bootstrap/Holm and five annual family/target rolling-origin folds have been completed; Romano–Wolf, full nested parameter-level walk-forward and calibrated cost/news robustness remain required.
 
 ## Coverage matrix
 
@@ -26,7 +26,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Bob Volman | M09 | First Break after impulse/pullback; Tipping Point compression | Two explicitly labelled M1 OHLC proxies are included in PA-PA-BATCH-EXP0003; full 70-tick method remains unreplicated |
 | Volume Price Analysis (adjacent, not pure PA) | M10 | Volume-confirmed effort/result, absorption | Not part of core PA count; blocked until source volume fields and semantics are verified |
 | Auction / Market Profile (adjacent, not pure PA) | M11 | Value area, POC, volume-at-price response | Excluded from core PA count; requires volume-at-price/tick data |
-| The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Bar-sequence proxies included in next batch; full timeframe continuity not reproduced |
+| The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Four bar-sequence proxies are being tested in PA-PA-BATCH-EXP0004; full timeframe continuity not reproduced |
 | Naked/classical PA | M13 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
 
 ## Expanded 23-family event screen
