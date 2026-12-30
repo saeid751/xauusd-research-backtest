@@ -49,10 +49,10 @@ jobs:
               for m in tf.getmembers():
                   p=(root/m.name).resolve()
                   if root not in p.parents and p!=root: raise SystemExit("UNSAFE_ARCHIVE_PATH")
-                  if m.name.startswith("raw/M1/") and m.name.endswith(".csv"): members.append(m)
+                  if m.isfile() and m.name.startswith("raw/M1/") and m.name.endswith(".csv"): members.append(m)
               if len(members)!=188: raise SystemExit(f"EXPECTED_188_M1_FILES_GOT_{len(members)}")
               tf.extractall(root,members=members)
-          print("EXTRACTED_M1_FILES",len(members))
+          print("EXTRACTED_REGULAR_M1_FILES",len(members))
           PY
           sample="$(find "$RUNNER_TEMP/litefinance-raw" -type f -name 'M1_2016_01.csv' -print -quit)"
           test -n "$sample"
@@ -64,6 +64,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: plan-a-m01-brooks-price-action-20261230
-          path: ${{ runner.temp }}/plan-a-m01-brooks/
+          path: \${{ runner.temp }}/plan-a-m01-brooks/
           if-no-files-found: error
           retention-days: 90
