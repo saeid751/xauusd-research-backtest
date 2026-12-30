@@ -2,6 +2,7 @@ import unittest
 import numpy as np,pandas as pd
 from scripts.path_a.run_m09_volman_70tick import build_signals,FAMILIES
 class Volman70TickTests(unittest.TestCase):
+    # Regression: every generated signal is available only after its own 70-tick bar closes.
  def test_seven_families_and_causal_signal_indices(self):
   n=600;idx=pd.date_range("2024-01-01",periods=n,freq="min",tz="UTC")
   base=2000+0.01*np.arange(n)+2*np.sin(np.arange(n)/8)
