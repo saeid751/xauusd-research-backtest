@@ -172,9 +172,13 @@ def main():
        "Single BID OHLC; no ASK, spread, slippage, commissions, swap or tick path.",
        "Session windows and news exclusions are not applied."]}
     (args.out/"audit.json").write_text(json.dumps(audit,indent=2),encoding="utf-8")
-    (args.out/"README.md").write_text("# Plan B recurring-motif structural-stop holdout\n\n"
-      DEV learns motif signature direction from its median H5 forward return. Matching uses signed direct time-ordered correlation; inverse/reversed motifs are rejected. VAL tests only frozen DEV signatures/directions when the same motif recurs at least three times. 
-      "Stop anchor is the actual OHLC boundary of each completed motif occurrence, not a generic pivot. 0.5-2.0 ATR risk gate unchanged. BID-only diagnostic; no profitability claim.\n",encoding="utf-8")
+    (args.out/"README.md").write_text(
+      "# Plan B recurring-motif structural-stop holdout\\n\\n"
+      "DEV learns motif signature direction from its median H5 forward return. Matching uses signed direct time-ordered correlation; inverse/reversed motifs are rejected. "
+      "VAL tests only frozen DEV signatures/directions when the same motif recurs at least three times. "
+      "Stop anchor is the actual OHLC boundary of each completed motif occurrence, not a generic pivot. "
+      "0.5-2.0 ATR risk gate unchanged. BID-only diagnostic; no profitability claim.\\n",
+      encoding="utf-8")
     print(json.dumps({"status":audit["status"],"dev_motif_keys":len(stats),
       "val_motif_keys":int(val.motif_key.nunique()),"val_events":len(event_df),
       "summaries":summaries,"output_dir":str(args.out)},indent=2))
