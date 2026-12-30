@@ -1,1 +1,1 @@
-Run corrected Plan A: exact forward horizon, strict DEV/VAL exit boundaries, DEV-only candidate flags. Source archive SHA-256 must match the pinned immutable LiteFinance release.
+Corrected Plan A full-data run: strict split-bounded entries/exits, DEV-only screening flags, five unit tests PASS. Verify pinned source SHA before analysis.
