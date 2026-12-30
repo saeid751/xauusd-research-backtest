@@ -50,7 +50,8 @@ Updated: 2026-12-30
 - First full-data attempt: [52791716059](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791716059) failed after the 75.6 MiB archive SHA-256 and 188-file extraction passed. Cause: direct script execution could not import the repository's `scripts` namespace. No result artifact was produced.
 - Fixed the repository-root import path in `scripts/path_a/run_price_action_portfolio_screen.py`; added a direct CLI smoke test. Unit workflow [52791995126](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791995126) is validating the fix.
 - The portfolio runner uses last confirmed M5 swing stops, rejects stop distances outside 0.5–2.0 ATR, tests 1R/2R/3R separately, and applies one-position, two-trades/day, -2R daily stop, London/NY AM sessions, 16:00 ET close and stop-first rules.
-- Full-data retry has not started yet; it will use the same pinned archive and same approved research scope. No performance result is claimed until artifact QA completes.
+- Retry workflow [52792153488](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52792153488) is running. The pinned archive SHA-256 check and extraction passed; the runner is executing the 17-family portfolio simulator. The CLI smoke test and 12 unit tests passed before the download.
+- No performance result is claimed until the workflow and independent artifact QA complete.
 
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
