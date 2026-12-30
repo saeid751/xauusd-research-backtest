@@ -79,6 +79,13 @@ jobs:
           run-id: 52843325018
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m15-m5
+      - name: Download DIBS and Turtle Soup artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m17-m18-dibs-turtle-soup-exp0001
+          run-id: 52843937787
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m17-m18
       - name: Run combined DEV-only statistical review
         run: |
           python scripts/path_a/analyze_pa_batch_statistics.py \
@@ -98,6 +105,8 @@ jobs:
             --extra-metrics "$RUNNER_TEMP/m14-tte/metrics.csv" \
             --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
             --extra-metrics "$RUNNER_TEMP/m15-m5/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m17-m18/metrics.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics"
       - name: Run DEV-only rolling-origin method-selection walk-forward
         run: |
@@ -110,6 +119,7 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/nested_walkforward"
       - name: Run DEV-only Romano-Wolf, DSR and CSCV PBO diagnostics
         run: |
@@ -122,6 +132,7 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/robustness" \
             --n-trials 189
       - name: Upload combined statistical review
