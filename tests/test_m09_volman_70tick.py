@@ -1,4 +1,4 @@
-import unittest
+import unittest,tempfile
 import numpy as np,pandas as pd
 from scripts.path_a.run_m09_volman_70tick import build_signals,FAMILIES,load_bars
 class Volman70TickTests(unittest.TestCase):
