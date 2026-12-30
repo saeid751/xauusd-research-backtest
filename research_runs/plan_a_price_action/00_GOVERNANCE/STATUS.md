@@ -4,7 +4,7 @@ Updated: 2026-12-30
 
 ## Latest consolidated status — 2026-12-31 (EXP0007, M01–M21)
 
-- Next global review EXP0009 covers 282 hypotheses M01–M24, including M22/M23/M24: [GitHub Actions 52850366933](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52850366933), queued behind the preceding 246-hypothesis interim run. M09's native 70-tick Volman study is still pending and will require a further 21-hypothesis global correction when complete.
+- Next global review EXP0009 covers 282 hypotheses M01–M24, including M22/M23/M24: [GitHub Actions 52850373868](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52850373868), running; includes M22, M23 and M24. The earlier 246-hypothesis interim run is complete but superseded. M09's native 70-tick Volman study is still pending and will require a further 21-hypothesis global correction when complete.
 - Latest global review: [GitHub Actions 52848256438](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52848256438), successful; artifact `18280074094`, SHA-256 `f4f4e61b0661c2c2b6a8615aa88fe7a0145eefdad46d203912af890578722147`.
 - Exactly 231 unique family/target hypotheses were asserted and reviewed: 51 simple DEV flags, **0/231 Holm-significant**. Romano–Wolf retains only YTC trend-pullback 3R (p=0.001) and 2R (p=0.009). DSR maximum is 0.9473 (<0.95); CSCV PBO is 0.4286 (>0.25).
 - Five rolling-origin folds selected a candidate in 5/5; selected candidates were positive in 3/5 next-year tests and positive after 0.05R stress in only 2/5. This is a family-selection stability proxy, not full parameter-level nested walk-forward.
