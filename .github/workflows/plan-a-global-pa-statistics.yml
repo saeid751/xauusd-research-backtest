@@ -1,4 +1,4 @@
-name: Plan A global price-action multiple-testing review — 189 hypotheses M01-M16
+name: Plan A global price-action multiple-testing review — 153 hypotheses M01-M16
 on:
   workflow_dispatch:
   push:
@@ -90,11 +90,11 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/robustness" \
-            --n-trials 189
+            --n-trials 153
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
-          name: plan-a-global-pa-statistics-20261231-exp0004
+          name: plan-a-global-pa-statistics-20261231-exp0004-corrected
           path: ${{ runner.temp }}/global-pa-statistics/
           if-no-files-found: error
           retention-days: 90
