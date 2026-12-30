@@ -16,7 +16,7 @@ def summarize(g: pd.DataFrame) -> dict:
     gains = r[r > 0].sum()
     losses = -r[r < 0].sum()
     eq = np.cumsum(r)
-    peak = np.maximum.accumulate(np.r_[0.0, eq])
+    peak = np.maximum.accumulate(np.r_[0.0, eq])[1:]
     return {
         "trades": int(len(r)),
         "mean_r": float(r.mean()),
