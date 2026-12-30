@@ -158,7 +158,7 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
     strat_1=(h<=h.shift(1))&(l>=l.shift(1))
     strat_2u=(h>h.shift(1))&(l>=l.shift(1))
     strat_2d=(l<l.shift(1))&(h<=h.shift(1))
-    strat_3=(h>h.shift(1))&(l<h.shift(1))
+    strat_3=(h>h.shift(1))&(l<l.shift(1))
     strat_212_cont_long=strat_2u.shift(2)&strat_1.shift(1)&strat_2u
     strat_212_cont_short=strat_2d.shift(2)&strat_1.shift(1)&strat_2d
     strat_212_rev_long=strat_2d.shift(2)&strat_1.shift(1)&strat_2u
