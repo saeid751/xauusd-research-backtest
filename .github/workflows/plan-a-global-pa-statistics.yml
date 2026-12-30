@@ -1,4 +1,4 @@
-name: Plan A global price-action multiple-testing review — 117 hypotheses including M10/M11
+name: Plan A global price-action multiple-testing review — 189 hypotheses M01-M16
 on:
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   combined-statistics:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,6 +51,13 @@ jobs:
           run-id: 52836926114
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m11
+      - name: Download M14-M16 Joe Ross Naked Forex James16 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m14-m16-joe-ross-naked-forex-james16-exp0001
+          run-id: 52840099156
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m14-m16
       - name: Run combined DEV-only statistical review
         run: |
           python scripts/path_a/analyze_pa_batch_statistics.py \
@@ -62,6 +69,8 @@ jobs:
             --extra-metrics "$RUNNER_TEMP/m10/metrics.csv" \
             --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
             --extra-metrics "$RUNNER_TEMP/m11/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m14-m16/metrics.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics"
       - name: Run DEV-only rolling-origin method-selection walk-forward
         run: |
@@ -70,6 +79,7 @@ jobs:
             --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/nested_walkforward"
       - name: Run DEV-only Romano-Wolf, DSR and CSCV PBO diagnostics
         run: |
@@ -78,12 +88,13 @@ jobs:
             --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/robustness" \
-            --n-trials 117
+            --n-trials 189
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
-          name: plan-a-global-pa-statistics-20261231-exp0003
+          name: plan-a-global-pa-statistics-20261231-exp0004
           path: ${{ runner.temp }}/global-pa-statistics/
           if-no-files-found: error
           retention-days: 90
