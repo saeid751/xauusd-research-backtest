@@ -67,7 +67,7 @@ Updated: 2026-12-30
 ## Bob Volman M1 proxy extension — next batch
 - Source review confirms Volman's book is built around 70-tick chart context and includes First Break, Second Break and Tipping Point setups; the current LiteFinance dataset is M1 OHLC, so exact tick-chart reproduction is not possible. References: https://raw.githubusercontent.com/criticalinsight/moecapital.com/master/fx/%5BBob_Volman%5D_Forex_Price_Action_Scalping%28rasabourse.com%29.pdf and https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf.
 - Added two explicitly labelled M1 proxies: First Break after impulse/pullback and Tipping Point compression. Contract: `02_METHODS/M09_BOB_VOLMAN/METHOD_CONTRACT.md`.
-- New experiment `PA-PA-BATCH-EXP0003` is registered to run 19-family event screen + portfolio screen + DEV block-bootstrap/Holm/cost stress in one source-archive transfer. The original 17-family artifacts remain immutable; no result is claimed for the two new proxies until this batch completes.
+- New experiment `PA-PA-BATCH-EXP0003` is running as workflow [52795443770](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52795443770): 19-family event screen + portfolio screen + DEV block-bootstrap/Holm/cost stress in one source-archive transfer. The original 17-family artifacts remain immutable; no result is claimed for the two new proxies until this batch completes.
 - Full Volman tick-chart method remains unreplicated; VPA and Market Profile are adjacent volume-based frameworks, not counted as core pure price-action schools, and remain excluded pending validated volume data.
 
 ## Separate nine-family reference screen
