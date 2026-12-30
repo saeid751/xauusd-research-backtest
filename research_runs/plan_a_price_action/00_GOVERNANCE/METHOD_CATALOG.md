@@ -28,7 +28,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Auction / Market Profile (adjacent, not pure PA) | M11 | TPO, value area, POC, auction acceptance/rejection | EXP0001 completed with M1 OHLC-range TPO proxy: 2,851 trades, 0/12 Holm-significant, NOT_APPROVED; not volume profile and not tick-path exact. |
 | The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Four bar-sequence proxies are being tested in PA-PA-BATCH-EXP0004; full timeframe continuity not reproduced |
 | Naked/classical PA | M13 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
-| Joe Ross / Law of Charts | M14 | 1-2-3 breakout, Ross Hook | EXP0001 completed provisionally; EXP0002 TTE/Ledge H1/M1 proxy portfolio preregistered and running |
+| Joe Ross / Law of Charts | M14 | 1-2-3 breakout, Ross Hook | EXP0001 completed provisionally; EXP0002 TTE/Ledge completed; TTE negative, Ledge under-sampled; no accepted setup |
 | Naked Forex (Nekritin/Peters) | M15 | Seven setups: Wammies/Moolahs, Kangaroo Tail, Big Shadow, Last Kiss, Trendy Kangaroo, Bend Trade, Belt | EXP0001 tested six setups with no accepted result; Belt is separately preregistered in EXP0002 and running |
 | James16 community PA | M16 | Pinbar with location/round-number confluence, outside bar, inside-bar breakout, DBHLC/DBLHC | EXP0001 completed provisionally; no accepted setup; community method is discretionary, proxy only |
 | DIBS (Peter Crowns) | M17 | Hourly inside-bar breakout relative to 06:00 GMT open | EXP0001 running; straddling-open bars skipped due intrabar path ambiguity |
