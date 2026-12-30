@@ -9,7 +9,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 - DEV 2016–2022 is discovery; VAL 2023–2024 is a frozen descriptive holdout; 2025+ is untouched lockbox.
 - Every method has separate method ID, rules, code, tests, results and verdict. Combinations get new IDs and preserve parent references.
 - Event screens are triage only. Portfolio execution tests use confirmed structural stops, next-observed M1 entries and shared risk controls.
-- Positive averages do not establish profitability. Final 189-hypothesis DEV correction is complete: 0/189 Holm-significant; Romano–Wolf retains two YTC hypotheses but both fail 0.05R VAL cost stress; CSCV PBO 0.3413. Full parameter-level nested walk-forward and calibrated cost/news robustness remain required.
+- Positive averages do not establish profitability. Latest global M01–M19 correction covers 195 unique family/target hypotheses: 0/195 Holm-significant; Romano–Wolf retains two YTC hypotheses (2R/3R); DSR max 0.9529 (YTC 3R); CSCV PBO 0.3254. Five rolling-origin folds selected candidates 5/5, but only 3/5 next-year gross results and 2/5 after 0.05R stress were positive. Full parameter-level nested walk-forward and calibrated cost/news robustness remain required.
 
 ## Coverage matrix
 
@@ -23,16 +23,17 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Wyckoff | M06 | Spring/upthrust after low-efficiency range | Range-only proxy; no volume/effort-result confirmation |
 | Support/resistance PA | M07 | Market-structure break, break-and-retest | Mechanical rolling/pivot-level proxies |
 | Nial Fuller-style PA | M08 | Pin bar, fakey, engulfing | Selected candle setups; not complete reproduction |
-| Bob Volman | M09 | Seven entry setups: DD, FB, SB, BB, RB, IRB, ARB; Tipping Point is trade management, not an entry setup | Existing M1 proxies are low fidelity; one-day Dukascopy 70-tick data pilot passed (external feed, not LiteFinance); monthly gap/carry pilot in progress |
+| Bob Volman | M09 | Seven entry setups: DD, FB, SB, BB, RB, IRB, ARB; Tipping Point is trade management, not an entry setup | Full 2016–2024 Dukascopy 70-tick study running (EXP0005); 108 months; gap-reset after >15m inactivity; Bid/Ask; separate from LiteFinance broker equivalence |
 | Volume Price Analysis (adjacent, not pure PA) | M10 | Five tick-activity/price-response hypotheses: effort-result, low-volume pullback, climax reversal, absorption, divergence | EXP0001 completed: 4,228 trades, zero execution-QA violations, 0/15 Holm-significant; broker tick activity only; NOT_APPROVED. See per-method result review. |
 | Auction / Market Profile (adjacent, not pure PA) | M11 | TPO, value area, POC, auction acceptance/rejection | EXP0001 completed with M1 OHLC-range TPO proxy: 2,851 trades, 0/12 Holm-significant, NOT_APPROVED; not volume profile and not tick-path exact. |
-| The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Four bar-sequence proxies are being tested in PA-PA-BATCH-EXP0004; full timeframe continuity not reproduced |
+| The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Four bar-sequence proxies completed in PA-PA-BATCH-EXP0004; no Holm-significant result; full timeframe continuity not reproduced |
 | Naked/classical PA | M13 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
 | Joe Ross / Law of Charts | M14 | 1-2-3 breakout, Ross Hook | EXP0001 completed provisionally; EXP0002 TTE/Ledge completed; TTE negative, Ledge under-sampled; no accepted setup |
-| Naked Forex (Nekritin/Peters) | M15 | Seven setups: Wammies/Moolahs, Kangaroo Tail, Big Shadow, Last Kiss, Trendy Kangaroo, Bend Trade, Belt | EXP0001 tested six setups with no accepted result; Belt is separately preregistered in EXP0002 and running |
+| Naked Forex (Nekritin/Peters) | M15 | Seven setups: Wammies/Moolahs, Kangaroo Tail, Big Shadow, Last Kiss, Trendy Kangaroo, Bend Trade, Belt | EXP0001 six setups completed; EXP0002 Belt completed with 2 signals and 0 fills; insufficient sample, no accepted result |
 | James16 community PA | M16 | Pinbar with location/round-number confluence, outside bar, inside-bar breakout, DBHLC/DBLHC | EXP0001 completed provisionally; no accepted setup; community method is discretionary, proxy only |
 | DIBS (Peter Crowns) | M17 | Hourly inside-bar breakout relative to 06:00 GMT open | EXP0001 completed provisionally; DIBS 2R/3R positive DEV but weak/negative VAL, 0 Holm/RW; no accepted setup |
-| Turtle Soup / Turtle Soup Plus One | M18 | 20-session breakout failure and delayed reversal entry | EXP0001 running; New York session-day proxy with M1 trigger execution |
+| Turtle Soup / Turtle Soup Plus One | M18 | 20-session breakout failure and delayed reversal entry | EXP0001 completed provisionally; 0 Holm/Romano–Wolf survivors; very small trade sample; New York session-day proxy with M1 trigger execution |
+| Classical supply/demand (Sam Seiden-style zones) | M19 | Base/departure, fresh-zone first retest, demand and supply | EXP0001 completed; 306 executions across six variants; all DEV variants under 300 trades; 0 Holm/RW survivors; NOT_APPROVED; deterministic proxy, not discretionary replication |
 
 ## Expanded 23-family event screen
 Original families: market structure break, liquidity sweep reversal, trend pullback, mean-reversion z-score benchmark, geometric FVG, volatility expansion benchmark, engulfing, inside-bar breakout, order-block retest.
