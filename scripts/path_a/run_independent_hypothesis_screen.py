@@ -153,7 +153,20 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
     rising_floor=l.shift(1)>l.shift(6)
     falling_ceiling=h.shift(1)<h.shift(6)
     volman_tip_long=(cluster_hi<=0.25*atr)&rising_floor&(c>prev_hi)&(c>o)
-    volman_tip_short=(cluster_lo<=0.25*atr)&falling_ceiling&(c<prev_lo)&(c<o)    # All signals are known only after the current bar closes.
+    volman_tip_short=(cluster_lo<=0.25*atr)&falling_ceiling&(c<prev_lo)&(c<o)
+    # The Strat bar types are defined only by the current range versus the previous bar.
+    strat_1=(h<=h.shift(1))&(l>=l.shift(1))
+    strat_2u=(h>h.shift(1))&(l>=l.shift(1))
+    strat_2d=(l<l.shift(1))&(h<=h.shift(1))
+    strat_3=(h>h.shift(1))&(l<h.shift(1))
+    strat_212_cont_long=strat_2u.shift(2)&strat_1.shift(1)&strat_2u
+    strat_212_cont_short=strat_2d.shift(2)&strat_1.shift(1)&strat_2d
+    strat_212_rev_long=strat_2d.shift(2)&strat_1.shift(1)&strat_2u
+    strat_212_rev_short=strat_2u.shift(2)&strat_1.shift(1)&strat_2d
+    strat_312_long=strat_3.shift(2)&strat_1.shift(1)&strat_2u
+    strat_312_short=strat_3.shift(2)&strat_1.shift(1)&strat_2d
+    strat_122_long=strat_1.shift(2)&strat_2d.shift(1)&strat_2u
+    strat_122_short=strat_1.shift(2)&strat_2u.shift(1)&strat_2d    # All signals are known only after the current bar closes.
     return {
       "market_structure_break": pd.Series(np.select([c>prev_hi,c<prev_lo],[1,-1],default=0),index=d.index),
       "liquidity_sweep_reversal": pd.Series(np.select([(l<prev_lo)&(c>prev_lo),(h>prev_hi)&(c<prev_hi)],[1,-1],default=0),index=d.index),
@@ -174,6 +187,10 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
       "smc_choch_proxy": pd.Series(np.select([choch_up,choch_dn],[1,-1],default=0),index=d.index),
       "volman_first_break_m1_proxy": pd.Series(np.select([volman_fb_long,volman_fb_short],[1,-1],default=0),index=d.index),
       "volman_tipping_point_m1_proxy": pd.Series(np.select([volman_tip_long,volman_tip_short],[1,-1],default=0),index=d.index),
+      "strat_212_continuation": pd.Series(np.select([strat_212_cont_long,strat_212_cont_short],[1,-1],default=0),index=d.index),
+      "strat_212_reversal": pd.Series(np.select([strat_212_rev_long,strat_212_rev_short],[1,-1],default=0),index=d.index),
+      "strat_312": pd.Series(np.select([strat_312_long,strat_312_short],[1,-1],default=0),index=d.index),
+      "strat_122_revstrat": pd.Series(np.select([strat_122_long,strat_122_short],[1,-1],default=0),index=d.index),
     }
 
 def session_bucket_mask(entry_time: pd.Series, bucket: str) -> pd.Series:
