@@ -6,6 +6,14 @@ Updated: 2026-12-30
 - Full method-by-method coverage and outstanding blockers: `PRICE_ACTION_COVERAGE_AUDIT_20261231.md` (commit `c429e822cff23739d15488b2adaa1ebeb345f6b5`).
 - Core OHLC-based PA coverage is complete provisionally across the registered 23-family universe; overall PA research is not complete because native Volman tick fidelity, volume-dependent methods and execution/lockbox validation remain outstanding.
 
+## M10 VPA tick-activity experiment — completed provisionally
+- Source audit workflow [52834981384](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52834981384) succeeded. All 188 monthly source files contain numeric tick_volume: 5,517,635 rows; 5,517,606 positive and 29 zero. The archive SHA-256 was verified against the pinned source.
+- real_volume is excluded: 2,040,164 positive rows and an extreme max of 14,599,999,999,854; source/unit semantics remain unverified.
+- M10 EXP0001 full-data workflow [52835465342](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52835465342) succeeded; artifact 18275527595, SHA-256 9e3389ef6eaa54c9fc3ac0aedf7ad6110e38844f11322c1a590ccc7f347622fc.
+- 5 hypotheses, 15 family/target tests, 4,228 trades, zero execution QA violations; 3 simple DEV flags but 0/15 Holm-significant. Low-volume pullback 2R VAL mean +0.286R/PF 1.50 is only 49 holdout trades and is negative in DEV; descriptive only. No M10 setup approved.
+- Full per-method review: `03_METHOD_RESULTS/M10_VOLUME_PRICE_ACTION/PA-M10-EXP0001/RESULTS_REVIEW.md`.
+- Tick volume is broker quote activity, not consolidated traded volume. 2025+ lockbox remains untouched.
+
 ## Branch integrity
 - Research work remains on `research/plan-a-independent-hypothesis-tests-20261230`.
 - Main branch was verified restored to its pre-task SHA `ae21c49abf85327606b89d4079c7f22ad5f41112`; a transient default-branch file-creation commit was rolled back with an expected-SHA guard. No research changes remain on main.
@@ -117,7 +125,7 @@ Updated: 2026-12-30
 
 ## Operational deviation and transfer policy
 - The 17-, 19- and 23-family full-data workflows each fetched the same pinned 79.3 MB source archive rather than reusing one prepared data artifact. This repeated transfer was unnecessary; I should have consolidated the batches and obtained separate approval before additional heavy transfers. The SHA-256 was identical each time and the original source data were not modified.
-- No further raw-source archive or tick-data download will be started without explicit approval. The global statistics, Romano–Wolf, DSR and PBO analyses used the already-downloaded trade artifacts only.
+- The user explicitly authorized future downloads for this XAUUSD/price-action research project. Continue to pin source versions, verify SHA-256, reuse artifacts where possible and avoid duplicate transfers. This does not authorize paid purchases or destructive source-data changes.
 
 ## Common limitations
 - Source is BID-only; the zero-spread proxy follows the user's stated broker setting but is not independent ASK verification.
