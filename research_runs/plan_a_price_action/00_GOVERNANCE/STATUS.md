@@ -182,3 +182,11 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 - CSCV PBO 0.3294 exceeds 0.25 ceiling. Rolling-origin selection was positive after 0.05R stress in only 3/5 folds. DSR now uses actual 114 active DEV candidates; report is an approximate daily-R calculation.
 - Full review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0003/GLOBAL_VALIDATION_REVIEW.md`; statistical summary: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0003/STATISTICAL_REVIEW.md`.
 - 2025+ lockbox remains untouched. This is not a profitability approval.
+
+
+## Corrected global review — 153 hypotheses
+- Workflow [52841062468](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52841062468) completed successfully; artifact ID `18278527217`, SHA-256 `204b2857bab0aed04f37f628a647ec3c7b5abfe0016f7f613d8b760f6a2c38a0`.
+- Universe: 69 batch variants + 21 Brooks + 15 M10 + 12 M11 + 36 M14–M16 = 153 family/target hypotheses. The earlier 189 DSR trial count was a counting error; the corrected run uses 153.
+- 44 simple DEV flags; 0/153 Holm significant. Romano–Wolf retains YTC 2R/3R, but VAL net after 0.05R is -0.034R/-0.015R. Approximate DSR 3R=0.9603, 2R=0.8628; CSCV PBO=0.3135 >0.25. No candidate approved.
+- Rolling-origin selected in 5/5 folds, but next-year gross and +0.05R stress were positive in only 3/5. Full parameter-level nested walk-forward and lockbox validation remain outstanding.
+- Full report: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0004/GLOBAL_VALIDATION_REVIEW.md`.
