@@ -95,6 +95,7 @@ jobs:
           PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
             --trades "$RUNNER_TEMP/volman-results/trades.csv" \
             --out "$RUNNER_TEMP/volman-results/robustness" \
+            --n-trials 21 \
             --n-trials 21
       - name: Write immutable experiment manifest
         run: |
