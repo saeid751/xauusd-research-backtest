@@ -1,4 +1,4 @@
-name: Plan A global price-action multiple-testing review
+name: Plan A global price-action multiple-testing review — 23-family + Brooks
 on:
   workflow_dispatch:
   push:
@@ -56,7 +56,7 @@ jobs:
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
-          name: plan-a-global-pa-statistics-20261230
+          name: plan-a-global-pa-statistics-20261230-exp0002
           path: ${{ runner.temp }}/global-pa-statistics/
           if-no-files-found: error
           retention-days: 90
