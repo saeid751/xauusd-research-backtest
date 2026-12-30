@@ -1,0 +1,1 @@
+Run Joe Ross Traders Trick Entry and Ledge as separate H1/M1 portfolios with H1-close causal QA.
