@@ -28,8 +28,8 @@ def build_signals(h1):
         seen_l=[x for x in seen_l if i-x[0]<=180]
         if len(seen_h)<2 or len(seen_l)<2 or not np.isfinite(av[i]) or av[i]<=0:continue
         h1,h2=seen_h[-2:];l1,l2=seen_l[-2:]
-        bull=(h2[1]>h1[1]) and (l2[1]>l1[1])
-        bear=(h2[1]<h1[1]) and (l2[1]<l1[1])
+        bull=(h2[1]>h1[1]) and (l2[1]>l1[1]) and (l2[0]>h2[0]>l1[0])
+        bear=(h2[1]<h1[1]) and (l2[1]<l1[1]) and (h2[0]>l2[0]>h1[0])
         bull_cross=c[i]>h2[1] and c[i-1]<=h2[1]
         bear_cross=c[i]<l2[1] and c[i-1]>=l2[1]
         # Primary swing trend continuation: HH+HL or LL+LH and confirmed close break.
@@ -43,27 +43,33 @@ def build_signals(h1):
              "h1_regime":-1,"m15_structure":-1});counts[FAMILIES[0]]+=1
         # Secondary reaction: retracement between 1/3 and 2/3 of the prior swing,
         # followed by a close through the immediately preceding bar after the reaction pivot is confirmed.
-        if bull and l2[0]>h1[0] and h2[1]>l1[1]:
+        if bull and h2[1]>l1[1]:
             retr=(h2[1]-l2[1])/max(h2[1]-l1[1],1e-12)
             if 1/3<=retr<=2/3 and c[i]>h[i-1] and c[i]>o[i]:
                 signals.append({"family":FAMILIES[1],"tag":FAMILIES[1],"direction":1,"signal_time":idx[i],
                  "signal_close_time":idx[i]+pd.Timedelta(hours=1),"atr":float(av[i]),"structural_stop":float(l2[1]),
                  "h1_regime":1,"m15_structure":1});counts[FAMILIES[1]]+=1
-        if bear and h2[0]>l1[0] and l2[1]<h1[1]:
+        if bear and l2[1]<h1[1]:
             retr=(h2[1]-l2[1])/max(h1[1]-l2[1],1e-12)
             if 1/3<=retr<=2/3 and c[i]<l[i-1] and c[i]<o[i]:
                 signals.append({"family":FAMILIES[1],"tag":FAMILIES[1],"direction":-1,"signal_time":idx[i],
                  "signal_close_time":idx[i]+pd.Timedelta(hours=1),"atr":float(av[i]),"structural_stop":float(h2[1]),
                  "h1_regime":-1,"m15_structure":-1});counts[FAMILIES[1]]+=1
         # Confirmed reversal: opposite swing sequence followed by close beyond last reaction extreme.
-        if (h2[1]<h1[1]) and (l2[1]<l1[1]) and c[i]<l2[1] and c[i-1]>=l2[1]:
-            signals.append({"family":FAMILIES[2],"tag":FAMILIES[2],"direction":-1,"signal_time":idx[i],
-             "signal_close_time":idx[i]+pd.Timedelta(hours=1),"atr":float(av[i]),"structural_stop":float(h2[1]),
-             "h1_regime":-1,"m15_structure":-1});counts[FAMILIES[2]]+=1
-        if (h2[1]>h1[1]) and (l2[1]>l1[1]) and c[i]>h2[1] and c[i-1]<=h2[1]:
-            signals.append({"family":FAMILIES[2],"tag":FAMILIES[2],"direction":1,"signal_time":idx[i],
-             "signal_close_time":idx[i]+pd.Timedelta(hours=1),"atr":float(av[i]),"structural_stop":float(l2[1]),
-             "h1_regime":1,"m15_structure":1});counts[FAMILIES[2]]+=1
+        if len(seen_h)>=3 and len(seen_l)>=3:
+            h0,hp,hc=seen_h[-3:];l0,lp,lc=seen_l[-3:]
+            prior_bull=(hp[1]>h0[1]) and (lp[1]>l0[1])
+            prior_bear=(hp[1]<h0[1]) and (lp[1]<l0[1])
+            lower_high_lower_low=(hc[1]<hp[1]) and (lc[1]<lp[1]) and (hc[0]>lc[0])
+            higher_high_higher_low=(hc[1]>hp[1]) and (lc[1]>lp[1]) and (lc[0]>hc[0])
+            if prior_bull and lower_high_lower_low and c[i]<lc[1] and c[i-1]>=lc[1]:
+                signals.append({"family":FAMILIES[2],"tag":FAMILIES[2],"direction":-1,"signal_time":idx[i],
+                 "signal_close_time":idx[i]+pd.Timedelta(hours=1),"atr":float(av[i]),"structural_stop":float(hc[1]),
+                 "h1_regime":-1,"m15_structure":-1});counts[FAMILIES[2]]+=1
+            if prior_bear and higher_high_higher_low and c[i]>hc[1] and c[i-1]<=hc[1]:
+                signals.append({"family":FAMILIES[2],"tag":FAMILIES[2],"direction":1,"signal_time":idx[i],
+                 "signal_close_time":idx[i]+pd.Timedelta(hours=1),"atr":float(av[i]),"structural_stop":float(lc[1]),
+                 "h1_regime":1,"m15_structure":1});counts[FAMILIES[2]]+=1
     signals.sort(key=lambda x:(x["signal_close_time"],x["family"],x["direction"]))
     return signals,{"h1_bars":len(d),"confirmed_high_pivots":len(highs),"confirmed_low_pivots":len(lows),
                     "signals_by_family":counts,"total_signals":len(signals)}
