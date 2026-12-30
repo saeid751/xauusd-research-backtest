@@ -9,7 +9,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 - DEV 2016–2022 is discovery; VAL 2023–2024 is a frozen descriptive holdout; 2025+ is untouched lockbox.
 - Every method has separate method ID, rules, code, tests, results and verdict. Combinations get new IDs and preserve parent references.
 - Event screens are triage only. Portfolio execution tests use confirmed structural stops, next-observed M1 entries and shared risk controls.
-- Positive averages do not establish profitability. First-pass DEV moving-block bootstrap/Holm and five annual family/target rolling-origin folds have been completed; Romano–Wolf, full nested parameter-level walk-forward and calibrated cost/news robustness remain required.
+- Positive averages do not establish profitability. Expanded 117-hypothesis DEV correction is complete: 0/117 Holm-significant; Romano–Wolf retains two YTC hypotheses but both fail 0.05R VAL cost stress; CSCV PBO 0.3294. Full parameter-level nested walk-forward and calibrated cost/news robustness remain required.
 
 ## Coverage matrix
 
@@ -28,6 +28,9 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Auction / Market Profile (adjacent, not pure PA) | M11 | TPO, value area, POC, auction acceptance/rejection | EXP0001 completed with M1 OHLC-range TPO proxy: 2,851 trades, 0/12 Holm-significant, NOT_APPROVED; not volume profile and not tick-path exact. |
 | The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Four bar-sequence proxies are being tested in PA-PA-BATCH-EXP0004; full timeframe continuity not reproduced |
 | Naked/classical PA | M13 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
+| Joe Ross / Law of Charts | M14 | 1-2-3 breakout, Ross Hook | EXP0001 coded and being tested; deterministic H1 proxies; Traders Trick Entry and Ledge not yet included |
+| Naked Forex (Nekritin/Peters) | M15 | Wammies/Moolahs, Kangaroo Tail, Big Shadow, Last Kiss, Trendy Kangaroo, Bend Trade | EXP0001 coded and being tested; six deterministic H1 proxies |
+| James16 community PA | M16 | Pinbar with location/round-number confluence, outside bar, inside-bar breakout, DBHLC/DBLHC | EXP0001 coded and being tested; community method is discretionary, proxy only |
 
 ## Expanded 23-family event screen
 Original families: market structure break, liquidity sweep reversal, trend pullback, mean-reversion z-score benchmark, geometric FVG, volatility expansion benchmark, engulfing, inside-bar breakout, order-block retest.
@@ -38,6 +41,6 @@ These families overlap and are correlated. Mean-reversion z-score and volatility
 
 ## Data constraints and non-claims
 - Current input is BID OHLC. Brooks used a zero-spread proxy based on the user's stated broker setting; this is not independent Ask verification.
-- The event screen has no SL/TP path, costs or daily risk controls. Portfolio batches remain provisional and lack calibrated costs and news exclusions. First-pass DEV moving-block bootstrap/Holm and five annual family/target rolling-origin folds have been completed; Romano–Wolf stepdown, full nested parameter-level walk-forward, DSR/PBO/full equity-curve WFE and lockbox validation remain outstanding.
-- Wyckoff volume confirmation, VPA and Market Profile remain blocked pending source-volume verification.
+- The event screen has no SL/TP path, costs or daily risk controls. Portfolio batches remain provisional and lack calibrated costs and news exclusions. First-pass DEV moving-block bootstrap/Holm and five annual family/target rolling-origin folds have been completed; Full parameter-level nested walk-forward, calibrated execution-cost/news robustness, full equity-curve WFE and lockbox validation remain outstanding. Global 117-hypothesis diagnostics include approximate DSR and CSCV PBO.
+- Wyckoff volume/effort-result confirmation and true volume-at-price Market Profile remain unverified. M10 VPA has been tested using broker tick-activity counts only; M11 is TPO built from OHLC ranges, not volume profile.
 - No method is approved as profitable.
