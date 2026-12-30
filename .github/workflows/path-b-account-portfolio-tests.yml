@@ -2,80 +2,84 @@ name: Path B Account Portfolio Simulator Tests and Replay
 on:
   push:
     branches:
-      - research/plan-b-full-patterns-confluence-20261229
+      - research/plan-b-atr-event-alignment-20261230
     paths:
-      - 'scripts/path_b/portfolio_simulator.py'
+      - 'scripts/path_b/discover_litefinance_classic_swing_patterns.py'
       - 'scripts/path_b/causal_confluence.py'
+      - 'scripts/path_b/portfolio_simulator.py'
       - 'scripts/path_b/run_strict_confluence_portfolio.py'
+      - 'tests/test_litefinance_causal_detector.py'
       - 'tests/test_path_b_portfolio_simulator.py'
+      - '.github/workflows/path-b-account-portfolio-tests.yml'
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
-  portfolio-tests:
+  regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research/plan-b-full-patterns-confluence-20261229
+          ref: research/plan-b-atr-event-alignment-20261230
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install test dependencies
+      - name: Install dependencies
         run: python -m pip install numpy pandas
-      - name: Record tested branch head
-        run: git rev-parse HEAD
       - name: Compile
-        run: python -m py_compile scripts/path_b/portfolio_simulator.py scripts/path_b/causal_confluence.py scripts/path_b/run_strict_confluence_portfolio.py tests/test_path_b_portfolio_simulator.py
-      - name: Run account-level regression tests
+        run: python -m py_compile scripts/path_b/discover_litefinance_classic_swing_patterns.py scripts/path_b/causal_confluence.py scripts/path_b/portfolio_simulator.py scripts/path_b/run_strict_confluence_portfolio.py tests/test_litefinance_causal_detector.py tests/test_path_b_portfolio_simulator.py
+      - name: Detector regression tests
+        run: python -m unittest tests/test_litefinance_causal_detector.py -v
+      - name: Portfolio regression tests
         run: python -m unittest tests/test_path_b_portfolio_simulator.py -v
 
-  strict-confluence-account-replay:
-    needs: portfolio-tests
+  full-data-replay:
+    needs: regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research/plan-b-full-patterns-confluence-20261229
+          ref: research/plan-b-atr-event-alignment-20261230
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install replay dependencies
         run: python -m pip install numpy pandas
-      - name: Download frozen classic-pattern event artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: litefinance-classic-swing-patterns-20261228
-          run-id: 52327781182
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: ${{ runner.temp }}/pattern-events
       - name: Download and verify LiteFinance source archive
         shell: bash
         run: |
           set -euo pipefail
-          archive="${{ runner.temp }}/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          archive="${RUNNER_TEMP}/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
           url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
-          curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o "$archive"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 900 "$url" -o "$archive"
           echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
-          mkdir -p "${{ runner.temp }}/litefinance-raw"
-          tar -xzf "$archive" -C "${{ runner.temp }}/litefinance-raw"
-          sample="$(find "${{ runner.temp }}/litefinance-raw" -type f -name 'M1_2016_01.csv' -print -quit)"
+          mkdir -p "${RUNNER_TEMP}/litefinance-raw"
+          tar -xzf "$archive" -C "${RUNNER_TEMP}/litefinance-raw"
+          sample="$(find "${RUNNER_TEMP}/litefinance-raw" -type f -name 'M1_2016_01.csv' -print -quit)"
           test -n "$sample"
           echo "M1_SOURCE_DIR=$(dirname "$sample")" >> "$GITHUB_ENV"
-      - name: Replay causal confluence through one account
+          stat --printf='verified_archive_bytes=%s\n' "$archive"
+      - name: Rediscover patterns with event-time ATR
+        run: |
+          python scripts/path_b/discover_litefinance_classic_swing_patterns.py \
+            --m1-root "$M1_SOURCE_DIR" \
+            --out "${RUNNER_TEMP}/planb/patterns"
+      - name: Replay all frozen-contract chains through one account
         run: |
           python scripts/path_b/run_strict_confluence_portfolio.py \
-            --events "${{ runner.temp }}/pattern-events/classic_pattern_events.csv" \
+            --events "${RUNNER_TEMP}/planb/patterns/classic_pattern_events.csv" \
             --m1-dir "$M1_SOURCE_DIR" \
-            --out "${{ runner.temp }}/strict-confluence-replay" \
+            --out "${RUNNER_TEMP}/planb/replay" \
             --archive-sha256 "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5"
-      - name: Upload replay outputs and audit
+      - name: Upload event discovery and full replay audit
         uses: actions/upload-artifact@v4
         with:
-          name: path-b-strict-confluence-portfolio-20261229
-          path: ${{ runner.temp }}/strict-confluence-replay/
+          name: path-b-atr-event-time-full-replay-20261230
+          path: |
+            ${RUNNER_TEMP}/planb/patterns/
+            ${RUNNER_TEMP}/planb/replay/
           if-no-files-found: error
           retention-days: 90
