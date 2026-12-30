@@ -6,8 +6,8 @@ class NakedBeltTests(unittest.TestCase):
   base=np.full(n,2000.0)
   d=pd.DataFrame({"open":base.copy(),"high":base+5,"low":base-5,"close":base+1},index=idx)
   # Confirmed support pivot at bar 40.
-  d.loc[idx[39],"low"]=1992;d.loc[idx[40],"low"]=1988;d.loc[idx[41],"low"]=1992
-  d.loc[idx[50],["open","high","low","close"]]=[1989,1996,1988,1995]
+  d.loc[idx[39],"low"]=1992;d.loc[idx[40],"low"]=1980;d.loc[idx[41],"low"]=1992
+  d.loc[idx[50],["open","high","low","close"]]=[1989,1996,1980,1995]
   # The previous close is 2001: gap down followed by a strong bullish close at support.
   s=build_signals(d)
   self.assertTrue(any(x["signal_time"]==idx[50] and x["direction"]==1 for x in s))
