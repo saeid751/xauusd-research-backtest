@@ -26,12 +26,13 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Bob Volman | M09 | First Break after impulse/pullback; Tipping Point compression | Two explicitly labelled M1 OHLC proxies are included in PA-PA-BATCH-EXP0003; full 70-tick method remains unreplicated |
 | Volume Price Analysis (adjacent, not pure PA) | M10 | Volume-confirmed effort/result, absorption | Not part of core PA count; blocked until source volume fields and semantics are verified |
 | Auction / Market Profile (adjacent, not pure PA) | M11 | Value area, POC, volume-at-price response | Excluded from core PA count; requires volume-at-price/tick data |
-| Naked/classical PA | M12 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
+| The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Bar-sequence proxies included in next batch; full timeframe continuity not reproduced |
+| Naked/classical PA | M13 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
 
-## Expanded 19-family event screen
+## Expanded 23-family event screen
 Original families: market structure break, liquidity sweep reversal, trend pullback, mean-reversion z-score benchmark, geometric FVG, volatility expansion benchmark, engulfing, inside-bar breakout, order-block retest.
 
-Added families: Nial Fuller-style pin bar and fakey, Wyckoff spring/upthrust proxy, YTC trend-pullback proxy, Mack/PATs second-entry proxy, support/resistance break-retest, displacement-qualified FVG, SMC CHoCH proxy, Bob Volman First Break M1 proxy and Tipping Point M1 proxy.
+Added families: Nial Fuller-style pin bar and fakey, Wyckoff spring/upthrust proxy, YTC trend-pullback proxy, Mack/PATs second-entry proxy, support/resistance break-retest, displacement-qualified FVG, SMC CHoCH proxy, Bob Volman First Break M1 proxy and Tipping Point M1 proxy, plus The Strat 2-1-2 continuation/reversal, 3-1-2 and 1-2-2 RevStrat proxies.
 
 These families overlap and are correlated. Mean-reversion z-score and volatility-expansion are benchmark hypotheses, not named PA schools. The event screen is not a portfolio backtest and its simple DEV flags are not statistical acceptance.
 
