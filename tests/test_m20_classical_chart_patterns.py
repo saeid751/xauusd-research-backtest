@@ -24,7 +24,7 @@ class M20ChartPatternTests(unittest.TestCase):
   s,a=build_signals(d)
   self.assertEqual(int(s["m20_rectangle_breakout"].iloc[55]),1)
  def test_duplicate_index_rejected(self):
-  bad=self.d.copy();bad.index=pd.DatetimeIndex(list(self.d.index[:20])+list(self.d.index[19:]))
+  bad=self.d.copy();bad.index=pd.DatetimeIndex(list(self.d.index[:20])+list(self.d.index[19:-1]))
   with self.assertRaises(ValueError):build_signals(bad)
  def test_missing_ohlc_rejected(self):
   with self.assertRaises(ValueError):build_signals(self.d.drop(columns=["high"]))
