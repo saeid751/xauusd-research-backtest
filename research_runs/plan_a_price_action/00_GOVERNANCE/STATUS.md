@@ -111,6 +111,10 @@ Updated: 2026-12-30
 - Artifact ID `18254065046`; review: `research_runs/plan_a_independent_hypothesis_tests_20261230/NINE_FAMILY_SESSION_SCREEN_REVIEW.md`.
 - 31/108 DEV-only positive-mean flags; 21/31 also positive in VAL descriptively. This is not a portfolio backtest and does not establish an edge.
 
+## Operational deviation and transfer policy
+- The 17-, 19- and 23-family full-data workflows each fetched the same pinned 79.3 MB source archive rather than reusing one prepared data artifact. This repeated transfer was unnecessary; I should have consolidated the batches and obtained separate approval before additional heavy transfers. The SHA-256 was identical each time and the original source data were not modified.
+- No further raw-source archive or tick-data download will be started without explicit approval. The global statistics, Romano–Wolf, DSR and PBO analyses used the already-downloaded trade artifacts only.
+
 ## Common limitations
 - Source is BID-only; the zero-spread proxy follows the user's stated broker setting but is not independent ASK verification.
 - Scheduled NFP/CPI/FOMC ±15-minute exclusion is not applied.
