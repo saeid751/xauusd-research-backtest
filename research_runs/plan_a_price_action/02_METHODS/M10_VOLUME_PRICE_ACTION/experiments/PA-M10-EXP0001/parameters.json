@@ -1,0 +1,55 @@
+{
+  "experiment_id": "PA-M10-EXP0001",
+  "source_archive_sha256": "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
+  "symbol": "LiteFinance XAUUSD_l",
+  "source_fields": [
+    "time",
+    "open",
+    "high",
+    "low",
+    "close",
+    "tick_volume"
+  ],
+  "excluded_fields": {
+    "real_volume": "unverified semantics and extreme anomalous values"
+  },
+  "signal_timeframe": "M5",
+  "execution_timeframe": "M1",
+  "dev": [
+    "2016-01-01",
+    "2023-01-01"
+  ],
+  "val": [
+    "2023-01-01",
+    "2025-01-01"
+  ],
+  "lockbox_used": false,
+  "relative_activity_baseline": "median of prior 20 completed M5 bars; current bar excluded",
+  "thresholds": {
+    "high_relative_tick_activity": 1.8,
+    "low_relative_tick_activity": 0.65,
+    "effort_range_atr": 1.2,
+    "absorption_max_range_atr": 0.65,
+    "absorption_wick_body": 1.5
+  },
+  "families": [
+    "m10_effort_result_continuation",
+    "m10_low_volume_pullback",
+    "m10_volume_climax_reversal",
+    "m10_high_volume_absorption",
+    "m10_tick_volume_divergence"
+  ],
+  "targets_R": [
+    1,
+    2,
+    3
+  ],
+  "risk_per_trade": 0.005,
+  "stop_atr_min": 0.5,
+  "stop_atr_max": 2,
+  "max_trades_per_day": 2,
+  "daily_stop_R": -2,
+  "end_of_day_et": "16:00",
+  "collision": "STOP_FIRST",
+  "status": "PREREGISTERED_NOT_YET_RUN"
+}
