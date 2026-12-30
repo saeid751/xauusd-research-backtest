@@ -14,6 +14,8 @@ on:
       - tests/test_m14_m16_price_action.py
       - tests/test_pa_statistical_eligibility.py
       - tests/test_m17_m18_price_action.py
+      - tests/test_m14_joe_ross_tte_ledge.py
+      - tests/test_m13_naked_forex.py
       - research_runs/plan_a_price_action/02_METHODS/M10_VOLUME_PRICE_ACTION/experiments/PA-M10-EXP0001/TRIGGER.txt
 permissions:
   contents: read
