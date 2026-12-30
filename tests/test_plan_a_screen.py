@@ -1,4 +1,5 @@
 import unittest
+import numpy as np
 import pandas as pd
 from scripts.path_a.run_independent_hypothesis_screen import build_signals, resample, event_metrics, session_bucket_mask
 from scripts.path_a.run_price_action_portfolio_screen import validate_trades
