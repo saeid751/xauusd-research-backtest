@@ -33,9 +33,9 @@ jobs:
           p=root/"audit.json"
           a=json.loads(p.read_text())
           a["method_level_diagnostics"]={
-            "holm_moving_block_bootstrap":str(root/"statistics"/"STATISTICAL_REVIEW.md"),
-            "romano_wolf_dsr_cscv_pbo":str(root/"robustness"/"ROBUSTNESS_REVIEW.md"),
-            "rolling_origin":str(root/"nested_walkforward"/"NESTED_WALKFORWARD_REVIEW.md")
+            "holm_moving_block_bootstrap":"statistics/STATISTICAL_REVIEW.md",
+            "romano_wolf_dsr_cscv_pbo":"robustness/ROBUSTNESS_REVIEW.md",
+            "rolling_origin":"nested_walkforward/NESTED_WALKFORWARD_REVIEW.md"
           }
           a["limitations"]=[
             "DIBS is an H1 inside-bar adaptation with a 06:00 UTC open reference; straddling bars are excluded because M1 OHLC cannot resolve dual-order path.",
