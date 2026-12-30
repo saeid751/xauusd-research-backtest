@@ -1,0 +1,68 @@
+{
+  "experiment_id": "PA-M01-EXP0002",
+  "method_id": "M01_AL_BROOKS",
+  "code_revision": "31c05d7383216ba46eb594f8c0bee8e100193ab8",
+  "source": {
+    "symbol": "XAUUSD_l",
+    "provider": "LiteFinance MT5",
+    "archive_sha256": "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
+    "quote_side": "BID_ONLY",
+    "spread_assumption": "ZERO_SPREAD_PROXY",
+    "timezone": "UTC"
+  },
+  "splits": {
+    "DEV": ["2016-01-01", "2023-01-01"],
+    "VAL": ["2023-01-01", "2025-01-01"],
+    "LOCKBOX": ["2025-01-01", "UNTOUCHED"]
+  },
+  "timeframes": {
+    "H1": "regime_context",
+    "M15": "confirmed_swing_structure",
+    "M5": "setup_recognition",
+    "M1": "execution_path"
+  },
+  "regime": {
+    "atr_period": 14,
+    "breakout_prior_bars": 20,
+    "breakout_range_atr_multiple": 1.2,
+    "trend_close_change_bars": 10,
+    "trend_close_change_atr_multiple": 0.8,
+    "trend_directional_efficiency_min_exclusive": 0.25,
+    "range_directional_efficiency_max_exclusive": 0.2,
+    "range_overlap_pairs": 10,
+    "range_jaccard_overlap_mean_min_exclusive": 0.25
+  },
+  "swing_confirmation": {
+    "left_bars": 2,
+    "right_bars": 2,
+    "m15_available_only_after_confirmation": true
+  },
+  "execution": {
+    "entry": "first_observed_M1_open_at_or_after_completed_M5_signal_close",
+    "stop": "last_confirmed_M5_structural_swing",
+    "stop_atr_min": 0.5,
+    "stop_atr_max": 2.0,
+    "targets_r": [1.0, 2.0, 3.0],
+    "same_M1_bar_collision": "STOP_FIRST",
+    "risk_per_trade": 0.005,
+    "max_trades_per_new_york_day": 2,
+    "daily_stop_r": -2.0,
+    "sessions_new_york": {
+      "LONDON": ["02:00", "05:00"],
+      "NY_AM": ["07:00", "10:00"]
+    },
+    "end_of_day_new_york": "16:00"
+  },
+  "excluded_or_unavailable": {
+    "nfp_cpi_fomc_blackout_minutes": 15,
+    "news_calendar_applied": false,
+    "commission": false,
+    "slippage": false,
+    "swap": false,
+    "latency": false,
+    "ask_side_verified": false,
+    "multiple_testing_correction": false,
+    "nested_walk_forward": false,
+    "lockbox_used": false
+  }
+}
