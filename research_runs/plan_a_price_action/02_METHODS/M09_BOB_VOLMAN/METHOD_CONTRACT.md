@@ -29,3 +29,7 @@ Signals are known at current M1/M5 bar close in the screen; portfolio execution 
 
 ## Limitations
 These are intentionally simplified OHLC proxies. The original tick-chart setup, microstructure, discretionary pattern selection and management are not reproduced. Results must remain under M09 proxy labels and must not be described as Volman strategy performance.
+
+
+## Timeframe precision for batch execution
+The archive is M1 OHLC, but the common portfolio runner aggregates it into complete M5 bars before calling the signal builder. Therefore the M09 portfolio metrics in PA-PA-BATCH-EXP0003 refer to M5-bar implementations derived from the M1 source, with next-observed M1 execution; they are not native M1 signal results and are not 70-tick results. The multi-timeframe event screen separately evaluates the same OHLC proxies on its declared M1/M5/M15/H1 series. Keep these distinctions explicit in every result report.
