@@ -112,7 +112,7 @@ def run(source,out):
     return audit
 
 def self_test():
-    idx=pd.date_range("2024-01-02T07:00:00Z",periods=300,freq="min")
+    idx=pd.date_range("2024-01-02T12:00:00Z",periods=300,freq="min")
     base=np.full(300,2000.);o=base.copy();h=base+0.3;l=base-0.3;c=base.copy()
     # NY opening range (07:00 ET is 12:00 UTC on this winter test date): 15m,
     # then a confirmed close above the frozen 15m range.
