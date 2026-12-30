@@ -88,12 +88,13 @@ Updated: 2026-12-30
 - Full review: `03_METHOD_RESULTS/PA_GLOBAL/GLOBAL_RESULTS_REVIEW.md`.
 - Verdict: NO APPROVED PROFITABLE SETUP. Further cost calibration, Ask verification, news exclusions, Romano–Wolf, full nested parameter walk-forward, DSR/PBO and lockbox validation remain outstanding.
 
-## The Strat extension — 23-family batch running
+## The Strat extension — completed 23-family batch
 - M12 contract and four causal bar-sequence proxies are registered: 2-1-2 continuation, 2-1-2 reversal, 3-1-2 and 1-2-2 RevStrat. Full timeframe continuity and broadening-formation analysis are not reproduced.
 - Method-level frozen experiment record: `02_METHODS/M12_THE_STRAT/experiments/PA-M12-EXP0001/EXPERIMENT.md` and `parameters.json`.
-- Workflow [52797519367](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52797519367) is running on the research branch. Compile/tests and source archive SHA verification/extraction passed; the 23-family event screen completed successfully. Portfolio simulation is in progress; the same run will then perform DEV-only block-bootstrap/Holm/cost review.
-- Source archive SHA-256 is pinned to `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`; this is one run, not a second run. No The Strat result is claimed until the artifact and trade QA are read back.
+- Workflow [52797519367](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52797519367) completed successfully; artifact ID `18261635050`, SHA-256 `9c9a62334406cd931b5f0019c6a1ce08ebbe15102c86dc771f2d047f27822695`. It produced 552 event rows, 1,656 session rows and 155,847 trades across 23 families; trade QA reported zero violations.
+- Source archive SHA-256 is pinned to `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`. M12 result: `03_METHOD_RESULTS/M12_THE_STRAT/PA-M12-EXP0001/RESULTS_REVIEW.md`. No The Strat proxy survives DEV Holm correction; the best VAL 3-1-2 result is not supported by DEV inference.
 - Sources: https://www.thestrat-indicators.com/about and https://alaricsecurities.com/downloads/Alaric_Secuties_The_Strat_Fundamentals_%20Practical_Guide.pdf.
+- Full 23-family report: `03_METHOD_RESULTS/PA-PA-BATCH-EXP0004/RESULTS_REVIEW.md`; statistical review: `03_METHOD_RESULTS/PA-PA-BATCH-EXP0004/STATISTICAL_REVIEW.md`.
 
 ## 23-family batch EXP0004 — completed provisionally
 - 23 families (21 PA-related families plus two benchmark hypotheses): 552 event metrics, 138 portfolio metrics, 155,847 trades (DEV 121,247; VAL 34,600).
