@@ -7,6 +7,7 @@ This addendum supersedes the M01–M12 scope summary where later methods have be
 - Method catalog now extends through M24.
 - M01–M21 have been included in the latest global correction: 231 family/target hypotheses.
 - M22 adds 9 family/target hypotheses; M23 adds 36; M24 adds 6. The next global correction contains 282 hypotheses and is queued/running as EXP0009.
+- M25 adds 18 VSA-adjacent hypotheses and is currently running; its tick_volume field is broker activity, not consolidated traded volume.
 - M09's native 70-tick Volman experiment adds 21 hypotheses when completed, but uses a separate Dukascopy feed and must be clearly separated from LiteFinance broker-equivalence claims.
 - No 2025+ lockbox data has been used.
 
@@ -69,7 +70,7 @@ This global result does not include M22, M23 or M24. EXP0009 is configured to in
 2. M23 needs a successful full-data run with the M1-specific signal-close validator; do not use earlier failed-run outputs.
 3. VSA (Tom Williams) is not separately reproduced as a native volume-spread method. M10 is a broader tick-activity/price-response proxy, not full VSA.
 4. True Market Profile volume-at-price, order-flow footprint, time-and-sales/tape reading and DOM/liquidity data are not present in the current LiteFinance M1 archive. These remain outside the validated scope unless an appropriate source is acquired.
-5. Wyckoff volume/effort-result confirmation is not reproduced in the M06 price-only proxy.
+5. Wyckoff volume/effort-result confirmation is not reproduced in the M06 price-only proxy. M25 VSA tests a separate six-pattern tick-volume proxy, but does not establish real traded-volume confirmation.
 6. Elliott Wave, Harmonic patterns and Fibonacci systems are intentionally not counted as price-action schools; they are separate wave/ratio-based technical-analysis frameworks.
 7. Discretionary chart-reading systems cannot be exhaustively reduced to a single deterministic rule set. Every proxy is explicitly labelled and cannot inherit a source author's discretionary edge.
 
