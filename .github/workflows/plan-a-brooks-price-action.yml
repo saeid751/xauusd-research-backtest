@@ -13,7 +13,7 @@ permissions:
   actions: read
 concurrency:
   group: plan-a-m01-brooks-price-action
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   brooks-study:
     runs-on: ubuntu-24.04
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research/plan-a-independent-hypothesis-tests-20261230
+          ref: \${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
