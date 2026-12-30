@@ -74,17 +74,17 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
     ob=np.zeros(len(d),dtype=np.int8)
     oo=o.to_numpy(float); cc=c.to_numpy(float); hh=h.to_numpy(float); ll=l.to_numpy(float)
     aa=atr.to_numpy(float); ph=prev_hi.to_numpy(float); pl=prev_lo.to_numpy(float)
-    zones=[]
+    ob_zones=[]
     for i in range(len(d)):
-        zones=[z for z in zones if i<=z["expiry"] and not z["used"]]
-        for z in zones:
-            if i<=z["born"]: continue
-            touched=(ll[i]<=z["high"] and hh[i]>=z["low"])
+        ob_zones=[zone for zone in ob_zones if i<=zone["expiry"] and not zone["used"]]
+        for zone in ob_zones:
+            if i<=zone["born"]: continue
+            touched=(ll[i]<=zone["high"] and hh[i]>=zone["low"])
             if not touched: continue
-            if z["direction"]==1 and cc[i]>z["high"] and cc[i]>oo[i]:
-                ob[i]=1; z["used"]=True
-            elif z["direction"]==-1 and cc[i]<z["low"] and cc[i]<oo[i]:
-                ob[i]=-1; z["used"]=True
+            if zone["direction"]==1 and cc[i]>zone["high"] and cc[i]>oo[i]:
+                ob[i]=1; zone["used"]=True
+            elif zone["direction"]==-1 and cc[i]<zone["low"] and cc[i]<oo[i]:
+                ob[i]=-1; zone["used"]=True
         if not np.isfinite(aa[i]) or aa[i]<=0: continue
         bull=np.isfinite(ph[i]) and cc[i]>ph[i] and cc[i]>oo[i] and (cc[i]-oo[i])>=1.5*aa[i]
         bear=np.isfinite(pl[i]) and cc[i]<pl[i] and cc[i]<oo[i] and (oo[i]-cc[i])>=1.5*aa[i]
@@ -93,7 +93,7 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
             opposite=[k for k in range(max(0,i-5),i) if (cc[k]<oo[k] if direction==1 else cc[k]>oo[k])]
             if opposite:
                 k=opposite[-1]
-                zones.append({"direction":direction,"low":ll[k],"high":hh[k],"born":i,"expiry":i+20,"used":False})
+                ob_zones.append({"direction":direction,"low":ll[k],"high":hh[k],"born":i,"expiry":i+20,"used":False})
     # Two additional causal classical price-action hypotheses.
     prev_o=o.shift(1); prev_c=c.shift(1)
     bull_engulf=(c>o)&(prev_c<prev_o)&(o<=prev_c)&(c>=prev_o)
