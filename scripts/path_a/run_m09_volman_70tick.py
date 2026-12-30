@@ -105,8 +105,12 @@ def build_signals(bars):
  add(range_reg.shift(1,fill_value=False)&(c<x.range10_lo)&(x.bar_range>0.8*atr),FAMILIES[4],-1,x.range10_lo)
  # IRB: 3-bar micro-range within a larger 10-bar range, breakout still inside parent range.
  micro_hi=h.rolling(3,min_periods=3).max().shift(1);micro_lo=l.rolling(3,min_periods=3).min().shift(1)
- add((c>micro_hi)&(c<x.range10_hi)&(x.prior_range10>2*atr),FAMILIES[5],1,micro_lo)
- add((c<micro_lo)&(c>x.range10_lo)&(x.prior_range10>2*atr),FAMILIES[5],-1,micro_hi)
+ micro_range=micro_hi-micro_lo
+ irb_compression=(micro_range<=0.8*atr)&(eff<0.25)&(x.prior_range10>2*atr)
+ strong_up=(c>micro_hi+0.10*atr)&(c<x.range10_hi)&(x.bar_range>=0.6*atr)&(c>=l+0.70*x.bar_range)
+ strong_dn=(c<micro_lo-0.10*atr)&(c>x.range10_lo)&(x.bar_range>=0.6*atr)&(c<=l+0.30*x.bar_range)
+ add(irb_compression&strong_up&up,FAMILIES[5],1,micro_lo)
+ add(irb_compression&strong_dn&dn,FAMILIES[5],-1,micro_hi)
  # ARB: prior range breakout, boundary retest, then close through retest bar.
  prior_up=c.shift(4)>x.range10_hi.shift(4);prior_dn=c.shift(4)<x.range10_lo.shift(4)
  retest_up=(l.shift(2)<=x.range10_hi.shift(3))&(c.shift(2)>=x.range10_hi.shift(3))
