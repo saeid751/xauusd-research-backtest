@@ -40,7 +40,7 @@ New OB contract: displacement closes beyond the prior 20-bar extreme with body >
 - The expanded 9-family + session-conditioned code has NOT yet been run on the full historical dataset. The 6-family artifact must not be presented as including these new hypotheses.
 
 ## Still outstanding
-- Session-conditioned testing and sourced NFP/CPI/FOMC exclusions.
+- Full-data validation of session-conditioned results and sourced NFP/CPI/FOMC exclusions.
 - Additional FVG/OB variants and other classical price-action hypotheses, each with frozen definitions and tests.
 - ASK-side execution, spread/slippage/commission/swap, executable SL/TP, intrabar path and daily risk controls.
 - Overlap-aware inference, confidence intervals, multiple-testing correction, nested walk-forward, DSR/PBO/WFE, and an untouched lockbox test.
