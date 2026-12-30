@@ -69,13 +69,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: plan-a-m14-joe-ross-tte-ledge-exp0002
-          run-id: 52843325018
+          run-id: 52845075837
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m14-tte
       - name: Download Naked Forex M5 artifact
         uses: actions/download-artifact@v4
         with:
-          name: plan-a-m15-naked-forex-m5-exp0003
+          name: plan-a-m15-naked-forex-m5-corrected-exp0003
           run-id: 52843325018
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m15-m5
