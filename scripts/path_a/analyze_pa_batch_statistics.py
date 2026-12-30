@@ -110,9 +110,12 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
         row["dev_holm_significant"] = bool(p_adj < 0.05 and row.get("dev_mean_r") is not None and row["dev_mean_r"] > 0)
     return pd.DataFrame(rows)
 
-def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, block: int = 5) -> dict:
-    trades = pd.read_csv(trades_path)
-    metrics = pd.read_csv(metrics_path)
+def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, block: int = 5,
+        extra_trades: list[Path] | None = None, extra_metrics: list[Path] | None = None) -> dict:
+    trade_frames = [pd.read_csv(trades_path)] + [pd.read_csv(p) for p in (extra_trades or [])]
+    metric_frames = [pd.read_csv(metrics_path)] + [pd.read_csv(p) for p in (extra_metrics or [])]
+    trades = pd.concat(trade_frames, ignore_index=True)
+    metrics = pd.concat(metric_frames, ignore_index=True)
     out.mkdir(parents=True, exist_ok=True)
     result = analyze(trades, metrics, reps=reps, block=block)
     result.to_csv(out / "statistical_review.csv", index=False)
@@ -174,8 +177,14 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--reps", type=int, default=2000)
     ap.add_argument("--block", type=int, default=5)
+    ap.add_argument("--extra-trades", action="append", default=[], help="Additional trades CSV, e.g. Brooks EXP0002")
+    ap.add_argument("--extra-metrics", action="append", default=[], help="Additional metrics CSV matching each extra trades CSV")
     a = ap.parse_args()
-    print(run(Path(a.trades), Path(a.metrics), Path(a.out), reps=a.reps, block=a.block))
+    if len(a.extra_trades) != len(a.extra_metrics):
+        ap.error("Each --extra-trades requires a matching --extra-metrics")
+    print(run(Path(a.trades), Path(a.metrics), Path(a.out), reps=a.reps, block=a.block,
+              extra_trades=[Path(x) for x in a.extra_trades],
+              extra_metrics=[Path(x) for x in a.extra_metrics]))
 
 if __name__ == "__main__":
     main()
