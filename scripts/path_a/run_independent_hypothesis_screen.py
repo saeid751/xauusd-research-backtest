@@ -191,7 +191,7 @@ def run(source: Path,out: Path) -> dict:
       "lockbox_2025_plus_used":False,"ask_available":False,"costs_modelled":False,"sl_tp_simulated":False,
       "multiple_testing_correction":False,"nested_walk_forward":False,
       "interpretation":"Independent hypothesis screening only. Candidate screen flags use DEV only; VAL is descriptive holdout and is never used for selection. Signals overlap; forward returns are not a portfolio backtest and cannot establish profitability.",
-      "limitations":["BID-only OHLC; ASK/spread/slippage/commission/swap absent.","No intrabar stop/target path simulation.","Overlapping events are not independent observations.","No multiple-testing correction or nested walk-forward.","Further OB/FVG variants, session-specific conditioning and sourced news-event exclusions remain future work."]}
+      "limitations":["BID-only OHLC; ASK/spread/slippage/commission/swap absent.","No intrabar stop/target path simulation.","Overlapping events are not independent observations.","No multiple-testing correction or nested walk-forward.","Further OB/FVG variants, full-data session-stratified evaluation, and sourced news-event exclusions remain future work."]}
     (out/"audit.json").write_text(json.dumps(audit,indent=2),encoding="utf-8")
     (out/"README.md").write_text("# Plan A independent hypothesis screen\n\nBID-only event-study screening on LiteFinance XAUUSD_l. This is not a profitability claim or portfolio backtest. DEV=2016-2022, VAL=2023-2024; 2025+ lockbox excluded. See audit.json for limitations.\n",encoding="utf-8")
     return audit
