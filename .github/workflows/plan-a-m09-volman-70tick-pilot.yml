@@ -31,7 +31,8 @@ jobs:
       - name: Test 70-tick aggregation
         run: |
           python -m py_compile scripts/path_a/build_volman_70tick_bars.py
-          python -m unittest discover -s tests -p 'test_volman_70tick_bars.py' -v
+          python scripts/path_a/build_volman_70tick_bars.py --self-test
+          PYTHONPATH=. python tests/test_volman_70tick_bars.py -v
       - name: Download one UTC day of Dukascopy XAUUSD quote ticks
         run: |
           set -euo pipefail
@@ -41,7 +42,7 @@ jobs:
             -t tick -f csv -v \
             -dir "$RUNNER_TEMP/dukascopy-ticks" \
             -fn xauusd-tick-pilot-2024-01-15 \
-            --retries 3 --retry-on-empty
+            --retries 3 --no-fail-after-retries --batch-size 2 --batch-pause 1000
           test -s "$RUNNER_TEMP/dukascopy-ticks/xauusd-tick-pilot-2024-01-15.csv"
       - name: Build and validate complete 70-tick bars
         run: |
