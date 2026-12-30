@@ -1,0 +1,104 @@
+name: Plan B M1 M5 M30 structural stop comparison
+
+on:
+  push:
+    branches:
+      - research/plan-b-multi-tf-structural-stops-20261230
+    paths:
+      - 'scripts/path_b/compare_multitf_structural_stop_anchors.py'
+      - 'tests/test_path_b_multitf_structural_stops.py'
+      - '.github/workflows/path-b-multitf-structural-stops.yml'
+      - 'research_inputs/plan_b/stop_anchor_inputs.csv.gz.b64'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/plan-b-multi-tf-structural-stops-20261230
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: python -m pip install numpy pandas
+
+      - name: Compile and run regression tests
+        run: |
+          python -m py_compile scripts/path_b/compare_multitf_structural_stop_anchors.py
+          python -m unittest tests/test_path_b_multitf_structural_stops.py -v
+          python -m unittest tests/test_path_b_portfolio_simulator.py -v
+
+      - name: Decode compact event anchors
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 --decode research_inputs/plan_b/stop_anchor_inputs.csv.gz.b64 | gzip -dc > "${RUNNER_TEMP}/stop_anchor_inputs.csv"
+          test "$(wc -l < "${RUNNER_TEMP}/stop_anchor_inputs.csv")" -eq 768
+          sha256sum "${RUNNER_TEMP}/stop_anchor_inputs.csv"
+
+      - name: Download and verify LiteFinance source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 900 "$url" -o "$archive"
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
+          mkdir -p "${RUNNER_TEMP}/litefinance-raw"
+          python - "$archive" "${RUNNER_TEMP}/litefinance-raw" <<'PY'
+          import pathlib, re, sys, tarfile
+          archive=pathlib.Path(sys.argv[1]); root=pathlib.Path(sys.argv[2]).resolve()
+          with tarfile.open(archive,"r:gz") as tf:
+              members=[]
+              for m in tf.getmembers():
+                  if not m.isfile() or not m.name.startswith("raw/M1/") or not m.name.endswith(".csv"):
+                      continue
+                  name=pathlib.PurePosixPath(m.name).name
+                  if re.fullmatch(r"M1_(201[6-9]|202[0-4])_(0[1-9]|1[0-2]).csv",name):
+                      target=(root/m.name).resolve()
+                      if root not in target.parents: raise SystemExit("Unsafe archive member")
+                      members.append(m)
+              if len(members)!=108: raise SystemExit(f"Expected 108 DEV/VAL M1 files, got {len(members)}")
+              tf.extractall(root,members=members)
+          files=list(root.rglob("M1_20??_??.csv"))
+          if len(files)!=108: raise SystemExit(f"Extracted file count mismatch: {len(files)}")
+          print(f"EXTRACTED_M1_FILES={len(files)}")
+          PY
+          echo "M1_SOURCE_DIR=$(find "${RUNNER_TEMP}/litefinance-raw" -type d -path '*/raw/M1' -print -quit)" >> "$GITHUB_ENV"
+          stat --printf='verified_archive_bytes=%s\n' "$archive"
+
+      - name: Download immutable frozen 767-chain artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: path-b-strict-confluence-portfolio-20261229
+          run-id: 52575867967
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/frozen-chains
+
+      - name: Run controlled M1 M5 M30 stop comparison
+        run: |
+          set -euo pipefail
+          test -f "${RUNNER_TEMP}/frozen-chains/strict_confluence_767.csv"
+          python scripts/path_b/compare_multitf_structural_stop_anchors.py \
+            --m1-dir "$M1_SOURCE_DIR" \
+            --chains "${RUNNER_TEMP}/frozen-chains/strict_confluence_767.csv" \
+            --anchors "${RUNNER_TEMP}/stop_anchor_inputs.csv" \
+            --archive-sha256 "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5" \
+            --out "${RUNNER_TEMP}/planb-multitf-stops"
+
+      - name: Upload replay outputs and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-b-multitf-structural-stops-20261230
+          path: ${{ runner.temp }}/planb-multitf-stops/
+          if-no-files-found: error
+          retention-days: 90
