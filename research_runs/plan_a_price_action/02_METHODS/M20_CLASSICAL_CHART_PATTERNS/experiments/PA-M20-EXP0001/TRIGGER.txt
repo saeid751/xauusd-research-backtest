@@ -1,1 +1,1 @@
-Run M20 on pinned LiteFinance M1 archive; DEV and VAL only.
+Run the preregistered M20 classical chart-pattern portfolio study on the pinned 2016-2024 DEV/VAL source archive.
