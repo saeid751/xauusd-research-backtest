@@ -45,13 +45,16 @@ jobs:
           test -s "$RUNNER_TEMP/dukascopy-month/xauusd-ticks-2024-01.csv"
       - name: Build and audit continuous 70-tick bars
         run: |
-          python scripts/path_a/build_volman_70tick_archive.py \
-            --source-dir "$RUNNER_TEMP/dukascopy-month" \
-            --out "$RUNNER_TEMP/volman-monthly-pilot"
+          python scripts/path_a/build_volman_70tick_stream.py \
+            --source "$RUNNER_TEMP/dukascopy-month/xauusd-ticks-2024-01.csv" \
+            --out "$RUNNER_TEMP/volman-monthly-pilot" \
+            --state-dir "$RUNNER_TEMP/volman-monthly-state"
       - name: Upload monthly pilot evidence
         uses: actions/upload-artifact@v4
         with:
-          name: plan-a-m09-volman-monthly-pilot-20261231
-          path: ${{ runner.temp }}/volman-monthly-pilot/
+          name: plan-a-m09-volman-monthly-pilot-v2-20261231
+          path: |
+            ${{ runner.temp }}/volman-monthly-pilot/
+            ${{ runner.temp }}/volman-monthly-state/
           if-no-files-found: error
           retention-days: 90
