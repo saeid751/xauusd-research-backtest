@@ -1,0 +1,81 @@
+name: Plan A M09 Volman full-history inference refresh
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/M09_BOB_VOLMAN/experiments/PA-M09-EXP0005/REPROCESS.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reprocess:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic dependencies
+        run: python -m pip install numpy pandas
+      - name: Download frozen full-history Volman artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m09-volman-70tick-exp0005-2016-2024
+          run-id: 52839483656
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/volman
+      - name: Recompute inference with 300-trade eligibility
+        run: |
+          PYTHONPATH=. python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/volman/volman-results/trades.csv" \
+            --metrics "$RUNNER_TEMP/volman/volman-results/metrics.csv" \
+            --out "$RUNNER_TEMP/volman/volman-results/statistics"
+      - name: Recompute five-fold rolling-origin diagnostic
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_nested_pa_walkforward.py \
+            --trades "$RUNNER_TEMP/volman/volman-results/trades.csv" \
+            --out "$RUNNER_TEMP/volman/volman-results/nested_walkforward"
+      - name: Recompute Romano-Wolf DSR and PBO with 21 registered trials
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/volman/volman-results/trades.csv" \
+            --out "$RUNNER_TEMP/volman/volman-results/robustness" \
+            --n-trials 21
+      - name: Synchronize audit limitations with diagnostics
+        run: |
+          python - <<'PY'
+          import json, pathlib, os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"volman"/"volman-results"
+          p=root/"audit.json"
+          a=json.loads(p.read_text())
+          a["registered_hypotheses"]=21
+          a["method_level_diagnostics"]={
+            "statistics":"statistics/STATISTICAL_REVIEW.md",
+            "robustness":"robustness/ROBUSTNESS_REVIEW.md",
+            "rolling_origin":"nested_walkforward/NESTED_WALKFORWARD_REVIEW.md"
+          }
+          a["limitations"]=[
+            "Dukascopy XAUUSD is an external quote feed and is not LiteFinance XAUUSD_l; this is a feed-specific robustness study only.",
+            "The seven Volman setup rules are deterministic OHLC proxies, not a full discretionary reproduction; Tipping Point exit management is not included.",
+            "70-tick bars reset after intertick gaps greater than 15 minutes; incomplete tails and gap intervals are retained in the monthly manifest.",
+            "Bid/Ask spread is represented in quote-side entry/exit prices, but commission, slippage, latency and scheduled-news exclusions are not calibrated.",
+            "Method-level Holm, Romano-Wolf, DSR, CSCV PBO and five-fold rolling-origin diagnostics are included; no global cross-method correction is applied in this standalone experiment.",
+            "No full parameter-level nested walk-forward, full equity-curve WFE or lockbox approval; 2025+ lockbox remains untouched."
+          ]
+          p.write_text(json.dumps(a,indent=2))
+          PY
+      - name: Add corrected inference note
+        run: |
+          cat > "$RUNNER_TEMP/volman/volman-results/CORRECTED_INFERENCE.md" <<'EOF'
+          Strategy trades, 70-tick bars and monthly tick manifests are unchanged. This reprocess only recomputes method-level statistics with the current 300-trade eligibility rule and synchronizes the audit to the resulting diagnostics.
+          EOF
+      - name: Upload final Volman 70-tick evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m09-volman-70tick-exp0005-corrected-inference
+          path: ${{ runner.temp }}/volman/
+          if-no-files-found: error
+          retention-days: 90
