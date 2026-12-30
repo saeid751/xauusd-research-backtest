@@ -64,6 +64,35 @@ class CausalDetectorTests(unittest.TestCase):
         self.assertFalse(double_tops[0]["breakout_found"])
         self.assertEqual(double_tops[0]["confirmation_index"], 33)
 
+    def test_breakout_event_uses_atr_from_breakout_bar_not_confirmation_bar(self):
+        d = frame(120)
+        # Force the first post-confirmation close below the double-top neckline.
+        d.loc[34, ["open", "high", "low", "close"]] = [1992.0, 2000.0, 1970.0, 1989.0]
+        piv = [(10, "H", 2005.0, 13), (20, "L", 1990.0, 23), (30, "H", 2005.1, 33)]
+        found = mod.detect(d, piv, "M1", "DEV", 3, 0.75)
+        event = next(x for x in found if x["pattern"] == "DOUBLE_TOP")
+        expected_atr = mod.atr(d)[34]
+        confirmation_atr = mod.atr(d)[33]
+        self.assertTrue(event["breakout_found"])
+        self.assertEqual(event["breakout_index"], 34)
+        self.assertEqual(event["atr_index"], 34)
+        self.assertEqual(event["atr_time"], str(d.timestamp.iloc[34]))
+        self.assertAlmostEqual(event["atr"], expected_atr)
+        self.assertNotAlmostEqual(event["atr"], confirmation_atr)
+
+    def test_breakout_atr_does_not_depend_on_future_bars(self):
+        d = frame(120)
+        d.loc[34, ["open", "high", "low", "close"]] = [1992.0, 2000.0, 1970.0, 1989.0]
+        piv = [(10, "H", 2005.0, 13), (20, "L", 1990.0, 23), (30, "H", 2005.1, 33)]
+        original = next(x for x in mod.detect(d, piv, "M1", "DEV", 3, 0.75)
+                        if x["pattern"] == "DOUBLE_TOP")
+        altered = d.copy()
+        altered.loc[35:, ["open", "high", "low", "close"]] += 500.0
+        changed = next(x for x in mod.detect(altered, piv, "M1", "DEV", 3, 0.75)
+                       if x["pattern"] == "DOUBLE_TOP")
+        self.assertEqual(original["atr_index"], changed["atr_index"])
+        self.assertAlmostEqual(original["atr"], changed["atr"])
+
     def test_intraday_resampling_rejects_noncontiguous_minutes(self):
         d = frame(10).drop(index=2).reset_index(drop=True)
         tfs = mod.timeframes(d)

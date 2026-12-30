@@ -85,17 +85,22 @@ def detect(d,piv,tf,split,radius,prom):
   # Confirmation bar is not eligible as a breakout trigger; require a later close.
   brk=next((j for j in range(confirm+1,min(n,confirm+81)) if (c[j]<neck if side=="SHORT" else c[j]>neck) if side!="NEUTRAL"),None) if side!="NEUTRAL" else None
   i=brk if brk is not None else confirm; s=1 if side=="LONG" else -1 if side=="SHORT" else 0
+  # The event ATR must be measured on the event/breakout bar, not at pivot
+  # confirmation: a breakout may occur up to 80 bars later. This is causal
+  # because the event is emitted only after that breakout bar has closed.
+  if not np.isfinite(a[i]) or a[i]<=0: return
+  event_atr=float(a[i])
   row={"pattern":name,"direction":side,"timeframe":tf,"split":split,"pivot_indices":";".join(str(q[0]) for q in p),
    "pivot_prices":";".join(f"{q[2]:.5f}" for q in p),"confirmation_time":str(ts.iloc[confirm]),
    "first_pivot_time":str(ts.iloc[p[0][0]]),"last_pivot_time":str(ts.iloc[p[-1][0]]),
    "neckline":float(neck),"breakout_found":brk is not None,"breakout_time":str(ts.iloc[brk]) if brk is not None else "",
    "breakout_index":int(brk) if brk is not None else -1,"confirmation_index":confirm,
-   "entry_close":float(c[i]),"atr":float(a[confirm]),"shape_strength_atr":float(strength),
+   "atr_index":int(i),"atr_time":str(ts.iloc[i]),"entry_close":float(c[i]),"atr":event_atr,"shape_strength_atr":float(strength),
    "quality_heuristic":float(quality),"radius":radius,"prominence_atr":prom}
   for horizon in (5,10,20,40):
-   j=min(n-1,i+horizon); row[f"fwd_{horizon}_atr"]=float(s*(c[j]-c[i])/a[confirm]) if s else np.nan
-   row[f"mfe_{horizon}_atr"]=float((np.max(h[i+1:j+1])-c[i])/a[confirm]) if s==1 and j>i else float((c[i]-np.min(l[i+1:j+1]))/a[confirm]) if s==-1 and j>i else np.nan
-   row[f"mae_{horizon}_atr"]=float((np.min(l[i+1:j+1])-c[i])/a[confirm]) if s==1 and j>i else float((c[i]-np.max(h[i+1:j+1]))/a[confirm]) if s==-1 and j>i else np.nan
+   j=min(n-1,i+horizon); row[f"fwd_{horizon}_atr"]=float(s*(c[j]-c[i])/event_atr) if s else np.nan
+   row[f"mfe_{horizon}_atr"]=float((np.max(h[i+1:j+1])-c[i])/event_atr) if s==1 and j>i else float((c[i]-np.min(l[i+1:j+1]))/event_atr) if s==-1 and j>i else np.nan
+   row[f"mae_{horizon}_atr"]=float((np.min(l[i+1:j+1])-c[i])/event_atr) if s==1 and j>i else float((c[i]-np.max(h[i+1:j+1]))/event_atr) if s==-1 and j>i else np.nan
   rows.append(row)
  for k in range(3,len(piv)+1):
   p=piv[k-3:k]; typ="".join(q[1] for q in p); av=max(a[p[-1][0]],1e-9)
