@@ -162,3 +162,12 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 - The run uses the zero-spread baseline and fixed 0.05R/0.10R/0.20R stress scenarios; it does not use VAL for selection or touch the 2025+ lockbox.
 - Supplemental DEV robustness diagnostics are saved at `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0002/ROBUSTNESS_REVIEW.md`: Romano–Wolf p=0.001499/0.008496 for YTC 3R/2R; approximate DSR 0.9737/0.8991; CSCV PBO 0.3373 across 252 combinations. These do not overturn weak VAL/cost results.
 - Supplemental calculation from the previously user-supplied XAUUSD_l symbol-page snapshot (26 points, $1/point/lot, 100 oz/lot) implies average spread cost of about 0.21R in VAL for YTC 2R/3R; both become negative in DEV and VAL. Across all 90 candidates, none had positive net mean in DEV or in both splits; the only three positive VAL rows were Volman Tipping Point with two trades each. This does not replace the zero-spread baseline; account type and historical spread series remain unverified. Details in `GLOBAL_VALIDATION_REVIEW.md`.
+
+
+## Expanded global review — 117 hypotheses
+- Workflow [52837814526](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52837814526) completed successfully; artifact ID `18277265890`, SHA-256 `dcfd2ed31367536ab1bec82ba24f857b778998803871b79e5898586eaa04d1d0`.
+- Universe combines the 23-family PA portfolio, corrected Brooks EXP0002, M10 VPA and M11 TPO: 117 family/target hypotheses. M10 and M11 are adjacent methods, not pure PA schools, but were included in the global correction.
+- 42/117 simple DEV flags; 0/117 Holm-adjusted p<0.05. Romano–Wolf retains YTC 2R/3R (p=0.0105/0.0015), but both fail 0.05R VAL cost stress (-0.034R/-0.015R). No candidate approved.
+- CSCV PBO 0.3294 exceeds 0.25 ceiling. Rolling-origin selection was positive after 0.05R stress in only 3/5 folds. DSR now uses actual 114 active DEV candidates; report is an approximate daily-R calculation.
+- Full review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0003/GLOBAL_VALIDATION_REVIEW.md`; statistical summary: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0003/STATISTICAL_REVIEW.md`.
+- 2025+ lockbox remains untouched. This is not a profitability approval.
