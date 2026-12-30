@@ -28,9 +28,9 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Auction / Market Profile (adjacent, not pure PA) | M11 | TPO, value area, POC, auction acceptance/rejection | EXP0001 completed with M1 OHLC-range TPO proxy: 2,851 trades, 0/12 Holm-significant, NOT_APPROVED; not volume profile and not tick-path exact. |
 | The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Four bar-sequence proxies are being tested in PA-PA-BATCH-EXP0004; full timeframe continuity not reproduced |
 | Naked/classical PA | M13 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
-| Joe Ross / Law of Charts | M14 | 1-2-3 breakout, Ross Hook | EXP0001 coded and being tested; deterministic H1 proxies; Traders Trick Entry and Ledge not yet included |
-| Naked Forex (Nekritin/Peters) | M15 | Wammies/Moolahs, Kangaroo Tail, Big Shadow, Last Kiss, Trendy Kangaroo, Bend Trade | EXP0001 coded and being tested; six deterministic H1 proxies |
-| James16 community PA | M16 | Pinbar with location/round-number confluence, outside bar, inside-bar breakout, DBHLC/DBLHC | EXP0001 coded and being tested; community method is discretionary, proxy only |
+| Joe Ross / Law of Charts | M14 | 1-2-3 breakout, Ross Hook | EXP0001 completed provisionally; no accepted setup. Traders Trick Entry and Ledge remain untested |
+| Naked Forex (Nekritin/Peters) | M15 | Wammies/Moolahs, Kangaroo Tail, Big Shadow, Last Kiss, Trendy Kangaroo, Bend Trade | EXP0001 completed provisionally; no accepted setup; Wammies/Moolahs and Bend Trade produced zero trades in the proxy |
+| James16 community PA | M16 | Pinbar with location/round-number confluence, outside bar, inside-bar breakout, DBHLC/DBLHC | EXP0001 completed provisionally; no accepted setup; community method is discretionary, proxy only |
 
 ## Expanded 23-family event screen
 Original families: market structure break, liquidity sweep reversal, trend pullback, mean-reversion z-score benchmark, geometric FVG, volatility expansion benchmark, engulfing, inside-bar breakout, order-block retest.
