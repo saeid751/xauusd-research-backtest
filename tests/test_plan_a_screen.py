@@ -27,6 +27,16 @@ class PlanATests(unittest.TestCase):
         self.assertEqual(rows[0]["events"],1)
         self.assertEqual(rows[0]["mean_signed_return"],0.0)
 
+
+    def test_event_cannot_exit_outside_its_split(self):
+        idx=pd.date_range("2022-12-31T23:40:00Z",periods=40,freq="min")
+        vals=[100.+i for i in range(40)]
+        d=pd.DataFrame({"open":vals,"high":[v+1 for v in vals],"low":[v-1 for v in vals],"close":vals},index=idx)
+        sig=pd.Series(0,index=idx); sig.iloc[18]=1
+        rows=event_metrics(d,sig,"DEV","M1","boundary")
+        # Signal is in DEV, but its five-bar exit lands in 2023 (VAL), so it is excluded.
+        self.assertEqual(rows[0]["events"],0)
+
     def test_horizon_exit_is_exactly_h_bars_after_entry(self):
         idx=pd.date_range("2023-01-01",periods=20,freq="min",tz="UTC")
         vals=[100.+i for i in range(20)]
