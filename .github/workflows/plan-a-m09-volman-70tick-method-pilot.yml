@@ -32,8 +32,8 @@ jobs:
         with:
           name: plan-a-m09-volman-monthly-pilot-20261231
           run-id: 52837127599
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          path: \${{ runner.temp }}/volman-bars
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/volman-bars
       - name: Run seven independent setup proxies on the pilot month
         run: |
           python scripts/path_a/run_m09_volman_70tick.py --source "$RUNNER_TEMP/volman-bars" --out "$RUNNER_TEMP/volman-method-pilot"
@@ -41,6 +41,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: plan-a-m09-volman-seven-setup-pilot-20261231
-          path: \${{ runner.temp }}/volman-method-pilot/
+          path: ${{ runner.temp }}/volman-method-pilot/
           if-no-files-found: error
           retention-days: 90
