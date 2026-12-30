@@ -1,0 +1,1 @@
+Run Plan A independent single-family hypothesis screening on immutable LiteFinance XAUUSD_l data.\n
