@@ -1,4 +1,4 @@
-name: Plan A 19-family price-action batch
+name: Plan A 23-family price-action batch
 on:
   push:
     branches:
@@ -55,10 +55,10 @@ jobs:
           sample="$(find "$RUNNER_TEMP/litefinance-raw" -type f -name 'M1_2016_01.csv' -print -quit)"
           test -n "$sample"
           echo "M1_SOURCE_DIR=$(dirname "$sample")" >> "$GITHUB_ENV"
-      - name: Run 19-family independent event screen
+      - name: Run 23-family independent event screen
         run: |
           python scripts/path_a/run_independent_hypothesis_screen.py --source "$M1_SOURCE_DIR" --out "$RUNNER_TEMP/plan-a-results/event_screen"
-      - name: Run 19-family portfolio-level batch
+      - name: Run 23-family portfolio-level batch
         run: |
           python scripts/path_a/run_price_action_portfolio_screen.py --source "$M1_SOURCE_DIR" --out "$RUNNER_TEMP/plan-a-results/portfolio"
       - name: Run DEV-only block-bootstrap and cost review
@@ -67,7 +67,7 @@ jobs:
       - name: Upload results
         uses: actions/upload-artifact@v4
         with:
-          name: plan-a-19-family-price-action-batch-20261230
+          name: plan-a-23-family-price-action-batch-20261230
           path: ${{ runner.temp }}/plan-a-results/
           if-no-files-found: error
           retention-days: 90
