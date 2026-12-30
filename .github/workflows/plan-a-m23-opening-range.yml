@@ -13,7 +13,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: plan-a-m23-opening-range-optimized-v2
+  group: plan-a-m23-opening-range-final
   cancel-in-progress: true
 jobs:
   m23:
