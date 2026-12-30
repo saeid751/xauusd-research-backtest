@@ -1,2 +1,3 @@
 Run the DEV-frozen recurring-motif direction and VAL structural-stop holdout. Source archive SHA-256 must match the immutable LiteFinance export. Do not use 2025+ lockbox.
 Rerun after signed-correlation correction: reject time-reversed and direction-inverted windows; validate signed shape orientation before freezing motif directions.
+Retry after correcting README syntax; run full signed-correlation holdout.
