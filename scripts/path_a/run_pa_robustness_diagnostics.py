@@ -137,11 +137,13 @@ def cscv_pbo(candidates, rmat, nmat, blocks=CSCV_BLOCKS,
     pbo=float(detail.overfit_below_median.mean()) if len(detail) else float("nan")
     return detail,pbo
 
-def run(trade_paths:list[Path],out:Path,reps:int=BOOTSTRAPS,block:int=BLOCK_DAYS)->dict:
+def run(trade_paths:list[Path],out:Path,reps:int=BOOTSTRAPS,block:int=BLOCK_DAYS,n_trials:int|None=None)->dict:
     trades=pd.concat([pd.read_csv(p) for p in trade_paths],ignore_index=True)
     candidates,days,rmat,nmat=build_daily_matrices(trades)
     rw=romano_wolf_stepdown(candidates,rmat,nmat,reps=reps,block=block)
-    dsr=deflated_sharpe(candidates,rmat,nmat,n_trials=len(candidates))
+    trials=int(n_trials or len(candidates))
+    if trials < len(candidates): raise ValueError("n_trials cannot be smaller than active candidates")
+    dsr=deflated_sharpe(candidates,rmat,nmat,n_trials=trials)
     pbo_detail,pbo=cscv_pbo(candidates,rmat,nmat)
     out.mkdir(parents=True,exist_ok=True)
     rw.to_csv(out/"romano_wolf_stepdown.csv",index=False)
@@ -152,11 +154,12 @@ def run(trade_paths:list[Path],out:Path,reps:int=BOOTSTRAPS,block:int=BLOCK_DAYS
     lines=[
         "# Plan A — DEV-only Robustness Diagnostics",
         "",
-        f"- Candidate universe: {len(candidates)} family/target variants; DEV 2016–2022 only.",
+        f"- Active return-matrix candidates: {len(candidates)} family/target variants; DEV 2016–2022 only.",
+        f"- DSR multiple-testing trial count: {trials} registered hypotheses (includes zero-trade hypotheses absent from the return matrix).",
         f"- Romano–Wolf: {reps} common circular moving-block resamples, {block} business-day blocks; same sampled date blocks preserve cross-candidate dependence.",
         f"- Romano–Wolf stepdown p<0.05: {len(rw_sig)} candidates.",
         f"- CSCV PBO: {pbo:.4f} across {len(pbo_detail)} valid 5-of-10 block combinations; in-sample minimum {MIN_IS_TRADES} trades and OOS minimum {MIN_OOS_TRADES}.",
-        f"- DSR is an approximation using daily aggregate R returns, the {len(candidates)}-candidate trial count and sample skew/kurtosis; it is not a broker-net equity Sharpe.",
+        "- DSR is an approximation using daily aggregate R returns, the registered trial count and sample skew/kurtosis; it is not a broker-net equity Sharpe.",
         "- PBO measures family/target selection overfitting among the tested fixed candidates; it does not account for undocumented parameter searches or prior external experimentation.",
         "- VAL 2023–2024 and 2025+ lockbox were excluded.",
         "",
@@ -183,8 +186,9 @@ def main():
     ap.add_argument("--out",required=True)
     ap.add_argument("--reps",type=int,default=BOOTSTRAPS)
     ap.add_argument("--block",type=int,default=BLOCK_DAYS)
+    ap.add_argument("--n-trials",type=int,default=None)
     a=ap.parse_args()
-    print(run([Path(a.trades)]+[Path(x) for x in a.extra_trades],Path(a.out),a.reps,a.block))
+    print(run([Path(a.trades)]+[Path(x) for x in a.extra_trades],Path(a.out),a.reps,a.block,a.n_trials))
 
 if __name__=="__main__":
     main()
