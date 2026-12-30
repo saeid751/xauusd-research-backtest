@@ -34,6 +34,7 @@ jobs:
           PYTHONPATH=. python tests/test_m11_tpo_market_profile.py -v
           PYTHONPATH=. python tests/test_m13_naked_forex.py -v
           PYTHONPATH=. python tests/test_small_sample_holm_gate.py -v
+          PYTHONPATH=. python tests/test_m15_naked_belt.py -v
           PYTHONPATH=. python tests/test_volman_70tick_archive.py -v
 
   m10-experiment:
