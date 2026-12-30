@@ -10,6 +10,8 @@ from scripts.path_b.portfolio_simulator import PortfolioConfig, simulate_portfol
 
 ARCHIVE_SHA = "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5"
 FROZEN_SHA = "98df08136e3b9eb1c502a760f5bc62dc0e0ae46353b8ae72cbf48e03ca9849eb"
+CLASSIC_EVENTS_ARTIFACT_ID = 18063278630
+CLASSIC_EVENTS_ARTIFACT_SHA256 = "4d67506715446780445cc2b4ccd66eefb5320dbf99096485886be835b63fc603"
 EXPECTED_SPLITS = {"DEV": 596, "VAL": 171}
 TF_RULES = {"M5": ("5min", 5), "M30": ("30min", 30)}
 
@@ -171,7 +173,7 @@ def main():
       "source_archive_sha256":ARCHIVE_SHA,"source_months":len(manifest),"m1_rows":len(m1),
       "timeframe_rows":{k:len(v) for k,v in tfs.items()},"cross_month_duplicate_audit":dups,
       "frozen_chain_sha256":FROZEN_SHA,"frozen_chain_rows":len(chains),"split_counts":EXPECTED_SPLITS,
-      "selected_event_anchor_rows":len(anchors),"stop_variants": ["M1","M5","M30"],
+      "selected_event_anchor_rows":len(anchors),"selected_source_event_count":1371,\n      "classic_events_artifact_id":CLASSIC_EVENTS_ARTIFACT_ID,"classic_events_artifact_sha256":CLASSIC_EVENTS_ARTIFACT_SHA256,\n      "compact_anchor_input_sha256":sha256(a.anchors),"stop_variants": ["M1","M5","M30"],
       "stop_contract":"TF-specific structural extreme from the corresponding confluence event, buffered by 0.25 x ATR(14) of that same timeframe sampled at that event's breakout-bar close; eligibility 0.5-2.0 of the same TF ATR.",
       "entry_contract":"All variants use the unchanged frozen M1 breakout and next M1 open entry.",
       "portfolio_contract":"Each stop variant is replayed independently per split; one global position; max 2 trades per NY day; daily stop -2R; 16:00 NY exit; max hold 240 M1 bars; stop-first and gap-aware BID OHLC.",
