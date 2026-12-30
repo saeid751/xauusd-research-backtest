@@ -30,7 +30,7 @@ Updated: 2026-12-30
 - Unit-test workflow: [52781291929](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52781291929) — success, 16/16 tests passed.
 - Full-data workflow: [52789728332](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52789728332) — success; artifact ID `18256004641`, SHA-256 `208ef52023936a20ea0fbcac0a85f35d7624615b40b55531e745818e43532c67`.
 - Run code revision: `99d7965ceee7795351b1e5c7e41609ff2b1c5c46`; source archive SHA-256 verified by workflow against the pinned digest.
-- 108 monthly files, 3,211,071 unique M1 rows, 11 identical cross-month duplicate rows removed; 640,570 M5 bars; 131,961 signals across 7 families; 22,062 trades (DEV 16,847; VAL 5,215) across 21 family/target/split portfolios.
+- 108 monthly files, 3,211,071 unique M1 rows, 11 identical cross-month duplicate rows removed; 640,570 M5 bars; 131,961 signals across 7 families; 22,062 trades (DEV 16,847; VAL 5,215) across 21 family/target variants (42 split-specific metric rows).
 - 16/16 unit/regression tests passed before data download. Workflow completed all steps successfully.
 - Independent trade-list QA: 22,062 rows checked; entry never precedes signal close; all entries inside allowed sessions; all stop distances 0.5–2.0 ATR; max two trades/day; minimum daily realized result -2R; zero overlapping positions; all exits by 16:00 ET and before split end. All checks passed.
 - EXP0002 remains provisional/not approved. The run is BID-only with a zero-spread proxy; no news exclusion, commissions/slippage/swap, nested walk-forward, multiple-testing correction, DSR/PBO/WFE or lockbox test.
@@ -39,7 +39,7 @@ Updated: 2026-12-30
 ## Expanded independent price-action screen — code and test status
 - `scripts/path_a/run_independent_hypothesis_screen.py` now has 17 separately named event-study families: the original nine plus Nial Fuller-style pin bar/fakey, Wyckoff spring/upthrust proxy, YTC trend-pullback proxy, Mack/PATs second-entry proxy, support/resistance break-retest, displacement-qualified FVG and SMC CHoCH proxy.
 - Added causal-prefix-invariance regression test; unit workflow [52790242108](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52790242108) — success.
-- Full-data run of the expanded 17-family screen is not yet triggered; the existing nine-family artifact remains the prior baseline. Next step is a single full-data run of the expanded screen, then portfolio-level validation of shortlisted methods.
+- The expanded 17-family full-data event screen completed successfully; details are recorded below. Its outputs remain event-study triage, not portfolio results.
 - Method coverage, approximations and data-blocked families are recorded in `METHOD_CATALOG.md`.
 
 ## Expanded 17-family event screen — completed
@@ -51,12 +51,18 @@ Updated: 2026-12-30
 - This event screen has no SL/TP path, execution costs, intrabar ordering, multiple-testing correction or nested walk-forward. VAL remains descriptive only; no candidate is approved.
 - Separate method contracts M02–M11 are now stored under `research_runs/plan_a_price_action/02_METHODS/`; Bob Volman remains pending tick-chart fidelity, while VPA and Market Profile are blocked until volume/volume-at-price source fields are verified. See `00_GOVERNANCE/METHOD_CATALOG.md`.
 
-## Portfolio-level batch — running
-- First full-data attempt: [52791716059](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791716059) failed after the 75.6 MiB archive SHA-256 and 188-file extraction passed. Cause: direct script execution could not import the repository's `scripts` namespace. No result artifact was produced.
-- Fixed the repository-root import path in `scripts/path_a/run_price_action_portfolio_screen.py`; added a direct CLI smoke test. Unit workflow [52791995126](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791995126) is validating the fix.
-- The portfolio runner uses last confirmed M5 swing stops, rejects stop distances outside 0.5–2.0 ATR, tests 1R/2R/3R separately, and applies one-position, two-trades/day, -2R daily stop, London/NY AM sessions, 16:00 ET close and stop-first rules.
-- Retry workflow [52792153488](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52792153488) is running. The pinned archive SHA-256 check and extraction passed; the runner is executing the 17-family portfolio simulator. The CLI smoke test and 12 unit tests passed before the download.
-- No performance result is claimed until the workflow and independent artifact QA complete.
+## Portfolio-level batch — completed provisionally
+- First full-data attempt: [52791716059](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52791716059) failed after the 75.6 MiB archive SHA-256 and 188-file extraction passed. Cause: direct script execution could not import the repository's scripts namespace. No result artifact was produced.
+- Fixed the repository-root import path and added a direct CLI smoke test. The 17-family screen/portfolio unit suite passed after the fix.
+- Successful retry: [52792153488](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52792153488) — success; artifact ID `18258882884`, artifact SHA-256 `48993d517ab0cf0b21cc1f6f07fb40903a3bd2e33a2460378cbf30ea28447b7f`.
+- 108 source months, 3,211,071 unique M1 rows, 11 identical duplicate rows removed, zero conflicting duplicate groups; 640,570 complete M5 bars; 1,054,813 eligible signals across 17 families.
+- 123,990 trades across 102 family/target/split metric rows: DEV 96,175 and VAL 27,815.
+- Independent QA passed all 123,990 rows: entry after signal close; allowed sessions only; stop 0.5–2.0 ATR; maximum two trades/day; daily realized loss no worse than -2R; zero overlapping positions; exits by 16:00 ET and before split end.
+- The 17-family common execution contract uses confirmed M5 swing stops, next-observed M1 entries, 1R/2R/3R targets, 0.5% risk, one position per candidate, daily/session controls and stop-first same-M1 collision.
+- Statistical review: 19/51 DEV variants passed the simple screen; 3/51 passed first-pass one-sided 5-day moving-block bootstrap with Holm correction (YTC proxy 2R/3R and Mack second-entry proxy 3R). Their VAL gross means were only +0.016R, +0.035R and +0.022R, PF 1.024/1.047/1.030; all became negative under a 0.05R-per-trade cost stress.
+- ICT displacement-FVG had the strongest VAL descriptive means (+0.168R at 3R and +0.157R at 2R), but its DEV intervals include zero and it failed Holm correction. VAL was not used for selection.
+- Result reviews: `03_METHOD_RESULTS/PA_BATCH/PA-PA-BATCH-EXP0001/RESULTS_REVIEW.md`, `PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`, and `PA-PA-BATCH-EXP0002/STATISTICAL_REVIEW.md`.
+- Verdict: NOT_APPROVED. Gross results are not a profitability claim; no calibrated costs, news exclusion, Ask verification, Romano–Wolf stepdown, nested walk-forward, DSR/PBO/WFE or lockbox validation.
 
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
@@ -68,4 +74,4 @@ Updated: 2026-12-30
 - Scheduled NFP/CPI/FOMC ±15-minute exclusion is not applied.
 - No commission, slippage, swap, latency model, nested walk-forward, multiple-testing correction, DSR/PBO/WFE or lockbox validation.
 - Keep Brooks, free discovery, path-aware discovery, YTC and all combinations in separate method/experiment folders.
-- 2025+ lockbox remains untouched. Main branch has not been modified.
+- 2025+ lockbox remains untouched. Main branch remains at pre-task SHA `ae21c49abf85327606b89d4079c7f22ad5f41112`; no research changes remain on main.
