@@ -1,0 +1,1 @@
+Run one-day Dukascopy XAUUSD tick acquisition and deterministic 70-tick aggregation pilot.
