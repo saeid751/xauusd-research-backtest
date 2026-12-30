@@ -1,1 +1,1 @@
-Reprocess original M14-M16 trades with corrected inference, 36 registered DSR trials and audit refresh.
+Reprocess original M14-M16 trades with H1-close causal QA, 300-trade inference and 36 registered DSR trials.
