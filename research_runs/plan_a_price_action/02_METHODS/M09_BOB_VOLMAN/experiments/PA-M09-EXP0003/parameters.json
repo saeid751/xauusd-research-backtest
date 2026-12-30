@@ -1,0 +1,18 @@
+{
+  "experiment_id": "PA-M09-EXP0003",
+  "provider": "Dukascopy",
+  "package": "dukascopy-node@1.52.0",
+  "instrument": "xauusd",
+  "broker_native": false,
+  "window_utc": [
+    "2024-01-01T00:00:00Z",
+    "2024-02-01T00:00:00Z"
+  ],
+  "bar_size_ticks": 70,
+  "chunk_size_ticks": 500000,
+  "carry_across_chunks": true,
+  "carry_across_months": true,
+  "discard_final_tail_only": true,
+  "gap_alert_minutes": 15,
+  "status": "PREREGISTERED_NOT_YET_RUN"
+}
