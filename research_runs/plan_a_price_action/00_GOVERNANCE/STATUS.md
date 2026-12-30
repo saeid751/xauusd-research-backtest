@@ -79,10 +79,14 @@ Updated: 2026-12-30
 - ICT displacement-FVG remains the strongest descriptive VAL result but fails DEV Holm correction; do not select it based on VAL. Bob Volman Tipping Point has only two VAL trades per target and is not evidence.
 - Artifact contains event screen, portfolio trades/metrics, QA audit and statistical review. Result is provisional and NOT_APPROVED.
 
-## Global cross-method validation — running
-- Workflow [52796523844](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52796523844) downloads the 19-family artifact and corrected Brooks EXP0002 artifact without another raw-data download.
-- It applies DEV-only block-bootstrap/Holm correction across all 78 family/target variants (57 from the 19-family batch + 21 Brooks variants) and runs five rolling-origin selection folds (train 2016..t, test t+1 for 2018–2022). VAL and 2025+ lockbox are excluded from selection.
-- Combined results are pending; no approval is implied.
+## Global cross-method validation — completed provisionally
+- Workflow [52796523844](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52796523844) downloaded the 19-family artifact and corrected Brooks EXP0002 artifact without another raw-data download; artifact ID `18260441303`, SHA-256 `8aed8c74490ea82e9ba003a9c625d10e44a9bba07b97d0e93eec5f2ff43cdceb`.
+- Global universe: 78 family/target variants. 33 passed the simple DEV screen; only YTC trend-pullback 2R and 3R survived one-sided 5-business-day moving-block bootstrap + Holm correction (adjusted p=0.0390 each).
+- YTC 2R/3R VAL mean R was only +0.016/+0.035 with PF 1.024/1.047; both turned negative after 0.05R-per-trade cost stress.
+- Five DEV-only rolling-origin selection folds selected a candidate in 5/5 years, but the selected candidate was positive in only 3/5 next-year tests; the selected family switched from Wyckoff to double top/bottom, which failed in 2021 and 2022.
+- WFE in the raw walk-forward output is a mean-R test/train ratio proxy, not a full equity-curve WFE.
+- Full review: `03_METHOD_RESULTS/PA_GLOBAL/GLOBAL_RESULTS_REVIEW.md`.
+- Verdict: NO APPROVED PROFITABLE SETUP. Further cost calibration, Ask verification, news exclusions, Romano–Wolf, full nested parameter walk-forward, DSR/PBO and lockbox validation remain outstanding.
 
 ## Separate nine-family reference screen
 - Workflow [52779567095](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52779567095) — success.
