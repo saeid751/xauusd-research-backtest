@@ -6,6 +6,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+import sys
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 SPEC = importlib.util.spec_from_file_location(
     "frozen_atr_replay",
     ROOT / "scripts/path_b/replay_frozen_confluence_event_time_atr.py",

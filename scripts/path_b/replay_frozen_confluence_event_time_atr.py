@@ -12,9 +12,14 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from scripts.path_b.discover_litefinance_classic_swing_patterns import atr
 from scripts.path_b.portfolio_simulator import PortfolioConfig, simulate_portfolio
