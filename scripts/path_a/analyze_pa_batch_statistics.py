@@ -126,7 +126,7 @@ def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, bloc
         f"- DEV-only simple screen flags (n>=300, mean R>0, PF>1): {len(dev_flags)}",
         f"- DEV-only Holm-adjusted p<0.05: {len(holm)}",
         f"- Bootstrap: {reps} moving-block resamples, {block} business-day block length; seed 20261230.",
-        "- P-values are one-sided tests of positive mean R; Holm correction is applied across all 51 DEV family/target tests.",
+        f"- P-values are one-sided tests of positive mean R; Holm correction is applied across all {len(result)} DEV family/target tests.",
         "- VAL is descriptive holdout only and was not used for candidate selection.",
         "- Costs are stress scenarios in R per trade (0.05R, 0.10R, 0.20R), not broker-calibrated fees.",
         "",
@@ -160,7 +160,7 @@ def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, bloc
         "",
         "## Interpretation",
         "",
-        "This is a first-pass dependent-day moving-block bootstrap and Holm correction across the 51 family/target DEV hypotheses. It does not replace Romano–Wolf stepdown, nested walk-forward, Deflated Sharpe, PBO, WFE or lockbox validation. No strategy is approved by this report.",
+        f"This is a first-pass dependent-day moving-block bootstrap and Holm correction across the {len(result)} family/target DEV hypotheses. It does not replace Romano–Wolf stepdown, nested walk-forward, Deflated Sharpe, PBO, WFE or lockbox validation. No strategy is approved by this report.",
     ]
     (out / "STATISTICAL_REVIEW.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return {"tests": len(result), "dev_flags": int(result.dev_screen_flag.sum()),
