@@ -16,7 +16,7 @@ class PlanATests(unittest.TestCase):
         c=pd.Series(range(100),index=idx,dtype=float)
         d=pd.DataFrame({"open":c-.1,"high":c+.2,"low":c-.2,"close":c})
         s=build_signals(d)
-        self.assertTrue(set(s["momentum_breakout"].unique()).issubset({-1,0,1}))
+        self.assertNotIn("momentum_breakout", s)\n        self.assertTrue(set(s["market_structure_break"].unique()).issubset({-1,0,1}))
         self.assertTrue(set(s["liquidity_sweep_reversal"].unique()).issubset({-1,0,1}))
 
     def test_event_entry_is_next_bar_open_and_split_bounded(self):
@@ -25,6 +25,6 @@ class PlanATests(unittest.TestCase):
         sig=pd.Series(0,index=idx); sig.iloc[2]=1
         rows=event_metrics(d,sig,"VAL","M1","test")
         self.assertEqual(rows[0]["events"],1)
-        self.assertEqual(rows[0]["mean_signed_return"],0.0)
+        self.assertEqual(rows[0]["mean_signed_return"],0.0)\n\n    def test_horizon_exit_is_exactly_h_bars_after_entry(self):\n        idx=pd.date_range("2023-01-01",periods=20,freq="min",tz="UTC")\n        vals=[100.+i for i in range(20)]\n        d=pd.DataFrame({"open":vals,"high":[v+1 for v in vals],"low":[v-1 for v in vals],"close":vals},index=idx)\n        sig=pd.Series(0,index=idx); sig.iloc[2]=1\n        row=event_metrics(d,sig,"VAL","M1","test")[0]\n        self.assertAlmostEqual(row["mean_signed_return"],(107.-103.)/103.)
 
 if __name__=="__main__": unittest.main()
