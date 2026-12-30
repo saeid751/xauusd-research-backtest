@@ -1,0 +1,1 @@
+Audit the pinned 188-month LiteFinance M1 source for volume fields; preserve source and attach manifest.
