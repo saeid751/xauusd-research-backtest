@@ -1,1 +1,1 @@
-Run corrected monthly tick archive pilot with gap-aware cross-month carry reset.
+Run gap-aware monthly 70-tick pipeline and seven independent setup pilot in one job.
