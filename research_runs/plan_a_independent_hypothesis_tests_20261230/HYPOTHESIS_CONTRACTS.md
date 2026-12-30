@@ -49,13 +49,20 @@ All signals are evaluated only after the current bar closes. Execution for event
    - Short: current Close < the mother bar Low.
 
 9. **Order Block retest**
-   - Bullish displacement: current Close > prior 20-bar High, bullish body, and body size >=1.5 ATR.
+   - Bullish displacement: current Close > prior 20-bar High, bullish body, and body size >=1.5 times the ATR known at the prior bar close (ATR shifted one bar).
    - Bearish displacement: current Close < prior 20-bar Low, bearish body, and body size >=1.5 ATR.
    - The zone is the full High-Low range of the last opposite-colour candle in the five bars before displacement.
    - The zone is active only after the displacement bar and expires after 20 subsequent bars.
    - A long signal requires a later bar to intersect the zone, close above its High, and be bullish.
    - A short signal requires a later bar to intersect the zone, close below its Low, and be bearish.
    - Only the first successful retest of a zone can signal. No signal is emitted on the displacement bar itself.
+
+## Session-conditioned analysis
+- Session is assigned using the next observed bar's entry timestamp, converted from UTC to `America/New_York` with DST-aware timezone rules.
+- LONDON: 02:00 inclusive to 05:00 exclusive New York local time.
+- NY_AM: 07:00 inclusive to 10:00 exclusive New York local time.
+- OTHER: all remaining entry timestamps.
+- Session-conditioned metrics are reported separately and do not alter the DEV-only global candidate flags.
 
 ## Split and inference controls
 - DEV: 2016-01-01 inclusive to 2023-01-01 exclusive.
