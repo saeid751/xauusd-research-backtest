@@ -79,6 +79,7 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
             --out "$RUNNER_TEMP/global-extended/robustness" \
+            --n-trials 117 \
             --n-trials 117
       - name: Write immutable experiment manifest
         run: |
