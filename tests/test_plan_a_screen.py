@@ -4,6 +4,7 @@ import pandas as pd
 from scripts.path_a.run_independent_hypothesis_screen import build_signals, resample, event_metrics, session_bucket_mask
 from scripts.path_a.run_price_action_portfolio_screen import validate_trades
 from scripts.path_a.analyze_pa_batch_statistics import holm_adjust, block_bootstrap_mean
+from scripts.path_a.run_nested_pa_walkforward import summarize as summarize_nested
 
 class PlanATests(unittest.TestCase):
     def test_resample_does_not_fill_empty_intervals(self):
@@ -23,6 +24,17 @@ class PlanATests(unittest.TestCase):
         y=resample(x,"5min")
         self.assertEqual(len(y),1)
         self.assertEqual(y.index[0],pd.Timestamp("2024-01-01T00:05:00Z"))
+
+    def test_nested_walkforward_summary_calculates_risk_metrics(self):
+        d=pd.DataFrame({
+            "entry_time_utc":["2016-01-01T08:00:00Z","2016-01-02T08:00:00Z","2016-01-03T08:00:00Z"],
+            "pnl_r":[1.0,-1.0,2.0]
+        })
+        s=summarize_nested(d)
+        self.assertEqual(s["trades"],3)
+        self.assertAlmostEqual(s["mean_r"],2/3)
+        self.assertAlmostEqual(s["profit_factor"],3.0)
+        self.assertAlmostEqual(s["max_drawdown_r"],-1.0)
 
     def test_holm_adjustment_is_monotone_and_bounded(self):
         import numpy as np
