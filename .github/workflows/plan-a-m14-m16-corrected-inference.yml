@@ -46,8 +46,12 @@ jobs:
         run: |
           python - <<'PY'
           import json, pathlib, os
-          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"m14-m16"/"audit.json"
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"m14-m16"
+          p=root/"audit.json"
           a=json.loads(p.read_text())
+          a["trade_qa"]=json.loads((root/"H1_TRADE_QA.json").read_text())
+          a["signal_timeframe"]="H1"
+          a["execution_timeframe"]="M1"
           a["limitations"]=[
             "Deterministic OHLC proxies; not discretionary replication.",
             "H1 signal timeframe is a common comparison proxy; original James16 commonly emphasizes daily/weekly charts and Naked Forex supports multiple timeframes.",
