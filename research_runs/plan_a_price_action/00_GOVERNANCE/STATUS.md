@@ -114,7 +114,7 @@ Updated: 2026-12-30
 ## Common limitations
 - Source is BID-only; the zero-spread proxy follows the user's stated broker setting but is not independent ASK verification.
 - Scheduled NFP/CPI/FOMC ±15-minute exclusion is not applied.
-- No calibrated commission, slippage, swap or latency model; no scheduled-news exclusion, Romano–Wolf stepdown, full nested parameter-level walk-forward, DSR/PBO or full equity-curve WFE. First-pass DEV moving-block bootstrap/Holm and five annual rolling-origin family/target folds have been completed; 2025+ lockbox remains untouched.
+- No calibrated commission, slippage, swap or latency model; no scheduled-news exclusion; no full parameter-level nested walk-forward or full equity-curve WFE. First-pass DEV moving-block bootstrap/Holm, common-block Romano–Wolf, daily-R DSR approximation, 10-block CSCV PBO and five annual rolling-origin family/target folds have been completed; 2025+ lockbox remains untouched.
 - Keep Brooks, free discovery, path-aware discovery, YTC and all combinations in separate method/experiment folders.
 - 2025+ lockbox remains untouched. Main branch remains at pre-task SHA `ae21c49abf85327606b89d4079c7f22ad5f41112`; no research changes remain on main.
 
@@ -138,4 +138,5 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 - 39/90 passed the simple DEV screen; only YTC 2R/3R survived Holm, but both fail the 0.05R VAL cost stress. Rolling-origin selection was positive in 3/5 test years only. No setup approved.
 - Full review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0002/GLOBAL_VALIDATION_REVIEW.md`; statistical review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0002/STATISTICAL_REVIEW.md`; rolling-origin review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0002/NESTED_WALKFORWARD_REVIEW.md`.
 - The run uses the zero-spread baseline and fixed 0.05R/0.10R/0.20R stress scenarios; it does not use VAL for selection or touch the 2025+ lockbox.
+- Supplemental DEV robustness diagnostics are saved at `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0002/ROBUSTNESS_REVIEW.md`: Romano–Wolf p=0.001499/0.008496 for YTC 3R/2R; approximate DSR 0.9737/0.8991; CSCV PBO 0.3373 across 252 combinations. These do not overturn weak VAL/cost results.
 - Supplemental calculation from the previously user-supplied XAUUSD_l symbol-page snapshot (26 points, $1/point/lot, 100 oz/lot) implies average spread cost of about 0.21R in VAL for YTC 2R/3R; both become negative in DEV and VAL under this alternate scenario. This does not replace the zero-spread baseline; account type and historical spread series remain unverified. Details in `GLOBAL_VALIDATION_REVIEW.md`.
