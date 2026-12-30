@@ -11,7 +11,7 @@ Instrument/source: LiteFinance MT5 `XAUUSD_l`, M1 BID OHLC; DEV 2016–2022, VAL
 
 ## Verified completed core price-action coverage
 
-The current catalog has 12 method IDs (M01–M12), of which 10 are core price-action families or schools and two are adjacent volume-based frameworks explicitly excluded from the pure-PA count. M13 Naked/Classical PA is recorded as a cross-cutting approach, not an independent school, to avoid duplicate counting.
+The current catalog has 16 method IDs (M01–M16): 13 core price-action schools/frameworks (M01–M09, M12, M14–M16), two adjacent volume/auction frameworks (M10–M11), and M13 Naked/Classical PA as a cross-cutting approach rather than a separate school.
 
 | ID | Method | Verified result record | Scope limitation |
 |---|---|---|---|
@@ -23,37 +23,39 @@ The current catalog has 12 method IDs (M01–M12), of which 10 are core price-ac
 | M06 | Wyckoff | Per-method portfolio review under PA-PA-BATCH-EXP0002 | Spring/upthrust OHLC proxy; volume/effort-result confirmation omitted |
 | M07 | Support/resistance PA | Per-method portfolio review under PA-PA-BATCH-EXP0002 | Mechanical pivot/rolling-level break-retest |
 | M08 | Nial Fuller-style PA | Per-method portfolio review under PA-PA-BATCH-EXP0002 | Pin-bar/fakey/engulfing proxies |
-| M09 | Bob Volman | PA-PA-BATCH-EXP0003 M1 proxies; PA-M09-EXP0002 70-tick acquisition pilot | Correct taxonomy is seven entry setups (DD/FB/SB/BB/RB/IRB/ARB); Tipping Point is trade management. One-day Dukascopy tick pilot passed; external feed, not LiteFinance-native. Monthly gap/carry pilot pending. |
+| M09 | Bob Volman | M1 proxy batch; PA-M09-EXP0002/0003 acquisition pilots; PA-M09-EXP0004 seven-setup month smoke test; PA-M09-EXP0005 full history running | Seven entry setups (DD/FB/SB/BB/RB/IRB/ARB); Tipping Point is trade management. Full 2016–2024 Dukascopy external-feed study running with 70-tick bars reset at >15m gaps; not LiteFinance-native. |
 | M10 | Volume Price Analysis (adjacent, not pure PA) | PA-M10-EXP0001: five tick-activity hypotheses, 4,228 trades, 0/15 Holm-significant | tick_volume proxy only; real_volume excluded; NOT_APPROVED |
+| M11 | Auction / Market Profile (adjacent, not pure PA) | PA-M11-EXP0001: four TPO families, 2,851 trades, 0/12 Holm-significant | M1 OHLC-range TPO approximation; not volume profile or native tick path |
 | M12 | The Strat | PA-M12-EXP0001 per-method review | Four bar-sequence proxies; full timeframe continuity not reproduced |
+| M14 | Joe Ross | PA-M14-EXP0001: 1-2-3 breakout and Ross Hook | 6 tests; 2 descriptive DEV flags; 0 Holm; Ross Hook underpowered |
+| M15 | Naked Forex | PA-M15-EXP0001: six setups; PA-M15-EXP0002 Belt separate | EXP0001: 18 tests, no eligible DEV sample; Belt remains separate/in progress |
+| M16 | James16 | PA-M16-EXP0001: four confluence/candle families | 12 tests; no eligible DEV sample; no Holm significance |
 
-The completed batch universe is 23 families: 21 PA-related hypotheses plus two non-PA benchmark hypotheses. The 23-family portfolio run produced 155,847 trades across 138 family/target/split metric rows. Independent trade QA reported zero violations. The 90-hypothesis global review combines the 69 family/target variants from that batch with 21 Brooks variants.
+The original 23-family batch produced 155,847 trades across 138 family/target/split metric rows with zero independent trade-QA violations. The latest global review covers 153 registered family/target hypotheses: original 90 PA/Brooks + 15 M10 + 12 M11 + 36 M14–M16. M09 Dukascopy results remain separate because the feed differs from LiteFinance.
 
 ## Global validation result
 
-Latest verified global statistics workflow: [52800152684](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52800152684), completed successfully. Artifact: `18261996662`, SHA-256 `f385b099c302f0ac74bf8b8544c4e85eb68f789ae86bc4561301a1c714f7137b`.
+Latest global statistics workflow: [52841062468](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52841062468), completed successfully. Artifact `18278527217`, SHA-256 `204b2857bab0aed04f37f628a647ec3c7b5abfe0016f7f613d8b760f6a2c38a0`.
 
-- 90 family/target hypotheses; 39 simple DEV flags.
-- Two survive first-pass one-sided moving-block bootstrap plus Holm correction: YTC trend-pullback 2R and 3R.
-- Both fail the 0.05R VAL cost stress: net mean -0.034R and -0.015R respectively.
-- Romano–Wolf stepdown also retains only YTC 2R/3R (p=0.0085/0.0015).
-- Approximate DSR: 0.8991/0.9737; CSCV PBO 0.3373 over 252 valid combinations.
-- Five rolling-origin folds selected a candidate in all five; selected candidates were positive in only three of five next-year tests.
-- No candidate is approved as profitable. The reported DSR is a daily-R approximation, WFE is a mean-R proxy, and the zero-spread BID-only baseline is not broker-net validation.
+- 153 family/target hypotheses; 44 simple DEV flags; 0/153 Holm-significant after enforcing n>=300 inference eligibility.
+- Two Romano–Wolf survivors: YTC trend-pullback 2R/3R. Both fail the 0.05R VAL cost stress (-0.034R and -0.015R net mean).
+- DSR: YTC 3R 0.9603; 2R 0.8628. DSR trial count 153 includes nine zero-trade hypotheses.
+- CSCV PBO 0.3135 over 252 valid combinations; above the 0.25 gate.
+- Five rolling-origin folds selected candidates in 5/5; selected candidates were positive in 3/5 next-year tests and after 0.05R stress in 3/5.
+- No strategy is approved. DSR is an approximate daily-R statistic; WFE is a mean-R proxy; baseline execution remains BID-only and not broker-net validated.
 
 ## Not yet complete — genuine data or fidelity blockers
 
-1. **Bob Volman native method:** the documented method is based on 70-tick chart context and includes multiple distinct setups (including First Break, Second Break and Tipping Point). M1 OHLC proxies are not equivalent. Exact reproduction requires a suitable tick feed and a new experiment.
-2. **M10 VPA:** EXP0001 is now completed using the verified tick_volume field as broker-feed quote activity only. No hypothesis survived Holm correction; real_volume remains excluded due extreme anomalies and unverified semantics. See the M10 result review.
-3. **M11 Market Profile / Auction Market Theory:** requires validated volume-at-price or tick observations. M1 OHLC cannot reconstruct POC/value-area distributions.
-4. **Wyckoff volume confirmation:** the current spring/upthrust proxy does not implement volume/effort-result confirmation; it must remain labelled a price-only proxy.
-5. **Execution realism and final validation:** independent ASK-side verification, calibrated historical spread/commission/slippage/swap/latency, sourced NFP/CPI/FOMC exclusions, full parameter-level nested walk-forward and a later lockbox evaluation remain outstanding.
+1. **Bob Volman:** one-day and monthly acquisition pilots passed; the seven-setup January smoke test had 636 trades but all 21 VAL family/target rows were negative and it used bars crossing inactivity gaps. Full 2016–2024 Dukascopy stream with >15-minute gap resets is running in EXP0005. It is an external feed, not LiteFinance-native.
+2. **M10 VPA:** EXP0001 completed using tick_volume as broker quote activity only. No hypothesis survived Holm correction; real_volume remains excluded due extreme anomalies and unverified semantics.
+3. **M11 Market Profile / Auction Market Theory:** TPO proxy EXP0001 completed with no Holm-significant result. Native volume-at-price/footprint profile remains untested because M1 OHLC cannot reconstruct true volume-at-price distributions.
+4. **M14–M16 and M15 Belt:** Joe Ross/Naked Forex/James16 EXP0001 completed with 0/36 Holm-significant after the corrected small-sample gate. Naked Forex Belt is separate EXP0002 and running. M15 EXP0001 did not include Belt.
+5. **Wyckoff and execution realism:** Wyckoff volume/effort-result confirmation remains a price-only proxy. Broker Ask-side validation, calibrated spread/commission/slippage/swap/latency, sourced NFP/CPI/FOMC exclusions, full parameter-level nested walk-forward, ablation/stability and a later lockbox evaluation remain outstanding.
 
 ## No-repeat / safety controls
 
-- Do not re-run a full-data workflow that fetches the 79.3 MB source archive merely to reproduce an existing batch.
-- The previous repeated archive transfers were recorded as an operational deviation. No additional raw archive or tick-data download is authorized by this audit.
-- Use existing artifacts for analysis where possible. Any new heavy archive/tick-data transfer requires the user's explicit approval.
+- The user has now explicitly authorized research downloads. Dukascopy full-history download and the pinned LiteFinance archive are permitted for the registered experiments; do not incur paid data, purchase or external service costs.
+- Avoid duplicate downloads and repeated runs; reuse artifacts whenever possible.
 - Keep each method's contract, experiment parameters, tests, result review and verdict separate. Do not combine methods until their independent assessments are frozen.
 - Do not change `01_ORIGINAL_ARCHIVE`, touch the 2025+ lockbox, or merge research changes into `main`.
 
@@ -81,4 +83,4 @@ Latest verified global statistics workflow: [52800152684](https://github.com/sae
 
 ## Audit verdict
 
-**Core OHLC-based PA coverage: completed provisionally for the registered 23-family universe. Overall PA research: not complete.** The outstanding methods and validations above are explicitly blocked by data fidelity or source-field verification, not silently treated as completed. No profitable setup has been established.
+**M01–M08, M12 and M14–M16 core method families have independent provisional tests; M09 native-style 70-tick work and M15 Belt are still running. M10/M11 adjacent volume/auction studies are completed as proxies. Overall PA research is not complete.** The global 153-hypothesis review found no Holm-significant strategy and no setup is approved as profitable.
