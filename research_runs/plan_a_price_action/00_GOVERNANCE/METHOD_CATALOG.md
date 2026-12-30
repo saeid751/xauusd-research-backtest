@@ -23,7 +23,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Wyckoff | M06 | Spring/upthrust after low-efficiency range | Range-only proxy; no volume/effort-result confirmation |
 | Support/resistance PA | M07 | Market-structure break, break-and-retest | Mechanical rolling/pivot-level proxies |
 | Nial Fuller-style PA | M08 | Pin bar, fakey, engulfing | Selected candle setups; not complete reproduction |
-| Bob Volman | M09 | Micro double top/bottom and tight-range breakout/pullback | Pending: tick-chart structure cannot be faithfully inferred from M1 OHLC; only labelled M1 proxy may be explored |
+| Bob Volman | M09 | First Break after impulse/pullback; Tipping Point compression | Two explicitly labelled M1 OHLC proxies are included in PA-PA-BATCH-EXP0003; full 70-tick method remains unreplicated |
 | Volume Price Analysis (adjacent, not pure PA) | M10 | Volume-confirmed effort/result, absorption | Not part of core PA count; blocked until source volume fields and semantics are verified |
 | Auction / Market Profile (adjacent, not pure PA) | M11 | Value area, POC, volume-at-price response | Excluded from core PA count; requires volume-at-price/tick data |
 | Naked/classical PA | M12 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
