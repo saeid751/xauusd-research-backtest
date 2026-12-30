@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M13 Naked Forex: six independent pattern families with causal zone/catalyst rules."""
+"""M15 Naked Forex: six independent M5 pattern families; unique IDs prevent merging with H1 variants."""
 import argparse,json,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
@@ -104,7 +104,8 @@ def build_execution_signals(m5):
    direction=int(series.iloc[i]);a=float(atr[i]) if np.isfinite(atr[i]) else np.nan
    stop=last_lo[i] if direction==1 else last_hi[i]
    if not np.isfinite(a) or a<=0 or not np.isfinite(stop):continue
-   out.append({"family":family,"tag":family,"direction":direction,"signal_time":index[i],
+   registered_family="naked_m5_"+family.removeprefix("naked_")
+   out.append({"family":registered_family,"tag":family,"direction":direction,"signal_time":index[i],
     "signal_close_time":index[i]+pd.Timedelta(minutes=5),"atr":a,"structural_stop":float(stop),"h1_regime":9,"m15_structure":0})
    count+=1
   counts[family]=count
@@ -117,21 +118,22 @@ def run(source,out):
  signals,audit=build_execution_signals(m5)
  all_trades=[];all_equity=[];metrics=[]
  for family in FAMILIES:
-  fs=[s for s in signals if s["family"]==family]
+  registered_family="naked_m5_"+family.removeprefix("naked_")
+  fs=[s for s in signals if s["family"]==registered_family]
   for target in TARGETS_R:
    for split in SPLITS:
-    t,e=simulate_candidate(m1,fs,family,target,split);all_trades.extend(t);all_equity.extend(e);metrics.append(summarize(t,split,family,target))
+    t,e=simulate_candidate(m1,fs,registered_family,target,split);all_trades.extend(t);all_equity.extend(e);metrics.append(summarize(t,split,registered_family,target))
  td=pd.DataFrame(all_trades);md=pd.DataFrame(metrics);qa=validate_trades(td)
  if qa["violations"]:raise RuntimeError("TRADE_QA_FAILED:"+",".join(qa["violations"]))
  td.to_csv(out/"trades.csv",index=False);pd.DataFrame(all_equity).to_csv(out/"equity_curve.csv",index=False);md.to_csv(out/"metrics.csv",index=False)
- result={"status":"COMPLETED_PROVISIONAL_M13_NAKED_FOREX","symbol":"LiteFinance XAUUSD_l","side":"BID_ONLY","source_audit":{k:v for k,v in source_audit.items() if k!="files"},
-  "timeframe":"M5 signals; M1 execution","families":list(FAMILIES),"signal_audit":audit,"targets_R":list(TARGETS_R),"splits":SPLITS,
+ result={"status":"COMPLETED_PROVISIONAL_M15_NAKED_FOREX_M5","symbol":"LiteFinance XAUUSD_l","side":"BID_ONLY","source_audit":{k:v for k,v in source_audit.items() if k!="files"},
+  "timeframe":"M5 signals; M1 execution","families":["naked_m5_"+f.removeprefix("naked_") for f in FAMILIES],"signal_audit":audit,"targets_R":list(TARGETS_R),"splits":SPLITS,
   "trade_qa":qa,"risk_per_trade":0.005,"stop":"last confirmed M5 swing; 0.5-2.0 ATR eligibility",
   "execution_controls":{"max_trades_per_new_york_day":2,"daily_stop_R":-2,"sessions":["02:00-05:00","07:00-10:00 America/New_York"],"exit":"16:00 America/New_York","collision":"STOP_FIRST"},
   "lockbox_2025_plus_used":False,"ask_available":False,"costs_included":False,"news_exclusion_applied":False,
   "limitations":["Mechanical M5 proxies of a multi-timeframe discretionary book; zone context approximated by prior 20-bar extremes.","BID-only zero-spread execution; no Ask, commission, slippage, swap, latency or scheduled-news exclusion.","No nested parameter walk-forward or lockbox; results are not profitability approval."]}
  (out/"audit.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
- (out/"README.md").write_text("# M13 Naked Forex independent setup screen\n\nSix named Naked Forex catalysts tested independently on LiteFinance XAUUSD_l M5 signals/M1 execution. See audit.json for limitations.\n",encoding="utf-8")
+ (out/"README.md").write_text("# M15 Naked Forex M5 independent setup screen\n\nSix named Naked Forex catalysts tested independently on LiteFinance XAUUSD_l M5 signals/M1 execution. M5 family IDs are namespaced to keep them distinct from H1 experiments. See audit.json for limitations.\n",encoding="utf-8")
  print(json.dumps({"status":result["status"],"signals":audit["eligible_signals_with_confirmed_swing"],"signal_counts":audit["signals_by_family"],"trade_qa":qa},indent=2))
  return result
 
