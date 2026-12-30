@@ -87,7 +87,7 @@ def event_metrics(d: pd.DataFrame, sig: pd.Series, split: str, tf: str, family: 
     for horizon in (5,10,20):
         exit_close=d.close.shift(-horizon)
         ret=(exit_close-entry)/entry
-        active=mask & (sig!=0) & entry.notna() & exit_close.notna() & ret.notna()
+        # Keep both execution timestamps inside the same split. This prevents DEV events\n    # from consuming VAL bars and VAL events from consuming 2025+ lockbox bars.\n    entry_time=pd.Series(d.index,index=d.index).shift(-1)\n    exit_time=pd.Series(d.index,index=d.index).shift(-horizon)\n    split_start=pd.Timestamp(start,tz="UTC"); split_end=pd.Timestamp(end,tz="UTC")\n    in_split=(entry_time>=split_start)&(entry_time<split_end)&(exit_time>=split_start)&(exit_time<split_end)\n    active=mask & in_split & (sig!=0) & entry.notna() & exit_close.notna() & ret.notna()
         signed=ret*sig
         v=signed.loc[active]
         rows.append({"split":split,"timeframe":tf,"family":family,"horizon_bars":horizon,
@@ -123,14 +123,14 @@ def run(source: Path,out: Path) -> dict:
         devm=row.get(("mean_signed_return","DEV"),np.nan); valm=row.get(("mean_signed_return","VAL"),np.nan)
         candidates.append({"timeframe":idx[0],"family":idx[1],"horizon_bars":idx[2],"dev_events":int(devn or 0),"val_events":int(valn or 0),
           "dev_mean":None if pd.isna(devm) else float(devm),"val_mean":None if pd.isna(valm) else float(valm),
-          "screen_flag":bool(devn>=100 and valn>=50 and devm>0 and valm>0)})
+          "screen_flag":bool(devn>=100 and devm>0)})
     pd.DataFrame(candidates).to_csv(out/"screen_flags_not_strategy_approval.csv",index=False)
     audit={"status":"COMPLETED_PLAN_A_INDEPENDENT_EVENT_SCREEN","symbol":"LiteFinance XAUUSD_l","side":"BID",
       "source_audit":source_audit,"splits":SPLITS,"timeframes":list(TF_RULES),"families":list(build_signals(resample(m1,"15min"))),
       "horizons_bars":[5,10,20],"entry":"next observed bar open after signal bar closes","exit":"close of the horizon-th observed bar after entry; exact horizon alignment",
       "lockbox_2025_plus_used":False,"ask_available":False,"costs_modelled":False,"sl_tp_simulated":False,
       "multiple_testing_correction":False,"nested_walk_forward":False,
-      "interpretation":"Independent hypothesis screening only. Signals overlap; forward returns are not a portfolio backtest and cannot establish profitability. VAL is one holdout and must not be tuned against.",
+      "interpretation":"Independent hypothesis screening only. Candidate screen flags use DEV only; VAL is descriptive holdout and is never used for selection. Signals overlap; forward returns are not a portfolio backtest and cannot establish profitability.",
       "limitations":["BID-only OHLC; ASK/spread/slippage/commission/swap absent.","No intrabar stop/target path simulation.","Overlapping events are not independent observations.","No multiple-testing correction or nested walk-forward.","Order Block/FVG variants, news filters and session-specific variants are not included in this first screening pass."]}
     (out/"audit.json").write_text(json.dumps(audit,indent=2),encoding="utf-8")
     (out/"README.md").write_text("# Plan A independent hypothesis screen\n\nBID-only event-study screening on LiteFinance XAUUSD_l. This is not a profitability claim or portfolio backtest. DEV=2016-2022, VAL=2023-2024; 2025+ lockbox excluded. See audit.json for limitations.\n",encoding="utf-8")
