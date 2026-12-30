@@ -2,6 +2,10 @@
 
 Updated: 2026-12-30
 
+## Branch integrity
+- Research work remains on `research/plan-a-independent-hypothesis-tests-20261230`.
+- Main branch was verified restored to its pre-task SHA `ae21c49abf85327606b89d4079c7f22ad5f41112`; a transient default-branch file-creation commit was rolled back with an expected-SHA guard. No research changes remain on main.
+
 ## M01 Al Brooks-style method
 - Method contract: `research_runs/plan_a_price_action/02_METHODS/M01_AL_BROOKS/METHOD_CONTRACT.md`.
 - Engine: `scripts/path_a/run_brooks_price_action_study.py`.
