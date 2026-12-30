@@ -126,7 +126,7 @@ def cscv_pbo(candidates, rmat, nmat, blocks=CSCV_BLOCKS,
         valid=np.isfinite(oos_mean)
         if not valid[selected] or valid.sum()<2:
             continue
-        rank=float(pd.Series(oos_mean[valid]).rank(method="average",ascending=True,pct=True).iloc[np.flatnonzero(valid)[selected]])
+        rank=float(pd.Series(oos_mean).rank(method="average",ascending=True,pct=True).iloc[selected])
         rows.append({"is_blocks":";".join(map(str,chosen)),"selected_family":candidates[selected][0],
                      "selected_target_r":candidates[selected][1],"is_trades":int(is_n[selected]),
                      "is_mean_r":float(is_mean[selected]),"oos_trades":int(oos_n[selected]),
