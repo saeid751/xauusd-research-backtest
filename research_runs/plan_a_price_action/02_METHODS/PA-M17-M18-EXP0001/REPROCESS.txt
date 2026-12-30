@@ -1,1 +1,1 @@
-Refresh M17-M18 audit limitations and diagnostic references without rerunning or redownloading source data.
+Refresh M17-M18 audit with relative diagnostic paths; no data rerun or redownload.
