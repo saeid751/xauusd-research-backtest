@@ -101,7 +101,8 @@ def simulate_trigger_portfolio(m1,signals,family,target,split):
  for s in signals:
   if s["family"]!=family:continue
   signal_close=pd.Timestamp(s["signal_close_time"])
-  begin=max(int(idx.searchsorted(signal_close,side="left")),next_free)
+  window_start_i=int(idx.searchsorted(signal_close,side="left"))
+  begin=max(window_start_i,next_free)
   expiry_i=int(idx.searchsorted(pd.Timestamp(s["expiry_time"]),side="left"))
   filled=False
   for i in range(begin,min(expiry_i,len(m1))):
@@ -119,7 +120,7 @@ def simulate_trigger_portfolio(m1,signals,family,target,split):
    else:continue
    stop=float(s["structural_stop"])
    if s.get("stop_mode")=="plus_one_dynamic":
-    stop=min(stop,float(m1.low.iloc[begin:i+1].min()))-0.01 if direction==1 else max(stop,float(m1.high.iloc[begin:i+1].max()))+0.01
+    stop=min(stop,float(m1.low.iloc[window_start_i:i+1].min()))-0.01 if direction==1 else max(stop,float(m1.high.iloc[window_start_i:i+1].max()))+0.01
    risk=entry-stop if direction==1 else stop-entry
    if risk<=0 or risk<0.5*float(s["atr_signal"]) or risk>2.0*float(s["atr_signal"]):
     filled=True;break
