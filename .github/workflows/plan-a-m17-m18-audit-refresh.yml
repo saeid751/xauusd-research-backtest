@@ -1,0 +1,60 @@
+name: Plan A M17-M18 audit refresh
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/PA-M17-M18-EXP0001/REPROCESS.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reprocess:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download immutable DIBS and Turtle Soup artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m17-m18-dibs-turtle-soup-exp0001
+          run-id: 52843937787
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m17-m18
+      - name: Synchronize audit with completed diagnostics
+        run: |
+          python - <<'PY'
+          import json, pathlib, os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"m17-m18"
+          p=root/"audit.json"
+          a=json.loads(p.read_text())
+          a["method_level_diagnostics"]={
+            "holm_moving_block_bootstrap":str(root/"statistics"/"STATISTICAL_REVIEW.md"),
+            "romano_wolf_dsr_cscv_pbo":str(root/"robustness"/"ROBUSTNESS_REVIEW.md"),
+            "rolling_origin":str(root/"nested_walkforward"/"NESTED_WALKFORWARD_REVIEW.md")
+          }
+          a["limitations"]=[
+            "DIBS is an H1 inside-bar adaptation with a 06:00 UTC open reference; straddling bars are excluded because M1 OHLC cannot resolve dual-order path.",
+            "Turtle Soup uses New York 17:00 ET session-day bars; this is a daily-method proxy, not a complete reproduction of discretionary rules.",
+            "BID-only zero-spread execution proxy; no Ask verification, commission, slippage, latency or scheduled-news exclusions.",
+            "Method-level Holm, Romano-Wolf, DSR, CSCV PBO and five-fold rolling-origin diagnostics are included; no global multiple-testing correction is applied in this standalone experiment.",
+            "No full parameter-level nested walk-forward, full equity-curve WFE or lockbox approval; 2025+ lockbox remains untouched."
+          ]
+          p.write_text(json.dumps(a,indent=2))
+          PY
+      - name: Add audit refresh note
+        run: |
+          cat > "$RUNNER_TEMP/m17-m18/CORRECTED_AUDIT.md" <<'EOF'
+          The original trade/metric and statistical artifacts are unchanged. This reprocess only aligns audit.json with the completed method-level statistical, robustness and rolling-origin outputs.
+          EOF
+      - name: Upload final M17-M18 evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m17-m18-corrected-audit-exp0001
+          path: ${{ runner.temp }}/m17-m18/
+          if-no-files-found: error
+          retention-days: 90
