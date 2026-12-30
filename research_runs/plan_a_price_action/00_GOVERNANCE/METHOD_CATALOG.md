@@ -38,6 +38,6 @@ These families overlap and are correlated. Mean-reversion z-score and volatility
 
 ## Data constraints and non-claims
 - Current input is BID OHLC. Brooks used a zero-spread proxy based on the user's stated broker setting; this is not independent Ask verification.
-- The event screen has no SL/TP path, costs or daily risk controls. Portfolio batch is provisional and still lacks costs, news exclusions, nested walk-forward and multiple-testing correction.
+- The event screen has no SL/TP path, costs or daily risk controls. Portfolio batches remain provisional and lack calibrated costs and news exclusions. First-pass DEV moving-block bootstrap/Holm and five annual family/target rolling-origin folds have been completed; Romano–Wolf stepdown, full nested parameter-level walk-forward, DSR/PBO/full equity-curve WFE and lockbox validation remain outstanding.
 - Wyckoff volume confirmation, VPA and Market Profile remain blocked pending source-volume verification.
 - No method is approved as profitable.
