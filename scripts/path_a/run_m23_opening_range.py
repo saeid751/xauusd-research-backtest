@@ -87,6 +87,28 @@ def build_signals(m1,m5):
     audit["total_signals"]=len(signals)
     return signals,audit
 
+def validate_trades_m1(trades:pd.DataFrame)->dict:
+    if trades.empty:return {"trades":0,"violations":[]}
+    violations=[]
+    entry=pd.to_datetime(trades.entry_time_utc,utc=True)
+    signal_close=pd.to_datetime(trades.signal_time_utc,utc=True)+pd.Timedelta(minutes=1)
+    exit_time=pd.to_datetime(trades.exit_time_utc,utc=True)
+    if (entry<signal_close).any():violations.append("ENTRY_BEFORE_SIGNAL_CLOSE")
+    ratio=trades.risk_price/trades.atr_m5
+    if ((ratio<0.5-1e-9)|(ratio>2.0+1e-9)).any():violations.append("STOP_ATR_RANGE")
+    ny=entry.dt.tz_convert("America/New_York")
+    if not ((((ny.dt.hour>=2)&(ny.dt.hour<5))|((ny.dt.hour>=7)&(ny.dt.hour<10))).all()):violations.append("OFF_SESSION_ENTRY")
+    exit_ny=exit_time.dt.tz_convert("America/New_York")
+    if ((exit_ny.dt.hour>16)|((exit_ny.dt.hour==16)&(exit_ny.dt.minute>0))).any():violations.append("EXIT_AFTER_1600_ET")
+    if (exit_time>=pd.to_datetime(trades.split.map(lambda x:SPLITS[x][1]),utc=True)).any():violations.append("EXIT_OUTSIDE_SPLIT")
+    for _,g in trades.assign(_entry=entry,_exit=exit_time,_day=ny.dt.date.astype(str)).groupby(["split","family","target_r"]):
+        g=g.sort_values("_entry")
+        if len(g)>1 and (g._entry.iloc[1:].reset_index(drop=True)<=g._exit.iloc[:-1].reset_index(drop=True)).any():violations.append("OVERLAPPING_POSITIONS")
+        daily=g.groupby("_day").agg(n=("pnl_r","size"),r=("pnl_r","sum"))
+        if (daily.n>2).any():violations.append("MORE_THAN_TWO_TRADES_PER_DAY")
+        if (daily.r<-2.0-1e-8).any():violations.append("DAILY_LOSS_BELOW_MINUS_2R")
+    return {"trades":len(trades),"violations":sorted(set(violations))}
+
 def run(source,out):
     out.mkdir(parents=True,exist_ok=True);m1,src=load_source(source)
     m5=m1.resample("5min",origin="epoch",label="left",closed="left").agg({"open":"first","high":"max","low":"min","close":"last"})
@@ -97,7 +119,7 @@ def run(source,out):
         for target in TARGETS_R:
             for split in SPLITS:
                 t,e=simulate_candidate(m1,fs,family,target,split);trades.extend(t);equity.extend(e);metrics.append(summarize(t,split,family,target))
-    td=pd.DataFrame(trades);qa=validate_trades(td)
+    td=pd.DataFrame(trades);qa=validate_trades_m1(td)
     if qa["violations"]:raise RuntimeError("M23_TRADE_QA_FAILED:"+",".join(qa["violations"]))
     td.to_csv(out/"trades.csv",index=False);pd.DataFrame(equity).to_csv(out/"equity_curve.csv",index=False);pd.DataFrame(metrics).to_csv(out/"metrics.csv",index=False)
     audit={"status":"COMPLETED_PROVISIONAL_M23_OPENING_RANGE","method":"London/NY Opening Range Breakout and failed-break reversal",
