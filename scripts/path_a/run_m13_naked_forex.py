@@ -27,7 +27,7 @@ def build_signals(d):
   if bull_k[i-1] and c[i]>h[i-1]:out["naked_kangaroo_tail"][i]=1
   if bear_k[i-1] and c[i]<l[i-1]:out["naked_kangaroo_tail"][i]=-1
  # Trendy Kangaroo: same tail catalyst, but only with EMA trend and a pullback to EMA20.
- slope=np.r_[np.nan,np.diff(ema)]
+ slope=ema-np.r_[np.full(5,np.nan),ema[:-5]]
  for i in range(1,n):
   if bull_k[i-1] and c[i]>h[i-1] and c[i-1]>ema[i-1] and slope[i-1]>0 and l[i-1]<=ema[i-1]+0.25*atr[i-1]:
    out["naked_trendy_kangaroo"][i]=1
@@ -48,8 +48,6 @@ def build_signals(d):
  for i in range(1,n):
   if not new_week[i] or not np.isfinite(atr[i]) or atr[i]<=0:continue
   gap=o[i]-c[i-1]
-  if gap < -0.5*atr[i] and close_pos[i]>=0.80 and l[i]<=prev_lo[i]+0.25*atr[i] and c[i]>o[i] and c[i+1] if i+1<n else False:
-   pass
   # The belt candle itself is the signal; the following completed bar must break its extreme.
   if i+1<n:
    if gap < -0.5*atr[i] and close_pos[i]>=0.80 and l[i]<=prev_lo[i]+0.25*atr[i] and c[i+1]>h[i]:
@@ -85,8 +83,8 @@ def build_signals(d):
    if width<=4*atr[i] and width>=0.5*atr[i]:
     th=int(np.sum(h[i-20:i]>=wh-0.25*atr[i]));tl=int(np.sum(l[i-20:i]<=wl+0.25*atr[i]))
     if th>=2 and tl>=2:
-     if c[i-1]>wh:state_dir=1;level=wh;break_i=i-1;box_mid=(wh+wl)/2
-     elif c[i-1]<wl:state_dir=-1;level=wl;break_i=i-1;box_mid=(wh+wl)/2
+     if c[i]>wh:state_dir=1;level=wh;break_i=i;box_mid=(wh+wl)/2
+     elif c[i]<wl:state_dir=-1;level=wl;break_i=i;box_mid=(wh+wl)/2
   else:
    if i-break_i>10 or (state_dir==1 and c[i]<box_mid) or (state_dir==-1 and c[i]>box_mid):
     state_dir=0;level=np.nan;break_i=-1
