@@ -2,15 +2,15 @@ import unittest
 import numpy as np
 import pandas as pd
 from scripts.path_a.run_brooks_price_action_study import (
-    resample_complete, confirmed_pivots, in_session, simulate_candidate
+    resample_complete, confirmed_pivots, in_session, simulate_candidate, build_signals
 )
 
 class BrooksEngineTests(unittest.TestCase):
     def test_resample_drops_incomplete_bars_without_filling(self):
         idx=pd.to_datetime(["2024-01-01T00:00:00Z","2024-01-01T00:01:00Z",
                             "2024-01-01T00:02:00Z","2024-01-01T00:03:00Z",
-                            "2024-01-01T00:05:00Z"])
-        x=pd.DataFrame({"open":[1.]*5,"high":[2.]*5,"low":[.5]*5,"close":[1.5]*5},index=idx)
+                            "2024-01-01T00:04:00Z","2024-01-01T00:05:00Z"])
+        x=pd.DataFrame({"open":[1.]*6,"high":[2.]*6,"low":[.5]*6,"close":[1.5]*6},index=idx)
         y=resample_complete(x,"5min",5)
         self.assertEqual(len(y),1)
         self.assertEqual(y.index[0],pd.Timestamp("2024-01-01T00:00:00Z"))
@@ -25,6 +25,22 @@ class BrooksEngineTests(unittest.TestCase):
         self.assertIn((4,2,5.0),piv_hi)
         self.assertTrue(np.isnan(last_hi[3]))
         self.assertEqual(last_hi[4],5.0)
+
+    def test_multi_timeframe_context_alignment_executes_without_future_join(self):
+        def bars(n,freq,step):
+            idx=pd.date_range("2020-01-01",periods=n,freq=freq,tz="UTC")
+            c=100+np.arange(n)*step+np.sin(np.arange(n)/3)
+            return pd.DataFrame({"open":c-.1,"high":c+.5,"low":c-.5,"close":c},index=idx)
+        m5=bars(300,"5min",.01)
+        m15=bars(100,"15min",.03)
+        h1=bars(30,"1h",.12)
+        signals,audit=build_signals(m5,h1,m15)
+        self.assertEqual(audit["m5_bars"],300)
+        self.assertIsInstance(signals,list)
+        for s in signals:
+            self.assertLessEqual(s["signal_time"],s["signal_close_time"])
+            self.assertIn(s["direction"],(-1,1))
+            self.assertTrue(np.isfinite(s["structural_stop"]))
 
     def test_session_windows_are_new_york_dst_aware(self):
         winter=pd.Timestamp("2024-01-15T07:00:00Z")
