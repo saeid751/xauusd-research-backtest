@@ -1,1 +1,1 @@
-Retry M15 Belt experiment after empty-trade CSV schema fix; prior run produced 2 signals and zero trades.
+Rerun Belt EXP0002 after zero-trade statistics parser fix; preserve zero-trade outcome as valid evidence.
