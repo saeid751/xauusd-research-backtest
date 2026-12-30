@@ -1,6 +1,7 @@
 import unittest
 import pandas as pd
 from scripts.path_a.run_independent_hypothesis_screen import build_signals, resample, event_metrics, session_bucket_mask
+from scripts.path_a.run_price_action_portfolio_screen import validate_trades
 
 class PlanATests(unittest.TestCase):
     def test_resample_does_not_fill_empty_intervals(self):
@@ -20,6 +21,19 @@ class PlanATests(unittest.TestCase):
         y=resample(x,"5min")
         self.assertEqual(len(y),1)
         self.assertEqual(y.index[0],pd.Timestamp("2024-01-01T00:05:00Z"))
+
+    def test_portfolio_trade_audit_accepts_valid_trade_and_rejects_bad_stop(self):
+        valid=pd.DataFrame([{
+            "split":"VAL","family":"test","target_r":1.0,
+            "signal_time_utc":"2024-01-15T07:55:00Z",
+            "entry_time_utc":"2024-01-15T08:00:00Z",
+            "exit_time_utc":"2024-01-15T08:10:00Z",
+            "risk_price":1.0,"atr_m5":1.0,"pnl_r":-1.0
+        }])
+        self.assertEqual(validate_trades(valid)["violations"],[])
+        invalid=valid.copy()
+        invalid["risk_price"]=3.0
+        self.assertIn("STOP_ATR_RANGE",validate_trades(invalid)["violations"])
 
     def test_signal_values_are_directional_and_unique(self):
         idx=pd.date_range("2024-01-01",periods=100,freq="min",tz="UTC")
