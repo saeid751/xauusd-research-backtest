@@ -23,10 +23,11 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: python -m pip install numpy pandas
-      - name: Compile and test Belt signal contract
+      - name: Compile and test Belt and empty-result statistics contracts
         run: |
-          python -m py_compile scripts/path_a/run_m15_naked_belt.py
+          python -m py_compile scripts/path_a/run_m15_naked_belt.py scripts/path_a/analyze_pa_batch_statistics.py
           PYTHONPATH=. python tests/test_m15_naked_belt.py -v
+          PYTHONPATH=. python tests/test_pa_batch_statistics_empty.py -v
       - name: Download pinned LiteFinance archive and verify SHA256
         shell: bash
         run: |
