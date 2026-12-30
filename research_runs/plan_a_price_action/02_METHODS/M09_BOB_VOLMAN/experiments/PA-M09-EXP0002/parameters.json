@@ -1,0 +1,24 @@
+{
+  "experiment_id": "PA-M09-EXP0002",
+  "provider": "Dukascopy",
+  "package": "dukascopy-node@1.52.0",
+  "instrument": "xauusd",
+  "broker_native": false,
+  "window_utc": [
+    "2024-01-15T00:00:00Z",
+    "2024-01-16T00:00:00Z"
+  ],
+  "timeframe": "tick",
+  "format": "csv",
+  "fields": [
+    "timestamp",
+    "askPrice",
+    "bidPrice",
+    "askVolume",
+    "bidVolume"
+  ],
+  "bar_size_ticks": 70,
+  "keep_incomplete_tail": false,
+  "price_basis": "bid_and_ask_ohlc",
+  "status": "PREREGISTERED_NOT_YET_RUN"
+}
