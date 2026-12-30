@@ -16,3 +16,5 @@ The DSR trial count was set to 189 while the statistical table contained 174; th
 - No trade prices, timestamps, stops, targets or PnL values are changed by the namespace reprocessing.
 
 A subsequent orchestration attempt [52845300041](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845300041) failed at the TTE/Ledge artifact download because the wrong source run ID was supplied; no statistical steps ran. The workflow was corrected to use the verified run/artifact IDs and now enforces exactly 189 distinct keys before continuing. Corrected orchestration: [52845500170](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845500170).
+
+The next orchestration [52845500170](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845500170) downloaded all earlier inputs but failed to find the corrected M15 M5 artifact because its source run ID was stale; no statistical steps ran. The source run ID has been corrected to 52845075837. The latest corrected orchestration is [52845705783](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845705783).
