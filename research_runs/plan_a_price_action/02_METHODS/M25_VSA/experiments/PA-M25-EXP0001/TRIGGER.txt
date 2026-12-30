@@ -1,0 +1,1 @@
+Run M25 six VSA patterns on pinned LiteFinance tick-volume archive; DEV and VAL only.
