@@ -1,6 +1,6 @@
 import unittest
 import pandas as pd
-from scripts.path_a.run_independent_hypothesis_screen import build_signals, resample, event_metrics
+from scripts.path_a.run_independent_hypothesis_screen import build_signals, resample, event_metrics, session_bucket_mask
 
 class PlanATests(unittest.TestCase):
     def test_resample_does_not_fill_empty_intervals(self):
@@ -51,7 +51,17 @@ class PlanATests(unittest.TestCase):
         self.assertEqual(int(s["order_block_retest"].iloc[25]),0)
         self.assertEqual(int(s["order_block_retest"].iloc[26]),1)
 
-    def test_event_entry_is_next_bar_open_and_split_bounded(self):
+
+    def test_session_windows_use_dst_aware_new_york_local_time(self):
+        # Winter: 07:00 UTC = 02:00 EST; summer: 11:00 UTC = 07:00 EDT.
+        times=pd.Series(pd.to_datetime([
+            "2024-01-15T07:00:00Z","2024-01-15T12:00:00Z",
+            "2024-07-15T11:00:00Z","2024-07-15T16:00:00Z",
+            "2024-07-15T14:00:00Z"],utc=True))
+        self.assertEqual(session_bucket_mask(times,"LONDON").tolist(),[True,False,False,False,False])
+        self.assertEqual(session_bucket_mask(times,"NY_AM").tolist(),[False,True,True,False,False])
+        self.assertEqual(session_bucket_mask(times,"OTHER").tolist(),[False,False,False,True,True])
+\n    def test_event_entry_is_next_bar_open_and_split_bounded(self):
         idx=pd.date_range("2023-01-01",periods=40,freq="min",tz="UTC")
         d=pd.DataFrame({"open":[100.]*40,"high":[101.]*40,"low":[99.]*40,"close":[100.]*40},index=idx)
         sig=pd.Series(0,index=idx); sig.iloc[2]=1
