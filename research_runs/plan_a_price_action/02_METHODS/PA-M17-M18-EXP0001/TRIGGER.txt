@@ -1,1 +1,1 @@
-Run DIBS, Turtle Soup and Turtle Soup Plus One as separate M1-executed price-action hypotheses with DEV/VAL and corrected multiple-testing diagnostics.
+Run corrected DIBS and Turtle Soup EXP0001 after 25-session New York-day and stop-entry regression suite passed.
