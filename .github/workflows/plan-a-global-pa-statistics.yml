@@ -47,6 +47,12 @@ jobs:
             --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
             --extra-metrics "$RUNNER_TEMP/brooks/metrics.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics"
+      - name: Run DEV-only rolling-origin method-selection walk-forward
+        run: |
+          python scripts/path_a/run_nested_pa_walkforward.py \
+            --trades "$RUNNER_TEMP/batch19/portfolio/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
+            --out "$RUNNER_TEMP/global-pa-statistics/nested_walkforward"
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
