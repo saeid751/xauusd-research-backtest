@@ -5,6 +5,7 @@ from scripts.path_a.run_independent_hypothesis_screen import build_signals, resa
 from scripts.path_a.run_price_action_portfolio_screen import validate_trades
 from scripts.path_a.analyze_pa_batch_statistics import holm_adjust, block_bootstrap_mean, spread_cost_r_per_trade
 from scripts.path_a.run_nested_pa_walkforward import summarize as summarize_nested
+from scripts.path_a.run_pa_robustness_diagnostics import cscv_pbo, romano_wolf_stepdown
 
 class PlanATests(unittest.TestCase):
     def test_resample_does_not_fill_empty_intervals(self):
@@ -57,6 +58,23 @@ class PlanATests(unittest.TestCase):
         self.assertAlmostEqual(s["mean_r"],2/3)
         self.assertAlmostEqual(s["profit_factor"],3.0)
         self.assertAlmostEqual(s["max_drawdown_r"],-1.0)
+
+    def test_cscv_pbo_handles_full_candidate_index_and_all_combinations(self):
+        candidates=[("candidate_a",1.0),("candidate_b",1.0)]
+        r=np.vstack([np.ones(10),-np.ones(10)])
+        n=np.ones((2,10))
+        detail,pbo=cscv_pbo(candidates,r,n,blocks=10,min_is_trades=1,min_oos_trades=1)
+        self.assertEqual(len(detail),252)
+        self.assertAlmostEqual(pbo,0.0)
+        self.assertTrue((detail.selected_family=="candidate_a").all())
+
+    def test_romano_wolf_stepdown_returns_bounded_adjusted_pvalues(self):
+        candidates=[("candidate_a",1.0),("candidate_b",1.0)]
+        r=np.vstack([np.ones(30),-np.ones(30)])
+        n=np.ones((2,30))
+        out=romano_wolf_stepdown(candidates,r,n,reps=40,block=3)
+        self.assertEqual(len(out),2)
+        self.assertTrue(out.romano_wolf_stepdown_p.between(0,1).all())
 
     def test_spread_snapshot_cost_converts_to_R_per_trade(self):
         d=pd.DataFrame({"risk_price":[2.0,1.0]})
