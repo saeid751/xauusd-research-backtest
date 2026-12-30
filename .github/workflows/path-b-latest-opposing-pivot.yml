@@ -68,11 +68,14 @@ jobs:
               tf.extractall(root,members=members)
           print("EXTRACTED_M1_FILES=108")
           PY
+          m1dir="$(find "${RUNNER_TEMP}/litefinance-raw" -type d -path "*/raw/M1" -print -quit)"
+          test -n "$m1dir"
+          echo "M1_SOURCE_DIR=$m1dir" >> "$GITHUB_ENV"
       - name: Run fixed-universe latest-opposing-pivot replay
         run: |
           set -euo pipefail
           python scripts/path_b/replay_latest_opposing_pivot.py \
-            --m1-dir "${RUNNER_TEMP}/litefinance-raw" \
+            --m1-dir "$M1_SOURCE_DIR" \
             --chains-csv "${RUNNER_TEMP}/frozen/strict_confluence_767.csv" \
             --events-csv "${RUNNER_TEMP}/events/classic_pattern_events.csv" \
             --out "${RUNNER_TEMP}/latest-opposing-pivot"
