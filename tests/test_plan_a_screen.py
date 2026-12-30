@@ -10,6 +10,17 @@ class PlanATests(unittest.TestCase):
         self.assertEqual(len(y),2)
         self.assertNotIn(pd.Timestamp("2024-01-01T00:01:00Z"),y.index)
 
+    def test_resample_drops_partial_higher_timeframe_candles(self):
+        idx=pd.to_datetime(["2024-01-01T00:00:00Z","2024-01-01T00:01:00Z",
+                            "2024-01-01T00:02:00Z","2024-01-01T00:04:00Z",
+                            "2024-01-01T00:05:00Z","2024-01-01T00:06:00Z",
+                            "2024-01-01T00:07:00Z","2024-01-01T00:08:00Z",
+                            "2024-01-01T00:09:00Z"])
+        x=pd.DataFrame({"open":[1.]*9,"high":[2.]*9,"low":[.5]*9,"close":[1.5]*9},index=idx)
+        y=resample(x,"5min")
+        self.assertEqual(len(y),1)
+        self.assertEqual(y.index[0],pd.Timestamp("2024-01-01T00:05:00Z"))
+
     def test_signal_values_are_directional_and_unique(self):
         idx=pd.date_range("2024-01-01",periods=100,freq="min",tz="UTC")
         c=pd.Series(range(100),index=idx,dtype=float)
