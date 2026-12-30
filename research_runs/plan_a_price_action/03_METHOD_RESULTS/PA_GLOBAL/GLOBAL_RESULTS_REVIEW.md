@@ -36,6 +36,12 @@ Both YTC variants have weak VAL gross expectancy and turn negative under even th
 - The selection switched from Wyckoff to double top/bottom; the latter failed in 2021 and 2022. This is evidence of instability, not a robust edge.
 - The WFE value in the raw output is a mean-R test/train ratio proxy, not a full equity-curve walk-forward efficiency measure.
 
+## Broker execution-cost caveat
+- LiteFinance's public ECN account page currently lists a $5-per-lot commission for precious metals; its Classic account page describes a floating spread and no commission. The public contract-specification page lists XAUUSD, but the exact mapping of the user's MT5 alias XAUUSD_l and the user's account type has not been independently verified.
+- LiteFinance's FAQ states that buys open at Ask and close at Bid, while sells open at Bid and close at Ask. The current study is BID-only, so it cannot be treated as a complete executable fill simulation.
+- Official references: https://www.litefinance.org/trading/account-types/ecn/ ; https://www.litefinance.org/trading/account-types/classic/ ; https://my.litefinance.org/education/faq?openPm=2 .
+- Therefore the 0.05R/0.10R/0.20R deductions are stress tests, not calibrated broker costs. The user's stated zero-spread setting does not resolve commission, side-of-market fills or the XAUUSD_l symbol mapping.
+
 ## Final research verdict
 NO PRICE-ACTION SETUP IS APPROVED AS PROFITABLE YET. YTC 2R/3R are the only candidates surviving the first-pass global DEV multiple-testing correction, but their VAL results are too small and fail a modest cost stress. Rolling-origin selection is unstable. Bob Volman M1 proxies are under-sampled; exact 70-tick Volman behavior remains untested. VPA and Market Profile are adjacent volume frameworks, not core pure price-action schools, and remain outside this OHLC-only batch.
 
