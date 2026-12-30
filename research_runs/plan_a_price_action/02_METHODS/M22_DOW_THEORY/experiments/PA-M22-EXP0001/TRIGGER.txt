@@ -1,1 +1,1 @@
-Run M22 H1 Dow-inspired swing structure on pinned LiteFinance M1, DEV and VAL only.
+Execute M22 EXP0001 on pinned LiteFinance 2016-2024 DEV/VAL data.
