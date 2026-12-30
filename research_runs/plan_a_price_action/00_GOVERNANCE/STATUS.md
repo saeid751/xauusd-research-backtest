@@ -2,20 +2,16 @@
 
 Updated: 2026-12-30
 
-## Latest consolidated status — 2026-12-31 (EXP0007, M01–M21)
+## Latest consolidated status — 2026-12-31 (EXP0009, M01–M24)
 
-- Next global review EXP0009 covers 282 hypotheses M01–M24, including M22/M23/M24: [GitHub Actions 52850373868](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52850373868), running; includes M22, M23 and M24. The earlier 246-hypothesis interim run is complete but superseded. M09's native 70-tick Volman study is still pending and will require a further 21-hypothesis global correction when complete.
-- Latest global review: [GitHub Actions 52848256438](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52848256438), successful; artifact `18280074094`, SHA-256 `f4f4e61b0661c2c2b6a8615aa88fe7a0145eefdad46d203912af890578722147`.
-- Exactly 231 unique family/target hypotheses were asserted and reviewed: 51 simple DEV flags, **0/231 Holm-significant**. Romano–Wolf retains only YTC trend-pullback 3R (p=0.001) and 2R (p=0.009). DSR maximum is 0.9473 (<0.95); CSCV PBO is 0.4286 (>0.25).
-- Five rolling-origin folds selected a candidate in 5/5; selected candidates were positive in 3/5 next-year tests and positive after 0.05R stress in only 2/5. This is a family-selection stability proxy, not full parameter-level nested walk-forward.
-- M20 Classical Chart Patterns EXP0001 completed: 1,493 trades; 0/12 Holm-eligible/significant; no RW survivors; one selected rolling-origin candidate failed next-year validation. NOT_APPROVED.
-- M21 Japanese Candlestick EXP0001 completed: 5,425 trades; 0/24 Holm-eligible/significant; no RW survivors; CSCV PBO 0.7341; one selected rolling-origin candidate failed next-year validation. NOT_APPROVED.
-- M24 Trendline Bounce/Break-Retest EXP0001 completed: [GitHub Actions 52849560545](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52849560545), artifact `18282365179`, SHA-256 `f6eb5c7c374318c74746192ab848f7e501e36bf063f23e99a6f07776fc0bfcc3`. 39,020 signals, 15,158 trades, zero QA violations; 4/6 descriptive flags, 0/6 Holm/RW, DSR max 0.6059, PBO 0.4087. Trendline break/retest 2R selected 5/5 rolling folds but only 3/5 positive after 0.05R and first fold failed. Exploratory only, NOT_APPROVED.
-- M22 Dow Theory single-instrument adaptation completed: [GitHub Actions 52848531809](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52848531809), artifact `18279674131`, SHA-256 `31305b101591906f408658aecadb1d8ac5f4afa9e1fca1292979652c57d54886`. Three families, 2,465 signals, 885 trades, zero QA violations; 0/9 Holm-eligible/significant; no rolling-origin candidate. NOT_APPROVED. It is not strict Dow Theory because cross-average confirmation is unavailable.
-- M23 London/NY Opening Range EXP0001 completed: [GitHub Actions 52849853114](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52849853114), artifact `18281491971`, SHA-256 `cf55084865e88df01e1a20987e544dedea3b45ca8e9d56ecb86f86135d8e4fab`. Twelve families, 8,296 signals, 24,642 trades, zero QA violations; 8/36 descriptive flags, 0/36 Holm/RW, DSR max 0.4664, PBO 0.0714. London 60m ORB 3R is exploratory only (5/5 rolling folds selected, but 3/5 positive after 0.05R); NOT_APPROVED. Final run passed the M1-specific signal-close validator.
-- M09 full Volman 70-tick EXP0005 remains running: [GitHub Actions 52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). It downloads/stream-builds 108 months from Dukascopy and tests seven entry setups; external feed is not LiteFinance broker-equivalent. No duplicate M09 run was started.
-- M15 Belt EXP0002 completed with 2 signals, 0 fills; parser fix and regression tests passed. M19 Supply/Demand completed; all six variants under 300 DEV trades and no global survivors.
-- 2025+ lockbox remains untouched. All changes remain on the dedicated Plan A research branch; main is not merged.
+- Latest global review: [GitHub Actions 52850373868](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52850373868), successful; artifact 18282330778, SHA-256 bf44c1e8ff30d7e4bf69464e218dbf9d5a60c6a187093f906773aa37aa157f1d.
+- 282 unique family/target hypotheses: 63 simple DEV flags; **0/282 Holm-significant**. Romano–Wolf retains only YTC trend-pullback 3R (p=0.002) and 2R (p=0.011). DSR maximum 0.9401 (<0.95); CSCV PBO 0.4206.
+- Five rolling-origin folds selected candidates 5/5; next-year gross results positive in 3/5 and after 0.05R stress in only 2/5. Selected candidates were not stable across years. No profitable setup approved.
+- M20: 1,493 trades; no inferential survivors. M21: 5,425 trades; no inferential survivors. M22: 885 trades; no eligible candidate. M23: 24,642 trades; 8/36 descriptive flags but 0/36 Holm/RW; London 60m ORB 3R exploratory only. M24: 15,158 trades; 4/6 descriptive flags but 0/6 Holm/RW; trendline break/retest 2R exploratory only.
+- M25 VSA (adjacent volume-price framework, not pure PA) is running: [GitHub Actions 52850628046](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52850628046). Its unit tests and full-data workflow are in progress; it uses broker tick_volume only.
+- M09 native Bob Volman 70-tick EXP0005 is still downloading/stream-building 108 months from Dukascopy: [GitHub Actions 52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). It is a separate feed and not LiteFinance-equivalent. It adds 21 hypotheses once complete.
+- Next global correction after M25 will contain 300 hypotheses (282 + 18 VSA); M09 will require a later 321-hypothesis correction if its native run completes.
+- 2025+ lockbox remains untouched. All changes remain on the independent Plan A branch; main is not merged.
 
 ## Latest coverage audit
 - Full method-by-method coverage and outstanding blockers: `PRICE_ACTION_COVERAGE_AUDIT_20261231.md` (commit `c429e822cff23739d15488b2adaa1ebeb345f6b5`).
