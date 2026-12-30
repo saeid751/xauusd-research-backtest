@@ -1,0 +1,1 @@
+Run six Naked Forex named pattern families on M5 signals/M1 execution; retain all results and diagnostics.
