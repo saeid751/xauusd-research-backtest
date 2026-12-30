@@ -1,1 +1,1 @@
-Run corrected 153-hypothesis global inference: 69 batch variants + 21 Brooks + 15 M10 + 12 M11 + 36 M14-M16; enforce 300 DEV-trade minimum and 153 DSR trials.
+Run corrected 189-hypothesis global inference: 69 batch variants + 21 Brooks + 15 M10 + 12 M11 + 36 M14-M16 + 3 M15 Big Belt + 6 M14 TTE/Ledge + 18 M15 M5 + 9 M17-M18; minimum 300 DEV trades, 189 registered DSR trials.
