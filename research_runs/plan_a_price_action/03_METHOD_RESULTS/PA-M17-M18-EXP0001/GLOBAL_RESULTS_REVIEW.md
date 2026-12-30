@@ -1,7 +1,7 @@
 # PA-M17-M18-EXP0001 — DIBS and Turtle Soup results
 
-- Workflow: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52843937787
-- Artifact: `18279986144`; ZIP SHA-256 `68f88396314917e859f0350e9483b771b3ac6e96cdfecb7de8ce999837f69248`.
+- Workflow: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52844506325
+- Artifact: `18279548299`; ZIP SHA-256 `443e44068a47a4ff6c48d605da37401abb90141884162db187421b3eeb30ba7b`.
 - Source: LiteFinance XAUUSD_l M1, SHA-256 `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`; 108 months, 3,211,071 unique rows after 11 identical copies removed.
 - 51,116 complete H1 bars and 2,201 New York session-day bars; 2,040 eligible signals.
 - 2,147 portfolio executions summed across family/target/split variants; zero execution QA violations.
