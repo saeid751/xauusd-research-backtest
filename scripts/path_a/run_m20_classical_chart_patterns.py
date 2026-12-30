@@ -22,7 +22,7 @@ def build_signals(m5:pd.DataFrame):
     hi_by_confirm={};lo_by_confirm={}
     for confirm,pivot,value in highs:hi_by_confirm.setdefault(confirm,[]).append((pivot,value))
     for confirm,pivot,value in lows:lo_by_confirm.setdefault(confirm,[]).append((pivot,value))
-    seen_hi=[];seen_lo=[]
+    seen_hi=[x for k,v in hi_by_confirm.items() if k<55 for x in v];seen_lo=[x for k,v in lo_by_confirm.items() if k<55 for x in v]
     out={f:np.zeros(n,dtype=np.int8) for f in FAMILIES}
     audit={"m5_bars":n,"confirmed_high_pivots":len(highs),"confirmed_low_pivots":len(lows),"breakout_candidates":0,"signals_by_family":{}}
     prior_hi=pd.Series(h,index=d.index).rolling(20,min_periods=20).max().shift(1).to_numpy(float)
