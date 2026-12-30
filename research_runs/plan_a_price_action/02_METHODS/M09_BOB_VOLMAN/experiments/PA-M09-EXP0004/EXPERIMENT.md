@@ -1,6 +1,6 @@
 # PA-M09-EXP0004 — Seven Bob Volman setup proxies on 70-tick bars
 
-Status: pilot execution in progress; this is a one-month VAL pipeline/strategy smoke test, not a full-period performance test.
+Status: PILOT_COMPLETED — NOT_VALIDATED. One-month VAL smoke test only; no DEV sample. Results review: ../../../03_METHOD_RESULTS/M09_BOB_VOLMAN/PA-M09-EXP0004/RESULTS_REVIEW.md. Full gap-reset 108-month study is PA-M09-EXP0005.
 
 ## Objective
 Run seven separately labelled deterministic proxies for Bob Volman's seven named entry setups on complete 70-tick Bid/Ask quote bars:
