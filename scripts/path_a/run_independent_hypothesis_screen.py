@@ -81,13 +81,20 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
 def event_metrics(d: pd.DataFrame, sig: pd.Series, split: str, tf: str, family: str) -> list[dict]:
     start,end=SPLITS[split]
     mask=(d.index>=pd.Timestamp(start,tz="UTC"))&(d.index<pd.Timestamp(end,tz="UTC"))
-    # next observed bar open is the earliest non-lookahead entry.
+    # Entry is the next observed bar open; horizon H exits at the close of the Hth
+    # observed bar after entry (index i+H, where i is the signal bar).
     entry=d.open.shift(-1)
+    entry_time=pd.Series(d.index,index=d.index).shift(-1)
     rows=[]
+    split_start=pd.Timestamp(start,tz="UTC")
+    split_end=pd.Timestamp(end,tz="UTC")
     for horizon in (5,10,20):
         exit_close=d.close.shift(-horizon)
+        exit_time=pd.Series(d.index,index=d.index).shift(-horizon)
         ret=(exit_close-entry)/entry
-        # Keep both execution timestamps inside the same split. This prevents DEV events\n    # from consuming VAL bars and VAL events from consuming 2025+ lockbox bars.\n    entry_time=pd.Series(d.index,index=d.index).shift(-1)\n    exit_time=pd.Series(d.index,index=d.index).shift(-horizon)\n    split_start=pd.Timestamp(start,tz="UTC"); split_end=pd.Timestamp(end,tz="UTC")\n    in_split=(entry_time>=split_start)&(entry_time<split_end)&(exit_time>=split_start)&(exit_time<split_end)\n    active=mask & in_split & (sig!=0) & entry.notna() & exit_close.notna() & ret.notna()
+        # Both entry and exit must remain within this split; never consume the next split.
+        in_split=(entry_time>=split_start)&(entry_time<split_end)&(exit_time>=split_start)&(exit_time<split_end)
+        active=mask & in_split & (sig!=0) & entry.notna() & exit_close.notna() & ret.notna()
         signed=ret*sig
         v=signed.loc[active]
         rows.append({"split":split,"timeframe":tf,"family":family,"horizon_bars":horizon,
