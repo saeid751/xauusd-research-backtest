@@ -23,3 +23,5 @@ class NakedForexTests(unittest.TestCase):
   for name in s:
    pd.testing.assert_series_equal(s[name].iloc[:500],altered[name].iloc[:500],check_names=False)
 if __name__=="__main__":unittest.main()
+
+# Trigger namespaced M5 family-ID regression.
