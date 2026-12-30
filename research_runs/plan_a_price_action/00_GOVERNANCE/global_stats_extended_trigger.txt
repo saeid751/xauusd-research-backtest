@@ -1,1 +1,1 @@
-Run corrected expanded 117-hypothesis DEV-only Holm, Romano-Wolf, DSR, CSCV PBO and rolling-origin review.
+Rerun extended global review: 117 registered hypotheses, DSR trial count includes zero-trade hypotheses.
