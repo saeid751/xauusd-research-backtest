@@ -59,7 +59,7 @@ def build_signals(h1):
   bear_tail=uw>=2*max(body,0.02*atr[i]) and uw>=0.60*rng and bear_close
   # Joe Ross: confirmed alternating 1-2-3 pivots followed by close through point 2.
   if len(events)>=3:
-   a,b,cc=events[-3:]
+   a,b,cc=list(events)[-3:]
    if (a[0],b[0],cc[0])==("L","H","L") and cc[2]>a[2] and c[i]>b[2] and cc[1]<i:
     emit(M14[0],i,1,cc[2])
    if (a[0],b[0],cc[0])==("H","L","H") and cc[2]<a[2] and c[i]<b[2] and cc[1]<i:
