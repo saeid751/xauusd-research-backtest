@@ -22,6 +22,14 @@ class PlanATests(unittest.TestCase):
         self.assertEqual(len(y),1)
         self.assertEqual(y.index[0],pd.Timestamp("2024-01-01T00:05:00Z"))
 
+    def test_portfolio_runner_cli_imports_from_repository_root(self):
+        import subprocess, sys
+        from pathlib import Path
+        script=Path(__file__).resolve().parents[1]/"scripts/path_a/run_price_action_portfolio_screen.py"
+        result=subprocess.run([sys.executable,str(script),"--help"],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn("--source",result.stdout)
+
     def test_portfolio_trade_audit_accepts_valid_trade_and_rejects_bad_stop(self):
         valid=pd.DataFrame([{
             "split":"VAL","family":"test","target_r":1.0,
