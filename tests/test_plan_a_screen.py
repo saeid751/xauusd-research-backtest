@@ -186,4 +186,28 @@ class PlanATests(unittest.TestCase):
         row=event_metrics(d,sig,"VAL","M1","test")[0]
         self.assertAlmostEqual(row["mean_signed_return"],(107.-103.)/103.)
 
+
+    def test_nested_pa_walkforward_report_uses_mean_r_wfe_proxy(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from scripts.path_a.run_nested_pa_walkforward import run
+        rows=[]
+        for year in range(2016,2023):
+            rows.append({
+                "split":"DEV", "family":"test_candidate", "target_r":2.0,
+                "new_york_day":f"{year}-06-01",
+                "entry_time_utc":f"{year}-06-01T08:00:00Z", "pnl_r":1.0
+            })
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            source=root/"trades.csv"
+            pd.DataFrame(rows).to_csv(source,index=False)
+            out=root/"out"
+            result=run([source],out,min_train_trades=1)
+            report=(out/"NESTED_WALKFORWARD_REVIEW.md").read_text(encoding="utf-8")
+            self.assertEqual(result["folds"],5)
+            self.assertEqual(result["selected_folds"],5)
+            self.assertIn("Mean-R WFE proxy",report)
+            self.assertIn("not a full equity-curve walk-forward efficiency measure",report)
+
 if __name__=="__main__": unittest.main()
