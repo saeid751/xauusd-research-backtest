@@ -1,0 +1,55 @@
+name: Plan A M15 Naked Forex M5 family namespace reprocess
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/M15_NAKED_FOREX/experiments/PA-M15-EXP0003/REPROCESS.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reprocess:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic dependencies
+        run: python -m pip install numpy pandas
+      - name: Download frozen M5 strategy artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m15-naked-forex-m5-exp0003
+          run-id: 52843325018
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m15-m5
+      - name: Namespace M5 family IDs without changing trades
+        run: |
+          PYTHONPATH=. python scripts/path_a/reprocess_m15_naked_forex_m5_artifact.py --root "$RUNNER_TEMP/m15-m5"
+      - name: Recompute Holm with 300-trade eligibility
+        run: |
+          PYTHONPATH=. python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --metrics "$RUNNER_TEMP/m15-m5/metrics.csv" \
+            --out "$RUNNER_TEMP/m15-m5/statistics"
+      - name: Recompute rolling-origin diagnostic
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_nested_pa_walkforward.py \
+            --trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --out "$RUNNER_TEMP/m15-m5/nested_walkforward"
+      - name: Recompute robustness with 18 registered trials
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --out "$RUNNER_TEMP/m15-m5/robustness" --n-trials 18
+      - name: Upload corrected M5 Naked Forex artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m15-naked-forex-m5-corrected-exp0003
+          path: ${{ runner.temp }}/m15-m5/
+          if-no-files-found: error
+          retention-days: 90
