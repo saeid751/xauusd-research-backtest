@@ -52,6 +52,11 @@ def resample_tf(m1, rule, expected_n):
     d=d[d.n==expected_n].dropna(subset=["open","high","low","close"]).reset_index()
     return d[["timestamp","open","high","low","close"]]
 
+def stop_from_anchor(anchor, side, atr_value, buffer_atr=0.25):
+    if side not in (-1, 1) or not np.isfinite(atr_value) or atr_value <= 0 or buffer_atr < 0:
+        raise ValueError("Invalid stop inputs")
+    return float(anchor - side * buffer_atr * atr_value)
+
 def atr_sma14(bars):
     h=bars.high.to_numpy(float); l=bars.low.to_numpy(float); c=bars.close.to_numpy(float)
     pc=np.r_[np.nan,c[:-1]]
@@ -119,7 +124,7 @@ def main():
             if ix<0: raise RuntimeError(f"{tf} breakout bar missing for frozen chain row {i}: {breakout}")
             av=float(atrs[tf][ix])
             if not np.isfinite(av) or av<=0: raise RuntimeError(f"Invalid {tf} event-time ATR at {breakout}")
-            stop=anchor-side*0.25*av
+            stop=stop_from_anchor(anchor,side,av,0.25)
             risk=side*(entry-stop)
             if not np.isfinite(risk) or risk<=0: status="WRONG_SIDE"
             elif risk/av<0.5: status="BELOW_MIN_OWN_TF_ATR"
