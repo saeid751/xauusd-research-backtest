@@ -39,6 +39,13 @@ Five annual folds selected a candidate in 5/5 folds. The selected candidate was 
 
 Selection switched from Wyckoff to double-top/bottom; double-top/bottom failed in both final test years. The reported WFE is a mean-R ratio proxy, not full equity-curve WFE. This is family/target selection stability, not fully nested parameter optimization.
 
+## Additional DEV robustness diagnostics
+
+- Common-block Romano–Wolf stepdown (2,000 resamples, 5-business-day blocks) also retained YTC 3R (p=0.001499) and YTC 2R (p=0.008496).
+- Daily aggregate-R Deflated Sharpe approximation: YTC 3R DSR=0.9737; YTC 2R DSR=0.8991. This is not a broker-net equity Sharpe.
+- Ten-block CSCV PBO across 252 valid combinations: 0.3373. The fixed family/target universe is 90 candidates; the calculation does not include undocumented parameter searches or all external experiments.
+- Full detail: `ROBUSTNESS_REVIEW.md`.
+
 ## Supplemental XAUUSD_l spread-snapshot stress
 
 The primary portfolio run preserves the user's zero-spread backtest assumption. Separately, an earlier user-provided XAUUSD_l symbol-page snapshot showed spread 26 points, point value 1.00 USD per point per lot and contract size 100 oz per lot. This is treated only as an alternate snapshot scenario, not as a verified historical spread series.
@@ -65,4 +72,4 @@ LiteFinance's public pages currently distinguish ECN precious-metal commission f
 
 `GLOBAL_RESEARCH_ONLY — NOT_APPROVED`. No setup is approved as profitable. Both global DEV survivors fail the 0.05R VAL cost stress; rolling-origin selections are not consistently positive. VAL was descriptive only and 2025+ lockbox was not used.
 
-Remaining limits: BID-only zero-spread proxy without independent Ask verification; no calibrated commission/slippage/swap/latency or scheduled-news exclusion; no Romano–Wolf stepdown, full nested parameter walk-forward, DSR/PBO/full equity-curve WFE or lockbox validation.
+Remaining limits: BID-only zero-spread proxy without independent Ask verification; no calibrated commission/slippage/swap/latency or scheduled-news exclusion; no full parameter-level nested walk-forward or full equity-curve WFE. First-pass Romano–Wolf, daily-R DSR approximation and CSCV PBO are completed; the 2025+ lockbox remains untouched.
