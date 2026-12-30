@@ -50,7 +50,7 @@ def run(trades_paths: list[Path], out: Path, min_train_trades: int = 200) -> dic
                 "selected_family": None, "selected_target_r": None,
                 "train_trades": 0, "train_mean_r": None, "train_pf": None,
                 "test_trades": 0, "test_mean_r": None, "test_pf": None,
-                "test_net_0.05R": None, "test_net_0.10R": None, "wfe": None,
+                "test_net_0.05R": None, "test_net_0.10R": None, "mean_r_wfe_proxy": None,
             })
             continue
         ranked.sort(key=lambda x: (x[2]["mean_r"], x[2]["profit_factor"], x[2]["trades"]), reverse=True)
@@ -67,7 +67,7 @@ def run(trades_paths: list[Path], out: Path, min_train_trades: int = 200) -> dic
             "test_total_r": test_s["total_r"], "test_max_drawdown_r": test_s["max_drawdown_r"],
             "test_net_0.05R": None if test_s["mean_r"] is None else test_s["mean_r"] - 0.05,
             "test_net_0.10R": None if test_s["mean_r"] is None else test_s["mean_r"] - 0.10,
-            "wfe": None if not train_s["mean_r"] else (test_s["mean_r"] / train_s["mean_r"] if test_s["mean_r"] is not None else None),
+            "mean_r_wfe_proxy": None if not train_s["mean_r"] else (test_s["mean_r"] / train_s["mean_r"] if test_s["mean_r"] is not None else None),
         })
     result = pd.DataFrame(results)
     out.mkdir(parents=True, exist_ok=True)
@@ -89,7 +89,7 @@ def run(trades_paths: list[Path], out: Path, min_train_trades: int = 200) -> dic
         f"- Selected candidate had positive next-year gross mean in {positive}/{len(selected)} folds.",
         f"- Selected candidate remained positive after 0.05R stress in {positive_cost}/{len(selected)} folds.",
         "",
-        "| Train through | Test year | Selected family | TP | Train n | Train mean R | Train PF | Test n | Test mean R | Test PF | Test net 0.05R | WFE |",
+        "| Train through | Test year | Selected family | TP | Train n | Train mean R | Train PF | Test n | Test mean R | Test PF | Test net 0.05R | Mean-R WFE proxy |",
         "|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for _, r in result.iterrows():
@@ -101,7 +101,7 @@ def run(trades_paths: list[Path], out: Path, min_train_trades: int = 200) -> dic
     lines += ["", "## Selection frequency", ""]
     for family, n in counts.items():
         lines.append(f"- {family}: selected in {n} fold(s)")
-    lines += ["", "No strategy approval is implied. Five annual folds are a limited stability check; cross-family selection, residual dependence, cost calibration and lockbox validation remain material."]
+    lines += ["", "The Mean-R WFE proxy is the test-year mean R divided by training mean R; it is not a full equity-curve walk-forward efficiency measure. No strategy approval is implied. Five annual folds are a limited stability check; cross-family selection, residual dependence, cost calibration and lockbox validation remain material."]
     (out / "NESTED_WALKFORWARD_REVIEW.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     return {"folds":len(result),"selected_folds":len(selected),"positive_oos":positive,"positive_after_0_05R":positive_cost}
 
