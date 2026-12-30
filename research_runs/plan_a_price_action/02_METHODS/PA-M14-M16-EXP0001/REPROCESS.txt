@@ -1,1 +1,1 @@
-Recompute M14-M16 inference with minimum 300 DEV trades and 36 registered DSR trials; reuse immutable existing trades and metrics.
+Reprocess original M14-M16 trades with corrected 300-trade inference, 36 registered DSR trials and refreshed audit limitations.
