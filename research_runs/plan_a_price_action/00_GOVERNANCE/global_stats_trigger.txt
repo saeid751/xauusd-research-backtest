@@ -1,1 +1,1 @@
-Run DEV-only global statistical review across 117 registered PA family/target hypotheses, including M10 VPA and M11 TPO.
+Run corrected 189-hypothesis global inference: 23-family PA, Brooks, M10 VPA, M11 TPO, M14 Joe Ross, M15 Naked Forex, M16 James16; enforce 300 DEV-trade minimum and 189 DSR trials.
