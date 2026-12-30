@@ -1,0 +1,73 @@
+name: Plan A M10 tick-volume VPA portfolio experiment
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/M10_VOLUME_PRICE_ACTION/experiments/PA-M10-EXP0001/TRIGGER.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-m10-tick-volume-vpa
+  cancel-in-progress: false
+jobs:
+  m10-experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/plan-a-independent-hypothesis-tests-20261230
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic dependencies
+        run: python -m pip install numpy pandas
+      - name: Compile and run regression tests
+        run: |
+          python -m py_compile scripts/path_a/run_m10_tick_volume_pa.py
+          python -m unittest tests/test_m10_tick_volume_pa.py tests/test_litefinance_volume_audit.py -v
+      - name: Download and verify immutable LiteFinance source
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o "$archive"
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/litefinance-raw"
+          python - <<'PY'
+          import pathlib,tarfile,os
+          a=pathlib.Path(os.environ["RUNNER_TEMP"])/"LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          root=(pathlib.Path(os.environ["RUNNER_TEMP"])/"litefinance-raw").resolve()
+          with tarfile.open(a,"r:gz") as tf:
+              members=[]
+              for m in tf.getmembers():
+                  p=(root/m.name).resolve()
+                  if root not in p.parents and p!=root: raise SystemExit("UNSAFE_ARCHIVE_PATH")
+                  if m.isfile() and m.name.startswith("raw/M1/") and m.name.endswith(".csv"): members.append(m)
+              if len(members)!=188: raise SystemExit(f"EXPECTED_188_M1_FILES_GOT_{len(members)}")
+              tf.extractall(root,members=members)
+          print("EXTRACTED_REGULAR_M1_FILES",len(members))
+          PY
+          sample="$(find "$RUNNER_TEMP/litefinance-raw" -type f -name 'M1_2016_01.csv' -print -quit)"
+          test -n "$sample"
+          echo "M1_SOURCE_DIR=$(dirname "$sample")" >> "$GITHUB_ENV"
+      - name: Run independent M10 tick-volume portfolios
+        run: |
+          python scripts/path_a/run_m10_tick_volume_pa.py --source "$M1_SOURCE_DIR" --out "$RUNNER_TEMP/plan-a-m10-vpa"
+      - name: Run DEV-only bootstrap, Holm and cost stress
+        run: |
+          python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/plan-a-m10-vpa/trades.csv" \
+            --metrics "$RUNNER_TEMP/plan-a-m10-vpa/metrics.csv" \
+            --out "$RUNNER_TEMP/plan-a-m10-vpa/statistics"
+      - name: Upload immutable M10 experiment outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m10-tick-volume-vpa-exp0001-20261231
+          path: ${{ runner.temp }}/plan-a-m10-vpa/
+          if-no-files-found: error
+          retention-days: 90
