@@ -10,7 +10,7 @@ Scope: named naked-chart framework; treated separately from generic Naked Price 
 - Trendy Kangaroo: kangaroo-tail rejection aligned with the trend and EMA20 pullback.
 - Bend Trade: repeated defended zone with close-based rejection, without requiring a named candle.
 
-Big Belt is excluded from this first experiment because its gap-open premise is uncommon in continuously traded spot gold and needs a distinct gap contract.
+Belt is the seventh named setup. It was excluded from EXP0001 because its gap-open premise is uncommon in continuously traded spot gold; it is now separately preregistered in PA-M15-EXP0002 with an H1 gap-reversal contract.
 
 ## Operational proxy
 - H1 signals, M1 execution, LiteFinance XAUUSD_l BID OHLC.
@@ -19,4 +19,4 @@ Big Belt is excluded from this first experiment because its gap-open premise is 
 - Common Plan A risk/session/daily controls.
 - DEV 2016–2022, VAL 2023–2024; lockbox 2025+ untouched.
 
-This is a deterministic proxy, not a full discretionary replication. Wiley/O'Reilly identifies Naked Forex as a naked-chart framework and the source chapters describe Wammies/Moolahs and Kangaroo Tails. Sources: https://onlinelibrary.wiley.com/resolve/openurl?genre=book&isbn=9781119202783 and https://www.oreilly.com/library/view/naked-forex-high-probability/9781118114018/OEBPS/9781118114018_epub_c07.htm.
+This is a deterministic proxy, not a full discretionary replication. Wiley/O'Reilly identifies Naked Forex as a naked-chart framework and the source chapters describe Wammies/Moolahs and Kangaroo Tails. Sources: https://onlinelibrary.wiley.com/resolve/openurl?genre=book&isbn=9781119202783 and https://www.oreilly.com/library/view/naked-forex-high-probability/9781118114018/OEBPS/9781118114018_epub_c07.htm. Belt setup reference: https://www.oreilly.com/library/view/naked-forex-high-probability/9781118114018/OEBPS/9781118114018_epub_c09.htm.
