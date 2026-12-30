@@ -220,3 +220,11 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 
 ## Taxonomy
 - Complete method scope and category boundaries: `00_GOVERNANCE/PA_SCOPE_AND_TAXONOMY.md`. Elliott Wave and Harmonic methods remain excluded from the price-action catalogue.
+
+## M19 — Classical Supply/Demand
+- EXP0001 completed: workflow [52846461030](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52846461030), artifact 18279989349, SHA-256 480a799a85212989c37a7bc5d15ae4c07f6afd4716c09f8beae4e45daafb9d99.
+- 1,934 zones; 520 first-retest signals; 306 trades; zero H1 causal QA violations. All six variants are under 300 DEV trades; no inferential survivors and no approved setup. Report: 03_METHOD_RESULTS/M19_SUPPLY_DEMAND/PA-M19-EXP0001/RESULTS_REVIEW.md.
+- The 189-hypothesis global review remains valid for M01–M18. New global EXP0006 adds M19's six hypotheses; run [52846827572](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52846827572) is active with a 195-key assertion.
+
+## M09 reprocess gate
+- An early no-redownload M09 inference-refresh attempt [52846151703](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52846151703) failed because the 108-month tick artifact does not exist until the still-running full acquisition completes. No additional raw download occurred. Reprocess is gated on REPROCESS_READY.txt; do not trigger it before the source workflow uploads its artifact.
