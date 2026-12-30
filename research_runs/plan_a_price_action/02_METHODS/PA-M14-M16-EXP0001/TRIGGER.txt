@@ -1,1 +1,1 @@
-Run independent H1-signal M1-execution portfolios for Joe Ross, Naked Forex and James16; retain all 12 family results and global diagnostics.
+Run Joe Ross Naked Forex James16 12-family portfolios after deque indexing fix.
