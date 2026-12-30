@@ -94,10 +94,10 @@ def run(trades_paths: list[Path], out: Path, min_train_trades: int = 200) -> dic
     ]
     for _, r in result.iterrows():
         fam = r.selected_family if pd.notna(r.selected_family) else "NONE"
-        vals = [r.train_trades, r.train_mean_r, r.train_pf, r.test_trades, r.test_mean_r, r.test_pf, r.get("test_net_0.05R"), r.wfe]
+        vals = [r.train_trades, r.train_mean_r, r.train_pf, r.test_trades, r.test_mean_r, r.test_pf, r.get("test_net_0.05R"), r.mean_r_wfe_proxy]
         def fmt(x, digits=3):
             return "NA" if pd.isna(x) else f"{x:.{digits}f}" if isinstance(x,(float,np.floating)) else str(int(x))
-        lines.append(f"| {r.train_end} | {r.test_year} | {fam} | {fmt(r.selected_target_r,0)} | {fmt(r.train_trades,0)} | {fmt(r.train_mean_r)} | {fmt(r.train_pf)} | {fmt(r.test_trades,0)} | {fmt(r.test_mean_r)} | {fmt(r.test_pf)} | {fmt(r.get('test_net_0.05R'))} | {fmt(r.wfe)} |")
+        lines.append(f"| {r.train_end} | {r.test_year} | {fam} | {fmt(r.selected_target_r,0)} | {fmt(r.train_trades,0)} | {fmt(r.train_mean_r)} | {fmt(r.train_pf)} | {fmt(r.test_trades,0)} | {fmt(r.test_mean_r)} | {fmt(r.test_pf)} | {fmt(r.get('test_net_0.05R'))} | {fmt(r.mean_r_wfe_proxy)} |")
     lines += ["", "## Selection frequency", ""]
     for family, n in counts.items():
         lines.append(f"- {family}: selected in {n} fold(s)")
