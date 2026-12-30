@@ -85,10 +85,12 @@ def main():
   if entry_time!=trigger+pd.Timedelta(minutes=1): raise RuntimeError(f'Frozen entry contract mismatch row={row}')
   if c.split not in SPLITS or entry_time>=pd.Timestamp('2025-01-01',tz='UTC'): raise RuntimeError('Split/lockbox violation')
   mi=int(ts_index.searchsorted(entry_time))
-  if mi>=len(m1): raise RuntimeError(f'No M1 entry row={row}')
-  delay=(m1.timestamp.iloc[mi]-entry_time).total_seconds()
-  if delay<0 or delay>180: raise RuntimeError(f'No eligible next M1 entry row={row}')
-  entry=float(op[mi])
+  if mi>=len(m1):
+   delay=float('inf'); entry_available=False; entry=float('nan')
+  else:
+   delay=(m1.timestamp.iloc[mi]-entry_time).total_seconds()
+   entry_available=(0<=delay<=180)
+   entry=float(op[mi]) if entry_available else float('nan')
   for tf in ('M1','M5','M30'):
    eid=int(c[f'{tf.lower()}_event_id'])
    if eid<0 or eid>=len(ev): raise RuntimeError(f'Event ID out of range {tf} {eid}')
@@ -102,11 +104,12 @@ def main():
    if not np.isfinite(atr) or atr<=0: raise RuntimeError(f'Invalid event ATR {tf} event={eid}')
    if not pd.isna(e.breakout_time) and pd.Timestamp(e.breakout_time)>trigger: raise RuntimeError('Future event breakout leakage')
    stop=anchor-(1 if c.direction=='LONG' else -1)*0.25*atr
-   risk=(1 if c.direction=='LONG' else -1)*(entry-stop); ratio=risk/atr
-   status='ELIGIBLE' if 0.5<=ratio<=2.0 else 'WRONG_SIDE' if ratio<=0 else 'BELOW_MIN_OWN_TF_ATR' if ratio<0.5 else 'ABOVE_MAX_OWN_TF_ATR'
+   risk=(1 if c.direction=='LONG' else -1)*(entry-stop) if entry_available else float('nan')
+   ratio=risk/atr if entry_available else float('nan')
+   status='NO_ENTRY_WITHIN_180S' if not entry_available else 'ELIGIBLE' if 0.5<=ratio<=2.0 else 'WRONG_SIDE' if ratio<=0 else 'BELOW_MIN_OWN_TF_ATR' if ratio<0.5 else 'ABOVE_MAX_OWN_TF_ATR'
    selected.append({'row_id':row,'candidate_id':c.candidate_id,'split':c.split,'stop_tf':tf,'event_id':eid,'pattern':e.pattern,'direction':c.direction,
     'pivot_type':pivot_type,'pivot_index':pivot_i,'anchor_price':anchor,'atr_event':atr,'entry_time':str(entry_time),'entry_price':entry,
-    'stop_price':stop,'risk_price':risk,'risk_atr_own_tf':ratio,'eligibility':status})
+    'stop_price':stop,'risk_price':risk,'entry_delay_seconds':delay,'risk_atr_own_tf':ratio,'eligibility':status})
    signals.append({'candidate_id':c.candidate_id,'split':c.split,'direction':c.direction,'breakout_time':trigger,
     'timeframe':'M1','pivot_prices':str(anchor),'atr':atr,'stop_tf':tf})
  if len(selected)!=2301: raise RuntimeError(f'Expected 2301 selected pivots, got {len(selected)}')
