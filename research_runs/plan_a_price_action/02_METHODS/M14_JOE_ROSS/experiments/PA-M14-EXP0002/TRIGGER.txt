@@ -1,1 +1,1 @@
-Run Joe Ross Traders Trick Entry and Ledge as separate H1/M1 portfolios with H1-close causal QA.
+Run corrected Joe Ross TTE and Ledge EXP0002 together with Naked Forex M5 EXP0003 after regression suite passed.
