@@ -23,7 +23,7 @@ class M23Tests(unittest.TestCase):
   ss,_=build_signals(changed,m5)
   self.assertEqual([x for x in s if x["signal_time"]<idx[200]],[x for x in ss if x["signal_time"]<idx[200]])
  def test_m1_close_validation_uses_one_minute_not_five(self):
-  signal=pd.Timestamp("2024-01-02T12:15:00Z");entry=signal+pd.Timedelta(minutes=1);exit_time=entry+pd.Timedelta(minutes=1)
+  signal=pd.Timestamp("2022-01-02T12:15:00Z");entry=signal+pd.Timedelta(minutes=1);exit_time=entry+pd.Timedelta(minutes=1)
   d=pd.DataFrame([{"entry_time_utc":entry.isoformat(),"signal_time_utc":signal.isoformat(),"exit_time_utc":exit_time.isoformat(),"risk_price":1.0,"atr_m5":1.0,"split":"DEV","family":"orb","target_r":1.0,"pnl_r":1.0}])
   self.assertEqual(validate_trades_m1(d)["violations"],[])
   d.loc[0,"entry_time_utc"]=signal.isoformat()
