@@ -8,10 +8,10 @@ class M17M18Tests(unittest.TestCase):
   base=np.linspace(2000,2005,24)
   d=pd.DataFrame({"open":base,"high":base+2,"low":base-2,"close":base+0.5},index=idx)
   d.loc[idx[6],"open"]=2000.0
-  d.loc[idx[7],["high","low","close"]]=[2010,1990,2004]
-  d.loc[idx[8],["high","low","close"]]=[2008,1992,2005]
+  d.loc[idx[12],["high","low","close"]]=[2010,1990,2004]
+  d.loc[idx[13],["high","low","close"]]=[2008,1992,2005]
   s=build_dibs_signals(d)
-  self.assertTrue(any(x["direction"]==1 and x["signal_time"]==idx[8] for x in s))
+  self.assertTrue(any(x["direction"]==1 and x["signal_time"]==idx[13] for x in s))
  def test_turtle_soup_20day_failure_and_plus_one(self):
   idx=pd.date_range("2024-01-01T22:00:00Z",periods=25,freq="24h")
   low=np.array([100]+[102+i for i in range(19)]+[95,94,96,97,98],float)
