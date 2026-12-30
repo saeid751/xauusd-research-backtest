@@ -27,3 +27,5 @@ class Volman70TickTests(unittest.TestCase):
   f,s,a=build_signals(d)
   self.assertTrue((f.ask_open>f.bid_open).all())
 if __name__=="__main__":unittest.main()
+
+# Regression fixture imports Path and tempfile explicitly.
