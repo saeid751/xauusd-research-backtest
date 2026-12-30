@@ -24,6 +24,7 @@ The current catalog has 12 method IDs (M01–M12), of which 10 are core price-ac
 | M07 | Support/resistance PA | Per-method portfolio review under PA-PA-BATCH-EXP0002 | Mechanical pivot/rolling-level break-retest |
 | M08 | Nial Fuller-style PA | Per-method portfolio review under PA-PA-BATCH-EXP0002 | Pin-bar/fakey/engulfing proxies |
 | M09 | Bob Volman | PA-PA-BATCH-EXP0003 per-method review | First Break and Tipping Point M1 OHLC proxies only; native 70-tick method not reproduced |
+| M10 | Volume Price Analysis (adjacent, not pure PA) | PA-M10-EXP0001: five tick-activity hypotheses, 4,228 trades, 0/15 Holm-significant | tick_volume proxy only; real_volume excluded; NOT_APPROVED |
 | M12 | The Strat | PA-M12-EXP0001 per-method review | Four bar-sequence proxies; full timeframe continuity not reproduced |
 
 The completed batch universe is 23 families: 21 PA-related hypotheses plus two non-PA benchmark hypotheses. The 23-family portfolio run produced 155,847 trades across 138 family/target/split metric rows. Independent trade QA reported zero violations. The 90-hypothesis global review combines the 69 family/target variants from that batch with 21 Brooks variants.
@@ -62,6 +63,14 @@ Latest verified global statistics workflow: [52800152684](https://github.com/sae
 - Bob Volman's source text identifies the 70-tick chart context and its dedicated setups: https://raw.githubusercontent.com/criticalinsight/moecapital.com/master/fx/%5BBob_Volman%5D_Forex_Price_Action_Scalping%28rasabourse.com%29.pdf
 - Wyckoff Institute describes trend and price/volume analysis as core parts of the method: https://wyckoffstockmarketinstitute.com/Archives/Wyckoff-Method-Step1.pdf
 
-## M10 VPA result update (2026-12-31)\n\n- Source audit: 188/188 monthly files contain numeric tick_volume (5,517,635 rows; 5,517,606 positive; 29 zero).\n- real_volume: 2,040,164 positive values; max 14,599,999,999,854. This field is excluded until source/unit semantics are independently verified.\n- M10 EXP0001: 5 hypotheses, 15 family/target tests, 4,228 trades, zero execution-QA violations, 0/15 Holm-significant. Low-volume pullback VAL results are descriptive and contradict negative DEV results; no setup approved.\n- Run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52835465342; artifact 18275527595; SHA-256 9e3389ef6eaa54c9fc3ac0aedf7ad6110e38844f11322c1a590ccc7f347622fc.\n- Detailed review: `research_runs/plan_a_price_action/03_METHOD_RESULTS/M10_VOLUME_PRICE_ACTION/PA-M10-EXP0001/RESULTS_REVIEW.md`.\n\n## Audit verdict
+## M10 VPA result update (2026-12-31)
+
+- Source audit: 188/188 monthly files contain numeric tick_volume (5,517,635 rows; 5,517,606 positive; 29 zero).
+- real_volume: 2,040,164 positive values; max 14,599,999,999,854. This field is excluded until source/unit semantics are independently verified.
+- M10 EXP0001: 5 hypotheses, 15 family/target tests, 4,228 trades, zero execution-QA violations, 0/15 Holm-significant. Low-volume pullback VAL results are descriptive and contradict negative DEV results; no setup approved.
+- Run: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52835465342; artifact 18275527595; SHA-256 9e3389ef6eaa54c9fc3ac0aedf7ad6110e38844f11322c1a590ccc7f347622fc.
+- Detailed review: `research_runs/plan_a_price_action/03_METHOD_RESULTS/M10_VOLUME_PRICE_ACTION/PA-M10-EXP0001/RESULTS_REVIEW.md`.
+
+## Audit verdict
 
 **Core OHLC-based PA coverage: completed provisionally for the registered 23-family universe. Overall PA research: not complete.** The outstanding methods and validations above are explicitly blocked by data fidelity or source-field verification, not silently treated as completed. No profitable setup has been established.
