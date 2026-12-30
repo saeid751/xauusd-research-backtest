@@ -1,4 +1,5 @@
 name: Path B Account Portfolio Simulator Tests and Replay
+# Frozen 767-chain replay isolates ATR timing without changing the candidate universe.
 on:
   push:
     branches:
@@ -78,6 +79,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: path-b-frozen-767-event-time-atr-replay-20261230
-          path: ${RUNNER_TEMP}/planb/frozen-replay/
+          path: ${{ runner.temp }}/planb/frozen-replay/
           if-no-files-found: error
           retention-days: 90
