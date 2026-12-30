@@ -1,0 +1,1 @@
+Run seven independently labelled Bob Volman 70-tick setup proxies on the validated one-month Dukascopy pilot.
