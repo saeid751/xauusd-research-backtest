@@ -18,8 +18,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -39,6 +37,20 @@ jobs:
           run-id: 52789728332
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/brooks
+      - name: Download M10 VPA experiment artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m10-tick-volume-vpa-exp0001-20261231
+          run-id: 52835530868
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m10
+      - name: Download M11 TPO experiment artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m11-tpo-market-profile-exp0001-20261231
+          run-id: 52836926114
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m11
       - name: Run combined DEV-only statistical review
         run: |
           python scripts/path_a/analyze_pa_batch_statistics.py \
@@ -46,18 +58,26 @@ jobs:
             --metrics "$RUNNER_TEMP/batch23/portfolio/metrics.csv" \
             --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
             --extra-metrics "$RUNNER_TEMP/brooks/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m10/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m11/metrics.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics"
       - name: Run DEV-only rolling-origin method-selection walk-forward
         run: |
           python scripts/path_a/run_nested_pa_walkforward.py \
             --trades "$RUNNER_TEMP/batch23/portfolio/trades.csv" \
             --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/nested_walkforward"
       - name: Run DEV-only Romano-Wolf, DSR and CSCV PBO diagnostics
         run: |
           python scripts/path_a/run_pa_robustness_diagnostics.py \
             --trades "$RUNNER_TEMP/batch23/portfolio/trades.csv" \
             --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/robustness"
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
