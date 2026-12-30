@@ -1,1 +1,1 @@
-Rerun M23 with the correct M1 signal-close validator; no strategy rules changed.
+Rerun M23 after moving the M1 validator fixture into the DEV period.
