@@ -15,3 +15,5 @@ class M14M16Tests(unittest.TestCase):
   h=resample_exact(d,60)
   self.assertEqual(len(h),1)
 if __name__=="__main__":unittest.main()
+
+# Regression trigger: method-specific signals stay separated by family id.
