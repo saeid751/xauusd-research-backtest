@@ -1,1 +1,1 @@
-Run M24 confirmed-pivot trendline bounce and break/retest on pinned archive.
+Execute M24 EXP0001 on pinned LiteFinance 2016-2024 DEV/VAL data.
