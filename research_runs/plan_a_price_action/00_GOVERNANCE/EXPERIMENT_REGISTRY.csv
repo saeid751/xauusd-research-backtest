@@ -1,2 +1,2 @@
 experiment_id,method_id,description,status,source_sha256,code_commit,split,verdict,artifact_url,notes
-PA-M01-EXP0001,M01_AL_BROOKS,Initial causal Brooks-style price-action execution study,DESIGN,adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5,,DEV_2016_2022__VAL_2023_2024,,,First implementation must be tested before full-data run; no profitability claim.
+PA-M01-EXP0001,M01_AL_BROOKS,Initial causal Brooks-style price-action execution study,IN_PROGRESS,adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5,0823460107bef0f0604e74e03f7bf71042176179,DEV_2016_2022__VAL_2023_2024,,https://github.com/saeid751/xauusd-research-backtest/actions/runs/52780449357,15/15 unit tests passed; full-data workflow running; no profitability claim.
