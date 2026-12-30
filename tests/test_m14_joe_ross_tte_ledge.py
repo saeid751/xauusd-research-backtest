@@ -25,3 +25,5 @@ class JoeRossTteLedgeTests(unittest.TestCase):
   prefix=lambda xs:[(x["family"],x["signal_time"],x["direction"]) for x in xs if x["signal_time"]<idx[350]]
   self.assertEqual(prefix(s),prefix(a))
 if __name__=="__main__":unittest.main()
+
+# Trigger regression after correcting separated Ledge touch fixture.
