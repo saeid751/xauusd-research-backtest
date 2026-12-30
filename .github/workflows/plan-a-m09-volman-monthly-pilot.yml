@@ -45,13 +45,13 @@ jobs:
           test -s "$RUNNER_TEMP/dukascopy-month/xauusd-ticks-2024-01.csv"
       - name: Build and audit continuous 70-tick bars
         run: |
-          python scripts/path_a/build_volman_70tick_stream.py \
+          PYTHONPATH=. python scripts/path_a/build_volman_70tick_stream.py \
             --source "$RUNNER_TEMP/dukascopy-month/xauusd-ticks-2024-01.csv" \
             --out "$RUNNER_TEMP/volman-monthly-pilot" \
             --state-dir "$RUNNER_TEMP/volman-monthly-state"
       - name: Run seven independent Volman setup proxies on monthly pilot
         run: |
-          python scripts/path_a/run_m09_volman_70tick.py --source "$RUNNER_TEMP/volman-monthly-pilot" --out "$RUNNER_TEMP/volman-method-pilot"
+          PYTHONPATH=. python scripts/path_a/run_m09_volman_70tick.py --source "$RUNNER_TEMP/volman-monthly-pilot" --out "$RUNNER_TEMP/volman-method-pilot"
       - name: Upload monthly and method pilot evidence
         uses: actions/upload-artifact@v4
         with:
