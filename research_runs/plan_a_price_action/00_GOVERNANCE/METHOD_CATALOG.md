@@ -24,7 +24,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 | Support/resistance PA | M07 | Market-structure break, break-and-retest | Mechanical rolling/pivot-level proxies |
 | Nial Fuller-style PA | M08 | Pin bar, fakey, engulfing | Selected candle setups; not complete reproduction |
 | Bob Volman | M09 | First Break after impulse/pullback; Tipping Point compression | Two explicitly labelled M1 OHLC proxies are included in PA-PA-BATCH-EXP0003; full 70-tick method remains unreplicated |
-| Volume Price Analysis (adjacent, not pure PA) | M10 | Volume-confirmed effort/result, absorption | Not part of core PA count; blocked until source volume fields and semantics are verified |
+| Volume Price Analysis (adjacent, not pure PA) | M10 | Five tick-activity/price-response hypotheses: effort-result, low-volume pullback, climax reversal, absorption, divergence | Source audit found tick_volume in 188/188 files; M10-EXP0001 preregistered using broker tick activity only; real_volume excluded as anomalous/unverified |
 | Auction / Market Profile (adjacent, not pure PA) | M11 | Value area, POC, volume-at-price response | Excluded from core PA count; requires volume-at-price/tick data |
 | The Strat (Rob Smith) | M12 | 2-1-2 continuation/reversal, 3-1-2, 1-2-2 RevStrat | Four bar-sequence proxies are being tested in PA-PA-BATCH-EXP0004; full timeframe continuity not reproduced |
 | Naked/classical PA | M13 | Price-only swing, rejection, compression/expansion | Cross-cutting approach, not an independent school; avoid duplicate counting |
