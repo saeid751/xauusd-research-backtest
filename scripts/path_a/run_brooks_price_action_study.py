@@ -103,13 +103,19 @@ def regime_h1(h1: pd.DataFrame) -> pd.DataFrame:
     delta = d.close - d.close.shift(10)
     path = d.close.diff().abs().rolling(10, min_periods=10).sum()
     efficiency = delta.abs() / path.replace(0, np.nan)
+    # A range must show both low directional efficiency and persistent bar overlap.
+    intersection = (np.minimum(d.high, d.high.shift(1)) - np.maximum(d.low, d.low.shift(1))).clip(lower=0)
+    union = np.maximum(d.high, d.high.shift(1)) - np.minimum(d.low, d.low.shift(1))
+    overlap_jaccard = intersection / union.replace(0, np.nan)
+    overlap10 = overlap_jaccard.rolling(10, min_periods=10).mean()
+    range_regime = efficiency.notna() & (efficiency < 0.20) & (overlap10 > 0.25)
     expansion = (d.high-d.low) > 1.2*atr
     up_break = (d.close > prior_hi) & expansion
     dn_break = (d.close < prior_lo) & expansion
     bull = (delta > 0.8*atr) & (efficiency > 0.25)
     bear = (delta < -0.8*atr) & (efficiency > 0.25)
-    # 2/-2 breakout, 1/-1 trend/channel, 0 trading range, 9 uncertain.
-    d["regime"] = np.select([up_break, dn_break, bull, bear, efficiency.notna() & (efficiency < 0.20)],
+    # 2/-2 breakout, 1/-1 trend/channel, 0 overlapping trading range, 9 uncertain.
+    d["regime"] = np.select([up_break, dn_break, bull, bear, range_regime],
                             [2, -2, 1, -1, 0], default=9).astype(int)
     d["available_time"] = d.index + pd.Timedelta(hours=1)
     return d[["regime", "available_time"]].reset_index(drop=True)
