@@ -35,3 +35,5 @@ class M19SupplyDemandTests(unittest.TestCase):
 if __name__=="__main__":unittest.main()
 
 # Trigger M19 supply-demand regression.
+
+# Trigger M19 tests after unit command correction.
