@@ -1,4 +1,4 @@
-name: Plan A global price-action multiple-testing review — 153 hypotheses M01-M16
+name: Plan A global price-action multiple-testing review — 189 hypotheses M01-M18
 on:
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   combined-statistics:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -58,6 +58,27 @@ jobs:
           run-id: 52840099156
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/m14-m16
+      - name: Download M15 Big Belt H1 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m15-naked-forex-belt-exp0002-20261231
+          run-id: 52841994390
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m15-belt
+      - name: Download Joe Ross TTE and Ledge artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m14-joe-ross-tte-ledge-exp0002
+          run-id: 52843325018
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m14-tte
+      - name: Download Naked Forex M5 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m15-naked-forex-m5-exp0003
+          run-id: 52843325018
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m15-m5
       - name: Run combined DEV-only statistical review
         run: |
           python scripts/path_a/analyze_pa_batch_statistics.py \
@@ -71,6 +92,12 @@ jobs:
             --extra-metrics "$RUNNER_TEMP/m11/metrics.csv" \
             --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" \
             --extra-metrics "$RUNNER_TEMP/m14-m16/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m15-belt/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m14-tte/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --extra-metrics "$RUNNER_TEMP/m15-m5/metrics.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics"
       - name: Run DEV-only rolling-origin method-selection walk-forward
         run: |
@@ -80,6 +107,9 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/nested_walkforward"
       - name: Run DEV-only Romano-Wolf, DSR and CSCV PBO diagnostics
         run: |
@@ -89,12 +119,15 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
             --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/robustness" \
-            --n-trials 153
+            --n-trials 189
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
-          name: plan-a-global-pa-statistics-20261231-exp0004-corrected
+          name: plan-a-global-pa-statistics-20261231-exp0005-189
           path: ${{ runner.temp }}/global-pa-statistics/
           if-no-files-found: error
           retention-days: 90
