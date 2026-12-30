@@ -27,3 +27,5 @@ class JoeRossTteLedgeTests(unittest.TestCase):
 if __name__=="__main__":unittest.main()
 
 # Trigger regression after correcting separated Ledge touch fixture.
+
+# Trigger Ledge regression after correcting touch-frequency selection.
