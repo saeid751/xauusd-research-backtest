@@ -232,6 +232,7 @@ def build_signals(m5: pd.DataFrame, h1: pd.DataFrame, m15: pd.DataFrame) -> tupl
                             "m15_structure":int(structure[i])})
     signals.sort(key=lambda z:(z["signal_close_time"],z["family"],z["direction"]))
     return signals, {"m5_bars":len(d),"signals":len(signals),"families":sorted({s["family"] for s in signals}),
+                     "signals_by_family":{str(k):int(v) for k,v in pd.Series([s["family"] for s in signals]).value_counts().items()},
                      "h1_regime_counts":{str(k):int(v) for k,v in pd.Series(regime).value_counts().items()}}
 
 def in_session(ts: pd.Timestamp) -> bool:
@@ -330,7 +331,12 @@ def run(source: Path,out: Path) -> dict:
     pd.DataFrame(all_equity).to_csv(out/"equity_curve.csv",index=False)
     pd.DataFrame(metrics).to_csv(out/"metrics.csv",index=False)
     audit={"status":"COMPLETED_PROVISIONAL_BROOKS_STYLE_EXECUTION_STUDY","symbol":"LiteFinance XAUUSD_l",
-           "source_side":"BID_ONLY","source_audit":source_audit,"signal_audit":signal_audit,
+           "source_side":"BID_ONLY","source_archive_sha256_expected":EXPECTED_SHA256,
+           "source_audit":source_audit,"signal_audit":signal_audit,
+           "regime_contract":{"h1_breakout":"close beyond prior 20-bar high/low with range >1.2 ATR",
+             "h1_trend":"10-bar close change >0.8 ATR in direction and directional efficiency >0.25",
+             "h1_trading_range":"10-bar directional efficiency <0.20 AND 10-pair rolling mean adjacent-bar range Jaccard overlap >0.25",
+             "range_overlap_measure":"intersection_length([Low,High] current/prior H1 bars) divided by union_length"},
            "splits":SPLITS,"timeframes":{"H1":"regime/context","M15":"confirmed swing structure",
            "M5":"setup recognition","M1":"execution path"},
            "families":families,"targets_R":TARGETS_R,"risk_per_trade":0.005,"max_trades_per_new_york_day":2,
