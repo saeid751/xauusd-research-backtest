@@ -1,0 +1,92 @@
+name: Plan A M25 VSA tick-volume study
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/M25_VSA/experiments/PA-M25-EXP0001/TRIGGER.txt
+      - scripts/path_a/run_m25_vsa.py
+      - tests/test_m25_vsa.py
+      - .github/workflows/plan-a-m25-vsa.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-m25-vsa
+  cancel-in-progress: false
+jobs:
+  m25:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic dependencies
+        run: python -m pip install numpy pandas
+      - name: Compile and run M25 regression tests
+        run: |
+          python -m py_compile scripts/path_a/run_m10_tick_volume_pa.py scripts/path_a/run_m25_vsa.py
+          PYTHONPATH=. python -m unittest tests/test_m25_vsa.py -v
+      - name: Download pinned LiteFinance archive and verify SHA256
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o "$archive"
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
+      - name: Extract DEV and VAL source months
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/archive" "$RUNNER_TEMP/m1-source"
+          tar -xzf "$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz" -C "$RUNNER_TEMP/archive" --wildcards 'raw/M1/M1_*.csv'
+          for year in $(seq 2016 2024); do
+            for month in $(seq -w 1 12); do
+              cp "$RUNNER_TEMP/archive/raw/M1/M1_${year}_${month}.csv" "$RUNNER_TEMP/m1-source/"
+            done
+          done
+          test "$(find "$RUNNER_TEMP/m1-source" -maxdepth 1 -type f -name 'M1_*.csv' | wc -l)" -eq 108
+      - name: Run independent M25 VSA portfolios
+        run: |
+          PYTHONPATH=. python scripts/path_a/run_m25_vsa.py \
+            --source "$RUNNER_TEMP/m1-source" --out "$RUNNER_TEMP/m25-results"
+      - name: Run DEV-only bootstrap and Holm correction
+        run: |
+          PYTHONPATH=. python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/m25-results/trades.csv" \
+            --metrics "$RUNNER_TEMP/m25-results/metrics.csv" \
+            --out "$RUNNER_TEMP/m25-results/statistics"
+      - name: Run robustness diagnostics when enough trades exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(wc -l < "$RUNNER_TEMP/m25-results/trades.csv")" -gt 1 ]; then
+            PYTHONPATH=. python scripts/path_a/run_pa_robustness_diagnostics.py \
+              --trades "$RUNNER_TEMP/m25-results/trades.csv" \
+              --out "$RUNNER_TEMP/m25-results/robustness" --n-trials 18
+            PYTHONPATH=. python scripts/path_a/run_nested_pa_walkforward.py \
+              --trades "$RUNNER_TEMP/m25-results/trades.csv" \
+              --out "$RUNNER_TEMP/m25-results/nested_walkforward"
+          else
+            echo "No executed trades; robustness and nested walk-forward are not estimable." > "$RUNNER_TEMP/m25-results/ROBUSTNESS_NOT_ESTIMABLE.md"
+          fi
+      - name: Write M25 manifest
+        run: |
+          cat > "$RUNNER_TEMP/m25-results/INPUT_MANIFEST.md" <<'EOF'
+          # PA-M25-EXP0001
+          - Source: LiteFinance XAUUSD_l M1, archive SHA-256 adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5.
+          - 108 months, 2016-01 through 2024-12; 2025+ lockbox excluded.
+          - Six VSA-style patterns; broker tick_volume only, not exchange volume.
+          - M5 signals / M1 execution; BID-only zero-spread proxy.
+          EOF
+      - name: Upload M25 evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m25-vsa-exp0001-20261231
+          path: ${{ runner.temp }}/m25-results/
+          if-no-files-found: error
+          retention-days: 90
