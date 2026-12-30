@@ -1,0 +1,35 @@
+{
+  "experiment_id": "PA-M12-EXP0001",
+  "method_id": "M12_THE_STRAT",
+  "symbol": "LiteFinance XAUUSD_l",
+  "source": "M1 BID OHLC",
+  "signal_timeframes": ["M1", "M5", "M15", "H1"],
+  "portfolio_signal_timeframe": "M5",
+  "execution_timeframe": "M1",
+  "families": [
+    "strat_212_continuation",
+    "strat_212_reversal",
+    "strat_312",
+    "strat_122_revstrat"
+  ],
+  "bar_type_tie_rule": "ties are not broken; Type 1 includes equal boundaries",
+  "targets_R": [1.0, 2.0, 3.0],
+  "risk_per_trade": 0.005,
+  "stop": "last confirmed M5 swing; reject outside 0.5-2.0 causal M5 ATR",
+  "splits": {
+    "DEV": ["2016-01-01", "2023-01-01"],
+    "VAL": ["2023-01-01", "2025-01-01"],
+    "LOCKBOX": ["2025-01-01", "2026-12-01"]
+  },
+  "lockbox_used": false,
+  "timeframe_continuity": false,
+  "broadening_formation_filter": false,
+  "same_m1_bar_collision": "STOP_FIRST",
+  "max_trades_per_new_york_day": 2,
+  "daily_stop_R": -2.0,
+  "sessions_et": ["02:00-05:00", "07:00-10:00"],
+  "end_of_day_et": "16:00",
+  "news_exclusion": false,
+  "ask_side_available": false,
+  "costs_included": false
+}
