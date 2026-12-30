@@ -5,6 +5,8 @@ on:
       - research/plan-a-independent-hypothesis-tests-20261230
     paths:
       - research_runs/plan_a_price_action/02_METHODS/M21_JAPANESE_CANDLESTICKS/experiments/PA-M21-EXP0001/TRIGGER.txt
+      - scripts/path_a/run_m21_japanese_candlesticks.py
+      - tests/test_m21_japanese_candlesticks.py
   workflow_dispatch:
 permissions:
   contents: read
