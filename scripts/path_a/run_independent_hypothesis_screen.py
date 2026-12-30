@@ -53,9 +53,13 @@ def load_source(source: Path) -> tuple[pd.DataFrame, dict]:
 
 def resample(x: pd.DataFrame, rule: str|None) -> pd.DataFrame:
     if rule is None: return x.copy()
-    # Only complete OHLC aggregation from observed bars; no synthetic/fill-forward rows.
-    return x.resample(rule,origin="epoch",label="left",closed="left").agg(
-        {"open":"first","high":"max","low":"min","close":"last"}).dropna()
+    # Keep only complete buckets with every expected observed M1 row.
+    # Never manufacture missing minutes or treat partial buckets as full candles.
+    expected = int(pd.Timedelta(rule) / pd.Timedelta(minutes=1))
+    grouped = x.resample(rule,origin="epoch",label="left",closed="left")
+    out = grouped.agg({"open":"first","high":"max","low":"min","close":"last"})
+    observed = grouped["close"].count()
+    return out.loc[observed == expected].dropna()
 
 def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
     c,h,l,o=d.close,d.high,d.low,d.open
