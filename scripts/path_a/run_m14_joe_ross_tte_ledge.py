@@ -80,7 +80,7 @@ def build_signals(d):
    if start<10:continue
    wh=h[start:i];wl=l[start:i]
    hi_level=max(wh,key=lambda x:int(np.sum(np.abs(wh-x)<=0.03)))
-   lo_level=min(wl,key=lambda x:int(np.sum(np.abs(wl-x)<=0.03)))
+   lo_level=max(wl,key=lambda x:int(np.sum(np.abs(wl-x)<=0.03)))
    hi_touches=int(np.sum(np.abs(wh-hi_level)<=0.03));lo_touches=int(np.sum(np.abs(wl-lo_level)<=0.03))
    if hi_touches<2 or lo_touches<2:continue
    # Ensure at least one bar separates matching extrema.
