@@ -3,7 +3,7 @@
 # M14–M16 EXP0001 — Corrected independent results
 
 - Strategy workflow: [52840099156](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52840099156), artifact `18277698083`.
-- Corrected inference workflow: [52840946065](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52840946065), artifact `18278143276`, ZIP SHA-256 `d7c0341bed36381b89da80428106e97e0ed7d127c555bd88d9edfcd218723240`.
+- Corrected inference workflow: [52840946065](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52841866845), artifact `18279355239`, ZIP SHA-256 `24946bdf61f882c048de3fa0de51ee959bfa05364ff6b8bb8fa44800fe53d953`.
 - Source archive SHA-256: `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`.
 - 108 M1 months, 3,211,071 unique rows after 11 identical cross-month duplicate copies removed; zero conflicting duplicate groups.
 - H1 signal / M1 execution, LiteFinance XAUUSD_l BID-only zero-spread proxy; DEV 2016–2022, VAL 2023–2024; 2025+ lockbox untouched.
