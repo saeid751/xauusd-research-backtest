@@ -61,7 +61,8 @@ class PlanATests(unittest.TestCase):
         self.assertEqual(session_bucket_mask(times,"LONDON").tolist(),[True,False,False,False,False])
         self.assertEqual(session_bucket_mask(times,"NY_AM").tolist(),[False,True,True,False,False])
         self.assertEqual(session_bucket_mask(times,"OTHER").tolist(),[False,False,False,True,True])
-\n    def test_event_entry_is_next_bar_open_and_split_bounded(self):
+
+    def test_event_entry_is_next_bar_open_and_split_bounded(self):
         idx=pd.date_range("2023-01-01",periods=40,freq="min",tz="UTC")
         d=pd.DataFrame({"open":[100.]*40,"high":[101.]*40,"low":[99.]*40,"close":[100.]*40},index=idx)
         sig=pd.Series(0,index=idx); sig.iloc[2]=1
