@@ -13,3 +13,5 @@ class TPOProfileTests(unittest.TestCase):
   a=build_tpo_profile(d,row_size=.1);b=build_tpo_profile(d,row_size=.1)
   self.assertEqual(a["poc"],b["poc"])
 if __name__=="__main__":unittest.main()
+
+# Regression test retained with the independent M11 TPO experiment.
