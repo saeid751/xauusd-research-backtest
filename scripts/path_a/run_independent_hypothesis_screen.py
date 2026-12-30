@@ -73,18 +73,20 @@ def build_signals(d: pd.DataFrame) -> dict[str,pd.Series]:
     # A later first retest that closes beyond the zone in displacement direction signals.
     ob=np.zeros(len(d),dtype=np.int8)
     oo=o.to_numpy(float); cc=c.to_numpy(float); hh=h.to_numpy(float); ll=l.to_numpy(float)
-    aa=atr.to_numpy(float); ph=prev_hi.to_numpy(float); pl=prev_lo.to_numpy(float)
+    aa=atr.shift(1).to_numpy(float); ph=prev_hi.to_numpy(float); pl=prev_lo.to_numpy(float)
     ob_zones=[]
     for i in range(len(d)):
         ob_zones=[zone for zone in ob_zones if i<=zone["expiry"] and not zone["used"]]
+        long_hit=False; short_hit=False
         for zone in ob_zones:
             if i<=zone["born"]: continue
             touched=(ll[i]<=zone["high"] and hh[i]>=zone["low"])
             if not touched: continue
             if zone["direction"]==1 and cc[i]>zone["high"] and cc[i]>oo[i]:
-                ob[i]=1; zone["used"]=True
+                long_hit=True; zone["used"]=True
             elif zone["direction"]==-1 and cc[i]<zone["low"] and cc[i]<oo[i]:
-                ob[i]=-1; zone["used"]=True
+                short_hit=True; zone["used"]=True
+        if long_hit != short_hit: ob[i]=1 if long_hit else -1
         if not np.isfinite(aa[i]) or aa[i]<=0: continue
         bull=np.isfinite(ph[i]) and cc[i]>ph[i] and cc[i]>oo[i] and (cc[i]-oo[i])>=1.5*aa[i]
         bear=np.isfinite(pl[i]) and cc[i]<pl[i] and cc[i]<oo[i] and (oo[i]-cc[i])>=1.5*aa[i]
