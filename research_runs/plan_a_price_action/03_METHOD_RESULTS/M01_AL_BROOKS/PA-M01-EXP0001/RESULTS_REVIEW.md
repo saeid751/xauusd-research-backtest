@@ -44,9 +44,14 @@ Failed-breakout reversal, trading-range edge reversal and trend breakout were ne
 2. NFP/CPI/FOMC ±15-minute exclusions were not applied.
 3. No commission, slippage, swap or latency model was included.
 4. No multiple-testing correction, nested walk-forward, confidence intervals, DSR/PBO/WFE or lockbox validation was run. Twenty-one family/target variants were examined.
-5. The initial H1 trading-range classifier uses low directional efficiency but does not yet include the high-bar-overlap condition stated in the method contract. The trading-range edge family is therefore provisional and must be corrected before any follow-up run.
+5. This EXP0001 artifact uses the v0.1 H1 trading-range classifier (low directional efficiency only), which did not satisfy the overlap condition in the method contract. The code has since been corrected in separate EXP0002 to require both efficiency <0.20 and 10-pair mean adjacent-H1 range Jaccard overlap >0.25. EXP0002 has not yet been run on full data; therefore the trading-range edge results in this EXP0001 report are not results for the corrected classifier.
 6. H1/H2/L1/L2, double tops/bottoms and wedges are explicit OHLC approximations of discretionary Brooks concepts, not a complete reproduction. Their contracts require further expert review and pre-registration.
 7. M1 OHLC cannot resolve the true tick sequence within a minute; stop-first is conservative for same-bar collisions.
+
+## Follow-up correction
+- Corrected implementation and frozen contract: `PA-M01-EXP0002`.
+- Code revision: `31c05d7383216ba46eb594f8c0bee8e100193ab8`.
+- A dedicated unit test distinguishes overlapping low-efficiency range bars from non-overlapping low-efficiency bars. Full-data rerun is pending and requires a fresh explicit approval for another archive transfer.
 
 ## Verdict
 `PROVISIONAL_RESEARCH_ONLY — NOT_APPROVED`
