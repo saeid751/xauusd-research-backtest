@@ -1,6 +1,6 @@
 # PA-M09-EXP0003 — One-month external tick archive pipeline pilot
 
-Status: preregistered; execution pending.
+Status: SUPERSEDED_BY_PA-M09-EXP0005. The full 108-month stream build includes monthly integrity checks, cross-month carry, gap manifests and 15-minute reset rules; a separate one-month pipeline run is no longer needed.
 
 ## Objective
 Validate monthly Dukascopy XAUUSD tick acquisition, exact 70-tick grouping across chunks, carry across month boundaries, per-file SHA-256, and gap manifests before attempting the full 2016–2024 external-feed archive.
