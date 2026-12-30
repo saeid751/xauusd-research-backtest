@@ -1,0 +1,57 @@
+name: Plan A M09 Volman monthly tick archive pilot
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - research_runs/plan_a_price_action/02_METHODS/M09_BOB_VOLMAN/experiments/PA-M09-EXP0003/TRIGGER.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-m09-volman-monthly-pilot
+  cancel-in-progress: false
+jobs:
+  volman-monthly-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/plan-a-independent-hypothesis-tests-20261230
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic Python dependencies
+        run: python -m pip install pandas numpy
+      - name: Test cross-chunk 70-tick carry
+        run: |
+          python -m py_compile scripts/path_a/build_volman_70tick_archive.py
+          PYTHONPATH=. python tests/test_volman_70tick_archive.py -v
+      - name: Download one month of external XAUUSD quote ticks
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dukascopy-month"
+          npx --yes dukascopy-node@1.52.0 \
+            -i xauusd -from 2024-01-01 -to 2024-02-01 \
+            -t tick -f csv -v \
+            -dir "$RUNNER_TEMP/dukascopy-month" \
+            -fn xauusd-ticks-2024-01 \
+            --retries 3 --no-fail-after-retries --batch-size 2 --batch-pause 1000
+          test -s "$RUNNER_TEMP/dukascopy-month/xauusd-ticks-2024-01.csv"
+      - name: Build and audit continuous 70-tick bars
+        run: |
+          python scripts/path_a/build_volman_70tick_archive.py \
+            --source-dir "$RUNNER_TEMP/dukascopy-month" \
+            --out "$RUNNER_TEMP/volman-monthly-pilot"
+      - name: Upload monthly pilot evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-m09-volman-monthly-pilot-20261231
+          path: ${{ runner.temp }}/volman-monthly-pilot/
+          if-no-files-found: error
+          retention-days: 90
