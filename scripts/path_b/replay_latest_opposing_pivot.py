@@ -15,10 +15,10 @@ ARCHIVE_SHA='adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5'
 EVENT_CSV_SHA='9a2bcb373257978db101424d48a350081f370f669d30925262e658aa163961b5'
 SPLITS={'DEV':596,'VAL':171}
 PIVOT_TYPES={
- 'DOUBLE_BOTTOM':'LHL','INVERSE_HEAD_AND_SHOULDERS':'LHLHL','TRIPLE_BOTTOM':'LHLHL',
- 'ASCENDING_TRIANGLE':'HLHL','CUP_AND_HANDLE':'HLHL',
- 'DOUBLE_TOP':'HLH','HEAD_AND_SHOULDERS':'HLHLH','TRIPLE_TOP':'HLHLH',
- 'DESCENDING_TRIANGLE':'LHLH','SYMMETRICAL_TRIANGLE':None,
+ 'DOUBLE_BOTTOM':('LHL',),'INVERSE_HEAD_AND_SHOULDERS':('LHLHL',),'TRIPLE_BOTTOM':('LHLHL',),
+ 'ASCENDING_TRIANGLE':('HLHL','LHLH'),'CUP_AND_HANDLE':('HLHL',),
+ 'DOUBLE_TOP':('HLH',),'HEAD_AND_SHOULDERS':('HLHLH',),'TRIPLE_TOP':('HLHLH',),
+ 'DESCENDING_TRIANGLE':('HLHL','LHLH'),
 }
 
 def sha256(p):
@@ -28,16 +28,57 @@ def sha256(p):
  return h.hexdigest()
 
 
-def latest_opposing_pivot(pattern,direction,indices,prices):
- typ=PIVOT_TYPES.get(pattern)
- if typ is None or len(indices)!=len(prices) or len(indices)!=len(typ):
-  raise ValueError(f'Unsupported/malformed pivot sequence: {pattern}')
+def classify_pivot_types(indices,prices,bars,tolerance=1e-5):
+ if len(indices)!=len(prices) or not indices: raise ValueError('Malformed pivot index/price arrays')
+ if any(i<0 or i>=len(bars) for i in indices): raise ValueError('Pivot index outside timeframe bars')
+ if any(b<a for a,b in zip(indices,indices[1:])): raise ValueError('Pivot indices are not chronological')
+ out=[]
+ hi=bars.high.to_numpy(float); lo=bars.low.to_numpy(float)
+ for i,p in zip(indices,prices):
+  is_high=abs(float(p)-hi[i])<=tolerance
+  is_low=abs(float(p)-lo[i])<=tolerance
+  if is_high==is_low:
+   raise ValueError(f'Pivot price does not identify exactly one OHLC extreme at index={i}: price={p}, high={hi[i]}, low={lo[i]}')
+  out.append('H' if is_high else 'L')
+ return ''.join(out)
+
+def validate_pattern_sequence(pattern,sequence):
+ allowed=PIVOT_TYPES.get(pattern)
+ if allowed is None or sequence not in allowed:
+  raise ValueError(f'OHLC-derived pivot sequence {sequence} is inconsistent with pattern {pattern}; allowed={allowed}')
+ return sequence
+
+def latest_opposing_pivot(pattern,direction,indices,prices,pivot_types):
+ if len(indices)!=len(prices) or len(indices)!=len(pivot_types) or not pivot_types or set(pivot_types)-{'H','L'}:
+  raise ValueError(f'Malformed OHLC-derived pivot sequence: {pattern}')
+ validate_pattern_sequence(pattern,pivot_types)
  wanted='L' if direction=='LONG' else 'H' if direction=='SHORT' else None
  if wanted is None: raise ValueError(f'Invalid directional event: {direction}')
- matches=[i for i,t in enumerate(typ) if t==wanted]
+ matches=[i for i,t in enumerate(pivot_types) if t==wanted]
  if not matches: raise ValueError(f'No opposing protective pivot in {pattern}')
  k=matches[-1]
- return int(indices[k]),float(prices[k]),typ[k]
+ return int(indices[k]),float(prices[k]),pivot_types[k]
+
+def build_timeframes_by_split(m1):
+ rules={'M5':'5min','M15':'15min','M30':'30min','H1':'1h','H4':'4h','D1':'1D'}
+ out={'M1':m1.copy()}
+ z=m1.set_index('timestamp')
+ for tf,rule in rules.items():
+  d=z.resample(rule,label='left',closed='left').agg(open=('open','first'),high=('high','max'),low=('low','min'),close=('close','last'),n=('close','count'))
+  if tf in ('M5','M15','M30','H1','H4'): d=d[d.n=={'M5':5,'M15':15,'M30':30,'H1':60,'H4':240}[tf]]
+  else: d=d[d.n>=600]
+  out[tf]=d.dropna(subset=['open','high','low','close']).reset_index()[['timestamp','open','high','low','close']]
+ expected={'M1':3211071,'M5':640570,'M15':211938,'M30':104711,'H1':51116,'H4':10092,'D1':2322}
+ for tf,n in expected.items():
+  if len(out[tf])!=n: raise RuntimeError(f'{tf} resample mismatch: expected {n}, got {len(out[tf])}')
+ splits={}
+ for tf,d in out.items():
+  splits[tf]={}
+  for split,lo,hi in (
+   ('DEV',pd.Timestamp('2016-01-01',tz='UTC'),pd.Timestamp('2022-12-31 23:59:59.999999',tz='UTC')),
+   ('VAL',pd.Timestamp('2023-01-01',tz='UTC'),pd.Timestamp('2024-12-31 23:59:59.999999',tz='UTC'))):
+   splits[tf][split]=d[(d.timestamp>=lo)&(d.timestamp<=hi)].reset_index(drop=True)
+ return splits,{tf:len(d) for tf,d in out.items()}
 
 def load_events(csv_path):
  if sha256(csv_path)!=EVENT_CSV_SHA: raise RuntimeError('Classic event CSV SHA mismatch')
@@ -78,7 +119,9 @@ def main():
  if chains.split.value_counts().to_dict()!=SPLITS: raise RuntimeError('Frozen split mismatch')
  ev=load_events(a.events_csv)
  m1,manifest,dups=load_m1(a.m1_dir)
+ bars_by_tf,tf_counts=build_timeframes_by_split(m1)
  ts_index=pd.Index(m1.timestamp); op=m1.open.to_numpy(float)
+ sequence_counts={}
  selected=[]; signals=[]
  for row,c in chains.iterrows():
   trigger=pd.Timestamp(c.m1_breakout_time); entry_time=pd.Timestamp(c.entry_time)
@@ -99,7 +142,19 @@ def main():
    if str(e.pattern)!=str(c[f'{tf.lower()}_pattern']): raise RuntimeError(f'Pattern identity mismatch {tf} event={eid}')
    if pd.isna(e.confirmation_time) or pd.Timestamp(e.confirmation_time)>trigger: raise RuntimeError(f'Pivot not confirmed by frozen trigger {tf} event={eid}')
    ix=[int(v) for v in str(e.pivot_indices).split(';')]; px=[float(v) for v in str(e.pivot_prices).split(';')]
-   pivot_i,anchor,pivot_type=latest_opposing_pivot(e.pattern,e.direction,ix,px)
+   tf_bars=bars_by_tf[tf][c.split]
+   if not ix or ix[-1]>=len(tf_bars): raise RuntimeError(f'Pivot index out of bounds {tf} event={eid}')
+   first_ts=pd.Timestamp(e.first_pivot_time); last_ts=pd.Timestamp(e.last_pivot_time)
+   if tf_bars.timestamp.iloc[ix[0]]!=first_ts or tf_bars.timestamp.iloc[ix[-1]]!=last_ts:
+    raise RuntimeError(f'Pivot index/time mapping mismatch {tf} event={eid}')
+   ci=int(e.confirmation_index); confirm_ts=pd.Timestamp(e.confirmation_time)
+   if ci<0 or ci>=len(tf_bars) or tf_bars.timestamp.iloc[ci]!=confirm_ts or ix[-1]>=ci:
+    raise RuntimeError(f'Confirmation index/time mismatch {tf} event={eid}')
+   if any(tf_bars.timestamp.iloc[i]>confirm_ts for i in ix):
+    raise RuntimeError(f'Pivot occurs after confirmation {tf} event={eid}')
+   pivot_sequence=classify_pivot_types(ix,px,tf_bars)
+   pivot_i,anchor,pivot_type=latest_opposing_pivot(e.pattern,e.direction,ix,px,pivot_sequence)
+   sequence_counts[f'{tf}:{e.pattern}:{pivot_sequence}']=sequence_counts.get(f'{tf}:{e.pattern}:{pivot_sequence}',0)+1
    atr=float(e.atr)
    if not np.isfinite(atr) or atr<=0: raise RuntimeError(f'Invalid event ATR {tf} event={eid}')
    if not pd.isna(e.breakout_time) and pd.Timestamp(e.breakout_time)>trigger: raise RuntimeError('Future event breakout leakage')
@@ -108,7 +163,7 @@ def main():
    ratio=risk/atr if entry_available else float('nan')
    status='NO_ENTRY_WITHIN_180S' if not entry_available else 'ELIGIBLE' if 0.5<=ratio<=2.0 else 'WRONG_SIDE' if ratio<=0 else 'BELOW_MIN_OWN_TF_ATR' if ratio<0.5 else 'ABOVE_MAX_OWN_TF_ATR'
    selected.append({'row_id':row,'candidate_id':c.candidate_id,'split':c.split,'stop_tf':tf,'event_id':eid,'pattern':e.pattern,'direction':c.direction,
-    'pivot_type':pivot_type,'pivot_index':pivot_i,'anchor_price':anchor,'atr_event':atr,'entry_time':str(entry_time),'entry_price':entry,
+    'pivot_type':pivot_type,'pivot_sequence':pivot_sequence,'pivot_index':pivot_i,'anchor_price':anchor,'atr_event':atr,'entry_time':str(entry_time),'entry_price':entry,
     'stop_price':stop,'risk_price':risk,'entry_delay_seconds':delay,'risk_atr_own_tf':ratio,'eligibility':status})
    signals.append({'candidate_id':c.candidate_id,'split':c.split,'direction':c.direction,'breakout_time':trigger,
     'timeframe':'M1','pivot_prices':str(anchor),'atr':atr,'stop_tf':tf})
@@ -133,9 +188,9 @@ def main():
  pd.DataFrame(summaries).to_csv(a.out/'portfolio_summary.csv',index=False)
  audit={'status':'COMPLETED_LATEST_OPPOSING_PIVOT_REPLAY','frozen_chain_sha256':FROZEN_SHA,'frozen_chains':len(chains),'split_counts':SPLITS,
   'classic_event_csv_sha256':EVENT_CSV_SHA,'classic_event_rows':len(ev),'selected_pivot_rows':len(selected),'source_m1_files':len(manifest),'m1_rows':len(m1),
-  'm1_manifest':manifest,'cross_month_duplicates':dups,'stop_definition':'Latest confirmed opposing swing pivot in each selected classical pattern: last L pivot for LONG; last H pivot for SHORT.',
+  'm1_manifest':manifest,'cross_month_duplicates':dups,'timeframe_bar_counts':tf_counts,'ohlc_derived_pivot_sequence_counts':sequence_counts,'stop_definition':'Latest confirmed opposing swing pivot selected from actual same-timeframe OHLC: each stored pivot price must match exactly one of that bar high/low; last L for LONG and last H for SHORT. Triangle sequences are not assumed to start with H or L; their actual OHLC sequence is validated against both alternating forms.',
   'causality':'Each source event confirmation_time must be <= frozen M1 breakout trigger; event breakout cannot be after trigger. Entry remains frozen next M1 open.',
-  'buffer':'0.25 x same-timeframe event ATR; ATR is taken from source event breakout bar close. Eligibility remains 0.5-2.0 same-timeframe ATR.',
+  'buffer':'0.25 x same-timeframe event ATR; source detector records ATR at the event confirmation bar. Eligibility remains 0.5-2.0 same-timeframe ATR.',
   'portfolio_rules':'One global position per split and stop variant; max 2 trades per NY day; daily stop -2R; 16:00 NY exit; max hold 240 M1 bars; stop-first, gap-aware BID OHLC.',
   'lockbox_2025_plus_used':False,'bid_only':True,'ask_reconstructed':False,'spread_slippage_commission_swap_modelled':False,'profitability_claim':False,
   'limitations':['BID-only OHLC; no ASK, spread, slippage, commissions, swap or tick path.','VAL is holdout/descriptive and not used for selection.','No nested walk-forward, confidence intervals, DSR, PBO, WFE or multiple-testing correction.','R is not converted to account currency or 0.5% account sizing.']}
