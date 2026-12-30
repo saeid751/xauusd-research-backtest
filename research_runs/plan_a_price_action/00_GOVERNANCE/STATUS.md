@@ -28,6 +28,7 @@ Updated: 2026-12-30
 - Run code revision: `99d7965ceee7795351b1e5c7e41609ff2b1c5c46`; source archive SHA-256 verified by workflow against the pinned digest.
 - 108 monthly files, 3,211,071 unique M1 rows, 11 identical cross-month duplicate rows removed; 640,570 M5 bars; 131,961 signals across 7 families; 22,062 trades (DEV 16,847; VAL 5,215) across 21 family/target/split portfolios.
 - 16/16 unit/regression tests passed before data download. Workflow completed all steps successfully.
+- Independent trade-list QA: 22,062 rows checked; entry never precedes signal close; all entries inside allowed sessions; all stop distances 0.5–2.0 ATR; max two trades/day; minimum daily realized result -2R; zero overlapping positions; all exits by 16:00 ET and before split end. All checks passed.
 - EXP0002 remains provisional/not approved. The run is BID-only with a zero-spread proxy; no news exclusion, commissions/slippage/swap, nested walk-forward, multiple-testing correction, DSR/PBO/WFE or lockbox test.
 - Selected VAL results: H1/H2 3R n=292, mean +0.137R, PF 1.191, max DD 37R; H1/H2 2R n=293, mean +0.034R, PF 1.052; double-top/bottom 1R n=138, mean +0.014R, PF 1.029; wedge 2R n=547, mean +0.026R, PF 1.039. Several other families/targets were negative in VAL. These are descriptive, uncorrected results, not profitability evidence.
 
