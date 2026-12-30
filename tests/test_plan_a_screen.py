@@ -50,7 +50,8 @@ class PlanATests(unittest.TestCase):
         self.assertIn("order_block_retest",s)
         self.assertEqual(int(s["order_block_retest"].iloc[25]),0)
         self.assertEqual(int(s["order_block_retest"].iloc[26]),1)
-\n    def test_event_entry_is_next_bar_open_and_split_bounded(self):
+
+    def test_event_entry_is_next_bar_open_and_split_bounded(self):
         idx=pd.date_range("2023-01-01",periods=40,freq="min",tz="UTC")
         d=pd.DataFrame({"open":[100.]*40,"high":[101.]*40,"low":[99.]*40,"close":[100.]*40},index=idx)
         sig=pd.Series(0,index=idx); sig.iloc[2]=1
