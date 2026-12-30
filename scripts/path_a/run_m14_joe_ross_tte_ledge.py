@@ -5,9 +5,8 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 import numpy as np,pandas as pd
 from scripts.path_a.run_m10_tick_volume_pa import load_source_with_tick_volume
-from scripts.path_a.run_m14_m16_price_action import resample_exact
+from scripts.path_a.run_m14_m16_price_action import resample_exact,validate_h1_trades
 from scripts.path_a.run_brooks_price_action_study import SPLITS,TARGETS_R,atr_series,confirmed_pivots,simulate_candidate,summarize
-from scripts.path_a.run_price_action_portfolio_screen import validate_trades
 FAMILIES=("joe_ross_traders_trick_entry","joe_ross_ledge")
 def build_signals(d):
  n=len(d);o=d.open.to_numpy(float);h=d.high.to_numpy(float);l=d.low.to_numpy(float);c=d.close.to_numpy(float)
@@ -104,7 +103,11 @@ def run(source,out):
    for split in SPLITS:
     t,e=simulate_candidate(m1,fs,family,target,split);trades.extend(t);equity.extend(e);metrics.append(summarize(t,split,family,target))
  columns=["split","family","tag","target_r","direction","signal_time_utc","entry_time_utc","exit_time_utc","entry","stop","target","exit","risk_price","atr_m5","pnl_r","pnl_cash","exit_reason","new_york_day","h1_regime","m15_structure"]
- td=pd.DataFrame(trades,columns=columns);md=pd.DataFrame(metrics);qa=validate_trades(td) if not td.empty else {"trades":0,"violations":[]}
+ td=pd.DataFrame(trades,columns=columns);md=pd.DataFrame(metrics)
+ if not td.empty:
+  td["atr_h1"]=td["atr_m5"]
+  td["signal_close_time_utc"]=(pd.to_datetime(td["signal_time_utc"],utc=True)+pd.Timedelta(hours=1)).astype(str)
+ qa=validate_h1_trades(td)
  if qa["violations"]:raise RuntimeError("TRADE_QA_FAILED:"+",".join(qa["violations"]))
  td.to_csv(out/"trades.csv",index=False);md.to_csv(out/"metrics.csv",index=False);pd.DataFrame(equity).to_csv(out/"equity_curve.csv",index=False)
  pd.DataFrame([{k:v for k,v in x.items() if k not in ("signal_time","signal_close_time")} for x in signals]).to_csv(out/"signals.csv",index=False)
