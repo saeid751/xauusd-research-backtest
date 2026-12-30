@@ -212,7 +212,11 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 
 ## Global 189-hypothesis correction
 - Preliminary run [52844539421](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52844539421) reported only 174 unique family/target keys because five M15 M5 family names collided with H1 names. It is superseded and not used for inference; see `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0005/COUNT_AUDIT.md`.
-- M5 identifiers are now namespaced and the frozen M5 artifact has been reprocessed. An orchestration retry [52845300041](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845300041) failed at the TTE/Ledge artifact download due to a wrong run ID; no statistical steps ran. Corrected run [52845500170](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845500170) is active with verified artifact IDs and a hard assertion for exactly 189 unique family-target keys; accept output only if the assertion passes and DSR uses 189 trials.
+- M5 identifiers are now namespaced and the frozen M5 artifact has been reprocessed. An orchestration retry [52845300041](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845300041) failed at the TTE/Ledge artifact download due to a wrong run ID; no statistical steps ran. Corrected run [52845705783](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52845705783) is active with verified artifact IDs, namespaced M5 IDs and a hard assertion for exactly 189 unique family-target keys; accept output only if the assertion passes and DSR uses 189 trials. Two earlier orchestration attempts failed before statistical analysis due artifact run-ID mismatches; both are documented in COUNT_AUDIT.md.
 
 ## Bob Volman full tick-data study
 - The 108-month Dukascopy XAUUSD 70-tick download remains active in [52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656). This is an external-feed robustness study, not LiteFinance-native validation. Do not duplicate the active run.
+
+
+## Taxonomy
+- Complete method scope and category boundaries: `00_GOVERNANCE/PA_SCOPE_AND_TAXONOMY.md`. Elliott Wave and Harmonic methods remain excluded from the price-action catalogue.
