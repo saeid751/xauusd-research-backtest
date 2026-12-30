@@ -1,0 +1,1 @@
+Run isolated Plan A unit tests only; no market data download.\n
