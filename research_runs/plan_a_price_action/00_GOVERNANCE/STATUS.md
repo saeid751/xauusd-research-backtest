@@ -81,3 +81,17 @@ Updated: 2026-12-30
 - No commission, slippage, swap, latency model, nested walk-forward, multiple-testing correction, DSR/PBO/WFE or lockbox validation.
 - Keep Brooks, free discovery, path-aware discovery, YTC and all combinations in separate method/experiment folders.
 - 2025+ lockbox remains untouched. Main branch remains at pre-task SHA `ae21c49abf85327606b89d4079c7f22ad5f41112`; no research changes remain on main.
+
+
+## Per-method portfolio result files — PA-PA-BATCH-EXP0002
+The successful 17-family portfolio artifact has separate method-level reviews committed under the matching method folders:
+- M02 Classical candle PA: `03_METHOD_RESULTS/M02_CLASSICAL_CANDLE_PA/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
+- M03 Lance Beggs / YTC: `03_METHOD_RESULTS/M03_LANCE_BEGGS_YTC/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
+- M04 Mack / PATs: `03_METHOD_RESULTS/M04_MACK_PATS/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
+- M05 ICT / SMC: `03_METHOD_RESULTS/M05_ICT_SMC/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
+- M06 Wyckoff: `03_METHOD_RESULTS/M06_WYCKOFF/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
+- M07 Support/resistance: `03_METHOD_RESULTS/M07_SUPPORT_RESISTANCE/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
+- M08 Nial Fuller: `03_METHOD_RESULTS/M08_NIAL_FULLER/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
+- Combined batch: `03_METHOD_RESULTS/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md`
+- Preregistered DEV moving-block bootstrap, Holm correction and VAL cost stress: `03_METHOD_RESULTS/PA-PA-BATCH-EXP0002/STATISTICAL_REVIEW.md`.
+These reports retain all negative and weak results; M01 Al Brooks remains in its own dedicated experiment folder. M09 is being tested separately in PA-PA-BATCH-EXP0003.
