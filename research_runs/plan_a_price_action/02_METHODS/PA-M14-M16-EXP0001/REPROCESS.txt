@@ -1,1 +1,1 @@
-Reprocess original M14-M16 trades with corrected 300-trade inference, 36 registered DSR trials and refreshed audit limitations.
+Reprocess original M14-M16 trades with corrected inference, 36 registered DSR trials and audit refresh.
