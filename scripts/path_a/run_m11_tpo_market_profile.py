@@ -46,11 +46,11 @@ def build_30m_brackets(m1):
  local=m1.copy()
  local.index=local.index.tz_convert(NY)
  local["session_date"]=local.index.strftime("%Y-%m-%d")
- local["bracket_start_local"]=local.index.floor("30min")
+ local["bracket_start_utc"]=m1.index.floor("30min")
  rows=[]
- for (day,start),g in local.groupby(["session_date","bracket_start_local"],sort=True):
+ for (day,start),g in local.groupby(["session_date","bracket_start_utc"],sort=True):
   if len(g)!=30:continue
-  start_utc=start.tz_convert("UTC")
+  start_utc=start
   rows.append({"session_date":day,"start_utc":start_utc,"end_utc":start_utc+pd.Timedelta(minutes=30),
     "last_m1_time":g.index[-1].tz_convert("UTC"),"open":float(g.open.iloc[0]),
     "high":float(g.high.max()),"low":float(g.low.min()),"close":float(g.close.iloc[-1]),"m1_count":len(g)})
@@ -66,11 +66,13 @@ def build_tpo_profile(bars,row_size=ROW_SIZE):
  total=sum(counts.values());mid=(min(counts)+max(counts))/2
  max_count=max(counts.values())
  poc=min((k for k,v in counts.items() if v==max_count),key=lambda k:(abs(k-mid),k))
- low=high=poc;covered=counts[poc];target=0.70*total
+ low=high=poc;covered=counts[poc];target=0.70*total;min_level=min(counts);max_level=max(counts)
  while covered<target:
-  down=counts.get(low-1,0);up=counts.get(high+1,0)
-  if up>down:high+=1;covered+=up
-  else:low-=1;covered+=down
+  down=counts.get(low-1,0) if low>min_level else -1
+  up=counts.get(high+1,0) if high<max_level else -1
+  if down<0 and up<0:break
+  if up>down:high+=1;covered+=max(up,0)
+  else:low-=1;covered+=max(down,0)
  return {"poc":(poc+0.5)*row_size,"vah":(high+0.5)*row_size,"val":(low+0.5)*row_size,
          "total_tpo":total,"covered_tpo":covered,"coverage":covered/total,
          "brackets":int(bars.shape[0]),"row_size":row_size,"levels":dict(counts)}
