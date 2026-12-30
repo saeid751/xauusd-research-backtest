@@ -1,1 +1,1 @@
-Run M23 London/NY 15/30/60-minute ORB and failed-break families on pinned archive.
+Execute M23 EXP0001 on pinned LiteFinance 2016-2024 DEV/VAL data.
