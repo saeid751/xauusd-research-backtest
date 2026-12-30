@@ -195,8 +195,8 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 
 
 ## Additional independent schools M14–M16
-- Joe Ross, Naked Forex and James16 were run as 12 independent H1-signal families / 36 family-target hypotheses on the pinned LiteFinance M1 archive. Strategy run [52840099156](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52840099156); corrected inference/read-back run [52840946065](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52840946065), artifact `18278143276`, SHA-256 `d7c0341bed36381b89da80428106e97e0ed7d127c555bd88d9edfcd218723240`.
-- 3,793 portfolio executions summed across family/target/split variants; zero execution QA violations. 2 simple DEV flags (Joe Ross 1-2-3 2R/3R), but 0 Holm and 0 Romano–Wolf significance; both below expectancy/PF gates. Naked Forex Wammies/Moolahs and Bend Trade produced zero trades in the frozen proxy. James16 has no DEV screen flag.
+- Joe Ross, Naked Forex and James16 were run as 12 independent H1-signal families / 36 family-target hypotheses on the pinned LiteFinance M1 archive. Strategy run [52840099156](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52840099156); corrected inference/H1 causal QA run [52841866845](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52841866845), artifact `18279355239`, SHA-256 `24946bdf61f882c048de3fa0de51ee959bfa05364ff6b8bb8fa44800fe53d953`.
+- 3,793 portfolio executions summed across family/target/split variants; H1-close causal QA passed with zero violations. 2 simple DEV flags (Joe Ross 1-2-3 2R/3R), but 0 Holm and 0 Romano–Wolf significance; both below expectancy/PF gates. Naked Forex Wammies/Moolahs and Bend Trade produced zero trades in the frozen proxy. James16 has no DEV screen flag.
 - Per-method reviews: `03_METHOD_RESULTS/M14_JOE_ROSS/PA-M14-EXP0001/RESULTS_REVIEW.md`, `M15_NAKED_FOREX/PA-M15-EXP0001/RESULTS_REVIEW.md`, `M16_JAMES16/PA-M16-EXP0001/RESULTS_REVIEW.md`.
 - These 36 hypotheses were included in corrected global EXP0004; no positive VAL-only row was promoted.
 
