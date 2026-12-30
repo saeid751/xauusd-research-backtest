@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Controlled latest-opposing-pivot stop replay on the frozen 767 Plan B chains."""
 from __future__ import annotations
-import argparse, hashlib, json, zipfile
+import argparse, hashlib, json, zipfile, re
 from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[2]
@@ -47,7 +47,7 @@ def load_events(csv_path):
 
 def load_m1(root):
  paths=sorted(Path(root).rglob('M1_20??_??.csv'))
- paths=[p for p in paths if p.stem[4:8].isdigit() and 2016<=int(p.stem[4:8])<=2024]
+ paths=[p for p in paths if re.fullmatch(r'M1_(201[6-9]|202[0-4])_(0[1-9]|1[0-2])',p.stem)]
  if len(paths)!=108: raise RuntimeError(f'Expected 108 M1 source files, got {len(paths)}')
  parts=[]; manifest=[]
  for p in paths:
