@@ -1,0 +1,1 @@
+Run M21 eight-family candlestick portfolio on pinned LiteFinance archive, DEV and VAL only.
