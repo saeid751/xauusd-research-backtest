@@ -9,7 +9,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 - DEV 2016–2022 is discovery; VAL 2023–2024 is a frozen descriptive holdout; 2025+ is untouched lockbox.
 - Every method has separate method ID, rules, code, tests, results and verdict. Combinations get new IDs and preserve parent references.
 - Event screens are triage only. Portfolio execution tests use confirmed structural stops, next-observed M1 entries and shared risk controls.
-- Positive averages do not establish profitability. Expanded 117-hypothesis DEV correction is complete: 0/117 Holm-significant; Romano–Wolf retains two YTC hypotheses but both fail 0.05R VAL cost stress; CSCV PBO 0.3294. Full parameter-level nested walk-forward and calibrated cost/news robustness remain required.
+- Positive averages do not establish profitability. Corrected 153-hypothesis DEV correction is complete: 0/153 Holm-significant; Romano–Wolf retains two YTC hypotheses but both fail 0.05R VAL cost stress; CSCV PBO 0.3135. Full parameter-level nested walk-forward and calibrated cost/news robustness remain required.
 
 ## Coverage matrix
 
