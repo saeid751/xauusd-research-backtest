@@ -54,4 +54,4 @@ These families overlap and are correlated. Mean-reversion z-score and volatility
 | Dow Theory (single-instrument adaptation) | M22 | Primary swing continuation, secondary reaction entry, confirmed swing reversal | EXP0001 completed: 885 trades; 0/9 Holm-eligible/significant; no rolling-origin candidate; NOT_APPROVED; cannot apply classical cross-average confirmation |
 | Opening Range Breakout / Initial Balance | M23 | London/NY 15/30/60-minute ORB and failed-break reversal | EXP0001 preregistered; 12 session/window/entry families; M1 signal/execution; full-data run pending |
 
-| Trendline trading | M24 | Three-confirmed-pivot trendline bounce and break/retest | EXP0001 running; two causal OHLC families; M5 signals/M1 execution |
+| Trendline trading | M24 | Three-confirmed-pivot trendline bounce and break/retest | EXP0001 completed: 15,158 trades; 4/6 descriptive DEV flags; 0/6 Holm/RW; DSR max 0.6059; PBO 0.4087; break/retest 2R exploratory only; NOT_APPROVED |
