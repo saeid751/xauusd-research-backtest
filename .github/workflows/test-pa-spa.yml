@@ -7,6 +7,8 @@ on:
       - scripts/path_a/run_pa_spa_reality_check.py
       - tests/test_pa_spa_reality_check.py
       - tests/test_pa_robustness_neff.py
+      - tests/test_pa_block_length_sensitivity.py
+      - scripts/path_a/run_pa_block_length_sensitivity.py
       - scripts/path_a/run_pa_robustness_diagnostics.py
       - .github/workflows/test-pa-spa.yml
   workflow_dispatch:
@@ -27,4 +29,5 @@ jobs:
         run: |
           python -m py_compile scripts/path_a/run_pa_spa_reality_check.py
           python -m py_compile scripts/path_a/run_pa_robustness_diagnostics.py
-          PYTHONPATH=. pytest -q tests/test_pa_spa_reality_check.py tests/test_pa_robustness_neff.py
+          python -m py_compile scripts/path_a/run_pa_block_length_sensitivity.py
+          PYTHONPATH=. pytest -q tests/test_pa_spa_reality_check.py tests/test_pa_robustness_neff.py tests/test_pa_block_length_sensitivity.py
