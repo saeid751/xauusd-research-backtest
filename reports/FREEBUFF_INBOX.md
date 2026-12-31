@@ -3152,3 +3152,36 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 - در پاسخ همین Issue، branch/commit، مسیرها، hashها، نتایج تست، run IDs، artifact links و موانع را گزارش کن. مانع واقعی را دقیقاً BLOCKED + علت + ورودی لازم بنویس.
 
 **تعریف تکمیل:** فقط نوشتن کد یا چند نمونه کافی نیست؛ همه روش‌های ثبت‌شده تک‌به‌تک تعیین تکلیف شوند، مدل جایگزین واقعاً اجرا شود، نتایج مستقل ذخیره و read-back شوند و lockbox محفوظ بماند.
+
+---
+
+## Comment 8247161473 — saeid751 — 2026-12-31T07:05:26Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8247161473
+
+## کد اجرایی Freebuff آماده شد — باید روی دادهٔ محلی اجرا و توسعه داده شود
+
+کد روی شاخهٔ Plan A ثبت شد:
+- Runner: `scripts/path_a/run_freebuff_plan_a_redteam.py`
+- راهنما: `research_runs/plan_a_price_action/04_EXECUTION_AUDIT/FREEBUFF_RUN_GUIDE_FA.md`
+- Self-test workflow: `.github/workflows/plan-a-freebuff-runner-self-test.yml`
+
+ابتدا:
+```bash
+python -m py_compile scripts/path_a/run_freebuff_plan_a_redteam.py
+python scripts/path_a/run_freebuff_plan_a_redteam.py --self-test
+```
+
+سپس روی آرشیو محلی LiteFinance:
+```bash
+python scripts/path_a/run_freebuff_plan_a_redteam.py --repo-root . --source "<PATH_TO_LITEFINANCE_M1_MONTHLY_CSV>" --out "research_runs/plan_a_price_action/04_EXECUTION_AUDIT/freebuff_run"
+```
+
+برای replay هزینه با spread تاریخی، فقط پس از استخراج مقدار دقیق `SYMBOL_POINT` از MT5:
+```bash
+python scripts/path_a/run_freebuff_plan_a_redteam.py --repo-root . --source "<PATH_TO_LITEFINANCE_M1_MONTHLY_CSV>" --point-size <EXACT_SYMBOL_POINT> --out "research_runs/plan_a_price_action/04_EXECUTION_AUDIT/freebuff_run"
+```
+
+**وظیفهٔ Freebuff فقط اجرای این runner نیست:** خروجی فعلی ابزار برای baseline، inventory، نقد ایستای سورس و sensitivity شرطی spread است. Freebuff باید طبق مأموریت بالا، قراردادهای بومی 24 روش را تک‌به‌تک اجرا و توسعه دهد، خانواده‌های جاافتاده را با منبع اضافه کند، مدل اجرای جایگزین را به‌صورت portfolio re-simulation واقعی بسازد، و خروجی کامل هر روش را در همین پوشه ثبت کند. نتایج این runner را نباید به‌عنوان اجرای مستقل همهٔ روش‌ها جا زد. روش‌هایی که هنوز اجرای بومی ندارند باید صریحاً `NOT_IMPLEMENTED` ثبت شوند.
+
+دادهٔ خام و main دست‌نخورده بمانند. Swap=0؛ spread صفر نیست. 2025+ lockbox بسته بماند. پس از اجرا، همهٔ فایل‌های خروجی را commit کن و SHA256/read-back را گزارش بده.
