@@ -80,33 +80,64 @@ def romano_wolf_stepdown(candidates, rmat, nmat, reps=BOOTSTRAPS, block=BLOCK_DA
                      "romano_wolf_stepdown_p":float(adjusted[i])})
     return pd.DataFrame(rows).sort_values("romano_wolf_stepdown_p")
 
-def deflated_sharpe(candidates, rmat, nmat, n_trials=None):
-    trials=n_trials or len(candidates)
+def estimate_effective_trials(rmat):
+    """Eigenvalue-based N_eff proxies from candidate daily-return dependence.
+
+    Returns participation-ratio and Li-Ji-style effective counts. The larger
+    value is used for DSR so the expected-maximum Sharpe adjustment is not
+    weakened by choosing the smaller estimate.
+    """
+    x=np.asarray(rmat,dtype=float)
+    if x.ndim!=2:raise ValueError("rmat must be candidates x days")
+    sd=np.std(x,axis=1,ddof=1) if x.shape[1]>1 else np.zeros(x.shape[0])
+    active=x[np.isfinite(sd)&(sd>1e-12)]
+    k=len(active)
+    if k<=1:return {"active_candidates":k,"n_eff_pr":float(k),"n_eff_lj":float(k),"n_eff_used":float(max(1,k))}
+    corr=np.corrcoef(active)
+    corr=np.nan_to_num((corr+corr.T)/2.0,nan=0.0,posinf=0.0,neginf=0.0)
+    np.fill_diagonal(corr,1.0)
+    eig=np.clip(np.linalg.eigvalsh(corr),0.0,None)
+    total=float(eig.sum())
+    pr=float(total*total/np.square(eig).sum()) if np.square(eig).sum()>0 else 1.0
+    lj=float(np.minimum(eig,1.0).sum())
+    used=float(min(k,max(1.0,pr,lj)))
+    return {"active_candidates":k,"n_eff_pr":pr,"n_eff_lj":lj,"n_eff_used":used}
+
+def _dsr_value(x,ndays,trials):
+    norm=NormalDist();gamma=0.5772156649015329
+    if trials<=1.0:zmax=0.0
+    else:zmax=(1-gamma)*norm.inv_cdf(1-1/trials)+gamma*norm.inv_cdf(1-1/(trials*np.e))
+    sd=float(np.std(x,ddof=1))
+    if sd<=0 or not np.isfinite(sd):return 0.0,0.0,0.0,3.0
+    sr=float(np.mean(x)/sd)
+    centered=x-np.mean(x)
+    m2=float(np.mean(centered**2))
+    skew=float(np.mean(centered**3)/(m2**1.5)) if m2>0 else 0.0
+    kurt=float(np.mean(centered**4)/(m2**2)) if m2>0 else 3.0
+    var_sr=(1-skew*sr+((kurt-1)/4)*(sr**2))/(ndays-1)
+    var_sr=max(float(var_sr),1e-12)
+    sr_star=np.sqrt(var_sr)*zmax
+    dsr=NormalDist().cdf((sr-sr_star)/np.sqrt(var_sr))
+    return float(dsr),sr,skew,kurt
+
+def deflated_sharpe(candidates,rmat,nmat,n_trials=None):
+    registered_trials=float(n_trials or len(candidates))
+    eff=estimate_effective_trials(rmat)
     ndays=rmat.shape[1]
-    norm=NormalDist()
-    gamma=0.5772156649015329
-    zmax=(1-gamma)*norm.inv_cdf(1-1/trials)+gamma*norm.inv_cdf(1-1/(trials*np.e))
     rows=[]
     for i,(family,target) in enumerate(candidates):
         x=rmat[i]
         trade_count=int(nmat[i].sum())
         eligible=trade_count>=MIN_INFERENTIAL_TRADES
-        sd=float(np.std(x,ddof=1))
-        if sd<=0 or not np.isfinite(sd):
-            sr=0.0; skew=0.0; kurt=3.0; var_sr=np.inf; dsr=0.0
-        else:
-            sr=float(np.mean(x)/sd)
-            centered=x-np.mean(x)
-            skew=float(np.mean(centered**3)/(np.mean(centered**2)**1.5)) if np.mean(centered**2)>0 else 0.0
-            kurt=float(np.mean(centered**4)/(np.mean(centered**2)**2)) if np.mean(centered**2)>0 else 3.0
-            var_sr=(1-skew*sr+((kurt-1)/4)*(sr**2))/(ndays-1)
-            var_sr=max(float(var_sr),1e-12)
-            sr_star=np.sqrt(var_sr)*zmax
-            dsr=norm.cdf((sr-sr_star)/np.sqrt(var_sr))
+        dsr_eff,sr,skew,kurt=_dsr_value(x,ndays,eff["n_eff_used"])
+        dsr_raw,_,_,_=_dsr_value(x,ndays,registered_trials)
         rows.append({"family":family,"target_r":target,"dev_trades":trade_count,
                      "dsr_eligible":bool(eligible),"daily_sharpe_unannualized":sr,"daily_skew":skew,"daily_kurtosis":kurt,
-                     "trials_assumed":trials,"dsr":float(dsr) if eligible else np.nan})
-    return pd.DataFrame(rows).sort_values("dsr",ascending=False)
+                     "registered_trials":int(registered_trials),"active_candidates_for_neff":eff["active_candidates"],
+                     "n_eff_pr":eff["n_eff_pr"],"n_eff_lj":eff["n_eff_lj"],"n_eff_used":eff["n_eff_used"],
+                     "dsr_raw_registered_count":float(dsr_raw) if eligible else np.nan,
+                     "dsr":float(dsr_eff) if eligible else np.nan})
+    return pd.DataFrame(rows).sort_values("dsr",ascending=False),eff
 
 def cscv_pbo(candidates, rmat, nmat, blocks=CSCV_BLOCKS,
              min_is_trades=MIN_IS_TRADES,min_oos_trades=MIN_OOS_TRADES):
@@ -146,7 +177,7 @@ def run(trade_paths:list[Path],out:Path,reps:int=BOOTSTRAPS,block:int=BLOCK_DAYS
     rw=romano_wolf_stepdown(candidates,rmat,nmat,reps=reps,block=block)
     trials=int(n_trials or len(candidates))
     if trials < len(candidates): raise ValueError("n_trials cannot be smaller than active candidates")
-    dsr=deflated_sharpe(candidates,rmat,nmat,n_trials=trials)
+    dsr,neff=deflated_sharpe(candidates,rmat,nmat,n_trials=trials)
     pbo_detail,pbo=cscv_pbo(candidates,rmat,nmat)
     out.mkdir(parents=True,exist_ok=True)
     rw.to_csv(out/"romano_wolf_stepdown.csv",index=False)
@@ -158,12 +189,12 @@ def run(trade_paths:list[Path],out:Path,reps:int=BOOTSTRAPS,block:int=BLOCK_DAYS
         "# Plan A — DEV-only Robustness Diagnostics",
         "",
         f"- Active return-matrix candidates: {len(candidates)} family/target variants; DEV 2016–2022 only.",
-        f"- DSR multiple-testing trial count: {trials} registered hypotheses (includes zero-trade hypotheses absent from the return matrix).",
+        f"- DSR registered hypotheses: {trials}; active return series for N_eff: {neff['active_candidates']}; N_eff participation-ratio={neff['n_eff_pr']:.2f}, Li-Ji={neff['n_eff_lj']:.2f}; conservative N_eff used={neff['n_eff_used']:.2f}.",
         f"- Inferential eligibility: minimum {MIN_INFERENTIAL_TRADES} DEV trades for Romano–Wolf and DSR; lower-sample variants are retained descriptively but cannot be inferential survivors.",
         f"- Romano–Wolf: {reps} common circular moving-block resamples, {block} business-day blocks; same sampled date blocks preserve cross-candidate dependence.",
         f"- Romano–Wolf stepdown p<0.05: {len(rw_sig)} candidates.",
         f"- CSCV PBO: {pbo:.4f} across {len(pbo_detail)} valid 5-of-10 block combinations; in-sample minimum {MIN_IS_TRADES} trades and OOS minimum {MIN_OOS_TRADES}.",
-        "- DSR is an approximation using daily aggregate R returns, the registered trial count and sample skew/kurtosis; it is not a broker-net equity Sharpe.",
+        "- DSR uses an eigenvalue-based N_eff proxy from the candidate daily-return correlation matrix (the larger of participation-ratio and Li-Ji estimates), with raw registered-count DSR retained as a sensitivity column. N_eff is itself an estimate, not a uniquely identified truth; this remains an approximate daily-R Sharpe, not broker-net equity Sharpe.",
         "- PBO measures family/target selection overfitting among the tested fixed candidates; it does not account for undocumented parameter searches or prior external experimentation.",
         "- VAL 2023–2024 and 2025+ lockbox were excluded.",
         "",
@@ -181,7 +212,7 @@ def run(trade_paths:list[Path],out:Path,reps:int=BOOTSTRAPS,block:int=BLOCK_DAYS
               "These are DEV-only research diagnostics. Romano–Wolf controls cross-candidate dependence through common block resampling; DSR uses an approximate daily-R Sharpe construction; CSCV PBO uses ten contiguous time blocks. None of these diagnostics substitutes for calibrated Ask/Bid execution, commission/slippage, news exclusions, full parameter-level nested walk-forward or an untouched lockbox.",
               "No profitability approval is implied."]
     (out/"ROBUSTNESS_REVIEW.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
-    return {"candidates":len(candidates),"romano_wolf_survivors":len(rw_sig),"pbo":pbo,"pbo_combinations":len(pbo_detail)}
+    return {"candidates":len(candidates),"romano_wolf_survivors":len(rw_sig),"pbo":pbo,"pbo_combinations":len(pbo_detail),"n_eff":neff}
 
 def main():
     ap=argparse.ArgumentParser()
