@@ -103,3 +103,9 @@ Source audit of the immutable LiteFinance archive (workflow [52851497073](https:
 - For 3,317/4,033 outliers with a prior row and 3,306/4,033 with a next row, the adjacent observation is exactly 60 seconds away. Among available adjacent rows, only 956/4,010 previous spreads and 973/4,017 next spreads are ≤100 points; many anomalies occur in clusters rather than as isolated single-row spikes.
 - This establishes a material historical data anomaly, **not** that every such row is corrupt. No source row was changed, clamped, dropped or winsorized. Classification remains pending comparison with actual `XAUUSD_l` symbol metadata and a more granular session/time analysis.
 - The point-size gate remains unresolved: no conversion of spread points into price has been made. The user-confirmed swap setting remains 0.
+
+## 8. Exact MT5 point-size retrieval prepared
+
+- Added `scripts/mt5/PlanA_Export_XAUUSD_l_SymbolSpec.mq5` and usage notes at `scripts/mt5/README_PlanA_SymbolSpec.md`.
+- The script reads the exact terminal `SYMBOL_POINT`, `SYMBOL_DIGITS`, tick size/value, contract size and current spread metadata for the literal symbol `XAUUSD_l`; it writes a small CSV and does not trade or export account identifiers.
+- The script has **not** been compiled or executed in a LiteFinance MT5 terminal in this environment. Until that output is available, spread-point conversion remains blocked; no assumed point size is used.
