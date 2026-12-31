@@ -50,3 +50,13 @@ Totals: 43,370 DEV trades and 13,297 VAL trades (56,667 total). All 21 DEV famil
 The feed is external Dukascopy, not LiteFinance XAUUSD_l. Observed Bid/Ask spread was used for fills, but commission, latency, additional slippage and sourced high-impact-news exclusions were not calibrated. The experiment does not establish broker-equivalent performance.
 
 Next: retain all seven independent negative results; do not combine them into another setup. Add the 21 family/target hypotheses to the global multiple-testing universe (300 + 21 = 321), rerun global correction, and continue the separate cost-aware LiteFinance replay once XAUUSD_l SYMBOL_POINT is verified.
+
+## Direction and exit-path sanity diagnostic
+
+A second independent grouping of the immutable trade list shows that the negative result is not isolated to one trade direction:
+- Every setup has negative mean R for both long and short trades in DEV and VAL.
+- All 56,667 trades exited by SL or TP; there are no unreported TIME exits in this result set.
+- Example: FB VAL mean R was -0.291 short and -0.488 long; RB VAL was -0.818 short and -0.863 long. The other five families are also negative on both sides.
+- Stop-first ordering was applied on each 70-tick bar; long exits use Bid and short exits use Ask. The trade QA passed.
+
+This reduces the likelihood that the aggregate loss is caused only by one direction or one exit label, but does not validate the proxy definitions as a faithful discretionary reproduction.
