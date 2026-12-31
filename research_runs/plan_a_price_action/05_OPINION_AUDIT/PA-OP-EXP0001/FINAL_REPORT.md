@@ -64,7 +64,7 @@ LiteFinance-only family/target universe: **333** (300 prior LiteFinance hypothes
 | 26 spread points | 0/333 | 0/333 | 41/333 |
 | 62 spread points | 0/333 | 0/333 | 16/333 |
 
-No supplemental family passes the DEV net screen at either spread scenario. All new families' DEV net means are negative at 62 points. At 26 points, ATR squeeze 2R/3R remains positive in DEV but is below the 300-trade gate and is negative/flat in VAL.
+No supplemental family passes the DEV net screen at either spread scenario. At 26 points, ATR squeeze 2R/3R remains positive in DEV (n=109/108) but is below the 300-trade gate and is negative/flat in VAL. At 62 points, the only positive new-family rows are the ICT composite's three target variants, each based on its single DEV trade; they are not inferentially eligible. All new-family rows with at least 300 DEV trades have negative net mean at 62 points.
 
 The 26-point value is a user-supplied snapshot; 62 points is the archive p95 stress. The calculation is a fixed one-spread-per-round-trip approximation with point value USD 1/lot and contract size 100 oz, not a timestamp-aligned Ask/tick replay. Swap is zero per user-provided project configuration. Do not call these results exact broker costs.
 
