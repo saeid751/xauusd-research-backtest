@@ -17,6 +17,7 @@
 - [2026-12-31 — ارزیابی مکاتب پرایس‌اکشن و ادعاهای سودآوری XAUUSD](assessments/2026-12-31-pa-schools-profitability-review.md)
 - [2026-12-31 — ارزیابی پیشنهاد کشف مزیت آماری XAUUSD](assessments/2026-12-31-statistical-edge-discovery-proposal-review.md)
 - [2026-12-31 — ارزیابی مستقل هفت خانواده پرایس‌اکشن و ستاپ‌های طلا/فارکس](assessments/2026-12-31-pa-seven-families-gold-forex-review.md)
+- [2026-12-31 — ارزیابی چارچوب جلوگیری از بیش‌برازش و اعتبارسنجی](assessments/2026-12-31-validation-and-overfitting-framework-review.md)
 
 ## ثبت
 - تاریخ ثبت: 2026-12-31
@@ -26,3 +27,4 @@
 - [2026-12-31 — روش‌های پرایس‌اکشن طلا و فارکس؛ تمرکز زمانی لندن و نیویورک](raw/2026-12-31-pa-methods-xauusd-forex-london-ny-sessions.md)
 - [2026-12-31 — مکاتب پرایس‌اکشن و ادعاهای سودآوری در طلا و فارکس](raw/2026-12-31-pa-schools-profitability-xauusd.md)
 - [2026-12-31 — هفت خانواده پرایس‌اکشن و ستاپ‌های طلا/فارکس](raw/2026-12-31-pa-seven-families-gold-forex.md)
+- [2026-12-31 — چارچوب جلوگیری از بیش‌برازش و اعتبارسنجی](raw/2026-12-31-validation-and-overfitting-framework.md)
