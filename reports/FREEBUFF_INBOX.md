@@ -3091,3 +3091,64 @@ Artifact بزرگ دانلود نشده و دانلود/استخراج تازه�
 
 ### اقدام لازم در Workspace Freebuff
 این spec باید روی Workspaceای اجرا شود که دادهٔ M1 قبلی را از قبل دارد؛ ابتدا inventory و preflight، بدون دانلود Artifact 201MB. اگر دادهٔ محلی موجود نیست، BLOCKED ثبت شود و برای دانلود/انتقال جدید اجازه گرفته شود. به main دست نزنید و هیچ فایل خامی را تغییر ندهید.
+
+---
+
+## Comment 8247074417 — saeid751 — 2026-12-31T07:01:08Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8247074417
+
+## مأموریت اجرایی Freebuff — کشف مستقل ستاپ‌های XAUUSD + ممیزی انتقادی موتور بک‌تست
+**Task ID:** PLAN-A-PA-DISCOVERY-AND-EXECUTION-ENGINE-REDTEAM-20261231  
+**پروژه:** فقط طلا / LiteFinance MT5 `XAUUSD_l`  
+**شاخهٔ مجاز:** `research/plan-a-independent-hypothesis-tests-20261230` یا شاخهٔ فرعی جدید از همین شاخه؛ به main دست نزن.
+
+این وظیفه را در Workspace محلی Freebuff اجرا کن. صرفاً گزارش قبلی را تکرار نکن و صرفاً با بهینه‌سازی پارامترها میانگین را مثبت نکن.
+
+### دو مسیر مستقل و اجباری
+1. **کشف و آزمون مستقل روش‌ها:** هر یک از 24 روش موجود تک‌به‌تک با قرارداد اجرایی مخصوص خودش بررسی شود؛ روش‌های معتبر جاافتاده از کاتالوگ نیز با تحقیق مستند اضافه شوند. هر روش/ستاپ خروجی، کد، تعداد معاملات و verdict مستقل داشته باشد.
+2. **Red-team بک‌تست قبلی:** سورس و منطق اجرای فعلی خط‌به‌خط نقد شود؛ فرض‌های نامناسب، خطاها، سوگیری‌ها، نشت آینده، حذف سیگنال، خطای تایم‌فریم و اجرای غیرواقعی با تست و شاهد بررسی شود. سپس حداقل یک مدل اجرایی جایگزین ساخته و همان روش‌ها با آن دوباره اجرا شوند. baseline و جایگزین کنار هم مقایسه شوند.
+
+### سورس‌ها و اسناد لازم برای بررسی
+`scripts/path_a/run_independent_hypothesis_screen.py`، `run_price_action_portfolio_screen.py`، `run_brooks_price_action_study.py` (به‌ویژه `simulate_candidate`، `atr_series` و `confirmed_pivots`)، `analyze_pa_batch_statistics.py`، `run_nested_pa_walkforward.py`، `run_pa_robustness_diagnostics.py`؛ تمام 24 قرارداد در `research_runs/plan_a_price_action/02_METHODS/`؛ نیز `METHOD_CATALOG.md`، `DATA_POLICY.md`، `STATUS.md` و آخرین coverage audit. تاریخچه و artifactهای قبلی را بازیابی کن تا کار تکراری انجام نشود.
+
+### چک‌لیست اجباری نقد موتور فعلی
+برای هر مورد ارجاع فایل/تابع/خط + شاهد یا تست ثبت کن:
+1. آیا یک قرارداد واحد M5 signal + M1 entry + آخرین swing pivot + حد 0.5–2 ATR + اهداف 1R/2R/3R برای همه روش‌ها منصفانه است؟ روش‌هایی که entry/SL/TP بومی می‌خواهند مشخص کن.
+2. آیا همه خانواده‌ها در تایم‌فریم مناسب خودشان اجرا شده‌اند؟ M1/M5/M15/H1/H4/D1 و ترکیب چندتایم‌فریمی فقط با قواعد علّی و داده معتبر.
+3. تأخیر pivot، بسته‌شدن کندل، next-observed M1 entry، gapها و مرز ماه/سال/split؛ هیچ معامله‌ای قبل از قابل‌دانستن سیگنال اجرا نشود.
+4. M1 OHLC ترتیب برخورد SL/TP را نشان نمی‌دهد. STOP_FIRST را با حدود بدبینانه/خوش‌بینانه مقایسه کن؛ در صورت وجود tick واقعی از آن استفاده کن، مسیر مصنوعی ممنوع.
+5. **Swap=0** طبق دستور کاربر است؛ spread صفر نیست. BID-only و spread bar-field معادل Ask واقعی نیست. تیک واقعی Bid/Ask محلی را inventory/hash کن؛ اگر نیست فقط proxy/sensitivity با برچسب روشن. point size را حدس نزن.
+6. slippage، latency، commission، rollover/session breaks، DST، اخبار NFP/CPI/FOMC و سفارش در gap را بررسی کن؛ مجهول‌ها را با stress assumption برچسب‌دار بسنج.
+7. کنترل پوزیشن/حد روزانه در سطح هر کاندید را با پرتفوی مشترک همه روش‌ها اشتباه نگیر؛ هر دو جداگانه تست شوند.
+8. bootstrap، Holm، Romano–Wolf، DSR، PBO و WFE را از نظر نمونه‌گیری، وابستگی معاملات، تعداد واقعی آزمون‌ها، انتخاب کاندید و VAL نقد کن؛ اصلاحات با regression test.
+9. ساده‌سازی‌های هر روش را بنویس؛ proxy را بازتولید کامل روش discretionary ننام.
+10. sanity baseline مثل buy/hold یا جهت تصادفی کنترل‌شده با همان تعداد/زمان ورود و negative control اضافه کن.
+
+### کشف روش‌ها و اجرای مجدد
+- هر 24 روش ثبت‌شده جدا؛ M13 مستقل شمرده نشود؛ M10/M11/M25 چارچوب مجاور برچسب بخورند.
+- روش‌های جاافتاده با منابع معتبر، URL، تاریخ دسترسی و قواعد دقیق ثبت شوند؛ ادعای «تمام روش‌های جهان» ممنوع.
+- برای هر روش contract مستقل: سیگنال، regime/context، entry، invalidation/SL، خروج/TP، TF، session، فیلتر و پارامترهای از پیش ثبت‌شده.
+- هر روش اول مستقل اجرا شود؛ ترکیب‌ها فقط پس از freeze نتایج والدها و با ID جدید.
+- حداقل دو مدل: A مدل فعلی؛ B اجرای بومی هر روش با ورود پس از تأیید و حدضرر/خروج مخصوص همان روش. مدل‌های دیگر در صورت توجیه مستقل.
+- جست‌وجوی پارامتر محدود و از پیش ثبت‌شده؛ انتخاب فقط در DEV و ارزیابی در walk-forward بعدی. VAL فقط holdout توصیفی؛ 2025+ lockbox مطلقاً برای tuning باز نشود.
+- `01_ORIGINAL_ARCHIVE` دست‌نخورده؛ کندل مصنوعی/fill-forward ممنوع؛ ردیف یا spread outlier حذف/کلمپ نشود؛ gaps گزارش شوند.
+
+### خروجی‌های الزامی
+در `research_runs/plan_a_price_action/04_EXECUTION_AUDIT/` ثبت کن:
+- `ENGINE_REDTEAM_REVIEW.md`: نقد خط‌به‌خط، شواهد و severity.
+- `METHOD_DISCOVERY_REGISTER.csv`: روش‌ها/خانواده‌ها، منبع، قرارداد، وضعیت و inclusion/exclusion.
+- پوشهٔ مستقل هر روش شامل contract، کد/نسخه، تست، trades/metrics/equity، گزارش و verdict.
+- `EXECUTION_MODEL_COMPARISON.csv`: مقایسه مدل‌ها برای هر روش/ستاپ/هدف/split.
+- `DATA_AND_COST_LIMITATIONS.md`، `GLOBAL_MULTIPLE_TESTING.md`، `FINAL_VERDICT.md`.
+- manifest و `SHA256SUMS.txt`؛ پس از commit حتماً read-back و hash را تطبیق بده.
+
+### اجرا و تحویل
+- ابتدا inventory محلی و hash بگیر؛ از داده و artifact موجود استفاده کن.
+- compile، unit/regression، causal-prefix، gap، DST، split leakage، intrabar collision و cost-accounting را اجرا کن.
+- checkpoint و resume داشته باش؛ خطا را اصلاح و تست را تکرار کن، تست را برای سبزشدن ضعیف نکن.
+- هر run: run_id، commit SHA، command، نسخه Python/dependencies، input hashes، rows/signals/trades و exit status.
+- commit فقط روی شاخه مستقل؛ main و raw archive تغییر نکنند.
+- در پاسخ همین Issue، branch/commit، مسیرها، hashها، نتایج تست، run IDs، artifact links و موانع را گزارش کن. مانع واقعی را دقیقاً BLOCKED + علت + ورودی لازم بنویس.
+
+**تعریف تکمیل:** فقط نوشتن کد یا چند نمونه کافی نیست؛ همه روش‌های ثبت‌شده تک‌به‌تک تعیین تکلیف شوند، مدل جایگزین واقعاً اجرا شود، نتایج مستقل ذخیره و read-back شوند و lockbox محفوظ بماند.
