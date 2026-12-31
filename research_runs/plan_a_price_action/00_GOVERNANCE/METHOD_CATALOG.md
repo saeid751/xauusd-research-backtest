@@ -4,6 +4,18 @@ Scope: LiteFinance MT5 XAUUSD_l only. A coded proxy is not claimed to reproduce 
 
 Harmonic patterns and Elliott Wave are explicitly out of scope: they are separate technical-analysis frameworks, not counted as price-action schools.
 
+## Verified method inventory (2026-12-31)
+- 24 independently registered method contracts: M01–M12 and M14–M25.
+- M13 is a cross-cutting Naked/Classical PA execution style, not a separate school or independent test ID.
+- Of the 24 contracts, 21 are core price-action methods; M10 (VPA), M11 (Auction/Market Profile) and M25 (VSA) are adjacent volume/auction frameworks and are not pure price action.
+- The 321 global tests are unique family/target hypotheses, not 321 methods: 300 M01–M25 family/target hypotheses plus 21 additional M09 external 70-tick variants.
+
+## Execution-cost correction (user-confirmed)
+- Swap is 0 for this research, as explicitly clarified by the user.
+- Spread is NOT zero. The archived M1 source has a populated `spread` field in 188/188 monthly files: 5,517,635 numeric rows; 5,390,008 positive and 127,627 zero. Median 27 points; p95 62 points; max 3,776,000 points.
+- Historical spread values are point counts. Do not convert to price until the exact MT5 `XAUUSD_l` `SYMBOL_POINT` is verified. Outlier values require row-level review; do not clamp/drop/winsorize them.
+- All earlier BID-only zero-spread proxy results are gross/provisional baselines, not broker-net results. Re-run each frozen method/variant with timestamp-aligned historical spread and correct Bid/Ask-side execution after symbol-point verification. Keep swap at zero; verify commission/account terms separately.
+
 ## Research architecture
 - One immutable source archive and one validated M1 dataset per batch.
 - DEV 2016–2022 is discovery; VAL 2023–2024 is a frozen descriptive holdout; 2025+ is untouched lockbox.
@@ -44,7 +56,7 @@ Added families: Nial Fuller-style pin bar and fakey, Wyckoff spring/upthrust pro
 These families overlap and are correlated. Mean-reversion z-score and volatility-expansion are benchmark hypotheses, not named PA schools. The event screen is not a portfolio backtest and its simple DEV flags are not statistical acceptance.
 
 ## Data constraints and non-claims
-- Current input is BID OHLC. Brooks used a zero-spread proxy based on the user's stated broker setting; this is not independent Ask verification.
+- Current input is BID OHLC plus a historical spread-points column. Swap=0 is user-confirmed; spread is variable and is not zero. Existing backtests used a zero-spread proxy and are not broker-net results. Exact `XAUUSD_l` `SYMBOL_POINT` and Ask-side execution reconstruction remain unverified.
 - The event screen has no SL/TP path, costs or daily risk controls. Portfolio batches remain provisional and lack calibrated costs and news exclusions. First-pass DEV moving-block bootstrap/Holm and five annual family/target rolling-origin folds have been completed; Full parameter-level nested walk-forward, calibrated execution-cost/news robustness, full equity-curve WFE and lockbox validation remain outstanding. Global 117-hypothesis diagnostics include approximate DSR and CSCV PBO.
 - Wyckoff volume/effort-result confirmation and true volume-at-price Market Profile remain unverified. M10 VPA has been tested using broker tick-activity counts only; M11 is TPO built from OHLC ranges, not volume profile.
 - No method is approved as profitable.
