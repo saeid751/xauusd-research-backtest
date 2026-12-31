@@ -1,0 +1,37 @@
+# Plan A — LiteFinance historical spread audit and execution-cost blocker
+
+Date: 2026-12-31
+Repository: saeid751/xauusd-research-backtest
+Branch: research/plan-a-independent-hypothesis-tests-20261230
+
+## Evidence
+
+The GitHub Actions source audit completed successfully:
+- Workflow: https://github.com/saeid751/xauusd-research-backtest/actions/runs/52851497073
+- Artifact: 18282297127 (plan-a-litefinance-source-spread-audit-20261231)
+- Artifact size: 109,635 bytes
+- Pinned archive SHA-256: adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5
+- Audited files: 188/188 monthly M1 CSVs
+- Rows: 5,517,635
+- Numeric spread values: 5,517,635/5,517,635
+- Spread zero/positive/negative rows: 127,627 / 5,390,008 / 0
+- Spread points min/p50/p75/p90/p95/p99/max: 0 / 27 / 42 / 52 / 62 / 92 / 3,776,000
+- Tick volume: 5,517,635 rows; 5,517,606 positive and 29 zero.
+- real_volume: 2,040,164 positive values; maximum 14,599,999,999,854; excluded pending verified semantics.
+
+## Critical interpretation
+
+The prior Plan A portfolio experiments and the 300-hypothesis global review used BID-only / zero-spread execution proxies. This source audit proves the archived LiteFinance M1 history contains a populated historical spread-points field in every monthly file; it is not a zero-spread history.
+
+MQL5 MqlRates.spread is an integer number of points. However, the exact MT5 SYMBOL_POINT for the suffixed instrument XAUUSD_l is not established by the CSV audit. LiteFinance's public generic XAUUSD specification lists two digits, but that does not independently prove the historical XAUUSD_l point size or that it remained constant over the entire archive.
+
+Therefore:
+1. Do not multiply spread points by 0.01 (or any other point size) until XAUUSD_l SYMBOL_POINT is independently verified from the actual MT5 symbol specification/export.
+2. Do not label prior BID-only / zero-spread results as broker-net or execution-ready.
+3. Once point size is verified, replay each method's frozen signal/trade list using time-aligned historical spread points, correct Bid/Ask entry and exit sides, and adverse execution assumptions. Keep each method's result separate and preserve prior artifacts unchanged.
+4. Add commission, swap, slippage and latency only from verified account/instrument terms; stress-test when exact historical values are unavailable and label assumptions.
+5. Re-run the full multiple-testing correction over the expanded complete hypothesis universe after cost-aware per-method results are frozen. Keep 2025+ lockbox untouched.
+
+## Current verdict
+
+The source audit itself PASSED. The historical-spread-to-price conversion remains BLOCKED pending exact XAUUSD_l SYMBOL_POINT evidence. All existing method results remain provisional research evidence, not proof of profitability. No existing archive, raw data, prior artifact, or lockbox was modified.
