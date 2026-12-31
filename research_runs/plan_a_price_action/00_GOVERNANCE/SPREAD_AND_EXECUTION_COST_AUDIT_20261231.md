@@ -35,3 +35,11 @@ Therefore:
 ## Current verdict
 
 The source audit itself PASSED. The historical-spread-to-price conversion remains BLOCKED pending exact XAUUSD_l SYMBOL_POINT evidence. All existing method results remain provisional research evidence, not proof of profitability. No existing archive, raw data, prior artifact, or lockbox was modified.
+
+## User clarification — carrying cost versus spread (2026-12-31)
+
+The user explicitly clarified that **swap is 0, but spread is not zero**. The earlier interpretation that treated a zero-swap setting as a zero-spread setting was incorrect and is superseded. Plan A must use swap=0 and variable historical spread.
+
+The latest row-level source audit (workflow [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255), artifact `18290831857`) exported all 4,033 rows above 1,000 spread points with previous/next M1 bar context. Outliers cluster in 2016–2018 and are not all isolated. Their validity remains unclassified; preserve the original rows.
+
+A 45-test Plan A regression suite passed after correcting the fixture count in the new neighbor-context test (workflow [52871311327](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311327)). The historical spread replay remains blocked until exact `XAUUSD_l` `SYMBOL_POINT` is read from the actual MT5 symbol metadata and the outlier policy is validated. Do not apply a guessed 0.01/0.001 conversion.
