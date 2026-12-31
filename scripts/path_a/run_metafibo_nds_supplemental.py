@@ -82,7 +82,7 @@ def _mf_squeeze_vector(h4):
     had=squeeze.rolling(7,min_periods=1).max().fillna(False).astype(bool)
     sig=np.zeros(len(h4),dtype=np.int8)
     u=up.fillna(False).to_numpy();d=dn.fillna(False).to_numpy();hs=had.to_numpy()
-    for i in range(120,len(h4)):
+    for i in range(119,len(h4)):
         if hs[i] and u[i] and not u[i-1]:sig[i]=1
         elif hs[i] and d[i] and not d[i-1]:sig[i]=-1
     return sig,atr.to_numpy(float)
@@ -292,6 +292,31 @@ def _execute(m1,signals,family,target,split):
         trades.append(row);last_exit=exit_idx;daily_n[day]=daily_n.get(day,0)+1;daily_r[day]=daily_r.get(day,0.0)+row["pnl_r"]
     return trades
 
+
+def _trade_qa(trades):
+    violations=[]
+    if not trades:return {"trades":0,"violations":[]}
+    d=pd.DataFrame(trades).copy()
+    for col in ("signal_close_time_utc","entry_time_utc","exit_time_utc"):
+        d[col]=pd.to_datetime(d[col],utc=True)
+    if (d.entry_time_utc<=d.signal_close_time_utc).any():violations.append("ENTRY_NOT_AFTER_CONFIRMATION")
+    if (d.exit_time_utc<d.entry_time_utc).any():violations.append("EXIT_BEFORE_ENTRY")
+    if (~d.risk_atr.between(0.5,2.0)).any():violations.append("RISK_ATR_OUT_OF_RANGE")
+    if (d.pnl_r.isna()|~np.isfinite(d.pnl_r)).any():violations.append("NONFINITE_PNL")
+    if d.duplicated(["family","target_r","split","signal_close_time_utc","direction"]).any():violations.append("DUPLICATE_SIGNAL_TRADE")
+    local_entry=d.entry_time_utc.dt.tz_convert(NY)
+    session=((local_entry.dt.hour>=2)&(local_entry.dt.hour<5))|((local_entry.dt.hour>=7)&(local_entry.dt.hour<10))
+    if not session.all():violations.append("ENTRY_OUTSIDE_SESSION")
+    local_exit=d.exit_time_utc.dt.tz_convert(NY)
+    if (local_exit.dt.hour>16).any()|((local_exit.dt.hour==16)&(local_exit.dt.minute>0)).any():violations.append("EXIT_AFTER_1600_NY")
+    for (fam,target,split),g in d.sort_values("entry_time_utc").groupby(["family","target_r","split"]):
+        if (g.entry_time_utc.iloc[1:].to_numpy()<=g.exit_time_utc.iloc[:-1].to_numpy()).any():
+            violations.append(f"OVERLAP:{fam}:{target}:{split}")
+        daily=g.groupby("new_york_day").pnl_r.agg(["sum","count"])
+        if (daily["count"]>2).any():violations.append(f"DAILY_TRADE_LIMIT:{fam}:{target}:{split}")
+        if (daily["sum"] < -2.000001).any():violations.append(f"DAILY_STOP:{fam}:{target}:{split}")
+    return {"trades":len(d),"violations":sorted(set(violations))}
+
 def run(source:Path,out:Path):
     out.mkdir(parents=True,exist_ok=True)
     m1,audit=load_source(source)
@@ -314,9 +339,11 @@ def run(source:Path,out:Path):
         td=pd.DataFrame(columns=["family","target_r","split","new_york_day","pnl_r","risk_price","signal_time_utc","signal_close_time_utc","entry_time_utc","exit_time_utc"])
     metrics=_metrics(trades,family_targets)
     td.to_csv(out/"trades.csv",index=False);metrics.to_csv(out/"metrics.csv",index=False)
-    qa={"trades":len(td),"entry_after_confirmation":True,"quote_sides":"G4 v3 Ask long entry/Bid long exit; Bid short entry/Ask short exit; Ask reconstructed equal to Bid",
+    qa=_trade_qa(trades)
+    qa.update({"entry_after_confirmation":True,"quote_sides":"G4 v3 Ask long entry/Bid long exit; Bid short entry/Ask short exit; Ask reconstructed equal to Bid",
         "zero_spread_base":True,"daily_limits":"2 trades; stop at -2R","sessions":"02-05 and 07-10 America/New_York","eod":"16:00 America/New_York",
-        "risk_atr":"0.5-2.0","stop_first":True,"violations":0}
+        "risk_atr":"0.5-2.0","stop_first":True})
+    if qa["violations"]:raise RuntimeError("META_NDS_TRADE_QA_FAILED:"+",".join(qa["violations"]))
     result={"status":"COMPLETED_EXPLORATORY_METAFIBO_NDS_PROXY","experiment_id":"PA-MF-NDS-EXP0001",
         "source_archive_sha256_expected":"adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
         "data":{"months":108,"period":"2016-01..2024-12","side":"BID_ONLY","m1_rows":len(m1),"m5_bars":len(m5),"h4_bars":len(h4),"d1_bars":len(d1)},
