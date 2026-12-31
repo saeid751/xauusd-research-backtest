@@ -49,3 +49,10 @@
 ## Freebuff execution handoff lesson
 - A GitHub Issue comment is not a task trigger for Freebuff. This workspace does not automatically poll GitHub or start a new Agent turn on issue/commit/webhook events. The `Freebuff inbox monitor` GitHub Action only imports comments into a Markdown inbox; it does not invoke Freebuff. Any Freebuff execution requires a manually started turn/Mission in the existing workspace, and must be verified by actual command outputs and artifacts.
 - Do not treat Deepnote/Kaggle QA runs, workflow YAML presence, code preparation, or user-authored handoff comments as evidence that Freebuff executed extraction. Confirm exact runtime, mounted source path, command, outputs, and report/commit before claiming completion.
+
+
+## 2026-12-31 — Iran PB price-basis run: exploratory only
+- The 2026-12-31 Freebuff PB-A/B/C run is diagnostic, but PB-C must remain EXPLORATORY_NOT_VALIDATED. Its no-flow version only clears PF 1.10 with zero extra slippage; at +5bp per side its development PF falls to 1.096, and at +10bp its holdout PF falls to 1.093.
+- A holdout with last entry 2025-06-10 / last exit 2025-06-28 does not establish performance through the dataset cutoff 2026-12-28. Do not treat 2025H2–2026 as tested merely because those dates exist in the source dataset.
+- Before promotion, require post-2025-06 signal coverage or a justified no-signal analysis, full DD/MAE/MFE, realistic fees and slippage, independent re-execution/read-back, corporate-action/price-quality checks, and walk-forward/selection-bias controls.
+- XAUUSD_RESEARCH_CLEAN_V2 is a separate Dukascopy BID/ASK dataset with 142 PASS months, but it is non-contiguous; never describe it as a complete continuous archive or mix it with the separate LiteFinance MT5 BID-only extraction.
