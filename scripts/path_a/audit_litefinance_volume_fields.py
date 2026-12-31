@@ -20,10 +20,14 @@ def audit_csv(p):
   cand=[c for c in cols if any(h in norm(c) for h in HINTS)]
   st={c:{"nonempty":0,"numeric":0,"positive":0,"zero":0,"negative":0,"min":None,"max":None} for c in cand}
   sp={"nonempty":0,"numeric":0,"positive":0,"zero":0,"negative":0,"non_integer":0,"min":None,"max":None}
-  sp_freq=Counter();sp_thresholds=Counter();sp_outliers=[]
+  sp_freq=Counter();sp_thresholds=Counter();sp_outliers=[];prev_row=None;pending_outliers=[]
   price_precision={c:Counter() for c in ("open","high","low","close")}
   n=bad=nonmono=dups=0;first=last=prev=None
   for row in r:
+   if pending_outliers:
+    for rec in pending_outliers:
+     rec.update({"next_time":row.get("time",""),"next_open":row.get("open",""),"next_high":row.get("high",""),"next_low":row.get("low",""),"next_close":row.get("close",""),"next_spread_points":row.get("spread","")})
+    pending_outliers.clear()
    n+=1
    try:
     t=int(float(row["time"]))
@@ -68,10 +72,19 @@ def audit_csv(p):
       for th in (100,200,500,1000,10000,100000):
        if x>th:sp_thresholds[str(th)]+=1
       if x>1000:
-       sp_outliers.append({"time":row.get("time",""),"open":row.get("open",""),"high":row.get("high",""),
+       rec={"time":row.get("time",""),"open":row.get("open",""),"high":row.get("high",""),
         "low":row.get("low",""),"close":row.get("close",""),"tick_volume":row.get("tick_volume",""),
-        "spread_points":x,"real_volume":row.get("real_volume","")})
+        "spread_points":x,"real_volume":row.get("real_volume",""),
+        "prev_time":prev_row.get("time","") if prev_row else "",
+        "prev_open":prev_row.get("open","") if prev_row else "",
+        "prev_high":prev_row.get("high","") if prev_row else "",
+        "prev_low":prev_row.get("low","") if prev_row else "",
+        "prev_close":prev_row.get("close","") if prev_row else "",
+        "prev_spread_points":prev_row.get("spread","") if prev_row else "",
+        "next_time":"","next_open":"","next_high":"","next_low":"","next_close":"","next_spread_points":""}
+       sp_outliers.append(rec);pending_outliers.append(rec)
     except:pass
+   prev_row=row.copy()
  return {"file":p.name,"sha256":sha(p),"columns":cols,"rows":n,"first_epoch":first,"last_epoch":last,
          "bad_time_rows":bad,"nonmonotonic_rows":nonmono,"duplicate_adjacent_timestamps":dups,
          "volume_candidates":st,"spread_stats":sp,"spread_frequency":dict(sp_freq),
@@ -137,7 +150,7 @@ def run(archive,out):
   "files_with_any_volume_candidate":sum(bool(r["volume_candidates"]) for r in rows),"files":rows}
  (out/"SOURCE_VOLUME_AUDIT.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
  with open(out/"SPREAD_OUTLIERS_OVER_1000_POINTS.csv","w",newline="",encoding="utf-8") as f:
-  w=csv.DictWriter(f,fieldnames=["file","time","open","high","low","close","tick_volume","spread_points","real_volume"])
+  w=csv.DictWriter(f,fieldnames=["file","time","open","high","low","close","tick_volume","spread_points","real_volume","prev_time","prev_open","prev_high","prev_low","prev_close","prev_spread_points","next_time","next_open","next_high","next_low","next_close","next_spread_points"])
   w.writeheader();w.writerows(outliers)
  (out/"PRICE_PRECISION.json").write_text(json.dumps(report["price_precision"],indent=2),encoding="utf-8")
  with open(out/"MONTH_MANIFEST.csv","w",newline="",encoding="utf-8") as f:
