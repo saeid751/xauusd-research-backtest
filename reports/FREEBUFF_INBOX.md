@@ -3185,3 +3185,19 @@ python scripts/path_a/run_freebuff_plan_a_redteam.py --repo-root . --source "<PA
 **وظیفهٔ Freebuff فقط اجرای این runner نیست:** خروجی فعلی ابزار برای baseline، inventory، نقد ایستای سورس و sensitivity شرطی spread است. Freebuff باید طبق مأموریت بالا، قراردادهای بومی 24 روش را تک‌به‌تک اجرا و توسعه دهد، خانواده‌های جاافتاده را با منبع اضافه کند، مدل اجرای جایگزین را به‌صورت portfolio re-simulation واقعی بسازد، و خروجی کامل هر روش را در همین پوشه ثبت کند. نتایج این runner را نباید به‌عنوان اجرای مستقل همهٔ روش‌ها جا زد. روش‌هایی که هنوز اجرای بومی ندارند باید صریحاً `NOT_IMPLEMENTED` ثبت شوند.
 
 دادهٔ خام و main دست‌نخورده بمانند. Swap=0؛ spread صفر نیست. 2025+ lockbox بسته بماند. پس از اجرا، همهٔ فایل‌های خروجی را commit کن و SHA256/read-back را گزارش بده.
+
+---
+
+## Comment 8247169485 — saeid751 — 2026-12-31T07:05:49Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8247169485
+
+### وضعیت کد و آزمون اولیه
+
+- Runner commit: `c98e0b20b48267119e4b88e9e35813825b00039a`
+- Guide commit: `1fa0baa091bbf6981aa633f3ff440459934cb6dd`
+- Self-test workflow: [52920639501](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52920639501) — **SUCCESS**
+- مراحل تأییدشده: Python compile، محاسبه spread سمت ورود/خروج Long و Short، و سه سیاست برخورد هم‌زمان SL/TP.
+- Read-back فایل Runner و Guide از همان branch انجام شد.
+
+این موفقیت فقط self-test کد است؛ هنوز اجرای محلی Freebuff روی داده‌های LiteFinance یا اجرای بومی 24 روش انجام‌شده محسوب نمی‌شود. مأموریت اصلی همچنان باز است.
