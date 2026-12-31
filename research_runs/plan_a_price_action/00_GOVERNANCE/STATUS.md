@@ -252,3 +252,10 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 - Further inspection of the source-audit frequency tables found a material high-end tail: 32,993 rows >100 points, 8,704 >200, 4,033 >1,000, and 1,031 >100,000; 41 monthly files contain at least one value >1,000 points. Maximum is 3,776,000 points (M1_2018_10.csv).
 - These are anomalies, not yet proven corrupt. Do not clamp, drop, winsorize or convert them without row-level timestamp/OHLC inspection. Full thresholds and top files: [SPREAD_OUTLIER_AUDIT_20261231.md](SPREAD_OUTLIER_AUDIT_20261231.md).
 - Historical spread replay now has two separate blockers: verified `SYMBOL_POINT` for `XAUUSD_l` and row-level classification of all spread values >100 points. Existing M01-M25 results remain zero-spread/BID-only research proxies.
+
+
+## Global M01–M25 + M09 70-tick correction — 321 hypotheses completed
+- Workflow [52870525966](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52870525966) succeeded; exact 321 unique family/target assertion passed. Artifact 18290423632, ZIP SHA-256 `b60b7fd446151437b09da3e159f879e1b9e7258847773c313ad8b22cc05d6973`.
+- 64/321 simple DEV flags; 0/321 Holm significant. Romano–Wolf retains only YTC trend-pullback 3R (p=0.0025) and 2R (p=0.0130). DSR max 0.9351 (<0.95); CSCV PBO 0.3770 (>0.25).
+- Five rolling-origin folds selected candidates 5/5; next-year positive 3/5 gross and 2/5 after 0.05R stress. No approved setup. The two YTC survivors still fail the DSR/PBO gates and previously documented VAL 0.05R cost stress.
+- M09 adds 21 distinct negative DEV/VAL 70-tick variants; no M09 candidate survives. Full global review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0011/GLOBAL_VALIDATION_REVIEW.md`.
