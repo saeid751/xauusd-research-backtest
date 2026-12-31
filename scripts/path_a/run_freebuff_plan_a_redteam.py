@@ -262,7 +262,23 @@ def self_test() -> None:
     assert a and a["exit_reason"].startswith("SL_")
     assert b and b["exit_reason"].startswith("TP_")
     assert c is None
-    print("SELF_TEST_PASS: spread conversion + intrabar collision policies")
+    # Non-ambiguous long/short checks prove executable-side spread is charged.
+    calm = pd.DataFrame([{"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0, "spread": 2.0}], index=idx)
+    long_trade = trade.copy()
+    long_trade["stop"] = 98.0
+    long_trade["exit_time_utc"] = idx[0].isoformat()
+    long_trade["target_r"] = 3.0
+    long_result = replay_one_trade(long_trade, calm, 0.01, "STOP_FIRST")
+    assert long_result and abs(long_result["entry_executable"] - 100.02) < 1e-12
+    assert long_result["pnl_r"] < 0  # spread is paid on a flat long round trip
+    short_trade = trade.copy()
+    short_trade["direction"] = -1
+    short_trade["stop"] = 102.0
+    short_trade["target_r"] = 3.0
+    short_result = replay_one_trade(short_trade, calm, 0.01, "STOP_FIRST")
+    assert short_result and abs(short_result["exit_executable"] - 100.02) < 1e-12
+    assert short_result["pnl_r"] < 0  # spread is paid on a flat short round trip
+    print("SELF_TEST_PASS: long/short spread accounting + intrabar collision policies")
 
 def main() -> int:
     ap = argparse.ArgumentParser()
