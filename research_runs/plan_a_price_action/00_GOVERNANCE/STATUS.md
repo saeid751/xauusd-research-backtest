@@ -12,6 +12,7 @@ Updated: 2026-12-31 (authoritative inventory and spread-cost correction)
 - Regression fix commit `79b4f77fd9846c872892e087a0b59ed95337d63d`: Plan A unit tests [52871311327](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311327) **PASS** (45 tests); source spread/volume audit [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255) **PASS**, pinned archive hash verified.
 - Next gate: verify actual MT5 `XAUUSD_l` `SYMBOL_POINT`/digits; classify high spread outliers; then replay every frozen method/target with historical variable spread, correct Bid/Ask sides and swap=0. Commission/slippage/latency require verified values or labelled stress assumptions.
 - Exact MT5 metadata export helper added: `scripts/mt5/PlanA_Export_XAUUSD_l_SymbolSpec.mq5`; usage: `scripts/mt5/README_PlanA_SymbolSpec.md`. It is not yet compiled/run in the user's terminal; the spread-aware replay is blocked only at this verified terminal metadata step plus anomaly classification.
+- User's 2026-12-20 symbol-page snapshot implies 0.01 USD per point (3657.62−3657.36 = 0.26 for 26 points; 100 Oz and USD 1.00 point value corroborate). This is a strong working inference, not a direct terminal `SYMBOL_POINT` export or proof of historical constancy. Also, MQL5 bar-history spread may represent the minimum spread within a bar; exact execution costs require LiteFinance Bid/Ask ticks. M1 spread-only replays must be labelled proxies.
 - Preserve raw archive and prior results; keep 2025+ lockbox untouched; do not merge to main.
 
 
