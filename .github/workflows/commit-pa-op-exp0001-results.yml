@@ -1,0 +1,74 @@
+name: Commit verified PA-OP-EXP0001 outputs to research branch
+on:
+  push:
+    branches:
+      - research/chatgpt-opinion-supplemental-tests-20261231
+    paths:
+      - research_runs/plan_a_price_action/05_OPINION_AUDIT/RESULT_COMMIT_TRIGGER.txt
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: pa-op-exp0001-result-commit
+  cancel-in-progress: false
+jobs:
+  commit-results:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout the isolated research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/chatgpt-opinion-supplemental-tests-20261231
+          fetch-depth: 0
+      - name: Download the exact completed backtest artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-opinion-supplemental-global-20261231-354
+          run-id: 52951181189
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/pa-op-exp0001
+      - name: Copy research outputs only (never raw market data)
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="research_runs/plan_a_price_action/05_OPINION_AUDIT/PA-OP-EXP0001"
+          mkdir -p "$root/raw_outputs" "$root/global_354" "$root/spread_26" "$root/spread_62"
+          cp -a "$RUNNER_TEMP/pa-op-exp0001/opinion-supplemental/." "$root/raw_outputs/"
+          cp -a "$RUNNER_TEMP/pa-op-exp0001/global-opinion-statistics/." "$root/global_354/"
+          cp -a "$RUNNER_TEMP/pa-op-exp0001/spread-snapshot-26/." "$root/spread_26/"
+          cp -a "$RUNNER_TEMP/pa-op-exp0001/spread-snapshot-62/." "$root/spread_62/"
+          cp "$RUNNER_TEMP/pa-op-exp0001/spread-snapshot-summary.md" "$root/"
+          test -s "$root/raw_outputs/trades.csv"
+          test -s "$root/raw_outputs/metrics.csv"
+          test -s "$root/global_354/statistical_review.csv"
+          test -s "$root/global_354/robustness/romano_wolf_stepdown.csv"
+          test -s "$root/global_354/robustness/deflated_sharpe_by_candidate.csv"
+          test -s "$root/global_354/robustness/cscv_pbo_combinations.csv"
+          test -s "$root/spread_26/statistical_review.csv"
+          test -s "$root/spread_62/statistical_review.csv"
+          if find "$root" -type f \( -name 'M1_*.csv' -o -name '*.parquet' -o -name '*.tar.gz' \) | grep -q .; then
+            echo "RAW_MARKET_DATA_MUST_NOT_BE_COMMITTED" >&2
+            exit 1
+          fi
+          echo "RESULT_FILES=$(find "$root" -type f | wc -l)"
+          du -sh "$root"
+      - name: Commit outputs on the research branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research_runs/plan_a_price_action/05_OPINION_AUDIT/PA-OP-EXP0001/
+          if git diff --cached --quiet; then
+            echo "NO_RESULT_CHANGES"
+            exit 0
+          fi
+          git commit -m "results: store PA-OP-EXP0001 354-hypothesis backtest"
+          git push origin HEAD:refs/heads/research/chatgpt-opinion-supplemental-tests-20261231
+      - name: Verify branch and committed result inventory
+        run: |
+          git fetch origin research/chatgpt-opinion-supplemental-tests-20261231
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/research/chatgpt-opinion-supplemental-tests-20261231)"
+          git status --short
+          git ls-tree -r --long HEAD research_runs/plan_a_price_action/05_OPINION_AUDIT/PA-OP-EXP0001/ | tail -n 8
