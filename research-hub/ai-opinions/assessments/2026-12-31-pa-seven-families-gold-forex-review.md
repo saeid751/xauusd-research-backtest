@@ -92,3 +92,24 @@
 - این سند هیچ بک‌تست تازه‌ای گزارش نمی‌کند.
 - به علت وضعیت مستندشده داده و نیاز به راستی‌آزمایی آرشیو و فید اجرایی، از این نظر به‌تنهایی نمی‌توان سوددهی یا شکست روش‌ها را نتیجه گرفت.
 - گام بعدی مجاز: اتصال PA7-01 تا PA7-07 به کد و داده موجود، پس از ممیزی وضعیت اجرای runner و کیفیت داده؛ اجرای تکراری آزمایش‌های قبلی بدون رفع ایراد/تغییر مشخص ممنوع است.
+
+
+## 6. Cross-check against experiments already completed in this repository
+
+This opinion was checked against the frozen method contracts, result reviews and the completed PA-OP-EXP0001 experiment. The five examples are not five entirely new strategy families:
+
+- **Trend pullback:** YTC trend-pullback was already in the 321-hypothesis global baseline. The supplemental run also tested an explicit H1/M15 alignment + M5 pullback proxy. The exact EMA50/EMA200 regime + EMA20 retest combination in this opinion has not yet been confirmed as identical; do not duplicate before checking the YTC contract and code.
+- **Breakout-retest:** session opening-range and support/resistance flip/break-retest families already exist. The opinion's Asia/London range boundaries and retest rule may differ, so compare exact code before deciding whether a new test adds information.
+- **Failed breakout / liquidity sweep:** M05 already includes rolling 20-bar high/low breach and close-back-inside; PA-OP-EXP0001 adds a DST-aware Asia-range Judas sweep/reclaim during London/NY windows. A generic additional sweep run would be redundant.
+- **Inside Bar:** M16 explicitly tests inside-bar breakout at a confirmed zone; the earlier M02 family also contains inside-bar mechanics. No duplicate run is warranted.
+- **Pin Bar / Engulfing:** M08 pin/fakey, M16 zone/confluence candles, M21 Japanese candle families, and PA-OP-EXP0001 key-level pin/engulfing confluence cover the broad family. Exact H4/D1 level definitions must be compared before proposing another variant.
+
+### Existing evidence that constrains interpretation
+
+PA-OP-EXP0001 is already completed on this branch (GitHub Actions run 52951181189): 11 supplemental proxy families / 33 target hypotheses were added to the 321 baseline, making 354 total hypotheses. Across the global DEV review, 0/354 passed Holm significance; none of the 33 new families survived Romano–Wolf; the best DSR was 0.9311, below the project gate 0.95; CSCV PBO was 0.2698, above the maximum 0.25. The global run was BID-only, zero-spread, with no commission/slippage or independently verified Ask path; therefore it is not broker-net proof. The 2025+ lockbox was not used. See `research_runs/plan_a_price_action/05_OPINION_AUDIT/PA-OP-EXP0001/FINAL_REPORT.md` and `OPINION_TO_EXPERIMENT_MAP_20261231.md`.
+
+The M21 candlestick review independently reports no DEV variant passing the minimum-300-trade screen and no Holm or Romano–Wolf survivor; its apparently strong VAL subsets have low sample counts and weak/inconsistent DEV results. M20 classical chart patterns and M22 Dow-inspired structure likewise have no approved edge.
+
+### Final decision for this intake
+
+Do not start another five-family batch. It would repeat existing experiments and inflate the multiple-testing universe. First perform a narrow code-level identity audit for the one potentially incremental EMA50/EMA200 + EMA20 pullback definition. If it is not already implemented, register one exact ablation experiment with EMA regime, EMA retest, structural-level retest and candle confirmation as separate nested variants. Preserve the current Dev/Val/Lockbox boundaries and all existing gates. No new backtest was run for this opinion.
