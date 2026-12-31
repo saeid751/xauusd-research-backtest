@@ -1,0 +1,1 @@
+Run the 300-hypothesis LiteFinance fixed-spread sensitivity at 26 points (user snapshot) and 62 points (archived M1 spread-field p95 stress). Swap=0. M09 external Dukascopy 70-tick hypotheses remain excluded from LiteFinance spread assumptions. These are fixed-spread scenario tests, not historical tick replay.
