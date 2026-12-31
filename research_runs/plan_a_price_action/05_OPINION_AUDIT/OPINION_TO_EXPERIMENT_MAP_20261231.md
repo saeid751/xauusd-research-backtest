@@ -20,7 +20,7 @@
 - Consolidated comparison: `research-hub/ستاپ سودده/derived/OPINION_COMPARISON.md`.
 - Provenance limitations: `research-hub/ستاپ سودده/provenance/MISSING_OR_UNVERIFIED_SOURCES.md`.
 
-The older consultations and five reviewer submissions are primarily methodology/code/statistical critiques. They do not identify a verified profitable setup. The 2026-12-31 AI opinion set contains the explicit setup families mapped below.
+The older consultations and five reviewer submissions are primarily methodology/code/statistical critiques. They do not identify a verified profitable setup. Additional archived material was also reviewed: `research-hub/setup-discovery-method/README.md`, `research-hub/method-reviews/2026-12-15-method-family-review.md`, `research-hub/method-reviews/2026-12-15-discovery-engine-critical-findings.md`, `research-hub/method-reviews/2026-12-15-consolidated-five-reviewers-final-opinion.md`, `research-hub/simulator/G4_SIMULATOR_V2_REPORT.md`, `research-hub/simulator/G4_V2_REVIEW_CHECKPOINT.md`, and `research-hub/experiment-register.md`. The 2026-12-31 AI opinion set contains the explicit setup families mapped below.
 
 ## 2. Evidence boundary
 
@@ -107,6 +107,12 @@ The reviewers converge on these controls:
 - Bootstrap must preserve serial and cross-candidate dependence; naive row shuffling is not a valid null.
 - DSR, PBO and WFE are complementary diagnostics, not proof of edge; effective-trial and return-matrix assumptions must be disclosed.
 - Underpowered samples and wide confidence intervals are inconclusive, not proof of profitability or non-profitability.
+- Count parent market episodes separately from signals and trades; overlapping signals from one impulse are not independent observations.
+- Test t+1 and t+2 entry delays after confirmation; recalculate actual fills and barriers rather than shifting PnL labels.
+- Run negative-control/null discovery on dependence-preserving synthetic or block-shifted data to test whether the search engine manufactures false edges.
+- Add path-level/time-series bootstrap with strategy re-execution; trade-list resampling alone is insufficient for path-dependent drawdown.
+- Add White Reality Check / Hansen SPA or another justified family-wise benchmark test; Holm and Romano-Wolf do not remove the need to document the estimand/null.
+- A second independently written execution engine is needed before treating the current simulator as certified.
 
 The current simulator remains BID-only. It cannot certify executable broker-net results without verified Ask/tick replay, commission/slippage calibration and correct side-specific fills. The current fixed-spread 26/62-point results are sensitivity analyses, not timestamp-aligned historical spread replay.
 
@@ -123,9 +129,14 @@ No missing opinion text is reconstructed or attributed to a model without eviden
 ## 8. Explicitly not yet testable as stated
 
 - Elliott Wave: no unique, causal wave-counting contract was supplied; discretionary recounting would create excessive degrees of freedom. A separately preregistered mechanical Elliott proxy is required before testing.
+- Gann: no frozen origin/scale/angle/cycle grid exists; low priority until simple baselines and stronger families are complete.
+- Divergence and pure indicator families (RSI/MACD/ADX/Stochastic, etc.) are not comprehensively covered by the 321 price-action hypothesis universe; each requires exact pivot/availability rules and incremental-value ablation.
+- Macro/fundamental families (DXY, Treasury yields, Fed/CPI/NFP, ETF flows, central-bank demand) require point-in-time, revision-aware historical data. No such synchronized data set was included in this experiment.
 - True Volume Profile / POC / Value Area and footprint order flow: the available OTC feed does not provide consolidated exchange volume or footprint data. M11 TPO and tick-volume VWAP are proxies only.
-- Matrix Profile, SAX/SFA, DTW, Shapelets, clustering and regime models: these are discovery/modeling algorithms, not ready-to-trade setups. The KNN motif experiment is only one supplemental shape-first proxy; the remaining algorithms require a separately budgeted and preregistered discovery comparison.
+- Matrix Profile, SAX/SFA, DTW, Shapelets, clustering, HMM/change-point and supervised ML: these are discovery/modeling algorithms, not ready-to-trade setups. The KNN motif experiment is only one supplemental shape-first proxy; the remaining algorithms require a separately budgeted and preregistered discovery comparison.
+- Elliott + divergence + oversold + volume + Fibonacci/harmonic + lower-timeframe confirmation as one combined system has not been tested as a whole. It must be decomposed, ablated and compared against simpler nested variants before a combination is considered.
 - Trailing stop, partial close and 2h/4h maximum holding-time exits: these are separate execution-policy experiments, not entry-pattern families, and remain open.
+- Silver Bullet, Turtle Soup, AMD/Power-of-Three, OTE, breaker/mitigation blocks, equal-high/low liquidity, SMT divergence, Unicorn and liquidity-void variants are not all individually represented by the current 321 tests. Where an existing M05/M23 family is only a primitive proxy, do not label it as a faithful full-school replication.
 
 ## 9. Prior global result baseline
 
@@ -150,3 +161,28 @@ The supplemental GitHub Actions run is responsible for:
 - Uploading immutable CSVs, audit JSON and reports as a GitHub Actions artifact.
 
 Final verdicts must be based on the completed run and read-back verification, not on this pre-run mapping document.
+
+
+## 11. Simulator and data-contract audit across the older opinions
+
+The separate G4 v2 branch reports 20/20 synthetic unit tests passing and explicit Ask/Bid sides, gap-through stop semantics and next-bar entry. However, its own report says it has **not** been validated against historical market data or a second independent engine, and it is a single-trade component without portfolio sequencing, partial fills, commission/swap or broker calibration. Its checkpoint also records unresolved same-bar target-gap ordering and quote-crossing validation. G4 v2 is not the simulator used by the current 321-hypothesis Plan A global review.
+
+The Plan A simulator used for the 321 baseline and PA-OP-EXP0001 is a separate BID-only M1 simulator. It applies SL-first and next-M1 entry, but it does not have independently verified Ask OHLC or intrabar Ask paths. It therefore cannot certify exact long/short executable broker-net fills.
+
+The pinned archive contains a historical M1 `spread` field, but project DATA_POLICY records that the field may represent a bar minimum rather than the spread at the actual execution tick. The field audit reports 5,517,635 numeric rows, 5,390,008 positive rows, median 27 points, p95 62 points and maximum 3,776,000 points. The working point size 0.01 is inferred from a user-supplied snapshot, not independently exported from MT5. Swap is user-confirmed zero; spread is variable and nonzero. The 26/62-point scenarios are fixed-spread sensitivities, not timestamp-aligned Ask replay.
+
+## 12. Remaining methodological work after PA-OP-EXP0001
+
+These items are not silently counted as complete by the 33 supplemental setup tests:
+1. Re-run selected candidates at t+2 entry delay and compare with t+1.
+2. Parent-episode deduplication, overlap map, raw N, unique-event N and effective sample-size reporting.
+3. Dependence-preserving negative controls through the same discovery/ranking pipeline.
+4. Path-level block/stationary bootstrap that re-runs signal, execution and portfolio state.
+5. White Reality Check / Hansen SPA or a documented equivalent benchmark test across the full registered family.
+6. Independent second-engine adversarial fixture comparison; resolve G4 v2's remaining execution ambiguities before integration.
+7. Exit-policy ablation: trailing stop, partial close and 2h/4h time exits.
+8. Additional mechanical Elliott, Gann (low priority), divergence/indicator, Silver Bullet/Turtle Soup/OTE/Breaker/SMT and point-in-time macro hypotheses, each with a frozen candidate budget.
+9. Matrix Profile, SAX/SFA, constrained DTW, Shapelets and causal regime discovery as separately registered discovery-engine comparisons.
+10. Reconcile the current 2025+ coverage gaps and keep the Lockbox sealed until the final protocol is frozen.
+
+Plan B shape-first work remains a separate research track and is not merged into this Plan A experiment or its hypothesis count.
