@@ -71,7 +71,7 @@ The 26-point value is a user-supplied snapshot; 62 points is the archive p95 str
 ## 5. Independence / overlap check
 
 A post-run 60-minute same-direction episode grouping was applied to the 44,479 supplemental executed trades:
-- 42,? episode count across all splits and variants (exact per-family counts are in `episode_dependence_60m.csv`).
+- 39,879 same-direction 60-minute episodes from 44,479 trades (average 1.115 trades per episode; per-family/per-target/per-split counts are in `episode_dependence_60m.csv`).
 - The grouping reduces duplicated same-direction re-entries modestly for most families; VWAP and Three-Line Break have the largest clustering.
 - This is a descriptive episode grouping, not a complete parent-market-event model or a replacement for path-level bootstrap.
 
@@ -102,6 +102,7 @@ The previous MetaFibo workflow is not a completed backtest: its required `storag
 - `opinion-supplemental/metrics.csv`
 - `opinion-supplemental/trades.csv`
 - `opinion-supplemental/equity_curve.csv`
+- `episode_dependence_60m.csv`
 - `global-opinion-statistics/statistical_review.csv`
 - `global-opinion-statistics/robustness/romano_wolf_stepdown.csv`
 - `global-opinion-statistics/robustness/deflated_sharpe_by_candidate.csv`
