@@ -55,3 +55,14 @@ The source audit was rerun after extending the row-level outlier export to retai
 ## Revised interpretation
 
 The earlier statement that row-level timestamp/OHLC/neighbor context was not retained is superseded by this follow-up. Neighbor context is now retained for all >1,000-point records. The records remain **unclassified**: they must not be silently accepted as genuine execution spreads or discarded as corrupt. Preserve source rows, do not clamp/drop/winsorize, and do not perform point-to-price conversion until the exact MT5 `XAUUSD_l` `SYMBOL_POINT` is verified. Swap is 0 per user clarification; spread is variable and nonzero.
+
+## Cluster and time-of-day diagnostics
+
+A second pass over the 4,033 exported rows found:
+- 3,014/4,010 available previous-bar spreads and 3,014/4,017 available next-bar spreads are themselves >1,000 points.
+- 2,573 outliers have both available adjacent spreads >1,000 points; 2,725 have a >1,000-point previous spread at exactly -60 seconds and 2,725 have a >1,000-point next spread at exactly +60 seconds.
+- Grouping consecutive outlier timestamps within each month gives 1,308 runs: 517 runs contain at least 2 consecutive minutes; 3 runs contain at least 10; longest run is 480 consecutive minutes. The 5-minute run length is frequent (502 runs), which may reflect a systematic sampling/export pattern rather than isolated market events.
+- UTC hour concentration: 01:00=1,837 rows; 23:00=1,434; all other hours are much smaller. Weekday counts: Tuesday 1,356; Monday 678; Wednesday 674; Thursday 669; Friday 656.
+- Highest-count months: 2018-01=690; 2017-12=374; 2018-06=244; 2018-08=235; 2018-05=227; 2018-07=224.
+
+Interpretation: the outlier population is strongly clustered by time and period, so it must not be treated as 4,033 independent random spikes. A broker rollover/session-boundary explanation is only a hypothesis; it is not verified. Keep these rows unclassified pending tick-level comparison.
