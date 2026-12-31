@@ -46,7 +46,12 @@ def load_tick_volume(source: Path, m1: pd.DataFrame) -> pd.Series:
             frames.append(pd.Series(v.to_numpy(float),
                 index=pd.to_datetime(t, unit="s", utc=True), name="tick_volume"))
     vol = pd.concat(frames).sort_index()
-    if vol.index.has_duplicates or not vol.index.equals(m1.index):
+    if vol.index.has_duplicates:
+        grouped = vol.groupby(level=0)
+        if (grouped.nunique() > 1).any():
+            raise ValueError("CONFLICTING_DUPLICATE_TICK_VOLUME")
+        vol = vol[~vol.index.duplicated(keep="first")]
+    if not vol.index.equals(m1.index):
         raise ValueError("TICK_VOLUME_TIMESTAMP_ALIGNMENT_FAILED")
     return vol
 
@@ -263,8 +268,10 @@ def build_signals(m1: pd.DataFrame, m5: pd.DataFrame, m15: pd.DataFrame, h1: pd.
     prev_width=width.shift(1)
     expanding=width>prev_width*1.10
     squeeze=prev_width<q20
-    out["op_atr_squeeze_breakout"][(squeeze&expanding.to_numpy() if isinstance(expanding,pd.Series) else squeeze&expanding)&(c>prior_hi)&(htrend==1)]=1
-    out["op_atr_squeeze_breakout"][(squeeze&expanding)&(c<prior_lo)&(htrend==-1)]=-1
+    squeeze_arr = squeeze.fillna(False).to_numpy(dtype=bool)
+    expanding_arr = expanding.fillna(False).to_numpy(dtype=bool)
+    out["op_atr_squeeze_breakout"][(squeeze_arr & expanding_arr) & (c>prior_hi) & (htrend==1)]=1
+    out["op_atr_squeeze_breakout"][(squeeze_arr & expanding_arr) & (c<prior_lo) & (htrend==-1)]=-1
 
     # 10) Causal shape-first motif KNN. Every 10th M5 bar compares a five-return
     # normalized shape only with historical motifs whose 5-bar outcome is complete.
@@ -336,13 +343,10 @@ def build_execution_signals(m5: pd.DataFrame, m1: pd.DataFrame, m15: pd.DataFram
             if not np.isfinite(a) or a<=0 or not np.isfinite(stop): continue
             out.append({"family":family,"tag":family,"direction":direction,"signal_time":idx[i],
                 "signal_close_time":idx[i]+pd.Timedelta(minutes=5),"atr":a,"structural_stop":float(stop),
-                "h1_regime":int(htrend_value_placeholder(direction)),"m15_structure":0})
+                "h1_regime":0,"m15_structure":0})
     out.sort(key=lambda x:(x["signal_close_time"],x["family"],x["direction"]))
     audit["eligible_signals_with_confirmed_stop"]=len(out)
     return out,audit
-
-def htrend_value_placeholder(direction):
-    return direction
 
 def run(source: Path, out: Path):
     out.mkdir(parents=True,exist_ok=True)
