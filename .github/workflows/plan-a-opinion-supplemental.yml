@@ -1,0 +1,312 @@
+name: Plan A supplemental AI-opinion tests and global correction
+on:
+  push:
+    branches:
+      - research/chatgpt-opinion-supplemental-tests-20261231
+    paths:
+      - research_runs/plan_a_price_action/05_OPINION_AUDIT/TRIGGER.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: plan-a-opinion-supplemental-20261231
+  cancel-in-progress: false
+jobs:
+  opinion-supplemental:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic dependencies
+        run: python -m pip install numpy pandas
+      - name: Compile and run causal regression tests
+        run: |
+          python -m py_compile scripts/path_a/run_ai_opinion_supplemental.py
+          PYTHONPATH=. python -m unittest tests/test_ai_opinion_supplemental.py -v
+      - name: Download and verify pinned LiteFinance archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o "$archive"
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/archive" "$RUNNER_TEMP/m1-source"
+          python - <<'PY'
+          import pathlib,tarfile,os
+          a=pathlib.Path(os.environ["RUNNER_TEMP"])/"LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          root=(pathlib.Path(os.environ["RUNNER_TEMP"])/"archive").resolve()
+          with tarfile.open(a,"r:gz") as tf:
+              members=[]
+              for m in tf.getmembers():
+                  p=(root/m.name).resolve()
+                  if root not in p.parents and p!=root: raise SystemExit("UNSAFE_ARCHIVE_PATH")
+                  if m.name.startswith("raw/M1/") and m.name.endswith(".csv"): members.append(m)
+              if len(members)!=188: raise SystemExit(f"EXPECTED_188_M1_FILES_GOT_{len(members)}")
+              tf.extractall(root,members=members)
+          print("EXTRACTED_M1_FILES",len(members))
+          PY
+          for year in $(seq 2016 2024); do
+            for month in $(seq -w 1 12); do
+              cp "$RUNNER_TEMP/archive/raw/M1/M1_${year}_${month}.csv" "$RUNNER_TEMP/m1-source/"
+            done
+          done
+          test "$(find "$RUNNER_TEMP/m1-source" -maxdepth 1 -type f -name 'M1_*.csv' | wc -l)" -eq 108
+      - name: Run 11 supplemental opinion families, 33 target hypotheses
+        run: |
+          python scripts/path_a/run_ai_opinion_supplemental.py --source "$RUNNER_TEMP/m1-source" --out "$RUNNER_TEMP/opinion-supplemental"
+      - name: Download 23-family portfolio artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-23-family-price-action-batch-20261230
+          run-id: 52797519367
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/batch23
+      - name: Download corrected Brooks EXP0002 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m01-brooks-price-action-20261230
+          run-id: 52789728332
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/brooks
+      - name: Download M10 VPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m10-tick-volume-vpa-exp0001-20261231
+          run-id: 52835530868
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m10
+      - name: Download M11 TPO artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m11-tpo-market-profile-exp0001-20261231
+          run-id: 52836926114
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m11
+      - name: Download M14-M16 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m14-m16-corrected-inference-exp0001-20261231
+          run-id: 52841866845
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m14-m16
+      - name: Download M15 Big Belt artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m15-naked-forex-belt-exp0002-20261231
+          run-id: 52847129043
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m15-belt
+      - name: Download M14 TTE and Ledge artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m14-joe-ross-tte-ledge-exp0002
+          run-id: 52843325018
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m14-tte
+      - name: Download M15 M5 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m15-naked-forex-m5-corrected-exp0003
+          run-id: 52845075837
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m15-m5
+      - name: Download M17-M18 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m17-m18-corrected-audit-exp0001
+          run-id: 52844506325
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m17-m18
+      - name: Download M19 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m19-supply-demand-exp0001
+          run-id: 52846461030
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m19
+      - name: Download M20 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m20-classical-chart-patterns-exp0001-20261231
+          run-id: 52847616817
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m20
+      - name: Download M21 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m21-japanese-candlesticks-exp0001-20261231
+          run-id: 52847949020
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m21
+      - name: Download M22 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m22-dow-theory-exp0001-20261231
+          run-id: 52848531809
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m22
+      - name: Download M23 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m23-opening-range-exp0001-20261231
+          run-id: 52849853114
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m23
+      - name: Download M24 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m24-trendlines-exp0001-20261231
+          run-id: 52849560545
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m24
+      - name: Download M25 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m25-vsa-exp0001-20261231
+          run-id: 52850628046
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m25
+      - name: Download M09 native 70-tick artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plan-a-m09-volman-70tick-exp0005-2016-2024
+          run-id: 52839483656
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/m09-70tick
+      - name: Run global 354-hypothesis DEV-only statistical review
+        run: |
+          python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/batch23/portfolio/trades.csv" --metrics "$RUNNER_TEMP/batch23/portfolio/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/brooks/trades.csv" --extra-metrics "$RUNNER_TEMP/brooks/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m10/trades.csv" --extra-metrics "$RUNNER_TEMP/m10/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m11/trades.csv" --extra-metrics "$RUNNER_TEMP/m11/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" --extra-metrics "$RUNNER_TEMP/m14-m16/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" --extra-metrics "$RUNNER_TEMP/m15-belt/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" --extra-metrics "$RUNNER_TEMP/m14-tte/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" --extra-metrics "$RUNNER_TEMP/m15-m5/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" --extra-metrics "$RUNNER_TEMP/m17-m18/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m19/trades.csv" --extra-metrics "$RUNNER_TEMP/m19/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m20/trades.csv" --extra-metrics "$RUNNER_TEMP/m20/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m21/trades.csv" --extra-metrics "$RUNNER_TEMP/m21/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m22/trades.csv" --extra-metrics "$RUNNER_TEMP/m22/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m23/trades.csv" --extra-metrics "$RUNNER_TEMP/m23/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m24/trades.csv" --extra-metrics "$RUNNER_TEMP/m24/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m25/trades.csv" --extra-metrics "$RUNNER_TEMP/m25/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/m09-70tick/volman-results/trades.csv" --extra-metrics "$RUNNER_TEMP/m09-70tick/volman-results/metrics.csv" \
+            --extra-trades "$RUNNER_TEMP/opinion-supplemental/trades.csv" --extra-metrics "$RUNNER_TEMP/opinion-supplemental/metrics.csv" \
+            --out "$RUNNER_TEMP/global-opinion-statistics" --reps 2000 --block 5
+      - name: Assert exactly 354 unique family-target hypotheses
+        run: |
+          python - <<'PY'
+          import pandas as pd, pathlib, os
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"global-opinion-statistics"/"statistical_review.csv"
+          d=pd.read_csv(p)
+          keys=d[["family","target_r"]].drop_duplicates()
+          print({"rows":len(d),"unique_family_target_keys":len(keys)})
+          assert len(d)==354 and len(keys)==354, "GLOBAL_HYPOTHESIS_COUNT_MISMATCH_354"
+          PY
+      - name: Run DEV-only nested rolling-origin selection
+        run: |
+          python scripts/path_a/run_nested_pa_walkforward.py \
+            --trades "$RUNNER_TEMP/batch23/portfolio/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m10/trades.csv" --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" --extra-trades "$RUNNER_TEMP/m19/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m20/trades.csv" --extra-trades "$RUNNER_TEMP/m21/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m22/trades.csv" --extra-trades "$RUNNER_TEMP/m23/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m24/trades.csv" --extra-trades "$RUNNER_TEMP/m25/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m09-70tick/volman-results/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/opinion-supplemental/trades.csv" \
+            --out "$RUNNER_TEMP/global-opinion-statistics/nested_walkforward"
+      - name: Run DEV-only Romano-Wolf, DSR and CSCV PBO
+        run: |
+          python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/batch23/portfolio/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m10/trades.csv" --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" --extra-trades "$RUNNER_TEMP/m19/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m20/trades.csv" --extra-trades "$RUNNER_TEMP/m21/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m22/trades.csv" --extra-trades "$RUNNER_TEMP/m23/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m24/trades.csv" --extra-trades "$RUNNER_TEMP/m25/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/m09-70tick/volman-results/trades.csv" \
+            --extra-trades "$RUNNER_TEMP/opinion-supplemental/trades.csv" \
+            --out "$RUNNER_TEMP/global-opinion-statistics/robustness" --n-trials 354
+      - name: Run LiteFinance-only fixed spread sensitivity at 26 and 62 points
+        run: |
+          for spread in 26 62; do
+            python scripts/path_a/analyze_pa_batch_statistics.py \
+              --trades "$RUNNER_TEMP/batch23/portfolio/trades.csv" --metrics "$RUNNER_TEMP/batch23/portfolio/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/brooks/trades.csv" --extra-metrics "$RUNNER_TEMP/brooks/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m10/trades.csv" --extra-metrics "$RUNNER_TEMP/m10/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m11/trades.csv" --extra-metrics "$RUNNER_TEMP/m11/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" --extra-metrics "$RUNNER_TEMP/m14-m16/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" --extra-metrics "$RUNNER_TEMP/m15-belt/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" --extra-metrics "$RUNNER_TEMP/m14-tte/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" --extra-metrics "$RUNNER_TEMP/m15-m5/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" --extra-metrics "$RUNNER_TEMP/m17-m18/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m19/trades.csv" --extra-metrics "$RUNNER_TEMP/m19/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m20/trades.csv" --extra-metrics "$RUNNER_TEMP/m20/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m21/trades.csv" --extra-metrics "$RUNNER_TEMP/m21/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m22/trades.csv" --extra-metrics "$RUNNER_TEMP/m22/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m23/trades.csv" --extra-metrics "$RUNNER_TEMP/m23/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m24/trades.csv" --extra-metrics "$RUNNER_TEMP/m24/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m25/trades.csv" --extra-metrics "$RUNNER_TEMP/m25/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/opinion-supplemental/trades.csv" --extra-metrics "$RUNNER_TEMP/opinion-supplemental/metrics.csv" \
+              --out "$RUNNER_TEMP/spread-snapshot-$spread" --spread-points "$spread" \
+              --point-value-usd-per-lot 1.0 --contract-size-oz 100.0 --reps 2000 --block 5
+          done
+      - name: Assert fixed-spread family universe and write summary
+        run: |
+          python - <<'PY'
+          import os,pathlib,pandas as pd
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          lines=["# Supplemental fixed-spread sensitivity","","- LiteFinance-only universe: 333 hypotheses (300 existing + 33 supplemental).",
+                 "- Excludes 21 external Dukascopy Volman 70-tick hypotheses.",
+                 "- 26 points is a user-supplied snapshot; 62 points is the archive p95 stress value.",
+                 "- Fixed one-spread-per-round-trip approximation; not tick-accurate; swap=0.",""]
+          for spread in (26,62):
+              p=root/f"spread-snapshot-{spread}"/"statistical_review.csv"
+              d=pd.read_csv(p); keys=d[["family","target_r"]].drop_duplicates()
+              print({"spread":spread,"rows":len(d),"unique":len(keys)})
+              assert len(d)==333 and len(keys)==333, f"SPREAD_UNIVERSE_MISMATCH_{spread}"
+              flags=int(d["dev_spread_snapshot_screen_flag"].fillna(False).sum())
+              sig=int(d["dev_spread_snapshot_holm_significant"].fillna(False).sum())
+              val=int((d["val_spread_snapshot_mean_net_R"]>0).sum())
+              lines += [f"## {spread}-point scenario",f"- DEV net simple flags: {flags}/333.",
+                        f"- DEV net Holm-significant: {sig}/333.",f"- VAL net-positive descriptive variants: {val}/333.",""]
+          (root/"spread-snapshot-summary.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+          print("\n".join(lines))
+          PY
+      - name: Write immutable run manifest
+        run: |
+          cat > "$RUNNER_TEMP/opinion-supplemental/INPUT_MANIFEST.md" <<'EOF'
+          # PA-OP-EXP0001 — supplemental AI-opinion tests
+          - Source: LiteFinance XAUUSD_l M1 archive.
+          - Archive SHA-256: adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5.
+          - 108 months, 2016-01 through 2024-12; lockbox 2025+ excluded.
+          - Eleven new mechanical proxy families; three targets each (33 hypotheses).
+          - M5 signals, M1 next-observed execution; 0.5% risk; structural stop 0.5-2.0 ATR.
+          - BID-only baseline; no Ask, exact historical spread replay, commission/slippage or sourced news exclusion.
+          - Tick-volume VWAP is an activity proxy, not consolidated volume.
+          EOF
+      - name: Upload supplemental and global evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-opinion-supplemental-global-20261231-354
+          path: |
+            ${{ runner.temp }}/opinion-supplemental/
+            ${{ runner.temp }}/global-opinion-statistics/
+            ${{ runner.temp }}/spread-snapshot-26/
+            ${{ runner.temp }}/spread-snapshot-62/
+            ${{ runner.temp }}/spread-snapshot-summary.md
+          if-no-files-found: error
+          retention-days: 90
