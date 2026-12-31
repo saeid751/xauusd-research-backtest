@@ -21,8 +21,14 @@ The GitHub Release metadata confirms a 79,310,569-byte asset with this digest. A
 - M1-to-derived timeframe alignment and incomplete-bar exclusion.
 - Explicit separation of source BID observations from any zero-spread execution proxy.
 
+## User-confirmed carrying cost and spread policy (2026-12-31)
+- Swap: 0, as explicitly clarified by the user. Do not apply a swap charge in Plan A runs unless the user changes this setting.
+- Spread: variable and nonzero; do not assume zero spread. The archived M1 `spread` column is populated for all 188 monthly files and is integer-valued in points.
+- Source audit: 5,517,635 numeric spread rows; 5,390,008 positive, 127,627 zero; p50 27 points; p95 62 points; maximum 3,776,000 points.
+- Exact MT5 `XAUUSD_l` `SYMBOL_POINT` remains unverified. No points-to-price conversion or cost-aware replay may be represented as broker-net until this is verified and high-spread outliers are classified.
+
 ## Execution-side limitation
-The currently catalogued archive is a BID-side OHLC export. The user's previously stated zero-spread broker setting may be recorded as an assumption, but it does not turn BID observations into independently verified ASK data. Any zero-spread proxy must be labelled as such; no claim of independent Bid/Ask verification is allowed.
+The currently catalogued archive is a BID-side OHLC export with a historical spread-points field. The user has clarified that swap is zero, not that spread is zero. Any previous zero-spread proxy must be labelled as such and must not be treated as broker-net. The spread column does not provide independently verified Ask OHLC or intrabar Ask paths.
 
 ## Prohibited
 No synthetic candles, fill-forward, invented rows, silent timestamp conversion, destructive repair of originals, or use of the 2025+ lockbox for tuning.
