@@ -314,8 +314,17 @@ def _trade_qa(trades):
             violations.append(f"OVERLAP:{fam}:{target}:{split}")
         daily=g.groupby("new_york_day").pnl_r.agg(["sum","count"])
         if (daily["count"]>2).any():violations.append(f"DAILY_TRADE_LIMIT:{fam}:{target}:{split}")
-        if (daily["sum"] < -2.000001).any():violations.append(f"DAILY_STOP:{fam}:{target}:{split}")
-    return {"trades":len(d),"violations":sorted(set(violations))}
+        # A -2R daily stop blocks subsequent entries; a gap-through fill can
+        # legitimately make realized daily loss worse than -2R.
+        for day,day_trades in g.groupby("new_york_day"):
+            cum=0.0;halted=False
+            for row in day_trades.sort_values("entry_time_utc").itertuples(index=False):
+                if halted:violations.append(f"TRADE_AFTER_DAILY_STOP:{fam}:{target}:{split}:{day}")
+                cum+=float(row.pnl_r)
+                if cum<=-2.0:halted=True
+    return {"trades":len(d),"violations":sorted(set(violations)),
+            "daily_loss_breach_days":int((d.groupby(["family","target_r","split","new_york_day"]).pnl_r.sum()<-2.0).sum()),
+            "worst_daily_R":float(d.groupby(["family","target_r","split","new_york_day"]).pnl_r.sum().min())}
 
 def run(source:Path,out:Path):
     out.mkdir(parents=True,exist_ok=True)
@@ -346,7 +355,7 @@ def run(source:Path,out:Path):
     td.to_csv(out/"trades.csv",index=False);metrics.to_csv(out/"metrics.csv",index=False)
     qa=_trade_qa(trades)
     qa.update({"entry_after_confirmation":True,"quote_sides":"G4 v3 Ask long entry/Bid long exit; Bid short entry/Ask short exit; Ask reconstructed equal to Bid",
-        "zero_spread_base":True,"daily_limits":"2 trades; stop at -2R","sessions":"02-05 and 07-10 America/New_York","eod":"16:00 America/New_York",
+        "zero_spread_base":True,"daily_limits":"max 2 trades; block future entries once cumulative daily PnL <= -2R; a gap-through fill may breach -2R","sessions":"02-05 and 07-10 America/New_York","eod":"16:00 America/New_York",
         "risk_atr":"0.5-2.0","stop_first":True})
     if qa["violations"]:raise RuntimeError("META_NDS_TRADE_QA_FAILED:"+",".join(qa["violations"]))
     result={"status":"COMPLETED_EXPLORATORY_METAFIBO_NDS_PROXY","experiment_id":"PA-MF-NDS-EXP0001",
