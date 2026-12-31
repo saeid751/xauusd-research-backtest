@@ -22,3 +22,4 @@
 - شاخه: `research/price-action-ai-opinions-20261231`
 
 - [2026-12-31 — روش‌های پرایس‌اکشن طلا و فارکس؛ تمرکز زمانی لندن و نیویورک](raw/2026-12-31-pa-methods-xauusd-forex-london-ny-sessions.md)
+- [2026-12-31 — مکاتب پرایس‌اکشن و ادعاهای سودآوری در طلا و فارکس](raw/2026-12-31-pa-schools-profitability-xauusd.md)
