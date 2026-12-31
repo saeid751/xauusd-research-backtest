@@ -79,6 +79,13 @@ Source audit of the immutable LiteFinance archive (workflow [52851497073](https:
 - Existing backtests used BID-only OHLC and a zero-spread proxy. They are gross/provisional baselines, **not broker-net results**. The 321-hypothesis correction is therefore a gross statistical screen, not a cost-calibrated trading verdict.
 - Future replays must use the archived time-aligned spread field once `SYMBOL_POINT` is verified, apply correct buy/sell Bid/Ask sides, retain swap=0, and separately verify commission, slippage and latency. Do not claim independent Ask OHLC or intrabar Ask paths from the spread column alone.
 
+
+## 4A. Point-size inference versus tick-level spread truth
+
+- The user's 2026-12-20 LiteFinance XAUUSD_l page snapshot showed Sell 3657.36, Buy 3657.62, spread 26 points, 100 Oz per lot and point value USD 1.00. This implies $0.01 per point for that snapshot (0.26 / 26), consistent with the contract/point-value display. It is a strong working inference, not a direct MT5 `SYMBOL_POINT` export and not proof of historical constancy.
+- Official MQL5 Book documentation explains that the spread stored in bar history may be the minimum spread within the bar; exact average/maximum spread requires real ticks. The M1 spread column cannot be treated as the exact entry/exit tick spread.
+- Thus a 0.01-based M1 replay can be run as a labelled bar-spread sensitivity test, but it cannot be represented as exact broker-net. Exact cost validation requires LiteFinance historical Bid/Ask ticks (or another verified tick-level feed for this same broker/symbol).
+
 ## 5. Open work and hard blockers
 
 1. Finish row-level audit of spread values >1,000 points using adjacent-bar context; classify anomalies without altering raw archive.
