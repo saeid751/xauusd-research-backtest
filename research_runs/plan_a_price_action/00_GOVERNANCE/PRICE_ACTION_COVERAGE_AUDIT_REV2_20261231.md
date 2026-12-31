@@ -94,3 +94,12 @@ Source audit of the immutable LiteFinance archive (workflow [52851497073](https:
 - Keep independent method results separate; do not combine until each parent is frozen.
 - Keep all work on this Plan A research branch. Do not merge to main.
 - The 24-method inventory and 321-hypothesis count are the current registered baseline. Future additions must increment the catalogue and global trial count explicitly rather than silently changing the denominator.
+
+## 7. Follow-up execution and test verification (2026-12-31)
+
+- Plan A unit/regression suite after fixing the fixture that was failing to account for the added next-neighbor row: workflow [52871311327](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311327) completed **SUCCESS**; 45 tests ran. The previous failure was an incorrect test expectation (fixture added a positive tick-volume row but the expected count remained unchanged); the implementation was not weakened.
+- Full 188-file source audit after adding neighboring-bar context: workflow [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255) completed **SUCCESS**; pinned archive SHA-256 matched; artifact `18290831857` contains the complete `SOURCE_VOLUME_AUDIT.json`, `MONTH_MANIFEST.csv`, and `SPREAD_OUTLIERS_OVER_1000_POINTS.csv`.
+- The outlier export contains **4,033** rows with spread >1,000 points and now includes previous/next bar timestamp, OHLC and spread fields. Concentration by year: 2018=2,603; 2017=1,069; 2016=327; 2020=22; 2012=10; 2021=2.
+- For 3,317/4,033 outliers with a prior row and 3,306/4,033 with a next row, the adjacent observation is exactly 60 seconds away. Among available adjacent rows, only 956/4,010 previous spreads and 973/4,017 next spreads are ≤100 points; many anomalies occur in clusters rather than as isolated single-row spikes.
+- This establishes a material historical data anomaly, **not** that every such row is corrupt. No source row was changed, clamped, dropped or winsorized. Classification remains pending comparison with actual `XAUUSD_l` symbol metadata and a more granular session/time analysis.
+- The point-size gate remains unresolved: no conversion of spread points into price has been made. The user-confirmed swap setting remains 0.
