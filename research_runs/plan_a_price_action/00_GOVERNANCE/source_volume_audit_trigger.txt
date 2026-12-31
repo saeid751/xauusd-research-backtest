@@ -1,1 +1,1 @@
-Run corrected one-pass LiteFinance M1 source-volume audit.
+Re-run source audit with row-level spread outlier export, price precision, and threshold counts; preserve raw archive unchanged.
