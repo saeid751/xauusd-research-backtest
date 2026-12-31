@@ -6,6 +6,7 @@ on:
       - research/plan-a-independent-hypothesis-tests-20261230
     paths:
       - research_runs/plan_a_price_action/00_GOVERNANCE/global_stats_trigger.txt
+      - research_runs/plan_a_price_action/00_GOVERNANCE/spread_snapshot_trigger.txt
       - .github/workflows/plan-a-global-pa-statistics.yml
 permissions:
   contents: read
@@ -234,6 +235,85 @@ jobs:
             --extra-trades "$RUNNER_TEMP/m09-70tick/volman-results/trades.csv" \
             --out "$RUNNER_TEMP/global-pa-statistics/robustness" \
             --n-trials 321
+      - name: Run 300-hypothesis fixed-spread snapshot net inference (26 and 62 points)
+        run: |
+          for spread in 26 62; do
+            python scripts/path_a/analyze_pa_batch_statistics.py \
+              --trades "$RUNNER_TEMP/batch23/portfolio/trades.csv" \
+              --metrics "$RUNNER_TEMP/batch23/portfolio/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/brooks/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/brooks/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m10/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m10/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m11/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m11/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m14-m16/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m14-m16/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m15-belt/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m15-belt/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m14-tte/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m14-tte/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m15-m5/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m15-m5/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m17-m18/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m17-m18/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m19/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m19/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m20/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m20/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m21/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m21/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m22/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m22/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m23/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m23/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m24/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m24/metrics.csv" \
+              --extra-trades "$RUNNER_TEMP/m25/trades.csv" \
+              --extra-metrics "$RUNNER_TEMP/m25/metrics.csv" \
+              --out "$RUNNER_TEMP/spread-snapshot-$spread" \
+              --spread-points "$spread" \
+              --point-value-usd-per-lot 1.0 \
+              --contract-size-oz 100.0 \
+              --reps 2000 --block 5
+          done
+      - name: Verify 300-hypothesis spread snapshots and summarize
+        run: |
+          python - <<'PY'
+          import os, pathlib, pandas as pd
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          lines=["# Plan A fixed-spread snapshot sensitivity","",
+                 "- LiteFinance-only 300-hypothesis universe; M09 external Dukascopy 70-tick variants are excluded because they already use a different Bid/Ask feed.",
+                 "- Scenario 26 points = user-supplied 2026-12-20 symbol-page spread snapshot.",
+                 "- Scenario 62 points = p95 of the archived M1 spread field; it is a stress value, not a verified tick-level p95.",
+                 "- Point value USD 1.00 per point per lot; contract size 100 Oz; swap=0.",
+                 "- Fixed one-spread-per-round-trip model. Not a dynamic historical tick replay; commission/slippage/latency excluded.",""]
+          for spread in (26,62):
+              p=root/f"spread-snapshot-{spread}"/"statistical_review.csv"
+              d=pd.read_csv(p)
+              assert len(d)==300 and d[["family","target_r"]].drop_duplicates().shape[0]==300, (spread,len(d))
+              net_sig=int(d["dev_spread_snapshot_holm_significant"].fillna(False).sum())
+              dev_flags=int(d["dev_spread_snapshot_screen_flag"].fillna(False).sum())
+              val_positive=int((d["val_spread_snapshot_mean_net_R"]>0).sum())
+              lines += [f"## {spread}-point scenario",
+                        f"- 300/300 unique hypotheses verified.",
+                        f"- DEV net simple flags: {dev_flags}/300.",
+                        f"- DEV net Holm-significant: {net_sig}/300.",
+                        f"- VAL net-positive variants (descriptive): {val_positive}/300.",""]
+              d.to_csv(root/f"spread-snapshot-{spread}"/"spread_snapshot_method_results.csv",index=False)
+          (root/"spread-snapshot-summary.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+          print("\n".join(lines))
+          PY
+      - name: Upload fixed-spread snapshot sensitivity
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-pa-fixed-spread-snapshot-sensitivity-20261231
+          path: |
+            ${{ runner.temp }}/spread-snapshot-26/
+            ${{ runner.temp }}/spread-snapshot-62/
+            ${{ runner.temp }}/spread-snapshot-summary.md
+          if-no-files-found: error
+          retention-days: 90
       - name: Upload combined statistical review
         uses: actions/upload-artifact@v4
         with:
