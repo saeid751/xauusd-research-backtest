@@ -4,7 +4,7 @@ Updated: 2026-12-31 (authoritative inventory and spread-cost correction)
 
 ## Current authoritative status — supersedes older snapshots below
 - Inventory: **24 independent method contracts** (M01–M12 and M14–M25); M13 is cross-cutting, not an independent method. 21 core PA methods + 3 adjacent volume/auction frameworks (M10, M11, M25).
-- Global statistical universe: **321 unique family/target hypotheses**, not 321 methods (300 M01–M25 + 21 external M09 70-tick variants).
+- Global statistical universe: **321 unique family/target hypotheses**, not 321 methods (294 tests across 24 method contracts + 6 benchmark controls + 21 external M09 70-tick hypotheses).
 - Full method-by-method audit: `PRICE_ACTION_COVERAGE_AUDIT_REV2_20261231.md`.
 - Latest global workflow [52870525966](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52870525966), artifact `18290423632`: 64/321 simple DEV flags; **0/321 Holm-significant**; Romano–Wolf only YTC 2R/3R, but neither passes DSR/PBO/VAL cost-stress gates; DSR max 0.9351; CSCV PBO 0.3770. No profitable setup approved.
 - User clarification: **swap = 0; spread is not zero**. Historical source audit: 5,517,635 numeric spread rows, 5,390,008 positive and 127,627 zero; p50 27 points, p95 62, max 3,776,000. Exact `XAUUSD_l` `SYMBOL_POINT` remains unverified. Earlier zero-spread results are gross baselines, not broker-net results.
