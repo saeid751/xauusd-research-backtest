@@ -84,3 +84,12 @@ Latest global statistics workflow: [52841062468](https://github.com/saeid751/xau
 ## Audit verdict
 
 **M01–M08, M12 and M14–M16 core method families have independent provisional tests; M09 native-style 70-tick work and M15 Belt are still running. M10/M11 adjacent volume/auction studies are completed as proxies. Overall PA research is not complete.** The global 153-hypothesis review found no Holm-significant strategy and no setup is approved as profitable.
+
+
+## Latest global update — M09 full 70-tick included (2026-12-31)
+
+- M09 EXP0005 completed on Dukascopy external Bid/Ask: 108 months, 420,194,663 quote rows, 6,001,629 gap-reset 70-tick bars, 56,667 trades; all 21 DEV/VAL family-target means negative; 0/21 Holm and Romano–Wolf; no rolling-origin candidate. It is not LiteFinance XAUUSD_l. See the per-method M09 review.
+- Global workflow [52870525966](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52870525966) completed successfully with exactly 321 unique family/target hypotheses (300 previous M01–M25 + 21 M09 70-tick).
+- 64/321 simple DEV flags; 0/321 Holm significant; Romano–Wolf only YTC 2R/3R (p=0.0130/0.0025); DSR max 0.9351; CSCV PBO 0.3770; rolling-origin positive 3/5 gross and 2/5 after 0.05R stress.
+- No profitable setup is approved. The two YTC survivors still fail DSR/PBO gates and the previously recorded VAL 0.05R stress. Historical spread cost replay remains blocked by unverified XAUUSD_l SYMBOL_POINT and the high-end spread anomaly tail.
+- Full global review: `03_METHOD_RESULTS/PA-PA-GLOBAL-EXP0011/GLOBAL_VALIDATION_REVIEW.md`.
