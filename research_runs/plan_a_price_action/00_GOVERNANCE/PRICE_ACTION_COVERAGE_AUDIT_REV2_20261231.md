@@ -16,7 +16,8 @@ A full recursive tree audit found **24 independent method-contract files**:
 - This is the count in the current registered repository catalogue, not a claim that every price-action method published worldwide has been exhaustively enumerated. Elliott Wave and Harmonic methods are excluded by the project's taxonomy.
 
 There are **321 unique family/target statistical hypotheses**, not 321 methods:
-- 300 registered M01–M25 family/target hypotheses.
+- 294 family/target tests across the 24 registered method contracts (M01–M12 and M14–M25).
+- 6 non-method benchmark-control hypotheses: `mean_reversion_z2` and `volatility_expansion`, each at 1R/2R/3R.
 - 21 additional M09 Bob Volman external 70-tick hypotheses.
 - The 321-hypothesis global correction completed successfully in workflow [52870525966](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52870525966), artifact `18290423632`.
 
