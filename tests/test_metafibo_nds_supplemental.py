@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.path_a.run_metafibo_nds_supplemental import (
-    FAMILIES, _nds_signals, _trade_qa, self_test
+    FAMILIES, _nds_signals, _trade_qa, _resample_daily_utc_modal, self_test
 )
 
 def _synthetic_m5(n=700):
@@ -41,3 +41,24 @@ def test_trade_qa_accepts_next_m1_bar_at_confirmation_boundary():
 
 def test_family_registry_has_16_hypotheses():
     assert sum(len(v) for v in FAMILIES.values())==16
+
+
+def test_modal_utc_d1_builder_accepts_consistent_23h_market_sessions_without_filling():
+    rows=[]
+    for day in range(5):
+        base=pd.Timestamp("2024-01-01",tz="UTC")+pd.Timedelta(days=day)
+        minutes=[m for m in range(1440) if not (1320<=m<1380)]
+        if day==4:
+            minutes=minutes[:-10]
+        for minute in minutes:
+            ts=base+pd.Timedelta(minutes=minute)
+            px=2000.0+day+minute*0.0001
+            rows.append((ts,px,px+0.1,px-0.1,px))
+    idx=pd.DatetimeIndex([r[0] for r in rows])
+    m1=pd.DataFrame([r[1:] for r in rows],index=idx,columns=["open","high","low","close"])
+    d1,audit=_resample_daily_utc_modal(m1)
+    assert audit["modal_observed_M1_count"]==1380
+    assert audit["minimum_accepted_count"]==1379
+    assert len(d1)==4
+    assert audit["rejected_utc_days"]==1
+    assert audit["missing_minutes_top_120m_concentration"]==1.0
