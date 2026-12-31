@@ -1,5 +1,19 @@
 # Plan A Price Action — Current Status
 
+Updated: 2026-12-31 (authoritative inventory and spread-cost correction)
+
+## Current authoritative status — supersedes older snapshots below
+- Inventory: **24 independent method contracts** (M01–M12 and M14–M25); M13 is cross-cutting, not an independent method. 21 core PA methods + 3 adjacent volume/auction frameworks (M10, M11, M25).
+- Global statistical universe: **321 unique family/target hypotheses**, not 321 methods (300 M01–M25 + 21 external M09 70-tick variants).
+- Full method-by-method audit: `PRICE_ACTION_COVERAGE_AUDIT_REV2_20261231.md`.
+- Latest global workflow [52870525966](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52870525966), artifact `18290423632`: 64/321 simple DEV flags; **0/321 Holm-significant**; Romano–Wolf only YTC 2R/3R, but neither passes DSR/PBO/VAL cost-stress gates; DSR max 0.9351; CSCV PBO 0.3770. No profitable setup approved.
+- User clarification: **swap = 0; spread is not zero**. Historical source audit: 5,517,635 numeric spread rows, 5,390,008 positive and 127,627 zero; p50 27 points, p95 62, max 3,776,000. Exact `XAUUSD_l` `SYMBOL_POINT` remains unverified. Earlier zero-spread results are gross baselines, not broker-net results.
+- Row-level outlier artifact: workflow [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255), artifact `18290831857`; 4,033 records above 1,000 points now include previous/next bar OHLC and spread. The high values cluster in 2016–2018; classification is still open.
+- Regression fix commit `79b4f77fd9846c872892e087a0b59ed95337d63d`: Plan A unit tests [52871311327](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311327) **PASS** (45 tests); source spread/volume audit [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255) **PASS**, pinned archive hash verified.
+- Next gate: verify actual MT5 `XAUUSD_l` `SYMBOL_POINT`/digits; classify high spread outliers; then replay every frozen method/target with historical variable spread, correct Bid/Ask sides and swap=0. Commission/slippage/latency require verified values or labelled stress assumptions.
+- Preserve raw archive and prior results; keep 2025+ lockbox untouched; do not merge to main.
+
+
 Updated: 2026-12-30
 
 ## Latest consolidated status — 2026-12-31 (EXP0010, M01–M25)
