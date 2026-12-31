@@ -1,0 +1,1 @@
+Build verified UTC M1 Bid OHLC + spread CSV for DEV 2016-2022 and VAL 2023-2024. Exclude 2025+ lockbox. Verify source archive SHA, 108 monthly files, row count, OHLC, timestamps and output SHA.
