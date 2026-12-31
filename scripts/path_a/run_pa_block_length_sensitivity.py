@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Block-length sensitivity for Romano-Wolf using data-driven Politis-White estimates."""
 from __future__ import annotations
-import argparse, json, math
+import argparse, json, math, sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from arch.bootstrap import optimal_block_length
 from run_pa_robustness_diagnostics import build_daily_matrices, romano_wolf_stepdown
 
