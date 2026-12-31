@@ -321,6 +321,11 @@ def run(source:Path,out:Path):
     out.mkdir(parents=True,exist_ok=True)
     m1,audit=load_source(source)
     m5=resample(m1,"5min");h4=resample(m1,"4h");d1=resample(m1,"1d")
+    max_m5_gap=float(m5.index.to_series().diff().dt.total_seconds().div(3600).max()) if len(m5)>1 else 0.0
+    max_h4_gap=float(h4.index.to_series().diff().dt.total_seconds().div(3600).max()) if len(h4)>1 else 0.0
+    max_d1_gap=float(d1.index.to_series().diff().dt.total_seconds().div(3600).max()) if len(d1)>1 else 0.0
+    if max_m5_gap>96 or max_h4_gap>96 or max_d1_gap>120:
+        raise RuntimeError(f"NONCONTIGUOUS_WARMUP_GAP m5={max_m5_gap}h h4={max_h4_gap}h d1={max_d1_gap}h")
     signals,counts=_signals(m1,m5,h4,d1)
     family_targets={k:tuple(v) for k,v in FAMILIES.items()}
     # The source-defined MetaFibo target is a single source target; zero is a sentinel, not 0R.
@@ -346,7 +351,7 @@ def run(source:Path,out:Path):
     if qa["violations"]:raise RuntimeError("META_NDS_TRADE_QA_FAILED:"+",".join(qa["violations"]))
     result={"status":"COMPLETED_EXPLORATORY_METAFIBO_NDS_PROXY","experiment_id":"PA-MF-NDS-EXP0001",
         "source_archive_sha256_expected":"adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
-        "data":{"months":108,"period":"2016-01..2024-12","side":"BID_ONLY","m1_rows":len(m1),"m5_bars":len(m5),"h4_bars":len(h4),"d1_bars":len(d1)},
+        "data":{"months":108,"period":"2016-01..2024-12","side":"BID_ONLY","m1_rows":len(m1),"m5_bars":len(m5),"h4_bars":len(h4),"d1_bars":len(d1),"max_m5_gap_hours":max_m5_gap,"max_h4_gap_hours":max_h4_gap,"max_d1_gap_hours":max_d1_gap},
         "source_audit":{k:v for k,v in audit.items() if k!="files"},"signal_counts":counts,
         "families":family_targets,"meta_fibo_source":"public visible mfbZone/mfbTP; unchanged source port; app XAUUSD status coming soon",
         "mf_squeeze_engulfing":"public Binance BASEUSDT indicator rules transferred to XAUUSD as H4 proxies; not complete source strategies",
