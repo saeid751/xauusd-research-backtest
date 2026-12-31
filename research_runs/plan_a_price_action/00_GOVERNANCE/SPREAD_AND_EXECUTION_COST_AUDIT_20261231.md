@@ -50,3 +50,12 @@ The user explicitly clarified that **swap is 0, but spread is not zero**. The ea
 The latest row-level source audit (workflow [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255), artifact `18290831857`) exported all 4,033 rows above 1,000 spread points with previous/next M1 bar context. Outliers cluster in 2016–2018 and are not all isolated. Their validity remains unclassified; preserve the original rows.
 
 A 46-test Plan A regression suite passed after correcting the fixture count in the new neighbor-context test (workflow [52871311327](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311327)). The historical spread replay remains blocked until exact `XAUUSD_l` `SYMBOL_POINT` is read from the actual MT5 symbol metadata and the outlier policy is validated. Do not apply a guessed 0.01/0.001 conversion.
+
+## Fixed-spread snapshot sensitivity — 300 LiteFinance hypotheses
+
+Workflow [52872116924](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52872116924) completed successfully; artifact `18291811739`.
+
+- The 300 LiteFinance-only hypotheses comprise 294 method family/target tests plus 6 benchmark-control tests. The 21 external M09 Dukascopy 70-tick tests are excluded from this spread assumption because they already use a different Bid/Ask feed.
+- 26-point scenario (user symbol-page snapshot): 15 DEV variants net-positive, all under 300 trades; **0/300 DEV net simple flags and 0/300 net Holm-significant**. 38 VAL variants net-positive descriptively; only 16 had at least 30 VAL trades. Median modeled spread cost 0.308R/DEV trade and 0.210R/VAL trade.
+- 62-point scenario (p95 of the archived M1 spread field, not true tick p95): 8 DEV variants net-positive, all under 300 trades; **0/300 DEV net simple flags and 0/300 net Holm-significant**. 15 VAL variants net-positive descriptively; only 2 had at least 30 VAL trades. Median modeled spread cost 0.735R/DEV trade and 0.501R/VAL trade.
+- No method passed the cost-adjusted DEV minimum-sample and net-PF gates under either fixed-spread scenario. These are one-spread-per-round-trip sensitivity tests, not timestamp-aligned historical execution; they exclude commission, slippage and latency and do not substitute for same-broker tick Bid/Ask history.
