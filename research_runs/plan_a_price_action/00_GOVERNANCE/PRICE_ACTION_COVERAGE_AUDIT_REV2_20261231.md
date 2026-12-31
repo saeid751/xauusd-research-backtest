@@ -121,3 +121,41 @@ Source audit of the immutable LiteFinance archive (workflow [52851497073](https:
 ## 9. Spread outlier cluster diagnostics
 
 The 4,033 >1,000-point rows are strongly clustered: 2,573 have both neighboring observed rows >1,000 points; 517 consecutive-time runs have at least two outlier minutes; the longest run is 480 minutes. UTC hours 01:00 and 23:00 account for 1,837 and 1,434 rows respectively, with the largest monthly concentrations in 2018-01 (690) and 2017-12 (374). This pattern could be session/rollover-related or a systematic export artifact; it is not classified. Do not remove or clamp rows. Compare with same-broker tick Bid/Ask history before using the series as execution spread.
+## 10. Per-method fixed-spread snapshot result (all registered methods)
+
+The fixed-spread sensitivity workflow [52872116924](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52872116924), artifact `18291811739`, re-ran the **294 method family/target tests** (the 300 LiteFinance universe also contains 6 benchmark controls). M09's 21 external Dukascopy 70-tick hypotheses were excluded because they already use a separate Bid/Ask feed.
+
+- Snapshot assumptions: 26 points (user's 2026-12-20 LiteFinance page snapshot) and 62 points (p95 of the archived M1 spread field, not a true tick-level p95); USD 1 per point per lot; 100 Oz contract; swap=0; one full spread per round trip.
+- **26-point scenario:** 15 DEV variants had positive net mean, but all were below 300 DEV trades; 0/300 net simple flags and 0/300 net Holm-significant. 38 VAL variants were net-positive descriptively, but only 16 had at least 30 VAL trades. Median estimated spread cost: 0.308R per DEV trade and 0.210R per VAL trade.
+- **62-point scenario:** 8 DEV variants had positive net mean, all below 300 trades; 0/300 net simple flags and 0/300 net Holm-significant. 15 VAL variants were net-positive descriptively, but only 2 had at least 30 VAL trades. Median estimated spread cost: 0.735R per DEV trade and 0.501R per VAL trade.
+- No registered method has a cost-adjusted DEV candidate passing the minimum sample and net-PF gates in either snapshot scenario.
+
+| Method | Method family/target tests | VAL net-positive variants with n≥30 at 26 points | Same at 62 points |
+|---|---:|---:|---:|
+| M01 Al Brooks | 21 | 0 | 0 |
+| M02 Classical candle PA | 6 | 0 | 0 |
+| M03 YTC / Lance Beggs | 6 | 0 | 0 |
+| M04 Mack / PATs | 3 | 0 | 0 |
+| M05 ICT / SMC | 15 | 0 | 0 |
+| M06 Wyckoff | 3 | 0 | 0 |
+| M07 Support/resistance PA | 6 | 0 | 0 |
+| M08 Nial Fuller-style PA | 6 | 0 | 0 |
+| M09 Bob Volman M1 proxy only | 6 | 0 | 0 |
+| M10 VPA (adjacent) | 15 | 1 | 0 |
+| M11 Auction/TPO (adjacent) | 12 | 3 | 0 |
+| M12 The Strat | 12 | 0 | 0 |
+| M14 Joe Ross | 12 | 3 | 2 |
+| M15 Naked Forex | 39 | 1 | 0 |
+| M16 James16 | 12 | 0 | 0 |
+| M17 DIBS | 3 | 0 | 0 |
+| M18 Turtle Soup | 6 | 0 | 0 |
+| M19 Supply/demand | 6 | 0 | 0 |
+| M20 Classical chart patterns | 12 | 0 | 0 |
+| M21 Japanese candlesticks | 24 | 3 | 0 |
+| M22 Dow Theory adaptation | 9 | 0 | 0 |
+| M23 Opening Range / Initial Balance | 36 | 3 | 0 |
+| M24 Trendlines | 6 | 0 | 0 |
+| M25 VSA (adjacent) | 18 | 2 | 0 |
+| **Total method tests** | **294** | **16** | **2** |
+
+The VAL-positive counts are descriptive only, not approved candidates; all remaining VAL positives are under 30 trades. The 6 benchmark controls are not methods and are not included in this per-method table. These fixed-spread tests are not dynamic historical tick replays and do not include commission, slippage or latency. Exact entry/exit spread requires same-broker Bid/Ask ticks.
