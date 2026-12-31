@@ -543,6 +543,56 @@ Does combining value + momentum prevent selecting stocks that are cheap due to f
 
 ---
 
+## S16: Options-Insured Equity (OIE)
+
+**Priority:** 16  
+**Family:** Derivatives / Risk management  
+**Version:** v0.1 (2026-12-31)  
+**Status:** RESEARCH CANDIDATE — NOT VALIDATED
+
+### Hypothesis
+Buying a stock that already qualifies as a buy, and insuring the downside with a put (issuer warrant or exchange-traded protective put), improves the return distribution (lower max drawdown / CVaR) enough to justify the insurance cost, while preserving most of the upside.
+
+### Three Arms (test separately, same stock and date)
+| Arm | Rule |
+|---|---|
+| OIE-A | Buy stock, no insurance (baseline) |
+| OIE-B | Buy stock + issuer put warrant (تبعى) |
+| OIE-C | Buy stock + exchange-traded protective put |
+
+### Entry Conditions
+1. Base stock must pass an existing buy setup (S00, S02, S05, S15, etc.) on the signal date.
+2. Insurance is available for that stock: active put contract or valid warrant.
+3. Insurance cost ratio = P / S0 must be below a pre-registered cap (test 2%, 3%, 5%, 8%).
+4. Contract is liquid: bid/ask depth and spread acceptable; for puts, ask price is executable.
+5. Warrant is valid for the buyer: buyer group, per-code cap, holding requirement, exercise window.
+6. Contract expiry >= planned holding period.
+
+### Formulas
+- Terminal value per share: max(ST, K) + D - S0 - P - C
+- Effective floor: K + D - S0 - P - C
+- Breakeven: ST = S0 + P + C - D
+- Max loss (K < S0): S0 - K + P + C - D
+- ROI on total capital committed: (value - S0 - P - C) / (S0 + P + C)
+
+### Parameters to Test
+| Parameter | Base | Range |
+|---|---|---|
+| Strike distance below spot | 10% | 5%, 10%, 15% |
+| Tenor | nearest | 1, 2, 3, 6 months |
+| Cost ratio cap | 3% | 2%, 3%, 5%, 8% |
+| Underlying setup | S00 | S00, S02, S05, S15 |
+
+### Metrics
+Net return, expectancy, PF, win rate, max drawdown, CVaR, insurance cost ratio, effective floor, downside capture, upside sacrificed, hedge effectiveness, fill rate, days to exit.
+
+### Data Requirement (blocker)
+- Historical option chain: bid/ask, volume, open interest, strike, expiry, contract size, exercise style, settlement.
+- Historical warrant notices: offer price, validity terms, buyer group, caps, exercise dates.
+- None of this is in the current TSETMC snapshot. Backtest status: **NOT_RUN**.
+
+---
+
 ## Implementation Plan
 
 ### Phase 1: Data Audit
@@ -608,6 +658,7 @@ Does combining value + momentum prevent selecting stocks that are cheap due to f
 | S13 | Done | Done | Not started | Not started | PLANNED |
 | S14 | Done | Not started | Not started | Not started | PLANNED |
 | S15 | Done | Not started | Not started | Not started | PLANNED |
+| S16 (OIE) | Done | Not started | Not started | Not started | NOT_RUN (no options/warrant data) |
 
 ---
 

@@ -84,6 +84,7 @@ The following 15 setups are specified but not yet tested. See `research-hub/iran
 | IR-S13 | Value + Momentum | Fundamental/Momentum | 13 | NOT_RUN (no fundamental data) |
 | IR-S14 | Selling Pressure Exhaustion | Tape Reading | 14 | NOT_RUN (no money-flow history) |
 | IR-S15 | Long Base Breakout | Price Action | 15 | TESTED (winner): 2482 sig, 48.9% WR, +1.19% avg, PF 1.58 |
+| IR-OIE | Options-Insured Equity (OIE) v0.1 | Derivatives / Risk Mgmt | 16 | NOT_RUN (no historical option/warrant chain data; NOT_VALIDATED) |
 
 ### Additional Research Components (Planned)
 
