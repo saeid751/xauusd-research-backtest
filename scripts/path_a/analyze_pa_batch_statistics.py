@@ -82,11 +82,13 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
     rows = []
     family_targets = sorted(set(zip(metrics.family.astype(str), metrics.target_r.astype(float))))
     pvals = []
+    spread_pvals = []
     for family, target in family_targets:
         record = {"family": family, "target_r": target}
         split_data = {}
         for split, (start, end) in SPLITS.items():
             g = trades[(trades.family == family) & (trades.target_r == target) & (trades.split == split)].copy()
+            spread_net = None
             base = metrics[(metrics.family == family) & (metrics.target_r == target) & (metrics.split == split)]
             base_row = base.iloc[0].to_dict() if len(base) else {}
             record[f"{split.lower()}_trades"] = int(base_row.get("trades", len(g)))
@@ -98,14 +100,19 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
                 key = f"{split.lower()}_mean_net_{cost:.2f}R"
                 record[key] = cs["mean_r"]
                 record[f"{split.lower()}_pf_net_{cost:.2f}R"] = cs["profit_factor"]
-            if spread_points is not None and len(g):
-                sc = spread_cost_r_per_trade(g, spread_points, point_value_usd_per_lot, contract_size_oz)
-                net = g.pnl_r.to_numpy(float) - sc
-                gains = net[net > 0].sum()
-                losses = -net[net < 0].sum()
-                record[f"{split.lower()}_spread_snapshot_avg_cost_R"] = float(sc.mean())
-                record[f"{split.lower()}_spread_snapshot_mean_net_R"] = float(net.mean())
-                record[f"{split.lower()}_spread_snapshot_pf_net"] = float(gains / losses) if losses > 0 else (float("inf") if gains > 0 else None)
+            if spread_points is not None:
+                if len(g):
+                    sc = spread_cost_r_per_trade(g, spread_points, point_value_usd_per_lot, contract_size_oz)
+                    spread_net = g.pnl_r.to_numpy(float) - sc
+                    gains = spread_net[spread_net > 0].sum()
+                    losses = -spread_net[spread_net < 0].sum()
+                    record[f"{split.lower()}_spread_snapshot_avg_cost_R"] = float(sc.mean())
+                    record[f"{split.lower()}_spread_snapshot_mean_net_R"] = float(spread_net.mean())
+                    record[f"{split.lower()}_spread_snapshot_pf_net"] = float(gains / losses) if losses > 0 else (float("inf") if gains > 0 else None)
+                else:
+                    record[f"{split.lower()}_spread_snapshot_avg_cost_R"] = None
+                    record[f"{split.lower()}_spread_snapshot_mean_net_R"] = None
+                    record[f"{split.lower()}_spread_snapshot_pf_net"] = None
             if split == "DEV":
                 days = pd.date_range(start, end, freq="B")
                 daily = g.groupby("new_york_day").pnl_r.agg(["sum", "count"])
@@ -121,6 +128,23 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
                     "dev_p_one_sided": stat["p_one_sided"] if eligible else 1.0,
                 })
                 pvals.append(record["dev_p_one_sided"])
+                if spread_points is not None:
+                    if spread_net is None:
+                        net_daily_r = np.zeros(len(days), dtype=float)
+                        net_daily_n = np.zeros(len(days), dtype=float)
+                    else:
+                        net_daily = g.assign(_spread_net=spread_net).groupby("new_york_day")["_spread_net"].agg(["sum", "count"])
+                        net_daily_r = net_daily["sum"].reindex(days.strftime("%Y-%m-%d"), fill_value=0.0).to_numpy(float)
+                        net_daily_n = net_daily["count"].reindex(days.strftime("%Y-%m-%d"), fill_value=0).to_numpy(float)
+                    net_stat = block_bootstrap_mean(net_daily_r, net_daily_n, reps=reps, block=block,
+                                                    seed=20261230 + len(rows) + 100000)
+                    record.update({
+                        "dev_spread_snapshot_inference_eligible": bool(eligible),
+                        "dev_spread_snapshot_ci95_low": net_stat["ci95_low"],
+                        "dev_spread_snapshot_ci95_high": net_stat["ci95_high"],
+                        "dev_spread_snapshot_p_one_sided": net_stat["p_one_sided"] if eligible else 1.0,
+                    })
+                    spread_pvals.append(record["dev_spread_snapshot_p_one_sided"])
         dev_n = record.get("dev_trades", 0)
         dev_mean = record.get("dev_mean_r")
         dev_pf = record.get("dev_pf")
@@ -130,6 +154,19 @@ def analyze(trades: pd.DataFrame, metrics: pd.DataFrame, reps: int = 2000, block
     for row, p_adj in zip(rows, adjusted):
         row["dev_holm_adjusted_p"] = float(p_adj)
         row["dev_holm_significant"] = bool(row.get("dev_inference_eligible", False) and p_adj < 0.05 and row.get("dev_mean_r") is not None and row["dev_mean_r"] > 0)
+    if spread_points is not None:
+        adjusted_spread = holm_adjust(np.asarray(spread_pvals, dtype=float))
+        for row, p_adj in zip(rows, adjusted_spread):
+            net_mean = row.get("dev_spread_snapshot_mean_net_R")
+            net_pf = row.get("dev_spread_snapshot_pf_net")
+            eligible = bool(row.get("dev_spread_snapshot_inference_eligible", False))
+            row["dev_spread_snapshot_holm_adjusted_p"] = float(p_adj)
+            row["dev_spread_snapshot_holm_significant"] = bool(
+                eligible and p_adj < 0.05 and net_mean is not None and net_mean > 0
+            )
+            row["dev_spread_snapshot_screen_flag"] = bool(
+                eligible and net_mean is not None and net_mean > 0 and net_pf is not None and net_pf > 1
+            )
     return pd.DataFrame(rows)
 
 def read_trade_csv(path: Path) -> pd.DataFrame:
@@ -200,18 +237,22 @@ def run(trades_path: Path, metrics_path: Path, out: Path, reps: int = 2000, bloc
     for _, r in holm.iterrows():
         lines.append(f"| {r.family} | {r.target_r:.0f}R | {r.val_mean_r:.3f} | {r.val_pf:.3f} | {r['val_mean_net_0.05R']:.3f} | {r['val_mean_net_0.10R']:.3f} | {r['val_mean_net_0.20R']:.3f} |")
     if spread_points is not None:
+        spread_holm = result[result["dev_spread_snapshot_holm_significant"]]
+        spread_flags = result[result["dev_spread_snapshot_screen_flag"]].sort_values("dev_spread_snapshot_mean_net_R", ascending=False)
         lines += [
             "",
-            "## User-provided symbol-page spread snapshot stress",
+            "## Snapshot-cost adjusted DEV inference",
             "",
-            f"- Spread snapshot: {spread_points:g} points; point value: {point_value_usd_per_lot:g} USD per point per lot; contract size: {contract_size_oz:g} oz per lot.",
-            "- Per-trade cost in R is spread_points × point_value_usd_per_lot / (contract_size_oz × stop_distance). This is a snapshot stress, not a verified historical spread series.",
+            f"- Scenario: {spread_points:g} points; point value: {point_value_usd_per_lot:g} USD per point per lot; contract size: {contract_size_oz:g} oz per lot; swap=0.",
+            "- This is a fixed-spread snapshot sensitivity, not a timestamp-aligned historical replay. The M1 archive spread field may be a per-bar minimum; real-tick Bid/Ask history is required for exact execution costs.",
+            f"- DEV net simple flags (n>=300, net mean R>0, net PF>1): {len(spread_flags)}.",
+            f"- DEV net Holm-significant hypotheses: {len(spread_holm)}.",
             "",
-            "| Family | TP | VAL avg spread cost R | VAL net mean R | VAL net PF |",
-            "|---|---:|---:|---:|---:|",
+            "| Family | TP | DEV n | DEV net mean R | DEV net PF | Net Holm p | VAL net mean R | VAL net PF |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|",
         ]
-        for _, r in holm.iterrows():
-            lines.append(f"| {r.family} | {r.target_r:.0f}R | {r.get('val_spread_snapshot_avg_cost_R', float('nan')):.3f} | {r.get('val_spread_snapshot_mean_net_R', float('nan')):.3f} | {r.get('val_spread_snapshot_pf_net', float('nan')):.3f} |")
+        for _, r in spread_flags.iterrows():
+            lines.append(f"| {r.family} | {r.target_r:.0f}R | {r.dev_trades} | {r.get('dev_spread_snapshot_mean_net_R', float('nan')):.3f} | {r.get('dev_spread_snapshot_pf_net', float('nan')):.3f} | {r.get('dev_spread_snapshot_holm_adjusted_p', float('nan')):.4f} | {r.get('val_spread_snapshot_mean_net_R', float('nan')):.3f} | {r.get('val_spread_snapshot_pf_net', float('nan')):.3f} |")
     lines += [
         "",
         "## Interpretation",
