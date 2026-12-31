@@ -19,7 +19,7 @@ There are **321 unique family/target statistical hypotheses**, not 321 methods:
 - 294 family/target tests across the 24 registered method contracts (M01–M12 and M14–M25).
 - 6 non-method benchmark-control hypotheses: `mean_reversion_z2` and `volatility_expansion`, each at 1R/2R/3R.
 - 21 additional M09 Bob Volman external 70-tick hypotheses.
-- The 321-hypothesis global correction completed successfully in workflow [52870525966](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52870525966), artifact `18290423632`.
+- The latest 321-hypothesis global correction completed successfully in workflow [52872116924](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52872116924), artifact `18290842988`; the prior inference was reproduced, with 0/321 Holm-significant.
 
 ## 2. Method-by-method test coverage
 
