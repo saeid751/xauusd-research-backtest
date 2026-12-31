@@ -14,6 +14,7 @@
 - [2026-12-31 — بانک خانواده‌های پرایس‌اکشن، ارزیابی ادعاها و چارچوب آزمون](raw/2026-12-31-price-action-method-bank-and-testing-proposal.md)
 
 ## ارزیابی‌های مستقل
+- [2026-12-31 — ارزیابی مکاتب پرایس‌اکشن و ادعاهای سودآوری XAUUSD](assessments/2026-12-31-pa-schools-profitability-review.md)
 - [2026-12-31 — ارزیابی پیشنهاد کشف مزیت آماری XAUUSD](assessments/2026-12-31-statistical-edge-discovery-proposal-review.md)
 
 ## ثبت
