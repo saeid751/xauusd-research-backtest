@@ -183,3 +183,23 @@ These items are not silently counted as complete by the 33 supplemental setup te
 10. Reconcile the current 2025+ coverage gaps and keep the Lockbox sealed until the final protocol is frozen.
 
 Plan B shape-first work remains a separate research track and is not merged into this Plan A experiment or its hypothesis count.
+
+
+## 13. Additional opinion intake — seven price-action families and five XAUUSD examples
+
+New raw source:
+`research-hub/ai-opinions/raw/2026-12-31-pa-seven-families-gold-forex.md`
+Independent assessment:
+`research-hub/ai-opinions/assessments/2026-12-31-pa-seven-families-gold-forex-review.md`
+
+| New opinion setup | Existing Plan A coverage | Current evidence / decision |
+|---|---|---|
+| EMA50/EMA200 trend + EMA20/structure pullback + pin/engulf confirmation | YTC trend-pullback family; MTF continuation proxy in PA-OP-EXP0001; candle/location methods | Broad components tested, but the exact EMA50/200 + EMA20 pullback recipe is not established as an identical frozen hypothesis. Treat as a distinct ablation only if code audit confirms no exact duplicate. |
+| Asian/London range breakout + retest | M23 session/opening-range family; M07 support/resistance flip and break-retest families | Adjacent mechanics tested; exact range definition and retest execution must be compared before any new run. |
+| Failed breakout / liquidity sweep | M05 rolling-extreme sweep proxy; M23 session failed-break; PA-OP-EXP0001 Judas sweep/reclaim | Strong overlap. Do not rerun generic sweep; only a demonstrably new level/session/confirmation definition merits a new experiment. |
+| Inside Bar continuation | Existing M02 inside-bar family; M16 inside-bar breakout at confirmed zone | Already represented. No duplicate experiment. |
+| Pin Bar / Engulfing at key H4/D1 level | M08 pin/fakey; M16 pin/BUOB/BEOB at confirmed zones; M21 reversal candles; PA-OP-EXP0001 key-level confluence | Broad and confluence variants tested. New test only if level construction/timeframe or entry rule differs materially and is preregistered. |
+
+### Disposition
+
+This opinion does not justify a fresh broad sweep of five duplicate strategy names. The exact raw source and separate assessment are archived. Existing experiments and their global corrections remain the evidence base. The only candidate for a genuinely incremental test is the fully specified EMA50/EMA200 + EMA20 pullback variant, contingent on confirming that no existing YTC/MTF experiment already implements the same rule. No new profitability claim follows from this intake.
