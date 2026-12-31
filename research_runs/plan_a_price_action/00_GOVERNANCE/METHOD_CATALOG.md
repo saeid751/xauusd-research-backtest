@@ -8,7 +8,7 @@ Harmonic patterns and Elliott Wave are explicitly out of scope: they are separat
 - 24 independently registered method contracts: M01–M12 and M14–M25.
 - M13 is a cross-cutting Naked/Classical PA execution style, not a separate school or independent test ID.
 - Of the 24 contracts, 21 are core price-action methods; M10 (VPA), M11 (Auction/Market Profile) and M25 (VSA) are adjacent volume/auction frameworks and are not pure price action.
-- The 321 global tests are unique family/target hypotheses, not 321 methods: 300 M01–M25 family/target hypotheses plus 21 additional M09 external 70-tick variants.
+- The 321 global tests are unique family/target hypotheses, not 321 methods: 294 method family/target tests across the 24 registered methods, plus 6 benchmark-control hypotheses (`mean_reversion_z2` and `volatility_expansion`, three targets each), plus 21 additional M09 external 70-tick hypotheses.
 
 ## Execution-cost correction (user-confirmed)
 - Swap is 0 for this research, as explicitly clarified by the user.
