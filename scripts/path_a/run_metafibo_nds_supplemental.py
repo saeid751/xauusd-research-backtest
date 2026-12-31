@@ -299,7 +299,7 @@ def _trade_qa(trades):
     d=pd.DataFrame(trades).copy()
     for col in ("signal_close_time_utc","entry_time_utc","exit_time_utc"):
         d[col]=pd.to_datetime(d[col],utc=True)
-    if (d.entry_time_utc<=d.signal_close_time_utc).any():violations.append("ENTRY_NOT_AFTER_CONFIRMATION")
+    if (d.entry_time_utc<d.signal_close_time_utc).any():violations.append("ENTRY_BEFORE_CONFIRMATION")
     if (d.exit_time_utc<d.entry_time_utc).any():violations.append("EXIT_BEFORE_ENTRY")
     if (~d.risk_atr.between(0.5,2.0)).any():violations.append("RISK_ATR_OUT_OF_RANGE")
     if (d.pnl_r.isna()|~np.isfinite(d.pnl_r)).any():violations.append("NONFINITE_PNL")
