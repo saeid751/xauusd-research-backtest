@@ -1,0 +1,109 @@
+{
+  "status": "COMPLETED_PROVISIONAL_OPINION_SUPPLEMENTAL_SCREEN",
+  "experiment_id": "PA-OP-EXP0001",
+  "symbol": "LiteFinance XAUUSD_l",
+  "source_archive_sha256_expected": "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
+  "source_side": "BID_ONLY",
+  "source_audit": {
+    "months": 108,
+    "rows_after_identical_dedup": 3211071,
+    "identical_cross_month_rows_removed": 11,
+    "conflicting_duplicate_groups": 0
+  },
+  "tick_volume": "broker quote-activity proxy only; not consolidated traded volume",
+  "signal_audit": {
+    "m5_bars": 640570,
+    "families": [
+      "op_judas_sweep_reclaim",
+      "op_vwap_tick_activity_reversion",
+      "op_fibonacci_618_786_continuation",
+      "op_harmonic_gartley",
+      "op_harmonic_bat",
+      "op_three_line_break_proxy",
+      "op_mtf_structure_continuation",
+      "op_pin_engulfing_keylevel",
+      "op_atr_squeeze_breakout",
+      "op_causal_motif_knn",
+      "op_ict_sweep_bos_fvg_retest"
+    ],
+    "signals_by_family": {
+      "op_judas_sweep_reclaim": 2619,
+      "op_vwap_tick_activity_reversion": 183240,
+      "op_fibonacci_618_786_continuation": 2668,
+      "op_harmonic_gartley": 634,
+      "op_harmonic_bat": 191,
+      "op_three_line_break_proxy": 97634,
+      "op_mtf_structure_continuation": 11249,
+      "op_pin_engulfing_keylevel": 5115,
+      "op_atr_squeeze_breakout": 5959,
+      "op_causal_motif_knn": 16125,
+      "op_ict_sweep_bos_fvg_retest": 15
+    },
+    "total_signals": 325449,
+    "eligible_signals_with_confirmed_stop": 325449
+  },
+  "splits": {
+    "DEV": [
+      "2016-01-01",
+      "2023-01-01"
+    ],
+    "VAL": [
+      "2023-01-01",
+      "2025-01-01"
+    ]
+  },
+  "timeframes": {
+    "H1": "context",
+    "M15": "structure",
+    "M5": "signals",
+    "M1": "execution"
+  },
+  "targets_R": [
+    1.0,
+    2.0,
+    3.0
+  ],
+  "risk_per_trade": 0.005,
+  "stop": "confirmed structural swing or pattern invalidation; 0.5-2.0 ATR",
+  "execution": {
+    "one_position_per_candidate": true,
+    "max_trades_per_day": 2,
+    "daily_stop_R": -2,
+    "sessions": [
+      "02:00-05:00",
+      "07:00-10:00 America/New_York"
+    ],
+    "eod": "16:00 America/New_York",
+    "same_bar": "STOP_FIRST"
+  },
+  "trade_qa": {
+    "trades": 44479,
+    "violations": []
+  },
+  "costs_included": false,
+  "news_exclusion_applied": false,
+  "ask_available": false,
+  "lockbox_2025_plus_used": false,
+  "multiple_testing_correction_in_this_run": false,
+  "families": [
+    "op_judas_sweep_reclaim",
+    "op_vwap_tick_activity_reversion",
+    "op_fibonacci_618_786_continuation",
+    "op_harmonic_gartley",
+    "op_harmonic_bat",
+    "op_three_line_break_proxy",
+    "op_mtf_structure_continuation",
+    "op_pin_engulfing_keylevel",
+    "op_atr_squeeze_breakout",
+    "op_causal_motif_knn",
+    "op_ict_sweep_bos_fvg_retest"
+  ],
+  "limitations": [
+    "Every new family is a deterministic proxy of an opinion, not a faithful reproduction of discretionary teaching.",
+    "BID-only zero-spread execution baseline; use combined global analysis and 26/62-point fixed-spread sensitivity; not broker-net.",
+    "Tick-volume VWAP is an activity proxy; true OTC volume profile/order flow is unavailable in this archive.",
+    "Harmonic Gartley/Bat are pivot-ratio proxies; Elliott Wave is not included because no non-subjective causal counting contract was supplied.",
+    "Three-line-break is a three-bar close-break proxy, not a native line-break chart.",
+    "No scheduled-news exclusions or exact Ask/tick replay; 2025+ lockbox untouched."
+  ]
+}
