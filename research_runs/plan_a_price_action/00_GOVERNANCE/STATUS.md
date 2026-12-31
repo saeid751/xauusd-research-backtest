@@ -228,3 +228,10 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 - An early no-redownload M09 inference-refresh attempt [52846151703](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52846151703) failed because the 108-month tick artifact does not exist until the still-running full acquisition completes. No additional raw download occurred. Reprocess is gated on REPROCESS_READY.txt; do not trigger it before the source workflow uploads its artifact.
 
 - Updated method-by-method coverage, exact hypothesis counts and remaining data-fidelity gaps are documented in `PRICE_ACTION_COVERAGE_AUDIT_ADDENDUM_20261231_M20_M25.md`.
+
+
+## Historical spread audit correction — 2026-12-31
+- Source audit workflow [52851497073](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52851497073) passed across 188/188 monthly files and 5,517,635 rows. Every row has numeric spread points; 127,627 zero and 5,390,008 positive; median 27 points, p95 62 points.
+- Full evidence and conversion gate: [SPREAD_AND_EXECUTION_COST_AUDIT_20261231.md](SPREAD_AND_EXECUTION_COST_AUDIT_20261231.md), commit `8a5e62dee5a9ecbcf3bac3b950bb95e1b1315fa2`.
+- Critical correction: prior M01-M25 portfolio results are BID-only / zero-spread proxies, not historical broker-net results. Do not treat them as execution-ready.
+- Exact `SYMBOL_POINT` for suffixed `XAUUSD_l` remains unverified; do not convert archived spread points to price until that value is sourced. Keep existing artifacts immutable and rerun cost-aware per-method evaluation after verification.
