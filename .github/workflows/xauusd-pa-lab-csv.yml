@@ -1,0 +1,110 @@
+name: Build verified XAUUSD M1 CSV for PA lab
+on:
+  push:
+    branches:
+      - research/xauusd-pa-lab-csv-20261231
+    paths:
+      - research_runs/pa_lab_csv/trigger.txt
+permissions:
+  contents: read
+concurrency:
+  group: xauusd-pa-lab-csv-20261231
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download and verify immutable source archive
+        run: |
+          set -euo pipefail
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o source.tar.gz
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  source.tar.gz" | sha256sum --check
+          mkdir extracted
+          python - <<'PY'
+          import pathlib, tarfile
+          root=pathlib.Path("extracted").resolve()
+          with tarfile.open("source.tar.gz","r:gz") as tf:
+              files=[m for m in tf.getmembers() if m.name.startswith("raw/M1/") and m.name.endswith(".csv")]
+              if len(files)!=188: raise SystemExit(f"EXPECTED_188_M1_FILES_GOT_{len(files)}")
+              for m in files:
+                  p=(root/m.name).resolve()
+                  if root not in p.parents: raise SystemExit("UNSAFE_ARCHIVE_PATH")
+              tf.extractall(root,members=files)
+          print("SOURCE_ARCHIVE_VERIFIED; M1_FILES=188")
+          PY
+      - name: Build DEV+VAL MT5-compatible CSV and verify rows
+        run: |
+          python - <<'PY'
+          import csv, gzip, hashlib, json, pathlib, datetime
+          root=pathlib.Path("extracted/raw/M1")
+          paths=sorted(root.glob("M1_20??_??.csv"))
+          paths=[p for p in paths if p.stem[3:7].isdigit() and 2016<=int(p.stem[3:7])<=2024]
+          if len(paths)!=108: raise SystemExit(f"EXPECTED_108_MONTHS_GOT_{len(paths)}")
+          out=pathlib.Path("XAUUSD_L_M1_2016-2024_DEV_VAL.csv.gz")
+          h=hashlib.sha256(); rows=0; skipped=0; first=None; last=None; previous=None
+          with out.open("wb") as raw:
+            with gzip.GzipFile(fileobj=raw,mode="wb",mtime=0) as gz:
+              import io
+              text=io.TextIOWrapper(gz,encoding="utf-8",newline="")
+              w=csv.writer(text,lineterminator="\n")
+              w.writerow(["<DATE>","<TIME>","<OPEN>","<HIGH>","<LOW>","<CLOSE>","<SPREAD>"])
+              for p in paths:
+                with p.open(newline="",encoding="utf-8-sig") as f:
+                  r=csv.DictReader(f)
+                  required={"time","open","high","low","close","spread"}
+                  if not required.issubset(set(r.fieldnames or [])):
+                    raise SystemExit(f"REQUIRED_COLUMNS_MISSING:{p.name}:{r.fieldnames}")
+                  for z in r:
+                    ts=int(float(z["time"]))
+                    dt=datetime.datetime.fromtimestamp(ts,datetime.timezone.utc)
+                    vals=[z[k] for k in ("open","high","low","close")]
+                    o,hi,lo,c=map(float,vals); sp=int(float(z["spread"]))
+                    if not (lo<=min(o,c)<=max(o,c)<=hi): raise SystemExit(f"OHLC_INVALID:{p.name}:{ts}")
+                    if sp<0: raise SystemExit(f"NEGATIVE_SPREAD:{p.name}:{ts}")
+                    key=(ts,*vals,sp)
+                    if previous is not None and ts<previous[0]: raise SystemExit(f"TIMESTAMP_ORDER_ERROR:{p.name}:{ts}")
+                    if previous is not None and ts==previous[0]:
+                      if key!=previous: raise SystemExit(f"CONFLICTING_DUPLICATE:{p.name}:{ts}")
+                      skipped+=1; continue
+                    previous=key
+                    if first is None: first=dt.isoformat()
+                    last=dt.isoformat()
+                    w.writerow([dt.strftime("%Y.%m.%d"),dt.strftime("%H:%M:%S"),*vals,sp])
+                    rows+=1
+              text.flush()
+          with out.open("rb") as f:
+            for b in iter(lambda:f.read(1<<20),b""): h.update(b)
+          if rows!=3211071: raise SystemExit(f"ROW_COUNT_MISMATCH:{rows}")
+          if first!="2016-01-01T02:00:00+00:00" or last!="2024-12-31T21:59:00+00:00":
+            raise SystemExit(f"UTC_RANGE_MISMATCH:{first}:{last}")
+          manifest={"status":"PASS","symbol":"LiteFinance XAUUSD_l","time_basis":"UTC","months":108,
+            "rows":rows,"identical_boundary_duplicates_skipped":skipped,"first_utc":first,"last_utc":last,
+            "columns":["<DATE>","<TIME>","<OPEN>","<HIGH>","<LOW>","<CLOSE>","<SPREAD>"],
+            "source_archive_sha256":"adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
+            "csv_gzip_sha256":h.hexdigest(),"lockbox_2025_plus_excluded":True,
+            "note":"Bid OHLC with historical spread points; not Ask/tick execution data."}
+          pathlib.Path("CSV_MANIFEST.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+          pathlib.Path("README_PA_LAB.txt").write_text(
+            "LiteFinance XAUUSD_l M1 UTC, 2016-01 through 2024-12 (DEV+VAL only).\n"
+            "CSV columns: <DATE>,<TIME>,<OPEN>,<HIGH>,<LOW>,<CLOSE>,<SPREAD>.\n"
+            "Bid OHLC; spread is historical MT5 spread points. No Ask OHLC or tick path.\n"
+            "No synthetic bars or forward fill. 2025+ lockbox excluded.\n"
+            "Python/pandas can read the .csv.gz directly with read_csv(compression='gzip').\n",encoding="utf-8")
+          print(json.dumps(manifest,indent=2))
+          PY
+      - name: Upload verified CSV artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-l-m1-pa-lab-dev-val-2016-2024
+          path: |
+            XAUUSD_L_M1_2016-2024_DEV_VAL.csv.gz
+            CSV_MANIFEST.json
+            README_PA_LAB.txt
+          if-no-files-found: error
+          retention-days: 90
