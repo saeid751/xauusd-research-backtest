@@ -1,0 +1,1 @@
+Commit the verified PA-OP-EXP0001 artifact outputs only to research/chatgpt-opinion-supplemental-tests-20261231. Do not touch main or raw market data.
