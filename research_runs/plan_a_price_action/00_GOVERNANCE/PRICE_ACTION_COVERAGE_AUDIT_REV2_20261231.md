@@ -116,3 +116,7 @@ Source audit of the immutable LiteFinance archive (workflow [52851497073](https:
 - Added `scripts/mt5/PlanA_Export_XAUUSD_l_SymbolSpec.mq5` and usage notes at `scripts/mt5/README_PlanA_SymbolSpec.md`.
 - The script reads the exact terminal `SYMBOL_POINT`, `SYMBOL_DIGITS`, tick size/value, contract size and current spread metadata for the literal symbol `XAUUSD_l`; it writes a small CSV and does not trade or export account identifiers.
 - The script has **not** been compiled or executed in a LiteFinance MT5 terminal in this environment. Until that output is available, spread-point conversion remains blocked; no assumed point size is used.
+
+## 9. Spread outlier cluster diagnostics
+
+The 4,033 >1,000-point rows are strongly clustered: 2,573 have both neighboring observed rows >1,000 points; 517 consecutive-time runs have at least two outlier minutes; the longest run is 480 minutes. UTC hours 01:00 and 23:00 account for 1,837 and 1,434 rows respectively, with the largest monthly concentrations in 2018-01 (690) and 2017-12 (374). This pattern could be session/rollover-related or a systematic export artifact; it is not classified. Do not remove or clamp rows. Compare with same-broker tick Bid/Ask history before using the series as execution spread.
