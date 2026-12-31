@@ -62,3 +62,38 @@ A strategy is not `VALIDATED` merely because its in-sample net profit is positiv
 ## Initial status
 
 No strategy is currently marked `VALIDATED`. XAUUSD data completion and audit remain the gate for profitability backtests.
+
+## Iran Equities Experiments (Planned)
+
+The following 15 setups are specified but not yet tested. See `research-hub/iran-equities-setups.md` for full specifications.
+
+| Experiment ID | Setup | Family | Priority | Status |
+|---|---|---|---|---|
+| IR-S01 | Relative Strength + 52 Week High | Momentum | 1 | TESTED (loser): 20513 sig, 34.0% WR, -1.83% avg, PF 0.59 |
+| IR-S02 | Volatility Contraction Pattern (VCP) | Price Action | 2 | TESTED (winner): 844 sig, 69.0% WR, +6.78% avg, PF 5.83 |
+| IR-S03 | Persistent Real Money Inflow | Tape Reading | 3 | TESTED (loser): 9417 sig, 31.3% WR, -1.03% avg, PF 0.65 |
+| IR-S04 | Abnormal Volume at Support | Volume/Price | 4 | TESTED (winner): 4763 sig, 50.6% WR, +1.56% avg, PF 1.88 |
+| IR-S05 | Abnormal Buyer Power | Tape Reading | 5 | TESTED (marginal): 89659 sig, 41.3% WR, +0.24% avg, PF 1.07 |
+| IR-S06 | Fundamental Acceleration | Fundamental | 6 | NOT_RUN (no fundamental data) |
+| IR-S07 | Post Earnings Announcement Drift | Event-driven | 7 | NOT_RUN (no earnings data) |
+| IR-S08 | Sector Rotation + Relative Strength | Industry/Momentum | 8 | TESTED (winner): 52925 sig, 49.0% WR, +1.64% avg, PF 1.49 |
+| IR-S09 | Industry Lagging Stock | Industry/Value | 9 | NOT_RUN (no fundamental data) |
+| IR-S10 | Sell Queue Absorption | Order Flow | 10 | NOT_RUN (no sell-queue history) |
+| IR-S11 | First Pullback After Breakout | Price Action | 11 | NOT_RUN (no qualifying signals) |
+| IR-S12 | Float Turnover Breakout | Volume/Liquidity | 12 | TESTED (winner): 17399 sig, 50.4% WR, +1.91% avg, PF 1.58 |
+| IR-S13 | Value + Momentum | Fundamental/Momentum | 13 | NOT_RUN (no fundamental data) |
+| IR-S14 | Selling Pressure Exhaustion | Tape Reading | 14 | NOT_RUN (no money-flow history) |
+| IR-S15 | Long Base Breakout | Price Action | 15 | TESTED (winner): 2482 sig, 48.9% WR, +1.19% avg, PF 1.58 |
+
+### Additional Research Components (Planned)
+
+| Component | Description | Status |
+|---|---|---|
+| IR-MR | Iranian Market Regime Index (0-100) | PLANNED |
+| IR-SM | Smart Money Research Model (7 factors, 8 states) | PLANNED |
+| IR-RANK | Multi-Factor Ranking Model (0-100 score) | PLANNED |
+| IR-FILTER | Statistical Filter Analysis Engine (P, Lift, IC) | PLANNED |
+| IR-GROWTH | Growth Event Discovery (G01-G12) | PLANNED |
+| IR-ML | Machine Learning (growth/risk/ranking models) | PLANNED |
+
+**Data gate:** All Iran equities experiments are blocked until historical data is obtained and audited. See `research-hub/iran-equities-research-proposal.md` Section 18 for data requirements.
