@@ -237,3 +237,12 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 - Exact `SYMBOL_POINT` for suffixed `XAUUSD_l` remains unverified; do not convert archived spread points to price until that value is sourced. Keep existing artifacts immutable and rerun cost-aware per-method evaluation after verification.
 
 - Reused the existing immutable 23-family and corrected Brooks artifacts for a preliminary static spread sensitivity check (177,909 trades, 30 families, 90 family/target variants). Under assumed point size 0.01, only 3/90 VAL variants remained positive at both median 27-point and p95 62-point stresses; all three had only two VAL trades. Under assumed point size 0.001, 25/90 and 13/90 respectively remained positive. These are not historical time-aligned costs; exact XAUUSD_l point size remains the blocker. Full scenario and limitations: [STATIC_SPREAD_SCENARIO_STRESS_20261231.md](STATIC_SPREAD_SCENARIO_STRESS_20261231.md).
+
+
+## M09 full native-style 70-tick proxy study completed — 2026-12-31
+- Workflow [52839483656](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52839483656) succeeded; all 14 workflow steps completed. Artifact 18289942280, 243,591,821 bytes, ZIP SHA-256 `cee7d65da545ea2f0e6f5c9f3607f08c16b8e3131656e2a21f55dcb14856e91b`.
+- 108 monthly Dukascopy files (2016-01..2024-12), 420,194,663 quote rows, 6,001,629 gap-reset 70-tick bars. Zero duplicate timestamp rows; 2,331 gaps >15m; 80,618 carry ticks discarded at long gaps and 15 final tail ticks discarded. No synthetic bars/fill-forward.
+- Seven entry setup proxies, 21 family/target hypotheses, 56,667 trades (DEV 43,370; VAL 13,297). All 21 DEV and all 21 VAL mean R results are negative; zero positive DEV flags; all trade-QA checks passed.
+- Holm 0/21; Romano–Wolf 0/21; DSR all 0.0000; CSCV PBO 0.0198; rolling-origin selected no candidate in 0/5 folds. Low PBO does not imply edge; all candidates are loss-making.
+- Verdict: all seven deterministic 70-tick proxies NOT_APPROVED. This is external Dukascopy, not LiteFinance XAUUSD_l, and not full discretionary replication. Full per-method results: `03_METHOD_RESULTS/M09_BOB_VOLMAN/PA-M09-EXP0005/RESULTS_REVIEW.md`.
+- Next: expand the global correction from 300 to 321 hypotheses by adding these 21 distinct M09 70-tick family/target candidates. 2025+ lockbox remains untouched.
