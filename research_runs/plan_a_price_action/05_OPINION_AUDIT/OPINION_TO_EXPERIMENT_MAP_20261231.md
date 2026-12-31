@@ -151,16 +151,13 @@ The latest completed Plan A global review had 321 family/target hypotheses:
 
 These are DEV diagnostics and fixed-spread sensitivities, not broker-net profitability evidence. No setup was approved.
 
-## 10. Pending execution
+## 10. Completed supplemental execution
 
-The supplemental GitHub Actions run is responsible for:
-- Running the 11 supplemental families on 2016-2024 LiteFinance M1 data.
-- Combining 33 new hypotheses with the existing 321 and re-running the global DEV correction (354 total).
-- Re-running nested rolling-origin, Romano-Wolf, DSR and CSCV/PBO diagnostics.
-- Re-running LiteFinance-only 26/62-point fixed-spread sensitivity on 333 hypotheses.
-- Uploading immutable CSVs, audit JSON and reports as a GitHub Actions artifact.
+PA-OP-EXP0001 completed successfully in GitHub Actions run 52951181189. The 11 new families produced 33 family/target hypotheses; the combined global review covered 354 hypotheses and the LiteFinance-only fixed-spread universe covered 333. The run passed code/data/trade QA, produced zero Holm-significant hypotheses, and no new family survived Romano-Wolf. Global DSR/PBO gates and 26/62-point cost screens were not passed. No setup was approved.
 
-Final verdicts must be based on the completed run and read-back verification, not on this pre-run mapping document.
+The full trade log, equity curve, metrics, audit JSON, global statistical outputs, nested walk-forward outputs, spread sensitivity CSVs, episode-dependence CSV and final report were committed to `research_runs/plan_a_price_action/05_OPINION_AUDIT/PA-OP-EXP0001/` on the isolated branch. The committed result inventory contains 20 files / 16,482,099 bytes and no raw market data. The experiment registry is marked `COMPLETED_NO_APPROVED_SETUP`.
+
+Final report: `research_runs/plan_a_price_action/05_OPINION_AUDIT/PA-OP-EXP0001/FINAL_REPORT.md`.
 
 
 ## 11. Simulator and data-contract audit across the older opinions
