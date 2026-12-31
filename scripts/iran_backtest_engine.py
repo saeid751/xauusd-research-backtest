@@ -362,6 +362,50 @@ SETUP_DEFINITIONS = {
         required_features=["adjusted_close", "volume", "industry_index",
                            "earnings", "range_high"],
     ),
+    "S16": SetupConfig(
+        setup_id="S16", name="Multi-Setup Overlap (>=2 winners)",
+        priority=16, family="Composite",
+        entry_conditions=[
+            "signal in >=2 of {S02,S04,S08,S12,S15} on same day",
+        ],
+        exit_rules=["E01"],
+        required_features=["composite"],
+    ),
+    "S17": SetupConfig(
+        setup_id="S17", name="VCP + Buyer Power + Money Inflow",
+        priority=17, family="Composite",
+        entry_conditions=[
+            "S02 VCP conditions",
+            "buyer_power > 1.5",
+            "real_money_inflow > 0",
+        ],
+        exit_rules=["E05", "E02"],
+        required_features=["adjusted_close", "ma_50", "atr_10", "atr_30",
+                           "avg_volume_5d", "avg_volume_20d", "high_15d", "volume",
+                           "buyer_power", "real_money_inflow"],
+    ),
+    "S19": SetupConfig(
+        setup_id="S19", name="Sector Leader + Float Turnover Breakout",
+        priority=19, family="Composite",
+        entry_conditions=[
+            "S08 sector leader conditions",
+            "float_turnover_pct >= 0.90",
+            "buyer_power > 1.5",
+        ],
+        exit_rules=["E01"],
+        required_features=["adjusted_close", "volume", "float_turnover"],
+    ),
+    "S21": SetupConfig(
+        setup_id="S21", name="RS Top20 + VCP",
+        priority=21, family="Composite",
+        entry_conditions=[
+            "return_60d percentile >= 80 in market",
+            "S02 VCP conditions",
+        ],
+        exit_rules=["E05", "E02"],
+        required_features=["adjusted_close", "ma_50", "atr_10", "atr_30",
+                           "avg_volume_5d", "avg_volume_20d", "high_15d", "volume"],
+    ),
 }
 
 
@@ -690,6 +734,52 @@ def _generate_s15_signals(df):
     mask = mask.fillna(False)
     return _make_result(df, mask, "S15")
 
+def _generate_s16_signals(df):
+    df = df.copy()
+    # overlap of >=2 of S02,S04,S08,S12,S15 signals on same (symbol,date)
+    sigs = {}
+    for sid in ["S02", "S04", "S08", "S12", "S15"]:
+        sigs[sid] = generate_signals(df, sid)
+    allrows = []
+    for sid, r in sigs.items():
+        if r.empty:
+            continue
+        r = r.copy(); r["setup"] = sid; allrows.append(r)
+    if not allrows:
+        return pd.DataFrame(columns=["symbol", "date", "setup_id", "entry_price"])
+    big = pd.concat(allrows, ignore_index=True)
+    counts = big.groupby(["symbol", "date"]).size().reset_index(name="n")
+    overlap = counts[counts.n >= 2][["symbol", "date"]]
+    if overlap.empty:
+        return pd.DataFrame(columns=["symbol", "date", "setup_id", "entry_price"])
+    mdf = df.copy()
+    mdf["_d"] = mdf["date"].astype(str)
+    ovset = set(zip(overlap["symbol"], overlap["date"].astype(str)))
+    mask = mdf.apply(lambda r: (r["symbol"], str(r["_d"])) in ovset, axis=1)
+    mask = mask.fillna(False)
+    return _make_result(df, mask, "S16")
+
+def _generate_s17_signals(df):
+    df = df.copy()
+    cond = (df["return_60d"] >= 0.20) & (df["adjusted_close"] > df["ma_50"]) & (df["atr_10"] < 0.70 * df["atr_30"]) & (df["avg_volume_5d"] < df["avg_volume_20d"]) & (df["adjusted_close"] > df["high_15d_prev"]) & (df["volume"] > 1.5 * df["avg_volume_20d"]) & (df["buyer_power"] > 1.5) & (df["real_money_inflow"] > 0)
+    cond = cond.fillna(False)
+    return _make_result(df, cond, "S17")
+
+def _generate_s19_signals(df):
+    df = df.copy()
+    df["rs_rank"] = df.groupby("date")["return_20d"].rank(pct=True)
+    cond = (df["industry_return_20d"] > 0) & (df["industry_return_60d"] >= 0) & (df["industry_stocks_above_ma20"] >= 0.5) & (df["return_20d"] > df["industry_return_20d"]) & (df["rs_rank"] >= 0.7) & (df["volume"] > df["avg_volume_20d"]) & (df["adjusted_close"] >= 0.90 * df["high_60d"]) & (df["float_turnover_pct"] >= 0.9) & (df["buyer_power"] > 1.5)
+    cond = cond.fillna(False)
+    return _make_result(df, cond, "S19")
+
+def _generate_s21_signals(df):
+    df = df.copy()
+    df["r60_rank"] = df.groupby("date")["return_60d"].rank(pct=True)
+    df["liq_rank"] = df.groupby("date")["trading_value"].rank(pct=True)
+    cond = (df["r60_rank"] >= 0.80) & (df["return_120d"] > 0) & (df["adjusted_close"] > df["ma_50"]) & (df["ma_50"] > df["ma_150"]) & (df["liq_rank"] >= 0.5) & (df["return_60d"] >= 0.20) & (df["atr_10"] < 0.70 * df["atr_30"]) & (df["avg_volume_5d"] < df["avg_volume_20d"]) & (df["adjusted_close"] > df["high_15d_prev"]) & (df["volume"] > 1.5 * df["avg_volume_20d"])
+    cond = cond.fillna(False)
+    return _make_result(df, cond, "S21")
+
 def generate_signals(df: pd.DataFrame, setup_id: str) -> pd.DataFrame:
     """
     Generate entry signals for a given setup.
@@ -717,6 +807,10 @@ def generate_signals(df: pd.DataFrame, setup_id: str) -> pd.DataFrame:
         "S13": _generate_s13_signals,
         "S14": _generate_s14_signals,
         "S15": _generate_s15_signals,
+        "S16": _generate_s16_signals,
+        "S17": _generate_s17_signals,
+        "S19": _generate_s19_signals,
+        "S21": _generate_s21_signals,
     }[setup_id]
     return fn(df)
 

@@ -116,4 +116,24 @@ DESINA_Share, DETOLID_Share, GHESHESFA_Share, KHODRO_Share, MAROON_Share, SAVEH_
 
 ### S04 (Abnormal Volume at Support) / S15 (Long Base Breakout)
 No signals in the last 5 trading days (last S04 signal: 2020-04-25 KESADAF_Share; last S15 signal: 2020-04-22 VABAHMAN_Share).
+
+---
+
+## Composite setups (strengthened)
+
+Re-examination of the original 15 setups produced four profitable composites that combine conditions from multiple profitable setups. Results on proxy data (5-day horizon, 2% cost):
+
+| Composite | Signals | WR | Avg Net | PF | Description |
+|---|---:|---:|---:|---:|---|
+| S21 RS Top20 + VCP | 236 | 65.7% | +7.25% | 4.72 | S01 relative strength + S02 VCP conditions |
+| S17 VCP + buyer power + money inflow | 144 | 52.8% | +3.47% | 2.64 | S02 VCP + buyer_power>1.5 + real_money_inflow>0 |
+| S16 Multi-setup overlap (>=2 winners) | 8200 | 51.4% | +2.23% | 1.70 | stock triggers >=2 of {S02,S04,S08,S12,S15} same day |
+| S19 Sector leader + float turnover | 9337 | 49.8% | +1.84% | 1.53 | S08 sector leader + float_turnover top10% + buyer_power>1.5 |
+
+Tested but not profitable: S18 (Near 52w high + RS + money flow: +0.07%, PF 1.02), S22 (Near 52w high + RS + money inflow: +0.19%, PF 1.06), S20 (buyer power at support + trading value: -1.70%, PF 0.50). S01's near-52-week-high base remains a loser on the 5-day horizon; money-flow filters did not rescue it.
+
+### Currently in position (composite, last 5 trading days)
+- S16: KHODRO_Share, SHNAFT_Share, VABARGH_Share
+- S19: GHSHAHD_Share, HEKESHTI_Share, KHODRO_Share, KHSAPA_Share, SHFARA_Share, SHNAFT_Share, VABARGH_Share
+- S17, S21: no signals in the last 5 trading days.
 "
