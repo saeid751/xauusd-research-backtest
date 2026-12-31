@@ -1,0 +1,1 @@
+Run PA-MF-NDS-EXP0001 against the pinned 2016-2024 LiteFinance archive. Keep this experiment separate from Plan B and Iran stocks. No raw data commits.
