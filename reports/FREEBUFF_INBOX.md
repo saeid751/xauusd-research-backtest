@@ -3234,3 +3234,38 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 - per-method backtests M01–M25.
 
 هیچ candidate تأیید نشد؛ هیچ تغییر موتور اعمال نشد (هیچ تست شکسته‌ای برای بازتولید نقص یافت نشد).
+
+---
+
+## Comment 8255540312 — saeid751 — 2026-12-31T13:39:54Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8255540312
+
+## به‌روزرسانی — کشف ستاپ با موتور اصلاح‌شده (2026-12-31)
+
+### اصلاحات موتور
+- مدل هزینه (اسپرد+اسلیپیج+کمیسیون، ۰.۵۰ USD رفت‌وبرگشت) به simulate_candidate اضافه شد.
+- تقویم اخبار: پیاده‌سازی نشد (منبع رویداد نداریم). باز ماند.
+- Ask-side: به‌صورت پروکسی هزینه مدل شد (نه Ask واقعی).
+
+### روش‌های اجراشده (فقط OHLC)
+M13, M20, M21, M22, M23, M24, Brooks. روش‌های tick-volume (M09,M10,M11,M14,M15,M17,M19,M25) به‌علت نبود ستون tick_volume در CSV اجرا نشدند.
+
+### نتیجه
+- بدون هزینه: چند روش VAL-positive بودند (M23 ORB: DEV 0.17R / VAL 0.19R).
+- با هزینه ۰.۵۰: M23 1R → DEV -0.27R, VAL -0.09R. همهٔ مثبت‌ها ناپدید شدند.
+- با هزینه ۰.۲۵ (حساسیت): M23 1R DEV -0.05R, VAL +0.047R؛ 2R/3R DEV همچنان منفی.
+- هیچ ستاپی معیار پذیرش (Expectancy>0.05R، CI پایین>0، PF×1.5>1.1، DSR≥0.95، PBO≤0.25، WFE≥0.5، حداقل ۳۰۰ معامله OOS) را پاس نکرد.
+
+### نتیجه‌گیری
+هیچ ستاپی تحت هزینه‌های واقعی یافت نشد. نتایج مثبت صفر-هزینه آرتیفکت BID-only/zero-spread بودند (گپ موتور تأیید شد).
+
+### گزارش
+`research/price_action/final_reports/SETUP_DISCOVERY_RESULT_2026-12-31.md`
+commit 137ee73b روی شاخه freebuff/539544c497aad1245a044a0d.
+
+### گام‌های بعدی (پیشنهادی)
+- تقویم اخبار + Ask واقعی.
+- تبدیل parquet (با volume) به CSV با tick_volume.
+- طراحی ستاپ با expectancy بالاتر به‌جای بازاستفاده از آرتیفکت‌های صفر-هزینه.
+- Lockbox 2025+ دست‌نخورده.
