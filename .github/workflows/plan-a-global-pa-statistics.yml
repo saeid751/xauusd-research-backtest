@@ -1,4 +1,4 @@
-name: Plan A global price-action multiple-testing review — 321 hypotheses M01-M25 plus M09 70-tick
+name: Plan A global price-action review — 294 method tests + 6 controls + 21 M09 70-tick hypotheses
 on:
   workflow_dispatch:
   push:
@@ -7,7 +7,6 @@ on:
     paths:
       - research_runs/plan_a_price_action/00_GOVERNANCE/global_stats_trigger.txt
       - research_runs/plan_a_price_action/00_GOVERNANCE/spread_snapshot_trigger.txt
-      - .github/workflows/plan-a-global-pa-statistics.yml
 permissions:
   contents: read
   actions: read
