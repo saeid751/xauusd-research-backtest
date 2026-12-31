@@ -246,3 +246,9 @@ These reports retain all negative and weak results; M01 Al Brooks remains in its
 - Holm 0/21; Romano–Wolf 0/21; DSR all 0.0000; CSCV PBO 0.0198; rolling-origin selected no candidate in 0/5 folds. Low PBO does not imply edge; all candidates are loss-making.
 - Verdict: all seven deterministic 70-tick proxies NOT_APPROVED. This is external Dukascopy, not LiteFinance XAUUSD_l, and not full discretionary replication. Full per-method results: `03_METHOD_RESULTS/M09_BOB_VOLMAN/PA-M09-EXP0005/RESULTS_REVIEW.md`.
 - Next: expand the global correction from 300 to 321 hypotheses by adding these 21 distinct M09 70-tick family/target candidates. 2025+ lockbox remains untouched.
+
+
+## Spread outlier-tail finding — 2026-12-31
+- Further inspection of the source-audit frequency tables found a material high-end tail: 32,993 rows >100 points, 8,704 >200, 4,033 >1,000, and 1,031 >100,000; 41 monthly files contain at least one value >1,000 points. Maximum is 3,776,000 points (M1_2018_10.csv).
+- These are anomalies, not yet proven corrupt. Do not clamp, drop, winsorize or convert them without row-level timestamp/OHLC inspection. Full thresholds and top files: [SPREAD_OUTLIER_AUDIT_20261231.md](SPREAD_OUTLIER_AUDIT_20261231.md).
+- Historical spread replay now has two separate blockers: verified `SYMBOL_POINT` for `XAUUSD_l` and row-level classification of all spread values >100 points. Existing M01-M25 results remain zero-spread/BID-only research proxies.
