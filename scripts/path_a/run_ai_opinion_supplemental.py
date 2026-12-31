@@ -5,11 +5,13 @@ All rules are explicit proxies. This is not a faithful reproduction of discretio
 Elliott/ICT/Harmonic/volume-profile trading. M5 signals, next-observed M1 execution.
 """
 from __future__ import annotations
-import argparse, json
+import argparse, json, sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.path_a.run_independent_hypothesis_screen import load_source, resample, SPLITS
 from scripts.path_a.run_brooks_price_action_study import (
