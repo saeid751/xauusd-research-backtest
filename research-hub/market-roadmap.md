@@ -6,7 +6,7 @@
 2. **Dow Jones family — instrument must be specified.** Decide whether the target is DJIA cash index, Dow futures (YM), or a broker CFD such as US30. These are separate datasets.
 3. **EURUSD — OTC FX.** Choose the primary feed and, if available, retain a second feed for cross-source comparison. Bid/Ask alignment and broker-specific spread matter.
 4. **Nasdaq family — instrument must be specified.** Decide Nasdaq Composite, Nasdaq-100, NQ futures, or NAS100 CFD. Do not mix them.
-5. **Iran equities and funds.** Build a dedicated TSETMC/market-data adapter; account for trading calendar, symbol history, splits, capital increases, dividends, price adjustment, suspensions, and limits.
+5. **Iran equities and funds.** Research proposal and 15 setup specifications created (2026-12-31). Status: PLANNED — awaiting historical data. Backtest engine skeleton created. See `research-hub/iran-equities-research-proposal.md` and `research-hub/iran-equities-setups.md`.
 6. **Cryptocurrencies.** Choose exchanges and spot/perpetual markets explicitly; preserve venue-specific OHLCV, funding, fees, and market-status data.
 
 ## Default history target

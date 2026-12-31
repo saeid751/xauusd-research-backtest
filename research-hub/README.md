@@ -21,6 +21,8 @@ This hub is the durable project memory. Record decisions, data lineage, experime
 - [Lessons learned](lessons-learned.md) — mistakes, validated decisions, and reusable operational rules.
 - [Market roadmap](market-roadmap.md) — XAUUSD first, then Dow Jones, EURUSD, Nasdaq, Iran equities, and crypto.
 - [Experiment register](experiment-register.md) — strategy hypotheses, test status, metrics, and evidence.
+- [Iran equities research proposal](iran-equities-research-proposal.md) — comprehensive research plan for TSE/Farabourse (2026-12-31).
+- [Iran equities setup specifications](iran-equities-setups.md) — 15 setup specs (S01-S15) with entry/exit rules and parameters.
 
 ## Status vocabulary
 
