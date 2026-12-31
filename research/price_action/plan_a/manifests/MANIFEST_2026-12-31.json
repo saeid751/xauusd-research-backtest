@@ -1,0 +1,23 @@
+{
+  "session": "freebuff/539544c497aad1245a044a0d",
+  "date": "2026-12-31",
+  "branches_audited": [
+    "research/plan-a-independent-hypothesis-tests-20261230@c98e0b20",
+    "research/price-action-ai-opinions-20261231@8eff4454"
+  ],
+  "tests_run": "python3 -m pytest tests/ -q",
+  "tests_result": "203 passed, 2 subtests passed, 0 failures",
+  "data_downloaded": false,
+  "lockbox_touched": false,
+  "reports": [
+    "research/price_action/plan_a/engine_audit/ENGINE_AUDIT_2026-12-31.md",
+    "research/price_action/plan_a/final_reports/FINAL_REPORT_2026-12-31.md"
+  ],
+  "blockers": [
+    "download_approval_required_75.6MB",
+    "ask_side_data_not_restored",
+    "news_calendar_missing",
+    "lockbox_sealed",
+    "dsr_pbo_wfe_not_implemented"
+  ]
+}
