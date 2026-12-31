@@ -98,3 +98,20 @@ The following 15 setups are specified but not yet tested. See `research-hub/iran
 | IR-ML | Machine Learning (growth/risk/ranking models) | PLANNED |
 
 **Data gate:** All Iran equities experiments are blocked until historical data is obtained and audited. See `research-hub/iran-equities-research-proposal.md` Section 18 for data requirements.
+
+## XAUUSD Cost-Aware Edge Experiments (2026-12-31)
+
+Dataset: Dukascopy `XAUUSD_RESEARCH_CLEAN_V2` (142 PASS months, Bid+Ask M1, 2011-05..2026-11). Execution: long entry Ask, short entry Bid, exits opposite side; structural stop; SL-first ambiguity; cooldown; block bootstrap; matched random entry. Prior experiment results are preserved; these are new versions and do not overwrite prior verdicts.
+
+| Experiment ID | Setup | Timeframe | Status | Key result |
+|---|---|---|---|---|
+| XAU-EDGE-M5-EXP0001 | 7 PA families x 2 directions x 3 targets (PDH/PDL sweep, range20 sweep, compression breakout, trend pullback, NY ORB, Donchian-20, range MR) | M5 | NOT_APPROVED | 42 hypotheses; 0 positive in all PAST+DEV+VAL; mean spread cost 0.291R; gross mid expectancy ~0; only NY_ORB LONG 3R positive DEV & VAL but negative PAST & TEST |
+| XAU-EDGE-H1-EXP0001 | 7 PA families x 2 directions x 3 targets | H1 | NOT_APPROVED | Only range_mr LONG 2R positive DEV (+0.146R, n=124) and VAL (+0.080R, n=66) but negative PAST (-0.042R); not robust |
+| XAU-EDGE-HTF-EXP0001 | 6 families (Donchian20/55, EMA cross, trend pullback, compression breakout, range MR) x 2 directions x 3 targets | H4 / D1 | CANDIDATE_ONLY / NOT_APPROVED | H4 trend-pullback LONG 3R: 426 trades, +0.234R net, PF 1.40, p=0.0098 raw; fails matched random-entry benchmark (local p 0.35-0.76), falls to ~0 in PAST, fails multiple-testing correction. D1 Donchian-20 LONG 2R: 113 trades, +0.312R net, PF 1.67, p=0.0116 raw; parameter-stable across 18 variants, but fails matched random-entry benchmark (local p 0.37-0.78); single-position portfolio CAGR ~0.8%, maxDD -4.0% (2011-2026) |
+| XAU-EDGE-VAL-EXP0001 | Candidate validation (H4 trend pullback, D1 Donchian long) | H4 / D1 | NOT_VALIDATED | 2025-2026 was accidentally exposed in exploratory output; treated as post-discovery confirmation, not virgin lockbox. No setup approved. |
+
+Report: `research-hub/xauusd-edge-2026-12-31/XAUUSD_EDGE_REVIEW_AND_RESULTS_2026-12-31_FA.md`. Scripts: `scripts/xauusd_edge/`.
+
+## XAUUSD Plan A / AI-Opinion Prior Results (2026-12-31, preserved)
+
+Prior branches already tested 321 + 33 = 354 family/target hypotheses on LiteFinance BID-only data (2016-2024): 0/354 Holm-significant; only YTC trend-pullback 2R/3R survived Romano-Wolf but failed DSR/PBO and VAL cost stress; no approved setup. Those results remain unchanged and were not repeated.
