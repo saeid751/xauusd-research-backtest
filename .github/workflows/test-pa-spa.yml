@@ -6,6 +6,8 @@ on:
     paths:
       - scripts/path_a/run_pa_spa_reality_check.py
       - tests/test_pa_spa_reality_check.py
+      - tests/test_pa_robustness_neff.py
+      - scripts/path_a/run_pa_robustness_diagnostics.py
       - .github/workflows/test-pa-spa.yml
   workflow_dispatch:
 permissions:
@@ -24,4 +26,5 @@ jobs:
       - name: Compile and test SPA
         run: |
           python -m py_compile scripts/path_a/run_pa_spa_reality_check.py
-          PYTHONPATH=. pytest -q tests/test_pa_spa_reality_check.py
+          python -m py_compile scripts/path_a/run_pa_robustness_diagnostics.py
+          PYTHONPATH=. pytest -q tests/test_pa_spa_reality_check.py tests/test_pa_robustness_neff.py
