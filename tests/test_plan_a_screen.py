@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from scripts.path_a.run_independent_hypothesis_screen import build_signals, resample, event_metrics, session_bucket_mask
 from scripts.path_a.run_price_action_portfolio_screen import validate_trades
-from scripts.path_a.analyze_pa_batch_statistics import holm_adjust, block_bootstrap_mean, spread_cost_r_per_trade
+from scripts.path_a.analyze_pa_batch_statistics import holm_adjust, block_bootstrap_mean, spread_cost_r_per_trade, analyze
 from scripts.path_a.run_nested_pa_walkforward import summarize as summarize_nested
 from scripts.path_a.run_pa_robustness_diagnostics import cscv_pbo, romano_wolf_stepdown
 
@@ -80,6 +80,28 @@ class PlanATests(unittest.TestCase):
         d=pd.DataFrame({"risk_price":[2.0,1.0]})
         costs=spread_cost_r_per_trade(d,26.0,1.0,100.0)
         np.testing.assert_allclose(costs,np.array([0.13,0.26]))
+
+    def test_spread_snapshot_cost_adjusts_net_holm_inference(self):
+        from scripts.path_a.analyze_pa_batch_statistics import analyze
+        days=pd.date_range("2016-01-04",periods=300,freq="B")
+        dev=pd.DataFrame({
+            "family":["test_family"]*300,"target_r":[1.0]*300,"split":["DEV"]*300,
+            "new_york_day":days.strftime("%Y-%m-%d"),"pnl_r":[0.50]*300,"risk_price":[1.0]*300,
+        })
+        val=pd.DataFrame({
+            "family":["test_family"]*2,"target_r":[1.0]*2,"split":["VAL"]*2,
+            "new_york_day":["2023-01-03","2023-01-04"],"pnl_r":[0.50]*2,"risk_price":[1.0]*2,
+        })
+        trades=pd.concat([dev,val],ignore_index=True)
+        metrics=pd.DataFrame([
+            {"family":"test_family","target_r":1.0,"split":"DEV","trades":300,"mean_r":0.50,"profit_factor":2.0,"max_drawdown_r":0.0},
+            {"family":"test_family","target_r":1.0,"split":"VAL","trades":2,"mean_r":0.50,"profit_factor":2.0,"max_drawdown_r":0.0},
+        ])
+        result=analyze(trades,metrics,reps=40,block=5,spread_points=26.0,
+                       point_value_usd_per_lot=1.0,contract_size_oz=100.0).iloc[0]
+        self.assertAlmostEqual(result["dev_spread_snapshot_mean_net_R"],0.24,places=9)
+        self.assertAlmostEqual(result["val_spread_snapshot_mean_net_R"],0.24,places=9)
+        self.assertTrue(result["dev_spread_snapshot_holm_significant"])
 
     def test_holm_adjustment_is_monotone_and_bounded(self):
         import numpy as np
