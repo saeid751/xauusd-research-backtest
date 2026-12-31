@@ -1,0 +1,28 @@
+name: Plan A Freebuff runner self-test
+
+on:
+  push:
+    branches:
+      - research/plan-a-independent-hypothesis-tests-20261230
+    paths:
+      - scripts/path_a/run_freebuff_plan_a_redteam.py
+      - .github/workflows/plan-a-freebuff-runner-self-test.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install runtime dependencies
+        run: python -m pip install --disable-pip-version-check numpy pandas
+      - name: Compile
+        run: python -m py_compile scripts/path_a/run_freebuff_plan_a_redteam.py
+      - name: Self-test spread and intrabar collision policies
+        run: python scripts/path_a/run_freebuff_plan_a_redteam.py --self-test
