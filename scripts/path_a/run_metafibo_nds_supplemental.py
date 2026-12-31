@@ -19,7 +19,7 @@ sys.path.insert(0,str(ROOT/"research-hub"/"simulator"))
 
 from scripts.path_a.run_independent_hypothesis_screen import load_source, resample, SPLITS
 from scripts.path_a.run_brooks_price_action_study import atr_series, confirmed_pivots
-from meta_fibo_source_methods import mf_causal_entry_signal
+from meta_fibo_source_methods import mf_causal_entry_signal, mf_setup
 from strategy_proxies import mf_squeeze_signal, mf_engulfing_signal
 from g4_execution_v3 import Signal, simulate_trade
 
@@ -40,6 +40,59 @@ def _bar_records(df, duration):
         out.append({"timestamp":ts+duration,"open":float(row.open),"high":float(row.high),
                     "low":float(row.low),"close":float(row.close)})
     return out
+
+
+def _resample_daily_utc_modal(m1):
+    """Build UTC 00:00 D1 bars from observed M1 rows only.
+
+    LiteFinance M1 has a recurring daily market-closure interval, so exact
+    1440-row filtering drops every day. The modal active-day count is treated
+    as the expected session length; only days within one M1 row of that mode
+    are accepted. Missing-minute concentration is audited to distinguish a
+    stable closure window from scattered data loss. No bars are filled.
+    """
+    grouped=m1.resample("24h",origin="epoch",label="left",closed="left")
+    counts=grouped["close"].count()
+    active=counts[counts>0]
+    if active.empty:raise RuntimeError("NO_ACTIVE_UTC_DAYS_FOR_D1")
+    mode=int(active.mode().iloc[0])
+    if mode<1368 or mode>1440:raise RuntimeError(f"UNSAFE_D1_MODAL_COVERAGE:{mode}")
+    threshold=max(1368,mode-1)
+    agg=grouped.agg({"open":"first","high":"max","low":"min","close":"last"})
+    day_index=pd.DatetimeIndex(m1.index.floor("D").unique()).sort_values()
+    codes=pd.factorize(m1.index.floor("D"),sort=True)[0]
+    minute=(m1.index.hour*60+m1.index.minute).to_numpy(int)
+    present=np.zeros((len(day_index),1440),dtype=bool)
+    present[codes,minute]=True
+    day_counts=counts.reindex(day_index).fillna(0).to_numpy(int)
+    accepted=day_counts>=threshold
+    if not accepted.any():raise RuntimeError("NO_D1_DAYS_PASS_MODAL_COVERAGE")
+    missing=(~present[accepted]).sum(axis=0)
+    total_missing=int(missing.sum())
+    if total_missing:
+        doubled=np.r_[missing,missing[:119]]
+        window=np.convolve(doubled,np.ones(120,dtype=int),mode="valid")[:1440]
+        wstart=int(np.argmax(window));concentration=float(window[wstart]/total_missing)
+    else:
+        wstart=0;concentration=1.0
+    if total_missing and concentration<0.70:
+        raise RuntimeError(f"D1_MISSING_MINUTES_NOT_CONCENTRATED_IN_CLOSURE:{concentration:.3f}")
+    bars=agg.reindex(day_index)
+    bars=bars.loc[accepted,["open","high","low","close"]]
+    hist=active.value_counts().sort_index()
+    max_ratio=float((bars["high"].rolling(60,min_periods=60).max()/
+                     bars["low"].rolling(60,min_periods=60).min()).max())
+    audit={"boundary":"UTC 00:00 24h buckets","modal_observed_M1_count":mode,
+        "minimum_accepted_count":threshold,"active_utc_days":int(len(active)),
+        "accepted_utc_days":int(len(bars)),"rejected_utc_days":int(len(active)-len(bars)),
+        "coverage_fraction_modal":mode/1440.0,"missing_minute_total_on_accepted_days":total_missing,
+        "missing_minutes_top_120m_concentration":concentration,
+        "top_missing_window_utc_start":f"{wstart//60:02d}:{wstart%60:02d}",
+        "top_missing_window_utc_end":f"{((wstart+120)%1440)//60:02d}:{((wstart+120)%1440)%60:02d}",
+        "active_day_count_histogram":{str(int(k)):int(v) for k,v in hist.sort_values(ascending=False).head(12).items()},
+        "max_rolling_60d_high_low_ratio":max_ratio,
+        "policy":"Observed M1 only; no fill-forward; UTC D1 proxy; modal session coverage with 1-row tolerance."}
+    return bars,audit
 
 def _segments(index, max_gap_hours):
     if len(index)==0:return []
@@ -164,6 +217,8 @@ def _signals(m1,m5,h4,d1):
     h4_ends=pd.DatetimeIndex([x["timestamp"] for x in h4_records_all])
     d1_ends=pd.DatetimeIndex([x["timestamp"] for x in d1_records_all])
     meta_count=0
+    meta_diag={"zone_setups":0,"buy_bar_found":0,"target_available":0,"target_missing":0,
+        "buy_bar_just_confirmed":0,"causal_wrapper_emitted":0}
     for a,b in _segments(h4.index,96):
         hs=h4_records_all[a:b];hidx=h4_ends[a:b]
         if len(hs)<112:continue
@@ -171,8 +226,20 @@ def _signals(m1,m5,h4,d1):
         for i in range(111,len(hs)):
             dpos=np.searchsorted(d1_ends.asi8,hidx[i].value,side="right")-1
             if dpos<20:continue
-            setup=mf_causal_entry_signal(hs[:i+1],d1_records_all[:dpos+1])
+            daily_prefix=d1_records_all[:dpos+1]
+            intraday_prefix=hs[:i+1]
+            raw_setup=mf_setup(intraday_prefix,daily_prefix)
+            if not raw_setup:continue
+            meta_diag["zone_setups"]+=1
+            if raw_setup["buy_bar"] is not None:meta_diag["buy_bar_found"]+=1
+            if raw_setup["target"] is not None:meta_diag["target_available"]+=1
+            else:meta_diag["target_missing"]+=1
+            if raw_setup["buy_bar"] is None or raw_setup["target"] is None:continue
+            if raw_setup["buy_timestamp"]!=intraday_prefix[-2].get("timestamp"):continue
+            meta_diag["buy_bar_just_confirmed"]+=1
+            setup=mf_causal_entry_signal(intraday_prefix,daily_prefix)
             if not setup:continue
+            meta_diag["causal_wrapper_emitted"]+=1
             close_ts=setup["confirmation_timestamp"]
             meta_count+=1
             atr=float(np.mean([x["high"]-x["low"] for x in hs[max(0,i-29):i+1]]))
@@ -180,6 +247,7 @@ def _signals(m1,m5,h4,d1):
                 "signal_close_time":close_ts,"direction":1,"stop":float(setup["stop"]),
                 "atr":atr,"source_target":float(setup["target"]),"source":"public_mf_zone_mf_tp"})
     counts["metafibo_public_source_long"]=meta_count
+    counts["metafibo_diagnostics"]=meta_diag
 
     # MF Squeeze and MF Engulfing: source-faithful H4 alert logic, execution proxy.
     sq, sq_atr=_mf_squeeze_vector(h4)
@@ -329,7 +397,7 @@ def _trade_qa(trades):
 def run(source:Path,out:Path):
     out.mkdir(parents=True,exist_ok=True)
     m1,audit=load_source(source)
-    m5=resample(m1,"5min");h4=resample(m1,"4h");d1=resample(m1,"1d")
+    m5=resample(m1,"5min");h4=resample(m1,"4h");d1,d1_audit=_resample_daily_utc_modal(m1)
     max_m5_gap=float(m5.index.to_series().diff().dt.total_seconds().div(3600).max()) if len(m5)>1 else 0.0
     max_h4_gap=float(h4.index.to_series().diff().dt.total_seconds().div(3600).max()) if len(h4)>1 else 0.0
     max_d1_gap=float(d1.index.to_series().diff().dt.total_seconds().div(3600).max()) if len(d1)>1 else 0.0
@@ -360,7 +428,7 @@ def run(source:Path,out:Path):
     if qa["violations"]:raise RuntimeError("META_NDS_TRADE_QA_FAILED:"+",".join(qa["violations"]))
     result={"status":"COMPLETED_EXPLORATORY_METAFIBO_NDS_PROXY","experiment_id":"PA-MF-NDS-EXP0001",
         "source_archive_sha256_expected":"adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
-        "data":{"months":108,"period":"2016-01..2024-12","side":"BID_ONLY","m1_rows":len(m1),"m5_bars":len(m5),"h4_bars":len(h4),"d1_bars":len(d1),"max_m5_gap_hours":max_m5_gap,"max_h4_gap_hours":max_h4_gap,"max_d1_gap_hours":max_d1_gap},
+        "data":{"months":108,"period":"2016-01..2024-12","side":"BID_ONLY","m1_rows":len(m1),"m5_bars":len(m5),"h4_bars":len(h4),"d1_bars":len(d1),"max_m5_gap_hours":max_m5_gap,"max_h4_gap_hours":max_h4_gap,"max_d1_gap_hours":max_d1_gap,"d1_construction_audit":d1_audit},
         "source_audit":{k:v for k,v in audit.items() if k!="files"},"signal_counts":counts,
         "families":family_targets,"meta_fibo_source":"public visible mfbZone/mfbTP; unchanged source port; app XAUUSD status coming soon",
         "mf_squeeze_engulfing":"public Binance BASEUSDT indicator rules transferred to XAUUSD as H4 proxies; not complete source strategies",
