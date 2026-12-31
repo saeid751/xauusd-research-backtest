@@ -1,0 +1,125 @@
+name: Run MetaFibo and NDS-inspired Plan A backtests
+on:
+  push:
+    branches:
+      - research/plan-a-metafibo-nds-20261231
+    paths:
+      - research_runs/plan_a_price_action/05_OPINION_AUDIT/PA-MF-NDS-EXP0001/RUN_TRIGGER.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: pa-meta-nds-supplemental-20261231
+  cancel-in-progress: false
+jobs:
+  meta-nds-backtest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deterministic runtime and test dependencies
+        run: python -m pip install numpy pandas pytest
+      - name: Compile and run all source regression tests
+        env:
+          PYTHONPATH: .:research-hub/metafibo:research-hub/simulator
+        run: |
+          python -m py_compile scripts/path_a/run_metafibo_nds_supplemental.py
+          pytest -q tests/test_metafibo_nds_supplemental.py research-hub/metafibo/tests research-hub/simulator/tests/test_g4_execution_v3.py
+      - name: Download and verify pinned LiteFinance archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          url="https://github.com/saeid751/xauusd-research-backtest/releases/download/litefinance-xauusd-l-20261228/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 600 "$url" -o "$archive"
+          echo "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/archive" "$RUNNER_TEMP/m1-source"
+          python - <<'PY'
+          import pathlib,tarfile,os
+          a=pathlib.Path(os.environ["RUNNER_TEMP"])/"LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz"
+          root=(pathlib.Path(os.environ["RUNNER_TEMP"])/"archive").resolve()
+          with tarfile.open(a,"r:gz") as tf:
+              members=[]
+              for m in tf.getmembers():
+                  p=(root/m.name).resolve()
+                  if root not in p.parents and p!=root: raise SystemExit("UNSAFE_ARCHIVE_PATH")
+                  if m.name.startswith("raw/M1/") and m.name.endswith(".csv"): members.append(m)
+              if len(members)!=188: raise SystemExit(f"EXPECTED_188_M1_FILES_GOT_{len(members)}")
+              tf.extractall(root,members=members)
+          print("EXTRACTED_M1_FILES",len(members))
+          PY
+          for year in $(seq 2016 2024); do
+            for month in $(seq -w 1 12); do
+              cp "$RUNNER_TEMP/archive/raw/M1/M1_${year}_${month}.csv" "$RUNNER_TEMP/m1-source/"
+            done
+          done
+          test "$(find "$RUNNER_TEMP/m1-source" -maxdepth 1 -type f -name 'M1_*.csv' | wc -l)" -eq 108
+      - name: Run MetaFibo source and NDS-inspired proxies
+        env:
+          PYTHONPATH: .:research-hub/metafibo:research-hub/simulator
+        run: |
+          python scripts/path_a/run_metafibo_nds_supplemental.py --source "$RUNNER_TEMP/m1-source" --out "$RUNNER_TEMP/meta-nds-supplemental"
+      - name: Assert 16 hypotheses and run local statistical review
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, pathlib, os, pandas as pd
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"meta-nds-supplemental"
+          a=json.loads((root/"audit.json").read_text())
+          m=pd.read_csv(root/"metrics.csv")
+          keys=m[["family","target_r"]].drop_duplicates()
+          print({"signal_counts":a["signal_counts"],"trades":a["trade_qa"]["trades"],"violations":a["trade_qa"]["violations"],"hypotheses":len(keys)})
+          assert len(keys)==16, "EXPECTED_16_HYPOTHESES"
+          assert not a["trade_qa"]["violations"], "TRADE_QA_FAILED"
+          PY
+          python scripts/path_a/analyze_pa_batch_statistics.py \
+            --trades "$RUNNER_TEMP/meta-nds-supplemental/trades.csv" \
+            --metrics "$RUNNER_TEMP/meta-nds-supplemental/metrics.csv" \
+            --out "$RUNNER_TEMP/meta-nds-global-review" --reps 2000 --block 5
+      - name: Run nested walk-forward and multiplicity diagnostics
+        run: |
+          python scripts/path_a/run_nested_pa_walkforward.py \
+            --trades "$RUNNER_TEMP/meta-nds-supplemental/trades.csv" \
+            --out "$RUNNER_TEMP/meta-nds-nested"
+          python scripts/path_a/run_pa_robustness_diagnostics.py \
+            --trades "$RUNNER_TEMP/meta-nds-supplemental/trades.csv" \
+            --out "$RUNNER_TEMP/meta-nds-robustness" --n-trials 16
+      - name: Run 26 and 62 point fixed-spread sensitivities
+        run: |
+          for spread in 26 62; do
+            python scripts/path_a/analyze_pa_batch_statistics.py \
+              --trades "$RUNNER_TEMP/meta-nds-supplemental/trades.csv" \
+              --metrics "$RUNNER_TEMP/meta-nds-supplemental/metrics.csv" \
+              --out "$RUNNER_TEMP/meta-nds-spread-$spread" --spread-points "$spread" \
+              --point-value-usd-per-lot 1.0 --contract-size-oz 100.0 --reps 2000 --block 5
+          done
+      - name: Write immutable input and execution manifest
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/meta-nds-supplemental/INPUT_MANIFEST.md" <<'EOF'
+          # PA-MF-NDS-EXP0001
+          - Archive SHA-256: adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5.
+          - 108 months, 2016-01 through 2024-12; 2025+ lockbox excluded.
+          - MetaFibo source target + MF Squeeze/Engulfing H4 proxies + three NDS-inspired proxies.
+          - 16 hypotheses total (source-target sentinel target_r=0; other methods 1R/2R/3R).
+          - G4 v3 execution, BID-only base; Ask reconstructed equal to Bid; fixed 26/62-point stress only.
+          - No historical Ask/tick replay, commission, slippage or sourced news exclusions.
+          - NDS original source rules not recovered; NDS variants are explicitly labeled proxies.
+          EOF
+      - name: Upload MetaFibo/NDS evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-a-meta-nds-supplemental-20261231-16
+          path: |
+            ${{ runner.temp }}/meta-nds-supplemental/
+            ${{ runner.temp }}/meta-nds-global-review/
+            ${{ runner.temp }}/meta-nds-nested/
+            ${{ runner.temp }}/meta-nds-robustness/
+            ${{ runner.temp }}/meta-nds-spread-26/
+            ${{ runner.temp }}/meta-nds-spread-62/
+          if-no-files-found: error
+          retention-days: 90
