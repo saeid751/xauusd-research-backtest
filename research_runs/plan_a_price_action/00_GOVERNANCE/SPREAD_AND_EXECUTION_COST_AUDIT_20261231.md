@@ -38,6 +38,13 @@ The source audit itself PASSED. The historical-spread-to-price conversion remain
 
 ## User clarification — carrying cost versus spread (2026-12-31)
 
+## Point-size inference and historical-field limitation (2026-12-31)
+
+A user-supplied LiteFinance XAUUSD_l symbol-page snapshot from 2026-12-20 showed Sell 3657.36, Buy 3657.62, spread 26 points, contract size 100 Oz, and point value 1.00 USD. The displayed quote difference is $0.26; $0.26 / 26 = **$0.01 per displayed point**. The 100 Oz contract and $1.00 point value are consistent with that inference. Therefore `SYMBOL_POINT=0.01` is a strong **snapshot-derived working inference**, not a value explicitly displayed as `SYMBOL_POINT` by MT5. The exact terminal property should still be read from the symbol exporter before final historical replay, and historical constancy is not established by one snapshot.
+
+Important: the official MQL5 Book explains that the spread stored in quote/bar history can be the **minimum spread value** for the bar; exact average/maximum spread requires real-tick analysis. The CSV's M1 `spread` column is therefore not automatically the spread at the exact entry/exit tick. Use it only as a labelled proxy/sensitivity input. A true execution-cost replay needs LiteFinance Bid/Ask ticks or an equivalent verified tick-level source. Do not call M1-spread-adjusted results exact broker-net results.
+
+
 The user explicitly clarified that **swap is 0, but spread is not zero**. The earlier interpretation that treated a zero-swap setting as a zero-spread setting was incorrect and is superseded. Plan A must use swap=0 and variable historical spread.
 
 The latest row-level source audit (workflow [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255), artifact `18290831857`) exported all 4,033 rows above 1,000 spread points with previous/next M1 bar context. Outliers cluster in 2016–2018 and are not all isolated. Their validity remains unclassified; preserve the original rows.
