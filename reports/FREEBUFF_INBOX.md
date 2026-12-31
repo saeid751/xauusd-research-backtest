@@ -3201,3 +3201,36 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 - Read-back فایل Runner و Guide از همان branch انجام شد.
 
 این موفقیت فقط self-test کد است؛ هنوز اجرای محلی Freebuff روی داده‌های LiteFinance یا اجرای بومی 24 روش انجام‌شده محسوب نمی‌شود. مأموریت اصلی همچنان باز است.
+
+---
+
+## Comment 8253914453 — saeid751 — 2026-12-31T12:25:14Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8253914453
+
+## گزارش مرحله — تشخیص شکست کشف ستاپ XAUUSD-HSSD (2026-12-31)
+
+### کارهای انجام‌شده
+- پروتکل سراسری و مستندات پروژه خوانده شد.
+- داده: 108 ماه 2016–2024 (3,949,356 ردیف Bid پس از حذف تکراری)، BID/ASK جدا، Manifest+SHA256، شکاف‌ها فقط آخر هفته.
+- ممیزی موتور: Look-ahead/Pivot/SL-first/Entry on closed bar/Gap/Risk/Session همه PASS. GAP: BID-only، بدون اخبار، بدون هزینه، بدون multiple-testing.
+- تست‌ها: 203 passed + 2 subtests.
+- Hypothesis screen روی داده کامل: 276 candidate، 64 flag، 23 family؛ VAL sign agreement 45%؛ median |DEV mean|=2.47e-5.
+- گزارش ریشه‌علت: `research/price_action/final_reports/ROOT_CAUSE_REPORT_2026-12-31.md`
+- ممیزی موتور: `research/price_action/diagnostics/ENGINE_AUDIT_2026-12-31.md`
+- commit: 79eae059 روی شاخه freebuff/539544c497aad1245a044a0d (main دست‌نخورده).
+- Lockbox 2025+ دست‌نخورده.
+
+### علت اصلی شکست کشف ستاپ
+1. قوانین کشف بسیار ملایم (بدون effect-size و multiple-testing gate).
+2. اجرای BID-only (بدون هزینه/اسپرد).
+3. عدم وجود تقویم اخبار.
+4. کاندیدها روی رویدادهای کوچک و همپوشان، بدون پایداری در VAL.
+
+### مراحل بعدی (پیشنهادی)
+- ادغام Ask/spread/slippage/commission در simulator.
+- ادغام تقویم اخبار (±15m).
+- اجرای DSR/PBO/WFE روی candidateها.
+- per-method backtests M01–M25.
+
+هیچ candidate تأیید نشد؛ هیچ تغییر موتور اعمال نشد (هیچ تست شکسته‌ای برای بازتولید نقص یافت نشد).
