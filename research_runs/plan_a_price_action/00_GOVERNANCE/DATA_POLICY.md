@@ -22,6 +22,12 @@ The GitHub Release metadata confirms a 79,310,569-byte asset with this digest. A
 - Explicit separation of source BID observations from any zero-spread execution proxy.
 
 ## User-confirmed carrying cost and spread policy (2026-12-31)
+
+## Spread-field fidelity qualification
+- A user-supplied LiteFinance XAUUSD_l snapshot on 2026-12-20 showed Sell 3657.36, Buy 3657.62, spread 26 points, 100 Oz per lot and point value USD 1.00. This implies a working `SYMBOL_POINT=0.01` (0.26 / 26), but it is an inference from that snapshot, not a direct MT5 property export and not proof that point size was constant throughout the historical archive.
+- MQL5's official book notes that the spread stored in quote/bar history may be the minimum spread in a bar; exact average/maximum spread requires tick-level analysis. Thus the M1 `spread` field is a proxy/sensitivity input, not necessarily the spread at the actual entry/exit tick.
+- For true broker execution validation, prefer LiteFinance historical Bid/Ask tick data. If only M1 `spread` is available, label the replay as a bar-spread proxy and report unknown/outlier exposure separately; do not call it exact broker-net.
+
 - Swap: 0, as explicitly clarified by the user. Do not apply a swap charge in Plan A runs unless the user changes this setting.
 - Spread: variable and nonzero; do not assume zero spread. The archived M1 `spread` column is populated for all 188 monthly files and is integer-valued in points.
 - Source audit: 5,517,635 numeric spread rows; 5,390,008 positive, 127,627 zero; p50 27 points; p95 62 points; maximum 3,776,000 points.
