@@ -11,6 +11,7 @@ Updated: 2026-12-31 (authoritative inventory and spread-cost correction)
 - Row-level outlier artifact: workflow [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255), artifact `18290831857`; 4,033 records above 1,000 points now include previous/next bar OHLC and spread. The high values cluster in 2016–2018; classification is still open.
 - Regression fix commit `79b4f77fd9846c872892e087a0b59ed95337d63d`: Plan A unit tests [52871311327](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311327) **PASS** (45 tests); source spread/volume audit [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255) **PASS**, pinned archive hash verified.
 - Next gate: verify actual MT5 `XAUUSD_l` `SYMBOL_POINT`/digits; classify high spread outliers; then replay every frozen method/target with historical variable spread, correct Bid/Ask sides and swap=0. Commission/slippage/latency require verified values or labelled stress assumptions.
+- Exact MT5 metadata export helper added: `scripts/mt5/PlanA_Export_XAUUSD_l_SymbolSpec.mq5`; usage: `scripts/mt5/README_PlanA_SymbolSpec.md`. It is not yet compiled/run in the user's terminal; the spread-aware replay is blocked only at this verified terminal metadata step plus anomaly classification.
 - Preserve raw archive and prior results; keep 2025+ lockbox untouched; do not merge to main.
 
 
