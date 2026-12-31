@@ -40,3 +40,18 @@ Therefore:
 ## Verdict
 
 The source spread field exists and is mostly concentrated below 100 points, but the series has a material high-end anomaly tail. The historical spread replay is now blocked by two independent requirements: exact XAUUSD_l `SYMBOL_POINT` metadata and row-level classification of spread outliers.
+
+## Follow-up: neighboring-bar context (2026-12-31)
+
+The source audit was rerun after extending the row-level outlier export to retain previous and next observed M1 bar context.
+
+- Workflow: [52871311255](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52871311255) — SUCCESS.
+- Artifact: `18290831857`, containing `SPREAD_OUTLIERS_OVER_1000_POINTS.csv` with 4,033 records and adjacent-bar fields.
+- Outlier counts by year: 2018 2,603; 2017 1,069; 2016 327; 2020 22; 2012 10; 2021 2.
+- 3,317 outliers have a previous observed row exactly 60 seconds earlier; 3,306 have a next observed row exactly 60 seconds later.
+- Of available previous rows, 956/4,010 have spread ≤100 points; of available next rows, 973/4,017 have spread ≤100 points. Therefore many high values cluster across adjacent rows; they are not all isolated spikes.
+- Example maximum: 2018-10 M1 record at 3,776,000 points, with previous-row spread 0 and next-row spread 324,000 points. This is a data anomaly requiring source/symbol metadata investigation, not proof by itself of a corrupt row.
+
+## Revised interpretation
+
+The earlier statement that row-level timestamp/OHLC/neighbor context was not retained is superseded by this follow-up. Neighbor context is now retained for all >1,000-point records. The records remain **unclassified**: they must not be silently accepted as genuine execution spreads or discarded as corrupt. Preserve source rows, do not clamp/drop/winsorize, and do not perform point-to-price conversion until the exact MT5 `XAUUSD_l` `SYMBOL_POINT` is verified. Swap is 0 per user clarification; spread is variable and nonzero.
