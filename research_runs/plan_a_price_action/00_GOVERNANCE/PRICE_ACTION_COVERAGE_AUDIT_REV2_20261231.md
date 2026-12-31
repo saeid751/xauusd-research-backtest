@@ -38,7 +38,7 @@ Every one of the 24 independent method contracts has at least one saved experime
 | M10 | Volume Price Analysis (adjacent) | 5 tick-activity hypotheses, 15 family/target tests, 4,228 trades | 0/15 Holm; tick_volume only; not consolidated traded volume; not approved |
 | M11 | Auction / Market Profile (adjacent) | 4 TPO families, 12 DEV tests, 2,851 trades | 0/12 Holm; OHLC-range TPO proxy, not native volume-at-price; not approved |
 | M12 | The Strat | 4 bar-sequence proxies, 12 family/target variants | 0 Holm survivors; OHLC proxy, not full timeframe-continuity method; not approved |
-| M14 | Joe Ross | 1-2-3, Ross Hook, separate TTE/Ledge experiments | 0/36 Holm and 0 Romano–Wolf in EXP0001; TTE negative; Ledge underpowered; not approved |
+| M14 | Joe Ross | 1-2-3 breakout and Ross Hook; separate TTE/Ledge EXP0002 | No accepted setup; TTE negative; Ledge underpowered. The 0/36 Holm/Romano–Wolf result belongs to the combined M14–M16 corrected-inference universe, not M14 alone |
 | M15 | Naked Forex | Six primary setups plus separate Belt test | Primary setups did not establish inferential edge; Belt produced only 2 signals and 0 fills; underpowered |
 | M16 | James16 | Four candle/confluence families, 12 tests | No eligible DEV sample and no Holm significance; discretionary method represented by proxies |
 | M17 | DIBS | Hourly inside-bar breakout; 3 targets in combined M17–M18 study | DEV positive at 2R/3R but VAL weak/negative; 0 global Holm/RW; not approved |
