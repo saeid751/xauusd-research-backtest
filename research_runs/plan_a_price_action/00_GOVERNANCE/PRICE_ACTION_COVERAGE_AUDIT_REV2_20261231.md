@@ -1,0 +1,96 @@
+# Plan A Price Action — Coverage Audit REV2
+Date: 2026-12-31
+Repository: `saeid751/xauusd-research-backtest`
+Branch: `research/plan-a-independent-hypothesis-tests-20261230`
+Instrument: LiteFinance MT5 `XAUUSD_l`
+This revision supersedes older method-count and execution-cost statements in earlier coverage notes where they conflict.
+
+## 1. Reconciled inventory — authoritative count
+
+A full recursive tree audit found **24 independent method-contract files**:
+- M01–M12 (12 methods)
+- M14–M25 (12 methods)
+- **M13 is not an independent method**: it is the cross-cutting Naked/Classical PA execution style and must not be counted twice.
+- **21 core price-action methods**: M01–M09, M12, M14–M24.
+- **3 adjacent frameworks, not pure price action**: M10 Volume Price Analysis, M11 Auction/Market Profile, M25 Volume Spread Analysis.
+- This is the count in the current registered repository catalogue, not a claim that every price-action method published worldwide has been exhaustively enumerated. Elliott Wave and Harmonic methods are excluded by the project's taxonomy.
+
+There are **321 unique family/target statistical hypotheses**, not 321 methods:
+- 300 registered M01–M25 family/target hypotheses.
+- 21 additional M09 Bob Volman external 70-tick hypotheses.
+- The 321-hypothesis global correction completed successfully in workflow [52870525966](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52870525966), artifact `18290423632`.
+
+## 2. Method-by-method test coverage
+
+Every one of the 24 independent method contracts has at least one saved experiment/result review. "Tested" below means the registered coded rule/proxy was executed; it does **not** imply a faithful reproduction of discretionary trading or broker-net validation.
+
+| ID | Method | Saved test coverage and evidence | Current result / qualification |
+|---|---|---|---|
+| M01 | Al Brooks | EXP0001 and corrected EXP0002; 7 families, 21 family/target/split variants, 22,062 trades | Corrected regime test completed; H1/H2 3R descriptive positive but high VAL drawdown; not approved |
+| M02 | Classical candle PA | Engulfing and inside-bar breakout; 6 family/target variants | Engulfing negative in VAL; inside-bar only weakly positive in some VAL targets; no stable edge |
+| M03 | Lance Beggs / YTC | Trend-pullback proxy; 3 targets | Strongest global statistical candidate; VAL means only +0.016R/+0.035R at 2R/3R; fails global DSR/PBO and cost stress; not approved |
+| M04 | Mack / PATs | Second-entry proxy; 3 targets | DEV positive, VAL near-flat/weak (+0.022R at 2R/3R); not approved |
+| M05 | ICT / SMC | Liquidity sweep, FVG, displacement-FVG, OB retest, CHoCH proxies | Mixed family results; some FVG VAL observations positive, but no global statistical approval; proxies are not full ICT/SMC replication |
+| M06 | Wyckoff | Spring/upthrust OHLC proxy; 3 targets | VAL negative at all targets; volume/effort-result confirmation absent; partial proxy only |
+| M07 | Support/resistance PA | Market-structure break and break/retest; 6 variants | Mostly negative/weak; no stable edge |
+| M08 | Nial Fuller-style PA | Pin bar, fakey, engulfing proxies | Pin bar near-flat in VAL but negative DEV; fakey negative VAL; shared engulfing is not independent evidence |
+| M09 | Bob Volman | M1 proxy studies plus full 70-tick EXP0005, 7 setups × 3 targets | External Dukascopy study: 56,667 trades; all 21 DEV and VAL means negative; 0/21 Holm and Romano–Wolf; not LiteFinance-native |
+| M10 | Volume Price Analysis (adjacent) | 5 tick-activity hypotheses, 15 family/target tests, 4,228 trades | 0/15 Holm; tick_volume only; not consolidated traded volume; not approved |
+| M11 | Auction / Market Profile (adjacent) | 4 TPO families, 12 DEV tests, 2,851 trades | 0/12 Holm; OHLC-range TPO proxy, not native volume-at-price; not approved |
+| M12 | The Strat | 4 bar-sequence proxies, 12 family/target variants | 0 Holm survivors; OHLC proxy, not full timeframe-continuity method; not approved |
+| M14 | Joe Ross | 1-2-3, Ross Hook, separate TTE/Ledge experiments | 0/36 Holm and 0 Romano–Wolf in EXP0001; TTE negative; Ledge underpowered; not approved |
+| M15 | Naked Forex | Six primary setups plus separate Belt test | Primary setups did not establish inferential edge; Belt produced only 2 signals and 0 fills; underpowered |
+| M16 | James16 | Four candle/confluence families, 12 tests | No eligible DEV sample and no Holm significance; discretionary method represented by proxies |
+| M17 | DIBS | Hourly inside-bar breakout; 3 targets in combined M17–M18 study | DEV positive at 2R/3R but VAL weak/negative; 0 global Holm/RW; not approved |
+| M18 | Turtle Soup / Plus One | 20-session breakout failure and delayed reversal in combined M17–M18 study | Extremely small samples (4/1 and 12/4 DEV/VAL examples); insufficient for profitability inference |
+| M19 | Supply/demand | Base/departure and first-retest demand/supply; 6 hypotheses, 306 executions | All DEV variants below 300 trades; no Holm/RW survivors; not approved |
+| M20 | Classical Western chart patterns | H&S/inverse, triangles, flags/pennants, rectangles; 12 tests, 1,493 trades | No inferentially eligible candidate; no Holm/RW survivor; rolling-origin candidate failed next year |
+| M21 | Japanese candlesticks | 8 families, 24 tests, 5,425 trades | 0/24 eligible/ Holm-significant; no rolling-origin stability; not approved |
+| M22 | Dow Theory adaptation | 3 families, 9 tests, 885 trades | 0/9 eligible/ Holm-significant; single-instrument adaptation cannot provide classical cross-average confirmation |
+| M23 | Opening Range / Initial Balance | London/NY 15/30/60-minute ORB and failed-break variants; 36 tests, 24,642 trades | 8/36 descriptive flags, 0/36 Holm/RW; London 60m ORB 3R exploratory only; not approved |
+| M24 | Trendlines | Pivot trendline bounce and break/retest; 6 tests, 15,158 trades | 4/6 descriptive flags, 0/6 Holm/RW; PBO 0.4087; exploratory only, not approved |
+| M25 | VSA (adjacent) | 6 patterns, 18 tests, 3,744 trades | 1/18 simple DEV flag, 0/18 Holm/RW; tick-activity proxy only; not approved |
+
+Result files remain separately stored under:
+- `research_runs/plan_a_price_action/02_METHODS/Mxx_*/METHOD_CONTRACT.md`
+- `research_runs/plan_a_price_action/03_METHOD_RESULTS/Mxx_*/`
+Combined result folders are used only where explicitly registered (notably M17–M18); parent method IDs remain separate.
+
+## 3. Global statistical result — 321 hypotheses
+
+From the successful 321-hypothesis global review:
+- 64/321 simple DEV descriptive flags (n≥300, mean R>0, PF>1).
+- **0/321 Holm-adjusted significant** at p<0.05.
+- Romano–Wolf retained only YTC trend-pullback 2R/3R, but these fail DSR/PBO and VAL cost-stress acceptance gates.
+- Maximum DSR 0.9351 (<0.95); CSCV PBO 0.3770 (>0.25).
+- Five rolling-origin folds selected candidates 5/5, but next-year gross results were positive only 3/5 and after 0.05R stress only 2/5.
+- No setup is approved as profitable. 2025+ lockbox remains untouched.
+
+## 4. Corrected execution-cost facts — user clarification
+
+The user explicitly clarified: **swap = 0; spread is not zero**. This replaces the earlier incorrect interpretation that treated the user's zero-swap setting as a zero-spread setting.
+
+Source audit of the immutable LiteFinance archive (workflow [52851497073](https://github.com/saeid751/xauusd-research-backtest/actions/runs/52851497073), artifact `18282297127`):
+- 188/188 monthly M1 CSVs audited; 5,517,635 numeric spread rows.
+- 5,390,008 positive spread rows; 127,627 zero; no negative values.
+- Median 27 points; p95 62 points; p99 92 points; maximum 3,776,000 points.
+- MQL5 spread is stored as integer points. Exact MT5 `XAUUSD_l` `SYMBOL_POINT` is still unverified; do not convert points to price by guessing.
+- Historical outliers must be classified with timestamp, OHLC and adjacent-bar context; do not clamp, drop, or winsorize source rows.
+- Existing backtests used BID-only OHLC and a zero-spread proxy. They are gross/provisional baselines, **not broker-net results**. The 321-hypothesis correction is therefore a gross statistical screen, not a cost-calibrated trading verdict.
+- Future replays must use the archived time-aligned spread field once `SYMBOL_POINT` is verified, apply correct buy/sell Bid/Ask sides, retain swap=0, and separately verify commission, slippage and latency. Do not claim independent Ask OHLC or intrabar Ask paths from the spread column alone.
+
+## 5. Open work and hard blockers
+
+1. Finish row-level audit of spread values >1,000 points using adjacent-bar context; classify anomalies without altering raw archive.
+2. Obtain exact `SYMBOL_POINT`, `SYMBOL_DIGITS`, and contract/commission metadata for the actual MT5 symbol `XAUUSD_l`. Public generic `XAUUSD` specs are not sufficient proof for the suffixed symbol.
+3. Build a timestamp-aligned spread-aware replay for each frozen method/target variant; keep each result separate and preserve all prior gross artifacts.
+4. Recompute per-method metrics and the global multiple-testing correction on cost-aware results. Swap remains zero.
+5. After cost-aware DEV/VAL review, complete full parameter-level nested walk-forward, sourced news exclusions, stability/ablation, and only then consider a separately authorized 2025+ lockbox evaluation.
+
+## 6. No-repeat and preservation rules
+
+- Reuse the existing pinned archive and prior artifacts; do not redownload if a valid artifact is already available.
+- Never modify `01_ORIGINAL_ARCHIVE`; never tune on 2025+ lockbox.
+- Keep independent method results separate; do not combine until each parent is frozen.
+- Keep all work on this Plan A research branch. Do not merge to main.
+- The 24-method inventory and 321-hypothesis count are the current registered baseline. Future additions must increment the catalogue and global trial count explicitly rather than silently changing the denominator.
