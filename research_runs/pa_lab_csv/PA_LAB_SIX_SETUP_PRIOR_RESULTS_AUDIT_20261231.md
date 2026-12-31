@@ -59,3 +59,17 @@
 - [نتایج M02 کندل‌خوانی](https://github.com/saeid751/xauusd-research-backtest/blob/research/chatgpt-opinion-supplemental-tests-20261231/research_runs/plan_a_price_action/03_METHOD_RESULTS/M02_CLASSICAL_CANDLE_PA/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md)
 - [نتایج M08 پین‌بار و Fakey](https://github.com/saeid751/xauusd-research-backtest/blob/research/chatgpt-opinion-supplemental-tests-20261231/research_runs/plan_a_price_action/03_METHOD_RESULTS/M08_NIAL_FULLER/PA-PA-BATCH-EXP0002/RESULTS_REVIEW.md)
 - [گزارش PA-OP-EXP0001](https://github.com/saeid751/xauusd-research-backtest/blob/research/chatgpt-opinion-supplemental-tests-20261231/research_runs/plan_a_price_action/05_OPINION_AUDIT/PA-OP-EXP0001/FINAL_REPORT.md)
+
+
+## راستی‌آزمایی مستقل فایل CSV پس از دانلود
+
+فایل خروجی را خارج از GitHub Actions نیز از ابتدا تا انتها خواندم و با manifest مقایسه کردم:
+
+- ردیف‌های داده: 3,211,071؛ SHA فایل با manifest برابر است.
+- OHLC نامعتبر: 0؛ spread منفی: 0؛ timestamp تکراری: 0؛ timestamp خارج از ترتیب: 0.
+- spread صفر: 99,970 ردیف؛ spread بیشینه: 3,776,000 point.
+- فاصله‌های زمانی بزرگ‌تر از یک دقیقه: 3,934 مورد؛ بیشترین فاصله 274,380 ثانیه (حدود 3 روز و 4 ساعت).
+- این فاصله‌ها به‌صورت خودکار پر نشده‌اند. تفکیک تعطیلی/بسته‌بودن بازار از فقدان داده در این ممیزی هنوز انجام نشده است.
+- spreadهای صفر و مقادیر بسیار بزرگ باید پیش از هر بازپخش هزینه‌ای، جداگانه طبقه‌بندی شوند؛ مقادیر غیرعادی حذف یا محدود نشده‌اند.
+
+راستی‌آزمایی مستقل بالا صرفاً سلامت قالب/ردیف‌ها را بررسی می‌کند؛ صحت تاریخی spread و قابلیت تبدیل آن به هزینه اجرایی همچنان تأیید نشده است.
