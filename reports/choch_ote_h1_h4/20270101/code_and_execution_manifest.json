@@ -12,8 +12,19 @@
     "DEV_min_Holm_p": 0.1465370224,
     "VAL_eligible_groups": 216,
     "VAL_Holm_rejections": 0,
-    "VAL_min_Holm_p": 1.0
+    "VAL_min_Holm_p": 1
   },
   "quote_side_note": "LiteFinance XAUUSD_l test uses BID M1 plus spread points; matched ASK OHLC is absent. The separate Dukascopy BID/ASK archive was not mixed.",
-  "local_execution": "Completed in this session; unit tests pass; original source archive was read-only."
+  "local_execution": "Completed in this session; unit tests pass; original source archive was read-only.",
+  "ci_verification": {
+    "workflow": ".github/workflows/choch-ote-h1-h4-tests.yml",
+    "run_id": 53082599895,
+    "conclusion": "success",
+    "verified": [
+      "restore compressed final script",
+      "SHA-256 final script/compressed source/tests",
+      "py_compile",
+      "7 unit tests"
+    ]
+  }
 }
