@@ -153,7 +153,7 @@ int ScanTF(ENUM_TIMEFRAMES tf)
  Pivot all[];if(!BuildPivots(r,n,InpPivotStrength,all)) return 0;
  int total=ArraySize(all),found=0;
  for(int i=0;i+5<total && found<InpMaxPatternsPerTF;i++){
-  Pivot p[];ArrayResize(p,MathMin(9,total-i));
+  Pivot p[];int pcount=(int)MathMin(9,total-i);ArrayResize(p,pcount);
   for(int z=0;z<ArraySize(p);z++) p[z]=all[i+z];
   bool bull=IsBullImpulse(p),bear=IsBearImpulse(p);
   if(!bull&&!bear) continue;
@@ -178,6 +178,7 @@ int OnCalculate(const int rates_total,const int prev_calculated,const datetime &
  const double &open[],const double &high[],const double &low[],const double &close[],
  const long &tick_volume[],const long &volume[],const int &spread[])
 {
+ ArraySetAsSeries(time,true);
  static datetime lastScanBar=0;
  if(rates_total>0 && prev_calculated>0 && time[0]==lastScanBar) return rates_total;
  if(rates_total>0) lastScanBar=time[0];
