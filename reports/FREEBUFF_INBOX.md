@@ -3434,3 +3434,66 @@ Report: `reports/freebuff/elliott_fib_confluence_v3/REVIEW_REPORT_20270101.md`
 - No real Ask OHLC (spread proxied from points); no news calendar; session/risk caps not enforced; ABC-C not implemented; DSR/PBO/WFE not run.
 
 ### Status: PARTIAL (compile PASS, backtest ran EXPLORATORY, chart test BLOCKED, no VALIDATED setup). No orders sent.
+
+---
+
+## Comment 8289754495 — saeid751 — 2027-01-01T20:03:46Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8289754495
+
+## اصلاح مأموریت Freebuff — تعمیر واقعی EA و تحلیل فراوانی/هم‌پوشانی فیبو
+**Task ID:** ELLIOTT_FIB_FREQUENCY_EA_REPAIR_20270101  
+**Repo:** saeid751/xauusd-research-backtest  
+**Branch:** research/elliott-fib-confluence-setups-v3-20270101  
+**Base commit بررسی‌شده:** 0845d493c4de414416a7f8753de94f4c18111f75
+
+### اصلاح قطعی نمادها — این بخش بر تمام یادداشت‌های قدیمی‌تر اولویت دارد
+- بک‌تست فقط روی دادهٔ تاریخی GitHub با نماد **LiteFinance XAUUSD_l = طلای ۱** انجام شود.
+- **طلای ۰ فقط نماد TradingView برای نمایش/بررسی اندیکاتور** است؛ منبع داده یا بک‌تست نیست.
+- جست‌وجوی نماد xauusc-0 در MT5، بررسی نمادهای سرور Demo و هرگونه BLOCKED کردن بک‌تست به علت نبود آن، خارج از دامنه و نامرتبط است. این بررسی را تکرار نکن.
+- هیچ داده‌ای از XAUUSD_o، Dukascopy یا نماد دیگر جایگزین XAUUSD_l نشود.
+
+### ممیزی وضعیت موجود — اجرای قبلی را تکرار نکن
+در commit بالا:
+1. فایل Elliott_FullWave_MTF_v3.mq5 یک **Indicator** است، نه EA.
+2. EA موجود در research-hub/elliott_fib/w2_m30_ea_v1/ElliottFib_W2_M30_Bullish_ResearchEA.mq5 همان نسخه قبلی W2 صعودی M30 است و در گزارش README کامپایل/Strategy Tester آن تأیید نشده است.
+3. backtest_v3.py یک بک‌تست تشخیصی Python برای W2/W4 اجرا کرده؛ 4,057 سیگنال و 12,165 ردیف TP ایجاد کرده (هر سیگنال برای TP1/2/3 تکرار شده است). این به معنی اصلاح و بک‌تست خود EA نیست.
+4. منطق overlap در backtest_v3.py فقط اشتراک **یک Retracement و یک Extension** را می‌سنجد؛ شرط حداقل ۳ سطح مستقل از حداقل ۲ خانواده/anchor را اجرا نکرده است.
+5. ABC-C پیاده‌سازی نشده و در کد placeholder/pass دارد.
+6. Ask واقعی، خبر، سشن، محدودیت ریسک/تعداد معاملات، DSR/PBO/WFE و CI بلوکی کامل نشده‌اند. بنابراین خروجی قبلی فقط Exploratory است و هیچ ستاپ VALIDATED نداریم.
+
+### کار اجرایی الزامی
+**الف) اصلاح EA**
+- ابتدا EA موجود، indicator v3، backtest_v3.py، گزارش v2 و v3، trade_summary.csv، trades.csv، confluence_events.csv و fib_overlap_zone_summary.csv را کامل بخوان.
+- EA جدید را در فایل/پوشه مستقل v2 بساز؛ EA قبلی، v1/v2 indicator، داده خام و main را تغییر نده.
+- EA باید موج ۲، موج ۴ و ABC-C را جداگانه و در هر دو جهت پشتیبانی کند؛ اگر بخشی واقعاً قابل پیاده‌سازی نیست، آن را صریحاً Unimplemented گزارش کن.
+- فقط پیوت‌های تأییدشده و دادهٔ در دسترس همان لحظه مجازند؛ هیچ lookahead/repaint مجاز نیست. زمان pivot، زمان confirmation، زمان trigger و زمان entry جداگانه ثبت شوند.
+- شرط سیگنال: cluster فیبوناچی معتبر + لمس/ورود به ناحیه + pivot برگشتی تأییدشده + شکست micro-structure با close؛ ورود در Open کندل بعدی.
+- **حداقل ۳ سطح مستقل از حداقل ۲ خانواده/anchor مستقل** لازم است. یک anchor یا چند نسبت از همان anchor را چند شاهد مستقل نشمار. برای هر سطح anchor_id، family، ratio، price و timestamp ثبت کن.
+- خانواده‌های سطح را حداقل شامل W2 retracement، W3 extension، W4 retracement، W5 extension، ABC-C extension و ساختار/سوئینگ درجه بالاتر کن. مشخص کن هر خانواده در W2/W4/ABC-C کجا از نظر ساختاری معتبر است؛ نسبت‌های نامعتبر را صرفاً برای افزایش تعداد وارد نکن.
+- tolerance را جداگانه در 0.10، 0.15 و 0.20 ATR آزمایش کن؛ پهنای cluster، مرکز، فاصلهٔ هر سطح تا مرکز بر حسب ATR، تعداد سطوح مستقل و تعداد خانواده‌ها گزارش شود.
+- فراوانی هر نسبت و هر ترکیب/cluster را به تفکیک TF، جهت، نوع موج، k و دوره محاسبه کن: تعداد خام، تعداد یکتا پس از dedup بین kها، درصد از کل رخدادهای معتبر، median و توزیع فاصله از قیمت برگشت. رخداد تکراری در چند k یا چند TF را مستقل جا نزن.
+- از نتایج فراوانی به‌تنهایی سودآوری نتیجه نگیر؛ هر cluster باید به‌عنوان یک setup مستقل بک‌تست شود.
+
+**ب) بک‌تست روی داده GitHub طلای ۱**
+- دادهٔ موجود XAUUSD_l را local-first استفاده کن؛ مسیر، بازه، تعداد ردیف، timezone، شکاف‌ها، BID/ASK availability و SHA را قبل از اجرا ثبت کن. داده خام را دست نزن و دانلود تکراری نکن.
+- تایم‌فریم‌ها M5/M15/M30/H1/H2/H4/H6/H8/H12/D1/W1/MN1 و هر نتیجه جداگانه؛ در صورت نبود پوشش کافی همان را اعلام کن.
+- DEV=2016–2022، VAL=2023–2024؛ Lockbox=2025-01 تا 2026-11 را باز نکن.
+- TPها 1R/2R/3R؛ SL از ساختار/نقطه ابطال الگو با buffer مبتنی بر ATR و فقط در محدوده 0.5 تا 2 ATR. اگر SL معتبر خارج از محدوده است، معامله را رد کن؛ SL را به 0.10 ATR ثابت تقلیل نده.
+- ریسک 0.5%، یک پوزیشن هم‌زمان، حداکثر ۲ معامله در روز، توقف روزانه در -2R، خروج ساعت 16:00 نیویورک، فقط پنجره‌های London 02–05 ET و NY AM 07–10 ET، خبرهای NFP/CPI/FOMC با فیلتر ±15 دقیقه، SL-first و هزینه‌های ×1.5/×2.
+- اگر Ask واقعی/تیک در داده موجود نیست، مدل spread را دقیقاً به‌عنوان proxy معرفی کن؛ نتیجه فقط Diagnostic/Exploratory باشد، نه بک‌تست کامل Bid/Ask یا VALIDATED.
+- برای هر setup family × direction × timeframe × cluster × TP، معاملات خام row-level، rejected candidates، expectancy R، CI95%، PF، DD، MAE/MFE، win rate، تعداد نمونه و نمودار equity بساز. DSR/PBO/WFE، bootstrap بلوکی و کنترل multiple testing اجرا شود.
+- Gateهای پذیرش: expectancy>0.05R و lower CI>0، PF×1.5>1.1، DSR≥0.95، PBO≤0.25، WFE≥0.5 و حداقل 300 معامله OOS. کمتر از این فقط Exploratory/Rejected.
+
+**ج) تست EA و ایمنی**
+- EA را در MetaEditor کامپایل کن و log کامل errors/warnings ذخیره کن.
+- Strategy Tester را روی دادهٔ XAUUSD_l و بازه‌های DEV/VAL اجرا کن و خروجی آن را با بک‌تست مستقل Python تطبیق بده.
+- اجرای سفارش فقط داخل Strategy Tester مجاز است؛ خارج از Strategy Tester، EA باید با guard صریح هیچ سفارشی ارسال نکند. هیچ سفارش زنده یا دمو ارسال نشود.
+- تست‌های no-lookahead، pivot confirmation، duplicate signal، SL/TP same-bar (SL-first)، gap handling، spread/cost و regression اجرا شوند. خطاها را اصلاح و تست را دوباره اجرا کن.
+
+### خروجی و ثبت
+- خروجی‌ها در پوشه جدید و مستقل زیر reports/freebuff/elliott_fib_frequency_ea_repair_20270101/ و سورس جدید زیر research-hub/elliott_fib/ نگهداری شوند.
+- فایل‌های لازم: EA source، Python backtest source، test logs، all fib levels، clusters، frequency tables، events، trades، rejected candidates، per-TF/per-family summary، manifest، SHA256SUMS و گزارش فارسی.
+- نتایج را از GitHub دوباره read-back کن؛ commit فقط روی همین شاخه پژوهشی، بدون merge به main.
+- در پایان همین Issue #1 گزارش بده: exact commands، commit، تعداد سیگنال یکتا، جداول فیبوهای پرتکرار و هم‌پوشان، بهترین/بدترین ستاپ‌ها، نتایج DEV/VAL، gateها، خطاهای اصلاح‌شده و محدودیت‌های باقی‌مانده.
+- اگر اجرای قبلی هنوز running/pending است، همان run را پیگیری کن و اجرای تکراری نساز. صرف ساخت کد یا ثبت گزارش PARTIAL به معنی تکمیل نیست؛ تا اجرای واقعی، اصلاح، retest و read-back ادامه بده. هیچ ادعای سوددهی بدون عبور از gateها نکن.
