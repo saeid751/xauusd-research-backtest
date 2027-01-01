@@ -84,7 +84,7 @@ def session_ok(ts):
     return 120<=m<300 or 420<=m<600
 
 def run_trades(z,tf,family,direction,tp,split):
-    sig=z[f"{family}_{direction}"].fillna(False).to_numpy()
+    sig=z[f"{family[0]}_{direction}"].fillna(False).to_numpy()
     rows=[]; i=0; daily={}
     idx=z.index; n=len(z)
     start=pd.Timestamp("2016-01-01",tz="UTC") if split=="DEV" else pd.Timestamp("2023-01-01",tz="UTC")
