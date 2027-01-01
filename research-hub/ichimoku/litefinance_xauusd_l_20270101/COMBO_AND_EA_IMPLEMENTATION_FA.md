@@ -29,3 +29,10 @@ Runner جدید \`github_runner/ichimoku_combo_diagnostic.py\` هفت حالت �
 - آزمون Lockbox انجام نمی‌شود.
 - فایل MQL5 در مخزن ثبت شده، اما در این مرحله MetaEditor/MetaQuotes compiler در محیط GitHub Actions در دسترس نیست؛ بنابراین هنوز فایل EX5 و نتیجهٔ کامپایل صفرخطا/صفرهشدار تولید نشده است. تست‌های Python فقط قرارداد و تنظیمات ایمنی سورس را می‌سنجند و جای کامپایلر MQL5 را نمی‌گیرند.
 - پیش از استفاده در دمو باید سورس با MetaEditor نسخهٔ MT5 لایت‌فایننس کامپایل شود؛ سپس Strategy Tester با real ticks/Ask همان نماد و کنترل اختلاف با بک‌تست Python اجرا شود.
+
+
+## نتیجهٔ تست سورس
+
+- GitHub Actions run [#53193312940](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53193312940) با وضعیت SUCCESS تمام شد.
+- چهار تست Python شامل تنظیمات ایمنی، محدودیت نماد/تایم‌فریم، خاموش بودن معامله در شروع، و محاسبه/ساختار فیلترهای ترکیبی PASS شدند (`4 passed in 0.28s`).
+- این تست‌ها کامپایل MQL5 نیستند؛ هنوز EX5 نداریم.
