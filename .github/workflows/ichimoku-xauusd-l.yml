@@ -1,4 +1,4 @@
-name: Ichimoku XAUUSD_l GitHub backtest
+name: Ichimoku XAUUSD_l GitHub diagnostic backtest
 on:
   push:
     branches:
@@ -10,9 +10,9 @@ permissions:
   contents: read
   actions: read
 jobs:
-  audit-release:
+  audit-and-backtest:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,12 +20,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install analysis dependencies
+        run: python -m pip install --disable-pip-version-check pandas numpy
       - name: Download, verify and inventory LiteFinance XAUUSD_l archive
         run: python research-hub/ichimoku/litefinance_xauusd_l_20270101/github_runner/audit_release.py
-      - name: Upload immutable-source inventory
+      - name: Run reproducible Ichimoku Bid-only diagnostic
+        run: python research-hub/ichimoku/litefinance_xauusd_l_20270101/github_runner/ichimoku_bid_diagnostic.py
+      - name: Upload source inventory, derived timeframes and diagnostic results
         uses: actions/upload-artifact@v4
         with:
-          name: ichimoku-xauusd-l-source-inventory
+          name: ichimoku-xauusd-l-bid-only-diagnostic
+          if-no-files-found: error
+          retention-days: 90
           path: |
             work/inventory.json
             work/INVENTORY.md
+            work/ichimoku/**
