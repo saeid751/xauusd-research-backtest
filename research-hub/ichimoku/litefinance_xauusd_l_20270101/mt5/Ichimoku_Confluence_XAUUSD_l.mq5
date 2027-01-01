@@ -6,8 +6,6 @@
 #property version   "1.00"
 #property description "Ichimoku A/B/C with optional EMA/RSI/ADX confluence filters."
 
-#include <Trade/Trade.mqh>
-CTrade trade;
 
 input bool   EnableTrading=false;          // Must be explicitly enabled on demo
 input ulong  MagicNumber=27010101;
@@ -36,6 +34,7 @@ input int    Session1EndHour=12;
 input int    Session2StartHour=14;
 input int    Session2EndHour=17;
 input int    MaxSpreadPoints=0;            // 0 = disabled; set after symbol audit
+input int    MaxDeviationPoints=20;
 
 int hFast=INVALID_HANDLE, hSlow=INVALID_HANDLE;
 int hRSI=INVALID_HANDLE, hADX=INVALID_HANDLE;
@@ -127,6 +126,39 @@ double LotsByRisk(const ENUM_ORDER_TYPE type,const double entry,const double sl)
    if(MathAbs(profit)<=0) return 0;
    return NormalizeVolume(cash/MathAbs(profit));
 }
+bool SendMarketOrder(const ENUM_ORDER_TYPE orderType,const double lots,const double sl,const double tp,const string comment)
+{
+   MqlTick tick;
+   if(!SymbolInfoTick(_Symbol,tick)) return false;
+   MqlTradeRequest request={};
+   MqlTradeResult result={};
+   request.action=TRADE_ACTION_DEAL;
+   request.symbol=_Symbol;
+   request.magic=MagicNumber;
+   request.volume=lots;
+   request.type=orderType;
+   request.price=(orderType==ORDER_TYPE_BUY ? tick.ask : tick.bid);
+   request.sl=sl;
+   request.tp=tp;
+   request.deviation=MaxDeviationPoints;
+   request.type_time=ORDER_TIME_GTC;
+   long filling=SymbolInfoInteger(_Symbol,SYMBOL_FILLING_MODE);
+   if((filling & SYMBOL_FILLING_FOK)!=0) request.type_filling=ORDER_FILLING_FOK;
+   else if((filling & SYMBOL_FILLING_IOC)!=0) request.type_filling=ORDER_FILLING_IOC;
+   else request.type_filling=ORDER_FILLING_RETURN;
+   request.comment=comment;
+   if(!OrderSend(request,result))
+   {
+      Print("OrderSend failed; error=",GetLastError()," retcode=",result.retcode);
+      return false;
+   }
+   bool ok=(result.retcode==TRADE_RETCODE_DONE ||
+            result.retcode==TRADE_RETCODE_DONE_PARTIAL ||
+            result.retcode==TRADE_RETCODE_PLACED);
+   Print("EA order result: ok=",ok," retcode=",result.retcode,
+         " order=",result.order," deal=",result.deal," volume=",result.volume);
+   return ok;
+}
 bool HasOurPosition()
 {
    for(int i=PositionsTotal()-1;i>=0;i--)
@@ -202,8 +234,7 @@ void TryEntry()
       double tp=entry+RewardRisk*risk;
       double lots=LotsByRisk(ORDER_TYPE_BUY,entry,slB);
       if(lots<=0) return;
-      trade.SetExpertMagicNumber(MagicNumber);
-      trade.Buy(lots,_Symbol,0,NormalizeDouble(slB,digits),NormalizeDouble(tp,digits),"ICH_CNF_LONG");
+      SendMarketOrder(ORDER_TYPE_BUY,lots,NormalizeDouble(slB,digits),NormalizeDouble(tp,digits),"ICH_CNF_LONG");
    }
    else if(sell)
    {
@@ -212,8 +243,7 @@ void TryEntry()
       double tp=entry-RewardRisk*risk;
       double lots=LotsByRisk(ORDER_TYPE_SELL,entry,slS);
       if(lots<=0) return;
-      trade.SetExpertMagicNumber(MagicNumber);
-      trade.Sell(lots,_Symbol,0,NormalizeDouble(slS,digits),NormalizeDouble(tp,digits),"ICH_CNF_SHORT");
+      SendMarketOrder(ORDER_TYPE_SELL,lots,NormalizeDouble(slS,digits),NormalizeDouble(tp,digits),"ICH_CNF_SHORT");
    }
 }
 int OnInit()
@@ -234,7 +264,6 @@ int OnInit()
    hADX=iADX(_Symbol,PERIOD_M5,14);
    if(hFast==INVALID_HANDLE || hSlow==INVALID_HANDLE ||
       hRSI==INVALID_HANDLE || hADX==INVALID_HANDLE) return INIT_FAILED;
-   trade.SetTypeFillingBySymbol(_Symbol);
    return INIT_SUCCEEDED;
 }
 void OnDeinit(const int reason)
