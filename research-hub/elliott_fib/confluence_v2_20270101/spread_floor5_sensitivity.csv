@@ -1,0 +1,5 @@
+tf,wave,direction,stop_model,tp_r,spread_floor_points,n,expectancy_r,win_rate
+M30,W2,UP,C_0.10ATR,1,5,61,0.1803,0.5902
+M30,W2,UP,C_0.10ATR,2,5,61,0.1698,0.3934
+M5,W2,UP,C_0.10ATR,2,5,355,0.0936,0.3662
+M5,W4,DOWN,ZONE_EDGE_0.10ATR,2,5,39,0.2997,0.4615
