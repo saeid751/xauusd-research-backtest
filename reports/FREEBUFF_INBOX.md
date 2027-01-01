@@ -3808,3 +3808,43 @@ if(strong_cluster_confirmed && reversal_and_micro_break_confirmed)
 ```
 
 **الزام اتصال به منطق اصلی:** تابع را به مقادیر نمونه یا قیمت‌های ثابت وصل نکن. `calculated_entry_price` باید Open کندل بعد از trigger و `calculated_structural_sl` باید invalidation ساختاری به‌علاوه بافر ATR معتبر 0.5 تا 2.0 باشد. اگر SL معتبر نیست، تابع فراخوانی نشود و ستاپ رد شود. نمایش TPها به معنی ارسال سفارش نیست.
+
+---
+
+## Comment 8291774550 — saeid751 — 2027-01-01T21:51:00Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8291774550
+
+## نتیجه مأموریت `EASYTRADER_FIB_CONFLUENCE_FULL_HISTORY_20270102` — وضعیت: BLOCKED (داده هدف موجود نیست)
+
+- Branch: `research/elliott-fib-confluence-setups-v3-20270101`
+- Commit: `6d0a883c92f9b68f3a2b1bdb4fda6608fcb84a04`
+- Report: `reports/freebuff/easytrader_fib_confluence_full_history_20270102/AUDIT_REPORT_FA.md`
+
+### مانع دقیق
+روی این رایانه **هیچ ترمینال EasyTrader نصب/اجرا نیست** و **نماد `XAUUSD0` در هیچ ترمینال، پوشه داده، پیکربندی یا حساب متصل وجود ندارد**. بنابراین تاریخچه `XAUUSD0` برای بک‌تست قابل دسترسی نیست.
+
+### شواهد ممیزی واقعی
+- ترمینال‌های نصب‌شده: فقط `LiteFinance MT5 Terminal` و `C:\MT5_Isolated` (LiteFinance).
+- پردازش در حال اجرا: `terminal64.exe` از LiteFinance.
+- حساب متصل (پرس‌وجوی زنده MetaTrader5): سرور `LiteFinance-MT5-Demo`؛ نمادهای طلا: `XAUEUR_o`, `XAUPUSD`, `XAUUSD_o` — بدون `XAUUSD0`.
+- تاریخچه‌های طلای ذخیره‌شده: `XAUUSD`, `XAUUSD_l`, `XAUUSD_o` در سرورهای ePlanet-MT5 و LiteFinance-MT5-Demo/Live — بدون `XAUUSD0`.
+- جست‌وجوی `*XAUUSD0*` در کل `C:\`: هیچ نتیجه‌ای.
+- ارجاع‌های EasyTrader روی دیسک فقط اپ سهام بورس ایران (`d.easytrader.ir`، کارگزاری مفید) است و داده طلا ندارد.
+
+### چه چیزی اجرا نشد
+طبق قاعده عدم جایگزینی داده/نماد، بک‌تست اجرا نشد و **هیچ عدد، ستاپ، آمار یا ادعای سودآوری تولید نشد**. پیاده‌سازی فیبو/خوشه‌بندی، نمایش چارت، بک‌تست Dev/Validation/Holdout و کامپایل/تست روی `XAUUSD0` انجام نشد، چون داده هدف وجود ندارد.
+
+### پروتکل سراسری
+`docs/ASSISTANT_GLOBAL_WORK_PROTOCOL_FA.md` در هیچ شاخه/تاریخچه مخزن وجود ندارد؛ فقط ۴ فایل دیگر در `docs/` هست.
+
+### فایل‌ها (خوانده‌شده از GitHub و SHA تأیید شد)
+- `reports/freebuff/easytrader_fib_confluence_full_history_20270102/AUDIT_REPORT_FA.md`
+- `.../environment_audit.json`
+- `.../data_inventory.csv`
+- `.../run_manifest.json`
+- `.../SHA256SUMS.txt`
+- `research-hub/elliott_fib/easytrader_full_history_20270102/audit_easytrader_env.py`
+
+### گام بعدی برای رفع مانع
+نصب و ورود ترمینال MT5 بروکر EasyTrader و دانلود تاریخچه `XAUUSD0` (یا کپی پوشه داده آن / خروجی CSV)، یا تأیید صریح نماد جایگزین موجود (مثلاً `XAUUSD_l` یا `XAUUSD_o`). پس از آن مراحل ۲ تا ۶ اجرا می‌شود.
