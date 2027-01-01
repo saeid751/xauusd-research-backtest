@@ -4,6 +4,7 @@
   "instrument": "LiteFinance XAUUSD_l",
   "source_artifact_run_id": 52969719728,
   "source_artifact_id": 18331657444,
+  "source_artifact_zip_sha256": "b8d0656fb74ff72c0b90eefa41ca90847f8e21abe11d8e691e59547ed08c3ce0",
   "source_csv_gzip_sha256": "734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59",
   "source_rows": 3211071,
   "months": 108,
@@ -61,8 +62,24 @@
     "VAL": "2023-01..2024-12",
     "LOCKBOX": "2025+ excluded"
   },
-  "cluster_bootstrap": "95% percentile cluster bootstrap by CHoCH event; 1000 replicates for fewer than 500 clusters, otherwise 500",
-  "multiple_testing": "No Holm/DSR/PBO correction; DEV positives are exploratory only",
+  "cluster_bootstrap_ci": "95% percentile cluster bootstrap by CHoCH event; 1000 reps when <500 clusters, otherwise 500",
+  "multiple_testing": {
+    "method": "one-sided cluster-robust t test on trade-weighted mean R; cluster=CHoCH event; Holm correction separately within DEV and VAL; groups with <20 clusters excluded",
+    "DEV": {
+      "all_groups": 405,
+      "eligible_groups": 291,
+      "holm_reject_0_05": 0,
+      "minimum_raw_p": 0.0005035637,
+      "minimum_holm_p": 0.1465370224
+    },
+    "VAL": {
+      "all_groups": 369,
+      "eligible_groups": 216,
+      "holm_reject_0_05": 0,
+      "minimum_raw_p": 0.0440290279,
+      "minimum_holm_p": 1.0
+    }
+  },
   "validation": {
     "groups": 369,
     "groups_with_ci95_lower_above_zero": 0,
@@ -94,7 +111,7 @@
     "BID OHLC only; no ASK/tick reconstruction.",
     "No actual spread, commission or slippage model.",
     "No portfolio overlap control, risk sizing, daily cap, session or news filter.",
-    "H1/H4 levels are pivot-derived approximations, not discretionary zones.",
+    "H1/H4 levels are pivot-derived approximations, not manually drawn zones.",
     "M1 OHLC cannot resolve intraminute path; ambiguous SL/TP is SL-first.",
     "VAL is exploratory; no untouched lockbox used."
   ]
