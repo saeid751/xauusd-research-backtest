@@ -56,3 +56,10 @@
 - A holdout with last entry 2025-06-10 / last exit 2025-06-28 does not establish performance through the dataset cutoff 2026-12-28. Do not treat 2025H2–2026 as tested merely because those dates exist in the source dataset.
 - Before promotion, require post-2025-06 signal coverage or a justified no-signal analysis, full DD/MAE/MFE, realistic fees and slippage, independent re-execution/read-back, corporate-action/price-quality checks, and walk-forward/selection-bias controls.
 - XAUUSD_RESEARCH_CLEAN_V2 is a separate Dukascopy BID/ASK dataset with 142 PASS months, but it is non-contiguous; never describe it as a complete continuous archive or mix it with the separate LiteFinance MT5 BID-only extraction.
+
+
+## 2027-01-01 — Iran E01 pre-registration boundary
+- The independent 52-week-high / 60- and 120-session relative-strength / sector-relative-strength event study is specified in research/experiments/E01_52W_HIGH_RELATIVE_STRENGTH.md on research/iran-stocks-profitable-setup-20261230 (commit 28075e1e76a2a28db425dbd1a99b6af8940dd6f8). Its status is SPECIFIED / NOT_RUN; do not infer any performance result from the contract.
+- Preserve the predeclared feature thresholds, DEV 2011–2018, VAL 2019–2022, and diagnostic-only 2023–2026 boundary. Require a fresh forward paper period before final validation because prior holdout has already been examined across multiple variants.
+- Event-study predictive lift and executable trading profitability are separate questions. Any later strategy needs its own entry/fill/queue/fees/slippage contract and independent OOS.
+- Do not use the incomplete historical universe or unavailable point-in-time sector/market constituents as if they were complete. Missing fundamentals and corporate-action provenance remain explicit limitations.
