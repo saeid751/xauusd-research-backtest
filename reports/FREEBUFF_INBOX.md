@@ -3675,3 +3675,136 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 8. محدودیت‌های داده/ابزار و هر مرحله‌ای که واقعاً انجام نشده.
 
 **شرط پایان:** تا زمانی که داده‌های EasyTrader inventory نشده، خوشه‌های قوی و مختصاتشان استخراج نشده، نمودار فقط خروجی TF جاری را نشان نداده و بک‌تست کل تاریخ اجرا و read-back نشده، وضعیت COMPLETE اعلام نکن. اگر دسترسی به تاریخچه محلی EasyTrader یا اجرای محلی وجود ندارد، دقیقاً همان مانع را با شواهد اعلام کن؛ به‌جای آن داده/نماد دیگری را جایگزین نکن.
+
+---
+
+## Comment 8291420381 — saeid751 — 2027-01-01T21:31:59Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8291420381
+
+## الحاق کد اجرایی نمایش Entry / SL / TP روی نمودار
+
+### پیاده‌سازی مستقیم نمایش Entry / SL / TP روی نمودار (MQL5)
+
+این تابع باید در سورس اندیکاتور/EA اضافه و پس از تأیید نهایی هر ستاپ فراخوانی شود. ورودی آن فقط قیمت Entry و حدضرر ساختاریِ محاسبه‌شده توسط منطق ستاپ است؛ TPها بر اساس R محاسبه می‌شوند. تابع فقط روی تایم‌فریم جاری رسم می‌کند و آبجکت‌هایش Prefix مستقل دارند.
+
+```mq5
+// Draws only the active chart timeframe's confirmed trade plan.
+// Call ONLY after a valid strong Fib confluence setup is confirmed.
+bool DrawFibTradePlan(
+   const ENUM_TIMEFRAMES setup_tf,
+   const ulong           setup_id,
+   const bool            is_buy,
+   const double          entry_price,
+   const double          structural_sl
+)
+{
+   // Never mix another timeframe's coordinates into this chart.
+   if(setup_tf != (ENUM_TIMEFRAMES)_Period)
+      return false;
+
+   if(entry_price <= 0.0 || structural_sl <= 0.0 ||
+      entry_price == structural_sl)
+      return false;
+
+   // Structural invalidation must be on the correct side of entry.
+   if(is_buy && structural_sl >= entry_price)
+      return false;
+   if(!is_buy && structural_sl <= entry_price)
+      return false;
+
+   const double risk = MathAbs(entry_price - structural_sl);
+   const double tp1  = is_buy ? entry_price + risk       : entry_price - risk;
+   const double tp2  = is_buy ? entry_price + 2.0*risk   : entry_price - 2.0*risk;
+   const double tp3  = is_buy ? entry_price + 3.0*risk   : entry_price - 3.0*risk;
+
+   const int digits = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   const string tf_text = EnumToString(setup_tf);
+   const string prefix = "FIBPLAN_" + _Symbol + "_" +
+                         IntegerToString((int)setup_tf) + "_" +
+                         (string)setup_id + "_";
+
+   // Refresh only this setup's own objects; do not delete user drawings
+   // or objects belonging to another timeframe/setup.
+   ObjectsDeleteAll(0, prefix);
+
+   datetime label_time = iTime(_Symbol, setup_tf, 0);
+   if(label_time <= 0)
+      label_time = TimeCurrent();
+   label_time += (datetime)(MathMax(1, PeriodSeconds(setup_tf)) * 3);
+
+   // Create one horizontal price line and one right-side price label.
+   // role: ENTRY / SL / TP1 / TP2 / TP3
+   // line_style: STYLE_SOLID / STYLE_DASH / STYLE_DOT
+   // line_width: 1 or 2
+   bool ok = true;
+
+   string names[5]  = {"ENTRY","SL","TP1","TP2","TP3"};
+   double prices[5] = {entry_price,structural_sl,tp1,tp2,tp3};
+   color colors[5]  = {clrDodgerBlue,clrTomato,clrLimeGreen,
+                       clrMediumSeaGreen,clrSeaGreen};
+   ENUM_LINE_STYLE styles[5] = {STYLE_SOLID,STYLE_DASH,STYLE_DOT,
+                                STYLE_DOT,STYLE_DOT};
+   int widths[5] = {2,2,1,1,1};
+
+   for(int i=0; i<5; i++)
+   {
+      string line_name = prefix + names[i] + "_LINE";
+      string text_name = prefix + names[i] + "_LABEL";
+
+      if(!ObjectCreate(0, line_name, OBJ_HLINE, 0, 0, prices[i]))
+      {
+         ok = false;
+         continue;
+      }
+
+      ObjectSetInteger(0, line_name, OBJPROP_COLOR, colors[i]);
+      ObjectSetInteger(0, line_name, OBJPROP_STYLE, styles[i]);
+      ObjectSetInteger(0, line_name, OBJPROP_WIDTH, widths[i]);
+      ObjectSetInteger(0, line_name, OBJPROP_SELECTABLE, false);
+      ObjectSetInteger(0, line_name, OBJPROP_HIDDEN, true);
+      ObjectSetString(0, line_name, OBJPROP_TOOLTIP,
+                      names[i] + " " + DoubleToString(prices[i], digits));
+
+      if(!ObjectCreate(0, text_name, OBJ_TEXT, 0, label_time, prices[i]))
+      {
+         ok = false;
+         continue;
+      }
+
+      string label = names[i] + "  " +
+                     DoubleToString(prices[i], digits);
+      if(i == 0)
+         label = (is_buy ? "BUY " : "SELL ") + label +
+                 "  |  " + tf_text;
+
+      ObjectSetString(0, text_name, OBJPROP_TEXT, label);
+      ObjectSetInteger(0, text_name, OBJPROP_COLOR, colors[i]);
+      ObjectSetInteger(0, text_name, OBJPROP_FONTSIZE, 9);
+      ObjectSetInteger(0, text_name, OBJPROP_ANCHOR, ANCHOR_LEFT);
+      ObjectSetInteger(0, text_name, OBJPROP_SELECTABLE, false);
+      ObjectSetInteger(0, text_name, OBJPROP_HIDDEN, true);
+   }
+
+   ChartRedraw(0);
+   return ok;
+}
+```
+
+**نحوه فراخوانی پس از تأیید ستاپ:**
+```mq5
+// Example: these values must come from the actual confirmed setup engine.
+// Do not use arbitrary/fixed SL values.
+if(strong_cluster_confirmed && reversal_and_micro_break_confirmed)
+{
+   bool drawn = DrawFibTradePlan(
+      (ENUM_TIMEFRAMES)_Period,
+      confirmed_setup_id,
+      setup_is_bullish,
+      calculated_entry_price,
+      calculated_structural_sl
+   );
+}
+```
+
+**الزام اتصال به منطق اصلی:** تابع را به مقادیر نمونه یا قیمت‌های ثابت وصل نکن. `calculated_entry_price` باید Open کندل بعد از trigger و `calculated_structural_sl` باید invalidation ساختاری به‌علاوه بافر ATR معتبر 0.5 تا 2.0 باشد. اگر SL معتبر نیست، تابع فراخوانی نشود و ستاپ رد شود. نمایش TPها به معنی ارسال سفارش نیست.
