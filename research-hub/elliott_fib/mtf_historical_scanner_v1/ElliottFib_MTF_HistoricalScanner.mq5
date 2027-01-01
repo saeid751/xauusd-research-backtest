@@ -100,7 +100,7 @@ void RectangleObj(string id,datetime t1,double hi,datetime t2,double lo,color c)
 string Outcome(MqlRates &r[],int n,int entryShift,double entry,double sl,double tp)
 {
  // Series array: smaller shift is later in time. Stop-first if both hit in one bar.
- for(int s=entryShift-1;s>=0;s--){
+ for(int s=entryShift-1;s>=1;s--){
   bool stop=(r[s].low<=sl),target=(r[s].high>=tp);
   if(stop && target) return "AMBIGUOUS_STOP_FIRST";
   if(stop) return "SL";
@@ -159,6 +159,14 @@ int ScanTF(ENUM_TIMEFRAMES tf)
   TextObj(PREFIX+key+"_B_TX",b.time,b.price,"B",clrOrange);
   TextObj(PREFIX+key+"_C_TX",c.time,c.price,"C",clrLimeGreen);
   datetime right=r[0].time;
+  for(int x=0;x<4;x++){
+   double fibPrice=p1.price-w1*retrs[x];
+   LineObj(PREFIX+key+"_RET"+IntegerToString(x),p1.time,fibPrice,right,fibPrice,clrDeepSkyBlue,STYLE_DOT,1);
+  }
+  for(int y=0;y<5;y++){
+   double fibPrice=b.price-alen*exts[y];
+   LineObj(PREFIX+key+"_EXT"+IntegerToString(y),b.time,fibPrice,right,fibPrice,clrDarkOrange,STYLE_DOT,1);
+  }
   RectangleObj(PREFIX+key+"_ZONE",c.time,zhi,right,zlo,clrDarkSeaGreen);
   string result=Outcome(r,n,entryShift,entry,sl,tp);
   TextObj(PREFIX+key+"_RESULT",r[entryShift].time,entry,
