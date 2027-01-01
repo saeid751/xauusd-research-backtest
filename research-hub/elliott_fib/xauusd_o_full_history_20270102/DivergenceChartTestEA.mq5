@@ -50,7 +50,7 @@ void OnTick()
          macdLines++;
          if(macdLines <= 3) macdExamples += ObjectGetString(0, nm, OBJPROP_TOOLTIP) + "; ";
       }
-      if(StringFind(nm, "DIV_") >= 0 && StringFind(nm, "_TXT") >= 0) divLabels++;
+      if(StringFind(nm, "DIV_") >= 0 && (StringFind(nm, "_TEXT") >= 0 || StringFind(nm, "_TXT") >= 0)) divLabels++;
       if(StringFind(nm, "ZONE_") >= 0 && StringFind(nm, "ZONETXT_") < 0) zones++;
       if(StringFind(nm, "PLAN_") >= 0) planObjs++;
       if(StringFind(nm, "PANEL_") >= 0) panel += ObjectGetString(0, nm, OBJPROP_TEXT) + " || ";

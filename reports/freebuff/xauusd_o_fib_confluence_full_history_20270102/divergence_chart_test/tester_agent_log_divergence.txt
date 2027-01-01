@@ -1,30 +1,30 @@
-CS	0	02:23:32.212	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17658 bytes loaded
-CS	0	02:23:32.287	Tester	XAUUSD_o,H1: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
-CS	0	02:23:32.385	DivergenceChartTestEA (XAUUSD_o,H1)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_3600.txt RSI=4 MACD=4 labels=8
-CS	3	02:23:32.385	DivergenceChartTestEA (XAUUSD_o,H1)	2026.01.02 01:22:20   ExpertRemove() function called
-CS	0	02:23:32.388	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,H1 thread finished
-CS	0	02:23:51.297	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17658 bytes loaded
-CS	0	02:23:51.398	Tester	XAUUSD_o,H4: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
-CS	0	02:23:51.522	DivergenceChartTestEA (XAUUSD_o,H4)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_14400.txt RSI=4 MACD=4 labels=8
-CS	3	02:23:51.522	DivergenceChartTestEA (XAUUSD_o,H4)	2026.01.02 01:22:20   ExpertRemove() function called
-CS	0	02:23:51.526	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,H4 thread finished
-CS	0	02:35:03.395	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17658 bytes loaded
-CS	0	02:35:03.583	Tester	XAUUSD_o,M5: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
-CS	0	02:35:03.898	DivergenceChartTestEA (XAUUSD_o,M5)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_300.txt RSI=2 MACD=6 labels=8
-CS	3	02:35:03.898	DivergenceChartTestEA (XAUUSD_o,M5)	2026.01.02 01:22:20   ExpertRemove() function called
-CS	0	02:35:03.910	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,M5 thread finished
-CS	0	02:35:23.871	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17658 bytes loaded
-CS	0	02:35:23.981	Tester	XAUUSD_o,M15: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
-CS	0	02:35:24.121	DivergenceChartTestEA (XAUUSD_o,M15)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_900.txt RSI=4 MACD=4 labels=8
-CS	3	02:35:24.121	DivergenceChartTestEA (XAUUSD_o,M15)	2026.01.02 01:22:20   ExpertRemove() function called
-CS	0	02:35:24.125	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,M15 thread finished
-CS	0	02:35:43.512	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17658 bytes loaded
-CS	0	02:35:43.648	Tester	XAUUSD_o,H1: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
-CS	0	02:35:43.842	DivergenceChartTestEA (XAUUSD_o,H1)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_3600.txt RSI=4 MACD=4 labels=8
-CS	3	02:35:43.842	DivergenceChartTestEA (XAUUSD_o,H1)	2026.01.02 01:22:20   ExpertRemove() function called
-CS	0	02:35:43.849	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,H1 thread finished
-CS	0	02:36:04.077	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17658 bytes loaded
-CS	0	02:36:04.207	Tester	XAUUSD_o,H4: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
-CS	0	02:36:04.367	DivergenceChartTestEA (XAUUSD_o,H4)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_14400.txt RSI=4 MACD=4 labels=8
-CS	3	02:36:04.367	DivergenceChartTestEA (XAUUSD_o,H4)	2026.01.02 01:22:20   ExpertRemove() function called
-CS	0	02:36:04.372	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,H4 thread finished
+CS	0	02:41:02.148	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17658 bytes loaded
+CS	0	02:41:02.278	Tester	XAUUSD_o,H1: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
+CS	0	02:41:02.456	DivergenceChartTestEA (XAUUSD_o,H1)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_3600.txt RSI=0 MACD=0 labels=0
+CS	3	02:41:02.457	DivergenceChartTestEA (XAUUSD_o,H1)	2026.01.02 01:22:20   ExpertRemove() function called
+CS	0	02:41:02.463	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,H1 thread finished
+CS	0	02:41:21.293	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17658 bytes loaded
+CS	0	02:41:21.415	Tester	XAUUSD_o,H4: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
+CS	0	02:41:21.578	DivergenceChartTestEA (XAUUSD_o,H4)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_14400.txt RSI=0 MACD=0 labels=0
+CS	3	02:41:21.578	DivergenceChartTestEA (XAUUSD_o,H4)	2026.01.02 01:22:20   ExpertRemove() function called
+CS	0	02:41:21.582	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,H4 thread finished
+CS	0	02:42:36.517	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17562 bytes loaded
+CS	0	02:42:36.651	Tester	XAUUSD_o,M5: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
+CS	0	02:42:36.778	DivergenceChartTestEA (XAUUSD_o,M5)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_300.txt RSI=5 MACD=7 labels=12
+CS	3	02:42:36.778	DivergenceChartTestEA (XAUUSD_o,M5)	2026.01.02 01:22:20   ExpertRemove() function called
+CS	0	02:42:36.785	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,M5 thread finished
+CS	0	02:42:52.296	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17562 bytes loaded
+CS	0	02:42:52.403	Tester	XAUUSD_o,M15: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
+CS	0	02:42:52.540	DivergenceChartTestEA (XAUUSD_o,M15)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_900.txt RSI=7 MACD=5 labels=12
+CS	3	02:42:52.540	DivergenceChartTestEA (XAUUSD_o,M15)	2026.01.02 01:22:20   ExpertRemove() function called
+CS	0	02:42:52.542	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,M15 thread finished
+CS	0	02:43:12.182	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17562 bytes loaded
+CS	0	02:43:12.243	Tester	XAUUSD_o,H1: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
+CS	0	02:43:12.309	DivergenceChartTestEA (XAUUSD_o,H1)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_3600.txt RSI=6 MACD=6 labels=12
+CS	3	02:43:12.309	DivergenceChartTestEA (XAUUSD_o,H1)	2026.01.02 01:22:20   ExpertRemove() function called
+CS	0	02:43:12.311	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,H1 thread finished
+CS	0	02:43:29.074	Tester	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5. 17562 bytes loaded
+CS	0	02:43:29.177	Tester	XAUUSD_o,H4: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 from 2026.01.01 00:00 to 2026.05.29 00:00 started with inputs:
+CS	0	02:43:29.283	DivergenceChartTestEA (XAUUSD_o,H4)	2026.01.02 01:22:20   TEST REPORT WRITTEN: divergence_chart_test_14400.txt RSI=7 MACD=5 labels=12
+CS	3	02:43:29.283	DivergenceChartTestEA (XAUUSD_o,H4)	2026.01.02 01:22:20   ExpertRemove() function called
+CS	0	02:43:29.286	Tester	test Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\DivergenceChartTestEA.ex5 on XAUUSD_o,H4 thread finished

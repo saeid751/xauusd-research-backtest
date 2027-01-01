@@ -32,7 +32,7 @@ void OnStart()
          total++;
          if(StringFind(nm, "DIV_RSI_") >= 0 && StringFind(nm, "_LINE") >= 0) rsi++;
          if(StringFind(nm, "DIV_MACD_") >= 0 && StringFind(nm, "_LINE") >= 0) macd++;
-         if(StringFind(nm, "DIV_") >= 0 && StringFind(nm, "_TXT") >= 0) labels++;
+         if(StringFind(nm, "DIV_") >= 0 && (StringFind(nm, "_TEXT") >= 0 || StringFind(nm, "_TXT") >= 0)) labels++;
          if(StringFind(nm, "ZONE_") >= 0 && StringFind(nm, "ZONETXT_") < 0) zones++;
          if(StringFind(nm, "PANEL_") >= 0){ panels++; panel += ObjectGetString(0, nm, OBJPROP_TEXT) + " || "; }
       }

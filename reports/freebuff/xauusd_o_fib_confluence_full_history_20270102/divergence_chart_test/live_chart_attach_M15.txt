@@ -1,0 +1,8 @@
+symbol=XAUUSD_o tf=PERIOD_M15 tfSec=900
+indicatorHandleValid=true indicatorAttached=true
+totalEfcObjects=33
+RSI_divergence_lines=4
+MACD_divergence_lines=8
+divergence_labels=12
+zones=3 panels=3
+panel=Elliott Fib Confluence  |  XAUUSD_o  PERIOD_M15 || No valid setup || Divergences drawn: 12 | RSI ON | MACD ON || 

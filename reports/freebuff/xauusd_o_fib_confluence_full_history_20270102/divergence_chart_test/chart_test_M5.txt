@@ -1,10 +1,10 @@
 ElliottFib divergence tester chart test
 symbol=XAUUSD_o period=PERIOD_M5 periodSeconds=300
 testFirstTick=2026.01.02 01:15:00 testTickTime=2026.01.02 01:22:20 ticks=30
-RSI_divergence_lines=2
-MACD_divergence_lines=6
-divergence_labels=8
-zones=3 planObjects=0 allEfcObjects=25
-RSI_examples=RSI HIDDEN BEARISH  38.73 -> 58.84; RSI REGULAR BULLISH  36.94 -> 41.24; 
-MACD_examples=MACD-H HIDDEN BEARISH  -2.0314 -> -0.4650; MACD-H HIDDEN BULLISH  -2.5407 -> -3.0978; MACD-H HIDDEN BULLISH  0.8041 -> -2.7297; 
-panel=Elliott Fib Confluence  |  XAUUSD_o  PERIOD_M5 || No valid setup || Waiting for confirmed strong confluence (>=3 levels, 3 anchors, || 
+RSI_divergence_lines=5
+MACD_divergence_lines=7
+divergence_labels=12
+zones=3 planObjects=0 allEfcObjects=33
+RSI_examples=RSI HIDDEN BEAR | price 4343.22 -> 4334.80 | osc 38.73 -> 58.84; RSI HIDDEN BEAR | price 4349.07 -> 4344.16 | osc 42.96 -> 49.30; RSI HIDDEN BULL | price 4327.83 -> 4332.71 | osc 44.56 -> 42.65; 
+MACD_examples=MACD HIDDEN BEAR | price 4343.22 -> 4334.80 | osc -4.28 -> 2.75; MACD HIDDEN BEAR | price 4355.70 -> 4349.07 | osc -4.50 -> -2.69; MACD HIDDEN BULL | price 4303.50 -> 4303.59 | osc -2.94 -> -3.88; 
+panel=Elliott Fib Confluence  |  XAUUSD_o  PERIOD_M5 || No valid setup || Divergences drawn: 12 | RSI ON | MACD ON || 

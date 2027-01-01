@@ -17,11 +17,9 @@ input double InpTolATR          = 0.20;   // cluster tolerance (selected on DEV 
 input double InpStopBufferATR   = 0.50;   // structural SL buffer, must be 0.5..2.0 ATR
 input int    InpLookbackBars    = 3000;
 input int    InpMaxZonesDrawn   = 3;
-input int    InpMaxDivergencesDrawn = 8;    // max RSI+MACD divergence lines on chart
-input int    InpRSIPeriod       = 14;
-input int    InpMACDFast        = 12;
-input int    InpMACDSlow        = 26;
-input int    InpMACDSignal      = 9;
+input bool   InpShowRSIDivergence  = true;
+input bool   InpShowMACDDivergence = true;
+input int    InpMaxDivergencesDrawn = 12;
 
 double  g_retrW1[4] = {0.382,0.500,0.618,0.786};
 double  g_extA[5]   = {0.618,1.000,1.272,1.618,2.000};
@@ -39,6 +37,11 @@ bool DrawFibTradePlan(const ENUM_TIMEFRAMES setup_tf, const ulong setup_id,
                       const bool is_buy, const double entry_price, const double structural_sl);
 
 struct Pivot { int shift; int type; double price; datetime time; };
+
+int DrawDivergences(Pivot &pv[], int pivot_count, const double &rsi[], const double &macd[],
+                    bool rsi_ready, bool macd_ready, int max_drawn);
+void DrawOneDivergence(string kind, const Pivot &older, const Pivot &newer, double osc_old, double osc_new,
+                       bool bullish, bool hidden, int sequence);
 
 struct Level { double price; string family; string anchor; double ratio; };
 
@@ -114,6 +117,133 @@ bool DrawFibTradePlan(const ENUM_TIMEFRAMES setup_tf, const ulong setup_id,
    return ok;
 }
 
+void DrawOneDivergence(string kind, const Pivot &older, const Pivot &newer, double osc_old, double osc_new,
+                       bool bullish, bool hidden, int sequence)
+{
+   string type = hidden ? "HIDDEN" : "REGULAR";
+   string side = bullish ? "BULL" : "BEAR";
+   // Short unique name: MT5 limits object names to 63 characters, so do not
+   // embed full pivot timestamps (H1/H4 names exceeded the limit).
+   string base = PrefixTF() + "DIV_" + kind + "_" + (hidden ? "HID" : "REG") + "_" +
+                 (bullish ? "BULL" : "BEAR") + "_" + IntegerToString(sequence);
+   if(ObjectFind(0, base + "_LINE") >= 0) return;
+
+   if(!ObjectCreate(0, base + "_LINE", OBJ_TREND, 0,
+                    older.time, older.price, newer.time, newer.price)) return;
+   ObjectSetInteger(0, base + "_LINE", OBJPROP_COLOR,
+                    bullish ? (hidden ? clrAqua : clrLimeGreen) :
+                              (hidden ? clrMagenta : clrTomato));
+   ObjectSetInteger(0, base + "_LINE", OBJPROP_STYLE, hidden ? STYLE_DASH : STYLE_SOLID);
+   ObjectSetInteger(0, base + "_LINE", OBJPROP_WIDTH, 2);
+   ObjectSetInteger(0, base + "_LINE", OBJPROP_RAY_RIGHT, false);
+   ObjectSetInteger(0, base + "_LINE", OBJPROP_SELECTABLE, false);
+   ObjectSetInteger(0, base + "_LINE", OBJPROP_HIDDEN, true);
+   ObjectSetString(0, base + "_LINE", OBJPROP_TOOLTIP,
+                   kind + " " + type + " " + side +
+                   " | price " + DoubleToString(older.price, _Digits) + " -> " +
+                   DoubleToString(newer.price, _Digits) +
+                   " | osc " + DoubleToString(osc_old, 2) + " -> " + DoubleToString(osc_new, 2));
+
+   datetime mid_time = older.time + (datetime)((newer.time - older.time) / 2);
+   double mid_price = (older.price + newer.price) / 2.0;
+   string label = kind + " " + type + " " + side +
+                  " (" + DoubleToString(osc_old, 3) + "->" + DoubleToString(osc_new, 3) + ")";
+   if(ObjectCreate(0, base + "_TEXT", OBJ_TEXT, 0, mid_time, mid_price))
+   {
+      ObjectSetString(0, base + "_TEXT", OBJPROP_TEXT, label);
+      ObjectSetInteger(0, base + "_TEXT", OBJPROP_COLOR,
+                       bullish ? (hidden ? clrAqua : clrLimeGreen) :
+                                 (hidden ? clrMagenta : clrTomato));
+      ObjectSetInteger(0, base + "_TEXT", OBJPROP_FONTSIZE, 8);
+      ObjectSetInteger(0, base + "_TEXT", OBJPROP_ANCHOR, ANCHOR_CENTER);
+      ObjectSetInteger(0, base + "_TEXT", OBJPROP_SELECTABLE, false);
+      ObjectSetInteger(0, base + "_TEXT", OBJPROP_HIDDEN, true);
+   }
+}
+
+int DrawDivergences(Pivot &pv[], int pivot_count, const double &rsi[], const double &macd[],
+                    bool rsi_ready, bool macd_ready, int max_drawn)
+{
+   int drawn = 0;
+   int rsi_count = 0, macd_count = 0;
+   for(int i = pivot_count - 1; i >= 1 && drawn < max_drawn; i--)
+   {
+      Pivot newer = pv[i];
+      // nearest earlier confirmed pivot of the same type (0=bottom, 1=top)
+      int olderIndex = -1;
+      for(int j = i - 1; j >= 0; j--)
+      {
+         if(pv[j].type == newer.type)
+         {
+            olderIndex = j;
+            break;
+         }
+      }
+      if(olderIndex < 0) continue;
+      Pivot older = pv[olderIndex];
+      int ns = newer.shift, os = older.shift;
+      if(ns < 0 || os < 0) continue;
+
+      bool priceHigher = newer.price > older.price;
+      bool priceLower  = newer.price < older.price;
+      bool oscHigher, oscLower;
+
+      if(newer.type == 0) // swing lows: bullish regular / hidden
+      {
+         if(rsi_ready && ns < ArraySize(rsi) && os < ArraySize(rsi))
+         {
+            oscHigher = rsi[ns] > rsi[os];
+            oscLower  = rsi[ns] < rsi[os];
+            if((priceLower && oscHigher) || (priceHigher && oscLower))
+            {
+               bool hidden = priceHigher && oscLower;
+               DrawOneDivergence("RSI", older, newer, rsi[os], rsi[ns], true, hidden, ++rsi_count);
+               drawn++;
+               if(drawn >= max_drawn) break;
+            }
+         }
+         if(macd_ready && ns < ArraySize(macd) && os < ArraySize(macd))
+         {
+            oscHigher = macd[ns] > macd[os];
+            oscLower  = macd[ns] < macd[os];
+            if((priceLower && oscHigher) || (priceHigher && oscLower))
+            {
+               bool hidden = priceHigher && oscLower;
+               DrawOneDivergence("MACD", older, newer, macd[os], macd[ns], true, hidden, ++macd_count);
+               drawn++;
+            }
+         }
+      }
+      else // swing highs: bearish regular / hidden
+      {
+         if(rsi_ready && ns < ArraySize(rsi) && os < ArraySize(rsi))
+         {
+            oscHigher = rsi[ns] > rsi[os];
+            oscLower  = rsi[ns] < rsi[os];
+            if((priceHigher && oscLower) || (priceLower && oscHigher))
+            {
+               bool hidden = priceLower && oscHigher;
+               DrawOneDivergence("RSI", older, newer, rsi[os], rsi[ns], false, hidden, ++rsi_count);
+               drawn++;
+               if(drawn >= max_drawn) break;
+            }
+         }
+         if(macd_ready && ns < ArraySize(macd) && os < ArraySize(macd))
+         {
+            oscHigher = macd[ns] > macd[os];
+            oscLower  = macd[ns] < macd[os];
+            if((priceHigher && oscLower) || (priceLower && oscHigher))
+            {
+               bool hidden = priceLower && oscHigher;
+               DrawOneDivergence("MACD", older, newer, macd[os], macd[ns], false, hidden, ++macd_count);
+               drawn++;
+            }
+         }
+      }
+   }
+   return drawn;
+}
+
 void DrawZone(string prefix, int id, datetime t1, datetime t2, double lo, double hi,
               bool is_buy, string text)
 {
@@ -165,10 +295,8 @@ void DrawPanel(string line1, string line2, string line3, color col)
 bool BuildPivots(int count, const datetime &t[], const double &h[], const double &l[], int k, Pivot &out[])
 {
    ArrayResize(out, 0);
-   // series arrays: index 0 is newest. A pivot at shift s needs k newer closed
-   // bars (s-k >= 1, so the current forming bar is excluded) and k older bars
-   // (s+k <= count-1). Scan oldest -> newest so out[] is chronological.
-   for(int s = count - 1 - k; s >= k + 1; s--){
+   // series arrays: scan oldest -> newest closed bars (shift count-1 .. k+1)
+   for(int s = count - k - 1; s >= k + 1; s--){
       bool isHigh = true, isLow = true;
       for(int j = 1; j <= k; j++){
          if(h[s] <= h[s-j] || h[s] < h[s+j]) isHigh = false;
@@ -189,110 +317,6 @@ bool BuildPivots(int count, const datetime &t[], const double &h[], const double
       }
    }
    return ArraySize(out) >= 5;
-}
-
-bool ClassifyDivergence(bool isBottom, double pOld, double pNew, double vOld, double vNew,
-                        string &kind, string &dir)
-{
-   if(isBottom){
-      // regular bullish: lower low price, higher low oscillator
-      if(pNew < pOld && vNew > vOld){ kind = "REG"; dir = "BULL"; return true; }
-      // hidden bullish: higher low price, lower low oscillator
-      if(pNew > pOld && vNew < vOld){ kind = "HID"; dir = "BULL"; return true; }
-   } else {
-      // regular bearish: higher high price, lower high oscillator
-      if(pNew > pOld && vNew < vOld){ kind = "REG"; dir = "BEAR"; return true; }
-      // hidden bearish: lower high price, higher high oscillator
-      if(pNew < pOld && vNew > vOld){ kind = "HID"; dir = "BEAR"; return true; }
-   }
-   return false;
-}
-
-void DrawDivergenceLine(const string pfx, const string oscTag, const string kind, const string dir,
-                        int pivotIdx, datetime tOld, double pOld, datetime tNew, double pNew,
-                        double vOld, double vNew, color col, ENUM_LINE_STYLE style, int width)
-{
-   string tag = oscTag + "_" + kind + "_" + dir + "_" + IntegerToString(pivotIdx);
-   string ln = pfx + "DIV_" + tag + "_LINE";
-   if(ObjectFind(0, ln) >= 0) ObjectDelete(0, ln);
-   if(!ObjectCreate(0, ln, OBJ_TREND, 0, tOld, pOld, tNew, pNew)) return;
-   ObjectSetInteger(0, ln, OBJPROP_RAY_RIGHT, false);
-   ObjectSetInteger(0, ln, OBJPROP_COLOR, col);
-   ObjectSetInteger(0, ln, OBJPROP_STYLE, style);
-   ObjectSetInteger(0, ln, OBJPROP_WIDTH, width);
-   ObjectSetInteger(0, ln, OBJPROP_BACK, false);
-   ObjectSetInteger(0, ln, OBJPROP_SELECTABLE, false);
-   ObjectSetInteger(0, ln, OBJPROP_HIDDEN, true);
-
-   string kindTxt = (kind == "REG") ? "REGULAR" : "HIDDEN";
-   string dirTxt  = (dir == "BULL") ? "BULLISH" : "BEARISH";
-   string oscTxt  = (oscTag == "RSI") ? "RSI" : "MACD-H";
-   string valTxt;
-   if(oscTag == "RSI")
-      valTxt = DoubleToString(vOld, 2) + " -> " + DoubleToString(vNew, 2);
-   else
-      valTxt = DoubleToString(vOld, 4) + " -> " + DoubleToString(vNew, 4);
-   string text = oscTxt + " " + kindTxt + " " + dirTxt + "  " + valTxt;
-   ObjectSetString(0, ln, OBJPROP_TOOLTIP, text);
-
-   string lb = pfx + "DIV_" + tag + "_TXT";
-   if(ObjectFind(0, lb) >= 0) ObjectDelete(0, lb);
-   datetime tMid = tOld + (datetime)(((long)tNew - (long)tOld) / 2);
-   double pMid = (pOld + pNew) / 2.0;
-   if(ObjectCreate(0, lb, OBJ_TEXT, 0, tMid, pMid)){
-      ObjectSetString(0, lb, OBJPROP_TEXT, text);
-      ObjectSetInteger(0, lb, OBJPROP_COLOR, col);
-      ObjectSetInteger(0, lb, OBJPROP_FONTSIZE, 8);
-      ObjectSetInteger(0, lb, OBJPROP_ANCHOR, ANCHOR_CENTER);
-      ObjectSetInteger(0, lb, OBJPROP_SELECTABLE, false);
-      ObjectSetInteger(0, lb, OBJPROP_HIDDEN, true);
-   }
-}
-
-// Draws RSI and MACD-histogram divergences between each confirmed pivot and the
-// nearest earlier confirmed pivot of the same type. No future bars are used.
-int DrawDivergences(const string pfx, const Pivot &pv[], const double &rsi[], const double &macdH[], int maxLines)
-{
-   int drawn = 0;
-   int m = ArraySize(pv);
-   for(int i = m - 1; i >= 1 && drawn < maxLines; i--){
-      Pivot newer = pv[i];
-      // nearest earlier pivot of the same type (0=bottom low, 1=top high)
-      int olderIndex = -1;
-      for(int j = i - 1; j >= 0; j--){
-         if(pv[j].type == newer.type){ olderIndex = j; break; }
-      }
-      if(olderIndex < 0) continue;
-      Pivot older = pv[olderIndex];
-
-      int sNew = newer.shift, sOld = older.shift;
-      if(sNew < 0 || sOld < 0) continue;
-      if(sNew >= ArraySize(rsi) || sOld >= ArraySize(rsi)) continue;
-      if(sNew >= ArraySize(macdH) || sOld >= ArraySize(macdH)) continue;
-      bool isBottom = (newer.type == 0);
-      string kind, dir;
-
-      double rNew = rsi[sNew], rOld = rsi[sOld];
-      if(drawn < maxLines && MathIsValidNumber(rNew) && MathIsValidNumber(rOld) &&
-         ClassifyDivergence(isBottom, older.price, newer.price, rOld, rNew, kind, dir)){
-         color col = (kind == "REG") ? clrDodgerBlue : clrAqua;
-         ENUM_LINE_STYLE st = (kind == "REG") ? STYLE_SOLID : STYLE_DOT;
-         DrawDivergenceLine(pfx, "RSI", kind, dir, i, older.time, older.price, newer.time, newer.price,
-                            rOld, rNew, col, st, kind == "REG" ? 2 : 1);
-         drawn++;
-      }
-
-      double mNew = macdH[sNew], mOld = macdH[sOld];
-      if(drawn < maxLines && MathIsValidNumber(mNew) && MathIsValidNumber(mOld) &&
-         ClassifyDivergence(isBottom, older.price, newer.price, mOld, mNew, kind, dir)){
-         color col = (kind == "REG") ? clrMagenta : clrOrange;
-         ENUM_LINE_STYLE st = (kind == "REG") ? STYLE_SOLID : STYLE_DOT;
-         DrawDivergenceLine(pfx, "MACD", kind, dir, i, older.time, older.price, newer.time, newer.price,
-                            mOld, mNew, col, st, kind == "REG" ? 2 : 1);
-         drawn++;
-      }
-   }
-   return drawn;
 }
 
 void BuildLevels(double p0, double p1, double A, double B, int direction, Level &lv[])
@@ -369,15 +393,18 @@ Cluster FindCluster(Level &lv[], double tol, double atr, double cprice, int dire
 int OnInit()
 {
    if(InpPivotStrength < 2 || InpATRPeriod < 2 || InpStopBufferATR < 0.5 || InpStopBufferATR > 2.0) return INIT_PARAMETERS_INCORRECT;
-   if(InpMaxDivergencesDrawn < 0 || InpRSIPeriod < 2 || InpMACDFast < 1 || InpMACDSlow <= InpMACDFast || InpMACDSignal < 1) return INIT_PARAMETERS_INCORRECT;
    g_prefix = "EFC_" + _Symbol + "_";
    DeleteOurObjects();          // clears objects from a previous timeframe of THIS indicator
    g_atrHandle = iATR(_Symbol, _Period, InpATRPeriod);
    if(g_atrHandle == INVALID_HANDLE) return INIT_FAILED;
-   g_rsiHandle = iRSI(_Symbol, _Period, InpRSIPeriod, PRICE_CLOSE);
-   if(g_rsiHandle == INVALID_HANDLE) return INIT_FAILED;
-   g_macdHandle = iMACD(_Symbol, _Period, InpMACDFast, InpMACDSlow, InpMACDSignal, PRICE_CLOSE);
-   if(g_macdHandle == INVALID_HANDLE) return INIT_FAILED;
+   if(InpShowRSIDivergence){
+      g_rsiHandle = iRSI(_Symbol, _Period, 14, PRICE_CLOSE);
+      if(g_rsiHandle == INVALID_HANDLE) Print("EFC: RSI handle unavailable; RSI divergence disabled.");
+   }
+   if(InpShowMACDDivergence){
+      g_macdHandle = iMACD(_Symbol, _Period, 12, 26, 9, PRICE_CLOSE);
+      if(g_macdHandle == INVALID_HANDLE) Print("EFC: MACD handle unavailable; MACD divergence disabled.");
+   }
    return INIT_SUCCEEDED;
 }
 
@@ -394,14 +421,21 @@ int OnCalculate(const int rates_total, const int prev_calculated,
                 const double &low[], const double &close[],
                 const long &tick_volume[], const long &volume[], const int &spread[])
 {
-   if(rates_total < 200) return rates_total;
+   ArraySetAsSeries(time, true);
+   if(rates_total < 200){
+      DrawPanel("Elliott Fib Confluence | " + _Symbol, "Waiting: need at least 200 chart bars", "", clrOrange);
+      return rates_total;
+   }
    if(time[0] == g_lastBar && prev_calculated > 0) return rates_total;
 
    int count = MathMin(InpLookbackBars, rates_total);
    MqlRates r[];
    ArraySetAsSeries(r, true);
    int copied = CopyRates(_Symbol, _Period, 0, count, r);
-   if(copied < 200) return rates_total;
+   if(copied < 200){
+      DrawPanel("Elliott Fib Confluence | " + _Symbol, "Waiting: CopyRates returned fewer than 200 bars", "", clrOrange);
+      return rates_total;
+   }
 
    datetime t[]; double o[], h[], l[], c[];
    ArrayResize(t, copied); ArrayResize(o, copied); ArrayResize(h, copied);
@@ -411,33 +445,40 @@ int OnCalculate(const int rates_total, const int prev_calculated,
    }
    double atr[];
    ArraySetAsSeries(atr, true);
-   if(CopyBuffer(g_atrHandle, 0, 0, copied, atr) < copied) return rates_total;
-
-   double rsiBuf[], macdMain[], macdSig[], macdHist[];
-   ArraySetAsSeries(rsiBuf, true);
-   ArraySetAsSeries(macdMain, true);
-   ArraySetAsSeries(macdSig, true);
-   bool oscOk = (CopyBuffer(g_rsiHandle, 0, 0, copied, rsiBuf) == copied &&
-                 CopyBuffer(g_macdHandle, 0, 0, copied, macdMain) == copied &&
-                 CopyBuffer(g_macdHandle, 1, 0, copied, macdSig) == copied);
-   if(oscOk){
-      ArrayResize(macdHist, copied);
-      ArraySetAsSeries(macdHist, true);
-      for(int i = 0; i < copied; i++) macdHist[i] = macdMain[i] - macdSig[i];
+   int atrCopied = CopyBuffer(g_atrHandle, 0, 0, copied, atr);
+   if(atrCopied < copied){
+      DrawPanel("Elliott Fib Confluence | " + _Symbol,
+                "Waiting: ATR history not ready (" + IntegerToString(atrCopied) + "/" + IntegerToString(copied) + ")",
+                "Scroll chart left / wait for history synchronization", clrOrange);
+      return rates_total;
    }
 
    Pivot pv[];
-   if(!BuildPivots(copied, t, h, l, InpPivotStrength, pv)) return rates_total;
+   if(!BuildPivots(copied, t, h, l, InpPivotStrength, pv)){
+      DrawPanel("Elliott Fib Confluence | " + _Symbol,
+                "No valid setup: insufficient confirmed pivots",
+                "Bars=" + IntegerToString(copied) + "  PivotStrength=" + IntegerToString(InpPivotStrength),
+                clrOrange);
+      g_lastBar = time[0];
+      return rates_total;
+   }
    int m = ArraySize(pv);
+
+   double rsiValues[], macdValues[];
+   ArraySetAsSeries(rsiValues, true);
+   ArraySetAsSeries(macdValues, true);
+   bool rsiReady = false, macdReady = false;
+   if(InpShowRSIDivergence && g_rsiHandle != INVALID_HANDLE)
+      rsiReady = (CopyBuffer(g_rsiHandle, 0, 0, copied, rsiValues) >= copied);
+   if(InpShowMACDDivergence && g_macdHandle != INVALID_HANDLE)
+      macdReady = (CopyBuffer(g_macdHandle, 0, 0, copied, macdValues) >= copied);
 
    string pfx = PrefixTF();
    // remove only current-TF drawing objects, keep panel
    stringsClean(pfx);
 
-   // divergence lines for RSI and MACD histogram (confirmed pivots only)
-   if(oscOk && InpMaxDivergencesDrawn > 0)
-      DrawDivergences(pfx, pv, rsiBuf, macdHist, InpMaxDivergencesDrawn);
-
+   int divergenceCount = DrawDivergences(pv, m, rsiValues, macdValues,
+                                           rsiReady, macdReady, InpMaxDivergencesDrawn);
    bool planDrawn = false;
    int zones = 0;
    int entryShift = -1, cShift = -1;
@@ -447,7 +488,7 @@ int OnCalculate(const int rates_total, const int prev_calculated,
    string detail = "";
 
    // walk all setups; draw most recent strong clusters (last InpMaxZonesDrawn) and the latest plan
-   for(int ci = 4; ci < m; ci++){
+   for(int ci = m - 1; ci >= 4; ci--){
       // check 5-pivot W2/ABC-C
       for(int mode = 0; mode < 2; mode++){
          if(mode == 0){
@@ -552,7 +593,7 @@ int OnCalculate(const int rates_total, const int prev_calculated,
    string line3 = "";
    if(planDrawn && entry > 0 && stop > 0){
       double risk = MathAbs(entry - stop);
-      line2 = status + "  |  " + detail;
+      line2 = status + "  |  " + detail + "  |  Divergences: " + IntegerToString(divergenceCount);
       line3 = StringFormat("Entry %.*f  SL %.*f  TP1 %.*f  TP2 %.*f  TP3 %.*f  RR %.2f",
                            _Digits, entry, _Digits, stop,
                            _Digits, entry + (isBuy ? 1 : -1)*risk,
@@ -561,11 +602,13 @@ int OnCalculate(const int rates_total, const int prev_calculated,
       DrawPanel(line1, line2, line3, isBuy ? clrLimeGreen : clrTomato);
    } else {
       line2 = "No valid setup" + (detail == "" ? "" : ("  |  " + detail));
-      line3 = "Waiting for confirmed strong confluence (>=3 levels, 3 anchors, 2 families)";
+      line3 = "Divergences drawn: " + IntegerToString(divergenceCount) +
+              " | RSI " + (rsiReady ? "ON" : "OFF") +
+              " | MACD " + (macdReady ? "ON" : "OFF");
       DrawPanel(line1, line2, line3, clrOrange);
    }
    ChartRedraw(0);
-   g_lastBar = time[0];   // mark this bar done only after a complete calculation
+   g_lastBar = time[0];
    return rates_total;
 }
 
