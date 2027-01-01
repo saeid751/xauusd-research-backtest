@@ -3848,3 +3848,66 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 
 ### گام بعدی برای رفع مانع
 نصب و ورود ترمینال MT5 بروکر EasyTrader و دانلود تاریخچه `XAUUSD0` (یا کپی پوشه داده آن / خروجی CSV)، یا تأیید صریح نماد جایگزین موجود (مثلاً `XAUUSD_l` یا `XAUUSD_o`). پس از آن مراحل ۲ تا ۶ اجرا می‌شود.
+
+---
+
+## Comment 8292509480 — saeid751 — 2027-01-01T22:30:18Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8292509480
+
+## نتیجه مأموریت `EASYTRADER_FIB_CONFLUENCE_FULL_HISTORY_20270102` — اصلاح نماد به `XAUUSD_o`
+
+- Branch: `research/elliott-fib-confluence-setups-v3-20270101`
+- Commit: `40fa0c093c08866e7cf9b9f6086ea61825e1b9ee`
+- Report: `reports/freebuff/xauusd_o_fib_confluence_full_history_20270102/FINAL_REPORT_FA.md`
+- Prior audit preserved + `CORRECTION_NOTE_20270102_FA.md` added.
+- Demo only; no orders sent. Raw data unchanged.
+
+### 1) داده و بازه
+- `XAUUSD_o` در LiteFinance MT5 Demo تأیید شد (digits=2, point=0.01, contract=100, spread جاری 22 point).
+- **7,153,945 کندل M1**، بازه **2004-06-11 07:18 تا 2026-12-31 21:59** (زمان سرور MT5)، 5,797 روز معاملاتی، بدون تکرار/OHLC نامعتبر.
+- Spread میانه 18 point (0.18$)، میانگین 21.1 point؛ کمیسیون/سوآپ موجود نبود (فقط spread).
+- Raw parquet SHA-256: `de227d89c1b50e0b9f8fffcab97fa855d03efba200b28316db3fb92a347c2ac7`
+- TFها: M5 1,434,084 / M15 474,444 / M30 236,017 / H1 117,723 / H4 31,321 / D1 5,239 / W1 1,056.
+
+### 2) ستاپ‌ها
+- 29,759 سیگنال یکتا (dedupe بین k=3,5؛ هر سه تلورانس 0.10/0.15/0.20)؛ **89,268 ردیف معامله** (هر سیگنال × TP1/2/3).
+- تلورانس منتخب با DEV: **0.20 ATR**. در این تلورانس: 16,405 سیگنال MULTI_STRONG، 1,728 ضعیف.
+- ردشده‌ها: 593,759 (no_cluster 473,296 / C_not_in_zone 112,750 / invalid_atr 7,706 / invalid_sl 5 / no_next_bar 2).
+- خوشه قوی = ≥3 سطح از 3 لنگر مستقل (RETR_W1، EXT_A، RETR_AB) و ≥2 خانواده؛ سطوح یک لنگر مستقل شمرده نشد.
+- SL = پشت p0 با بافر 0.5 ATR(C)؛ TP1/2/3 جدا؛ ورود Open کندل بعد از تأیید C؛ SL-first.
+
+### 3) نتیجه کل تاریخچه (MULTI_STRONG، tol=0.20)
+| Split | TP | n | WR | NetR | Exp(R) | PF | MaxDD(R) | CI95 low | MAE/MFE |
+|---|---|---|---|---|---|---|---|---|---|
+| FULL | 1R | 16,405 | 0.4778 | -712.31 | -0.0434 | 0.915 | 1060.6 | -0.0585 | 0.85/0.81 |
+| FULL | 2R | 16,405 | 0.3437 | -472.40 | -0.0288 | 0.955 | 1018.2 | -0.0494 | 0.98/1.15 |
+| FULL | 3R | 16,405 | 0.2917 | -261.47 | -0.0159 | 0.977 | 1019.2 | -0.0403 | 1.04/1.36 |
+| DEV | 1R/2R/3R | 7,162 | - | -571/-478/-352 | -0.0798/-0.0667/-0.0492 | 0.849/0.897/0.929 | - | all negative | - |
+| VAL | 1R/2R/3R | 4,325 | - | -340/-332/-308 | -0.0786/-0.0768/-0.0712 | 0.852/0.883/0.898 | - | all negative | - |
+| HOLDOUT | 1R | 4,918 | 0.5197 | +198.83 | +0.0404 | 1.086 | 53.5 | +0.0128 | 0.78/0.84 |
+| HOLDOUT | 2R | 4,918 | 0.3756 | +337.52 | +0.0686 | 1.113 | 58.4 | +0.0300 | 0.93/1.21 |
+| HOLDOUT | 3R | 4,918 | 0.3158 | +399.09 | +0.0811 | 1.122 | 63.8 | +0.0350 | 0.99/1.45 |
+
+### 4) بهترین/بدترین (FULL، tol=0.20)
+- بهترین با n≥20: H1 W2 UP TP1 n=79 Exp +0.082R PF 1.18 CI lo -0.138؛ M15 W4 DOWN TP2 n=40 Exp +0.296R PF 1.62 CI lo -0.134؛ M15 W4 UP TP3 n=38 Exp +0.464R PF 1.87 CI lo -0.087؛ H1 ABC-C UP TP3 n=195 Exp +0.303R PF 1.49 CI lo +0.056.
+- بدترین: H1 W2 DOWN TP3 n=89 Exp -0.272R PF 0.64؛ H1 ABC-C DOWN TP2 n=210 Exp -0.187R PF 0.735؛ M30 ABC-C DOWN TP2 n=522 Exp -0.084R.
+- در VAL هیچ ترکیبی CI95 مثبت ندارد (بهترین VAL: H1 ABC-C UP TP3 n=63 Exp +0.422R PF 1.70 CI lo **-0.030**).
+- جدول کامل: `best_worst_full.csv`، `trade_summary.csv`، `pooled_results.csv`، `results_by_tf_selected.csv`.
+
+### 5) ترکیب چند خانواده بهتر است؟
+- MULTI_STRONG (3 لنگر، 2 خانواده) در DEV: Exp -0.0652R، VAL: -0.0755R، HOLDOUT: +0.0634R.
+- MULTI_WEAK (2 لنگر، 2 خانواده) در DEV: -0.1180R، VAL: -0.1485R، HOLDOUT: +0.0405R.
+- MULTI_STRONG بهتر از WEAK است اما هر دو در DEV/VAL منفی‌اند: ترکیب چند خانواده مزیت تأییدشده نساخته.
+
+### 6) حکم و شواهد EA
+**هیچ ستاپی سودآور/تأییدشده نیست.** گیت VAL: n=12,975≥300 ✅ ولی Expectancy=-0.0755R ❌، CI95 low=-0.098R ❌، PF=0.880 ❌، ALL_GATES_PASSED=false. HOLDOUT مثبت (دوره 2021–2026) بدون تأیید VAL کافی نیست. شواهد برای ساخت EA معاملاتی کافی نیست.
+
+### 7) کامپایل/تستر
+- اندیکاتور `ElliottFib_XAUUSD_o_Confluence_v1.mq5`: کامپایل **0 errors, 0 warnings** (36,206 بایت)؛ فقط TF جاری، آبجکت‌های `EFC_` در تغییر TF پاک می‌شوند، زون‌ها + نسبت‌ها + Entry/SL/TP1-3 و پیام No valid setup.
+- EA تستر بدون سفارش `ElliottFib_XAUUSD_o_ConfluenceEA_v1.mq5`: **0 errors, 0 warnings**.
+- Strategy Tester کل تاریخچه `XAUUSD_o` روی D1 (2004.06.11–2026.12.31): 26,974,663 tick، 5,695 کندل، test passed، موجودی نهایی 10,000.00 USD، **0 معامله/0 سفارش**.
+- محدودیت: تستر فقط D1 کل تاریخچه اجرا شد (نه M5..H4)؛ نمایش گرافیکی چارت به‌صورت چشمی بررسی نشد؛ HTML گزارش این build تولید نشد و لاگ‌ها ذخیره شدند.
+
+### 8) فایل‌ها و SHA
+`reports/freebuff/xauusd_o_fib_confluence_full_history_20270102/`: `data_audit.json`، `trades_raw.csv.gz`، `trade_summary.csv`، `pooled_results.csv`، `best_worst_full.csv`، `multi_family_comparison.csv`، `equity_curves_selected.png`، `pnl_distribution_selected.png`، `run_manifest.json`، `SHA256SUMS.txt` و بقیه جداول. کد در `research-hub/elliott_fib/xauusd_o_full_history_20270102/`. هر 35 ورودی SHA256SUMS از origin بازخوانی و تأیید شد (35 ok / 0 bad).
