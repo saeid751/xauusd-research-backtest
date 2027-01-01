@@ -10,6 +10,8 @@ def test_ea_safe_defaults_and_scope():
     assert "PERIOD_M5" in SRC
     assert '"ICH_CNF_LONG"' in SRC and '"ICH_CNF_SHORT"' in SRC
     assert "XAUUSD_l" in SRC
+    assert '_Symbol!="XAUUSD_l"' in SRC
+    assert '_Period!=PERIOD_M5' in SRC
 
 def test_ea_has_risk_and_confluence_controls():
     for token in ["RiskPercent=0.50","RewardRisk=3.0","MaxTradesPerDay=2",
