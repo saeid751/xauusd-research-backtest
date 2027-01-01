@@ -7,6 +7,7 @@ on:
       - scripts/backtest_choch_ote_sr.py
       - scripts/backtest_choch_ote_sr_final.py.xz
       - tests/test_choch_ote_sr.py
+      - scripts/restore_final_script.py
       - .github/workflows/choch-ote-h1-h4-tests.yml
   workflow_dispatch:
 permissions:
@@ -22,7 +23,24 @@ jobs:
           python-version: "3.11"
       - name: Install test dependencies
         run: python -m pip install numpy pandas
+      - name: Restore and verify the final compressed script
+        run: |
+          python scripts/restore_final_script.py
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          checks = {
+              "scripts/backtest_choch_ote_sr.py": "b43c06680cb78a5eeac6da815822de95180fd2f1e75abe65ec1845e1b9e5789d",
+              "scripts/backtest_choch_ote_sr_final.py.xz": "f9f6e9a103352e85ef90fabdc4183093cdf136e40739892e6507a37eaeba21ad",
+              "tests/test_choch_ote_sr.py": "101c1992c35d88751fef33da605c9dec9cb4f64503abc22221cb2551192c4240",
+          }
+          for name, expected in checks.items():
+              actual = hashlib.sha256(Path(name).read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"SHA256_MISMATCH:{name}:{actual}")
+          print("FINAL_SCRIPT_TESTS_AND_COMPRESSED_HASHES_MATCH")
+          PY
       - name: Compile and run CHoCH tests
         run: |
-          python -m py_compile scripts/backtest_choch_ote_sr.py
+          python -m py_compile scripts/backtest_choch_ote_sr.py scripts/restore_final_script.py
           python -m unittest discover -s tests -p "test_choch_ote_sr.py" -v
