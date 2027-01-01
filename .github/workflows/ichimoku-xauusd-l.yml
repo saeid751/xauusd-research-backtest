@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: ichimoku-xauusd-l-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   audit-and-backtest:
     runs-on: ubuntu-latest
