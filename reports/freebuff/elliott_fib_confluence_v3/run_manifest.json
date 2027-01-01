@@ -1,0 +1,37 @@
+{
+  "experiment": "LITEFINANCE_XAUUSD_ELLIOTT_FIB_CONFLUENCE_V3",
+  "symbol": "LiteFinance XAUUSD_l (MT5 export)",
+  "source": "litefinance_transfer_staging/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz",
+  "timeframes": [
+    "M1",
+    "M5",
+    "M15",
+    "M30",
+    "H1",
+    "H2",
+    "H4",
+    "H6",
+    "H8",
+    "H12",
+    "D1",
+    "W1",
+    "MN1"
+  ],
+  "pivot_strengths": [
+    3,
+    5,
+    10,
+    20
+  ],
+  "tol_atr": 0.15,
+  "splits": {
+    "DEV": "2016-2022",
+    "VAL": "2023-2024",
+    "LOCKBOX": "2025-2026 (excluded)"
+  },
+  "counts": {
+    "signals": 4057,
+    "trade_rows": 12165,
+    "coverage_rows": 52
+  }
+}
