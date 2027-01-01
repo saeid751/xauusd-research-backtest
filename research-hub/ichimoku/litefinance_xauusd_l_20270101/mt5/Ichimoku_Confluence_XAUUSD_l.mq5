@@ -164,8 +164,8 @@ bool ReadSignal(bool &goLong,bool &goShort,double &slLong,double &slShort)
    goShort=rawS && (!UseEMAFilter || emaS) && (!UseRSIFilter || rsiS) && (!UseADXFilter || adxS);
    double swingLo=r[1].low,swingHi=r[1].high;
    for(int i=1;i<=SwingLookback;i++){ swingLo=MathMin(swingLo,r[i].low); swingHi=MathMax(swingHi,r[i].high); }
-   slLong=MathMin(swingLo,MathMin(kij,cloudLo))-ATRStopBuffer*atr;
-   slShort=MathMax(swingHi,MathMax(kij,cloudHi))+ATRStopBuffer*atr;
+   slLong=swingLo-ATRStopBuffer*atr; // Match the diagnostic 10-bar swing stop.
+   slShort=swingHi+ATRStopBuffer*atr; // Match the diagnostic 10-bar swing stop.
    return true;
 }
 void TryEntry()
