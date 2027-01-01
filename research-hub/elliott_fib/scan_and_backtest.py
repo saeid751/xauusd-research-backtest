@@ -75,19 +75,22 @@ def build_tf(m1: pd.DataFrame, name: str):
     out.index=pd.DatetimeIndex(out.index)
     return out
 
-def indicators(d: pd.DataFrame):
-    c=d["mid_close"]
-    delta=c.diff()
-    gain=delta.clip(lower=0).ewm(alpha=1/14,adjust=False,min_periods=14).mean()
-    loss=(-delta.clip(upper=0)).ewm(alpha=1/14,adjust=False,min_periods=14).mean()
-    rs=gain/loss.replace(0,np.nan)
-    d["rsi"]=100-100/(1+rs)
-    ema12=c.ewm(span=12,adjust=False,min_periods=12).mean()
-    ema26=c.ewm(span=26,adjust=False,min_periods=26).mean()
-    d["macd_hist"]=(ema12-ema26)-(ema12-ema26).ewm(span=9,adjust=False,min_periods=9).mean()
-    prev=c.shift(1)
-    tr=pd.concat([d.mid_high-d.mid_low,(d.mid_high-prev).abs(),(d.mid_low-prev).abs()],axis=1).max(axis=1)
-    d["atr"]=tr.ewm(alpha=1/14,adjust=False,min_periods=14).mean()
+def indicators(d: pd.DataFrame, gap_hours: int):
+    d=d.copy()
+    for seg in segments(d.index,gap_hours):
+        z=d.iloc[seg]
+        c=z["mid_close"]; delta=c.diff()
+        gain=delta.clip(lower=0).ewm(alpha=1/14,adjust=False,min_periods=14).mean()
+        loss=(-delta.clip(upper=0)).ewm(alpha=1/14,adjust=False,min_periods=14).mean()
+        rs=gain/loss.replace(0,np.nan)
+        d.loc[z.index,"rsi"]=100-100/(1+rs)
+        ema12=c.ewm(span=12,adjust=False,min_periods=12).mean()
+        ema26=c.ewm(span=26,adjust=False,min_periods=26).mean()
+        macd=ema12-ema26
+        d.loc[z.index,"macd_hist"]=macd-macd.ewm(span=9,adjust=False,min_periods=9).mean()
+        prev=c.shift(1)
+        tr=pd.concat([z.mid_high-z.mid_low,(z.mid_high-prev).abs(),(z.mid_low-prev).abs()],axis=1).max(axis=1)
+        d.loc[z.index,"atr"]=tr.ewm(alpha=1/14,adjust=False,min_periods=14).mean()
     return d
 
 def segments(index: pd.DatetimeIndex, gap_hours: int):
@@ -220,7 +223,7 @@ def elliott_counts(pivots,tf,strength):
             r2=w[1]/w[0]; r4=w[3]/w[2]; e3=w[2]/w[0]; e5=w[4]/w[0]
         if not valid: continue
         cid=f"{tf}-{strength}-{q[0]['time'].value}-{q[5]['time'].value}"
-        counts.append({"count_id":cid,"tf":tf,"strength":strength,"direction":direction,"start":q[0]["time"],"wave1_end":q[1]["time"],"wave2_end":q[2]["time"],"wave3_end":q[3]["time"],"wave4_end":q[4]["time"],"wave5_end":q[5]["time"],"w2_retracement":r2,"w3_extension_vs_w1":e3,"w4_retracement":r4,"w5_extension_vs_w1":e5,"w5_vs_w3":w[4]/w[2]})
+        counts.append({"count_id":cid,"tf":tf,"strength":strength,"direction":direction,"start":q[0]["time"],"wave1_end":q[1]["time"],"wave2_end":q[2]["time"],"wave3_end":q[3]["time"],"wave4_end":q[4]["time"],"wave5_end":q[5]["time"],"w2_retracement":r2,"w3_extension_vs_w1":e3,"w4_retracement":r4,"w5_extension_vs_w1":e5,"w5_vs_w3":w[4]/w[2],"w2_idx":q[2]["idx"],"w2_confirm_idx":q[2]["confirm_idx"],"w2_confirm_time":q[2]["confirm_time"],"w2_price":q[2]["price"],"w2_atr":q[2]["atr"],"w4_idx":q[4]["idx"],"w4_confirm_idx":q[4]["confirm_idx"],"w4_confirm_time":q[4]["confirm_time"],"w4_price":q[4]["price"],"w4_atr":q[4]["atr"]})
         for j in range(5):
             waves.append({"count_id":cid,"tf":tf,"strength":strength,"direction":direction,"wave":f"W{j+1}","start_time":q[j]["time"],"end_time":q[j+1]["time"],"start_price":x[j],"end_price":x[j+1],"length":w[j],"ratio_vs_w1":w[j]/w[0]})
     return counts,waves
@@ -271,14 +274,16 @@ def make_trades(d,tf,strength,pivots,counts,confluences,retracements):
         # locate exact six-pivot count by timestamps
         q=sorted(q,key=lambda z:z["idx"])
         for wave_idx,wname in ((2,"EW_W2"),(4,"EW_W4")):
-            p=q[wave_idx]
+            prefix="w2" if wave_idx==2 else "w4"
+            pidx=int(c[f"{prefix}_idx"])
+            pprice=float(c[f"{prefix}_price"])
+            atr=float(c[f"{prefix}_atr"]) if np.isfinite(c[f"{prefix}_atr"]) and c[f"{prefix}_atr"]>0 else pprice*0.001
             side="LONG" if c["direction"]=="UP" else "SHORT"
-            atr=p["atr"] if np.isfinite(p["atr"]) and p["atr"]>0 else p["price"]*0.001
-            stop=p["price"]-0.1*atr if side=="LONG" else p["price"]+0.1*atr
-            ev={"confirm_idx":p["confirm_idx"],"confirm_time":p["confirm_time"]}
+            stop=pprice-0.1*atr if side=="LONG" else pprice+0.1*atr
+            ev={"confirm_idx":int(c[f"{prefix}_confirm_idx"]),"confirm_time":c[f"{prefix}_confirm_time"]}
             add(ev,wname,"BASE",side,stop)
-            i=pivots.index(p)
-            f=div_flags(pivots,i)
+            i=next((j for j,z in enumerate(pivots) if z["idx"]==pidx),-1)
+            f=div_flags(pivots,i) if i>=0 else {}
             if f["rsi_regular"]: add(ev,wname,"RSI_REGULAR",side,stop)
             if f["rsi_hidden"]: add(ev,wname,"RSI_HIDDEN",side,stop)
             if f["macd_regular"]: add(ev,wname,"MACD_REGULAR",side,stop)
@@ -345,7 +350,7 @@ def main():
     m1,manifest,checked=load_dataset(root,not args.skip_sha)
     all_legs=[]; all_retr=[]; all_ext=[]; all_div=[]; all_con=[]; all_counts=[]; all_waves=[]; all_trades=[]; coverage=[]
     for tf in TF:
-        d=indicators(build_tf(m1,tf))
+        d=indicators(build_tf(m1,tf),TF[tf][3])
         if len(d)<100: continue
         gap=TF[tf][3]
         for strength in PIVOT_STRENGTHS:
