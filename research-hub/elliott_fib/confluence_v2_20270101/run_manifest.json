@@ -1,0 +1,84 @@
+{
+  "experiment": "LITEFINANCE_XAUUSD_ELLIOTT_FIB_CAUSAL_CONFLUENCE_V2",
+  "symbol": "LiteFinance XAUUSD_l",
+  "source_file": "XAUUSD_L_M1_2016-2024_DEV_VAL.csv.gz",
+  "source_sha256": "734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59",
+  "raw_rows": 3211071,
+  "analysis_rows": 3210755,
+  "quarantined_ohlc_gt_10": 316,
+  "timeframes": [
+    "M5",
+    "M15",
+    "M30",
+    "H1",
+    "H4",
+    "D1",
+    "W1"
+  ],
+  "pivot_strengths": [
+    3,
+    5,
+    10,
+    20
+  ],
+  "retracement_levels": [
+    0.382,
+    0.5,
+    0.618,
+    0.786
+  ],
+  "extension_levels": [
+    0.618,
+    1,
+    1.272,
+    1.618,
+    2
+  ],
+  "primary_tolerance_atr": 0.25,
+  "raw_events": 7536,
+  "unique_events": 6458,
+  "raw_trade_rows": 67545,
+  "deduplicated_trade_rows": 57879,
+  "dedup_rule": "one event per TF/wave/direction/C_time; smallest normalized zone width, then center gap, then lower k",
+  "zone_rule": "after B confirmation, intersect ±0.25 ATR bands around W1/W3 retracement and A-wave C-extension projected from B; C not used to form zone",
+  "entry": "next bar open after C pivot confirmation",
+  "stops": [
+    "C_0.10ATR",
+    "C_0.25ATR",
+    "ZONE_EDGE_0.10ATR"
+  ],
+  "targets_R": [
+    1,
+    2,
+    3
+  ],
+  "max_holding_bars": 200,
+  "same_bar_policy": "SL first",
+  "splits": {
+    "DEV": "2016-2020",
+    "VAL": "2021-2022",
+    "OOS": "2023-2024"
+  },
+  "execution_script_sha256": "691e2fe42c9d939065d60e5de1dec51e46d5ddcf5df58f1aa3d5d8a35d0c69e8",
+  "unit_tests": 3,
+  "unit_tests_status": "PASS",
+  "sensitivity": {
+    "overlap_tolerance_atr": [
+      0.15,
+      0.25,
+      0.35
+    ],
+    "spread_floor_points": [
+      0,
+      5
+    ]
+  },
+  "status": "RESEARCH_ONLY",
+  "limitations": [
+    "Bid OHLC plus historical spread points; no native Ask or tick path",
+    "No commission, swap, session/news filters, daily limits or portfolio concurrency",
+    "Event-level outcomes overlap; not portfolio simulation",
+    "2023-2024 was used in earlier project research and is not a virgin lockbox",
+    "Normal CI and monthly bootstrap do not eliminate all multiple-testing/serial-dependence effects"
+  ]
+}
