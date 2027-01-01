@@ -154,8 +154,10 @@ def main():
     tf_data={tf:make_tf(m1,mins) for tf,mins in TFS.items() if tf!="M1"}
     all_rows=[]; coverage=[]
     for tf,d0 in tf_data.items():
-        step=pd.Timedelta(minutes=TFS[tf])
-        breaks=np.r_[0,np.flatnonzero(d0.index.to_series().diff().iloc[1:].to_numpy()!=step)+1,len(d0)]
+        # Do not reset indicators at normal daily/weekly market closures.
+        # Reset only after a prolonged data outage (>7 calendar days); never fill gaps.
+        gap_values=d0.index.to_series().diff().iloc[1:].to_numpy()
+        breaks=np.r_[0,np.flatnonzero(gap_values>pd.Timedelta(days=7))+1,len(d0)]
         parts=[]
         for seg_id,(a,b) in enumerate(zip(breaks[:-1],breaks[1:])):
             seg=d0.iloc[a:b]
@@ -170,7 +172,7 @@ def main():
                 for split in ("DEV","VALIDATION"):
                     for tp in TPS:
                         all_rows.extend(run_trades(z_all,tf,family,direction,tp,split))
-        coverage.append({"timeframe":tf,"bars":len(d0),"indicator_segments":len(parts),"first_utc":d0.index.min().isoformat() if len(d0) else None,"last_utc":d0.index.max().isoformat() if len(d0) else None})
+        coverage.append({"timeframe":tf,"bars":len(d0),"indicator_segments":len(parts),"indicator_reset_gap_days":7,"first_utc":d0.index.min().isoformat() if len(d0) else None,"last_utc":d0.index.max().isoformat() if len(d0) else None})
         print("FINISHED_TF",tf,"bars",len(d0),"segments",len(parts),flush=True)
         d0.to_csv(OUT/f"{tf}.csv.gz",compression={"method":"gzip","compresslevel":1})
     trades=pd.DataFrame(all_rows)
