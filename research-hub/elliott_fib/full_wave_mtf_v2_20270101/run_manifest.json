@@ -1,0 +1,43 @@
+{
+  "task": "ELLIOTT_FULL_WAVE_MTF_V2",
+  "branch": "research/elliott-full-wave-mtf-v2-20270101",
+  "base_branch": "research/elliott-fib-mtf-history-v1-20270101",
+  "files": [
+    "research-hub/elliott_fib/full_wave_mtf_v2_20270101/Elliott_FullWave_MTF_v2.mq5",
+    "research-hub/elliott_fib/full_wave_mtf_v2_20270101/README_FA.md",
+    "research-hub/elliott_fib/full_wave_mtf_v2_20270101/FREEBUFF_REVIEW_REQUEST_FA.md"
+  ],
+  "timeframes": [
+    "M1",
+    "M5",
+    "M15",
+    "M30",
+    "H1",
+    "H2",
+    "H4",
+    "H6",
+    "H8",
+    "H12",
+    "D1",
+    "W1",
+    "MN1"
+  ],
+  "scope": {
+    "bullish_impulse": true,
+    "bearish_impulse": true,
+    "abc_geometry_candidates": true,
+    "zigzag_flat_subwave_proof": false,
+    "triangle_auto_classification": false,
+    "combination_auto_classification": false,
+    "diagonal_auto_classification": false
+  },
+  "validation": {
+    "github_readback": "pending",
+    "static_checks": "pending",
+    "metaeditor_compile": "requires Freebuff local MT5",
+    "visual_test": "requires Freebuff local MT5",
+    "manual_wave_audit": "requires Freebuff local MT5"
+  },
+  "execution": "indicator only; no trade orders",
+  "profitability": "not tested; no profitability claim"
+}
