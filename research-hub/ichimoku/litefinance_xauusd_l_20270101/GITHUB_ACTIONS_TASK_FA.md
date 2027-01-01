@@ -60,3 +60,15 @@ Run ممیزی اولیه: https://github.com/saeid751/xauusd-research-backtest/
 ## نتیجهٔ اجرای اصلاح‌شده
 
 گزارش نتایج اجرای شمارهٔ 9 و پوشش پنج تایم‌فریم در فایل [RESULTS_BID_ONLY_DIAGNOSTIC_20270101.md](RESULTS_BID_ONLY_DIAGNOSTIC_20270101.md) ثبت شده است. Artifact تأییدشده: [GitHub Actions Run #53185516890](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53185516890)، شناسه Artifact: `18420021436`. خروجی فقط تشخیصی Bid-only است و هیچ setup را VALIDATED/PROFITABLE اعلام نمی‌کند.
+
+
+## توسعهٔ اکسپرت و آزمون فیلترهای هم‌افزا — 2027-01-01
+
+- سورس EA در \`mt5/Ichimoku_Confluence_XAUUSD_l.mq5\` اضافه شد. اکسپرت به‌طور سخت‌گیرانه فقط روی نماد \`XAUUSD_l\` و چارت M5 اجرا می‌شود.
+- خانواده‌های A/B/C و فیلترهای اختیاری EMA50/EMA200، RSI14 و ADX14/DI در EA پیاده‌سازی شده‌اند. SL از swing ده کندل با buffer=0.1 ATR و gate فاصلهٔ 0.5–2 ATR استفاده می‌کند.
+- تنظیم ایمنی: \`EnableTrading=false\`؛ فیلترهای EMA/RSI/ADX و session نیز پیش‌فرض خاموش‌اند. هیچ سفارش دمو/واقعی ارسال نشده است.
+- Runner مقایسهٔ ترکیب‌ها: \`github_runner/ichimoku_combo_diagnostic.py\`؛ هفت پیکربندی BASE، EMA200، RSI، ADX20_DI، EMA+ADX، EMA+RSI و EMA+RSI+ADX را برای خانواده‌ها، جهت‌ها، TFها، TPها و Dev/Validation مقایسه می‌کند.
+- تست‌های منبع EA و محاسبات فیلترها در \`tests/\` اضافه شده‌اند.
+- Workflow اجرای ترکیب‌ها و تست‌ها: [Run #53192991204](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53192991204). در زمان ثبت این یادداشت، بک‌تست پایه تمام شده و مرحلهٔ ترکیب‌ها در حال اجرا بود؛ نتیجهٔ ترکیب‌ها هنوز گزارش نشده است.
+- Workflow مستقل تست قرارداد سورس: \`.github/workflows/ichimoku-ea-source-check.yml\`.
+- محدودیت: فایل \`.mq5\` هنوز با MetaEditor کامپایل نشده و فایل \`.ex5\` تولید نشده است. تست‌های Python جایگزین کامپایلر MQL5 نیستند. همچنین دادهٔ Ask، هزینه‌ها، provenance قطعی و آزمون Lockbox هنوز موانع اعتبارسنجی نهایی‌اند.
