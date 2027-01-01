@@ -97,7 +97,7 @@ No strategy is currently marked `VALIDATED`. XAUUSD data completion and audit re
 - Best exploratory candidate: M30 W2 bullish, SL 0.10 ATR beyond C. OOS 2023-2024: TP1 n=61, expectancy +0.180R, PF 1.44, CI95% -0.069 to +0.429; TP2 +0.170R; TP3 +0.153R. DEV TP1 -0.012R; monthly block-bootstrap CI crosses zero. Not VALIDATED.
 - Top M30 W2 bullish overlap pairs: 0.786/0.618 (48), 0.618/0.618 (39), 0.500/0.618 (38), 0.382/0.618 (24).
 - Sensitivity: overlap tolerance 0.15/0.25/0.35 ATR; spread floor 5 points for zero-spread rows. No candidate cleared the full validation bar.
-- Code SHA-256: 691e2fe42c9d939065d60e5de1dec51e46d5ddcf5df58f1aa3d5d8a35d0c69e8. Three unit tests PASS.
+- Code SHA-256: e2e97eac05d13bddd25b1380e1ba7c93d000c19a485707e37bf07a131dddf97e. Three unit tests PASS.
 - Report and compact audit files: research-hub/elliott_fib/confluence_v2_20270101/. Full local ZIP SHA-256: ed165d5c44c7a91fcf5711e770288180f15b17d31fd27d208d70cda94533774d.
 - Limitations: Bid OHLC + historical spread, no native Ask/tick path, no commissions/swaps/session/news/portfolio constraints; event outcomes overlap; 2023-2024 is not a virgin lockbox.
 - Status: RESEARCH ONLY — no EA/live deployment and no merge to main.
