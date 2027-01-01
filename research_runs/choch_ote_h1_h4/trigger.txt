@@ -1,1 +1,0 @@
-Run the pre-registered bidirectional CHoCH + OTE + FVG/OB experiment with H1/H4 support-resistance filters. Test SELL and mirrored BUY, M5/M15/M30 setups, M1 rejection confirmation, TP 1R/2R/3R. Keep 2025+ excluded. Use the verified existing LiteFinance release archive only.
