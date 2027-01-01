@@ -3533,3 +3533,23 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 **وضعیت کل مأموریت: PARTIAL — اصلاح EA و بک‌تست نهایی هنوز با شواهد قابل‌بررسی تأیید نشده‌اند.** این گزارش ادعای انجام آن مراحل را ندارد. باید دستور اجرایی کامنت `8289754495` در محیط Freebuff اجرا شود؛ خروجی‌های واقعی، لاگ‌ها، معاملات خام، جدول فراوانی فیبوها و خوشه‌ها، manifest و SHA در شاخه پژوهشی ثبت و سپس از GitHub read-back شوند.
 
 هیچ سفارش زنده یا دمو مجاز نیست؛ سفارش فقط در Strategy Tester. Lockbox از 2025-01 تا 2026-11 باید بسته بماند. دادهٔ خام و شاخهٔ main نباید تغییر کنند.
+
+---
+
+## Comment 8290993712 — saeid751 — 2027-01-01T21:09:23Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8290993712
+
+## Mission report: `ELLIOTT_FIB_FREQUENCY_EA_REPAIR_20270101` (PARTIAL)
+
+- Branch: `research/elliott-fib-confluence-setups-v3-20270101`
+- Commit: `4f8913bd5a0900fc21ab896922f69ec1e03032c7`
+- Report path: `reports/freebuff/elliott_fib_frequency_ea_repair_20270101/`
+- Raw trades: `trades.csv.gz` (compressed; 220,221 rows; raw `trades.csv` kept locally)
+- Backtest script: `research-hub/elliott_fib/frequency_ea_repair_20270101/backtest_v4.py`
+- New EA: `research-hub/elliott_fib/frequency_ea_repair_20270101/ElliottFib_FrequencyEA_v1.mq5` (compiled 0 errors, 33,384 bytes)
+- ST smoke test: `XAUUSD_o` M30 2024.01.01–2024.02.01 → 1 trade, net profit 43.25, no errors
+- Outputs: `fib_frequency.csv` (75,376 rows), `overlap_clusters.csv` (1,784 rows), `trade_summary.csv`, `stats_tests.csv`, `coverage.csv`, `run_manifest.json`, `SHA256SUMS.txt`
+- Status: PARTIAL — no setup meets validation thresholds; results EXPLORATORY only.
+- Data source SHA: `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5` (XAUUSD_l MT5 export)
+- Symbol used: `XAUUSD_l` (gold 1); gold 0 only for TradingView display. No orders outside Strategy Tester.
