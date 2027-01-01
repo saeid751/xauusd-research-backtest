@@ -10,3 +10,5 @@
 - TP default 3R; compare 2R separately.
 - Session filter is off by default because it uses broker-server time; configure after auditing server-to-New-York conversion.
 - This is a research EA source, not a validated profitable system. Compile with MetaEditor for the broker's MT5 build and run demo-only after backtest gates.
+
+- Compile workflow: `.github/workflows/ichimoku-mql5-compile.yml`; it uses the official MetaQuotes Windows installer, verifies its Authenticode signature, compiles with MetaEditor, requires 0 errors/0 warnings, and stores EX5/log only as a workflow artifact.
