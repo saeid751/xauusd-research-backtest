@@ -3391,3 +3391,11 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 
 Branch: `research/elliott-fib-confluence-setups-v3-20270101`
 آخرین commit: `ed702143ebbbc7fd5a41d51adc4ea0a167e51a77`
+
+---
+
+## Comment 8288209777 — saeid751 — 2027-01-01T18:42:54Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8288209777
+
+اصلاح دامنهٔ مأموریت Ichimoku ثبت شد: بک‌تست فقط روی دادهٔ تاریخی LiteFinance نماد `XAUUSD_l` (طلای ۱) انجام می‌شود. نماد طلای ۰ فقط برای نمایش/اجرای اندیکاتور روی پلتفرم است و نباید منبع بک‌تست باشد. مشخصات و دستور Freebuff در شاخه `research/ichimoku-litefinance-demo-20270101` اضافه و read-back می‌شوند. هیچ دادهٔ Dukascopy یا نماد دیگری جایگزین نمی‌شود. نتایج تا اجرای واقعی و عبور از gateها سودده/تأییدشده اعلام نخواهند شد.
