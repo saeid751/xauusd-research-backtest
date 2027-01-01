@@ -9,6 +9,7 @@ on:
       - tests/test_choch_ote_sr.py
       - scripts/restore_final_script.py
       - .github/workflows/choch-ote-h1-h4-tests.yml
+      - research_runs/choch_ote_h1_h4/CI_TRIGGER.txt
   workflow_dispatch:
 permissions:
   contents: read
