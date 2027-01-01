@@ -191,9 +191,9 @@ bool ReadSignal(bool &goLong,bool &goShort,double &slLong,double &slShort,double
    bool chikouUp=r[1].close>r[27].close;
    bool chikouDn=r[1].close<r[27].close;
    bool above=r[1].close>cloudHi, below=r[1].close<cloudLo;
-   bool aL=(r[2].close<=MathMax((MidHL(r,28,9)+MidHL(r,28,26))/2.0,MidHL(r,28,52))) &&
+   bool aL=(r[2].close<=MathMax((MidHL(r,28,9)+MidHL(r,28,26))/2.0,MidHL(r,28,52)) &&
             above && ten>kij && chikouUp);
-   bool aS=(r[2].close>=MathMin((MidHL(r,28,9)+MidHL(r,28,26))/2.0,MidHL(r,28,52))) &&
+   bool aS=(r[2].close>=MathMin((MidHL(r,28,9)+MidHL(r,28,26))/2.0,MidHL(r,28,52)) &&
             below && ten<kij && chikouDn);
    bool bL=(tenPrev<=kijPrev && ten>kij && above && chikouUp);
    bool bS=(tenPrev>=kijPrev && ten<kij && below && chikouDn);
