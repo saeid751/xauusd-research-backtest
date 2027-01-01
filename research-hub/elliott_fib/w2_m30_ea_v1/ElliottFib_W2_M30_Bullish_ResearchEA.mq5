@@ -1,0 +1,293 @@
+//+------------------------------------------------------------------+
+//| ElliottFib_W2_M30_Bullish_ResearchEA.mq5                         |
+//| Research implementation of the first Elliott/Fibonacci test.    |
+//| NOT validated for live trading.                                  |
+//+------------------------------------------------------------------+
+#property strict
+#property version   "1.00"
+#property description "M30 bullish W2 Fibonacci confluence research EA; TP1=1R."
+
+#include <Trade/Trade.mqh>
+CTrade trade;
+
+input ulong  InpMagic              = 2027010102;
+input double InpRiskPercent        = 0.50;
+input int    InpPivotStrength      = 5;       // Run separate tests: 3, 5, 10, 20
+input int    InpATRPeriod          = 14;
+input double InpOverlapATR         = 0.25;
+input double InpStopATR            = 0.10;    // SL below confirmed C pivot
+input double InpTargetR            = 1.00;    // First test's TP1
+input int    InpMaxHoldingBars     = 200;
+input int    InpMaxSpreadPoints    = 0;       // 0 = no additional spread gate
+input int    InpDeviationPoints    = 30;
+input bool   InpOnePositionSymbol  = true;
+
+int      g_atrHandle = INVALID_HANDLE;
+datetime g_lastBar = 0;
+datetime g_lastTradedC = 0;
+
+struct Pivot
+{
+   int shift;
+   int type;       // 0=low, 1=high
+   double price;
+   datetime time;
+};
+
+bool IsNewBar()
+{
+   datetime t=iTime(_Symbol,PERIOD_M30,0);
+   if(t<=0 || t==g_lastBar) return false;
+   g_lastBar=t;
+   return true;
+}
+
+double ATRAt(const int shift)
+{
+   double v[1];
+   if(CopyBuffer(g_atrHandle,0,shift,1,v)!=1) return 0.0;
+   return v[0];
+}
+
+bool HasOurPosition()
+{
+   for(int i=PositionsTotal()-1;i>=0;i--)
+   {
+      ulong ticket=PositionGetTicket(i);
+      if(ticket==0) continue;
+      if(PositionGetString(POSITION_SYMBOL)==_Symbol &&
+         (ulong)PositionGetInteger(POSITION_MAGIC)==InpMagic)
+         return true;
+   }
+   return false;
+}
+
+bool AnyPositionOnSymbol()
+{
+   for(int i=PositionsTotal()-1;i>=0;i--)
+   {
+      ulong ticket=PositionGetTicket(i);
+      if(ticket==0) continue;
+      if(PositionGetString(POSITION_SYMBOL)==_Symbol) return true;
+   }
+   return false;
+}
+
+double NormalizeVolume(double lots)
+{
+   double vmin=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN);
+   double vmax=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX);
+   double step=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP);
+   if(step<=0.0) return 0.0;
+   lots=MathMax(vmin,MathMin(vmax,lots));
+   lots=MathFloor(lots/step)*step;
+   int digits=2;
+   if(step<0.01) digits=3;
+   if(step<0.001) digits=4;
+   return NormalizeDouble(lots,digits);
+}
+
+double LotsForRisk(const double entry,const double sl)
+{
+   double riskCash=AccountInfoDouble(ACCOUNT_EQUITY)*InpRiskPercent/100.0;
+   double tickSize=SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_SIZE);
+   double tickValue=SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_VALUE);
+   double distance=MathAbs(entry-sl);
+   if(tickSize<=0.0 || tickValue<=0.0 || distance<=0.0) return 0.0;
+   double lossPerLot=(distance/tickSize)*tickValue;
+   if(lossPerLot<=0.0) return 0.0;
+   return NormalizeVolume(riskCash/lossPerLot);
+}
+
+bool BuildConfirmedPivots(MqlRates &rates[],const int n,const int k,Pivot &out[])
+{
+   ArrayResize(out,0);
+   // rates[] is series: index 0 is the currently forming bar.
+   // A pivot is confirmed only after k newer CLOSED bars: shift >= k+1.
+   for(int s=n-k-1;s>=k+1;s--)
+   {
+      bool isHigh=true,isLow=true;
+      for(int j=1;j<=k;j++)
+      {
+         if(rates[s].high<=rates[s-j].high || rates[s].high<rates[s+j].high)
+            isHigh=false;
+         if(rates[s].low>=rates[s-j].low || rates[s].low>rates[s+j].low)
+            isLow=false;
+      }
+      if(!isHigh && !isLow) continue;
+      int typ=isHigh ? 1 : 0;
+      double price=isHigh ? rates[s].high : rates[s].low;
+      int m=ArraySize(out);
+      if(m>0 && out[m-1].type==typ)
+      {
+         bool moreExtreme=(typ==1 ? price>out[m-1].price : price<out[m-1].price);
+         if(moreExtreme)
+         {
+            out[m-1].shift=s;
+            out[m-1].price=price;
+            out[m-1].time=rates[s].time;
+         }
+      }
+      else
+      {
+         ArrayResize(out,m+1);
+         out[m].shift=s;
+         out[m].type=typ;
+         out[m].price=price;
+         out[m].time=rates[s].time;
+      }
+   }
+   return ArraySize(out)>=5;
+}
+
+bool FindFreshBullishW2(MqlRates &rates[],const int n,
+                        double &cPrice,double &cATR,double &zoneLow,
+                        double &zoneHigh,double &bestRetr,double &bestExt,
+                        datetime &cTime,int &chosenK)
+{
+   Pivot piv[];
+   if(!BuildConfirmedPivots(rates,n,InpPivotStrength,piv)) return false;
+   int m=ArraySize(piv);
+   Pivot p0=piv[m-5],p1=piv[m-4],a=piv[m-3],b=piv[m-2],c=piv[m-1];
+
+   // Bullish W1 followed by A-B-C W2: Low-High-Low-High-Low.
+   if(p0.type!=0 || p1.type!=1 || a.type!=0 || b.type!=1 || c.type!=0)
+      return false;
+   // Only act on a C pivot that has just become confirmed.
+   if(c.shift!=InpPivotStrength+1) return false;
+   if(!(p1.price>p0.price && a.price<p1.price && b.price>a.price &&
+        c.price<b.price && c.price>p0.price)) return false;
+
+   double w1=p1.price-p0.price;
+   double aLen=p1.price-a.price;
+   double bRetr=(b.price-a.price)/aLen;
+   if(w1<=0.0 || aLen<=0.0 || bRetr<0.236 || bRetr>0.886) return false;
+
+   double atrB=ATRAt(b.shift);
+   cATR=ATRAt(c.shift);
+   if(atrB<=0.0 || cATR<=0.0) return false;
+
+   double tolerance=MathMax(InpOverlapATR*atrB,0.005*w1);
+   bool found=false;
+   double bestScore=DBL_MAX,bestGap=DBL_MAX;
+   for(int ri=0;ri<4;ri++)
+   {
+      double rr=(ri==0 ? 0.382 : ri==1 ? 0.500 : ri==2 ? 0.618 : 0.786);
+      double retrPrice=p1.price-w1*rr;
+      for(int ei=0;ei<5;ei++)
+      {
+         double ex=(ei==0 ? 0.618 : ei==1 ? 1.000 : ei==2 ? 1.272 : ei==3 ? 1.618 : 2.000);
+         double extPrice=b.price-aLen*ex;
+         double lo=MathMax(retrPrice-tolerance,extPrice-tolerance);
+         double hi=MathMin(retrPrice+tolerance,extPrice+tolerance);
+         if(lo>hi || c.price<lo || c.price>hi) continue;
+         double widthScore=(hi-lo)/cATR;
+         double gapScore=MathAbs(retrPrice-extPrice)/atrB;
+         if(!found || widthScore<bestScore ||
+            (MathAbs(widthScore-bestScore)<1e-10 && gapScore<bestGap))
+         {
+            found=true;
+            bestScore=widthScore;
+            bestGap=gapScore;
+            zoneLow=lo;
+            zoneHigh=hi;
+            bestRetr=rr;
+            bestExt=ex;
+         }
+      }
+   }
+   if(!found) return false;
+   cPrice=c.price;
+   cTime=c.time;
+   chosenK=InpPivotStrength;
+   return true;
+}
+
+void ManageTimeExit()
+{
+   for(int i=PositionsTotal()-1;i>=0;i--)
+   {
+      ulong ticket=PositionGetTicket(i);
+      if(ticket==0) continue;
+      if(PositionGetString(POSITION_SYMBOL)!=_Symbol ||
+         (ulong)PositionGetInteger(POSITION_MAGIC)!=InpMagic) continue;
+      datetime opened=(datetime)PositionGetInteger(POSITION_TIME);
+      int bars=iBarShift(_Symbol,PERIOD_M30,opened,false);
+      if(bars>=InpMaxHoldingBars)
+         trade.PositionClose(ticket);
+   }
+}
+
+int OnInit()
+{
+   if(_Period!=PERIOD_M30)
+      Print("WARNING: attach EA to M30. Internal calculations always use M30.");
+   if(InpPivotStrength<3 || InpATRPeriod<2 || InpRiskPercent<=0.0 ||
+      InpTargetR<=0.0 || InpMaxHoldingBars<1)
+      return INIT_PARAMETERS_INCORRECT;
+   g_atrHandle=iATR(_Symbol,PERIOD_M30,InpATRPeriod);
+   if(g_atrHandle==INVALID_HANDLE) return INIT_FAILED;
+   trade.SetExpertMagicNumber(InpMagic);
+   trade.SetDeviationInPoints(InpDeviationPoints);
+   trade.SetTypeFillingBySymbol(_Symbol);
+   return INIT_SUCCEEDED;
+}
+
+void OnDeinit(const int reason)
+{
+   if(g_atrHandle!=INVALID_HANDLE) IndicatorRelease(g_atrHandle);
+}
+
+void OnTick()
+{
+   ManageTimeExit();
+   if(!IsNewBar()) return;
+   if(InpOnePositionSymbol && AnyPositionOnSymbol()) return;
+   if(HasOurPosition()) return;
+
+   MqlRates rates[];
+   ArraySetAsSeries(rates,true);
+   int need=MathMax(600,InpPivotStrength*12+100);
+   int copied=CopyRates(_Symbol,PERIOD_M30,0,need,rates);
+   if(copied<InpPivotStrength*6+50) return;
+
+   double cPrice=0,cATR=0,zLow=0,zHigh=0,rr=0,ex=0;
+   datetime cTime=0;
+   int k=0;
+   if(!FindFreshBullishW2(rates,copied,cPrice,cATR,zLow,zHigh,rr,ex,cTime,k))
+      return;
+   if(cTime==g_lastTradedC) return;
+
+   MqlTick tick;
+   if(!SymbolInfoTick(_Symbol,tick)) return;
+   if(InpMaxSpreadPoints>0 &&
+      (tick.ask-tick.bid)/_Point>InpMaxSpreadPoints) return;
+
+   double entry=tick.ask;
+   double sl=cPrice-InpStopATR*cATR;
+   double risk=entry-sl;
+   if(risk<=0.0) return;
+   double tp=entry+InpTargetR*risk;
+
+   int stopsLevel=(int)SymbolInfoInteger(_Symbol,SYMBOL_TRADE_STOPS_LEVEL);
+   double minDist=stopsLevel*_Point;
+   if((entry-sl)<minDist || (tp-entry)<minDist) return;
+
+   double lots=LotsForRisk(entry,sl);
+   if(lots<=0.0) return;
+
+   string comment=StringFormat("W2M30 rr%.3f ex%.3f k%d",rr,ex,k);
+   bool ok=trade.Buy(lots,_Symbol,0.0,NormalizeDouble(sl,_Digits),
+                     NormalizeDouble(tp,_Digits),comment);
+   if(ok)
+   {
+      g_lastTradedC=cTime;
+      PrintFormat("W2 bullish entry. C=%s zone=[%.*f,%.*f] retr=%.3f ext=%.3f entry=%.*f SL=%.*f TP=%.*f lots=%.2f",
+                  TimeToString(cTime),_Digits,zLow,_Digits,zHigh,rr,ex,
+                  _Digits,entry,_Digits,sl,_Digits,tp,lots);
+   }
+   else
+      PrintFormat("Order failed: retcode=%u %s",trade.ResultRetcode(),
+                  trade.ResultRetcodeDescription());
+}
+//+------------------------------------------------------------------+
