@@ -1,0 +1,23 @@
+{
+  "experiment": "ELLIOTT_FIB_W2_M30_BULLISH_RESEARCH_EA",
+  "base_experiment": "LITEFINANCE_XAUUSD_ELLIOTT_FIB_CAUSAL_CONFLUENCE_V2",
+  "symbol": "LiteFinance XAUUSD_l",
+  "timeframe": "M30",
+  "setup": "Bullish W2 after confirmed C",
+  "stop": "C - 0.10 ATR",
+  "target": "TP1 = 1R",
+  "overlap_tolerance": "0.25 ATR",
+  "retracements": [0.382, 0.5, 0.618, 0.786],
+  "extensions": [0.618, 1.0, 1.272, 1.618, 2.0],
+  "pivot_strength_runs": [3, 5, 10, 20],
+  "historical_oos": {"n": 61, "win_rate": 0.59, "expectancy_r": 0.180, "profit_factor": 1.44, "ci95": [-0.069, 0.429]},
+  "status": "RESEARCH_ONLY_NOT_VALIDATED",
+  "ea_compile_status": "NOT_COMPILED_MT5_UNAVAILABLE",
+  "known_deviations": [
+    "EA handles one pivot strength per run; no cross-k dedup",
+    "EA uses tester/live Bid-Ask execution rather than historical OHLC spread approximation",
+    "no session/news/daily/portfolio gates",
+    "not a portfolio backtest",
+    "prior OOS 2023-2024 is not virgin lockbox"
+  ]
+}
