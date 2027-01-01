@@ -123,3 +123,15 @@ The new script has been syntax-checked and tested against temporary synthetic fi
 `RAW_M1_AUDIT` — code committed, execution against actual workspace pending.  
 `PROFITABILITY_BACKTEST` — blocked pending data completion and audit.  
 `STRATEGY_SPECIFICATION` — may proceed in parallel.
+
+
+## Addendum — LiteFinance XAUUSD_l archive and Ichimoku diagnostic (2027-01-01)
+
+این وضعیت، گزارش تاریخی بالا را حذف یا جایگزین نمی‌کند؛ فقط شاخهٔ مستقل LiteFinance را ثبت می‌کند:
+
+- Release تأییدشده از نظر digest: `litefinance-xauusd-l-20261228`، آرشیو M1 با SHA-256 `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`.
+- آرشیو 188 فایل ماهانه دارد؛ در read-back اجرای GitHub Actions، 5,517,624 ردیف یکتا پس از حذف 11 ردیف تکراری کاملاً یکسان در مرز فایل‌ها باقی ماند.
+- پنج TF مشتق‌شده در Artifact ثبت شدند: M5 1,098,637؛ M15 361,340؛ M30 177,311؛ H1 85,602؛ H4 16,482 کندل.
+- دادهٔ آرشیو Bid OHLC است؛ Ask تاریخی LiteFinance در Release موجود نیست. گزارش Issue #1 دربارهٔ Ask محلی هنوز تا انتقال فایل و hash، تأییدنشده است.
+- گزارش اجرای تشخیصی: `research-hub/ichimoku/litefinance_xauusd_l_20270101/RESULTS_BID_ONLY_DIAGNOSTIC_20270101.md`؛ Run #53185516890. نتایج Bid-only ناخالص‌اند و setup سودده/معتبر اعلام نشده است.
+- نتیجهٔ این addendum محدود به آرشیو LiteFinance فوق است و نباید با داده‌های Dukascopy یا آرشیوهای تاریخی دیگر مخلوط شود.
