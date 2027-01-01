@@ -3269,3 +3269,26 @@ commit 137ee73b روی شاخه freebuff/539544c497aad1245a044a0d.
 - تبدیل parquet (با volume) به CSV با tick_volume.
 - طراحی ستاپ با expectancy بالاتر به‌جای بازاستفاده از آرتیفکت‌های صفر-هزینه.
 - Lockbox 2025+ دست‌نخورده.
+
+---
+
+## Comment 8286957048 — saeid751 — 2027-01-01T17:38:53Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8286957048
+
+## مأموریت جدید Freebuff — بازبینی مستقل موج‌شمار کامل الیوت MTF v2
+
+**Task ID:** ELLIOTT_FULL_WAVE_MTF_V2_REVIEW_20270101  
+**شاخه:** `research/elliott-full-wave-mtf-v2-20270101`  
+**فایل اندیکاتور:** `research-hub/elliott_fib/full_wave_mtf_v2_20270101/Elliott_FullWave_MTF_v2.mq5`  
+**راهنمای اجرا و چک‌لیست:** `research-hub/elliott_fib/full_wave_mtf_v2_20270101/FREEBUFF_REVIEW_REQUEST_FA.md`
+
+لطفاً این وظیفه را در Workspace محلی Freebuff اجرا کن:
+1. کد را مستقل بازبینی و در MetaEditor کامپایل کن؛ Errors/Warnings و مسیر EX5 را ثبت کن.
+2. روی LiteFinance MT5 و نماد XAUUSD_l اجرا کن؛ ابتدا M30 و H1 و سپس همه ۱۳ تایم‌فریم M1 تا MN1 را بررسی کن.
+3. شمارش صعودی و نزولی، قواعد سخت موج‌های ۱ تا ۵، زمان تأیید پیوت‌ها، نبود lookahead و نمایش Origin/ABC/Fib را کنترل کن.
+4. حداقل سه نمونه صعودی و سه نمونه نزولی را دستی ممیزی کن؛ اسکرین‌شات و تعداد شمارش‌ها را ثبت کن.
+5. محدودیت‌های نسخه را حفظ کن: ABC فعلاً candidate هندسی است و زیرموج‌های 5-3-5/3-3-5 را اثبات نمی‌کند؛ Triangle و Combination هنوز auto-classification ندارند. اگر ایراد کد دیدی، patch را در فایل مستقل v3 بساز، نه با بازنویسی v2.
+6. گزارش را با SUCCESS/PARTIAL/BLOCKED/FAILED و شواهد کامل در reports/freebuff ثبت کن و همین‌جا کامنت بده.
+
+هیچ سفارش زنده‌ای ارسال نکن؛ فایل‌های v1 و EA قبلی و شاخه main را تغییر نده. کامپایل و نمایش محلی هنوز از سمت ChatGPT تأیید نشده‌اند.
