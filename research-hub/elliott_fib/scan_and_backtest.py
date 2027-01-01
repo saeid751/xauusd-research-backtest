@@ -228,6 +228,35 @@ def elliott_counts(pivots,tf,strength):
             waves.append({"count_id":cid,"tf":tf,"strength":strength,"direction":direction,"wave":f"W{j+1}","start_time":q[j]["time"],"end_time":q[j+1]["time"],"start_price":x[j],"end_price":x[j+1],"length":w[j],"ratio_vs_w1":w[j]/w[0]})
     return counts,waves
 
+def elliott_abc_after_impulses(pivots, counts, tf, strength):
+    """Count A-B-C corrections immediately following each valid 5-wave impulse."""
+    by_idx={p["idx"]:i for i,p in enumerate(pivots)}
+    corrections=[]; legs=[]
+    for count in counts:
+        end_i=by_idx.get(next((p["idx"] for p in pivots if p["time"]==count["wave5_end"]),-1),-1)
+        if end_i<0 or end_i+3>=len(pivots): continue
+        q=pivots[end_i:end_i+4]
+        if count["direction"]=="UP":
+            if [p["type"] for p in q[1:]]!=["L","H","L"]: continue
+            a_len=q[1]["price"]-q[0]["price"]
+            b_retrace=(q[2]["price"]-q[1]["price"])/a_len if a_len else np.nan
+            c_len=q[2]["price"]-q[3]["price"]
+            valid=0<b_retrace<1.0 and q[3]["price"]<q[1]["price"]
+            direction="DOWN"
+        else:
+            if [p["type"] for p in q[1:]]!=["H","L","H"]: continue
+            a_len=q[0]["price"]-q[1]["price"]
+            b_retrace=(q[1]["price"]-q[2]["price"])/a_len if a_len else np.nan
+            c_len=q[3]["price"]-q[2]["price"]
+            valid=0<b_retrace<1.0 and q[3]["price"]>q[1]["price"]
+            direction="UP"
+        if not valid or a_len<=0: continue
+        cid=count["count_id"]+"-ABC"
+        corrections.append({"correction_id":cid,"parent_count_id":count["count_id"],"tf":tf,"strength":strength,"prior_impulse_direction":count["direction"],"correction_direction":direction,"wave5_end":q[0]["time"],"waveA_end":q[1]["time"],"waveB_end":q[2]["time"],"waveC_end":q[3]["time"],"B_retracement_of_A":b_retrace,"C_extension_of_A":c_len/a_len})
+        for j,label in enumerate(("A","B","C")):
+            legs.append({"count_id":cid,"tf":tf,"strength":strength,"direction":direction if label in ("A","C") else count["direction"],"wave":label,"start_time":q[j]["time"],"end_time":q[j+1]["time"],"start_price":q[j]["price"],"end_price":q[j+1]["price"],"length":abs(q[j+1]["price"]-q[j]["price"]),"ratio_vs_waveA":abs(q[j+1]["price"]-q[j]["price"])/a_len})
+    return corrections,legs
+
 def trade_outcome(d,event,tf,strength,setup,variant,tp_r,side,stop_price):
     ci=int(event["confirm_idx"]); entry_i=ci+1
     if entry_i>=len(d): return None
@@ -345,7 +374,7 @@ def main():
     if not args.data_root: raise SystemExit("XAUUSD_DATA_ROOT_REQUIRED")
     root=Path(args.data_root); out=Path(args.output); out.mkdir(parents=True,exist_ok=True)
     m1,manifest,checked=load_dataset(root,not args.skip_sha)
-    all_legs=[]; all_retr=[]; all_ext=[]; all_div=[]; all_con=[]; all_counts=[]; all_waves=[]; all_trades=[]; coverage=[]
+    all_legs=[]; all_retr=[]; all_ext=[]; all_div=[]; all_con=[]; all_counts=[]; all_waves=[]; all_abc=[]; all_abc_waves=[]; all_trades=[]; coverage=[]
     for tf in TF:
         d=indicators(build_tf(m1,tf),TF[tf][3])
         if len(d)<100: continue
@@ -354,8 +383,9 @@ def main():
             piv=get_pivots(d,strength,gap)
             legs,retr,ext,divs,con=wave_free_tables(d,piv,tf,strength)
             counts,waves=elliott_counts(piv,tf,strength)
+            abc,abc_waves=elliott_abc_after_impulses(piv,counts,tf,strength)
             tr=make_trades(d,tf,strength,piv,counts,con,retr)
-            all_legs.extend(legs); all_retr.extend(retr); all_ext.extend(ext); all_div.extend(divs); all_con.extend(con); all_counts.extend(counts); all_waves.extend(waves); all_trades.extend(tr)
+            all_legs.extend(legs); all_retr.extend(retr); all_ext.extend(ext); all_div.extend(divs); all_con.extend(con); all_counts.extend(counts); all_waves.extend(waves); all_abc.extend(abc); all_abc_waves.extend(abc_waves); all_trades.extend(tr)
             coverage.append({"tf":tf,"bars":len(d),"first":str(d.index.min()),"last":str(d.index.max()),"pivot_strength":strength,"pivots":len(piv),"swing_legs":len(legs),"retracements":len(retr),"extensions":len(ext),"elliott_impulses":len(counts),"abc_confluences":len(con),"divergences":len(divs),"trade_signals":len(tr)//3})
         print(f"completed {tf}: bars={len(d)}")
     tables={
@@ -365,6 +395,8 @@ def main():
       "wave_free_extensions.csv":pd.DataFrame(all_ext),
       "elliott_impulse_counts.csv":pd.DataFrame(all_counts),
       "elliott_wave_legs.csv":pd.DataFrame(all_waves),
+      "elliott_abc_corrections.csv":pd.DataFrame(all_abc),
+      "elliott_abc_wave_legs.csv":pd.DataFrame(all_abc_waves),
       "divergence_events.csv":pd.DataFrame(all_div),
       "abc_fib_confluence_events.csv":pd.DataFrame(all_con),
       "trade_results.csv":pd.DataFrame(all_trades),
@@ -381,11 +413,11 @@ def main():
       "bid_rows":manifest["total_rows"]["bid"],"ask_rows":manifest["total_rows"]["ask"],"parquet_files_sha_verified":checked,
       "timeframes":list(TF),"pivot_strengths":list(PIVOT_STRENGTHS),"max_holding_bars":MAX_HOLD,
       "split":{"DEV":"2011-2018","VAL":"2019-2022","OOS":"2023-2024","EXPLORATORY":"2025-2026"},
-      "counts":{"swing_legs":len(all_legs),"retracements":len(all_retr),"extensions":len(all_ext),"elliott_impulses":len(all_counts),"elliott_wave_legs":len(all_waves),"divergence_events":len(all_div),"abc_confluence_events":len(all_con),"trades":len(all_trades)},
+      "counts":{"swing_legs":len(all_legs),"retracements":len(all_retr),"extensions":len(all_ext),"elliott_impulses":len(all_counts),"elliott_wave_legs":len(all_waves),"elliott_abc_corrections":len(all_abc),"elliott_abc_wave_legs":len(all_abc_waves),"divergence_events":len(all_div),"abc_confluence_events":len(all_con),"trades":len(all_trades)},
       "limitations":["142 PASS months are non-contiguous; all gaps preserved; no synthetic candles.",
       "Mid-price OHLC is the average of corresponding Bid/Ask OHLC fields; execution uses Ask for longs and Bid for shorts, opposite quote for exits.",
       "Pivots are confirmed only after the configured right-side bars; entries use the next timeframe bar open.",
-      "Elliott counts are strict 5-wave impulses only; overlapping valid counts are retained and must not be interpreted as independent samples.",
+      "Elliott impulses apply the three strict rules; all five impulse legs are emitted individually. ABC corrections are counted after a valid impulse when a causal A-B-C pivot sequence is present; overlapping counts are retained and are not independent samples.",
       "Wave-free analysis does not impose Elliott rules. Fibonacci proximity tolerance is +/-2.5 percentage points.",
       "ABC confluence is defined as overlap of prior impulse retracement and projected C-wave extension, within max(0.15 ATR, 2% of impulse length).",
       "Divergence uses regular/hidden RSI14 and MACD-histogram pivot comparisons; values are sampled at the pivot, with entry delayed until confirmation.",
