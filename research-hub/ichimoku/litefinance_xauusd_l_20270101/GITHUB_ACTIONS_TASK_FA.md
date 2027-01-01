@@ -55,3 +55,8 @@ Run ممیزی اولیه: https://github.com/saeid751/xauusd-research-backtest/
 - اصلاح runner در commit `88d703e7359d13d61797d91f6381a89e0ebaee14`: تعطیلی‌های عادی بازار باعث reset نمی‌شوند؛ reset فقط پس از وقفهٔ بیش از 7 روز انجام می‌شود. هیچ کندل مصنوعی یا fill-forward ساخته نمی‌شود. این سیاست باید در گزارش نهایی به‌عنوان محدودیت داده ذکر شود.
 - اجرای شمارهٔ 9 و 10 از نسخهٔ اصلاح‌شده شروع شده‌اند؛ شمارهٔ 9: `53185516890`، شمارهٔ 10: `53185563598`. فقط artifact نسخهٔ اصلاح‌شده و دارای تمام TFها باید برای گزارش نهایی استفاده شود.
 - Workflow اکنون concurrency group دارد تا اجراهای تکراری بعدی هم‌زمان روی همین شاخه انباشته نشوند.
+
+
+## نتیجهٔ اجرای اصلاح‌شده
+
+گزارش نتایج اجرای شمارهٔ 9 و پوشش پنج تایم‌فریم در فایل [RESULTS_BID_ONLY_DIAGNOSTIC_20270101.md](RESULTS_BID_ONLY_DIAGNOSTIC_20270101.md) ثبت شده است. Artifact تأییدشده: [GitHub Actions Run #53185516890](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53185516890)، شناسه Artifact: `18420021436`. خروجی فقط تشخیصی Bid-only است و هیچ setup را VALIDATED/PROFITABLE اعلام نمی‌کند.
