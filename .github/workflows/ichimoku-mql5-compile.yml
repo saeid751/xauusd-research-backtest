@@ -1,0 +1,56 @@
+name: Compile Ichimoku MQL5 EA
+on:
+  push:
+    branches:
+      - research/ichimoku-litefinance-demo-20270101
+    paths:
+      - research-hub/ichimoku/litefinance_xauusd_l_20270101/mt5/**
+      - .github/workflows/ichimoku-mql5-compile.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compile:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/ichimoku-litefinance-demo-20270101
+      - name: Download official MetaTrader 5 installer
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "mt5setup.exe"
+          Invoke-WebRequest -Uri "https://download.terminal.free/cdn/web/metaquotes.ltd/mt5/mt5setup.exe" -OutFile $installer
+          $signature = Get-AuthenticodeSignature -FilePath $installer
+          if ($signature.Status -ne "Valid") { throw "MetaTrader installer signature is not valid: $($signature.Status)" }
+          if ($signature.SignerCertificate.Subject -notmatch "MetaQuotes") { throw "Unexpected installer signer: $($signature.SignerCertificate.Subject)" }
+          Write-Host "Verified installer signer: $($signature.SignerCertificate.Subject)"
+          $proc = Start-Process -FilePath $installer -ArgumentList @("/auto", '/path:"C:\MT5"') -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "MT5 setup failed with exit code $($proc.ExitCode)" }
+      - name: Compile EA with MetaEditor
+        shell: pwsh
+        run: |
+          $editor = "C:\MT5\metaeditor64.exe"
+          if (!(Test-Path $editor)) { throw "MetaEditor not found at $editor" }
+          $source = Join-Path $PWD "research-hub\ichimoku\litefinance_xauusd_l_20270101\mt5\Ichimoku_Confluence_XAUUSD_l.mq5"
+          $log = "$source.log"
+          & $editor "/compile:$source" '/include:C:\MT5\MQL5' /log
+          Start-Sleep -Seconds 2
+          if (!(Test-Path $log)) { throw "MetaEditor did not create compilation log" }
+          $text = Get-Content $log -Raw
+          Write-Host $text
+          if ($text -notmatch "0 errors") { throw "MQL5 compilation errors detected" }
+          if ($text -notmatch "0 warnings") { throw "MQL5 compilation warnings detected" }
+          $ex5 = [System.IO.Path]::ChangeExtension($source, ".ex5")
+          if (!(Test-Path $ex5)) { throw "EX5 output was not generated" }
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\ea-build" | Out-Null
+          Copy-Item $ex5 "$env:RUNNER_TEMP\ea-build\Ichimoku_Confluence_XAUUSD_l.ex5"
+          Copy-Item $log "$env:RUNNER_TEMP\ea-build\compile.log"
+      - name: Upload compiled EA and compiler log
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ichimoku_Confluence_XAUUSD_l_EX5
+          path: ${{ runner.temp }}\ea-build\*
+          if-no-files-found: error
+          retention-days: 30
