@@ -1,0 +1,132 @@
+{
+  "task": "EASYTRADER_FIB_CONFLUENCE_FULL_HISTORY_20270102",
+  "symbol": "XAUUSD_o",
+  "terminal": "C:\\Program Files\\LiteFinance MT5 Terminal\\terminal64.exe",
+  "account_server": "LiteFinance-MT5-Demo",
+  "account_is_demo": true,
+  "raw_m1_parquet": "C:/Users/kbpl7/.freebuff/worktrees/aebae1cd/94fd35157e91c9861895c4084bc5ddde602cb1884777d0fd/litefinance_transfer_staging/XAUUSD_O_M1_2004-06_2026-12.parquet",
+  "raw_m1_sha256": "de227d89c1b50e0b9f8fffcab97fa855d03efba200b28316db3fb92a347c2ac7",
+  "raw_rows": 7153945,
+  "raw_first": "2004-06-11 07:18:00",
+  "raw_last": "2026-12-31 21:59:00",
+  "timeframes": [
+    "M5",
+    "M15",
+    "M30",
+    "H1",
+    "H4",
+    "D1",
+    "W1"
+  ],
+  "pivot_strengths": [
+    3,
+    5
+  ],
+  "tolerances_atr": [
+    0.1,
+    0.15,
+    0.2
+  ],
+  "selected_tolerance_atr": 0.2,
+  "selected_tolerance_rule": "max pooled DEV expectancy_R, MULTI_STRONG, TP1-3 pooled",
+  "splits": {
+    "DEV": "2004-06-11..2015-12-31",
+    "VAL": "2016-01-01..2020-12-31",
+    "HOLDOUT": "2021-01-01..2026-12-31",
+    "FULL": "2004-06-11..2026-12-31"
+  },
+  "fib_rules": {
+    "retracement_anchor_RETR_W1": [
+      0.382,
+      0.5,
+      0.618,
+      0.786
+    ],
+    "extension_anchor_EXT_A": [
+      0.618,
+      1.0,
+      1.272,
+      1.618,
+      2.0
+    ],
+    "retracement_anchor_RETR_AB": [
+      0.236,
+      0.382,
+      0.5,
+      0.618,
+      0.786
+    ],
+    "strong_cluster": "n_levels>=3, n_anchors>=3 (one per anchor: RETR_W1, EXT_A, RETR_AB), n_families>=2",
+    "weak_cluster": "n_levels>=3, n_anchors==2, n_families>=2 (diagnostic only)",
+    "single_family": "n_levels>=3, n_anchors>=2, n_families==1 (diagnostic only)"
+  },
+  "entry_rule": "open of bar after confirmed C pivot (C.ci+1); pivots confirmed with k bars right window",
+  "sl_rule": "wave origin p0 +/- 0.5 ATR(C) structural buffer (inside 0.5..2.0 ATR requirement)",
+  "tp_rule": "separate TP at 1R, 2R, 3R; SL-first on same-bar SL/TP; exit from bar after entry",
+  "risk_rules": "0.5% risk, one position, max 2 trades/day, daily stop -2R applied in *_exec columns/portfolio_stats",
+  "cost_rule": "per-bar recorded MT5 spread applied to entry (buy) / exit (sell); no commission/swap data -> not modeled",
+  "counts": {
+    "events_dedup": 29759,
+    "trade_rows": 89268,
+    "rejected_rows": 593759,
+    "clusters_rows": 29759,
+    "fib_retracement_rows": 75303,
+    "fib_extension_rows": 31189
+  },
+  "files_note": "Large tables are gzip-compressed: trades_raw.csv.gz (all 89,268 trade rows), confluence_events.csv.gz, overlap_clusters.csv.gz, rejected_signals.csv.gz, fib_frequency_retracement.csv.gz, fib_frequency_extension.csv.gz. Summaries are plain CSV.",
+  "compile": {
+    "indicator": "ElliottFib_XAUUSD_o_Confluence_v1.mq5",
+    "indicator_result": "0 errors, 0 warnings",
+    "indicator_ex5_bytes": 36206,
+    "ea": "ElliottFib_XAUUSD_o_ConfluenceEA_v1.mq5",
+    "ea_result": "0 errors, 0 warnings",
+    "ea_ex5_bytes": 8946,
+    "logs": [
+      "compile_indicator.log",
+      "compile_ea.log"
+    ]
+  },
+  "strategy_tester": {
+    "symbol": "XAUUSD_o",
+    "period": "D1",
+    "from": "2004.06.11",
+    "to": "2026.12.31",
+    "ticks": 26974663,
+    "bars": 5695,
+    "result": "successfully finished",
+    "final_balance": "10000.00 USD",
+    "trades": 0,
+    "orders_sent": 0,
+    "evidence": [
+      "st_config.ini",
+      "tester_log_full_history.txt",
+      "tester_agent_log_full_history.txt",
+      "terminal_log_excerpt_full_history.txt"
+    ],
+    "note": "HTML report was not emitted by this terminal build; logs are saved. Chart was not visually inspected."
+  },
+  "selected_results": {
+    "validation_gate_passed": false,
+    "VAL_expectancy_R": -0.0755,
+    "VAL_profit_factor": 0.8797,
+    "VAL_ci95_lo_R": -0.0981,
+    "FULL_expectancy_R": {
+      "TP1": -0.0434,
+      "TP2": -0.0288,
+      "TP3": -0.0159
+    },
+    "HOLDOUT_expectancy_R": {
+      "TP1": 0.0404,
+      "TP2": 0.0686,
+      "TP3": 0.0811
+    },
+    "verdict": "No validated profitable setup; DEV and VAL negative; HOLDOUT positive but not validated."
+  },
+  "scripts": {
+    "backtest_v5.py": "670d94d24bff25caffbfda201999170fb5894a00af9f961fcefc7831699a3293",
+    "ElliottFib_XAUUSD_o_Confluence_v1.mq5": "264a0515a10bba543d23c431d19307d483413428c20cae20622603c0f2fa3e26",
+    "ElliottFib_XAUUSD_o_ConfluenceEA_v1.mq5": "5a7d6db4a6e0ca8c2e73b39d437f40d93f2ba0d1d0d10993c858a6b53b5bccbb",
+    "extract_audit.py": "0be8d6a0adb6f93edfdf87af8cf42ccecdceea8df124da2b2c5f45e2271ca26c",
+    "summarize_results.py": "f7b1bba8cb49e23076b9a953773ecbb357aa755a1ab1018a61d6d9f275bb54cf"
+  }
+}

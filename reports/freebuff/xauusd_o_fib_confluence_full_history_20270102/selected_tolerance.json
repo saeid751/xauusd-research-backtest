@@ -1,0 +1,5 @@
+{
+  "selected_tolerance_atr": 0.2,
+  "selection_rule": "max pooled DEV expectancy_R among MULTI_STRONG trades (all TFs, waves, directions, TP1-3 pooled)",
+  "selected_on": "DEV only"
+}

@@ -1,0 +1,241 @@
+HL	0	00:04:12.683	Tester	Cloud servers switched off
+FS	2	00:04:13.992	Tester	Experts\Experts\research-hub\elliott_fib\frequency_ea_repair_20270101\ElliottFib_FrequencyEA_v1.ex5 not found
+DS	0	00:06:45.979	Tester	Cloud servers switched off
+JD	0	00:06:49.381	Tester	"research-hub\elliott_fib\frequency_ea_repair_20270101\ElliottFib_FrequencyEA_v1.ex5" X64
+DI	0	00:06:49.754	Tester	XAUUSD_o: preliminary downloading of M1 history started
+IP	0	00:06:50.133	Tester	XAUUSD_o: preliminary downloading of M1 history completed in 0:00:00.375
+LN	0	00:06:50.249	Core 1	agent process started on 127.0.0.1:3000
+MI	0	00:06:50.249	Core 1	connecting to 127.0.0.1:3000
+PN	0	00:06:50.767	Core 1	connected
+QN	0	00:06:50.778	Core 1	authorized (agent build 6410)
+EE	0	00:06:50.782	Tester	XAUUSD_o,M30 (LiteFinance-MT5-Demo): testing of Experts\research-hub\elliott_fib\frequency_ea_repair_20270101\ElliottFib_FrequencyEA_v1.ex5 from 2024.01.01 00:00 to 2024.02.01 00:00
+DJ	0	00:06:50.791	Core 1	common synchronization completed
+CG	0	00:06:50.854	Core 1	XAUUSD_o: history for 2023 year synchronized
+HH	0	00:06:50.858	Core 1	XAUUSD_o: history for 2024 year synchronized
+MM	0	00:06:50.858	Core 1	XAUUSD_o: history synchronization completed [2199 Kb]
+IK	0	00:06:50.859	Core 1	XAUUSD_o: 2.15 Mb of history processed in 0:00:00.047
+JL	0	00:06:50.961	Tester	quality of analyzed history is 100%
+IK	0	00:06:51.002	Core 1	MetaTester 5 started on 127.0.0.1:3000
+IQ	0	00:06:51.002	Core 1	cloud network mode is off
+HJ	0	00:06:51.002	Core 1	initialization finished
+GS	0	00:06:51.002	Core 1	login (build 6410)
+PL	0	00:06:51.002	Core 1	42420 bytes of account info loaded
+LH	0	00:06:51.002	Core 1	1478 bytes of tester parameters loaded
+FO	0	00:06:51.002	Core 1	5316 bytes of input parameters loaded
+GJ	0	00:06:51.002	Core 1	2011 bytes of symbols list loaded (380 symbols)
+HF	0	00:06:51.002	Core 1	expert file added: Experts\research-hub\elliott_fib\frequency_ea_repair_20270101\ElliottFib_FrequencyEA_v1.ex5. 33384 bytes loaded
+MF	0	00:06:51.002	Core 1	4692 Mb available, 58 blocks set for ticks generating
+DS	0	00:06:51.002	Core 1	initial deposit 10000.00 USD, leverage 1:100
+KH	0	00:06:51.002	Core 1	successfully initialized
+ER	0	00:06:51.002	Core 1	37 Kb of total initialization data received
+PJ	0	00:06:51.002	Core 1	Intel Core i5-1035G1  @ 1.00GHz, 15970 MB
+JL	0	00:06:51.002	Core 1	XAUUSD_o: symbol to be synchronized
+MH	0	00:06:51.002	Core 1	XAUUSD_o: symbol synchronized, 3720 bytes of symbol info received
+DK	0	00:06:51.002	Core 1	XAUUSD_o: load 2.15 Mb of history data to synchronize in 0:00:00.105
+EP	0	00:06:51.002	Core 1	XAUUSD_o: history synchronized from 2023.01.03 to 2024.02.01
+LS	0	00:06:51.002	Core 1	XAUUSD_o,M30: history cache allocated for 12903 bars and contains 11771 bars from 2023.01.03 01:00 to 2023.12.29 23:30
+PP	0	00:06:51.002	Core 1	XAUUSD_o,M30: history begins from 2023.01.03 01:00
+FD	0	00:06:51.002	Core 1	XAUUSD_o,M30 (LiteFinance-MT5-Demo): 1 minutes OHLC ticks generating
+RI	0	00:06:51.002	Core 1	XAUUSD_o,M30: testing of Experts\research-hub\elliott_fib\frequency_ea_repair_20270101\ElliottFib_FrequencyEA_v1.ex5 from 2024.01.01 00:00 to 2024.02.01 00:00 started with inputs:
+ES	0	00:06:51.002	Core 1	  InpMagic=2027010103
+GH	0	00:06:51.002	Core 1	  InpRiskPercent=0.5
+PD	0	00:06:51.002	Core 1	  InpPivotStrength=5
+OP	0	00:06:51.002	Core 1	  InpATRPeriod=14
+PD	0	00:06:51.002	Core 1	  InpOverlapATR=0.15
+HE	0	00:06:51.002	Core 1	  InpStopBufferATR=0.1
+RL	0	00:06:51.002	Core 1	  InpTargetR=1.0
+IG	0	00:06:51.002	Core 1	  InpMaxHoldingBars=200
+IR	0	00:06:51.002	Core 1	  InpDeviationPoints=30
+KN	0	00:06:51.002	Core 1	  InpOnePositionSymbol=true
+HI	0	00:06:51.002	Core 1	2024.01.23 19:30:00   market buy 0.06 XAUUSD_o sl: 2016.22 tp: 2032.52 (2024.32 / 2024.37 / 2024.32)
+QJ	0	00:06:51.002	Core 1	2024.01.23 19:30:00   deal #2 buy 0.06 XAUUSD_o at 2024.37 done (based on order #2)
+EK	0	00:06:51.002	Core 1	2024.01.23 19:30:00   deal performed [#2 buy 0.06 XAUUSD_o at 2024.37]
+RM	0	00:06:51.002	Core 1	2024.01.23 19:30:00   order performed buy 0.06 at 2024.37 [#2 buy 0.06 XAUUSD_o at 2024.37]
+EM	0	00:06:51.002	Core 1	2024.01.23 19:30:00   CTrade::OrderSend: market buy 0.06 XAUUSD_o sl: 2016.22 tp: 2032.52 [done at 2024.37]
+CN	0	00:06:51.002	Core 1	2024.01.24 11:08:40   take profit triggered #2 buy 0.06 XAUUSD_o 2024.37 sl: 2016.22 tp: 2032.52 [#3 sell 0.06 XAUUSD_o at 2032.52]
+CJ	0	00:06:51.002	Core 1	2024.01.24 11:08:40   deal #3 sell 0.06 XAUUSD_o at 2032.52 done (based on order #3)
+NG	0	00:06:51.002	Core 1	2024.01.24 11:08:40   deal performed [#3 sell 0.06 XAUUSD_o at 2032.52]
+GO	0	00:06:51.002	Core 1	2024.01.24 11:08:40   order performed sell 0.06 at 2032.52 [#3 sell 0.06 XAUUSD_o at 2032.52]
+MP	0	00:06:51.002	Core 1	final balance 10043.25 USD
+QG	0	00:06:51.002	Core 1	XAUUSD_o,M30: 120487 ticks, 1007 bars generated. Environment synchronized in 0:00:00.119. Test passed in 0:00:00.106 (including ticks preprocessing 0:00:00.016).
+DP	0	00:06:51.002	Core 1	XAUUSD_o,M30: total time from login to stop testing 0:00:00.225 (including 0:00:00.119 for history data synchronization)
+HM	0	00:06:51.002	Core 1	129 Mb memory used including 0.94 Mb of history data, 64 Mb of tick data
+ML	0	00:06:51.002	Core 1	log file "C:\Users\kbpl7\AppData\Roaming\MetaQuotes\Tester\065434634B76DD288A1DDF20131E8DDB\Agent-127.0.0.1-3000\logs\20270102.log" written
+DO	0	00:06:51.053	Tester	automatic testing finished
+QE	0	00:06:51.054	Core 1	connection closed
+HM	0	00:09:29.677	Tester	Cloud servers switched off
+QJ	0	00:09:31.838	Tester	"research-hub\elliott_fib\frequency_ea_repair_20270101\ElliottFib_FrequencyEA_v1.ex5" X64
+GS	0	00:09:32.246	Tester	XAUUSD_o: preliminary downloading of M1 history started
+NN	0	00:09:32.349	Tester	XAUUSD_o: preliminary downloading of M1 history completed in 0:00:00.109
+PH	0	00:09:32.356	Core 1	agent process started on 127.0.0.1:3000
+QO	0	00:09:32.356	Core 1	connecting to 127.0.0.1:3000
+EH	0	00:09:32.882	Core 1	connected
+KP	0	00:09:32.894	Core 1	authorized (agent build 6410)
+EK	0	00:09:32.897	Tester	XAUUSD_o,M30 (LiteFinance-MT5-Demo): testing of Experts\research-hub\elliott_fib\frequency_ea_repair_20270101\ElliottFib_FrequencyEA_v1.ex5 from 2024.01.01 00:00 to 2024.02.01 00:00
+RP	0	00:09:32.903	Core 1	common synchronization completed
+GH	0	00:09:32.965	Tester	quality of analyzed history is 100%
+PO	0	00:09:33.017	Core 1	MetaTester 5 started on 127.0.0.1:3000
+PE	0	00:09:33.017	Core 1	cloud network mode is off
+QF	0	00:09:33.017	Core 1	initialization finished
+JL	0	00:09:33.017	Core 1	login (build 6410)
+IH	0	00:09:33.017	Core 1	42420 bytes of account info loaded
+EL	0	00:09:33.017	Core 1	1478 bytes of tester parameters loaded
+CK	0	00:09:33.017	Core 1	5316 bytes of input parameters loaded
+JN	0	00:09:33.017	Core 1	2011 bytes of symbols list loaded (380 symbols)
+QJ	0	00:09:33.017	Core 1	expert file added: Experts\research-hub\elliott_fib\frequency_ea_repair_20270101\ElliottFib_FrequencyEA_v1.ex5. 33384 bytes loaded
+KR	0	00:09:33.017	Core 1	4712 Mb available, 58 blocks set for ticks generating
+MG	0	00:09:33.017	Core 1	initial deposit 10000.00 USD, leverage 1:100
+FL	0	00:09:33.017	Core 1	successfully initialized
+DF	0	00:09:33.017	Core 1	37 Kb of total initialization data received
+IN	0	00:09:33.017	Core 1	Intel Core i5-1035G1  @ 1.00GHz, 15970 MB
+OH	0	00:09:33.017	Core 1	XAUUSD_o: symbol to be synchronized
+LL	0	00:09:33.017	Core 1	XAUUSD_o: symbol synchronized, 3720 bytes of symbol info received
+NH	0	00:09:33.017	Core 1	XAUUSD_o: load 31 bytes of history data to synchronize in 0:00:00.001
+FG	0	00:09:33.017	Core 1	XAUUSD_o: history synchronized from 2023.01.03 to 2024.02.01
+ON	0	00:09:33.017	Core 1	XAUUSD_o,M30: history cache allocated for 12903 bars and contains 11771 bars from 2023.01.03 01:00 to 2023.12.29 23:30
+OM	0	00:09:33.017	Core 1	XAUUSD_o,M30: history begins from 2023.01.03 01:00
+IP	0	00:09:33.017	Core 1	XAUUSD_o,M30 (LiteFinance-MT5-Demo): 1 minutes OHLC ticks generating
+QE	0	00:09:33.017	Core 1	XAUUSD_o,M30: testing of Experts\research-hub\elliott_fib\frequency_ea_repair_20270101\ElliottFib_FrequencyEA_v1.ex5 from 2024.01.01 00:00 to 2024.02.01 00:00 started with inputs:
+NO	0	00:09:33.017	Core 1	  InpMagic=2027010103
+PD	0	00:09:33.017	Core 1	  InpRiskPercent=0.5
+KS	0	00:09:33.017	Core 1	  InpPivotStrength=5
+PK	0	00:09:33.017	Core 1	  InpATRPeriod=14
+OH	0	00:09:33.017	Core 1	  InpOverlapATR=0.15
+CQ	0	00:09:33.017	Core 1	  InpStopBufferATR=0.1
+QH	0	00:09:33.017	Core 1	  InpTargetR=1.0
+FJ	0	00:09:33.017	Core 1	  InpMaxHoldingBars=200
+FO	0	00:09:33.017	Core 1	  InpDeviationPoints=30
+PJ	0	00:09:33.017	Core 1	  InpOnePositionSymbol=true
+CN	0	00:09:33.017	Core 1	2024.01.23 19:30:00   market buy 0.06 XAUUSD_o sl: 2016.22 tp: 2032.52 (2024.32 / 2024.37 / 2024.32)
+RM	0	00:09:33.017	Core 1	2024.01.23 19:30:00   deal #2 buy 0.06 XAUUSD_o at 2024.37 done (based on order #2)
+NG	0	00:09:33.017	Core 1	2024.01.23 19:30:00   deal performed [#2 buy 0.06 XAUUSD_o at 2024.37]
+MF	0	00:09:33.017	Core 1	2024.01.23 19:30:00   order performed buy 0.06 at 2024.37 [#2 buy 0.06 XAUUSD_o at 2024.37]
+JI	0	00:09:33.017	Core 1	2024.01.23 19:30:00   CTrade::OrderSend: market buy 0.06 XAUUSD_o sl: 2016.22 tp: 2032.52 [done at 2024.37]
+HJ	0	00:09:33.017	Core 1	2024.01.24 11:08:40   take profit triggered #2 buy 0.06 XAUUSD_o 2024.37 sl: 2016.22 tp: 2032.52 [#3 sell 0.06 XAUUSD_o at 2032.52]
+HG	0	00:09:33.017	Core 1	2024.01.24 11:08:40   deal #3 sell 0.06 XAUUSD_o at 2032.52 done (based on order #3)
+MJ	0	00:09:33.017	Core 1	2024.01.24 11:08:40   deal performed [#3 sell 0.06 XAUUSD_o at 2032.52]
+PK	0	00:09:33.017	Core 1	2024.01.24 11:08:40   order performed sell 0.06 at 2032.52 [#3 sell 0.06 XAUUSD_o at 2032.52]
+FD	0	00:09:33.017	Core 1	final balance 10043.25 USD
+PG	0	00:09:33.017	Core 1	XAUUSD_o,M30: 120487 ticks, 1007 bars generated. Test passed in 0:00:00.114 (including ticks preprocessing 0:00:00.016).
+MP	0	00:09:33.017	Core 1	127 Mb memory used including 0.94 Mb of history data, 64 Mb of tick data
+JI	0	00:09:33.017	Core 1	log file "C:\Users\kbpl7\AppData\Roaming\MetaQuotes\Tester\065434634B76DD288A1DDF20131E8DDB\Agent-127.0.0.1-3000\logs\20270102.log" written
+PP	0	00:09:33.074	Tester	automatic testing finished
+DH	0	00:09:33.074	Core 1	connection closed
+RJ	0	00:39:30.144	Tester	Cloud servers switched off
+MQ	0	01:45:00.012	Tester	Cloud servers switched off
+DK	0	01:45:06.683	Tester	"research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_ConfluenceEA_v1.ex5" X64
+KF	0	01:45:07.425	Tester	XAUUSD_o: preliminary downloading of M1 history started
+QQ	0	01:45:07.532	Tester	XAUUSD_o: preliminary downloading of M1 history completed in 0:00:00.109
+HO	0	01:45:07.766	Core 1	agent process started on 127.0.0.1:3000
+IH	0	01:45:07.766	Core 1	connecting to 127.0.0.1:3000
+DM	0	01:45:09.303	Core 1	connected
+IO	0	01:45:09.318	Core 1	authorized (agent build 6410)
+LE	0	01:45:09.319	Tester	XAUUSD_o,Daily (LiteFinance-MT5-Demo): testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_ConfluenceEA_v1.ex5 from 2004.06.11 00:00 to 2026.12.31 00:00
+QJ	0	01:45:09.327	Core 1	common synchronization completed
+JP	0	01:45:09.379	Core 1	XAUUSD_o: history for 2004 year synchronized
+CI	0	01:45:09.418	Core 1	XAUUSD_o: history for 2005 year synchronized
+OR	0	01:45:09.462	Core 1	XAUUSD_o: history for 2006 year synchronized
+CJ	0	01:45:09.517	Core 1	XAUUSD_o: history for 2007 year synchronized
+GS	0	01:45:09.587	Core 1	XAUUSD_o: history for 2008 year synchronized
+PD	0	01:45:09.657	Core 1	XAUUSD_o: history for 2009 year synchronized
+IM	0	01:45:09.713	Core 1	XAUUSD_o: history for 2010 year synchronized
+MF	0	01:45:09.767	Core 1	XAUUSD_o: history for 2011 year synchronized
+IO	0	01:45:09.821	Core 1	XAUUSD_o: history for 2012 year synchronized
+OP	0	01:45:09.886	Core 1	XAUUSD_o: history for 2013 year synchronized
+HI	0	01:45:09.947	Core 1	XAUUSD_o: history for 2014 year synchronized
+NQ	0	01:45:10.012	Core 1	XAUUSD_o: history for 2015 year synchronized
+OJ	0	01:45:10.072	Core 1	XAUUSD_o: history for 2016 year synchronized
+NS	0	01:45:10.140	Core 1	XAUUSD_o: history for 2017 year synchronized
+ED	0	01:45:10.199	Core 1	XAUUSD_o: history for 2018 year synchronized
+PM	0	01:45:10.265	Core 1	XAUUSD_o: history for 2019 year synchronized
+RF	0	01:45:10.319	Core 1	XAUUSD_o: history for 2020 year synchronized
+EO	0	01:45:10.375	Core 1	XAUUSD_o: history for 2021 year synchronized
+JP	0	01:45:10.432	Core 1	XAUUSD_o: history for 2022 year synchronized
+JH	0	01:45:10.481	Core 1	XAUUSD_o: history for 2024 year synchronized
+LQ	0	01:45:10.536	Core 1	XAUUSD_o: history for 2025 year synchronized
+MJ	0	01:45:10.600	Core 1	XAUUSD_o: history for 2026 year synchronized
+RL	0	01:45:10.600	Core 1	XAUUSD_o: history synchronization completed [44308 Kb]
+KF	0	01:45:10.601	Core 1	XAUUSD_o: 43.27 Mb of history processed in 0:00:01.250
+CM	0	01:45:11.705	Tester	quality of analyzed history is 98%
+EI	0	01:45:17.040	Core 1	MetaTester 5 started on 127.0.0.1:3000
+QS	0	01:45:17.040	Core 1	cloud network mode is off
+PG	0	01:45:17.040	Core 1	initialization finished
+ON	0	01:45:17.040	Core 1	login (build 6410)
+LJ	0	01:45:17.040	Core 1	42420 bytes of account info loaded
+DN	0	01:45:17.040	Core 1	1478 bytes of tester parameters loaded
+RI	0	01:45:17.040	Core 1	1220 bytes of input parameters loaded
+KL	0	01:45:17.040	Core 1	2011 bytes of symbols list loaded (380 symbols)
+IE	0	01:45:17.040	Core 1	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_ConfluenceEA_v1.ex5. 7694 bytes loaded
+QJ	0	01:45:17.040	Core 1	program file added: Indicators\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_Confluence_v1.ex5. 36572 bytes loaded
+MO	0	01:45:17.040	Core 1	5587 Mb available, 69 blocks set for ticks generating
+HJ	0	01:45:17.040	Core 1	initial deposit 10000.00 USD, leverage 1:100
+KG	0	01:45:17.040	Core 1	successfully initialized
+LI	0	01:45:17.040	Core 1	47 Kb of total initialization data received
+LS	0	01:45:17.040	Core 1	Intel Core i5-1035G1  @ 1.00GHz, 15970 MB
+FE	0	01:45:17.040	Core 1	XAUUSD_o: symbol to be synchronized
+IQ	0	01:45:17.040	Core 1	XAUUSD_o: symbol synchronized, 3720 bytes of symbol info received
+RR	0	01:45:17.040	Core 1	XAUUSD_o: load 43.27 Mb of history data to synchronize in 0:00:01.560
+PJ	0	01:45:17.040	Core 1	XAUUSD_o: history synchronized from 2004.06.11 to 2026.12.31
+DK	3	01:45:17.040	Core 1	XAUUSD_o: start time changed to 2004.11.03 00:00 to provide data at beginning
+MO	0	01:45:17.040	Core 1	XAUUSD_o,Daily: history cache allocated for 5882 bars and contains 101 bars from 2004.06.11 00:00 to 2004.11.02 00:00
+MK	0	01:45:17.040	Core 1	XAUUSD_o,Daily: history begins from 2004.06.11 00:00
+OS	0	01:45:17.040	Core 1	XAUUSD_o,Daily (LiteFinance-MT5-Demo): 1 minutes OHLC ticks generating
+CD	0	01:45:17.040	Core 1	XAUUSD_o,Daily: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_ConfluenceEA_v1.ex5 from 2004.06.11 00:00 to 2026.12.31 00:00 started with inputs:
+JK	0	01:45:17.040	Core 1	  InpPivotStrength=5
+PN	0	01:45:17.040	Core 1	  InpTolATR=0.2
+GM	0	01:45:17.040	Core 1	program file added: \Indicators\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_Confluence_v1.ex5. 36572 bytes loaded
+DG	0	01:45:18.442	Core 1	final balance 10000.00 USD
+RM	0	01:45:18.442	Core 1	XAUUSD_o,Daily: 27074663 ticks, 5695 bars generated. Environment synchronized in 0:00:01.571. Test passed in 0:00:07.554 (including ticks preprocessing 0:00:02.344).
+GJ	0	01:45:18.442	Core 1	XAUUSD_o,Daily: total time from login to stop testing 0:00:09.125 (including 0:00:01.571 for history data synchronization)
+PF	0	01:45:18.442	Core 1	629 Mb memory used including 0.47 Mb of history data, 576 Mb of tick data
+FD	0	01:45:18.442	Core 1	log file "C:\Users\kbpl7\AppData\Roaming\MetaQuotes\Tester\065434634B76DD288A1DDF20131E8DDB\Agent-127.0.0.1-3000\logs\20270102.log" written
+HG	0	01:45:18.579	Tester	automatic testing finished
+QM	0	01:45:18.581	Core 1	connection closed
+OE	0	01:50:10.439	Tester	Cloud servers switched off
+DP	0	01:50:14.563	Tester	"research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_ConfluenceEA_v1.ex5" X64
+GM	0	01:50:15.345	Tester	XAUUSD_o: preliminary downloading of M1 history started
+KE	0	01:50:15.456	Tester	XAUUSD_o: preliminary downloading of M1 history completed in 0:00:00.110
+DS	0	01:50:15.471	Core 1	agent process started on 127.0.0.1:3000
+ME	0	01:50:15.471	Core 1	connecting to 127.0.0.1:3000
+FR	0	01:50:17.542	Core 1	connected
+PK	0	01:50:17.563	Core 1	authorized (agent build 6410)
+EQ	0	01:50:17.573	Tester	XAUUSD_o,Daily (LiteFinance-MT5-Demo): testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_ConfluenceEA_v1.ex5 from 2004.06.11 00:00 to 2026.12.31 00:00
+DG	0	01:50:17.585	Core 1	common synchronization completed
+QL	0	01:50:17.643	Core 1	XAUUSD_o: history for 2026 year synchronized
+LJ	0	01:50:17.643	Core 1	XAUUSD_o: history synchronization completed [9 Kb]
+KO	0	01:50:17.643	Core 1	XAUUSD_o: 9.64 Kb of history processed in 0:00:00.015
+IS	0	01:50:18.610	Tester	quality of analyzed history is 98%
+GF	0	01:50:23.847	Core 1	MetaTester 5 started on 127.0.0.1:3000
+GL	0	01:50:23.847	Core 1	cloud network mode is off
+JN	0	01:50:23.847	Core 1	initialization finished
+QG	0	01:50:23.847	Core 1	login (build 6410)
+RP	0	01:50:23.847	Core 1	42420 bytes of account info loaded
+NE	0	01:50:23.847	Core 1	1478 bytes of tester parameters loaded
+LS	0	01:50:23.847	Core 1	1220 bytes of input parameters loaded
+QF	0	01:50:23.847	Core 1	2011 bytes of symbols list loaded (380 symbols)
+CS	0	01:50:23.847	Core 1	expert file added: Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_ConfluenceEA_v1.ex5. 7694 bytes loaded
+KD	0	01:50:23.847	Core 1	program file added: Indicators\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_Confluence_v1.ex5. 36572 bytes loaded
+OD	0	01:50:23.847	Core 1	5655 Mb available, 70 blocks set for ticks generating
+JE	0	01:50:23.847	Core 1	initial deposit 10000.00 USD, leverage 1:100
+QN	0	01:50:23.847	Core 1	successfully initialized
+FP	0	01:50:23.847	Core 1	47 Kb of total initialization data received
+NL	0	01:50:23.847	Core 1	Intel Core i5-1035G1  @ 1.00GHz, 15970 MB
+DK	0	01:50:23.847	Core 1	XAUUSD_o: symbol to be synchronized
+ON	0	01:50:23.847	Core 1	XAUUSD_o: symbol synchronized, 3720 bytes of symbol info received
+RJ	0	01:50:23.847	Core 1	XAUUSD_o: load 9873 bytes of history data to synchronize in 0:00:00.061
+NE	0	01:50:23.847	Core 1	XAUUSD_o: history synchronized from 2004.06.11 to 2026.12.31
+NQ	3	01:50:23.847	Core 1	XAUUSD_o: start time changed to 2004.11.03 00:00 to provide data at beginning
+CQ	0	01:50:23.847	Core 1	XAUUSD_o,Daily: history cache allocated for 5882 bars and contains 101 bars from 2004.06.11 00:00 to 2004.11.02 00:00
+CQ	0	01:50:23.847	Core 1	XAUUSD_o,Daily: history begins from 2004.06.11 00:00
+ME	0	01:50:23.847	Core 1	XAUUSD_o,Daily (LiteFinance-MT5-Demo): 1 minutes OHLC ticks generating
+MJ	0	01:50:23.847	Core 1	XAUUSD_o,Daily: testing of Experts\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_ConfluenceEA_v1.ex5 from 2004.06.11 00:00 to 2026.12.31 00:00 started with inputs:
+PM	0	01:50:23.847	Core 1	  InpPivotStrength=5
+NG	0	01:50:23.847	Core 1	  InpTolATR=0.2
+EG	0	01:50:23.847	Core 1	program file added: \Indicators\research-hub\elliott_fib\xauusd_o_full_history_20270102\ElliottFib_XAUUSD_o_Confluence_v1.ex5. 36572 bytes loaded
+JP	0	01:50:24.746	Core 1	final balance 10000.00 USD
+DG	0	01:50:24.746	Core 1	XAUUSD_o,Daily: 27074663 ticks, 5695 bars generated. Environment synchronized in 0:00:00.084. Test passed in 0:00:07.100 (including ticks preprocessing 0:00:02.703).
+PP	0	01:50:24.746	Core 1	XAUUSD_o,Daily: total time from login to stop testing 0:00:07.184 (including 0:00:00.084 for history data synchronization)
+MO	0	01:50:24.746	Core 1	628 Mb memory used including 0.47 Mb of history data, 576 Mb of tick data
+HN	0	01:50:24.746	Core 1	log file "C:\Users\kbpl7\AppData\Roaming\MetaQuotes\Tester\065434634B76DD288A1DDF20131E8DDB\Agent-127.0.0.1-3000\logs\20270102.log" written
+DM	0	01:50:24.853	Tester	automatic testing finished
+QD	0	01:50:24.854	Core 1	connection closed
