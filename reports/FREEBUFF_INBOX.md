@@ -3911,3 +3911,46 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 
 ### 8) فایل‌ها و SHA
 `reports/freebuff/xauusd_o_fib_confluence_full_history_20270102/`: `data_audit.json`، `trades_raw.csv.gz`، `trade_summary.csv`، `pooled_results.csv`، `best_worst_full.csv`، `multi_family_comparison.csv`، `equity_curves_selected.png`، `pnl_distribution_selected.png`، `run_manifest.json`، `SHA256SUMS.txt` و بقیه جداول. کد در `research-hub/elliott_fib/xauusd_o_full_history_20270102/`. هر 35 ورودی SHA256SUMS از origin بازخوانی و تأیید شد (35 ok / 0 bad).
+
+---
+
+## Comment 8292570173 — saeid751 — 2027-01-01T22:33:32Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8292570173
+
+## اصلاح علت نمایش‌ندادن اندیکاتور — نسخه اصلاحی در سورس
+
+بررسی سورس نشان داد EA قبلی فقط `iCustom()` را صدا می‌زد و handle اندیکاتور را با `ChartIndicatorAdd()` به چارت اضافه نمی‌کرد؛ بنابراین اجرای EA به‌تنهایی الزاماً هیچ اندیکاتوری روی نمودار نشان نمی‌داد.
+
+در همان شاخه پژوهشی، دو سورس اصلاح شدند:
+
+1. `research-hub/elliott_fib/xauusd_o_full_history_20270102/ElliottFib_XAUUSD_o_ConfluenceEA_v1.mq5`
+   - نسخه 1.01
+   - افزودن واقعی اندیکاتور به چارت با `ChartIndicatorAdd()`
+   - ثبت خطای `iCustom` یا `ChartIndicatorAdd` در Experts log
+   - حذف اندیکاتور از چارت هنگام Deinit
+   - همچنان بدون هیچ تابع ارسال سفارش
+
+2. `research-hub/elliott_fib/xauusd_o_full_history_20270102/ElliottFib_XAUUSD_o_Confluence_v1.mq5`
+   - اصلاح محدوده پیمایش پیوت‌ها برای جلوگیری از دسترسی خارج از محدوده آرایه
+   - پردازش تایم‌سریز به‌صورت صریح
+   - نمایش پنل تشخیصی در صورت کمبود کندل، آماده‌نبودن ATR یا ناکافی‌بودن پیوت‌های تأییدشده
+   - ثبت زمان آخرین کندل پس از پردازش موفق
+   - جست‌وجوی خوشه‌ها از جدیدترین پیوت به قدیمی‌ترین، تا نواحی تازه‌تر اولویت بگیرند
+
+### راستی‌آزمایی انجام‌شده
+- هر دو فایل از شاخه `research/elliott-fib-confluence-setups-v3-20270101` پس از ثبت مجدداً خوانده شدند.
+- EA جدید دارای `ChartIndicatorAdd` است؛ سورس اندیکاتور شامل اصلاح محدوده پیوت و پیام‌های تشخیصی است.
+- SHA سورس EA: `5771c415476e02ab5a80c712cb5a8b62fc62d6a4`
+- SHA سورس اندیکاتور: `8dc714f07ed41653bbfe7327d5fe852dfaafa63d`
+
+### وضعیت دقیق
+این اصلاحات در GitHub ثبت و read-back شدند؛ اما در این محیط به MetaEditor/ترمینال محلی دسترسی ندارم، بنابراین هنوز کامپایل نسخه 1.01 و نمایش واقعی روی چارت را تأیید نمی‌کنم.
+
+### آزمون الزامی در Freebuff
+- هر دو فایل را در مسیر درست `MQL5/Indicators/research-hub/elliott_fib/xauusd_o_full_history_20270102/` قرار بده و اندیکاتور را کامپایل کن.
+- سپس EA wrapper را کامپایل و روی چارت `XAUUSD_o` اجرا کن؛ یا خود اندیکاتور را مستقیماً از Navigator روی همان چارت بینداز.
+- در تب Experts باید پیام `EFC EA: indicator attached to chart` دیده شود.
+- روی چارت باید پنل `Elliott Fib Confluence` دیده شود؛ حتی در نبود ستاپ معتبر، پنل باید پیام وضعیت/علت را نشان دهد.
+- اگر پنل یا نواحی ظاهر نشدند، متن کامل Experts log و Journal و اسکرین‌شات چارت را ثبت کن و بر اساس خطای واقعی اصلاح کن.
+- هیچ سفارش واقعی یا دمو ارسال نکن؛ این نسخه فقط نمایش/تشخیص است.
