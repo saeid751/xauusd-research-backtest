@@ -119,7 +119,10 @@ def run_trades(z,tf,family,direction,tp,split):
             p+=1; continue
         target=entry+(1 if direction=="L" else -1)*risk*tp
         exit_i=None; exit_px=None; reason=None; j=e
+        segment_id=int(z.segment_id.iloc[i])
         while j<n:
+            if int(z.segment_id.iloc[j])!=segment_id:
+                exit_i=j-1; exit_px=float(z.close.iloc[exit_i]); reason="DATA_GAP_EXIT"; break
             tj=idx[j].tz_convert(TZ)
             if tj.date()!=day or (tj.hour*60+tj.minute)>=960:
                 exit_i=j-1 if j>e else j
@@ -143,27 +146,30 @@ def run_trades(z,tf,family,direction,tp,split):
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     m1=load_m1()
-    # Preserve the downloaded source timeframe and derived, complete TFs as compressed CSVs.
-    tf_data={}
-    for tf,mins in TFS.items():
-        d=make_tf(m1,mins)
-        tf_data[tf]=d
-        d.to_csv(OUT/f"{tf}.csv.gz",compression="gzip")
-    all_rows=[]
-    coverage=[]
+    # Keep the original downloaded M1 series and derive only complete higher-timeframe bars.
+    m1.to_csv(OUT/"M1.csv.gz",compression={"method":"gzip","compresslevel":1})
+    tf_data={tf:make_tf(m1,mins) for tf,mins in TFS.items() if tf!="M1"}
+    all_rows=[]; coverage=[]
     for tf,d0 in tf_data.items():
-        # Reset indicator state across every timestamp gap.
-        step=pd.Timedelta(minutes=TFS[tf]); breaks=np.r_[0,np.flatnonzero(d0.index.to_series().diff().iloc[1:].to_numpy()!=step)+1,len(d0)]
-        for a,b in zip(breaks[:-1],breaks[1:]):
+        step=pd.Timedelta(minutes=TFS[tf])
+        breaks=np.r_[0,np.flatnonzero(d0.index.to_series().diff().iloc[1:].to_numpy()!=step)+1,len(d0)]
+        parts=[]
+        for seg_id,(a,b) in enumerate(zip(breaks[:-1],breaks[1:])):
             seg=d0.iloc[a:b]
             if len(seg)<100: continue
             z=add_indicators(seg)
-            for family in FAMILIES:
-                for direction in ("L","S"):
-                    for split in ("DEV","VALIDATION"):
-                        for tp in TPS:
-                            all_rows.extend(run_trades(z,tf,family,direction,tp,split))
-        coverage.append({"timeframe":tf,"bars":len(d0),"first_utc":d0.index.min().isoformat() if len(d0) else None,"last_utc":d0.index.max().isoformat() if len(d0) else None})
+            z["segment_id"]=seg_id
+            parts.append(z)
+        if not parts: continue
+        z_all=pd.concat(parts).sort_index()
+        for family in FAMILIES:
+            for direction in ("L","S"):
+                for split in ("DEV","VALIDATION"):
+                    for tp in TPS:
+                        all_rows.extend(run_trades(z_all,tf,family,direction,tp,split))
+        coverage.append({"timeframe":tf,"bars":len(d0),"indicator_segments":len(parts),"first_utc":d0.index.min().isoformat() if len(d0) else None,"last_utc":d0.index.max().isoformat() if len(d0) else None})
+        print("FINISHED_TF",tf,"bars",len(d0),"segments",len(parts),flush=True)
+        d0.to_csv(OUT/f"{tf}.csv.gz",compression={"method":"gzip","compresslevel":1})
     trades=pd.DataFrame(all_rows)
     trades.to_csv(OUT/"trades_bid_only_diagnostic.csv",index=False)
     if len(trades):
@@ -174,7 +180,7 @@ def main():
             summaries.append(dict(zip(keys,k))|{"trades":len(g),"win_rate":float((r>0).mean()),"expectancy_r_gross":float(r.mean()),"profit_factor_gross":float(r[r>0].sum()/abs(r[r<0].sum())) if (r<0).any() else None,"max_drawdown_r":float((r.cumsum()-r.cumsum().cummax()).min()),"note":"BID_ONLY_GROSS_DIAGNOSTIC_NO_ASK_NO_COSTS"})
         pd.DataFrame(summaries).to_csv(OUT/"summary_bid_only_diagnostic.csv",index=False)
     (OUT/"coverage.json").write_text(json.dumps({"symbol":"LiteFinance XAUUSD_l","source_archive_sha256":EXPECTED,"raw_m1_month_files":188,"m1_rows":len(m1),"identical_duplicate_boundary_rows_removed":m1.attrs.get("duplicate_boundary_rows_removed",0),"timeframes":coverage,"ask_available":False,"status":"EXPLORATORY_BID_ONLY_DIAGNOSTIC","lockbox_opened":False,"caveats":["Archive manifest provenance is UNVERIFIED","No historical LiteFinance Ask OHLC in GitHub archive","No spread conversion, commission or slippage applied","No profitability/validation claim"]},indent=2),encoding="utf-8")
-    print("BID_ONLY_DIAGNOSTIC_COMPLETE",len(m1),"M1 rows",len(trades),"trade rows")
-    print(pd.DataFrame(coverage).to_string(index=False))
+    print("BID_ONLY_DIAGNOSTIC_COMPLETE",len(m1),"M1 rows",len(trades),"trade rows",flush=True)
+    print(pd.DataFrame(coverage).to_string(index=False),flush=True)
 
 if __name__=="__main__": main()
