@@ -93,51 +93,51 @@ def session_ok(ts):
 
 def run_trades(z,tf,family,direction,tp,split):
     sig=z[f"{family[0]}_{direction}"].fillna(False).to_numpy()
-    rows=[]; i=0; daily={}
-    idx=z.index; n=len(z)
+    idx=z.index; n=len(z); rows=[]; daily={}
     start=pd.Timestamp("2016-01-01",tz="UTC") if split=="DEV" else pd.Timestamp("2023-01-01",tz="UTC")
     end=pd.Timestamp("2023-01-01",tz="UTC") if split=="DEV" else pd.Timestamp("2025-01-01",tz="UTC")
-    while i<n-1:
-        ts=idx[i]
-        if ts<start or ts>=end or not sig[i] or not session_ok(ts):
-            i+=1; continue
+    candidates=np.flatnonzero(sig)
+    if len(candidates):
+        candidates=candidates[(idx[candidates]>=start)&(idx[candidates]<end)&(candidates<n-1)]
+    p=0
+    while p<len(candidates):
+        i=int(candidates[p]); ts=idx[i]
+        if not session_ok(ts):
+            p+=1; continue
         et=ts.tz_convert(TZ); day=et.date()
         st=daily.setdefault(day,{"count":0,"r":0.0})
         if st["count"]>=2 or st["r"]<=-2.0:
-            i+=1; continue
-        e=i+1
-        entry=float(z.open.iloc[e]); atr=float(z.atr.iloc[i])
-        if not math.isfinite(atr) or atr<=0: i+=1; continue
+            p+=1; continue
+        e=i+1; entry=float(z.open.iloc[e]); atr=float(z.atr.iloc[i])
+        if not math.isfinite(atr) or atr<=0:
+            p+=1; continue
         if direction=="L":
-            stop=float(z.swing_lo.iloc[i]-0.1*atr)
-            risk=entry-stop
+            stop=float(z.swing_lo.iloc[i]-0.1*atr); risk=entry-stop
         else:
-            stop=float(z.swing_hi.iloc[i]+0.1*atr)
-            risk=stop-entry
+            stop=float(z.swing_hi.iloc[i]+0.1*atr); risk=stop-entry
         if not math.isfinite(risk) or risk<0.5*atr or risk>2.0*atr:
-            i+=1; continue
+            p+=1; continue
         target=entry+(1 if direction=="L" else -1)*risk*tp
-        exit_i=None; exit_px=None; reason=None
-        j=e
+        exit_i=None; exit_px=None; reason=None; j=e
         while j<n:
             tj=idx[j].tz_convert(TZ)
             if tj.date()!=day or (tj.hour*60+tj.minute)>=960:
                 exit_i=j-1 if j>e else j
                 exit_px=float(z.close.iloc[exit_i]); reason="TIME_1600_ET"; break
             hi=float(z.high.iloc[j]); lo=float(z.low.iloc[j])
-            if direction=="L":
-                hit_sl=lo<=stop; hit_tp=hi>=target
-            else:
-                hit_sl=hi>=stop; hit_tp=lo<=target
-            if hit_sl: exit_i=j; exit_px=stop; reason="SL"; break
-            if hit_tp: exit_i=j; exit_px=target; reason="TP"; break
+            hit_sl=(lo<=stop) if direction=="L" else (hi>=stop)
+            hit_tp=(hi>=target) if direction=="L" else (lo<=target)
+            if hit_sl:
+                exit_i=j; exit_px=stop; reason="SL"; break
+            if hit_tp:
+                exit_i=j; exit_px=target; reason="TP"; break
             j+=1
         if exit_i is None:
             exit_i=n-1; exit_px=float(z.close.iloc[exit_i]); reason="END_OF_DATA"
         r=((exit_px-entry)/risk)*(1 if direction=="L" else -1)
         rows.append({"timeframe":tf,"family":family,"direction":direction,"tp_r":tp,"split":split,"signal_time_utc":ts.isoformat(),"entry_time_utc":idx[e].isoformat(),"exit_time_utc":idx[exit_i].isoformat(),"entry_bid":entry,"exit_bid":exit_px,"stop_bid":stop,"target_bid":target,"risk_price":risk,"result_r_gross_bid_only":r,"exit_reason":reason})
         st["count"]+=1; st["r"]+=r
-        i=max(exit_i+1,e+1)
+        p=int(np.searchsorted(candidates,max(exit_i+1,e+1),side="left"))
     return rows
 
 def main():
