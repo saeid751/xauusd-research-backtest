@@ -1,0 +1,18 @@
+{
+  "source_artifact_run_id": 52969719728,
+  "source_artifact_id": 18331657444,
+  "source_artifact_zip_sha256": "b8d0656fb74ff72c0b90eefa41ca90847f8e21abe11d8e691e59547ed08c3ce0",
+  "source_csv_gzip_sha256": "734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59",
+  "source_rows": 3211071,
+  "source_months": 108,
+  "date_range_utc": {
+    "first": "2016-01-01T02:00:00+00:00",
+    "last": "2024-12-31T21:59:00+00:00"
+  },
+  "cleaning": {
+    "spread_zero_removed": 99970,
+    "spread_gt_500_removed": 4455,
+    "kept_rows": 3106646,
+    "rule": "0 < spread_points <= 500; no OHLC rows were synthesized or filled"
+  }
+}
