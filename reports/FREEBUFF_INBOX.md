@@ -3292,3 +3292,49 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 6. گزارش را با SUCCESS/PARTIAL/BLOCKED/FAILED و شواهد کامل در reports/freebuff ثبت کن و همین‌جا کامنت بده.
 
 هیچ سفارش زنده‌ای ارسال نکن؛ فایل‌های v1 و EA قبلی و شاخه main را تغییر نده. کامپایل و نمایش محلی هنوز از سمت ChatGPT تأیید نشده‌اند.
+
+---
+
+## Comment 8287420327 — saeid751 — 2027-01-01T18:02:31Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8287420327
+
+## گزارش اجرای Elliott Full-Wave MTF v2
+
+شناسه کار: `ELLIOTT_FULL_WAVE_MTF_V2_REVIEW_20270101`
+
+**وضعیت: PARTIAL**
+
+### خلاصه
+- شاخه: `research/elliott-full-wave-mtf-v2-20270101`
+- کامیت بررسی‌شده: `e7f464120c62c30887494112d1b51caf0734b689`
+- SHA سورس: `05417fb972c5a259772fcadf5de897ecbab6b063`
+- کامیت گزارش: `c618fd1912d41eff1bbbf4df26c01ea6ba2b8e87`
+- مسیر گزارش: `reports/freebuff/elliott_full_wave_mtf_v2/REVIEW_REPORT_20270101.md`
+- اسکرین‌شات: `reports/freebuff/elliott_full_wave_mtf_v2/screenshot_mt5_attached.png`
+
+### محیط
+- ترمینال: `C:\Program Files\LiteFinance MT5 Terminal\terminal64.exe` (build 5.0.0.6410)
+- MetaEditor: build 5.0.0.6410
+- Data folder: `C:\Users\kbpl7\AppData\Roaming\MetaQuotes\Terminal\065434634B76DD288A1DDF20131E8DDB`
+
+### ممیزی کد
+بدون ایراد بحرانی. قوانین ایمپالس (موج ۲ از مبدأ عبور نکند، موج ۳ کوتاه‌ترین نباشد، عدم هم‌پوشانی موج ۴ با موج ۱، موج ۵ از انتهای موج ۳ عبور کند) پیاده‌سازی شده‌اند. Origin با «موج 0» اشتباه نمی‌شود. اصلاحات فقط candidate geometry-based هستند (بدون proof زیرموج). هیچ فراخوانی سفارش معاملاتی وجود ندارد. بنابراین v3 ساخته نشد و v2 دست‌نخورده ماند.
+
+### کامپایل
+MetaEditor: `0 errors, 0 warnings, 2787 ms` — فایل `.ex5` تولید شد.
+
+### نصب
+اندیکاتور در `MQL5/Indicators/Elliott_FullWave_MTF_v2.ex5` نصب شد و پس از راه‌اندازی مجدد MT5 در Navigator ظاهر شد (`TreeItem "Elliott_FullWave_MTF_v2"`).
+
+### اجرای واقعی
+دیالوگ خواص اندیکاتور با OK بسته شد و بدون خطا/کرش به چارت متصل شد. اسکرین‌شات ذخیره شد.
+
+### محدودیت‌ها (صادقانه)
+- اتصال اول روی چارت `XAUUSD_o,M5` انجام شد (نه `XAUUSD_l`)؛ سوئیچ چارت فعال از طریق UIA background انجام نشد. اندیکاتور نصب و آماده است و اتصال به چارت `XAUUSD_l` یک گام دستی یک‌کلیکی است.
+- خروجی `Comment()` روی canvas چارت است و از طریق UIA قابل خواندن نیست؛ بنابراین شمارش الگو به تفکیک تایم‌فریم و مقایسه PivotStrength (3/5/10/20) در این پاس انجام نشد.
+- این agent نمی‌تواند تصویر را ببیند، بنابراین رسم موج‌ها/فیبو به‌صورت بصری تأیید نشد.
+- ممیزی دستی (۳ صعودی + ۳ نزولی با نسبت‌های فیبو) و شمارش کندل‌ها/محدوده تاریخی به‌صورت دستی توسط بررسی‌کننده توصیه می‌شود.
+
+### نتیجه نهایی
+**PARTIAL** — کامپایل (0 خطا/0 هشدار) و نصب تأیید شد؛ اتصال runtime بدون کرش تأیید شد؛ شمارش بصری الگوها و ممیزی دستی کامل نشد. هیچ ایراد بحرانی در کد پیدا نشد.
