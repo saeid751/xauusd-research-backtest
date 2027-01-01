@@ -7,6 +7,8 @@ SRC=EA.read_text(encoding="utf-8")
 
 def test_ea_safe_defaults_and_scope():
     assert "EnableTrading=false" in SRC
+    assert "AllowForwardTrading=false" in SRC
+    assert "MQLInfoInteger(MQL_TESTER)" in SRC
     assert "AllowShort=false" in SRC
     assert "UseFamilyA=false" in SRC and "UseFamilyB=false" in SRC
     assert "UseFamilyC=true" in SRC
