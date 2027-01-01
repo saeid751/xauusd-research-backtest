@@ -59,7 +59,7 @@
     "VAL": "2021-2022",
     "OOS": "2023-2024"
   },
-  "execution_script_sha256": "691e2fe42c9d939065d60e5de1dec51e46d5ddcf5df58f1aa3d5d8a35d0c69e8",
+  "execution_script_sha256": "492257972a1ebfbe5f6c0bfe60e806b899d1af3dc61482d38cdd69f1b1c256f8",
   "unit_tests": 3,
   "unit_tests_status": "PASS",
   "sensitivity": {
@@ -80,5 +80,6 @@
     "Event-level outcomes overlap; not portfolio simulation",
     "2023-2024 was used in earlier project research and is not a virgin lockbox",
     "Normal CI and monthly bootstrap do not eliminate all multiple-testing/serial-dependence effects"
-  ]
+  ],
+  "execution_script_sha256_scope": "GitHub branch execution_script.py exact UTF-8 contents"
 }
