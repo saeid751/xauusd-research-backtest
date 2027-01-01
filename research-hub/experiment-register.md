@@ -68,3 +68,22 @@ No strategy is currently marked `VALIDATED`. XAUUSD data completion and audit re
 - 2026-12-15: First conceptual review saved at [method-family review](method-reviews/2026-12-15-method-family-review.md). It covers 13 method families plus the user's Elliott/multi-timeframe proposal. This is a specification/research review only: no historical performance backtest was run and no setup is marked profitable. The original source report and exact screener screenshot were not available in the branch during this review; provenance limitation is recorded in the report.
 - 2026-12-15: Seven additional discovery-engine findings saved at [critical findings addendum](method-reviews/2026-12-15-discovery-engine-critical-findings.md): unique-event counting, parallel shape-first/path-aware discovery, execution-delay stress, negative controls, path-based bootstrap, OTC volume semantics, and Validation/Lockbox governance. These are methodological requirements/hypotheses, not backtest results.
 - 2026-12-15: Independent audit of the supplied 714-line protocol saved at [independent protocol audit](method-reviews/2026-12-15-independent-protocol-audit.md). The architecture is retained as a design input, but G4's execution simulator and G5/G6 statistical helper code are not approved unchanged. No data or Lockbox were accessed and no strategy was backtested.
+
+
+## 2027-01-01 — LiteFinance Elliott/Fibonacci all-wave census
+
+- Experiment ID: `LITEFINANCE_XAUUSD_ELLIOTT_FIB_ALL_WAVES_2027-01-01`.
+- Feed/instrument: LiteFinance MT5 `XAUUSD_l`; source `XAUUSD_L_M1_2016-2024_DEV_VAL.csv.gz`; UTC; source SHA-256 `734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59`.
+- Scope: M1/M5/M15/M30/H1/H4/D1/W1/MN1; pivot strengths 3/5/10/20 where sample permits. M1 used strengths 10/20 only; H4 3/5/10; MN1 3/5.
+- Raw 3,211,071 rows; 316 impossible M1 OHLC-range rows quarantined; 4,538 spread rows >455 points excluded from execution only; raw archive unchanged.
+- Aggregate across TF/strength scales (overlapping, not unique): 579,319 swing legs; 576,449 retracements; 36,697 strict 5-wave Elliott counts; 36,690 post-impulse ABC sequences.
+- Wave-free retracement ratio most common broad bands at k=5: 0.786–1.0 (14.9%), 1.0–1.272 (13.1%), 0.618–0.786 (12.9%). Exact-level proximity (±0.025): 0.618 3.95%, 0.786 3.88%.
+- Elliott k=5 medians: W2 retracement roughly 0.60–0.65; W3/W1 roughly 1.7–2.0; W4 retracement roughly 0.38–0.43.
+- Wave-free continuation setup tested on M5 and higher: enter next bar after confirmed counter-swing; stop 0.1 ATR beyond correction pivot; TP 1R/2R/3R; historical spread applied causally (first M1 spread for entry, maximum valid spread for exit); stop-first; max 200 bars.
+- Best OOS mean groups: H1 k=5 TP2 +0.207R (n=139, PF 1.35, CI95% −0.035 to +0.450); M30 k=10 TP2 +0.185R (n=138, PF 1.32, CI95% −0.054 to +0.425). Both had negative DEV expectancy; CI crosses zero. No setup marked VALIDATED.
+- Divergence variants improved some sample means but CI remained across zero. Fib retracement/extension confluence produced very few executable events and no evidence of edge.
+- Robustness: 5-point minimum spread applied to zero-spread bars for H1/M30/M5; the selected OOS means were effectively unchanged.
+- Limitations: no tick/native Ask OHLC; event-level overlapping outcomes, not portfolio simulation; no commission/swap/session/news/daily-risk controls; 2023–2024 is not a virgin lockbox.
+- Report and reproducibility bundle: `research-hub/elliott_fib/20270101/litefinance_elliott_fib_results_bundle.zip`.
+- Status: RESEARCH ONLY — not profitable/validated.
+
