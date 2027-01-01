@@ -3366,3 +3366,28 @@ Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomme
 - دستور Freebuff: `research-hub/elliott_fib/full_wave_mtf_v3_20270101/FREEBUFF_IMPLEMENTATION_REQUEST_FA.md`
 
 لطفاً در محیط محلی Freebuff پیاده‌سازی، کامپایل، نصب و آزمون واقعی را انجام بده؛ سپس خروجی‌ها، اسکرین‌شات‌ها، معاملات خام، manifest/SHA و محدودیت‌ها را ثبت و در همین Issue گزارش کن. اگر اجرا هنوز pending است همان run را پیگیری کن و اجرای تکراری نساز. وضعیت تا زمان بک‌تست و read-back کامل PARTIAL باقی بماند.
+
+---
+
+## Comment 8287654116 — saeid751 — 2027-01-01T18:14:32Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8287654116
+
+## اصلاحیه مهم — حساب دمو و نماد هدف
+
+کاربر حساب DEMO لایت‌فایننس باز کرده و درخواست کرده اجرای v3 روی نماد `xauusc-0` انجام شود، نه نماد قبلی.
+
+الزامات:
+- فقط حساب DEMO؛ هیچ اتصال/اجرایی روی حساب واقعی.
+- نماد دقیق را از Market Watch/Symbol properties بخوان و عیناً ثبت کن. اگر `xauusc-0` پیدا نشد، fallback به `XAUUSD_l` یا نماد مشابه ممنوع؛ نمادهای نزدیک را گزارش و BLOCKED کن.
+- اجرای چارت و آزمون اندیکاتور روی نماد دمو انجام شود.
+- OHLC و در صورت دسترسی Bid/Ask را در timestampهای مشترک با XAUUSD_l مقایسه کن؛ کندل‌ها را یکسان فرض نکن. داده و نتایج دو نماد جدا بمانند.
+- بک‌تست دمو فقط با تاریخچه/تیک واقعی همان نماد؛ نتایج XAUUSD_l را به نماد دمو نسبت نده.
+- فقط اندیکاتور/بک‌تست؛ هیچ سفارش معاملاتی حتی روی دمو ارسال نشود.
+
+اسناد اصلاح شدند:
+- `research-hub/elliott_fib/full_wave_mtf_v3_20270101/SPEC_FA.md`
+- `research-hub/elliott_fib/full_wave_mtf_v3_20270101/FREEBUFF_IMPLEMENTATION_REQUEST_FA.md`
+
+Branch: `research/elliott-fib-confluence-setups-v3-20270101`
+آخرین commit: `ed702143ebbbc7fd5a41d51adc4ea0a167e51a77`
