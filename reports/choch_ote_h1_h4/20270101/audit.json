@@ -1,0 +1,101 @@
+{
+  "status": "COMPLETED_IDEALIZED_BID_PROXY",
+  "experiment_id": "XAUUSD-CHOCH-OTE-H1-H4-20270101",
+  "instrument": "LiteFinance XAUUSD_l",
+  "source_artifact_run_id": 52969719728,
+  "source_artifact_id": 18331657444,
+  "source_csv_gzip_sha256": "734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59",
+  "source_rows": 3211071,
+  "months": 108,
+  "clean_rows": 3106646,
+  "spread_zero_removed": 99970,
+  "spread_gt_500_removed": 4455,
+  "spread_filter": "0 < spread_points <= 500; no fill-forward or synthetic rows",
+  "date_range_utc": {
+    "first_clean": "2016-01-04T01:05:00+00:00",
+    "last_clean": "2024-12-31T21:59:00+00:00"
+  },
+  "bars": {
+    "M5": 595289,
+    "M15": 189770,
+    "M30": 91587,
+    "H1": 43569,
+    "H4": 8191
+  },
+  "confirmed_sr_levels": {
+    "H1": 8545,
+    "H4": 1659
+  },
+  "support_resistance": {
+    "pivot_strength": "3-left/3-right; usable only after the third right-side candle closes",
+    "lookback_days": {
+      "H1": 45,
+      "H4": 180
+    },
+    "max_distance_from_choch_atr": 0.65,
+    "directional_rule": "SELL resistance at/above CHoCH close; BUY support at/below CHoCH close",
+    "entry_zone_overlap_band_atr": 0.25,
+    "h1_h4_confluence": "both entry-zone overlaps and level separation <= 0.65 * max(H1_ATR,H4_ATR)"
+  },
+  "structure": {
+    "sell": "HH+HL uptrend; close below last confirmed swing low; bearish CHoCH",
+    "buy": "LH+LL downtrend; close above last confirmed swing high; bullish CHoCH"
+  },
+  "ote": "61.8%-78.6% retracement from latest confirmed opposing pivot to CHoCH extreme",
+  "zones": "causal 3-candle FVG and last opposite-colour candle OB clipped to OTE; FVG_ONLY, OB_ONLY, OVERLAP, EITHER; EITHER preserves separate zones",
+  "entry": "first M1 touch, completed M1 rejection close, next M1 open; skip if >180s gap from touch through entry",
+  "sl": "SELL highest M1 high / BUY lowest M1 low from first zone touch through rejection close",
+  "tp_r": [1, 2, 3],
+  "same_bar_resolution": "SL-first",
+  "choch_events": {
+    "total": 18868,
+    "M5": 12706,
+    "M15": 4154,
+    "M30": 2008,
+    "no_valid_ote_skipped": 149
+  },
+  "trade_rows": 71004,
+  "unique_entry_instances_across_modes": 23668,
+  "splits": {
+    "DEV": "2016-01..2022-12",
+    "VAL": "2023-01..2024-12",
+    "LOCKBOX": "2025+ excluded"
+  },
+  "cluster_bootstrap": "95% percentile cluster bootstrap by CHoCH event; 1000 replicates for fewer than 500 clusters, otherwise 500",
+  "multiple_testing": "No Holm/DSR/PBO correction; DEV positives are exploratory only",
+  "validation": {
+    "groups": 369,
+    "groups_with_ci95_lower_above_zero": 0,
+    "best_n_ge_30": {
+      "tf": "M5",
+      "direction": "SELL",
+      "sr_filter": "H1",
+      "zone": "OVERLAP FVG_OB_OVERLAP",
+      "tp_r": 3,
+      "trades": 35,
+      "expectancy_r": 0.512823,
+      "pf": 1.8526,
+      "ci95": [-0.058605, 1.171429]
+    },
+    "best_n_ge_100": {
+      "tf": "M5",
+      "direction": "SELL",
+      "sr_filter": "H1_H4",
+      "zone": "EITHER OB",
+      "tp_r": 3,
+      "trades": 111,
+      "expectancy_r": 0.171820,
+      "pf": 1.2506,
+      "ci95": [-0.143628, 0.544814]
+    }
+  },
+  "costs": "No actual spread/commission/slippage deducted. Spread points retained but not converted because Ask and point-size were not verified. Fixed 0.05-0.50R cost sensitivity is illustrative only.",
+  "limitations": [
+    "BID OHLC only; no ASK/tick reconstruction.",
+    "No actual spread, commission or slippage model.",
+    "No portfolio overlap control, risk sizing, daily cap, session or news filter.",
+    "H1/H4 levels are pivot-derived approximations, not discretionary zones.",
+    "M1 OHLC cannot resolve intraminute path; ambiguous SL/TP is SL-first.",
+    "VAL is exploratory; no untouched lockbox used."
+  ]
+}
