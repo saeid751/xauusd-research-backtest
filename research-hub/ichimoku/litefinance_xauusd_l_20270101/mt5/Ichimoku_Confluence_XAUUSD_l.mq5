@@ -7,7 +7,8 @@
 #property description "Ichimoku A/B/C with optional EMA/RSI/ADX confluence filters."
 
 
-input bool   EnableTrading=false;          // Must be explicitly enabled on demo
+input bool   EnableTrading=false;          // Must be explicitly enabled in Strategy Tester
+input bool   AllowForwardTrading=false;    // Separate explicit gate for demo/live chart execution
 input ulong  MagicNumber=27010101;
 input double RiskPercent=0.50;
 input double RewardRisk=3.0;               // Compare 2R and 3R in separate tests
@@ -217,7 +218,9 @@ bool ReadSignal(bool &goLong,bool &goShort,double &slLong,double &slShort,double
 }
 void TryEntry()
 {
-   if(!EnableTrading || !SessionAllowed() || HasOurPosition()) return;
+   if(!EnableTrading) return;
+   if(!MQLInfoInteger(MQL_TESTER) && !AllowForwardTrading) return;
+   if(!SessionAllowed() || HasOurPosition()) return;
    if(TradesToday()>=MaxTradesPerDay) return;
    double dayLimit=AccountInfoDouble(ACCOUNT_BALANCE)*DailyLossLimitPercent/100.0;
    if(ClosedPnLToday()<=-dayLimit) return;
