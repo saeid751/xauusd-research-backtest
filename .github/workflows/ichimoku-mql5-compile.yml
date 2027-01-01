@@ -27,7 +27,13 @@ jobs:
           if ($signature.SignerCertificate.Subject -notmatch "MetaQuotes") { throw "Unexpected installer signer: $($signature.SignerCertificate.Subject)" }
           Write-Host "Verified installer signer: $($signature.SignerCertificate.Subject)"
           $proc = Start-Process -FilePath $installer -ArgumentList @("/auto", '/path:"C:\MT5"') -Wait -PassThru
-          if ($proc.ExitCode -ne 0) { throw "MT5 setup failed with exit code $($proc.ExitCode)" }
+          Write-Host "MT5 setup process exit code: $($proc.ExitCode)"
+          $editor = "C:\MT5\metaeditor64.exe"
+          if (!(Test-Path $editor)) {
+            Write-Host "Expected MetaEditor path not found; searching installation folder."
+            if (Test-Path "C:\MT5") { Get-ChildItem "C:\MT5" -Filter "metaeditor64.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 5 -ExpandProperty FullName }
+            throw "MetaEditor not found after MT5 setup; see setup exit code above."
+          }
       - name: Compile EA with MetaEditor
         shell: pwsh
         run: |
