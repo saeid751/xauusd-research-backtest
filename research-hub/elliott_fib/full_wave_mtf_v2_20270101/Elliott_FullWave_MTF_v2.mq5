@@ -87,7 +87,7 @@ bool IsBearImpulse(Pivot &p[])
  if(w1<=0||w3<=0||w5<=0) return false;
  if(p[2].price>=p[0].price) return false;
  if(p[3].price>=p[1].price) return false;
- if(p[4].price<=p[1].price) return false;              // standard bearish wave-4 non-overlap
+ if(p[4].price>=p[1].price) return false;              // standard bearish wave-4 non-overlap
  if(p[5].price>=p[3].price) return false;
  if(w3<=MathMin(w1,w5)) return false;
  return true;
@@ -109,7 +109,7 @@ string CorrectionName(Pivot &p[],bool bull)
   return "REGULAR_FLAT_CANDIDATE_3-3-5";
  return "ABC_UNCLASSIFIED";
 }
-void DrawPattern(Pivot &p[],bool bull,string tf,int k,int serial,string corr)
+void DrawPattern(Pivot &p[],bool bull,string tf,ENUM_TIMEFRAMES timeframe,int k,int serial,string corr)
 {
  string key=tf+"_K"+IntegerToString(k)+"_"+IntegerToString((int)p[5].time)+"_"+IntegerToString(serial);
  color wc=bull?clrDodgerBlue:clrMediumVioletRed;
@@ -131,7 +131,7 @@ void DrawPattern(Pivot &p[],bool bull,string tf,int k,int serial,string corr)
   double w1=MathAbs(p[1].price-p[0].price),w3=MathAbs(p[3].price-p[2].price);
   double end=p[5].price,dir=bull?-1.0:1.0;
   double ratios[4]={0.382,0.500,0.618,0.786};
-  datetime right=p[5].time+PeriodSeconds((ENUM_TIMEFRAMES)Period())*8;
+  datetime right=p[5].time+PeriodSeconds(timeframe)*8;
   // Wave-2 retracement reference from wave-1 range; displayed as guide levels.
   for(int q=0;q<4;q++){
    double lv=bull?p[1].price-w1*ratios[q]:p[1].price+w1*ratios[q];
@@ -163,7 +163,7 @@ int ScanTF(ENUM_TIMEFRAMES tf)
                  (p[6].type==1&&p[7].type==0&&p[8].type==1);
    if(seq) corr=CorrectionName(p,bull);
   }
-  DrawPattern(p,bull,TFName(tf),InpPivotStrength,found,corr);
+  DrawPattern(p,bull,TFName(tf),tf,InpPivotStrength,found,corr);
   found++;
  }
  return found;
