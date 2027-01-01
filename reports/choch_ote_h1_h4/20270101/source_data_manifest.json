@@ -1,4 +1,6 @@
 {
+  "provider": "LiteFinance MT5",
+  "symbol": "XAUUSD_l",
   "source_artifact_run_id": 52969719728,
   "source_artifact_id": 18331657444,
   "source_artifact_zip_sha256": "b8d0656fb74ff72c0b90eefa41ca90847f8e21abe11d8e691e59547ed08c3ce0",
@@ -14,5 +16,9 @@
     "spread_gt_500_removed": 4455,
     "kept_rows": 3106646,
     "rule": "0 < spread_points <= 500; no OHLC rows were synthesized or filled"
-  }
+  },
+  "available_quote_sides": ["BID"],
+  "spread_points_available": true,
+  "ask_ohlc_available": false,
+  "source_separation_note": "The 142-month BID/ASK archive under storage is Dukascopy, not LiteFinance; it was not mixed into this experiment."
 }
