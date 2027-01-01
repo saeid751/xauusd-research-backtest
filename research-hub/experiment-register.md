@@ -101,3 +101,14 @@ No strategy is currently marked `VALIDATED`. XAUUSD data completion and audit re
 - Report and compact audit files: research-hub/elliott_fib/confluence_v2_20270101/. Full local ZIP SHA-256: ed165d5c44c7a91fcf5711e770288180f15b17d31fd27d208d70cda94533774d.
 - Limitations: Bid OHLC + historical spread, no native Ask/tick path, no commissions/swaps/session/news/portfolio constraints; event outcomes overlap; 2023-2024 is not a virgin lockbox.
 - Status: RESEARCH ONLY — no EA/live deployment and no merge to main.
+
+
+## 2027-01-01 — EA research implementation for first positive Elliott/Fibonacci candidate
+
+- Experiment ID: ELLIOTT_FIB_W2_M30_BULLISH_RESEARCH_EA.
+- Parent experiment: LITEFINANCE_XAUUSD_ELLIOTT_FIB_CAUSAL_CONFLUENCE_V2.
+- Setup selected: M30 bullish W2; confirmed C inside causal retracement/C-extension overlap zone; SL 0.10 ATR below C; TP1=1R; max hold 200 M30 bars.
+- Historical reference: OOS n=61, win rate 59.0%, expectancy +0.180R, PF 1.44; CI95% [-0.069,+0.429]R. DEV expectancy -0.012R. Exploratory positive mean only; not statistically validated.
+- EA files: research-hub/elliott_fib/w2_m30_ea_v1/.
+- EA supports one pivot strength per run (3/5/10/20); cross-k event deduplication is not implemented in the EA. MT5 compilation and Strategy Tester execution remain outstanding.
+- Status: RESEARCH ONLY — no profitability confirmation, no live-use approval, no merge to main.
