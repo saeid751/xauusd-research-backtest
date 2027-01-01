@@ -40,9 +40,17 @@ def load_m1():
         d["time"]=pd.to_datetime(d["time"],unit="s",utc=True)
         frames.append(d[["time","open","high","low","close","tick_volume","spread"]])
     x=pd.concat(frames,ignore_index=True).sort_values("time")
-    if x.time.duplicated().any(): raise RuntimeError("duplicate M1 timestamps")
+    dup=x[x.time.duplicated(keep=False)]
+    dup_rows=int(x.time.duplicated(keep="first").sum())
+    if len(dup):
+        conflicts=dup.groupby("time",dropna=False).nunique(dropna=False).gt(1).any(axis=1)
+        if conflicts.any():
+            bad=list(conflicts[conflicts].index[:5])
+            raise RuntimeError(f"conflicting duplicate M1 timestamps across source files: {bad}")
+        x=x.drop_duplicates(subset=["time"],keep="first")
     x=x.set_index("time")
     if not x.index.is_monotonic_increasing: raise RuntimeError("M1 timestamps not monotonic")
+    x.attrs["duplicate_boundary_rows_removed"]=dup_rows
     for c in ["open","high","low","close"]: x[c]=pd.to_numeric(x[c],errors="raise")
     return x
 
@@ -165,7 +173,7 @@ def main():
             r=g.result_r_gross_bid_only.astype(float)
             summaries.append(dict(zip(keys,k))|{"trades":len(g),"win_rate":float((r>0).mean()),"expectancy_r_gross":float(r.mean()),"profit_factor_gross":float(r[r>0].sum()/abs(r[r<0].sum())) if (r<0).any() else None,"max_drawdown_r":float((r.cumsum()-r.cumsum().cummax()).min()),"note":"BID_ONLY_GROSS_DIAGNOSTIC_NO_ASK_NO_COSTS"})
         pd.DataFrame(summaries).to_csv(OUT/"summary_bid_only_diagnostic.csv",index=False)
-    (OUT/"coverage.json").write_text(json.dumps({"symbol":"LiteFinance XAUUSD_l","source_archive_sha256":EXPECTED,"raw_m1_month_files":188,"m1_rows":len(m1),"timeframes":coverage,"ask_available":False,"status":"EXPLORATORY_BID_ONLY_DIAGNOSTIC","lockbox_opened":False,"caveats":["Archive manifest provenance is UNVERIFIED","No historical LiteFinance Ask OHLC in GitHub archive","No spread conversion, commission or slippage applied","No profitability/validation claim"]},indent=2),encoding="utf-8")
+    (OUT/"coverage.json").write_text(json.dumps({"symbol":"LiteFinance XAUUSD_l","source_archive_sha256":EXPECTED,"raw_m1_month_files":188,"m1_rows":len(m1),"identical_duplicate_boundary_rows_removed":m1.attrs.get("duplicate_boundary_rows_removed",0),"timeframes":coverage,"ask_available":False,"status":"EXPLORATORY_BID_ONLY_DIAGNOSTIC","lockbox_opened":False,"caveats":["Archive manifest provenance is UNVERIFIED","No historical LiteFinance Ask OHLC in GitHub archive","No spread conversion, commission or slippage applied","No profitability/validation claim"]},indent=2),encoding="utf-8")
     print("BID_ONLY_DIAGNOSTIC_COMPLETE",len(m1),"M1 rows",len(trades),"trade rows")
     print(pd.DataFrame(coverage).to_string(index=False))
 
