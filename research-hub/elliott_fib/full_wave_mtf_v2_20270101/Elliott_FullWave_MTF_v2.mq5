@@ -129,7 +129,7 @@ void DrawPattern(Pivot &p[],bool bull,string tf,ENUM_TIMEFRAMES timeframe,int k,
  }
  if(InpShowFibLevels){
   double w1=MathAbs(p[1].price-p[0].price),w3=MathAbs(p[3].price-p[2].price);
-  double end=p[5].price,dir=bull?-1.0:1.0;
+  double end=p[5].price;
   double ratios[4]={0.382,0.500,0.618,0.786};
   datetime right=p[5].time+PeriodSeconds(timeframe)*8;
   // Wave-2 retracement reference from wave-1 range; displayed as guide levels.
@@ -178,7 +178,9 @@ int OnCalculate(const int rates_total,const int prev_calculated,const datetime &
  const double &open[],const double &high[],const double &low[],const double &close[],
  const long &tick_volume[],const long &volume[],const int &spread[])
 {
- if(prev_calculated>0) return rates_total;
+ static datetime lastScanBar=0;
+ if(rates_total>0 && prev_calculated>0 && time[0]==lastScanBar) return rates_total;
+ if(rates_total>0) lastScanBar=time[0];
  int count=0;
  for(int i=0;i<ArraySize(TFS);i++){
   if(!InpScanAllTimeframes && TFS[i]!=_Period) continue;
