@@ -36,3 +36,14 @@ Runner جدید \`github_runner/ichimoku_combo_diagnostic.py\` هفت حالت �
 - GitHub Actions run [#53193312940](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53193312940) با وضعیت SUCCESS تمام شد.
 - چهار تست Python شامل تنظیمات ایمنی، محدودیت نماد/تایم‌فریم، خاموش بودن معامله در شروع، و محاسبه/ساختار فیلترهای ترکیبی PASS شدند (`4 passed in 0.28s`).
 - این تست‌ها کامپایل MQL5 نیستند؛ هنوز EX5 نداریم.
+
+
+## کامپایل نهایی EA — PASS
+
+- Workflow: [Run #53194387377](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53194387377) — SUCCESS.
+- MetaEditor کامپایل واقعی انجام داد: **0 errors, 0 warnings**، زمان گزارش‌شده 641 ms، target برابر X64 Regular.
+- Artifact EX5: ID `18423072322`، SHA-256 آرشیو artifact برابر `7a83c9385bf3b01e474b8629264898e5e084c0cbc6cf64ac8146e758284024dc`.
+- EX5 از Artifact دانلود و read-back شد؛ فایل 23,040 بایت است.
+- EA علاوه بر `EnableTrading=false`، گیت جداگانهٔ `AllowForwardTrading=false` دارد. با روشن‌کردن EnableTrading در Strategy Tester امکان تست وجود دارد؛ اجرای چارت دمو/واقعی همچنان تا روشن‌کردن جداگانهٔ AllowForwardTrading مسدود است.
+- آزمون سورس پس از افزودن گیت ایمنی: [Run #53194387409](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53194387409) — 4 passed.
+- کامپایل موفق فقط صحت ساختار MQL5 را تأیید می‌کند؛ منطق معاملاتی هنوز در MT5 Strategy Tester و سپس دمو آزمایش نشده است.
