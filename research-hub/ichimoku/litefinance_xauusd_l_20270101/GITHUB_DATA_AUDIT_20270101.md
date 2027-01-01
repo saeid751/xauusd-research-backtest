@@ -18,6 +18,10 @@ Workflow run: [53182779631](https://github.com/saeid751/xauusd-research-backtest
 ## بررسی منبع جایگزین در GitHub
 شاخهٔ `storage/xauusd-backtest-ready-2026-12-21` دارای 284 فایل Parquet (142 ماه Bid و Ask) و 5,192,118 ردیف در هر سمت است؛ اما README و manifest همان مجموعه، provider را صریحاً **Dukascopy** معرفی می‌کنند. این مجموعه برای این مأموریت جایگزین نشد و در هیچ محاسبه‌ای استفاده نشده است.
 
+## بررسی سایر Releaseها
+- فهرست Releaseهای مخزن نیز بررسی شد؛ تنها دارایی مشخصاً LiteFinance برای این نماد، آرشیو M1 بالا و یک bundle کوچک MN1 مشتق‌شده از M1 است. Release جداگانهٔ Ask M1 با هویت LiteFinance پیدا نشد.
+- Releaseهای ماهانهٔ دیگر با عنوان عمومی XAUUSD/Bid-Ask، مدرک کافی برای انتساب به LiteFinance XAUUSD_l ندارند و به‌عنوان جایگزین استفاده نشدند.
+
 ## وضعیت بک‌تست
 **بک‌تست اجرایی معتبر هنوز اجرا نشده است.** علت: برای اجرای منطبق با SPEC، Ask OHLC تاریخیِ همان منبع LiteFinance لازم است. ستون `spread` در فایل Bid به‌تنهایی Ask OHLC را بازسازی نمی‌کند؛ تبدیل آن به قیمت Ask بدون مشخصات point/tick و مسیر واقعی Ask، فرض‌سازی و غیرقابل‌قبول است.
 
