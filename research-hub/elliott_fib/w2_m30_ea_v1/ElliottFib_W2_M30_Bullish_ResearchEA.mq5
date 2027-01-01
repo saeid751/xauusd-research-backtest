@@ -140,6 +140,134 @@ bool BuildConfirmedPivots(MqlRates &rates[],const int n,const int k,Pivot &out[]
    return ArraySize(out)>=5;
 }
 
+
+// ------------------------- Chart visualization -------------------------
+#define EA_PREFIX "EWF_W2_"
+
+void PutText(const string name,const datetime when,const double price,
+             const string caption,const color clr,const int fontSize=9)
+{
+   string id=EA_PREFIX+name;
+   if(ObjectFind(0,id)<0) ObjectCreate(0,id,OBJ_TEXT,0,when,price);
+   else ObjectMove(0,id,0,when,price);
+   ObjectSetString(0,id,OBJPROP_TEXT,caption);
+   ObjectSetString(0,id,OBJPROP_FONT,"Arial");
+   ObjectSetInteger(0,id,OBJPROP_FONTSIZE,fontSize);
+   ObjectSetInteger(0,id,OBJPROP_COLOR,clr);
+   ObjectSetInteger(0,id,OBJPROP_ANCHOR,ANCHOR_CENTER);
+   ObjectSetInteger(0,id,OBJPROP_SELECTABLE,false);
+   ObjectSetInteger(0,id,OBJPROP_HIDDEN,true);
+}
+void PutTrend(const string name,const datetime t1,const double p1,
+              const datetime t2,const double p2,const color clr,
+              const ENUM_LINE_STYLE style=STYLE_SOLID,const int width=2)
+{
+   string id=EA_PREFIX+name;
+   if(ObjectFind(0,id)<0) ObjectCreate(0,id,OBJ_TREND,0,t1,p1,t2,p2);
+   else { ObjectMove(0,id,0,t1,p1); ObjectMove(0,id,1,t2,p2); }
+   ObjectSetInteger(0,id,OBJPROP_COLOR,clr);
+   ObjectSetInteger(0,id,OBJPROP_STYLE,style);
+   ObjectSetInteger(0,id,OBJPROP_WIDTH,width);
+   ObjectSetInteger(0,id,OBJPROP_RAY_RIGHT,false);
+   ObjectSetInteger(0,id,OBJPROP_SELECTABLE,false);
+   ObjectSetInteger(0,id,OBJPROP_HIDDEN,true);
+}
+void PutLevel(const string name,const datetime fromTime,const double price,
+              const string caption,const color clr,const ENUM_LINE_STYLE style=STYLE_DOT)
+{
+   string id=EA_PREFIX+name;
+   datetime toTime=fromTime+PeriodSeconds(PERIOD_M30)*18;
+   PutTrend(name,fromTime,price,toTime,price,clr,style,1);
+   PutText(name+"_TXT",toTime,price,caption,clr,8);
+}
+void PutZone(const datetime fromTime,const double low,const double high,
+             const color clr,const string caption)
+{
+   string id=EA_PREFIX+"CONFLUENCE_ZONE";
+   datetime toTime=fromTime+PeriodSeconds(PERIOD_M30)*12;
+   if(ObjectFind(0,id)<0) ObjectCreate(0,id,OBJ_RECTANGLE,0,fromTime,high,toTime,low);
+   else { ObjectMove(0,id,0,fromTime,high); ObjectMove(0,id,1,toTime,low); }
+   ObjectSetInteger(0,id,OBJPROP_COLOR,clr);
+   ObjectSetInteger(0,id,OBJPROP_FILL,true);
+   ObjectSetInteger(0,id,OBJPROP_BACK,true);
+   ObjectSetInteger(0,id,OBJPROP_STYLE,STYLE_SOLID);
+   ObjectSetInteger(0,id,OBJPROP_WIDTH,1);
+   ObjectSetInteger(0,id,OBJPROP_SELECTABLE,false);
+   ObjectSetInteger(0,id,OBJPROP_HIDDEN,true);
+   PutText("ZONE_LABEL",fromTime,high,caption,clr,9);
+}
+void PutPanel(const string message,const color clr)
+{
+   string id=EA_PREFIX+"STATUS";
+   if(ObjectFind(0,id)<0) ObjectCreate(0,id,OBJ_LABEL,0,0,0);
+   ObjectSetInteger(0,id,OBJPROP_CORNER,CORNER_LEFT_UPPER);
+   ObjectSetInteger(0,id,OBJPROP_XDISTANCE,12);
+   ObjectSetInteger(0,id,OBJPROP_YDISTANCE,18);
+   ObjectSetInteger(0,id,OBJPROP_COLOR,clr);
+   ObjectSetInteger(0,id,OBJPROP_FONTSIZE,10);
+   ObjectSetString(0,id,OBJPROP_FONT,"Arial");
+   ObjectSetString(0,id,OBJPROP_TEXT,message);
+   ObjectSetInteger(0,id,OBJPROP_SELECTABLE,false);
+   ObjectSetInteger(0,id,OBJPROP_HIDDEN,true);
+}
+void DrawWaveCount(const Pivot &p0,const Pivot &p1,const Pivot &a,
+                   const Pivot &b,const Pivot &c)
+{
+   PutTrend("W1_LINE",p0.time,p0.price,p1.time,p1.price,clrDodgerBlue,STYLE_SOLID,2);
+   PutTrend("A_LINE",p1.time,p1.price,a.time,a.price,clrOrange,STYLE_SOLID,2);
+   PutTrend("B_LINE",a.time,a.price,b.time,b.price,clrOrange,STYLE_SOLID,2);
+   PutTrend("C_LINE",b.time,b.price,c.time,c.price,clrOrange,STYLE_SOLID,2);
+   PutText("W1_LABEL",p0.time,p0.price,"0",clrDodgerBlue,10);
+   PutText("W1_END_LABEL",p1.time,p1.price,"1",clrDodgerBlue,10);
+   PutText("A_LABEL",a.time,a.price,"A",clrOrange,10);
+   PutText("B_LABEL",b.time,b.price,"B",clrOrange,10);
+   PutText("C_LABEL",c.time,c.price,"C",clrLimeGreen,10);
+   PutPanel("Elliott/Fib W2 M30 | Confirmed bullish 1-A-B-C | k="+
+            IntegerToString(InpPivotStrength),clrLimeGreen);
+}
+void DrawFibLevels(const Pivot &p0,const Pivot &p1,const Pivot &a,
+                   const Pivot &b,const double atrB)
+{
+   double w1=p1.price-p0.price, aLen=p1.price-a.price;
+   double retrs[4]={0.382,0.500,0.618,0.786};
+   double exts[5]={0.618,1.000,1.272,1.618,2.000};
+   for(int i=0;i<4;i++)
+   {
+      double px=p1.price-w1*retrs[i];
+      PutLevel("RET_"+IntegerToString(i),p1.time,px,
+               "W1 Fib "+DoubleToString(retrs[i]*100.0,1)+"%",clrDeepSkyBlue);
+   }
+   for(int j=0;j<5;j++)
+   {
+      double px=b.price-aLen*exts[j];
+      PutLevel("EXT_"+IntegerToString(j),b.time,px,
+               "C Ext "+DoubleToString(exts[j],3),clrDarkOrange);
+   }
+   PutPanel("Elliott/Fib W2 M30 | ABC confirmed | Fib bands +/- "+
+            DoubleToString(InpOverlapATR,2)+" ATR | ATR="+
+            DoubleToString(atrB,_Digits),clrDeepSkyBlue);
+}
+void DrawTradePlan(const double entry,const double sl,const double tp,
+                   const double zoneLow,const double zoneHigh,
+                   const double rr,const double ex,const bool orderAccepted)
+{
+   datetime t=iTime(_Symbol,PERIOD_M30,0);
+   datetime t2=t+PeriodSeconds(PERIOD_M30)*20;
+   PutTrend("ENTRY_LINE",t,entry,t2,entry,clrAqua,STYLE_SOLID,2);
+   PutTrend("SL_LINE",t,sl,t2,sl,clrTomato,STYLE_SOLID,2);
+   PutTrend("TP_LINE",t,tp,t2,tp,clrLimeGreen,STYLE_SOLID,2);
+   PutText("ENTRY_TXT",t2,entry,"ENTRY "+DoubleToString(entry,_Digits),clrAqua,9);
+   PutText("SL_TXT",t2,sl,"SL "+DoubleToString(sl,_Digits),clrTomato,9);
+   PutText("TP_TXT",t2,tp,"TP "+DoubleToString(tp,_Digits)+" ("+
+           DoubleToString(InpTargetR,2)+"R)",clrLimeGreen,9);
+   string status=orderAccepted ? "ORDER ACCEPTED" : "SETUP / ORDER NOT SENT";
+   PutPanel(status+" | W1 retr="+DoubleToString(rr,3)+
+            " | C ext="+DoubleToString(ex,3)+
+            " | Zone ["+DoubleToString(zoneLow,_Digits)+
+            " .. "+DoubleToString(zoneHigh,_Digits)+"]",
+            orderAccepted ? clrLimeGreen : clrGold);
+}
+
 bool FindFreshBullishW2(MqlRates &rates[],const int n,
                         double &cPrice,double &cATR,double &zoneLow,
                         double &zoneHigh,double &bestRetr,double &bestExt,
@@ -158,6 +286,7 @@ bool FindFreshBullishW2(MqlRates &rates[],const int n,
    if(!(p1.price>p0.price && a.price<p1.price && b.price>a.price &&
         c.price<b.price && c.price>p0.price)) return false;
 
+   DrawWaveCount(p0,p1,a,b,c);
    double w1=p1.price-p0.price;
    double aLen=p1.price-a.price;
    double bRetr=(b.price-a.price)/aLen;
@@ -167,6 +296,7 @@ bool FindFreshBullishW2(MqlRates &rates[],const int n,
    cATR=ATRAt(c.shift);
    if(atrB<=0.0 || cATR<=0.0) return false;
 
+   DrawFibLevels(p0,p1,a,b,atrB);
    double tolerance=MathMax(InpOverlapATR*atrB,0.005*w1);
    bool found=false;
    double bestScore=1.0e100,bestGap=1.0e100;
@@ -197,6 +327,9 @@ bool FindFreshBullishW2(MqlRates &rates[],const int n,
       }
    }
    if(!found) return false;
+   PutZone(c.time,zoneLow,zoneHigh,clrMediumSeaGreen,
+           "FIB CONFLUENCE | retr "+DoubleToString(bestRetr,3)+
+           " / ext "+DoubleToString(bestExt,3));
    cPrice=c.price;
    cTime=c.time;
    chosenK=InpPivotStrength;
@@ -268,6 +401,7 @@ void OnTick()
    double risk=entry-sl;
    if(risk<=0.0) return;
    double tp=entry+InpTargetR*risk;
+   DrawTradePlan(entry,sl,tp,zLow,zHigh,rr,ex,false);
 
    int stopsLevel=(int)SymbolInfoInteger(_Symbol,SYMBOL_TRADE_STOPS_LEVEL);
    double minDist=stopsLevel*_Point;
@@ -281,6 +415,7 @@ void OnTick()
                      NormalizeDouble(tp,_Digits),comment);
    uint rc=trade.ResultRetcode();
    bool accepted=(ok && (rc==TRADE_RETCODE_DONE || rc==TRADE_RETCODE_DONE_PARTIAL || rc==TRADE_RETCODE_PLACED));
+   DrawTradePlan(entry,sl,tp,zLow,zHigh,rr,ex,accepted);
    if(accepted)
    {
       g_lastTradedC=cTime;
