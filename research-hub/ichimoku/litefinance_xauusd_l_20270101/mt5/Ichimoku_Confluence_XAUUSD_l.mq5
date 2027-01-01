@@ -18,9 +18,11 @@ input double DailyLossLimitPercent=1.0;    // 2 x 0.5% risk
 input int    ATRPeriod=14;
 input int    SwingLookback=10;
 input double ATRStopBuffer=0.10;
-input bool   UseFamilyA=true;              // Cloud breakout + TK + Chikou
-input bool   UseFamilyB=true;              // TK cross + cloud regime + Chikou
-input bool   UseFamilyC=true;              // Kijun pullback + candle confirmation
+input bool   AllowLong=true;
+input bool   AllowShort=false;             // Shorts were negative in the first diagnostic
+input bool   UseFamilyA=false;             // Not yet independently accepted
+input bool   UseFamilyB=false;             // Not yet independently accepted
+input bool   UseFamilyC=true;              // Only preliminary positive family
 input bool   UseEMAFilter=false;           // EMA50/EMA200 regime
 input bool   UseRSIFilter=false;           // RSI 14 regime
 input bool   UseADXFilter=false;           // ADX >= 20 and DI direction
@@ -160,8 +162,8 @@ bool ReadSignal(bool &goLong,bool &goShort,double &slLong,double &slShort)
    bool emaS=(r[1].close<emaSlow && emaFast<emaSlow);
    bool rsiL=(rsi>50.0 && rsi<70.0), rsiS=(rsi<50.0 && rsi>30.0);
    bool adxL=(adx>=ADXMinimum && pdi>mdi), adxS=(adx>=ADXMinimum && mdi>pdi);
-   goLong=rawL && (!UseEMAFilter || emaL) && (!UseRSIFilter || rsiL) && (!UseADXFilter || adxL);
-   goShort=rawS && (!UseEMAFilter || emaS) && (!UseRSIFilter || rsiS) && (!UseADXFilter || adxS);
+   goLong=AllowLong && rawL && (!UseEMAFilter || emaL) && (!UseRSIFilter || rsiL) && (!UseADXFilter || adxL);
+   goShort=AllowShort && rawS && (!UseEMAFilter || emaS) && (!UseRSIFilter || rsiS) && (!UseADXFilter || adxS);
    double swingLo=r[1].low,swingHi=r[1].high;
    for(int i=1;i<=SwingLookback;i++){ swingLo=MathMin(swingLo,r[i].low); swingHi=MathMax(swingHi,r[i].high); }
    slLong=swingLo-ATRStopBuffer*atr; // Match the diagnostic 10-bar swing stop.
