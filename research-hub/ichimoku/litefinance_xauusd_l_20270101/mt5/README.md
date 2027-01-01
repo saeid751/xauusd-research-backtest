@@ -4,6 +4,7 @@
 - Target: LiteFinance MT5 symbol \`XAUUSD_l\`, M5 only.
 - Trading is **disabled by default** (\`EnableTrading=false\`). No live/demo orders are sent by this research task.
 - Signal families: cloud breakout (A), TK cross (B), Kijun pullback (C), each with long/short logic.
+- Conservative defaults: only family C long is enabled; short entries and families A/B are disabled until independently supported by validation.
 - Optional independent filters: EMA50/EMA200, RSI14 regime, ADX14/DI. Filters default off; test each separately before enabling.
 - Risk: 0.5%, max 2 entries/day, daily loss cap 1% equity/balance, one position per symbol/magic, structural stop and 0.5–2 ATR stop-distance gate.
 - TP default 3R; compare 2R separately.
