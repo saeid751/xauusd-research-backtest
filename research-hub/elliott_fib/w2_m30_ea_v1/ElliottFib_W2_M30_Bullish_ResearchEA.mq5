@@ -169,7 +169,7 @@ bool FindFreshBullishW2(MqlRates &rates[],const int n,
 
    double tolerance=MathMax(InpOverlapATR*atrB,0.005*w1);
    bool found=false;
-   double bestScore=DBL_MAX,bestGap=DBL_MAX;
+   double bestScore=1.0e100,bestGap=1.0e100;
    for(int ri=0;ri<4;ri++)
    {
       double rr=(ri==0 ? 0.382 : ri==1 ? 0.500 : ri==2 ? 0.618 : 0.786);
@@ -279,7 +279,9 @@ void OnTick()
    string comment=StringFormat("W2M30 rr%.3f ex%.3f k%d",rr,ex,k);
    bool ok=trade.Buy(lots,_Symbol,0.0,NormalizeDouble(sl,_Digits),
                      NormalizeDouble(tp,_Digits),comment);
-   if(ok)
+   uint rc=trade.ResultRetcode();
+   bool accepted=(ok && (rc==TRADE_RETCODE_DONE || rc==TRADE_RETCODE_DONE_PARTIAL || rc==TRADE_RETCODE_PLACED));
+   if(accepted)
    {
       g_lastTradedC=cTime;
       PrintFormat("W2 bullish entry. C=%s zone=[%.*f,%.*f] retr=%.3f ext=%.3f entry=%.*f SL=%.*f TP=%.*f lots=%.2f",
@@ -287,7 +289,7 @@ void OnTick()
                   _Digits,entry,_Digits,sl,_Digits,tp,lots);
    }
    else
-      PrintFormat("Order failed: retcode=%u %s",trade.ResultRetcode(),
+      PrintFormat("Order not accepted: request=%s retcode=%u %s",ok ? "true" : "false",rc,
                   trade.ResultRetcodeDescription());
 }
 //+------------------------------------------------------------------+
