@@ -1,0 +1,31 @@
+name: Ichimoku XAUUSD_l GitHub backtest
+on:
+  push:
+    branches:
+      - research/ichimoku-litefinance-demo-20270101
+    paths:
+      - research-hub/ichimoku/litefinance_xauusd_l_20270101/github_runner/**
+      - .github/workflows/ichimoku-xauusd-l.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/ichimoku-litefinance-demo-20270101
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download, verify and inventory LiteFinance XAUUSD_l archive
+        run: python research-hub/ichimoku/litefinance_xauusd_l_20270101/github_runner/audit_release.py
+      - name: Upload immutable-source inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: ichimoku-xauusd-l-source-inventory
+          path: |
+            work/inventory.json
+            work/INVENTORY.md
