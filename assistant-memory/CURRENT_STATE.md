@@ -1,6 +1,6 @@
 # Current Working State
 
-**Last reviewed:** 2026-12-17 17:21 Asia/Tehran (13:51 UTC)  
+**Last reviewed:** 2027-01-01 17:10 Asia/Tehran (13:40 UTC)
 **Repository:** saeid751/xauusd-research-backtest  
 **Memory branch:** assistant/persistent-memory-system  
 **Main branch:** no changes made; no merge performed.
@@ -12,9 +12,9 @@
 4. Daily report structure: (I) same-day markets/opportunities; (II) empirical profitable-setup project status for all three markets.
 
 ## Latest daily report
-- assistant-memory/daily/2026-12-17.md
-- Commit: f96dbaaf3f01a1c2b89c903460fc50dc2cd4f31b
-- Timestamped market snapshots, explicit NO TRADE decisions, project progress and Deepnote API access blocker recorded.
+- assistant-memory/daily/2027-01-01.md
+- Today's report covers New Year's Day closures, timestamped market snapshots and the newly specified Iran E01 experiment.
+
 
 ## XAUUSD
 - Instrument XAUUSD / Gold vs US Dollar, not XAUUSDT. User broker LiteFinance MT5; Dukascopy is a distinct OTC historical feed.
@@ -219,3 +219,13 @@
 - Iran stock pipeline: branch research/iran-stocks-profitable-setup-20261230, latest read commit 28075e1e76a2a28db425dbd1a99b6af8940dd6f8 (2026-12-31 11:47:41Z). Freebuff run 20261231 outputs read back: 2,788,589 price rows, 1,608 symbols through 2026-12-28; 29 non-positive last prices; post-filter universe 737; 64,620 scenario rows, no duplicate trade rows. PB-C no-flow at 0bp extra slippage: Dev N592 / mean +0.634% / PF1.115; Val N2077 / +2.558% / PF1.464; Holdout N803 / +0.746% / PF1.130. At +5bp per side development PF=1.096; at +10bp holdout PF=1.093. Last holdout entry 2025-06-10 and exit 2025-06-28 despite data through 2026-12-28. DD/MAE/MFE absent in summary. Status EXPLORATORY_NOT_VALIDATED; no profitability claim.
 - Next Iran actions: audit 29 invalid last prices and corporate actions/halts/limits; obtain valid signal/entry/fill semantics; add DD/MAE/MFE and cost sensitivity; re-test with post-Jun2025 coverage, walk-forward and selection-bias controls. PB-C only candidate for confirmatory testing.
 - Crypto pipeline NOT_STARTED pending verified Iran pipeline. No raw-data mutation, large downloads, purchases, paid upgrades, main writes or merges. No Sunday historical study due (Thursday).
+
+
+## Daily update — 2027-01-01 17:10 Asia/Tehran (13:40 UTC)
+- Daily report: assistant-memory/daily/2027-01-01.md (written to assistant/persistent-memory-system; read-back verification follows).
+- Markets: XAU Spot closed for New Year; last published reference $3,578.07, not executable. XAU perpetual $3,581.24 at 12:19 UTC is a separate thin holiday contract. No synchronized LiteFinance multi-TF OHLC; NO TRADE. DXY 107.445 (31 Dec 05:50 UTC); US10Y 5.208% (31 Dec 19:35 UTC). Next FOMC 26–27 Jan.
+- Iran: market closed Friday; last equity session 9 Dey: TEDPIX 11,799,883 (+1.67%), equal-weight +0.78%, 395 up/355 down, net retail outflow ~286bn toman. Gold 18k 25,192,760 toman/g at 11 Dey 17:05; Emami 257m, reported gold bubble −1.97%, coin +2.34%. Funds last board data 9 Dey; allocations 14m toman; no personal P/L without units/cost basis. No stock pick.
+- Crypto 1 Jan 13:30 UTC: BTC $49,491 / $21.50B 24h volume; ETH $1,622.91 / $7.37B. Market cap tracked $1.83T, BTC dominance 54.2%; futures OI snapshot 12:27 UTC $96.70B (includes $15.64B traditional assets). Twenty non-stable/non-wrapped assets screened; no venue-specific multi-TF trigger; NO TRADE.
+- Iran project new evidence: stock-research branch commit 28075e1e76a2a28db425dbd1a99b6af8940dd6f8 adds E01 52-week-high/relative-strength experiment contract, explicitly SPECIFIED / NOT_RUN. PB-C remains EXPLORATORY_NOT_VALIDATED (DEV PF1.115 at 0bp; 1.096 at +5bp/side; holdout PF1.093 at +10bp; last holdout exit 2025-06-28; DD/MAE/MFE incomplete). Next: validate runner/data access and execute E01, while completing PB-C quality/execution/robustness gates.
+- XAU archive: 142 PASS months / 5,192,118 rows per BID/ASK, non-contiguous Dukascopy, separate from LiteFinance BID-only feed. Prior baseline remains negative N208, expectancy −0.1202R, PF0.8299, net−25R, max DD−41R. No new backtest today.
+- Crypto pipeline NOT_STARTED pending Iran pipeline verification. Friday, so Sunday historical study not due. No raw-data mutation, large downloads, payments, main writes or merges.
