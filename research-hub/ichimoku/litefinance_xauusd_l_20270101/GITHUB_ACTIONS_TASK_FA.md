@@ -72,3 +72,6 @@ Run ممیزی اولیه: https://github.com/saeid751/xauusd-research-backtest/
 - Workflow اجرای ترکیب‌ها و تست‌ها: [Run #53192991204](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53192991204). در زمان ثبت این یادداشت، بک‌تست پایه تمام شده و مرحلهٔ ترکیب‌ها در حال اجرا بود؛ نتیجهٔ ترکیب‌ها هنوز گزارش نشده است.
 - Workflow مستقل تست قرارداد سورس: \`.github/workflows/ichimoku-ea-source-check.yml\`.
 - محدودیت: فایل \`.mq5\` هنوز با MetaEditor کامپایل نشده و فایل \`.ex5\` تولید نشده است. تست‌های Python جایگزین کامپایلر MQL5 نیستند. همچنین دادهٔ Ask، هزینه‌ها، provenance قطعی و آزمون Lockbox هنوز موانع اعتبارسنجی نهایی‌اند.
+
+- اصلاح ایمنی EA: فقط Family C Long به‌صورت پیش‌فرض فعال است؛ `AllowShort=false` و خانواده‌های A/B خاموش‌اند، چون فعلاً فقط C Long در تشخیص اولیه امید ریاضی مثبت داشت. این به معنی VALIDATED بودن C نیست.
+- تست مستقل سورس در [Run #53193312940](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53193312940) موفق شد: 4 تست PASS در 0.28 ثانیه؛ این نتیجه جای کامپایل MQL5 را نمی‌گیرد.
