@@ -13,6 +13,8 @@ def test_ea_safe_defaults_and_scope():
     assert "PERIOD_M5" in SRC
     assert '"ICH_CNF_LONG"' in SRC and '"ICH_CNF_SHORT"' in SRC
     assert "XAUUSD_l" in SRC
+    assert "#include <Trade/Trade.mqh>" not in SRC
+    assert "OrderSend(request,result)" in SRC
     assert '_Symbol!="XAUUSD_l"' in SRC
     assert '_Period!=PERIOD_M5' in SRC
 
