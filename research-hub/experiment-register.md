@@ -84,6 +84,6 @@ No strategy is currently marked `VALIDATED`. XAUUSD data completion and audit re
 - Divergence variants improved some sample means but CI remained across zero. Fib retracement/extension confluence produced very few executable events and no evidence of edge.
 - Robustness: 5-point minimum spread applied to zero-spread bars for H1/M30/M5; the selected OOS means were effectively unchanged.
 - Limitations: no tick/native Ask OHLC; event-level overlapping outcomes, not portfolio simulation; no commission/swap/session/news/daily-risk controls; 2023–2024 is not a virgin lockbox.
-- Report and reproducibility bundle: `research-hub/elliott_fib/20270101/litefinance_elliott_fib_results_bundle.zip`.
+- Full report is split across `research-hub/elliott_fib/20270101/REPORT_FA_PART1.md` and `REPORT_FA_PART2.md`; manifest, coverage and selected TP comparison CSVs are stored alongside them. The complete local analysis bundle includes all tables and the execution script.
 - Status: RESEARCH ONLY — not profitable/validated.
 
