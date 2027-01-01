@@ -3399,3 +3399,38 @@ Branch: `research/elliott-fib-confluence-setups-v3-20270101`
 Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8288209777
 
 اصلاح دامنهٔ مأموریت Ichimoku ثبت شد: بک‌تست فقط روی دادهٔ تاریخی LiteFinance نماد `XAUUSD_l` (طلای ۱) انجام می‌شود. نماد طلای ۰ فقط برای نمایش/اجرای اندیکاتور روی پلتفرم است و نباید منبع بک‌تست باشد. مشخصات و دستور Freebuff در شاخه `research/ichimoku-litefinance-demo-20270101` اضافه و read-back می‌شوند. هیچ دادهٔ Dukascopy یا نماد دیگری جایگزین نمی‌شود. نتایج تا اجرای واقعی و عبور از gateها سودده/تأییدشده اعلام نخواهند شد.
+
+---
+
+## Comment 8288391964 — saeid751 — 2027-01-01T18:52:17Z
+
+Source: https://github.com/saeid751/xauusd-research-backtest/issues/1#issuecomment-8288391964
+
+## Elliott Fib Confluence v3 — Result (Task ID: ELLIOTT_FIB_CONFLUENCE_V3_20270101)
+
+Branch: `research/elliott-fib-confluence-setups-v3-20270101`
+Commit: `0845d493c4de414416a7f8753de94f4c18111f75`
+Report: `reports/freebuff/elliott_fib_confluence_v3/REVIEW_REPORT_20270101.md`
+
+### Symbol verification (amendment)
+- Terminal connected to `LiteFinance-MT5-Demo`, account `91678562` (Demo, Hedge).
+- Requested symbol `xauusc-0` was NOT found on the demo server (380 symbols). XAU/gold symbols present: `XAUEUR_o`, `XAUUSD_o`, `XAUPUSD`.
+- No fallback was made. Chart test on `xauusc-0` is **BLOCKED**.
+
+### Indicator v3
+- Source SHA-256: `f7ea0117941507ba2201303900337bc5395c575dc6c523bf1b88329f47d23470`
+- Compile: 0 errors, 0 warnings (4800 ms). Installed to `MQL5/Indicators/Elliott_FullWave_MTF_v3.ex5`.
+- Current timeframe only; `EWF3_` object cleanup on rescan; v1/v2 untouched.
+
+### Backtest (XAUUSD_l, clearly labeled — NOT xauusc-0)
+- Data source: `LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz` (SHA `adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5`), M1 2016-2024, 3,210,755 rows.
+- TFs: 13 (M1..MN1). Pivot strengths: 3/5/10/20. Tolerance: 0.15 ATR.
+- Signals: 4,057. Trade rows (row-level): 12,165. Coverage rows: 52.
+- Families: W2, W4 implemented. ABC-C: UNIMPLEMENTED (candidate only).
+- No setup meets validation thresholds (min 300 OOS trades, expectancy>0.05R, CI lower>0, PF*1.5>1.1, DSR>=0.95, PBO<=0.25, WFE>=0.5). Results are **EXPLORATORY only**.
+
+### Gaps
+- `xauusc-0` absent → chart test BLOCKED.
+- No real Ask OHLC (spread proxied from points); no news calendar; session/risk caps not enforced; ABC-C not implemented; DSR/PBO/WFE not run.
+
+### Status: PARTIAL (compile PASS, backtest ran EXPLORATORY, chart test BLOCKED, no VALIDATED setup). No orders sent.
