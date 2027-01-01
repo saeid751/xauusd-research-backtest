@@ -59,7 +59,7 @@
     "VAL": "2021-2022",
     "OOS": "2023-2024"
   },
-  "execution_script_sha256": "492257972a1ebfbe5f6c0bfe60e806b899d1af3dc61482d38cdd69f1b1c256f8",
+  "execution_script_sha256": "e2e97eac05d13bddd25b1380e1ba7c93d000c19a485707e37bf07a131dddf97e",
   "unit_tests": 3,
   "unit_tests_status": "PASS",
   "sensitivity": {
@@ -81,5 +81,5 @@
     "2023-2024 was used in earlier project research and is not a virgin lockbox",
     "Normal CI and monthly bootstrap do not eliminate all multiple-testing/serial-dependence effects"
   ],
-  "execution_script_sha256_scope": "GitHub branch execution_script.py exact UTF-8 contents"
+  "execution_script_sha256_scope": "SHA-256 of exact committed execution_script.py UTF-8 content"
 }
