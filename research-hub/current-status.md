@@ -135,3 +135,16 @@ The new script has been syntax-checked and tested against temporary synthetic fi
 - دادهٔ آرشیو Bid OHLC است؛ Ask تاریخی LiteFinance در Release موجود نیست. گزارش Issue #1 دربارهٔ Ask محلی هنوز تا انتقال فایل و hash، تأییدنشده است.
 - گزارش اجرای تشخیصی: `research-hub/ichimoku/litefinance_xauusd_l_20270101/RESULTS_BID_ONLY_DIAGNOSTIC_20270101.md`؛ Run #53185516890. نتایج Bid-only ناخالص‌اند و setup سودده/معتبر اعلام نشده است.
 - نتیجهٔ این addendum محدود به آرشیو LiteFinance فوق است و نباید با داده‌های Dukascopy یا آرشیوهای تاریخی دیگر مخلوط شود.
+
+
+## Addendum — Ichimoku Confluence EA on LiteFinance XAUUSD_l (2027-01-01)
+
+- Research branch: `research/ichimoku-litefinance-demo-20270101`; main branch was not changed.
+- EA source: `research-hub/ichimoku/litefinance_xauusd_l_20270101/mt5/Ichimoku_Confluence_XAUUSD_l.mq5`.
+- EA compiled by official MetaEditor in GitHub Actions: Run #53194387377; **0 errors, 0 warnings**. EX5 artifact ID `18423072322`; artifact SHA-256 `7a83c9385bf3b01e474b8629264898e5e084c0cbc6cf64ac8146e758284024dc`.
+- Automated EA/confluence source checks: Run #53194387409; 4 passed.
+- Confluence results: `research-hub/ichimoku/litefinance_xauusd_l_20270101/COMBO_RESULTS_BID_ONLY_20270101.md`; combo diagnostic Run #53192991204; artifact ID `18423272204`, SHA-256 `784335c1d28b49db9d567c1276c93b443b17bfd43650df31f2fe5d1fe8c2d494`.
+- Best validation candidate observed: M5 Kijun-pullback Long + RSI 50–70 + TP3R (343 trades, +0.1778R, PF 1.252), but Dev was weaker (+0.0300R, PF 1.040), and monthly-block CI95 in Validation crossed zero. This remains exploratory.
+- Other candidates: M5 cloud-break Short TP3R (166 Validation trades), M5 cloud-break Long + RSI TP3R (135), M15 Kijun-pullback Short TP3R (127). All are below the 300-trade Validation threshold.
+- Data remains LiteFinance XAUUSD_l Bid-only; Ask/costs and archive provenance are unresolved. No setup is VALIDATED/PROFITABLE; Lockbox was not opened.
+- Safety: EnableTrading=false and AllowForwardTrading=false. No orders were sent. MT5 Strategy Tester and forward-demo checks remain pending.
