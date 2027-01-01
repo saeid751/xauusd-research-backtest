@@ -35,3 +35,33 @@ Workflow run: [53182779631](https://github.com/saeid751/xauusd-research-backtest
 
 ## مرحلهٔ بعدی
 بک‌تست کامل در GitHub Actions باید فقط پس از در دسترس بودن Ask M1 هم‌منبع LiteFinance اجرا شود؛ یا در صورت انتخاب diagnostic صریحاً Bid-only و غیرقابل‌استناد به‌عنوان عملکرد معاملاتی برچسب بخورد. استفاده از Dukascopy یا نماد طلای ۰ ممنوع است.
+
+## جست‌وجوی تکمیلی کل مخزن و تاریخچهٔ Issue — 2027-01-01
+
+جست‌وجو از محدودهٔ یک Release فراتر رفت و این منابع را پوشش داد:
+- فهرست Releaseهای مخزن (صفحهٔ اول و دوم API) و دارایی‌های مربوط به LiteFinance؛
+- شاخه‌های داده و پژوهش، از جمله `data/litefinance-mt5-separate-20261226`، `derived/litefinance-mn1-20261228`، `research/full-history-backtest-2003-2026`، `storage/xauusd-backtest-ready-2026-12-21` و شاخهٔ عملیات محلی؛
+- Issue #1 و کامنت‌های مأموریت Ask واقعی مورخ 2026-12-27؛
+- اسناد منبع و انتقال LiteFinance.
+
+### یافتهٔ مهمی که در ممیزی اول جا افتاده بود
+در Issue #1 مورخ 2026-12-27، گزارش کاربر وجود تیک‌های واقعی Bid/Ask از ترمینال LiteFinance برای بازهٔ 2024-01-02 تا 2026-12-23 و مسیر محلی `experiments/tf_probe/` را اعلام می‌کند. همان گزارش وجود یک نمونه Ask M1 در 2026-12-23 و CSVهای H1/H4/D1 را نیز مطرح می‌کند. اما خود کامنت صریحاً این اعداد را تا زمان ثبت فایل‌ها و hashها در GitHub، `USER_REPORTED_UNVERIFIED` می‌داند. در تاریخچهٔ قابل‌خواندن مخزن، فایل‌های `ask_probe.py`، `higher_tf_audit.py`، فایل‌های تیک خام، Ask M1 و CSVهای H1/H4/D1 در آن مسیر موجود نیستند؛ فقط دستورالعمل پیگیری آن‌ها ثبت شده است.
+- گزارش اولیه: Issue #1، کامنت 2026-12-27 03:36:33Z.
+- دستور تخصصی: `ops/FREEBUFF_LITEFINANCE_REAL_ASK_TICKS_AND_HTF_RETEST_FA.md`.
+- سند مادر می‌گوید دادهٔ محلی باید ابتدا inventory شود و سپس با manifest/SHA و read-back به GitHub یا Kaggle خصوصی منتقل شود؛ هیچ‌یک از این شواهد انتقال برای `tf_probe` در GitHub پیدا نشد.
+
+### تفکیک مجموعه‌هایی که ممکن است با هم اشتباه شوند
+1. `research/full-history-backtest-2003-2026` دارای Bid/Ask گسترده است، اما README و manifest منبع را صریحاً Dukascopy / dukascopy-node 1.52.0 اعلام می‌کنند؛ برای LiteFinance استفاده نشد.
+2. `storage/xauusd-backtest-ready-2026-12-21` دارای 142 ماه Parquet Bid/Ask است؛ مستندات آن نیز منبع Dukascopy را مشخص می‌کنند؛ برای LiteFinance استفاده نشد.
+3. Release LiteFinance با آرشیو 79,310,569 بایتی فقط M1 CSVهای Bid را در inventory قبلی نشان داد؛ Release کوچک MN1 نیز از M1 مشتق شده است، نه Ask.
+4. در شاخهٔ LiteFinance، پوشهٔ `data/litefinance_mt5/` در README به‌عنوان مقصد رزروشده تعریف شده، اما README وضعیت انتقال را `pending` و تصریح می‌کند که در commit آن شاخه هنوز باینری LiteFinance آپلود نشده بود.
+
+### نتیجهٔ اصلاح‌شده
+دیگر نمی‌توان گفت «هیچ Ask واقعی LiteFinance وجود ندارد». نتیجهٔ دقیق این است:
+- **وجود Ask tick محلی 2024–2026: گزارش شده، اما هنوز در GitHub قابل‌بازیابی و مستقلاً تأیید نشده است.**
+- **Ask OHLC تاریخی در Release قابل‌دانلود فعلی: پیدا نشد.**
+- **Ask M1 استخراج‌شده/آرشیوشده در GitHub: پیدا نشد.**
+- **Bid/Ask موجود در آرشیوهای دیگر: منبع آن‌ها Dukascopy است و جایگزین LiteFinance نیست.**
+- **H1/H4/D1 ادعاشده: تا مشاهدهٔ CSV، manifest و hash، تأییدنشده‌اند.**
+
+مانع واقعی اکنون نه لزوماً نبود دادهٔ Ask، بلکه نبود فایل‌های گزارش‌شدهٔ محلی `experiments/tf_probe/` در مخزن/Artifact قابل‌دسترسی این نشست است. برای رفع آن باید همان خروجی‌های موجود، بدون دانلود مجدد، از محیط محلی به مقصد خصوصی منتقل و read-back شوند.
