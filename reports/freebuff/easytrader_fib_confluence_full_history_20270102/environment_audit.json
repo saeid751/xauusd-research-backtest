@@ -1,0 +1,129 @@
+{
+  "task": "EASYTRADER_FIB_CONFLUENCE_FULL_HISTORY_20270102",
+  "generated_utc": "2027-01-01T21:46:10Z",
+  "target_environment": "EasyTrader",
+  "target_symbol": "XAUUSD0",
+  "host_platform": "win32",
+  "python": "3.14.11",
+  "metaquotes_terminal_root": "C:\\Users\\kbpl7\\AppData\\Roaming\\MetaQuotes\\Terminal",
+  "mt5_terminal_data_folders": [
+    {
+      "id": "065434634B76DD288A1DDF20131E8DDB",
+      "origin": "C:\\Program Files\\LiteFinance MT5 Terminal"
+    },
+    {
+      "id": "90D3BE697CB15B4696581F9CCA419A71",
+      "origin": "C:\\MT5_Isolated"
+    },
+    {
+      "id": "Common",
+      "origin": ""
+    },
+    {
+      "id": "Community",
+      "origin": ""
+    }
+  ],
+  "running_trading_processes": [
+    {
+      "name": "terminal64.exe",
+      "pid": "6140"
+    }
+  ],
+  "installed_trading_apps": [
+    {
+      "display_name": "LiteFinance MT5 Terminal",
+      "install_location": "C:\\Program Files\\LiteFinance MT5 Terminal"
+    }
+  ],
+  "easytrader_references_on_disk": [
+    "C:\\Users\\kbpl7\\iran-market-data\\private\\easytrader_exports",
+    "C:\\Users\\kbpl7\\iran-market-data\\private\\easytrader_manifest.json",
+    "C:\\Users\\kbpl7\\iran-market-data\\private\\easytrader_processed",
+    "C:\\Users\\kbpl7\\iran-market-data\\reports\\EASYTRADER_REVIEW.md"
+  ],
+  "gold_history_folders": [
+    {
+      "terminal_data_id": "065434634B76DD288A1DDF20131E8DDB",
+      "terminal_origin": "C:\\Program Files\\LiteFinance MT5 Terminal",
+      "server": "ePlanet-MT5",
+      "symbol": "XAUUSD",
+      "files": 8,
+      "hcc_year_files": 1,
+      "size_bytes": 31654520,
+      "years": "2026",
+      "path": "C:\\Users\\kbpl7\\AppData\\Roaming\\MetaQuotes\\Terminal\\065434634B76DD288A1DDF20131E8DDB\\bases\\ePlanet-MT5\\history\\XAUUSD"
+    },
+    {
+      "terminal_data_id": "065434634B76DD288A1DDF20131E8DDB",
+      "terminal_origin": "C:\\Program Files\\LiteFinance MT5 Terminal",
+      "server": "ePlanet-MT5",
+      "symbol": "XAUUSD_l",
+      "files": 1,
+      "hcc_year_files": 1,
+      "size_bytes": 15144,
+      "years": "2027",
+      "path": "C:\\Users\\kbpl7\\AppData\\Roaming\\MetaQuotes\\Terminal\\065434634B76DD288A1DDF20131E8DDB\\bases\\ePlanet-MT5\\history\\XAUUSD_l"
+    },
+    {
+      "terminal_data_id": "065434634B76DD288A1DDF20131E8DDB",
+      "terminal_origin": "C:\\Program Files\\LiteFinance MT5 Terminal",
+      "server": "LiteFinance-MT5-Demo",
+      "symbol": "XAUUSD_l",
+      "files": 1,
+      "hcc_year_files": 1,
+      "size_bytes": 15144,
+      "years": "2027",
+      "path": "C:\\Users\\kbpl7\\AppData\\Roaming\\MetaQuotes\\Terminal\\065434634B76DD288A1DDF20131E8DDB\\bases\\LiteFinance-MT5-Demo\\history\\XAUUSD_l"
+    },
+    {
+      "terminal_data_id": "065434634B76DD288A1DDF20131E8DDB",
+      "terminal_origin": "C:\\Program Files\\LiteFinance MT5 Terminal",
+      "server": "LiteFinance-MT5-Demo",
+      "symbol": "XAUUSD_o",
+      "files": 32,
+      "hcc_year_files": 24,
+      "size_bytes": 490496287,
+      "years": "2004;2005;2006;2007;2008;2009;2010;2011;2012;2013;2014;2015;2016;2017;2018;2019;2020;2021;2022;2023;2024;2025;2026;2027",
+      "path": "C:\\Users\\kbpl7\\AppData\\Roaming\\MetaQuotes\\Terminal\\065434634B76DD288A1DDF20131E8DDB\\bases\\LiteFinance-MT5-Demo\\history\\XAUUSD_o"
+    },
+    {
+      "terminal_data_id": "065434634B76DD288A1DDF20131E8DDB",
+      "terminal_origin": "C:\\Program Files\\LiteFinance MT5 Terminal",
+      "server": "LiteFinance-MT5-Live",
+      "symbol": "XAUUSD",
+      "files": 1,
+      "hcc_year_files": 1,
+      "size_bytes": 15144,
+      "years": "2026",
+      "path": "C:\\Users\\kbpl7\\AppData\\Roaming\\MetaQuotes\\Terminal\\065434634B76DD288A1DDF20131E8DDB\\bases\\LiteFinance-MT5-Live\\history\\XAUUSD"
+    },
+    {
+      "terminal_data_id": "065434634B76DD288A1DDF20131E8DDB",
+      "terminal_origin": "C:\\Program Files\\LiteFinance MT5 Terminal",
+      "server": "LiteFinance-MT5-Live",
+      "symbol": "XAUUSD_l",
+      "files": 67,
+      "hcc_year_files": 58,
+      "size_bytes": 915131625,
+      "years": "1970;1971;1972;1973;1974;1975;1976;1977;1978;1979;1980;1981;1982;1983;1984;1985;1986;1987;1988;1989;1990;1991;1992;1993;1994;1995;1996;1997;1998;1999;2000;2001;2002;2003;2004;2005;2006;2007;2008;2009;2010;2011;2012;2013;2014;2015;2016;2017;2018;2019;2020;2021;2022;2023;2024;2025;2026;2027",
+      "path": "C:\\Users\\kbpl7\\AppData\\Roaming\\MetaQuotes\\Terminal\\065434634B76DD288A1DDF20131E8DDB\\bases\\LiteFinance-MT5-Live\\history\\XAUUSD_l"
+    },
+    {
+      "terminal_data_id": "90D3BE697CB15B4696581F9CCA419A71",
+      "terminal_origin": "C:\\MT5_Isolated",
+      "server": "LiteFinance-MT5-Live",
+      "symbol": "XAUUSD_l",
+      "files": 17,
+      "hcc_year_files": 16,
+      "size_bytes": 665027780,
+      "years": "2011;2012;2013;2014;2015;2016;2017;2018;2019;2020;2021;2022;2023;2024;2025;2026",
+      "path": "C:\\Users\\kbpl7\\AppData\\Roaming\\MetaQuotes\\Terminal\\90D3BE697CB15B4696581F9CCA419A71\\bases\\LiteFinance-MT5-Live\\history\\XAUUSD_l"
+    }
+  ],
+  "target_symbol_search": {
+    "xauusd0_dirs_in_metaquotes": []
+  },
+  "xauusd0_found": false,
+  "easytrader_terminal_data_found": false
+}

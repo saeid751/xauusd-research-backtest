@@ -1,0 +1,37 @@
+{
+  "task": "EASYTRADER_FIB_CONFLUENCE_FULL_HISTORY_20270102",
+  "generated_utc": "2027-01-01T21:47:17Z",
+  "branch": "research/elliott-fib-confluence-setups-v3-20270101",
+  "status": "BLOCKED_NO_TARGET_DATA",
+  "target_environment": "EasyTrader",
+  "target_symbol": "XAUUSD0",
+  "easytrader_terminal_found": false,
+  "xauusd0_found": false,
+  "backtest_executed": false,
+  "substitute_data_used": false,
+  "protocol_doc_found": false,
+  "blocker": "No EasyTrader MT5 terminal/account and no XAUUSD0 symbol or history on this computer. Only LiteFinance MT5 and MT5_Isolated exist with gold symbols XAUUSD/XAUUSD_l/XAUUSD_o.",
+  "source_script": "research-hub/elliott_fib/easytrader_full_history_20270102/audit_easytrader_env.py",
+  "files": [
+    {
+      "path": "reports/freebuff/easytrader_fib_confluence_full_history_20270102/AUDIT_REPORT_FA.md",
+      "bytes": 9438,
+      "sha256": "414d76da9008f5243c5294df5a106d8607c27e4c534921993ac636f8227af473"
+    },
+    {
+      "path": "reports/freebuff/easytrader_fib_confluence_full_history_20270102/data_inventory.csv",
+      "bytes": 2260,
+      "sha256": "c85ddac2eb13722deb6accf6af9ba269b6ded80a6c79991b74e3606dad0b3458"
+    },
+    {
+      "path": "reports/freebuff/easytrader_fib_confluence_full_history_20270102/environment_audit.json",
+      "bytes": 5267,
+      "sha256": "c272a64494f4292d3b3f773a0dfcbbbe3592ba6e5dc23ac897aacee3e69737e0"
+    },
+    {
+      "path": "research-hub/elliott_fib/easytrader_full_history_20270102/audit_easytrader_env.py",
+      "bytes": 8074,
+      "sha256": "f2ee210b06f858e0a5bf365b27d6fff6952230c0bb5ebc3c79232bc9e84f74df"
+    }
+  ]
+}
