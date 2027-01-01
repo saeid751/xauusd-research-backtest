@@ -2,7 +2,7 @@
 
 شناسه: ICHIMOKU_LITEFINANCE_XAUUSD_20270101
 شاخهٔ مستقل: `research/ichimoku-litefinance-demo-20270101`
-مبنای داده و محاسبات: آرشیو/خروجی تاریخی LiteFinance MT5 نماد `XAUUSD_l` (طلای ۱) که در پروژهٔ GitHub نگهداری و به Freebuff متصل است.
+مبنای داده و محاسبات: آرشیو/خروجی تاریخی LiteFinance MT5 نماد `XAUUSD_l` (طلای ۱) که در Release مخزن GitHub نگهداری می‌شود؛ اجرا و محاسبات باید در GitHub Actions انجام شود.
 
 ## اصلاح قطعی دامنه
 - **تمام بک‌تست‌های این پژوهش فقط روی دادهٔ طلای ۱ یعنی `XAUUSD_l` انجام می‌شود.**
