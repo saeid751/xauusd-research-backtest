@@ -7,6 +7,9 @@ SRC=EA.read_text(encoding="utf-8")
 
 def test_ea_safe_defaults_and_scope():
     assert "EnableTrading=false" in SRC
+    assert "AllowShort=false" in SRC
+    assert "UseFamilyA=false" in SRC and "UseFamilyB=false" in SRC
+    assert "UseFamilyC=true" in SRC
     assert "PERIOD_M5" in SRC
     assert '"ICH_CNF_LONG"' in SRC and '"ICH_CNF_SHORT"' in SRC
     assert "XAUUSD_l" in SRC
