@@ -7,17 +7,75 @@
   "stop": "C - 0.10 ATR",
   "target": "TP1 = 1R",
   "overlap_tolerance": "0.25 ATR",
-  "retracements": [0.382, 0.5, 0.618, 0.786],
-  "extensions": [0.618, 1.0, 1.272, 1.618, 2.0],
-  "pivot_strength_runs": [3, 5, 10, 20],
-  "historical_oos": {"n": 61, "win_rate": 0.59, "expectancy_r": 0.180, "profit_factor": 1.44, "ci95": [-0.069, 0.429]},
-  "status": "RESEARCH_ONLY_NOT_VALIDATED",
+  "retracements": [
+    0.382,
+    0.5,
+    0.618,
+    0.786
+  ],
+  "extensions": [
+    0.618,
+    1,
+    1.272,
+    1.618,
+    2
+  ],
+  "pivot_strength_runs": [
+    3,
+    5,
+    10,
+    20
+  ],
+  "historical_oos": {
+    "n": 61,
+    "win_rate": 0.59,
+    "expectancy_r": 0.18,
+    "profit_factor": 1.44,
+    "ci95": [
+      -0.069,
+      0.429
+    ]
+  },
+  "status": "RESEARCH_ONLY_VISUAL_EA_NOT_COMPILED",
   "ea_compile_status": "NOT_COMPILED_MT5_UNAVAILABLE",
   "known_deviations": [
     "EA handles one pivot strength per run; no cross-k dedup",
     "EA uses tester/live Bid-Ask execution rather than historical OHLC spread approximation",
     "no session/news/daily/portfolio gates",
     "not a portfolio backtest",
-    "prior OOS 2023-2024 is not virgin lockbox"
-  ]
+    "prior OOS 2023-2024 is not virgin lockbox",
+    "Chart objects for Elliott pivots, Fibonacci levels, confluence zone and planned ENTRY/SL/TP added; terminal rendering not yet verified"
+  ],
+  "ea_version": "1.10",
+  "chart_visualization": {
+    "enabled": true,
+    "wave_labels": [
+      "0",
+      "1",
+      "A",
+      "B",
+      "C"
+    ],
+    "fibonacci_retracement": [
+      0.382,
+      0.5,
+      0.618,
+      0.786
+    ],
+    "fibonacci_c_extension": [
+      0.618,
+      1,
+      1.272,
+      1.618,
+      2
+    ],
+    "confluence_zone": true,
+    "trade_plan_lines": [
+      "ENTRY",
+      "SL",
+      "TP"
+    ],
+    "status_panel": true,
+    "validation": "STATIC_REVIEW_ONLY_NOT_COMPILED_IN_METATRADER"
+  }
 }
