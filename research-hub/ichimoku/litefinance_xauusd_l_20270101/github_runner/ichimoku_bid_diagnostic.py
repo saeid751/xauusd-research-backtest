@@ -108,7 +108,10 @@ def run_trades(z,tf,family,direction,tp,split):
         st=daily.setdefault(day,{"count":0,"r":0.0})
         if st["count"]>=2 or st["r"]<=-2.0:
             p+=1; continue
-        e=i+1; entry=float(z.open.iloc[e]); atr=float(z.atr.iloc[i])
+        e=i+1
+        if int(z.segment_id.iloc[e])!=int(z.segment_id.iloc[i]):
+            p+=1; continue
+        entry=float(z.open.iloc[e]); atr=float(z.atr.iloc[i])
         if not math.isfinite(atr) or atr<=0:
             p+=1; continue
         if direction=="L":
