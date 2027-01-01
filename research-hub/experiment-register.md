@@ -62,3 +62,18 @@ A strategy is not `VALIDATED` merely because its in-sample net profit is positiv
 ## Initial status
 
 No strategy is currently marked `VALIDATED`. XAUUSD data completion and audit remain the gate for profitability backtests.
+
+## 2027-01-01 — XAUUSD CHoCH + OTE + H1/H4 support-resistance
+
+- **Experiment ID:** XAUUSD-CHOCH-OTE-H1-H4-20270101
+- **Status:** EXPLORATORY / NOT VALIDATED. Do not promote to live trading or EA.
+- **Research branch:** `research/choch-ote-h1-h4-20270101` (no merge to main).
+- **Source:** LiteFinance MT5 `XAUUSD_l`, M1 BID OHLC + spread points; 108 months, 2016-01 through 2024-12; 3,211,071 source rows. Source artifact run `52969719728`, artifact `18331657444`; CSV SHA-256 `734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59`. The 142-month BID/ASK archive is Dukascopy and was not mixed into this experiment. 2025+ excluded.
+- **Pre-registered logic:** causal 3-left/3-right pivots for H1/H4 S/R; H1 lookback 45 days, H4 180 days, maximum 0.65 ATR distance; H1, H4, H1+H4 and no-S/R control. Both directions: HH/HL then break of last confirmed swing low for SELL; LH/LL then break of last confirmed swing high for BUY. M5/M15/M30 execution; OTE 0.618–0.786; FVG-only, OB-only, overlap and either; M1 rejection close then next M1 open; structural stop behind rejection extreme; TP 1R/2R/3R.
+- **Coverage:** 18,868 CHoCH events; 23,668 unique entry instances; 71,004 trade rows across three targets; 774 summary combinations. DEV=2016–2022, VAL=2023–2024.
+- **Validation:** best VAL row with n≥30 was M5 SELL / H1 / FVG-OB overlap / 3R: n=35, +0.513R, PF=1.85, CI95=[−0.059,+1.171]. Best VAL row with n≥100 was M5 SELL / H1+H4 / EITHER-OB / 3R: n=111, +0.172R, PF=1.25, CI95=[−0.144,+0.545]. No VAL group had a cluster-robust 95% CI lower bound above zero.
+- **Multiple testing:** one-sided cluster-robust test by CHoCH event, followed by Holm correction. Zero rejections: DEV 0/291 eligible groups (minimum adjusted p=0.1465); VAL 0/216 (minimum adjusted p=1.00).
+- **Costs and constraints:** actual spread conversion/Ask path unavailable. Fixed cost sensitivity is only a proxy: the n=111 VAL candidate falls from +0.172R gross to −0.028R at 0.20R assumed cost (PF=0.966). No portfolio overlap, risk sizing, daily cap, session or news filter in this version. It is not net-profit evidence.
+- **Artifacts:** report `reports/choch_ote_h1_h4/20270101/README_FA.md`; source/audit/holm/cost files in the same folder; engine `scripts/backtest_choch_ote_sr.py`; final compressed script `scripts/backtest_choch_ote_sr_final.py.xz`; tests `tests/test_choch_ote_sr.py`.
+- **Execution record:** `reports/choch_ote_h1_h4/20270101/code_and_execution_manifest.json` records local execution and passing unit tests; local result bundle SHA-256 `6dc1e73dda17f607978a2f7436fbb78dafc6b1627651831fbe4d31b18265d975` (2,782,754 bytes). The full bundle was not found among retained GitHub Actions artifacts. Historical Actions attempts for the removed `choch-ote-h1-h4.yml` workflow failed with zero jobs; do not describe them as a successful CI run.
+- **Decision:** retain as a documented research lead only. No strategy passes validation gates; no EA/live deployment. Next work requires two-sided execution data, verified point size and costs, portfolio/session/risk controls, then a fresh pre-registered validation.
