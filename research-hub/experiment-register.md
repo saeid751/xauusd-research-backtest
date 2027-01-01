@@ -101,3 +101,16 @@ No strategy is currently marked `VALIDATED`. XAUUSD data completion and audit re
 - Report and compact audit files: research-hub/elliott_fib/confluence_v2_20270101/. Full local ZIP SHA-256: ed165d5c44c7a91fcf5711e770288180f15b17d31fd27d208d70cda94533774d.
 - Limitations: Bid OHLC + historical spread, no native Ask/tick path, no commissions/swaps/session/news/portfolio constraints; event outcomes overlap; 2023-2024 is not a virgin lockbox.
 - Status: RESEARCH ONLY — no EA/live deployment and no merge to main.
+
+
+## 2027-01-01 — Elliott/Fibonacci Wave 3 and Wave 5 continuation test
+
+- Experiment ID: LITEFINANCE_XAUUSD_ELLIOTT_FIB_WAVE3_WAVE5_V1.
+- Feed: LiteFinance MT5 XAUUSD_l; M1 source SHA-256 734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59.
+- Important naming correction: the earlier entry after confirmed W2/C in the W1 direction is a Wave 3 entry, not a trade in corrective Wave C. Entry after W4/C in W3 direction is a Wave 5 entry. The new test adds dedicated W3/W5 Fib extension targets.
+- Causal trigger: after B confirmation, intersect ±0.25 ATR bands around W1 (W2) or W3 (W4) retracement levels 0.382/0.5/0.618/0.786 and projected corrective-A extension levels 0.618/1/1.272/1.618/2. C is not used to form the zone; enter next bar only after confirmed C is inside it.
+- W3 targets from W2/C end: W1 × 1.272/1.618/2/2.618. W5 targets from W4/C end: W1 × 0.618/1/1.618; separately test 0.618×(W1+W3). SL variants 0.10 ATR behind C, 0.25 ATR behind C, or beyond far zone edge +0.10 ATR. 1R/2R/3R are benchmarks.
+- 7,536 raw events; 6,458 unique events (W3 5,826; W5 632); 133,854 unique trade rows. OOS 2023-2024: W3 1,094 events; W5 124.
+- Exploratory OOS: W3 M30 UP SL 0.25 ATR TP 2.618×W1: n=61, +0.256R, PF 1.32, CI95% [-0.501,+1.012], monthly block CI [-0.414,+0.906]. W3 M5 UP SL 0.10 ATR TP 2×W1: n=354, +0.100R, PF 1.13, CI [-0.178,+0.379], block CI [-0.153,+0.399]. W5 M5 DOWN zone-edge SL TP 1×W1: n=34, +0.198R, PF 1.35, CI [-0.421,+0.816], block CI [-0.364,+0.784]. All intervals include zero; none validated.
+- EA source: research-hub/elliott_fib/wave3_wave5_v1/EA/ElliottFib_Wave3_Wave5_ResearchEA.mq5. It has not been compiled/run in MT5; Python rule tests 5/5 pass. Session and portfolio constraints are active in EA defaults but were not applied to event-level Python results.
+- Report/spec and manifest: research-hub/elliott_fib/wave3_wave5_v1/. Status RESEARCH ONLY; no merge to main.
