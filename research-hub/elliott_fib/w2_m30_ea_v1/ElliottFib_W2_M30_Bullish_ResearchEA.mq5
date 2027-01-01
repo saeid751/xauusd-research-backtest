@@ -266,6 +266,7 @@ void DrawTradePlan(const double entry,const double sl,const double tp,
             " | Zone ["+DoubleToString(zoneLow,_Digits)+
             " .. "+DoubleToString(zoneHigh,_Digits)+"]",
             orderAccepted ? clrLimeGreen : clrGold);
+   ChartRedraw(0);
 }
 
 bool FindFreshBullishW2(MqlRates &rates[],const int n,
