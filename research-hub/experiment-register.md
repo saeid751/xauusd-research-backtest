@@ -111,4 +111,5 @@ No strategy is currently marked `VALIDATED`. XAUUSD data completion and audit re
 - Historical reference: OOS n=61, win rate 59.0%, expectancy +0.180R, PF 1.44; CI95% [-0.069,+0.429]R. DEV expectancy -0.012R. Exploratory positive mean only; not statistically validated.
 - EA files: research-hub/elliott_fib/w2_m30_ea_v1/.
 - EA supports one pivot strength per run (3/5/10/20); cross-k event deduplication is not implemented in the EA. MT5 compilation and Strategy Tester execution remain outstanding.
+- Visual update v1.10: confirmed W1/A/B/C pivot path and labels; W1 Fibonacci retracement levels 0.382/0.500/0.618/0.786; projected C extensions 0.618/1.000/1.272/1.618/2.000; selected confluence rectangle; planned ENTRY/SL/TP lines and status panel. Chart rendering is implemented but not yet verified in MetaTrader.
 - Status: RESEARCH ONLY — no profitability confirmation, no live-use approval, no merge to main.
