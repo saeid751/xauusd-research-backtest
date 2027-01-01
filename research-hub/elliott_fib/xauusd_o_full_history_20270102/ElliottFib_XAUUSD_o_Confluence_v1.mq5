@@ -159,7 +159,7 @@ bool BuildPivots(int count, const datetime &t[], const double &h[], const double
 {
    ArrayResize(out, 0);
    // series arrays: scan oldest -> newest closed bars (shift count-1 .. k+1)
-   for(int s = count - 1; s >= k + 1; s--){
+   for(int s = count - k - 1; s >= k; s--){
       bool isHigh = true, isLow = true;
       for(int j = 1; j <= k; j++){
          if(h[s] <= h[s-j] || h[s] < h[s+j]) isHigh = false;
@@ -274,15 +274,21 @@ int OnCalculate(const int rates_total, const int prev_calculated,
                 const double &low[], const double &close[],
                 const long &tick_volume[], const long &volume[], const int &spread[])
 {
-   if(rates_total < 200) return rates_total;
+   ArraySetAsSeries(time, true);
+   if(rates_total < 200){
+      DrawPanel("Elliott Fib Confluence | " + _Symbol, "Waiting: need at least 200 chart bars", "", clrOrange);
+      return rates_total;
+   }
    if(time[0] == g_lastBar && prev_calculated > 0) return rates_total;
-   g_lastBar = time[0];
 
    int count = MathMin(InpLookbackBars, rates_total);
    MqlRates r[];
    ArraySetAsSeries(r, true);
    int copied = CopyRates(_Symbol, _Period, 0, count, r);
-   if(copied < 200) return rates_total;
+   if(copied < 200){
+      DrawPanel("Elliott Fib Confluence | " + _Symbol, "Waiting: CopyRates returned fewer than 200 bars", "", clrOrange);
+      return rates_total;
+   }
 
    datetime t[]; double o[], h[], l[], c[];
    ArrayResize(t, copied); ArrayResize(o, copied); ArrayResize(h, copied);
@@ -292,10 +298,23 @@ int OnCalculate(const int rates_total, const int prev_calculated,
    }
    double atr[];
    ArraySetAsSeries(atr, true);
-   if(CopyBuffer(g_atrHandle, 0, 0, copied, atr) < copied) return rates_total;
+   int atrCopied = CopyBuffer(g_atrHandle, 0, 0, copied, atr);
+   if(atrCopied < copied){
+      DrawPanel("Elliott Fib Confluence | " + _Symbol,
+                "Waiting: ATR history not ready (" + IntegerToString(atrCopied) + "/" + IntegerToString(copied) + ")",
+                "Scroll chart left / wait for history synchronization", clrOrange);
+      return rates_total;
+   }
 
    Pivot pv[];
-   if(!BuildPivots(copied, t, h, l, InpPivotStrength, pv)) return rates_total;
+   if(!BuildPivots(copied, t, h, l, InpPivotStrength, pv)){
+      DrawPanel("Elliott Fib Confluence | " + _Symbol,
+                "No valid setup: insufficient confirmed pivots",
+                "Bars=" + IntegerToString(copied) + "  PivotStrength=" + IntegerToString(InpPivotStrength),
+                clrOrange);
+      g_lastBar = time[0];
+      return rates_total;
+   }
    int m = ArraySize(pv);
 
    string pfx = PrefixTF();
@@ -311,7 +330,7 @@ int OnCalculate(const int rates_total, const int prev_calculated,
    string detail = "";
 
    // walk all setups; draw most recent strong clusters (last InpMaxZonesDrawn) and the latest plan
-   for(int ci = 4; ci < m; ci++){
+   for(int ci = m - 1; ci >= 4; ci--){
       // check 5-pivot W2/ABC-C
       for(int mode = 0; mode < 2; mode++){
          if(mode == 0){
@@ -429,6 +448,7 @@ int OnCalculate(const int rates_total, const int prev_calculated,
       DrawPanel(line1, line2, line3, clrOrange);
    }
    ChartRedraw(0);
+   g_lastBar = time[0];
    return rates_total;
 }
 
