@@ -32,12 +32,23 @@
     "diagonal_auto_classification": false
   },
   "validation": {
-    "github_readback": "pending",
-    "static_checks": "pending",
-    "metaeditor_compile": "requires Freebuff local MT5",
-    "visual_test": "requires Freebuff local MT5",
-    "manual_wave_audit": "requires Freebuff local MT5"
+    "github_readback": true,
+    "static_checks": {
+      "balanced_delimiters": true,
+      "all_13_timeframes": true,
+      "bullish_and_bearish_impulse_rules": true,
+      "wave_labels_1_to_5": true,
+      "no_trade_order_calls": true,
+      "abc_geometry_candidate": true,
+      "fib_guides": true,
+      "new_bar_refresh": true,
+      "timeframe_specific_projection": true
+    },
+    "metaeditor_compile": "NOT RUN — Freebuff local MT5 required",
+    "visual_test": "NOT RUN — Freebuff local MT5 required",
+    "manual_wave_audit": "NOT RUN — Freebuff local MT5 required"
   },
   "execution": "indicator only; no trade orders",
-  "profitability": "not tested; no profitability claim"
+  "profitability": "not tested; no profitability claim",
+  "current_code_blob_sha": "05417fb972c5a259772fcadf5de897ecbab6b063"
 }
