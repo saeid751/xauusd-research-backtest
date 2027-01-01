@@ -1,0 +1,1 @@
+2027-01-01: verify the compressed final CHoCH/OTE/H1-H4 script by restoring it, checking recorded SHA-256 values, compiling it, and running the full unit-test file. This is a CI-only trigger; no market data or research outputs are modified.
