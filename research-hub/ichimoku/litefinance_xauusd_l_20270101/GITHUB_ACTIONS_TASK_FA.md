@@ -13,7 +13,7 @@ Workflow: [ichimoku-xauusd-l.yml](../../../../.github/workflows/ichimoku-xauusd-
 
 Run ممیزی اولیه: https://github.com/saeid751/xauusd-research-backtest/actions/runs/53182779631
 
-کد runner در همین پوشهٔ `github_runner/` نگهداری می‌شود. دادهٔ خام در runner فقط خوانده شود و هرگز به branch commit نشود. خروجی‌های محاسباتی در Artifact و سپس در پوشهٔ پژوهش versioned ذخیره شوند.
+کد runner در همین پوشهٔ `github_runner/` نگهداری می‌شود. دادهٔ خام در runner فقط خوانده شود و هرگز به branch commit نشود. خروجی‌های حجیم تایم‌فریم و معاملات فقط در Artifact نگهداری می‌شوند؛ گزارش خلاصهٔ نسخه‌دار در همین پوشهٔ پژوهش ثبت می‌شود.
 
 ## پیش‌شرط اجباری داده
 ممیزی Release در 2027-01-01 با موفقیت انجام شد:
