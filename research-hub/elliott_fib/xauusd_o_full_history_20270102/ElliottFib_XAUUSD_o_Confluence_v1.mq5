@@ -35,12 +35,13 @@ void stringsClean(string pfx);
 void DeleteOurObjects();
 bool DrawFibTradePlan(const ENUM_TIMEFRAMES setup_tf, const ulong setup_id,
                       const bool is_buy, const double entry_price, const double structural_sl);
+
+struct Pivot { int shift; int type; double price; datetime time; };
+
 int DrawDivergences(Pivot &pv[], int pivot_count, const double &rsi[], const double &macd[],
                     bool rsi_ready, bool macd_ready, int max_drawn);
 void DrawOneDivergence(string kind, Pivot older, Pivot newer, double osc_old, double osc_new,
                        bool bullish, bool hidden, int sequence);
-
-struct Pivot { int shift; int type; double price; datetime time; };
 
 struct Level { double price; string family; string anchor; double ratio; };
 
@@ -580,7 +581,7 @@ int OnCalculate(const int rates_total, const int prev_calculated,
    string line3 = "";
    if(planDrawn && entry > 0 && stop > 0){
       double risk = MathAbs(entry - stop);
-      line2 = status + "  |  " + detail;
+      line2 = status + "  |  " + detail + "  |  Divergences: " + IntegerToString(divergenceCount);
       line3 = StringFormat("Entry %.*f  SL %.*f  TP1 %.*f  TP2 %.*f  TP3 %.*f  RR %.2f",
                            _Digits, entry, _Digits, stop,
                            _Digits, entry + (isBuy ? 1 : -1)*risk,
