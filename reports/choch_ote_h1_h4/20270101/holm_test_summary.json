@@ -1,0 +1,21 @@
+{
+  "method": "one-sided cluster-robust t test on trade-weighted mean R; cluster=CHoCH event; Holm correction separately within DEV and VAL; groups with fewer than 20 CHoCH clusters excluded",
+  "results": [
+    {
+      "split": "DEV",
+      "all_groups": 405,
+      "eligible_groups_clusters_ge_20": 291,
+      "holm_reject_0_05": 0,
+      "min_raw_one_sided_p": 0.0005035636507815568,
+      "min_holm_adjusted_p": 0.14653702237743305
+    },
+    {
+      "split": "VAL",
+      "all_groups": 369,
+      "eligible_groups_clusters_ge_20": 216,
+      "holm_reject_0_05": 0,
+      "min_raw_one_sided_p": 0.0440290279348901,
+      "min_holm_adjusted_p": 1.0
+    }
+  ]
+}
