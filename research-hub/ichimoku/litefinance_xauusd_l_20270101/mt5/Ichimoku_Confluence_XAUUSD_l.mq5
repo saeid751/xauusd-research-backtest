@@ -37,7 +37,7 @@ input int    Session2StartHour=14;
 input int    Session2EndHour=17;
 input int    MaxSpreadPoints=0;            // 0 = disabled; set after symbol audit
 
-int hATR=INVALID_HANDLE, hFast=INVALID_HANDLE, hSlow=INVALID_HANDLE;
+int hFast=INVALID_HANDLE, hSlow=INVALID_HANDLE;
 int hRSI=INVALID_HANDLE, hADX=INVALID_HANDLE;
 datetime lastBar=0;
 
@@ -56,6 +56,18 @@ double MidHL(const MqlRates &r[],const int shift,const int period)
       hh=MathMax(hh,r[i].high); ll=MathMin(ll,r[i].low);
    }
    return (hh+ll)/2.0;
+}
+double SimpleATR(const MqlRates &r[],const int shift,const int period)
+{
+   double sum=0.0;
+   for(int i=shift;i<shift+period;i++)
+   {
+      double prev=r[i+1].close;
+      double tr=MathMax(r[i].high-r[i].low,
+                 MathMax(MathAbs(r[i].high-prev),MathAbs(r[i].low-prev)));
+      sum+=tr;
+   }
+   return sum/period;
 }
 bool SessionAllowed()
 {
@@ -126,7 +138,7 @@ bool HasOurPosition()
    }
    return false;
 }
-bool ReadSignal(bool &goLong,bool &goShort,double &slLong,double &slShort)
+bool ReadSignal(bool &goLong,bool &goShort,double &slLong,double &slShort,double &atrOut)
 {
    goLong=false; goShort=false; slLong=0; slShort=0;
    MqlRates r[];
@@ -138,8 +150,9 @@ bool ReadSignal(bool &goLong,bool &goShort,double &slLong,double &slShort)
    double cloudA=(MidHL(r,27,9)+MidHL(r,27,26))/2.0;
    double cloudB=MidHL(r,27,52);
    double cloudHi=MathMax(cloudA,cloudB), cloudLo=MathMin(cloudA,cloudB);
-   double atr,emaFast,emaSlow,rsi,adx,pdi,mdi;
-   if(!CopyOne(hATR,0,1,atr) || !CopyOne(hFast,0,1,emaFast) ||
+   double atr=SimpleATR(r,1,ATRPeriod),emaFast,emaSlow,rsi,adx,pdi,mdi;
+   atrOut=atr;
+   if(!MathIsValidNumber(atr) || atr<=0 || !CopyOne(hFast,0,1,emaFast) ||
       !CopyOne(hSlow,0,1,emaSlow) || !CopyOne(hRSI,0,1,rsi) ||
       !CopyOne(hADX,0,1,adx) || !CopyOne(hADX,1,1,pdi) ||
       !CopyOne(hADX,2,1,mdi)) return false;
@@ -178,10 +191,8 @@ void TryEntry()
    if(ClosedPnLToday()<=-dayLimit) return;
    long spread=SymbolInfoInteger(_Symbol,SYMBOL_SPREAD);
    if(MaxSpreadPoints>0 && spread>MaxSpreadPoints) return;
-   bool buy,sell; double slB,slS;
-   if(!ReadSignal(buy,sell,slB,slS) || buy==sell) return;
-   double atr;
-   if(!CopyOne(hATR,0,1,atr) || atr<=0) return;
+   bool buy,sell; double slB,slS,atr;
+   if(!ReadSignal(buy,sell,slB,slS,atr) || buy==sell || atr<=0) return;
    MqlTick tick; if(!SymbolInfoTick(_Symbol,tick)) return;
    int digits=(int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS);
    if(buy)
@@ -217,19 +228,17 @@ int OnInit()
       Print("INIT_FAILED: attach this EA to M5 only.");
       return INIT_FAILED;
    }
-   hATR=iATR(_Symbol,PERIOD_M5,ATRPeriod);
    hFast=iMA(_Symbol,PERIOD_M5,EMAFast,0,MODE_EMA,PRICE_CLOSE);
    hSlow=iMA(_Symbol,PERIOD_M5,EMASlow,0,MODE_EMA,PRICE_CLOSE);
    hRSI=iRSI(_Symbol,PERIOD_M5,RSIPeriod,PRICE_CLOSE);
    hADX=iADX(_Symbol,PERIOD_M5,14);
-   if(hATR==INVALID_HANDLE || hFast==INVALID_HANDLE || hSlow==INVALID_HANDLE ||
+   if(hFast==INVALID_HANDLE || hSlow==INVALID_HANDLE ||
       hRSI==INVALID_HANDLE || hADX==INVALID_HANDLE) return INIT_FAILED;
    trade.SetTypeFillingBySymbol(_Symbol);
    return INIT_SUCCEEDED;
 }
 void OnDeinit(const int reason)
 {
-   if(hATR!=INVALID_HANDLE) IndicatorRelease(hATR);
    if(hFast!=INVALID_HANDLE) IndicatorRelease(hFast);
    if(hSlow!=INVALID_HANDLE) IndicatorRelease(hSlow);
    if(hRSI!=INVALID_HANDLE) IndicatorRelease(hRSI);
