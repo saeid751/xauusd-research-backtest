@@ -1,0 +1,53 @@
+{
+  "experiment": "LITEFINANCE_XAUUSD_ELLIOTT_FIB_ALL_WAVES_2027-01-01",
+  "symbol": "LiteFinance XAUUSD_l",
+  "source_file": "XAUUSD_L_M1_2016-2024_DEV_VAL.csv.gz",
+  "source_sha256": "734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59",
+  "raw_rows": 3211071,
+  "analysis_rows_after_quarantine": 3210755,
+  "first_utc": "2016-01-03 02:00:00+00:00",
+  "last_utc": "2024-12-31 21:59:00+00:00",
+  "quarantine": {
+    "m1_ohlc_range_over_10_usd": 316,
+    "spread_over_455_points": 4538,
+    "zero_spread_rows": 99910
+  },
+  "timeframes": ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1"],
+  "pivot_strengths": {
+    "M1": [10, 20],
+    "M5_M15_M30_H1_D1_W1": [3, 5, 10, 20],
+    "H4": [3, 5, 10],
+    "MN1": [3, 5]
+  },
+  "splits": {"DEV": "2016-2020", "VAL": "2021-2022", "OOS": "2023-2024"},
+  "aggregate_counts_across_tf_and_pivot_scales": {
+    "swing_legs": 579319,
+    "retracements": 576449,
+    "extensions": 579266,
+    "elliott_counts": 36697,
+    "elliott_abc_corrections": 36690,
+    "divergence_pivots": 252858,
+    "abc_confluence_events": 1403,
+    "trade_rows": 180033
+  },
+  "fib_tolerance": 0.025,
+  "trade_setup": "Wave-free: prior swing AB then counter-swing BC; only retracement levels near .382/.5/.618/.786 traded; entry next bar open after pivot confirmation; stop 0.1 ATR beyond correction pivot; TP 1R/2R/3R; max hold 200 bars; stop-first.",
+  "spread_model": "1 MT5 spread point assumed 0.01 USD; entry uses first constituent M1 spread of the signal bar; exit uses maximum valid spread in the signal bar; spread rows >455 points excluded from execution; zero spread retained at zero in base, plus 5-point floor stress tested for H1/M30/M5.",
+  "limitations": [
+    "316 M1 bars with high-low > $10 excluded as obvious non-M1 bars; original source archive untouched.",
+    "M1 counted descriptively at pivot strengths 10 and 20 only; no M1 trade execution.",
+    "H4 k20 and MN1 k10/k20 had insufficient pivots for full count.",
+    "M1 data is Bid OHLC plus historical spread points; no tick path or native Ask OHLC.",
+    "Entry/exit spread aggregation is conservative but not exact tick execution.",
+    "Trade summaries are overlapping event-level outcomes, not portfolio-level independent trades.",
+    "No commissions, swap, session filter, news filter, max daily loss or position concurrency limits.",
+    "95% CIs are normal approximations and do not correct serial dependence/overlap.",
+    "2023-2024 has been used in prior project work and is not a virgin lockbox.",
+    "ABC confluence counts overlap across timeframe and pivot-strength variants; not unique market events."
+  ],
+  "floor5_sensitivity": [
+    {"tf": "H1", "pivot_k": 5, "tp_r": 2, "n_base": 139, "exp_base": 0.2073375917307827, "exp_floor5": 0.2073375917307827, "pf_base": 1.351462503055839, "pf_floor5": 1.351462503055839},
+    {"tf": "M30", "pivot_k": 10, "tp_r": 2, "n_base": 138, "exp_base": 0.1852676379825074, "exp_floor5": 0.1852676379825074, "pf_base": 1.3191954855644843, "pf_floor5": 1.3191954855644843},
+    {"tf": "M5", "pivot_k": 20, "tp_r": 2, "n_base": 402, "exp_base": 0.0548504728435058, "exp_floor5": 0.0548333584256281, "pf_base": 1.091208139226857, "pf_floor5": 1.0911770857244991}
+  ]
+}
