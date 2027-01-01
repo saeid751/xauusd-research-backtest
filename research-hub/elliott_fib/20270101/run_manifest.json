@@ -12,14 +12,43 @@
     "spread_over_455_points": 4538,
     "zero_spread_rows": 99910
   },
-  "timeframes": ["M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1"],
+  "timeframes": [
+    "M1",
+    "M5",
+    "M15",
+    "M30",
+    "H1",
+    "H4",
+    "D1",
+    "W1",
+    "MN1"
+  ],
   "pivot_strengths": {
-    "M1": [10, 20],
-    "M5_M15_M30_H1_D1_W1": [3, 5, 10, 20],
-    "H4": [3, 5, 10],
-    "MN1": [3, 5]
+    "M1": [
+      10,
+      20
+    ],
+    "M5_M15_M30_H1_D1_W1": [
+      3,
+      5,
+      10,
+      20
+    ],
+    "H4": [
+      3,
+      5,
+      10
+    ],
+    "MN1": [
+      3,
+      5
+    ]
   },
-  "splits": {"DEV": "2016-2020", "VAL": "2021-2022", "OOS": "2023-2024"},
+  "splits": {
+    "DEV": "2016-2020",
+    "VAL": "2021-2022",
+    "OOS": "2023-2024"
+  },
   "aggregate_counts_across_tf_and_pivot_scales": {
     "swing_legs": 579319,
     "retracements": 576449,
@@ -46,8 +75,38 @@
     "ABC confluence counts overlap across timeframe and pivot-strength variants; not unique market events."
   ],
   "floor5_sensitivity": [
-    {"tf": "H1", "pivot_k": 5, "tp_r": 2, "n_base": 139, "exp_base": 0.2073375917307827, "exp_floor5": 0.2073375917307827, "pf_base": 1.351462503055839, "pf_floor5": 1.351462503055839},
-    {"tf": "M30", "pivot_k": 10, "tp_r": 2, "n_base": 138, "exp_base": 0.1852676379825074, "exp_floor5": 0.1852676379825074, "pf_base": 1.3191954855644843, "pf_floor5": 1.3191954855644843},
-    {"tf": "M5", "pivot_k": 20, "tp_r": 2, "n_base": 402, "exp_base": 0.0548504728435058, "exp_floor5": 0.0548333584256281, "pf_base": 1.091208139226857, "pf_floor5": 1.0911770857244991}
-  ]
+    {
+      "tf": "H1",
+      "pivot_k": 5,
+      "tp_r": 2,
+      "n_base": 139,
+      "exp_base": 0.2073375917307827,
+      "exp_floor5": 0.2073375917307827,
+      "pf_base": 1.351462503055839,
+      "pf_floor5": 1.351462503055839
+    },
+    {
+      "tf": "M30",
+      "pivot_k": 10,
+      "tp_r": 2,
+      "n_base": 138,
+      "exp_base": 0.1852676379825074,
+      "exp_floor5": 0.1852676379825074,
+      "pf_base": 1.3191954855644843,
+      "pf_floor5": 1.3191954855644843
+    },
+    {
+      "tf": "M5",
+      "pivot_k": 20,
+      "tp_r": 2,
+      "n_base": 402,
+      "exp_base": 0.0548504728435058,
+      "exp_floor5": 0.0548333584256281,
+      "pf_base": 1.091208139226857,
+      "pf_floor5": 1.0911770857244991
+    }
+  ],
+  "execution_script_sha256": "9863d570ce89d6f2103d41bc5040d420a0b31a0a00ed696227f0c2cadd18ebe4",
+  "full_local_bundle_sha256": "0469d8031545ffca90a20d6e2478b11f2a196b02396b96b7c94846b4148db426",
+  "full_local_bundle_filename": "lite_elliott_fib_results_bundle.zip"
 }
