@@ -1,0 +1,8 @@
+symbol=XAUUSD_o tf=PERIOD_H4 tfSec=14400
+indicatorHandleValid=true indicatorAttached=true
+totalEfcObjects=25
+RSI_divergence_lines=3
+MACD_divergence_lines=5
+divergence_labels=8
+zones=3 panels=3
+panel=Elliott Fib Confluence  |  XAUUSD_o  PERIOD_H4 || No valid setup || Waiting for confirmed strong confluence (>=3 levels, 3 anchors, || 

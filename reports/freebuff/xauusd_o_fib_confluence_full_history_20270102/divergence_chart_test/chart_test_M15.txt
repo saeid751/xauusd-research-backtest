@@ -1,0 +1,10 @@
+ElliottFib divergence tester chart test
+symbol=XAUUSD_o period=PERIOD_M15 periodSeconds=900
+testFirstTick=2026.01.02 01:15:00 testTickTime=2026.01.02 01:22:20 ticks=30
+RSI_divergence_lines=4
+MACD_divergence_lines=4
+divergence_labels=8
+zones=3 planObjects=0 allEfcObjects=25
+RSI_examples=RSI HIDDEN BEARISH  48.92 -> 59.35; RSI REGULAR BEARISH  48.69 -> 48.38; RSI REGULAR BULLISH  37.22 -> 38.04; 
+MACD_examples=MACD-H HIDDEN BEARISH  -0.2056 -> 4.9899; MACD-H HIDDEN BULLISH  -0.5521 -> -2.5896; MACD-H REGULAR BEARISH  2.4470 -> 1.7020; 
+panel=Elliott Fib Confluence  |  XAUUSD_o  PERIOD_M15 || No valid setup || Waiting for confirmed strong confluence (>=3 levels, 3 anchors, || 
