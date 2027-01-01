@@ -1,0 +1,25 @@
+name: Ichimoku EA source checks
+on:
+  push:
+    branches:
+      - research/ichimoku-litefinance-demo-20270101
+    paths:
+      - research-hub/ichimoku/litefinance_xauusd_l_20270101/mt5/**
+      - research-hub/ichimoku/litefinance_xauusd_l_20270101/tests/**
+      - .github/workflows/ichimoku-ea-source-check.yml
+permissions:
+  contents: read
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/ichimoku-litefinance-demo-20270101
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check pytest pandas numpy
+      - name: Run EA and confluence source tests
+        run: python -m pytest -q research-hub/ichimoku/litefinance_xauusd_l_20270101/tests
