@@ -1,0 +1,233 @@
+//+------------------------------------------------------------------+
+//| Ichimoku Confluence EA - LiteFinance XAUUSD_l                     |
+//| Research build. Trading is DISABLED by default.                   |
+//+------------------------------------------------------------------+
+#property strict
+#property version   "1.00"
+#property description "Ichimoku A/B/C with optional EMA/RSI/ADX confluence filters."
+
+#include <Trade/Trade.mqh>
+CTrade trade;
+
+input bool   EnableTrading=false;          // Must be explicitly enabled on demo
+input ulong  MagicNumber=27010101;
+input double RiskPercent=0.50;
+input double RewardRisk=3.0;               // Compare 2R and 3R in separate tests
+input int    MaxTradesPerDay=2;
+input double DailyLossLimitPercent=1.0;    // 2 x 0.5% risk
+input int    ATRPeriod=14;
+input int    SwingLookback=10;
+input double ATRStopBuffer=0.10;
+input bool   UseFamilyA=true;              // Cloud breakout + TK + Chikou
+input bool   UseFamilyB=true;              // TK cross + cloud regime + Chikou
+input bool   UseFamilyC=true;              // Kijun pullback + candle confirmation
+input bool   UseEMAFilter=false;           // EMA50/EMA200 regime
+input bool   UseRSIFilter=false;           // RSI 14 regime
+input bool   UseADXFilter=false;           // ADX >= 20 and DI direction
+input int    EMAFast=50;
+input int    EMASlow=200;
+input int    RSIPeriod=14;
+input double ADXMinimum=20.0;
+input bool   UseSessionFilter=false;       // Uses broker server time; configure below
+input int    Session1StartHour=9;
+input int    Session1EndHour=12;
+input int    Session2StartHour=14;
+input int    Session2EndHour=17;
+input int    MaxSpreadPoints=0;            // 0 = disabled; set after symbol audit
+
+int hATR=INVALID_HANDLE, hFast=INVALID_HANDLE, hSlow=INVALID_HANDLE;
+int hRSI=INVALID_HANDLE, hADX=INVALID_HANDLE;
+datetime lastBar=0;
+
+bool CopyOne(const int handle,const int buffer,const int shift,double &value)
+{
+   double a[];
+   ArraySetAsSeries(a,true);
+   if(handle==INVALID_HANDLE || CopyBuffer(handle,buffer,shift,1,a)!=1) return false;
+   value=a[0]; return MathIsValidNumber(value);
+}
+double MidHL(const MqlRates &r[],const int shift,const int period)
+{
+   double hh=-DBL_MAX,ll=DBL_MAX;
+   for(int i=shift;i<shift+period;i++)
+   {
+      hh=MathMax(hh,r[i].high); ll=MathMin(ll,r[i].low);
+   }
+   return (hh+ll)/2.0;
+}
+bool SessionAllowed()
+{
+   if(!UseSessionFilter) return true;
+   MqlDateTime t; TimeToStruct(TimeTradeServer(),t);
+   bool s1=(t.hour>=Session1StartHour && t.hour<Session1EndHour);
+   bool s2=(t.hour>=Session2StartHour && t.hour<Session2EndHour);
+   return s1 || s2;
+}
+int TradesToday()
+{
+   MqlDateTime d; TimeToStruct(TimeTradeServer(),d);
+   d.hour=0; d.min=0; d.sec=0;
+   datetime from=StructToTime(d), to=TimeTradeServer();
+   if(!HistorySelect(from,to)) return 0;
+   int count=0;
+   for(int i=0;i<HistoryDealsTotal();i++)
+   {
+      ulong ticket=HistoryDealGetTicket(i);
+      if(ticket==0) continue;
+      if((ulong)HistoryDealGetInteger(ticket,DEAL_MAGIC)!=MagicNumber) continue;
+      if(HistoryDealGetInteger(ticket,DEAL_ENTRY)==DEAL_ENTRY_IN) count++;
+   }
+   return count;
+}
+double ClosedPnLToday()
+{
+   MqlDateTime d; TimeToStruct(TimeTradeServer(),d);
+   d.hour=0; d.min=0; d.sec=0;
+   if(!HistorySelect(StructToTime(d),TimeTradeServer())) return 0.0;
+   double pnl=0.0;
+   for(int i=0;i<HistoryDealsTotal();i++)
+   {
+      ulong ticket=HistoryDealGetTicket(i);
+      if(ticket==0 || (ulong)HistoryDealGetInteger(ticket,DEAL_MAGIC)!=MagicNumber) continue;
+      pnl+=HistoryDealGetDouble(ticket,DEAL_PROFIT);
+      pnl+=HistoryDealGetDouble(ticket,DEAL_SWAP);
+      pnl+=HistoryDealGetDouble(ticket,DEAL_COMMISSION);
+   }
+   return pnl;
+}
+double NormalizeVolume(double lots)
+{
+   double vmin=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN);
+   double vmax=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX);
+   double step=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP);
+   if(step<=0) return 0;
+   lots=MathFloor(lots/step)*step;
+   if(lots<vmin) return 0;
+   return MathMin(lots,vmax);
+}
+double LotsByRisk(const ENUM_ORDER_TYPE type,const double entry,const double sl)
+{
+   double cash=AccountInfoDouble(ACCOUNT_EQUITY)*RiskPercent/100.0;
+   double profit=0.0;
+   if(!OrderCalcProfit(type,_Symbol,1.0,entry,sl,profit)) return 0;
+   if(MathAbs(profit)<=0) return 0;
+   return NormalizeVolume(cash/MathAbs(profit));
+}
+bool HasOurPosition()
+{
+   for(int i=PositionsTotal()-1;i>=0;i--)
+   {
+      ulong ticket=PositionGetTicket(i);
+      if(ticket==0) continue;
+      if(PositionGetString(POSITION_SYMBOL)==_Symbol &&
+         (ulong)PositionGetInteger(POSITION_MAGIC)==MagicNumber) return true;
+   }
+   return false;
+}
+bool ReadSignal(bool &goLong,bool &goShort,double &slLong,double &slShort)
+{
+   goLong=false; goShort=false; slLong=0; slShort=0;
+   MqlRates r[];
+   ArraySetAsSeries(r,true);
+   if(CopyRates(_Symbol,PERIOD_M5,0,100,r)<80) return false;
+   // Signal candle is shift 1; visible cloud at t is raw Senkou values from t-26 (shift 27).
+   double ten=MidHL(r,1,9), kij=MidHL(r,1,26);
+   double tenPrev=MidHL(r,2,9), kijPrev=MidHL(r,2,26);
+   double cloudA=(MidHL(r,27,9)+MidHL(r,27,26))/2.0;
+   double cloudB=MidHL(r,27,52);
+   double cloudHi=MathMax(cloudA,cloudB), cloudLo=MathMin(cloudA,cloudB);
+   double atr,emaFast,emaSlow,rsi,adx,pdi,mdi;
+   if(!CopyOne(hATR,0,1,atr) || !CopyOne(hFast,0,1,emaFast) ||
+      !CopyOne(hSlow,0,1,emaSlow) || !CopyOne(hRSI,0,1,rsi) ||
+      !CopyOne(hADX,0,1,adx) || !CopyOne(hADX,1,1,pdi) ||
+      !CopyOne(hADX,2,1,mdi)) return false;
+   bool chikouUp=r[1].close>r[27].close;
+   bool chikouDn=r[1].close<r[27].close;
+   bool above=r[1].close>cloudHi, below=r[1].close<cloudLo;
+   bool aL=(r[2].close<=MathMax((MidHL(r,28,9)+MidHL(r,28,26))/2.0,MidHL(r,28,52))) &&
+            above && ten>kij && chikouUp);
+   bool aS=(r[2].close>=MathMin((MidHL(r,28,9)+MidHL(r,28,26))/2.0,MidHL(r,28,52))) &&
+            below && ten<kij && chikouDn);
+   bool bL=(tenPrev<=kijPrev && ten>kij && above && chikouUp);
+   bool bS=(tenPrev>=kijPrev && ten<kij && below && chikouDn);
+   bool bLpull=(above && ten>kij && r[1].low<=kij && r[1].close>r[1].open &&
+                r[1].close>r[2].close && chikouUp);
+   bool bSpull=(below && ten<kij && r[1].high>=kij && r[1].close<r[1].open &&
+                r[1].close<r[2].close && chikouDn);
+   bool rawL=(UseFamilyA && aL)||(UseFamilyB && bL)||(UseFamilyC && bLpull);
+   bool rawS=(UseFamilyA && aS)||(UseFamilyB && bS)||(UseFamilyC && bSpull);
+   bool emaL=(r[1].close>emaSlow && emaFast>emaSlow);
+   bool emaS=(r[1].close<emaSlow && emaFast<emaSlow);
+   bool rsiL=(rsi>50.0 && rsi<70.0), rsiS=(rsi<50.0 && rsi>30.0);
+   bool adxL=(adx>=ADXMinimum && pdi>mdi), adxS=(adx>=ADXMinimum && mdi>pdi);
+   goLong=rawL && (!UseEMAFilter || emaL) && (!UseRSIFilter || rsiL) && (!UseADXFilter || adxL);
+   goShort=rawS && (!UseEMAFilter || emaS) && (!UseRSIFilter || rsiS) && (!UseADXFilter || adxS);
+   double swingLo=r[1].low,swingHi=r[1].high;
+   for(int i=1;i<=SwingLookback;i++){ swingLo=MathMin(swingLo,r[i].low); swingHi=MathMax(swingHi,r[i].high); }
+   slLong=MathMin(swingLo,MathMin(kij,cloudLo))-ATRStopBuffer*atr;
+   slShort=MathMax(swingHi,MathMax(kij,cloudHi))+ATRStopBuffer*atr;
+   return true;
+}
+void TryEntry()
+{
+   if(!EnableTrading || !SessionAllowed() || HasOurPosition()) return;
+   if(TradesToday()>=MaxTradesPerDay) return;
+   double dayLimit=AccountInfoDouble(ACCOUNT_BALANCE)*DailyLossLimitPercent/100.0;
+   if(ClosedPnLToday()<=-dayLimit) return;
+   long spread=SymbolInfoInteger(_Symbol,SYMBOL_SPREAD);
+   if(MaxSpreadPoints>0 && spread>MaxSpreadPoints) return;
+   bool buy,sell; double slB,slS;
+   if(!ReadSignal(buy,sell,slB,slS) || buy==sell) return;
+   double atr;
+   if(!CopyOne(hATR,0,1,atr) || atr<=0) return;
+   MqlTick tick; if(!SymbolInfoTick(_Symbol,tick)) return;
+   int digits=(int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS);
+   if(buy)
+   {
+      double entry=tick.ask, risk=entry-slB;
+      if(risk<0.5*atr || risk>2.0*atr) return;
+      double tp=entry+RewardRisk*risk;
+      double lots=LotsByRisk(ORDER_TYPE_BUY,entry,slB);
+      if(lots<=0) return;
+      trade.SetExpertMagicNumber(MagicNumber);
+      trade.Buy(lots,_Symbol,0,NormalizeDouble(slB,digits),NormalizeDouble(tp,digits),"ICH_CNF_LONG");
+   }
+   else if(sell)
+   {
+      double entry=tick.bid, risk=slS-entry;
+      if(risk<0.5*atr || risk>2.0*atr) return;
+      double tp=entry-RewardRisk*risk;
+      double lots=LotsByRisk(ORDER_TYPE_SELL,entry,slS);
+      if(lots<=0) return;
+      trade.SetExpertMagicNumber(MagicNumber);
+      trade.Sell(lots,_Symbol,0,NormalizeDouble(slS,digits),NormalizeDouble(tp,digits),"ICH_CNF_SHORT");
+   }
+}
+int OnInit()
+{
+   if(_Period!=PERIOD_M5) Print("WARNING: EA signals are coded for M5; attach to M5.");
+   hATR=iATR(_Symbol,PERIOD_M5,ATRPeriod);
+   hFast=iMA(_Symbol,PERIOD_M5,EMAFast,0,MODE_EMA,PRICE_CLOSE);
+   hSlow=iMA(_Symbol,PERIOD_M5,EMASlow,0,MODE_EMA,PRICE_CLOSE);
+   hRSI=iRSI(_Symbol,PERIOD_M5,RSIPeriod,PRICE_CLOSE);
+   hADX=iADX(_Symbol,PERIOD_M5,14);
+   if(hATR==INVALID_HANDLE || hFast==INVALID_HANDLE || hSlow==INVALID_HANDLE ||
+      hRSI==INVALID_HANDLE || hADX==INVALID_HANDLE) return INIT_FAILED;
+   trade.SetTypeFillingBySymbol(_Symbol);
+   return INIT_SUCCEEDED;
+}
+void OnDeinit(const int reason)
+{
+   if(hATR!=INVALID_HANDLE) IndicatorRelease(hATR);
+   if(hFast!=INVALID_HANDLE) IndicatorRelease(hFast);
+   if(hSlow!=INVALID_HANDLE) IndicatorRelease(hSlow);
+   if(hRSI!=INVALID_HANDLE) IndicatorRelease(hRSI);
+   if(hADX!=INVALID_HANDLE) IndicatorRelease(hADX);
+}
+void OnTick()
+{
+   datetime bar=iTime(_Symbol,PERIOD_M5,0);
+   if(bar==0 || bar==lastBar) return;
+   lastBar=bar; // evaluate only once, on the first tick of the new bar
+   TryEntry();
+}
