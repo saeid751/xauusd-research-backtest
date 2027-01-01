@@ -205,7 +205,16 @@ void TryEntry()
 }
 int OnInit()
 {
-   if(_Period!=PERIOD_M5) Print("WARNING: EA signals are coded for M5; attach to M5.");
+   if(_Symbol!="XAUUSD_l")
+   {
+      Print("INIT_FAILED: this EA is restricted to LiteFinance XAUUSD_l; current symbol=",_Symbol);
+      return INIT_FAILED;
+   }
+   if(_Period!=PERIOD_M5)
+   {
+      Print("INIT_FAILED: attach this EA to M5 only.");
+      return INIT_FAILED;
+   }
    hATR=iATR(_Symbol,PERIOD_M5,ATRPeriod);
    hFast=iMA(_Symbol,PERIOD_M5,EMAFast,0,MODE_EMA,PRICE_CLOSE);
    hSlow=iMA(_Symbol,PERIOD_M5,EMASlow,0,MODE_EMA,PRICE_CLOSE);
