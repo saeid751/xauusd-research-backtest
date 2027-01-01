@@ -75,3 +75,10 @@ Run ممیزی اولیه: https://github.com/saeid751/xauusd-research-backtest/
 
 - اصلاح ایمنی EA: فقط Family C Long به‌صورت پیش‌فرض فعال است؛ `AllowShort=false` و خانواده‌های A/B خاموش‌اند، چون فعلاً فقط C Long در تشخیص اولیه امید ریاضی مثبت داشت. این به معنی VALIDATED بودن C نیست.
 - تست مستقل سورس در [Run #53193312940](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53193312940) موفق شد: 4 تست PASS در 0.28 ثانیه؛ این نتیجه جای کامپایل MQL5 را نمی‌گیرد.
+
+- نتایج ترکیب‌ها در `COMBO_RESULTS_BID_ONLY_20270101.md` ثبت شد؛ Artifact Run #53192991204 با ID `18423272204` و SHA-256 `784335c1d28b49db9d567c1276c93b443b17bfd43650df31f2fe5d1fe8c2d494` مستقل دانلود و hash آن تأیید شد.
+- کاندیدای قوی‌تر Validation: M5 / C Kijun Pullback / Long / RSI 50–70 / TP=3R، n=343، Exp=+0.1778R، PF=1.252؛ اما Dev فقط +0.0300R و PF=1.040 داشت و CI95 بلوکی ماهانه در Validation صفر را پوشش داد؛ بنابراین صرفاً exploratory است.
+- کاندیداهای اضافه برای افزایش تنوع: M5 شکست ابر Short 3R (Val n=166)، M5 شکست ابر Long با RSI 3R (Val n=135)، M15 پولبک کیجون Short 3R (Val n=127). همه زیر حد 300 معاملهٔ Validation هستند و فعال نشده‌اند.
+- کامپایل نهایی MetaEditor: [Run #53194387377](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53194387377)، 0 errors / 0 warnings؛ Artifact EX5 ID `18423072322`، SHA-256 `7a83c9385bf3b01e474b8629264898e5e084c0cbc6cf64ac8146e758284024dc`.
+- تست‌های سورس پس از آخرین تغییر: [Run #53194387409](https://github.com/saeid751/xauusd-research-backtest/actions/runs/53194387409)، 4 passed.
+- EA دارای EnableTrading=false و AllowForwardTrading=false است؛ هیچ معامله‌ای ارسال نشده. مرحلهٔ MT5 Strategy Tester و سپس forward demo هنوز انجام نشده است.
