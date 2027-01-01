@@ -4,7 +4,7 @@
 //| NOT validated for live trading.                                  |
 //+------------------------------------------------------------------+
 #property strict
-#property version   "1.00"
+#property version   "1.10"
 #property description "M30 bullish W2 Fibonacci confluence research EA; TP1=1R."
 
 #include <Trade/Trade.mqh>
@@ -327,7 +327,12 @@ bool FindFreshBullishW2(MqlRates &rates[],const int n,
          }
       }
    }
-   if(!found) return false;
+   if(!found)
+   {
+      PutPanel("ABC confirmed | NO FIB CONFLUENCE - no entry",clrOrangeRed);
+      ChartRedraw(0);
+      return false;
+   }
    PutZone(c.time,zoneLow,zoneHigh,clrMediumSeaGreen,
            "FIB CONFLUENCE | retr "+DoubleToString(bestRetr,3)+
            " / ext "+DoubleToString(bestExt,3));
