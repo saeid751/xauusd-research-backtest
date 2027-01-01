@@ -15,6 +15,7 @@ input double InpStopATR=0.10;
 input double InpTargetR=1.0;
 input int    InpMaxBarsPerTF=50000;
 input int    InpMaxSetupsPerTF=500;
+input int    InpMaxHoldingBars=200;
 input bool   InpShowAllTimeframes=true;
 input bool   InpShowTradeLevels=true;
 input bool   InpDeleteOwnObjectsOnRemove=false;
@@ -100,13 +101,13 @@ void RectangleObj(string id,datetime t1,double hi,datetime t2,double lo,color c)
 string Outcome(MqlRates &r[],int n,int entryShift,double entry,double sl,double tp)
 {
  // Series array: smaller shift is later in time. Stop-first if both hit in one bar.
- for(int s=entryShift-1;s>=1;s--){
+ int oldest=MathMax(1,entryShift-InpMaxHoldingBars);\n for(int s=entryShift-1;s>=oldest;s--){
   bool stop=(r[s].low<=sl),target=(r[s].high>=tp);
   if(stop && target) return "AMBIGUOUS_STOP_FIRST";
   if(stop) return "SL";
   if(target) return "TP";
  }
- return "OPEN_OR_DATA_END";
+ return (oldest==1 && entryShift<=InpMaxHoldingBars+1) ? "OPEN_OR_DATA_END" : "EXPIRED";
 }
 int ScanTF(ENUM_TIMEFRAMES tf)
 {
@@ -158,7 +159,7 @@ int ScanTF(ENUM_TIMEFRAMES tf)
   TextObj(PREFIX+key+"_A_TX",a.time,a.price,"A",clrOrange);
   TextObj(PREFIX+key+"_B_TX",b.time,b.price,"B",clrOrange);
   TextObj(PREFIX+key+"_C_TX",c.time,c.price,"C",clrLimeGreen);
-  datetime right=r[0].time;
+  datetime right=r[entryShift].time+PeriodSeconds(tf)*18;
   for(int x=0;x<4;x++){
    double fibPrice=p1.price-w1*retrs[x];
    LineObj(PREFIX+key+"_RET"+IntegerToString(x),p1.time,fibPrice,right,fibPrice,clrDeepSkyBlue,STYLE_DOT,1);
@@ -184,7 +185,7 @@ int ScanTF(ENUM_TIMEFRAMES tf)
 }
 int OnInit()
 {
- if(InpPivotStrength<3||InpATRPeriod<2||InpMaxBarsPerTF<1000) return INIT_PARAMETERS_INCORRECT;
+ if(InpPivotStrength<3||InpATRPeriod<2||InpMaxBarsPerTF<1000||InpMaxHoldingBars<1) return INIT_PARAMETERS_INCORRECT;
  IndicatorSetString(INDICATOR_SHORTNAME,"Elliott/Fib MTF Historical Scanner");
  return INIT_SUCCEEDED;
 }
