@@ -57,7 +57,7 @@ SHA-256 فایل Artifact: `ff220ad21433fa267c0742eb981931cecce7dfbf961afc91b0ea
 
 ## 4. محدودیت‌های تعیین‌کننده
 
-<badge>EXPLORATORY — NOT VALIDATED</badge>
+**EXPLORATORY — NOT VALIDATED**
 
 این اجرا بک‌تست اجرایی معتبر نیست، زیرا:
 
