@@ -1,0 +1,55 @@
+{
+  "experiment": "ELLIOTT_FIB_MTF_HISTORICAL_SCANNER_V1",
+  "base_branch": "research/elliott-fib-w2-m30-ea-20270101",
+  "purpose": "read-only historical multi-timeframe visualization of bullish W2 candidate",
+  "timeframes": [
+    "M1",
+    "M5",
+    "M15",
+    "M30",
+    "H1",
+    "H2",
+    "H4",
+    "H6",
+    "H8",
+    "H12",
+    "D1",
+    "W1",
+    "MN1"
+  ],
+  "pivot_strength": "one value per run; default 5",
+  "max_bars_per_timeframe": 50000,
+  "max_setups_per_timeframe": 500,
+  "max_holding_bars": 200,
+  "outputs": [
+    "wave paths",
+    "retracement levels",
+    "extension levels",
+    "confluence zones",
+    "hypothetical entry/SL/TP",
+    "OHLC outcome label"
+  ],
+  "execution": "no orders sent",
+  "validation": {
+    "github_readback": true,
+    "static_delimiter_check": true,
+    "static_checks": {
+      "balanced": true,
+      "counts": {
+        "{": 0,
+        "(": 0,
+        "[": 0
+      },
+      "hasAllTFs": true,
+      "hasFib": true,
+      "noTradeCalls": true,
+      "noEscapedNewline": true,
+      "hasHistoricalEntry": true,
+      "boundedOutcome": true
+    },
+    "metaeditor_compile": "NOT RUN; requires local MT5 MetaEditor",
+    "strategy_tester": "NOT RUN",
+    "visual_rendering": "NOT VERIFIED"
+  },
+  "profitability_status": "NOT VALIDATED; previous candidate OOS CI includes zero"
+}
