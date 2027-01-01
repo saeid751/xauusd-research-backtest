@@ -101,7 +101,8 @@ void RectangleObj(string id,datetime t1,double hi,datetime t2,double lo,color c)
 string Outcome(MqlRates &r[],int n,int entryShift,double entry,double sl,double tp)
 {
  // Series array: smaller shift is later in time. Stop-first if both hit in one bar.
- int oldest=MathMax(1,entryShift-InpMaxHoldingBars);\n for(int s=entryShift-1;s>=oldest;s--){
+ int oldest=MathMax(1,entryShift-InpMaxHoldingBars);
+ for(int s=entryShift-1;s>=oldest;s--){
   bool stop=(r[s].low<=sl),target=(r[s].high>=tp);
   if(stop && target) return "AMBIGUOUS_STOP_FIRST";
   if(stop) return "SL";
