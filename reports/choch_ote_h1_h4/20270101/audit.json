@@ -2,19 +2,26 @@
   "status": "COMPLETED_IDEALIZED_BID_PROXY",
   "experiment_id": "XAUUSD-CHOCH-OTE-H1-H4-20270101",
   "instrument": "LiteFinance XAUUSD_l",
-  "source_artifact_run_id": 52969719728,
-  "source_artifact_id": 18331657444,
-  "source_artifact_zip_sha256": "b8d0656fb74ff72c0b90eefa41ca90847f8e21abe11d8e691e59547ed08c3ce0",
-  "source_csv_gzip_sha256": "734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59",
-  "source_rows": 3211071,
-  "months": 108,
-  "clean_rows": 3106646,
-  "spread_zero_removed": 99970,
-  "spread_gt_500_removed": 4455,
-  "spread_filter": "0 < spread_points <= 500; no fill-forward or synthetic rows",
-  "date_range_utc": {
-    "first_clean": "2016-01-04T01:05:00+00:00",
-    "last_clean": "2024-12-31T21:59:00+00:00"
+  "source": {
+    "provider": "LiteFinance MT5",
+    "symbol": "XAUUSD_l",
+    "source_artifact_run_id": 52969719728,
+    "source_artifact_id": 18331657444,
+    "source_artifact_zip_sha256": "b8d0656fb74ff72c0b90eefa41ca90847f8e21abe11d8e691e59547ed08c3ce0",
+    "source_csv_gzip_sha256": "734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59",
+    "source_rows": 3211071,
+    "months": 108,
+    "clean_rows": 3106646,
+    "spread_zero_removed": 99970,
+    "spread_gt_500_removed": 4455,
+    "spread_filter": "0 < spread_points <= 500; no fill-forward or synthetic rows",
+    "available_quote_sides": ["BID"],
+    "spread_points_available": true,
+    "ask_ohlc_available": false,
+    "date_range_utc": {
+      "first_clean": "2016-01-04T01:05:00+00:00",
+      "last_clean": "2024-12-31T21:59:00+00:00"
+    }
   },
   "bars": {
     "M5": 595289,
@@ -106,9 +113,13 @@
       "ci95": [-0.143628, 0.544814]
     }
   },
-  "costs": "No actual spread/commission/slippage deducted. Spread points retained but not converted because Ask and point-size were not verified. Fixed 0.05-0.50R cost sensitivity is illustrative only.",
+  "costs": {
+    "status": "NOT_APPLIED",
+    "reason": "LiteFinance artifact has BID M1 OHLC and spread points but no matched ASK OHLC. Point-size and execution-side Ask path are unverified.",
+    "source_separation": "The 142-month BID/ASK archive in storage/xauusd-backtest-ready-2026-12-21 is Dukascopy, not LiteFinance; it was not mixed into this test.",
+    "sensitivity": "cost_stress_R.csv subtracts fixed 0.05-0.50R per trade as threshold sensitivity only."
+  },
   "limitations": [
-    "BID OHLC only; no ASK/tick reconstruction.",
     "No actual spread, commission or slippage model.",
     "No portfolio overlap control, risk sizing, daily cap, session or news filter.",
     "H1/H4 levels are pivot-derived approximations, not manually drawn zones.",
