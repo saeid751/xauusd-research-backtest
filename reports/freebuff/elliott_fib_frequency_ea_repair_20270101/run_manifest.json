@@ -1,0 +1,41 @@
+{
+  "experiment": "ELLIOTT_FIB_FREQUENCY_EA_REPAIR_20270101",
+  "task_id": "ELLIOTT_FIB_FREQUENCY_EA_REPAIR_20270101",
+  "symbol": "LiteFinance XAUUSD_l (MT5 export, gold 1)",
+  "source": "litefinance_transfer_staging/LITEFINANCE_XAUUSD_L_MT5_EXPORTS_2011-05_2026-12.tar.gz",
+  "tar_sha": "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
+  "timeframes": [
+    "M1",
+    "M5",
+    "M15",
+    "M30",
+    "H1",
+    "H2",
+    "H4",
+    "H6",
+    "H8",
+    "H12",
+    "D1",
+    "W1",
+    "MN1"
+  ],
+  "pivot_strengths": [
+    3,
+    5,
+    10,
+    20
+  ],
+  "tol_atr": 0.15,
+  "splits": {
+    "DEV": "2016-2022",
+    "VAL": "2023-2024",
+    "LOCKBOX": "2025-2026 (excluded)"
+  },
+  "counts": {
+    "signals": 36712,
+    "trade_rows": 220221,
+    "coverage_rows": 52,
+    "fib_freq_rows": 75376,
+    "cluster_rows": 1784
+  }
+}
