@@ -65,3 +65,15 @@ Workflow run: [53182779631](https://github.com/saeid751/xauusd-research-backtest
 - **H1/H4/D1 ادعاشده: تا مشاهدهٔ CSV، manifest و hash، تأییدنشده‌اند.**
 
 مانع واقعی اکنون نه لزوماً نبود دادهٔ Ask، بلکه نبود فایل‌های گزارش‌شدهٔ محلی `experiments/tf_probe/` در مخزن/Artifact قابل‌دسترسی این نشست است. برای رفع آن باید همان خروجی‌های موجود، بدون دانلود مجدد، از محیط محلی به مقصد خصوصی منتقل و read-back شوند.
+
+### جست‌وجوی شاخه‌های نتایج قبلی LiteFinance
+شاخه‌های `evidence/plan-b-litefinance-20261228T083142Z`، `evidence/plan-b-litefinance-20261228T090737Z` و `run/path-b-litefinance-20261228` نیز بررسی شدند:
+- گزارش full-occurrence تأیید می‌کند ورودی آن Release همان LiteFinance `XAUUSD_l`، شامل 188 فایل M1 و 3,211,071 ردیف Bid در 108 ماه 2016-01 تا 2024-12 بوده است.
+- گزارش تصریح می‌کند ورودی single-quote OHLC است و هیچ Bid/Ask pairing یا spread/slippage/commission اجرا نشده است.
+- آزمون structural SL/TP هم صریحاً `Single BID OHLC` و نبود ASK/spread را ثبت می‌کند.
+- بنابراین خروجی‌های قبلی Plan B نیز شاهد Ask M1 ذخیره‌شده در GitHub نیستند؛ این‌ها فقط وجود و استفاده از Bid آرشیو LiteFinance را تأیید می‌کنند.
+
+### جمع‌بندی دامنهٔ جست‌وجو
+- تمام Releaseهای فهرست‌شدهٔ مخزن بررسی شدند: صفحهٔ اول 100 مورد، صفحهٔ دوم 18 مورد، صفحهٔ سوم خالی. در تمام Releaseها فقط یک آرشیو M1 LiteFinance و یک bundle کوچک MN1 مشتق‌شده پیدا شد؛ Release مستقل Ask LiteFinance وجود ندارد.
+- شاخه‌های اصلی مرتبط با داده LiteFinance، انتقال محلی، Freebuff، شواهد Plan B و خروجی‌های قبلی نیز از نظر مسیرهای Ask/tick/HTF بررسی شدند.
+- نتیجهٔ گزارش‌شدهٔ محلی `experiments/tf_probe/` همچنان تنها اشارهٔ مشخص به Ask واقعی LiteFinance در تاریخچهٔ این مأموریت است؛ فایل‌ها هنوز در GitHub قابل‌دسترسی نیستند.
