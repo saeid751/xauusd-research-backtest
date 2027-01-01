@@ -268,11 +268,8 @@ def make_trades(d,tf,strength,pivots,counts,confluences,retracements):
             t=trade_outcome(d,event,tf,strength,setup,variant,tp,side,stop)
             if t: trades.append(t)
     # Elliott W2 and W4 continuation: use the validated impulse direction and structural pivot stop.
+    pivot_index={z["idx"]:j for j,z in enumerate(pivots)}
     for c in counts:
-        q=[p for p in pivots if c["start"]<=p["time"]<=c["wave5_end"]]
-        if len(q)<6: continue
-        # locate exact six-pivot count by timestamps
-        q=sorted(q,key=lambda z:z["idx"])
         for wave_idx,wname in ((2,"EW_W2"),(4,"EW_W4")):
             prefix="w2" if wave_idx==2 else "w4"
             pidx=int(c[f"{prefix}_idx"])
@@ -282,7 +279,7 @@ def make_trades(d,tf,strength,pivots,counts,confluences,retracements):
             stop=pprice-0.1*atr if side=="LONG" else pprice+0.1*atr
             ev={"confirm_idx":int(c[f"{prefix}_confirm_idx"]),"confirm_time":c[f"{prefix}_confirm_time"]}
             add(ev,wname,"BASE",side,stop)
-            i=next((j for j,z in enumerate(pivots) if z["idx"]==pidx),-1)
+            i=pivot_index.get(pidx,-1)
             f=div_flags(pivots,i) if i>=0 else {}
             if f["rsi_regular"]: add(ev,wname,"RSI_REGULAR",side,stop)
             if f["rsi_hidden"]: add(ev,wname,"RSI_HIDDEN",side,stop)
