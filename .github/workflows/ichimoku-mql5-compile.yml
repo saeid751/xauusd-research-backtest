@@ -34,7 +34,7 @@ jobs:
           $editor = "C:\MT5\metaeditor64.exe"
           if (!(Test-Path $editor)) { throw "MetaEditor not found at $editor" }
           $source = Join-Path $PWD "research-hub\ichimoku\litefinance_xauusd_l_20270101\mt5\Ichimoku_Confluence_XAUUSD_l.mq5"
-          $log = "$source.log"
+          $log = [System.IO.Path]::ChangeExtension($source, ".log")
           & $editor "/compile:$source" '/include:C:\MT5\MQL5' /log
           Start-Sleep -Seconds 2
           if (!(Test-Path $log)) { throw "MetaEditor did not create compilation log" }
