@@ -1,6 +1,6 @@
 # Elliott MTF audit — 2027-01-02
 
-<badge>EXPLORATORY_NOT_VALIDATED</badge>
+**Status: EXPLORATORY_NOT_VALIDATED**
 
 - [گزارش فارسی](REPORT_FA.md)
 - [Run manifest](run_manifest.json)
