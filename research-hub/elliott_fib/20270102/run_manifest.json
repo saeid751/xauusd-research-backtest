@@ -1,6 +1,6 @@
 {
   "experiment_id": "XAUUSD-ELLIOTT-MTF-AUDIT-20270102",
-  "status": "EXPLORATORY_NOT_VALIDATED",
+  "status": "SUPERSEDED_WRONG_SYMBOL_SCOPE",
   "instrument": "LiteFinance XAUUSD_l",
   "repository": "saeid751/xauusd-research-backtest",
   "branch": "research/elliott-mtf-audit-20270102",
@@ -187,6 +187,9 @@
     "live_trading_performed": false,
     "main_branch_modified": false,
     "raw_data_modified": false,
-    "lockbox_opened": false
-  }
+    "lockbox_opened": false,
+    "valid_for_current_request": false
+  },
+  "scope_warning": "The current mission scope is XAUUSD_o per the latest Issue #1 instruction. This run used XAUUSD_l and must not be used to accept a setup or build the current EA.",
+  "superseded_by_instrument": "XAUUSD_o"
 }
