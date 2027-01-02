@@ -1,0 +1,192 @@
+{
+  "experiment_id": "XAUUSD-ELLIOTT-MTF-AUDIT-20270102",
+  "status": "EXPLORATORY_NOT_VALIDATED",
+  "instrument": "LiteFinance XAUUSD_l",
+  "repository": "saeid751/xauusd-research-backtest",
+  "branch": "research/elliott-mtf-audit-20270102",
+  "data": {
+    "source_artifact_id": 18331657444,
+    "source_workflow_run_id": 52969719728,
+    "raw_rows": 3211071,
+    "first_utc": "2016-01-01T02:00:00Z",
+    "last_utc": "2024-12-31T21:59:00Z",
+    "source_archive_sha256": "adc3c7d8472d7042019e5369db3e1696d3ba2bdd16ee04fbb5d0ae473a84ddb5",
+    "csv_gzip_sha256": "734626eb454dda71fe18263730142dc95fbddff8fc40e8fe655e0302a2547e59",
+    "ask_ohlc_available": false,
+    "spread_points_available": true,
+    "source_provenance": "UNVERIFIED; native-vs-derived MT5 export status requires confirmation",
+    "clean_view_rows": 3106409,
+    "duplicate_timestamps": 0,
+    "spread_zero_rows": 99970,
+    "spread_over_500_rows": 4455,
+    "high_low_over_10_dollars": 316,
+    "overlap_between_filters": 79,
+    "gaps_over_1_minute_after_filter": 49144,
+    "raw_archive_modified": false,
+    "synthetic_or_forward_filled_rows": 0,
+    "lockbox_2025_plus_opened": false
+  },
+  "timeframes": [
+    "M1",
+    "M5",
+    "M15",
+    "M30",
+    "H1",
+    "H2",
+    "H4",
+    "H6",
+    "H8",
+    "H12",
+    "D1",
+    "W1",
+    "MN1"
+  ],
+  "pivot_configurations": [
+    {
+      "k": 3,
+      "prominence_atr": 0.75
+    },
+    {
+      "k": 5,
+      "prominence_atr": 1
+    },
+    {
+      "k": 10,
+      "prominence_atr": 1.5
+    },
+    {
+      "k": 20,
+      "prominence_atr": 2
+    }
+  ],
+  "backtest": {
+    "dev": "2016-01-01 through 2022-12-31",
+    "val": "2023-01-01 through 2024-12-31",
+    "stop": "structural pivot +/- 0.5 ATR baseline; sensitivity 0.5,1.0,1.5,2.0 ATR",
+    "risk_distance_atr_min": 0.5,
+    "risk_distance_atr_max": 2,
+    "targets_R": [
+      1,
+      2,
+      3
+    ],
+    "sessions_et": [
+      "02:00-05:00",
+      "07:00-10:00"
+    ],
+    "daily_trade_limit": 2,
+    "daily_stop_R": -2,
+    "max_concurrent_positions_per_candidate": 1,
+    "daily_flatten_before_et": "16:00",
+    "same_bar_priority": "SL_FIRST",
+    "spread_multipliers": [
+      1,
+      1.5,
+      2
+    ],
+    "assumed_point_size_usd": 0.01,
+    "point_size_verified": false,
+    "execution_price_model": "Bid OHLC + spread-point proxy; Ask OHLC unavailable",
+    "gap_policy": "Exit at last valid close before any >1-minute M1 gap",
+    "news_blackout_applied": false,
+    "commissions_swap_slippage_applied": false
+  },
+  "best_candidate": {
+    "timeframe": "H2",
+    "wave_setup": "W2 impulse correction",
+    "pivot_k": 3,
+    "filter": "at least one directional reversal candle from pivot bar through confirmation bar",
+    "entry": "next H2 bar open after pivot confirmation",
+    "stop_buffer_atr": 0.5,
+    "target_R": 2,
+    "spread_multiplier": 1.5,
+    "dev": {
+      "trades": 115,
+      "expectancy_R": 0.215508,
+      "PF": 1.68816,
+      "CI95_day_cluster": [
+        0.0261,
+        0.4029
+      ]
+    },
+    "val": {
+      "trades": 29,
+      "expectancy_R": 0.380693,
+      "PF": 2.553733,
+      "CI95_day_cluster": [
+        0.0205,
+        0.7627
+      ]
+    },
+    "val_gap_exit_fraction": 0.206897,
+    "val_time_exit_fraction": 0.448276,
+    "wfe": 1.766,
+    "holm_p_raw": 0.02797025,
+    "holm_p_adjusted": 1,
+    "holm_test_count": 185,
+    "dsr_n612": 0.142,
+    "dsr_conservative_n1001": 0.112,
+    "pbo_cscv_8block_n168_min30": 0.1,
+    "pbo_cscv_8block_n99_min100": 0.029,
+    "cscv_selected_as_best_in_sample_splits_of_70_n99": 26,
+    "cscv_median_oos_rank_percentile_when_selected": 0.965,
+    "val_trade_count_gate_min": 300,
+    "accepted": false,
+    "rejection_reasons": [
+      "VAL trade count 29 < 300",
+      "DSR far below 0.95",
+      "Holm-adjusted p-value 1.0",
+      "20.7% VAL gap exits",
+      "sensitive to stop buffer; 1.0 ATR reduces VAL to 16 trades and CI crosses zero",
+      "no historical NFP/CPI/FOMC blackout",
+      "Ask OHLC and full execution costs unavailable"
+    ]
+  },
+  "other_candidate": {
+    "timeframe": "M30",
+    "setup": "W2 retracement 0.618-0.786",
+    "pivot_k": 5,
+    "target_R": 2,
+    "spread_multiplier": 1.5,
+    "dev": {
+      "trades": 111,
+      "expectancy_R": 0.158,
+      "PF": 1.279
+    },
+    "val": {
+      "trades": 32,
+      "expectancy_R": 0.25,
+      "PF": 1.469,
+      "CI95_day_cluster": [
+        -0.241,
+        0.743
+      ]
+    },
+    "dsr_val": 0.0127,
+    "accepted": false
+  },
+  "statistical_scope": {
+    "simple_feature_variants": 612,
+    "val_holm_tests": 185,
+    "pbo_cscv_blocks": 8,
+    "pbo_universe_min30": 168,
+    "pbo_universe_min100": 99,
+    "pbo_scope": "BASE/CANDLE/DIV/SR Elliott variants only; excludes harmonic/classic/FVG/OB families"
+  },
+  "outputs": [
+    "REPORT_FA.md",
+    "timeframe_ratios_k5.csv",
+    "fib_level_proximity_k5.csv",
+    "setup_screen_dev_val.csv",
+    "h2_w2_feature_audit.csv",
+    "correction_type_counts_k5.csv",
+    "pattern_family_results.csv"
+  ],
+  "actions": {
+    "ea_created": false,
+    "live_trading_performed": false,
+    "main_branch_modified": false,
+    "raw_data_modified": false,
+    "lockbox_opened": false
+  }
+}
