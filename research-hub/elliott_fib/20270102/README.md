@@ -1,6 +1,6 @@
 # Elliott MTF audit — 2027-01-02
 
-**Status: EXPLORATORY_NOT_VALIDATED**
+**Status: SUPERSEDED_WRONG_SYMBOL_SCOPE — آرشیوی و غیرقابل‌استناد برای مأموریت جاری**
 
 - [گزارش فارسی](REPORT_FA.md)
 - [Run manifest](run_manifest.json)
